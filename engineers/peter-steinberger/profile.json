@@ -2,12 +2,181 @@
   "schema_version": 1,
   "engineer_id": "peter-steinberger",
   "name": "Peter Steinberger",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-22",
+  "summary": "Small sample (71 evidence records: one 2016 post, nine 2025 posts on steipete.me, 2025-11 to 2026-10 commits to his own agent-scripts rules, and 34 quotes from 21 X posts of 2025-07 to 2025-12 that other sources linked). In 2025-26 his explicit stance on agentic coding changes often and he says so: agent tools went from MCP servers (June 2025) to CLI-first (July 2025 onward), the main harness went from Cursor to Claude Code (Aug 2025) to Codex CLI (Oct 2025) and in July 2026 his rules route implementation to Codex when a Claude Code session orchestrates, up-front specs and plan mode gave way to conversation-first planning, and parallel agents moved from one shared checkout on main to task-owned worktrees (Aug 2026). The reasons he gives are context cost, how well the model follows prompts, and price, and he says to judge tools by using them rather than by benchmarks. At PSPDFKit (2016 post, written as 'we'; his personal role not stated) the team shared a C++ core across platforms with native UI and replaced libdispatch with boost::thread. X posts (2025) add dated detail: a Cursor-hosted multi-model setup (Aug 10-14) before going back to Ghostty (Aug 25, VS Code terminal freezes); plan mode used in August, then called a hack not needed with newer models (Dec 17); re-feeding the same prompt to GPT-5 to verify Opus's work; ast-grep rules to keep agents inside architecture boundaries; tmux for long-running processes; and a switch to the Go TypeScript compiler (self-reported 9.7 s to 0.83 s).",
+  "principles": [
+    {
+      "statement": "Expose agent capabilities as CLIs that agents can call and verify, not as MCP servers, except where MCP closes a loop a CLI cannot",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-dec-0002",
+        "peter-steinberger-meth-0001",
+        "peter-steinberger-evo-0001"
+      ]
+    },
+    {
+      "statement": "Choose harness and model by sustained hands-on use, not benchmarks; route implementation to the model he judges best at code and keep judgment and review in the other",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-dec-0004",
+        "peter-steinberger-dec-0005",
+        "peter-steinberger-evo-0002",
+        "peter-steinberger-evo-0003",
+        "peter-steinberger-dec-0016",
+        "peter-steinberger-dec-0019",
+        "peter-steinberger-evo-0009",
+        "peter-steinberger-evo-0011"
+      ]
+    },
+    {
+      "statement": "Plan by conversation with the agent, not with up-front specs or harness plan mode; plan only when asked",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-evo-0004",
+        "peter-steinberger-evo-0010"
+      ]
+    },
+    {
+      "statement": "Shared-checkout, commit-to-main parallel agents for solo work; isolated task worktrees in the 2026 rules (reason not stated)",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-dec-0006",
+        "peter-steinberger-dec-0007",
+        "peter-steinberger-evo-0005"
+      ]
+    },
+    {
+      "statement": "Pick languages and dependencies agents already know well (TypeScript, Go, Swift; popular dependencies), and supply a playbook where training data is thin",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-dec-0015",
+        "peter-steinberger-meth-0005"
+      ]
+    },
+    {
+      "statement": "Agent instructions are short-lived: the agent writes notes, outdated guidance is pruned, and workflows move into skills",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-meth-0003",
+        "peter-steinberger-meth-0004",
+        "peter-steinberger-evo-0008",
+        "peter-steinberger-meth-0008"
+      ]
+    },
+    {
+      "statement": "Verify one model's implementation with a model from another family, given the same original prompt",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-meth-0006"
+      ]
+    },
+    {
+      "statement": "Enforce architecture boundaries in agent-written code with mechanical ast-grep rules",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-meth-0007"
+      ]
+    },
+    {
+      "statement": "Close the agent loop with plain tools: tmux for long-running processes, chrome-devtools for the browser",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "peter-steinberger-meth-0009",
+        "peter-steinberger-meth-0001"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "Effectiveness of every method is self-reported; no measurements or replications found.",
+    "He says (2025-10-14) his agent file is written by the agent; agent-scripts rule wording is likely agent-drafted, and many 2026 rules are scoped to OpenClaw/team work rather than personal projects.",
+    "The site feed ends 2026-02-15 ('OpenClaw, OpenAI and the future'); 2026 views come only from agent-scripts commits. That post and later writing were not collected.",
+    "No PR or issue discussions collected: OpenClaw (openclaw/openclaw, mcporter) and his app repos (CodexBar, Peekaboo, summarize, oracle) remain candidates; the attribution of OpenClaw org code to him is unchecked.",
+    "Reasons for the 2026-08-30 worktree reversal and the 2026-10-12 proof-rule change are not stated in the commits.",
+    "PSPDFKit decisions (2016 post) are company decisions written as 'we'; his personal role and whether the post is syndicated from the PSPDFKit blog are unverified.",
+    "Talks (steipete/speaking) not collected. X coverage is limited to posts linked from other collected sources (collected 2026-11-22 via X's public embed endpoint, no login); there is no timeline, so X-derived records are a non-random sample. t.co links in them are unresolved and some posts are truncated at ~280 characters. 39 of 60 collected posts were jokes, links or product chat and were skipped."
+  ],
+  "evidence_ids": [
+    "peter-steinberger-ev-0001",
+    "peter-steinberger-ev-0002",
+    "peter-steinberger-ev-0003",
+    "peter-steinberger-ev-0004",
+    "peter-steinberger-ev-0005",
+    "peter-steinberger-ev-0006",
+    "peter-steinberger-ev-0007",
+    "peter-steinberger-ev-0008",
+    "peter-steinberger-ev-0009",
+    "peter-steinberger-ev-0010",
+    "peter-steinberger-ev-0011",
+    "peter-steinberger-ev-0012",
+    "peter-steinberger-ev-0013",
+    "peter-steinberger-ev-0014",
+    "peter-steinberger-ev-0015",
+    "peter-steinberger-ev-0016",
+    "peter-steinberger-ev-0017",
+    "peter-steinberger-ev-0018",
+    "peter-steinberger-ev-0019",
+    "peter-steinberger-ev-0020",
+    "peter-steinberger-ev-0021",
+    "peter-steinberger-ev-0022",
+    "peter-steinberger-ev-0023",
+    "peter-steinberger-ev-0024",
+    "peter-steinberger-ev-0025",
+    "peter-steinberger-ev-0026",
+    "peter-steinberger-ev-0027",
+    "peter-steinberger-ev-0028",
+    "peter-steinberger-ev-0029",
+    "peter-steinberger-ev-0030",
+    "peter-steinberger-ev-0031",
+    "peter-steinberger-ev-0032",
+    "peter-steinberger-ev-0033",
+    "peter-steinberger-ev-0034",
+    "peter-steinberger-ev-0035",
+    "peter-steinberger-ev-0036",
+    "peter-steinberger-ev-0037",
+    "peter-steinberger-ev-0038",
+    "peter-steinberger-ev-0039",
+    "peter-steinberger-ev-0040",
+    "peter-steinberger-ev-0041",
+    "peter-steinberger-ev-0042",
+    "peter-steinberger-ev-0043",
+    "peter-steinberger-ev-0044",
+    "peter-steinberger-ev-0045",
+    "peter-steinberger-ev-0046",
+    "peter-steinberger-ev-0047",
+    "peter-steinberger-ev-0048",
+    "peter-steinberger-ev-0049",
+    "peter-steinberger-ev-0050",
+    "peter-steinberger-ev-0051",
+    "peter-steinberger-ev-0052",
+    "peter-steinberger-ev-0053",
+    "peter-steinberger-ev-0054",
+    "peter-steinberger-ev-0055",
+    "peter-steinberger-ev-0056",
+    "peter-steinberger-ev-0057",
+    "peter-steinberger-ev-0058",
+    "peter-steinberger-ev-0059",
+    "peter-steinberger-ev-0060",
+    "peter-steinberger-ev-0061",
+    "peter-steinberger-ev-0062",
+    "peter-steinberger-ev-0063",
+    "peter-steinberger-ev-0064",
+    "peter-steinberger-ev-0065",
+    "peter-steinberger-ev-0066",
+    "peter-steinberger-ev-0067",
+    "peter-steinberger-ev-0068",
+    "peter-steinberger-ev-0069",
+    "peter-steinberger-ev-0070",
+    "peter-steinberger-ev-0071"
+  ]
 }

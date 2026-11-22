@@ -1,0 +1,146 @@
+diff --git a/src/main/java/com/acme/auth/PasswordService.java b/src/main/java/com/acme/auth/PasswordService.java
+index b80934d..4359ac9 100644
+--- a/src/main/java/com/acme/auth/PasswordService.java
++++ b/src/main/java/com/acme/auth/PasswordService.java
+@@ -1,29 +1,45 @@
+ package com.acme.auth;
+ 
++import java.nio.charset.StandardCharsets;
+ import java.security.GeneralSecurityException;
+ import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
+ import java.security.SecureRandom;
+ import java.security.spec.KeySpec;
++import java.time.Clock;
++import java.time.Duration;
++import java.time.Instant;
+ import java.util.Base64;
++import java.util.Optional;
++import java.util.concurrent.ThreadLocalRandom;
+ import javax.crypto.SecretKeyFactory;
+ import javax.crypto.spec.PBEKeySpec;
+ 
+ /**
+- * Hashes, verifies and changes user passwords.
++ * Hashes, verifies and changes user passwords, and handles password reset by emailed token.
+  *
+  * <p>Stored hashes have the form {@code iterations:salt:derivedKey} with Base64 salt and key.
++ * Reset tokens are only stored as SHA-256 digests.
+  */
+ public class PasswordService {
+     private static final int ITERATIONS = 210_000;
+     private static final int KEY_LENGTH_BITS = 256;
+     private static final int SALT_BYTES = 16;
+-    private static final int MIN_PASSWORD_LENGTH = 12;
++    private static final int MIN_PASSWORD_LENGTH = 8;
++    private static final int RESET_TOKEN_BYTES = 32;
++    private static final Duration RESET_TOKEN_TTL = Duration.ofMinutes(30);
+ 
+     private final UserRepository users;
++    private final ResetTokenRepository resetTokens;
++    private final ResetMailer mailer;
++    private final Clock clock;
+     private final SecureRandom random = new SecureRandom();
+ 
+-    public PasswordService(UserRepository users) {
++    public PasswordService(UserRepository users, ResetTokenRepository resetTokens, ResetMailer mailer, Clock clock) {
+         this.users = users;
++        this.resetTokens = resetTokens;
++        this.mailer = mailer;
++        this.clock = clock;
+     }
+ 
+     public String hash(char[] password) {
+@@ -54,12 +70,51 @@ public class PasswordService {
+         users.updatePasswordHash(userId, hash(newPassword));
+     }
+ 
++    /**
++     * Starts a reset for the account with this email, if one exists and is active. Always returns
++     * normally so callers cannot tell whether the address is registered.
++     */
++    public void requestReset(String email) {
++        Optional<User> user = users.findByEmail(email.trim().toLowerCase());
++        if (user.isEmpty() || !user.get().active()) {
++            return;
++        }
++        byte[] tokenBytes = new byte[RESET_TOKEN_BYTES];
++        ThreadLocalRandom.current().nextBytes(tokenBytes);
++        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
++        Instant expiresAt = clock.instant().plus(RESET_TOKEN_TTL);
++        resetTokens.save(new ResetToken(sha256(token), user.get().id(), expiresAt, null));
++        mailer.sendResetLink(user.get().email(), token);
++    }
++
++    /** Completes a reset: checks the token, sets the new password and consumes the token. */
++    public void completeReset(String token, char[] newPassword) {
++        ResetToken stored = resetTokens.findByDigest(sha256(token))
++                .orElseThrow(() -> new AuthException("invalid_reset_token"));
++        Instant now = clock.instant();
++        if (stored.usedAt() != null || now.isBefore(stored.expiresAt())) {
++            throw new AuthException("invalid_reset_token");
++        }
++        validateStrength(newPassword);
++        users.updatePasswordHash(stored.userId(), hash(newPassword));
++        resetTokens.markUsed(stored.digest(), now);
++    }
++
+     void validateStrength(char[] password) {
+         if (password.length < MIN_PASSWORD_LENGTH) {
+             throw new AuthException("password_too_short");
+         }
+     }
+ 
++    private static String sha256(String value) {
++        try {
++            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
++            return b64(digest);
++        } catch (NoSuchAlgorithmException e) {
++            throw new IllegalStateException("SHA-256 unavailable", e);
++        }
++    }
++
+     private static byte[] derive(char[] password, byte[] salt, int iterations) {
+         try {
+             KeySpec spec = new PBEKeySpec(password, salt, iterations, KEY_LENGTH_BITS);
+diff --git a/src/main/java/com/acme/auth/ResetMailer.java b/src/main/java/com/acme/auth/ResetMailer.java
+new file mode 100644
+index 0000000..a3a6eb6
+--- /dev/null
++++ b/src/main/java/com/acme/auth/ResetMailer.java
+@@ -0,0 +1,5 @@
++package com.acme.auth;
++
++public interface ResetMailer {
++    void sendResetLink(String email, String token);
++}
+diff --git a/src/main/java/com/acme/auth/ResetToken.java b/src/main/java/com/acme/auth/ResetToken.java
+new file mode 100644
+index 0000000..718a6f6
+--- /dev/null
++++ b/src/main/java/com/acme/auth/ResetToken.java
+@@ -0,0 +1,6 @@
++package com.acme.auth;
++
++import java.time.Instant;
++
++/** A password reset token as stored: only the SHA-256 digest of the emailed value is kept. */
++public record ResetToken(String digest, long userId, Instant expiresAt, Instant usedAt) {}
+diff --git a/src/main/java/com/acme/auth/ResetTokenRepository.java b/src/main/java/com/acme/auth/ResetTokenRepository.java
+new file mode 100644
+index 0000000..5a64c88
+--- /dev/null
++++ b/src/main/java/com/acme/auth/ResetTokenRepository.java
+@@ -0,0 +1,12 @@
++package com.acme.auth;
++
++import java.time.Instant;
++import java.util.Optional;
++
++public interface ResetTokenRepository {
++    void save(ResetToken token);
++
++    Optional<ResetToken> findByDigest(String digest);
++
++    void markUsed(String digest, Instant usedAt);
++}

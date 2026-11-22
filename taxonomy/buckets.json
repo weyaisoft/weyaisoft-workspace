@@ -1,0 +1,1289 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-21",
+  "note": "Engineering buckets and the decision questions inside them. Grown from existing records, not designed up front; add or split when records do not fit. A record answers a question only if its choice would be a valid answer to that exact question.",
+  "buckets": [
+    {
+      "id": "agent-code-review",
+      "name": "Agent code review",
+      "description": "How changes written by coding agents get reviewed before landing.",
+      "questions": [
+        {
+          "id": "q-review-who",
+          "question": "Who or what reviews agent-written changes, and how diverse are the reviewers?",
+          "keywords": [
+            "reviewer",
+            "council",
+            "panel",
+            "judge",
+            "verifier",
+            "second opinion"
+          ]
+        },
+        {
+          "id": "q-review-loop",
+          "question": "How long does a review loop run, and how is scope defended against reviewer requests?",
+          "keywords": [
+            "rounds",
+            "budget",
+            "nits",
+            "scope creep",
+            "findings",
+            "severity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-autonomy",
+      "name": "Agent autonomy",
+      "description": "How far an agent proceeds without the human.",
+      "questions": [
+        {
+          "id": "q-ask-or-decide",
+          "question": "When should an agent ask the human, and when should it decide or find out itself?",
+          "keywords": [
+            "ask",
+            "question",
+            "human",
+            "block",
+            "decide",
+            "prototype"
+          ]
+        },
+        {
+          "id": "q-autonomy-limits",
+          "question": "What may an agent do end-to-end unattended (merge, push, test methods), and where must it stop?",
+          "keywords": [
+            "merge",
+            "unattended",
+            "autonomous",
+            "permission",
+            "end-to-end",
+            "ship"
+          ]
+        },
+        {
+          "id": "q-ai-assist-scope",
+          "question": "Which parts of the work should an AI coding assistant do (boilerplate, logic, whole functions, search, multi-step work), and which should the human keep writing by hand?",
+          "keywords": [
+            "copilot",
+            "AI completion",
+            "boilerplate",
+            "hand coding",
+            "augment",
+            "search",
+            "code generation",
+            "editor agent"
+          ]
+        },
+        {
+          "id": "q-agent-code-isolation",
+          "question": "Where should code that an agent executes run relative to the agent, and how are network and secrets controlled?",
+          "keywords": [
+            "sandbox",
+            "prompt injection",
+            "allow-list proxy",
+            "credentials",
+            "container",
+            "isolation"
+          ]
+        },
+        {
+          "id": "q-agent-spike-to-production",
+          "question": "When may an agent-generated prototype be shipped to production, and what must the human do first?",
+          "keywords": [
+            "prototype",
+            "spike",
+            "research repo",
+            "understanding",
+            "ship",
+            "agent-generated"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "name": "Verification and testing",
+      "description": "What counts as evidence that a change works, and how tests are run and isolated.",
+      "questions": [
+        {
+          "id": "q-proof",
+          "question": "What counts as proof that a change works?",
+          "keywords": [
+            "proof",
+            "prove",
+            "test",
+            "reproduce",
+            "mocked",
+            "verify",
+            "evidence"
+          ]
+        },
+        {
+          "id": "q-test-isolation-default",
+          "question": "Should a test runner isolate test files from each other by default, at a performance cost, or make isolation opt-in?",
+          "keywords": [
+            "test isolation",
+            "test runner",
+            "vitest",
+            "jest",
+            "global state",
+            "performance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model-selection",
+      "name": "Model selection and routing",
+      "description": "Which models and effort levels agents use, and how defaults are maintained.",
+      "questions": [
+        {
+          "id": "q-model-defaults",
+          "question": "Which models and reasoning effort should each agent role use by default?",
+          "keywords": [
+            "model",
+            "effort",
+            "routing",
+            "xhigh",
+            "max",
+            "default"
+          ]
+        },
+        {
+          "id": "q-model-pinning",
+          "question": "Should model defaults be pinned IDs or resolved from upstream at run time?",
+          "keywords": [
+            "pin",
+            "latest",
+            "catalog",
+            "slug",
+            "hardcode",
+            "version"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi-agent-orchestration",
+      "name": "Multi-agent orchestration",
+      "description": "Coordinating many agents on one goal.",
+      "questions": [
+        {
+          "id": "q-orchestration",
+          "question": "How should many parallel agents be coordinated on one large goal?",
+          "keywords": [
+            "orchestrate",
+            "coordinator",
+            "parallel",
+            "fan-out",
+            "workers",
+            "subagents"
+          ]
+        },
+        {
+          "id": "q-parallel-agent-workspace",
+          "question": "Should parallel coding agents share one working checkout (committing straight to main) or each work in an isolated worktree, branch or checkout?",
+          "keywords": [
+            "worktree",
+            "parallel agents",
+            "same folder",
+            "commit to main",
+            "isolated checkout",
+            "branch",
+            "merge conflicts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-instructions",
+      "name": "Agent instructions and packaging",
+      "description": "Writing, maintaining and distributing skills, prompts and agent-facing tools.",
+      "questions": [
+        {
+          "id": "q-instruction-upkeep",
+          "question": "How should agent instructions (skills, prompts) be kept effective as models change?",
+          "keywords": [
+            "instructions",
+            "prompt",
+            "skill text",
+            "shorter",
+            "cut",
+            "A/B"
+          ]
+        },
+        {
+          "id": "q-capability-distribution",
+          "question": "How should agent workflows or features be packaged and exposed across harnesses?",
+          "keywords": [
+            "skills",
+            "plugin",
+            "MCP",
+            "harness",
+            "install",
+            "publish"
+          ]
+        },
+        {
+          "id": "q-agent-task-brief",
+          "question": "What should an agent (or LLM) be given before a long implementation task: spec, rules, documentation, progress log, context?",
+          "keywords": [
+            "spec",
+            "markdown",
+            "rules",
+            "context",
+            "documentation",
+            "progress log",
+            "context compaction",
+            "brief"
+          ]
+        },
+        {
+          "id": "q-skill-triggering",
+          "question": "How should agent skills be triggered: model-invoked through trigger-phrase descriptions, or manual-only invocation?",
+          "keywords": [
+            "skill",
+            "SKILL.md",
+            "description",
+            "trigger",
+            "disable-model-invocation",
+            "slash command",
+            "invocation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-attribution",
+      "name": "Agent attribution",
+      "description": "Marking what agents wrote and preserving human credit.",
+      "questions": [
+        {
+          "id": "q-agent-attribution",
+          "question": "How should agent-written commits, PRs and comments be labelled, and human credit kept?",
+          "keywords": [
+            "attribution",
+            "credit",
+            "co-author",
+            "on behalf",
+            "model name",
+            "harness"
+          ]
+        },
+        {
+          "id": "q-ai-code-provenance",
+          "question": "How should AI-generated code be checked for copying of existing implementations before it is released under a licence?",
+          "keywords": [
+            "provenance",
+            "clean room",
+            "copyright",
+            "licence",
+            "contamination",
+            "memorization"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "performance-under-load",
+      "name": "Performance",
+      "description": "Unbounded work, concurrency, memory and CPU in long-lived systems, and hardware-specific fast paths in performance-critical code.",
+      "questions": [
+        {
+          "id": "q-unbounded-work",
+          "question": "How should unbounded work (replay, hydration, history scans) be fixed: containment or redesign?",
+          "keywords": [
+            "OOM",
+            "replay",
+            "reconnect",
+            "crash",
+            "memory",
+            "cpu",
+            "backlog",
+            "history"
+          ]
+        },
+        {
+          "id": "q-concurrency-defaults",
+          "question": "How should a framework's default server concurrency (threads and workers per process) be chosen: for throughput or tail latency, and from what evidence?",
+          "keywords": [
+            "threads",
+            "workers",
+            "puma",
+            "tail latency",
+            "throughput",
+            "gvl",
+            "benchmark",
+            "web server",
+            "concurrency default"
+          ]
+        },
+        {
+          "id": "q-hardware-target",
+          "question": "Should performance-critical code target only the newest hardware features or keep fast paths for older hardware, and what evidence justifies keeping an old path?",
+          "keywords": [
+            "CPU feature",
+            "FSRM",
+            "ERMS",
+            "rep movs",
+            "older machines",
+            "hardware baseline",
+            "memory copy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "external-api-resilience",
+      "name": "External API resilience",
+      "description": "Behaviour when upstream services throttle or fail.",
+      "questions": [
+        {
+          "id": "q-upstream-failures",
+          "question": "How should a client behave when an upstream API throttles or fails?",
+          "keywords": [
+            "rate limit",
+            "throttle",
+            "backoff",
+            "retry",
+            "429",
+            "quota"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scaffolding-scope",
+      "name": "Scaffolding and defaults scope",
+      "description": "What starters and templates include by default.",
+      "questions": [
+        {
+          "id": "q-template-defaults",
+          "question": "What should a starter template include by default?",
+          "keywords": [
+            "starter",
+            "template",
+            "scaffold",
+            "include",
+            "default",
+            "boilerplate"
+          ]
+        },
+        {
+          "id": "q-preset-defaults",
+          "question": "What should a shared configuration preset (lint, build) enable by default, and what should sit behind explicit opt-in flags?",
+          "keywords": [
+            "preset",
+            "shared config",
+            "opt-in",
+            "peer dependencies",
+            "framework support",
+            "defaults"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "build-tooling",
+      "name": "Build tooling",
+      "description": "Build pipelines, bundlers and release artifacts.",
+      "questions": [
+        {
+          "id": "q-build-toolchain",
+          "question": "Which build toolchain should a package use, given type and speed needs?",
+          "keywords": [
+            "build",
+            "bundler",
+            "esbuild",
+            "tsup",
+            "rollup",
+            "types",
+            "d.ts"
+          ]
+        },
+        {
+          "id": "q-artifact-size",
+          "question": "How should release artifact size be traded against build speed?",
+          "keywords": [
+            "binary",
+            "size",
+            "LTO",
+            "release profile",
+            "compile time"
+          ]
+        },
+        {
+          "id": "q-frontend-build-step",
+          "question": "Should a web application's default front-end setup require a JavaScript build step (transpiling, bundling), or ship source modules directly to the browser?",
+          "keywords": [
+            "bundler",
+            "transpiler",
+            "webpack",
+            "import maps",
+            "no build",
+            "nobuild",
+            "esm",
+            "http2",
+            "asset pipeline",
+            "node"
+          ]
+        },
+        {
+          "id": "q-workspace-tooling",
+          "question": "Which package manager and workspace tooling should a JavaScript monorepo use, and when is it worth migrating?",
+          "keywords": [
+            "pnpm",
+            "yarn",
+            "npm",
+            "lerna",
+            "monorepo",
+            "workspace",
+            "package manager"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decision-practice",
+      "name": "Decision practice",
+      "description": "How alternatives are evaluated and recorded.",
+      "questions": [
+        {
+          "id": "q-alternative-evaluation",
+          "question": "How are rejected alternatives evaluated and recorded?",
+          "keywords": [
+            "alternative",
+            "rejected",
+            "measured",
+            "benchmark",
+            "compared",
+            "tradeoff"
+          ]
+        },
+        {
+          "id": "q-tool-adoption",
+          "question": "How should a new tool (for example coding agents) be evaluated before adopting or rejecting it?",
+          "keywords": [
+            "tool adoption",
+            "evaluation",
+            "trial",
+            "skepticism",
+            "AI tooling",
+            "workflow change"
+          ]
+        },
+        {
+          "id": "q-fix-scope",
+          "question": "When fixing a bug, should the simplest fix that holds under current assumptions ship, or a more general or adaptive strategy, and what data would justify the more complex one?",
+          "keywords": [
+            "bug fix",
+            "simple fix",
+            "adaptive",
+            "complexity",
+            "needs data",
+            "regression test",
+            "leak"
+          ]
+        },
+        {
+          "id": "q-unlikely-bug-fix",
+          "question": "Should a correctness bug (such as a race) that is believed practically impossible to hit be treated as a real bug and fixed, or dismissed, and what reasoning establishes that it exists?",
+          "keywords": [
+            "race condition",
+            "rare bug",
+            "missed wakeup",
+            "impossible in practice",
+            "theoretical bug",
+            "concurrency",
+            "bug report withdrawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compatibility-migration",
+      "name": "Compatibility and migration",
+      "description": "How breaking changes to protocols, APIs or formats are introduced to an existing user base.",
+      "questions": [
+        {
+          "id": "q-strictness-rollout",
+          "question": "How should a stricter compiler, type-checker or linter check that existing code would fail be introduced: on by default, inside a strict preset, as a separate global opt-in flag, per file or module, or as new syntax?",
+          "keywords": [
+            "strict mode",
+            "compiler flag",
+            "opt-in",
+            "breaking change",
+            "type checking",
+            "pragma",
+            "strict family",
+            "soundness"
+          ]
+        },
+        {
+          "id": "q-breaking-change",
+          "question": "When a published API or protocol must change in a way that breaks callers who rely on it (wrong behaviour, a new wire format), should the change ship as a breaking release or forced switch, or keep the old behaviour and add new names, flags or per-caller opt-ins?",
+          "keywords": [
+            "breaking change",
+            "semver",
+            "major version",
+            "deprecation",
+            "backwards compatibility",
+            "protocol",
+            "backward compatibility",
+            "opt-in",
+            "handshake",
+            "migration",
+            "RESP3"
+          ]
+        },
+        {
+          "id": "q-feature-withdrawal",
+          "question": "How should a shipped experimental or opt-in feature be withdrawn once some users depend on it?",
+          "keywords": [
+            "experimental",
+            "deprecate",
+            "drop feature",
+            "removal",
+            "codemod",
+            "migration path",
+            "external package"
+          ]
+        },
+        {
+          "id": "q-legacy-compat",
+          "question": "Should a new platform or tool stay compatible with the legacy formats and interfaces its ecosystem depends on, or require the ecosystem to move to the newer standard?",
+          "keywords": [
+            "CommonJS",
+            "ESM",
+            "legacy",
+            "ecosystem",
+            "drop-in",
+            "node_modules",
+            "virtual filesystem",
+            "interop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compiler-design",
+      "name": "Compiler and type-system design",
+      "description": "Choices inside a compiler or type checker: where to accept unsoundness, how to keep output stable, and how the grammar serves other tools.",
+      "questions": [
+        {
+          "id": "q-soundness-tradeoff",
+          "question": "Where should a type system deliberately stay unsound for compatibility or usability, and how narrowly should the exemption be scoped?",
+          "keywords": [
+            "soundness",
+            "variance",
+            "bivariance",
+            "readonly",
+            "type relations",
+            "methods",
+            "exemption"
+          ]
+        },
+        {
+          "id": "q-deterministic-ordering",
+          "question": "How should a compiler make internal orderings (union members, symbols, diagnostics) deterministic and independent of checking order, file location or concurrency?",
+          "keywords": [
+            "determinism",
+            "ordering",
+            "type IDs",
+            "union",
+            "concurrency",
+            "stable output",
+            "sorting"
+          ]
+        },
+        {
+          "id": "q-erasable-syntax",
+          "question": "Should a typed language's grammar guarantee that type-only syntax can be removed by simple stripping tools, even if that rejects code that parses today?",
+          "keywords": [
+            "type stripping",
+            "erasable syntax",
+            "parser",
+            "as",
+            "satisfies",
+            "precedence",
+            "ts-blank-space"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "software-distribution",
+      "name": "Software distribution",
+      "description": "How software is packaged and delivered to its users.",
+      "questions": [
+        {
+          "id": "q-module-format",
+          "question": "Which module format(s) should a published JavaScript/TypeScript package ship: CommonJS, ESM, or both?",
+          "keywords": [
+            "esm",
+            "cjs",
+            "commonjs",
+            "dual package",
+            "esm-only",
+            "exports field",
+            "require(esm)"
+          ]
+        },
+        {
+          "id": "q-distribution-channel",
+          "question": "Should end-user software ship through a language package manager or as self-contained installers?",
+          "keywords": [
+            "installer",
+            "package manager",
+            "RubyGems",
+            "bundled dependencies",
+            "distribution",
+            "packaging"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "library-api-design",
+      "name": "Library API design and evolution",
+      "description": "How public library APIs are designed, named, extended and changed.",
+      "questions": [
+        {
+          "id": "q-version-signalling",
+          "question": "How should a package's version numbers signal breaking changes of different size (small technical breaks versus major overhauls)?",
+          "keywords": [
+            "semver",
+            "versioning",
+            "zero-major",
+            "epoch",
+            "breaking change",
+            "major version"
+          ]
+        },
+        {
+          "id": "q-api-redundancy",
+          "question": "Should a library or framework add an alternative API style or syntax for something its existing API already covers, or keep one recommended way?",
+          "keywords": [
+            "multiple ways",
+            "api style",
+            "class api",
+            "syntax sugar",
+            "fragmentation",
+            "mental model",
+            "one way to do it"
+          ]
+        },
+        {
+          "id": "q-api-naming",
+          "question": "Should a library operation reuse an established term from the underlying system, or invent a new name?",
+          "keywords": [
+            "naming",
+            "terminology",
+            "method name",
+            "flag name",
+            "upsert",
+            "alias"
+          ]
+        },
+        {
+          "id": "q-api-extension",
+          "question": "How should a new capability be added to an existing public function or CLI without breaking callers (positional vs keyword, wrapper types, new flags)?",
+          "keywords": [
+            "signature",
+            "keyword argument",
+            "positional",
+            "type hints",
+            "CLI option",
+            "attachments"
+          ]
+        },
+        {
+          "id": "q-abstraction-research",
+          "question": "How should one shared abstraction over many differing upstream APIs be designed?",
+          "keywords": [
+            "provider",
+            "abstraction",
+            "plugin",
+            "multi-modal",
+            "research",
+            "API examples"
+          ]
+        },
+        {
+          "id": "q-terminology-replacement",
+          "question": "Should established technical terms judged offensive or inaccurate (master/slave, blacklist/whitelist) be replaced in code, products and APIs, and how broadly?",
+          "keywords": [
+            "master/slave",
+            "primary/replica",
+            "blacklist",
+            "whitelist",
+            "allowlist",
+            "denylist",
+            "inclusive naming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code-style-tooling",
+      "name": "Code style tooling",
+      "description": "How code formatting and style rules are enforced, and by which tools.",
+      "questions": [
+        {
+          "id": "q-formatter-choice",
+          "question": "Should code formatting be enforced by a dedicated opinionated formatter or by a configurable linter, and how should file types the linter cannot handle be formatted?",
+          "keywords": [
+            "prettier",
+            "eslint",
+            "formatter",
+            "dprint",
+            "code style",
+            "linting",
+            "printWidth"
+          ]
+        },
+        {
+          "id": "q-agent-code-guardrails",
+          "question": "How should architecture and code-quality rules for agent-written code be enforced: written instructions, or mechanical checks (AST or lint rules) that flag violations?",
+          "keywords": [
+            "ast-grep",
+            "lint rule",
+            "boundary",
+            "architecture rule",
+            "guardrail",
+            "agent code quality"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency-choice",
+      "name": "Dependency and platform choice",
+      "description": "Choosing, recording and managing third-party dependencies and platforms.",
+      "questions": [
+        {
+          "id": "q-dependency-categorization",
+          "question": "How should a project record what each dependency is for and manage its versions beyond dependencies/devDependencies?",
+          "keywords": [
+            "dependencies",
+            "devDependencies",
+            "pnpm catalogs",
+            "monorepo",
+            "version management"
+          ]
+        },
+        {
+          "id": "q-native-dependency-choice",
+          "question": "Which third-party native library should a performance-critical runtime embed for a core subsystem (TLS, HTTP, JS engine), and on what criteria?",
+          "keywords": [
+            "BoringSSL",
+            "s2n",
+            "Cronet",
+            "JavaScriptCore",
+            "V8",
+            "embed",
+            "startup",
+            "threads"
+          ]
+        },
+        {
+          "id": "q-build-vs-ecosystem",
+          "question": "Should a project or platform build a capability itself (first-party component, library, tool), or adopt or leave it to existing third-party software (community packages, off-the-shelf tools, system tools) and contribute what it lacks?",
+          "keywords": [
+            "built-in",
+            "all-in-one",
+            "polyfill",
+            "npm package",
+            "shell",
+            "cross-platform",
+            "first-party",
+            "not invented here",
+            "NIH",
+            "off the shelf",
+            "build vs buy",
+            "embed",
+            "contribute upstream",
+            "bespoke language"
+          ]
+        },
+        {
+          "id": "q-dependency-maturity",
+          "question": "When should a young or unstable dependency be adopted instead of calling the underlying API directly?",
+          "keywords": [
+            "dependency",
+            "bindings",
+            "stability",
+            "nightly",
+            "C API",
+            "wrapper library",
+            "adopt"
+          ]
+        },
+        {
+          "id": "q-platform-exit",
+          "question": "When should a project leave a hosted platform it depends on, and how should the move be staged?",
+          "keywords": [
+            "GitHub",
+            "hosting",
+            "forge",
+            "outage",
+            "reliability",
+            "migration",
+            "mirror",
+            "vendor lock-in"
+          ]
+        },
+        {
+          "id": "q-agent-friendly-stack",
+          "question": "How should languages and dependencies be chosen when coding agents write most of the code (training-data coverage, type-system and lint speed, ecosystem popularity)?",
+          "keywords": [
+            "language choice",
+            "agents",
+            "world knowledge",
+            "training data",
+            "Go",
+            "TypeScript",
+            "Swift",
+            "dependency popularity",
+            "lint speed"
+          ]
+        },
+        {
+          "id": "q-dependency-projection",
+          "question": "When should a project reimplement a large upstream dependency scoped to its own usage, instead of using upstream or an existing smaller alternative?",
+          "keywords": [
+            "reimplement",
+            "projection",
+            "fork",
+            "smaller react",
+            "preact",
+            "compat",
+            "bundle size",
+            "upstream"
+          ]
+        },
+        {
+          "id": "q-app-data-layer",
+          "question": "Which data layer should a TypeScript application use (SQL with an ORM, a DIY or local-first sync engine, or a reactive backend platform), and when does it stop fitting?",
+          "keywords": [
+            "database",
+            "sync engine",
+            "local-first",
+            "Convex",
+            "SQL",
+            "ORM",
+            "realtime",
+            "backend platform"
+          ]
+        },
+        {
+          "id": "q-lock-in-assessment",
+          "question": "How should vendor lock-in be assessed before adopting a hosted platform or framework?",
+          "keywords": [
+            "lock-in",
+            "self-host",
+            "vendor",
+            "exit cost",
+            "portability",
+            "hosted platform"
+          ]
+        },
+        {
+          "id": "q-client-server-api",
+          "question": "How should a TypeScript web app's client call its own server: REST, GraphQL, end-to-end typed RPC (such as tRPC), or a backend platform's client?",
+          "keywords": [
+            "trpc",
+            "rpc",
+            "rest",
+            "graphql",
+            "api layer",
+            "end-to-end types",
+            "next.js api"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-tool-design",
+      "name": "Agent tool design",
+      "description": "Design of the tools an agent harness exposes to a model (edit, read, search), and their token/reliability trade-offs.",
+      "questions": [
+        {
+          "id": "q-agent-edit-tool",
+          "question": "How should an agent's file-edit tool guard against stale or hallucinated edits while keeping token cost low?",
+          "keywords": [
+            "edit tool",
+            "check-and-set",
+            "line numbers",
+            "checksum",
+            "tokens",
+            "local inference",
+            "harness"
+          ]
+        },
+        {
+          "id": "q-harness-core-scope",
+          "question": "Which features (plan mode, to-dos, sub-agents, permission checks, background processes) belong in an agent harness's core, and which should be left to files, the shell or extensions?",
+          "keywords": [
+            "harness",
+            "minimal",
+            "plan mode",
+            "to-do",
+            "sub-agent",
+            "extension",
+            "system prompt",
+            "core"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "implementation-language",
+      "name": "Implementation language and memory safety",
+      "description": "Choosing the implementation language of a large systems project, and how memory-lifetime bugs are prevented.",
+      "questions": [
+        {
+          "id": "q-implementation-language",
+          "question": "Which implementation language should a project use, by what criteria (project type, goal, difficulty, hiring), and what would justify switching languages later?",
+          "keywords": [
+            "language",
+            "Zig",
+            "Rust",
+            "C++",
+            "Go",
+            "port",
+            "rewrite",
+            "productivity",
+            "language choice",
+            "CLI",
+            "web server",
+            "learning",
+            "jobs",
+            "first language"
+          ]
+        },
+        {
+          "id": "q-memory-safety-enforcement",
+          "question": "How should a codebase prevent memory-lifetime bugs (use-after-free, leaks, double-free): style guides and review, sanitizers and fuzzing, or a type system that enforces ownership?",
+          "keywords": [
+            "use-after-free",
+            "memory leak",
+            "ASAN",
+            "fuzzing",
+            "borrow checker",
+            "smart pointers",
+            "style guide",
+            "RAII"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-formats",
+      "name": "Persisted data formats",
+      "description": "Formats for files that tools write and people also read, diff or review.",
+      "questions": [
+        {
+          "id": "q-persisted-format",
+          "question": "Should a tool-written file that people also review (lockfile, cache, config) use a binary format for speed or a text format for reviewability, and which text format?",
+          "keywords": [
+            "lockfile",
+            "binary",
+            "text",
+            "JSON",
+            "JSONC",
+            "TOML",
+            "YAML",
+            "merge conflict",
+            "diff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regression-handling",
+      "name": "Regression handling",
+      "description": "How a project responds when a merged change regresses existing users or workloads, and how a platform treats costly or buggy behaviour in its callers.",
+      "questions": [
+        {
+          "id": "q-regression-response",
+          "question": "When a merged change causes a regression for some users or workloads, should it be reverted, reworked in place, or kept, and what evidence decides?",
+          "keywords": [
+            "regression",
+            "revert",
+            "rework",
+            "benchmark",
+            "user space",
+            "bug report",
+            "performance regression",
+            "tuning knob"
+          ]
+        },
+        {
+          "id": "q-caller-bug-workaround",
+          "question": "When callers (user-space programs, client libraries) use an interface in a costly or buggy way, should the platform add a workaround on its side, and how far should it go?",
+          "keywords": [
+            "workaround",
+            "user-space bug",
+            "caller bug",
+            "thundering herd",
+            "short-circuit",
+            "real fix",
+            "udev",
+            "glibc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "llm-integration",
+      "name": "LLM integration architecture",
+      "description": "How applications talk to LLM providers: state, caching, provider switching.",
+      "questions": [
+        {
+          "id": "q-llm-session-state",
+          "question": "Where should the canonical state of an LLM conversation live when providers hold hidden state (thinking blobs, server sessions, caches, VMs)?",
+          "keywords": [
+            "session state",
+            "local-first",
+            "Responses API",
+            "prefix cache",
+            "thinking traces",
+            "provider switching"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oss-governance",
+      "name": "Open-source governance",
+      "description": "Ownership, licensing, commercialization and promotion of open-source projects, and who may contribute on what terms (including AI-generated contributions).",
+      "questions": [
+        {
+          "id": "q-oss-commercialization",
+          "question": "How should an open-source project be funded or commercialized without undermining its open core (licence tiers, trademark, ownership)?",
+          "keywords": [
+            "licence",
+            "MIT",
+            "fair source",
+            "trademark",
+            "commercial",
+            "governance",
+            "fork"
+          ]
+        },
+        {
+          "id": "q-experiment-promotion",
+          "question": "When should an experimental library be publicly promoted and maintained as a product, rather than published quietly for the author's own use?",
+          "keywords": [
+            "experiment",
+            "marketing",
+            "promote",
+            "maintain",
+            "product",
+            "release",
+            "quiet",
+            "adoption"
+          ]
+        },
+        {
+          "id": "q-contribution-gating",
+          "question": "How should a project gate or filter outside contributions, including AI-generated ones?",
+          "keywords": [
+            "contribution policy",
+            "AI contributions",
+            "drive-by PR",
+            "trust",
+            "vouch",
+            "ban",
+            "disclosure",
+            "maintainer burden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "change-strategy",
+      "name": "Change strategy for working systems",
+      "description": "How to replace or restructure a subsystem that already works and ships.",
+      "questions": [
+        {
+          "id": "q-rewrite-strategy",
+          "question": "Should a working subsystem be rewritten or refactored, and how should the replacement be staged?",
+          "keywords": [
+            "rewrite",
+            "refactor",
+            "legacy",
+            "parallel implementation",
+            "incremental",
+            "parity",
+            "mega-PR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "browser-runtime",
+      "name": "Server software in the browser",
+      "description": "Running server-side applications client-side (WebAssembly, workers) for demos, previews or offline use.",
+      "questions": [
+        {
+          "id": "q-server-app-in-browser",
+          "question": "How should a server-side web app (e.g. Python ASGI) be run entirely inside a browser?",
+          "keywords": [
+            "pyodide",
+            "webassembly",
+            "service worker",
+            "web worker",
+            "iframe",
+            "ASGI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rendering-architecture",
+      "name": "Rendering architecture",
+      "description": "Where and when web UI is rendered (build time, server, client) and how server output reaches the client.",
+      "questions": [
+        {
+          "id": "q-static-vs-dynamic-rendering",
+          "question": "Should a site's pages be generated statically at build time or rendered on demand (server or serverless rendering with caching)?",
+          "keywords": [
+            "static site generation",
+            "ssg",
+            "prerender",
+            "serverless",
+            "ssr",
+            "isr",
+            "build time",
+            "on demand",
+            "static"
+          ]
+        },
+        {
+          "id": "q-server-rendering-boundary",
+          "question": "When should UI rendering move to the server (React Server Components or similar) instead of shipping the renderer to the client with plain SSR?",
+          "keywords": [
+            "rsc",
+            "server components",
+            "flight",
+            "ssr",
+            "bundle size",
+            "client javascript",
+            "renderer",
+            "hydration"
+          ]
+        },
+        {
+          "id": "q-tree-ownership",
+          "question": "In a mixed server/client rendering model, should the server own the component tree (client islands) or the client own it (server-rendered fragments)?",
+          "keywords": [
+            "use client",
+            "server owned",
+            "client owned",
+            "composite components",
+            "islands",
+            "rsc composition",
+            "tree"
+          ]
+        },
+        {
+          "id": "q-ssr-data-streaming",
+          "question": "How should deferred server data (promises, streams) be serialized and streamed to the client during SSR?",
+          "keywords": [
+            "serialization",
+            "streaming",
+            "defer",
+            "suspense",
+            "loader",
+            "promise",
+            "hydration",
+            "ssr"
+          ]
+        },
+        {
+          "id": "q-server-client-import-guard",
+          "question": "How should a framework stop server-only code from leaking into client bundles: build-time invariants or runtime warnings?",
+          "keywords": [
+            "server only",
+            "client bundle",
+            "import",
+            "invariant",
+            "bundler",
+            "warning",
+            "rsc",
+            "boundary"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dev-environment",
+      "name": "Developer and agent environment",
+      "description": "Which machines and operating systems developers and their coding agents work on, and how developers set up, customise and move through their own editor, terminal and desktop.",
+      "questions": [
+        {
+          "id": "q-dev-workstation",
+          "question": "Which operating system and machines should a developer use for day-to-day work?",
+          "keywords": [
+            "macOS",
+            "Linux",
+            "Windows",
+            "workstation",
+            "setup"
+          ]
+        },
+        {
+          "id": "q-personal-config-scope",
+          "question": "How much should a developer customise their own tools (editor, shell, window manager, aliases, scripts) versus staying on defaults?",
+          "keywords": [
+            "defaults",
+            "configuration",
+            "dotfiles",
+            "aliases",
+            "shortcuts",
+            "keybindings",
+            "scripts",
+            "rice",
+            "liability",
+            "customisation"
+          ]
+        },
+        {
+          "id": "q-editor-navigation",
+          "question": "How should a developer move between the few files and projects they work on repeatedly (fuzzy finder, buffers, marks, pinned per-project lists, LSP jumps)?",
+          "keywords": [
+            "navigation",
+            "fuzzy finder",
+            "marks",
+            "buffers",
+            "harpoon",
+            "alternate file",
+            "editor",
+            "keystrokes",
+            "tmux sessions"
+          ]
+        },
+        {
+          "id": "q-agent-host",
+          "question": "Where should long-running coding-agent work run: the developer's laptop, self-hosted machines, or hosted cloud agents?",
+          "keywords": [
+            "remote",
+            "self-hosted",
+            "cloud agent",
+            "Tailscale",
+            "SSH",
+            "tmux",
+            "laptop",
+            "background agents",
+            "subscription"
+          ]
+        }
+      ]
+    }
+  ]
+}

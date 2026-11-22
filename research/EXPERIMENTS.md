@@ -1,0 +1,349 @@
+# Experiment log
+
+Small, reversible experiments. Each entry: question, setup, measurement, verdict, next step.
+
+## E1 — Bounded GitHub/feed/page collector (2026-11-21)
+
+**Question.** Can a stdlib-only collector pull attributable items incrementally, idempotently and cheaply enough to scale later?
+
+**Setup.** `tools/collect.py` with four adapters (`github-items`, `github-actions`, `feed`, `page`), request budget, retry/backoff, robots.txt checks for web hosts, per-query cursors, dedup by `(upstream_id, sha256)`, revision numbering, raw payloads outside Git.
+
+**Measured.**
+
+| Run | Items | Requests | Wall time |
+|---|---|---|---|
+| poteto PRs in cursor/plugins | 186 | 2 | 3.4 s |
+| poteto PRs in react/react | 567 | 6 | 11.7 s |
+| theo PRs in pingdotgg/t3code (first 300 of 1446) | 300 | 3 | 4.3 s |
+| immediate re-run (cursor/plugins) | 0 new, 1 unchanged | 1 | 0.6 s |
+| no.lol RSS | 33 | 2 (incl. robots.txt) | 0.7 s |
+
+Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not committed).
+
+**Found and fixed.** Cursors were keyed per source, so a narrow ad-hoc query moved the main incremental cursor forward and would have skipped items. Now keyed per distinct query; `--since` overrides never write a cursor. Windows console encoding crashed on non-ASCII output; stdout is now UTF-8.
+
+**Found, not fixed.**
+- **Agent-written PR text.** 113 of 300 (38%) sampled t3code PR bodies by t3dotgg carry a Claude Code "Generated with" marker; 96 of 186 (52%) of poteto's cursor/plugins bodies carry a Cursor agent marker. Account authorship ≠ personal wording. `build_records.py` now adds a limitation to any evidence whose payload has a marker. Unmarked bodies may also be agent-written.
+- Search API caps a query at 1,000 results; the ascending `updated` cursor handles it across runs but one run cannot exceed it.
+- Envelope log growth: about 0.9 KB per item. At full roster scale (tens of thousands of items) it should move out of Git or be compacted. Decide when it passes about 20 MB.
+
+**Discovery miss (found by the owner, 2026-11-21).** `t3dotgg/tstack` (Theo's personal agent skills, 2026-10-24, about 4.3k stars) was not in the seed catalogue. My first pass only expanded catalogue repos for Theo. I listed Poteto's own non-fork repos but did not do the same for Theo. Fix: discovery for every engineer must list the account's own non-fork repos sorted by push date and add any active ones as sources. `github-commits` and `github-files` adapters were added to collect it (6 commits, 15 files at a pinned SHA, 21 requests).
+
+**Verdict.** Works at this scale. Not yet scheduled or autonomous. Next: a `plan` file per engineer listing the queries to refresh, plus a scheduler (cron/CI) once extraction quality justifies more volume.
+
+## E2 — Agent access: budgeted context, trace, MCP adapter (2026-11-21)
+
+**Question.** Can agents get a small, citable pack quickly, and does an MCP surface add value over the CLI?
+
+**Setup.** `context` now returns compact records with evidence URLs under a character budget, with `--as-of` (only records whose evidence was published by that date). Added `trace` (record → evidence → collection envelopes and revisions → related records) and `timeline`. `tools/eprofiles_mcp.py` is a stdio MCP server, about 170 lines, that calls the same functions. `.mcp.json` registers it for Claude Code in this repo.
+
+**Measured** (5 tasks, Theo + Poteto, Windows, Python 3.14):
+
+| | Value |
+|---|---|
+| MCP initialize + tools/list | 36 ms; tool schemas 2,630 chars |
+| MCP `eprofiles_context` median | 5.4 ms |
+| CLI `context` median (new process each call) | 58 ms |
+| Pack size, default budget 6,000 chars | ~1,400 tokens |
+| Top-1 hit relevant (4 in-domain tasks) | 4/4 by inspection |
+| Off-domain task ("Kubernetes operator in Go") | 0 matches (correct) |
+| `trace` of one decision | 11 KB |
+
+**Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
+
+## E11 — X posts without an account; same-family verification (2026-11-22)
+
+**Collection.** The owner has no X account, so timelines (official API or cookie scrapers) are out.
+`tools/collect.py x-embed` fetches single posts from X's public embed endpoint (owner decision,
+despite its robots.txt; docs/COLLECTORS.md). Input: the 135 X post links found in already-collected
+sources; 78 were by researched engineers (steipete 60, dhh 6, theo 3, poteto 3, antfu7 3,
+badlogicgames 2, simonw 1). 78/78 fetched in ~25 s, 0 unavailable, 0 misattributed. 10 long posts
+are cut at ~280 characters in this payload and are flagged. Theo's handle was wrong in the seeds
+(`t3dotgg`; his GitHub profile gives `theo`).
+
+**Extraction.** About a third of the posts carried an engineering choice; the rest were jokes,
+links or chit-chat. 25 new records (Steinberger 16, dhh 3, Anthony Fu 3, Theo 1, Poteto 1,
+Willison 1); 3 new questions merged into the taxonomy (taxonomy-merge-2026-11-22.json).
+
+**Verification.** Codex could not be used: both Codex accounts behind the local proxy were in
+quota cooldown (~62-65 h left at 08:06), and the Codex client hangs on the proxy's 429 instead of
+failing. That hang is also why the cmp-0001 Codex graders (E10) produced nothing in 5.5 h.
+Claude Sonnet 5.5 verified instead: same family as the extractor, a weaker check (E8: Sonnet and
+Codex agreed on 44/45 material errors but kappa ~0.17 on minor ones). Round 1: 14 supported,
+10 minor, 1 overstated. Fixes, then recheck: 4 supported, 4 minor, 1 overstated, 2 misattributed
+(dhh records that filed a 37signals product announcement as his decision). Those 2 were removed;
+the rest fixed; final check 5/5 supported. Result: 23 records, all supported or minor.
+Pattern: replied-to posts and company "we" leak into records; separate posts get merged into one
+method.
+Second check (owner: use Claude models instead of waiting for Codex): Claude Fable 5.2, a different
+Claude model from the Opus extractor and the Sonnet verifier, re-checked all 23 blind to the
+earlier results: 18 supported, 5 minor (all Peter: small additions to cut-off posts, an unstated
+preference marked explicit, a reason applied to the wrong move, an event date). After fixes and
+three small re-checks (5, then 2, then 1 record): all 23 supported. Still same family; a
+cross-family check stays open.
+
+## E10 — Reviewer setups on planted defects, testing cmp-0001 (2026-11-22)
+
+**Design.** `research/experiments/cmp-0001/`: 10 synthetic PRs, 20 planted defects (set A written by
+Claude, set B by OpenAI), four setups modelled on recorded engineer practice, 3 replicates, paired
+runs, findings anonymised and shuffled before blind grading against the truth files.
+
+**Result.** All four setups reached planted recall 1.0 in all 3 replicates (20/20, both author
+sets, every class). The benchmark is saturated, so it cannot confirm or reject the hypothesis that
+three-provider diversity adds recall. What did differ:
+
+| Setup | Mean findings | Mean FP | FP share | Mean extra real issues |
+|---|---|---|---|---|
+| a. council (Opus + Sol + Abliteration) | 93 | 16.3 | 18% | 10.0 |
+| b. mixed panel (Fable + Opus + Sol) | 105 | 21.0 | 20% | 10.7 |
+| c. adversarial same-vendor pair (diff only) | 65 | 11.7 | 18% | 8.7 |
+| d. single cross-vendor (Sol) | 43 | 12.7 | 30% | 10.0 |
+
+A single Sol reviewer matched the three-reviewer panels on planted defects and on distinct extra
+real issues while producing less than half the findings to read; panels mostly add duplicates.
+Its false-positive share is higher (30% vs 18-20%), but its absolute false positives are lower
+than either three-seat panel. The diff-only adversarial pair found slightly fewer extra issues
+(8.7). Set B was a ceiling: every planted defect was found by 16-18 of 18 reviewer runs, and no real
+unplanted issues were graded there.
+
+**Second grader.** Claude Opus 5.5 graded all 569 findings blind (owner: Claude models instead of
+waiting for Codex). The two graders gave the same label and defect for 534 (93.8%). Counting only
+findings both agree on, recall stays 1.0 for every setup and seat recall is unchanged
+(Abliteration 0.917); means per replicate: findings 93 / 105 / 65 / 43, agreed FP 15.0 / 18.7 /
+9.7 / 12.3, agreed extra real issues 7.3 / 8.0 / 7.3 / 6.3, disputed 6.7 / 8.3 / 3.3 / 4.0
+(setups a / b / c / d). The single-reviewer conclusion holds. Opus also counted one real unplanted
+issue in set B (PR 07 `visit_count` counts ticket rows) that Sonnet called false positive.
+
+**Limitations.** Both graders are Claude models, and Opus is also a reviewer seat (grading was
+blind to reviewer identity). The OpenAI-family graders stalled for ~5.5 h with no output (Codex
+quota cooldown) and were cancelled. Three of the six seats and both graders are Claude models. Abliteration's model family is
+unknown. Synthetic defects planted by models are easier than real ones. No wall time or tokens were
+recorded. No human reference (owner decision).
+
+**Next.** A harder benchmark is needed before this says anything about diversity: real historical
+bugs (reverted or fixed-later commits) or subtler planted defects calibrated so a single reviewer
+finds ~50-70%, plus wall time per run and a non-Claude grader if one becomes available.
+
+## E9 — Dense vs lexical retrieval; dense backend shipped (2026-11-22)
+
+**Setup.** `research/eval/run_semantic.py` on the Ubuntu PC (16 CPU cores; the RX 9070 XT was not
+used). Same corpus text as lexical (record JSON + question wording, 731 records then). Models
+checked current on Hugging Face: Qwen3-Embedding-0.6B (Apache-2.0), microsoft/harrier-oss-v1-0.6b,
+BAAI/bge-m3 (MIT; revision 5617a9f6), google/embeddinggemma-2 (failed to load: missing image
+dependencies). Off-domain thresholds chosen on the v0 sets only, applied unchanged to blind v1.
+Results: `research/eval/semantic-results-v1.json` (produced by the first version of the script;
+the committed script also has hybrid sensitivity rows that were not run).
+
+| Arm (blind v1) | hit@3 | recall@8 | off-domain rejected (thresholded) | in-domain wrongly rejected | query ms (CPU) |
+|---|---|---|---|---|---|
+| lexical (IDF) | 26/30 | 0.589 | 3/10 | 0/30 | 60 |
+| Qwen3-Embedding-0.6B | 26/30 | 0.666 | 10/10 | 0/30 | 279 |
+| harrier-oss-v1-0.6b | 26/30 | 0.604 | 10/10 | 0/30 | 277 |
+| **bge-m3** | **29/30** | **0.674** | **10/10** | **0/30** | 1093 (p95 2566) |
+| hybrid RRF + dense gate | 27/30 | 0.674 | 10/10 | 0/30 | - |
+
+bge-m3 threshold: 0.5276 = midpoint between the highest v0 off-domain top-1 (0.485) and the lowest
+v0 in-domain top-1 (0.570). The margin is narrow; more off-domain queries may break it.
+
+**Shipped.** `tools/embed_server.py` runs bge-m3 (pinned revision) as a user systemd service on the
+Ubuntu PC, bound to its Tailscale address with a bearer token; it caches document embeddings per
+corpus hash (first build 12.6 min on CPU, then ~0.5 s per query from Windows). `tools/eprofiles.py`
+`ranked()` uses it when reachable and the revision matches the calibration, drops hits below the
+threshold, and otherwise falls back to lexical, reporting the backend in `meta.retrieval` /
+`pack.retrieval`. `EPROFILES_RETRIEVAL=lexical` forces lexical (unit tests do).
+
+**Integrated check (through `context`, as agents call it):** retrieval-v1 29/30 hit@3, recall@8
+0.67; retrieval-v0 10/10, 0.78; off-domain 0/18 queries return records (lexical: 11/18).
+
+**Threats.** 30 blind in-domain and 18 off-domain queries; one corpus. Any record edit changes the
+corpus hash, so the first query after an edit re-embeds everything (minutes); incremental
+embedding would fix that if it becomes a problem. The Windows tool depends on the Ubuntu PC for
+the better path; the fallback keeps it working, with the measured lexical quality.
+
+**Verdict.** Keep dense (bge-m3) as the default with lexical fallback.
+
+## E8 — Cross-family verification of extracted records (2026-11-21)
+
+**Setup.** No human review (owner decision). A verifier from a different model family (Codex
+gpt-6.2-sol, high effort) checked a seeded stratified sample (`research/verify/build_sample.py
+--seed 7`: 2 decisions + 1 method per engineer, 14 engineers, 42 records) against the raw
+collected source text: attribution, fidelity, basis, effectiveness, dates. Brief:
+`research/verify/VERIFY-BRIEF.md`; result: `research/verify/results-7.json`.
+
+**Result.** 8 supported, 20 minor-issue, 8 overstated, 2 misattributed, 4 insufficient-excerpt,
+0 unsupported. Material errors (overstated + misattributed): 10/42 (24%); any issue: 34/42.
+No record was invented; the failures are fidelity, not fabrication. Patterns: claims extend past
+the quoted passage (alternatives, numbers, later outcomes); tentative proposals recorded as
+decisions; team or agent-credited work recorded as the engineer's own; cross-case syntheses marked
+`explicit`; retrospective dates used as event dates. All 4 insufficient-excerpt verdicts came from
+the 1500-character window, so packages now carry the full source text.
+
+**Decision.** The sample rate is too high to trust unverified records, so every decision, method
+and evolution record is verified (271 more, 3 batches by engineer), fixed by a Claude fixer under
+`research/verify/FIX-BRIEF.md`, then the fixed records are re-verified by the cross-family
+verifier. The extraction brief gained "Fidelity rules" so new engineers start cleaner.
+
+**Full pass (all 313 decision, method and evolution records; sample + `results-all-{1,2,3}.json`).**
+
+| Package | Records | Supported | Minor | Overstated | Misattributed | Insufficient | Unsupported |
+|---|---|---|---|---|---|---|---|
+| sample-7 | 42 | 8 | 20 | 8 | 2 | 4 | 0 |
+| all-1 | 87 | 28 | 42 | 13 | 3 | 1 | 0 |
+| all-2 | 87 | 29 | 44 | 8 | 6 | 0 | 0 |
+| all-3 | 97 | 46 | 38 | 12 | 1 | 0 | 0 |
+| **Total** | **313** | **111 (35%)** | **144 (46%)** | **41 (13%)** | **12 (4%)** | **5** | **0** |
+
+Material errors across the corpus: 53/313 (17%), lower than the sample's 24%. By record type:
+methods 19/68 (28%, mostly cross-case syntheses marked explicit), decisions 24/160 (15%),
+evolution 10/85 (12%). Full source text removed most insufficient-excerpt verdicts (4/42 with a
+1500-character window vs 1/271 with the full text).
+Zero unsupported records across 313: the verbatim-quote check in `build_records.py` prevents
+fabrication; it cannot prevent over-reading.
+
+**Fix and re-verify.** Three Claude fixers handled 202 flagged records (`fixes-all-{1,2,3}.json`):
+200 fixed, 1 removed (a co-maintainer's commit recorded as Zechner's evolution), 1 kept against
+the verifier (its excerpt was cut off; the full post supports the record); within fixed records,
+several claims were kept by citing passages the verifier had not seen; 2 records were split out
+of records that mixed two decisions. Evidence grew from 357 to 418 records, all quotes verbatim
+in already-collected payloads; no new sources were collected. The same
+cross-family verifier then judged every fixed record fresh:
+
+| Round | Records | Supported | Minor | Material (overstated/misattributed/unsupported) |
+|---|---|---|---|---|
+| recheck-1 | 70 | 35 | 32 | 3 |
+| recheck-2 | 67 | 30 | 30 | 7 |
+| recheck-3 | 73 | 44 | 25 | 4 |
+| recheck-4 (fixes of the above) | 6 | 1 | 3 | 1 (+1 insufficient) |
+
+Material errors fell from 53/313 (17%) to 14/210 re-checked after one fix round (7%), then to 1 of
+6 after the next. The last 3 fixed records are marked `fixed-awaiting-recheck`; one more round was
+not run because each round now changes a handful of records and the status is visible to agents.
+Final state (731 records validated; 313 decision/method/evolution): 221 supported, 89 minor-issue
+(the issue text travels with the record in `context` and `trace`), 3 fixed-awaiting-recheck, 0
+known material errors. 25 comparisons citing corrected records were rewritten by a curator; no
+relation changed (overlaps narrowed), 2 swapped or added a record.
+
+**Threats.** One verifier model family: its own blind spots are untested (a second-family
+verifier on a sample would measure verifier agreement). Minor issues are mostly date and scope
+precision; they are disclosed, not fixed. The verifier sometimes consulted linked primary sources
+beyond the collected payloads (recheck-3), which is stricter than the collection, not looser.
+
+**Second-verifier agreement (2026-11-22).** Claude Sonnet 5.5 verified, blind, a seeded sample of
+45 records (3 per engineer) that Codex had passed (`agreement-sample-11.json`,
+`results-agree-11-sonnet.json`):
+
+| Codex \ Sonnet | supported | minor-issue | overstated |
+|---|---|---|---|
+| supported (37) | 20 | 17 | 0 |
+| minor-issue (8) | 2 | 5 | 1 |
+
+Identical verdicts 25/45; supported-vs-any-issue kappa ≈ 0.17. Both verifiers find no material
+error in 44/45 records; Sonnet found one (simon-willison-dec-0009: tool output framed as his
+labelling decision; fixed). So the post-fix material error rate is about 2% on this sample, while
+"minor issue" depends heavily on the verifier: treat it as a caveat, not a defect count. One
+Sonnet pattern was an artifact of the package format: it flagged `superseded` records as lacking a
+later source, but every superseded record links its successor (checked by script); packages show
+one record at a time. Caveat: Sonnet is the extractor's family; Gemini and Grok were disabled in
+the orchestrator, so no third family was available.
+
+**Verdict.** Keep cross-family verification as a required step after extraction: it found real
+over-reading in 17% of records that the verbatim-quote check cannot catch, and two fix rounds
+removed nearly all of it without human review.
+
+## E7 — IDF + stemming, calibrated thresholds, blind evaluation (2026-11-21)
+
+**Why.** With 15 engineers, raw word overlap matched off-domain queries on single generic words
+("plan", "write").
+
+**Change.** IDF-weighted scoring with light suffix stemming. Thresholds come from data
+(`research/eval/calibrate.py` → `calibration.json`), not guesses: `min_terms` = the fewest distinct
+query words any labelled relevant record matched (2); a score threshold only if off-domain and
+in-domain scores separate.
+
+**Blind labels.** Another agent wrote 30 in-domain queries with relevance labels
+(`retrieval-v1.json`) and 10 off-domain queries (`offdomain-v1.json`) without seeing the taxonomy.
+
+| Set | hit@3 | mean recall@8 |
+|---|---|---|
+| Own labels v0 (10) | 9/10 | 0.97 |
+| Blind labels v1 (30) | 26/30 | 0.58 |
+
+Off-domain: 11/18 queries still return records (e.g. "fix the rate on my mortgage", "write a cover
+letter"). Scores do not separate (off-domain ceiling 9.43 > in-domain floor 4.09), so no score
+threshold is applied.
+
+**Bug found by the blind set.** The first blind run scored 0/30: once the research-gap cap was
+removed (E6), the context header listed every gap and filled the whole budget. The header now
+carries `research_gap_count`; the gaps stay available via `profile`.
+
+**Verdict.** Keep IDF + calibration. The gap between own and blind labels (0.97 vs 0.58 recall)
+confirms E4's threat: own labels overstated quality. Lexical retrieval cannot reject off-domain
+queries or find paraphrases. Next: a semantic retrieval experiment (embeddings vs lexical on the
+blind set, off-domain rejection rate as a second metric), run on the Ubuntu PC.
+
+## E6 — Removing unevidenced limits; /wwtd; roster discovery (2026-11-21)
+
+**Owner rule:** no caps or limits without evidence that they are needed.
+
+**Removed:** item and request defaults in the collector and discovery (now optional flags; the server's own rate-limit headers govern), the 120 s ceiling on rate-limit waits (we now wait for GitHub's reset time), title, error and HTML truncation, the cap of 6 repos per engineer and the 365-day activity window (all own non-fork repos, archived ones marked, with full pagination), the result limits in the CLI and MCP (records, search, context, `max_questions`), the 2-comparison / 40% sub-budget in context packs, top-3 records and top-4 evidence per option, the length caps on logged decisions, and summary truncation. In the advisor, the invented numeric score weights, the 60-day volatility window with its "≥2 changes" warning, and the 1.0 "clear choice" margin are replaced by the `docs/EVIDENCE.md` tiers and factual change dates.
+
+**Kept, with evidence:**
+- GitHub search 10-page loop: page 11 returns HTTP 422 "Only the first 1000 search results are available" (checked live 2026-11-21).
+- Question relevance filter (0.5 × best): E4 measured unrelated comparisons being attached without it.
+- Context `max_chars` budget (default 6000, `0` = none): `docs/AGENT-INTERFACE.md` requires strict context budgets. The default matches the E2 measurement (packs of about 1.4k tokens).
+- Excluding forks from discovery: attribution rule (a fork is not the engineer's own work).
+- Bounded retries on 5xx and network errors (4 attempts with backoff): unbounded retries against a server that is down would hang the run. Rate-limit responses now wait for the server's reset instead.
+
+**Effect on /wwtd:** with tiers instead of invented weights, every current fork is `no-clear-choice`. All options are explicit statements and none has tested effectiveness. The earlier "clear choice" on model pinning came from the weights, not the evidence.
+
+**Discovery for the 13 unresearched engineers** (`tools/discover.py --all-unresearched`, live GitHub API and first-party sites): 1,835 candidate sources were added using about 75 requests in total. All 13 GitHub accounts resolve to the roster names. Four sites advertise feeds (antfu.me, simonwillison.net, steipete.me, mitchellh.com). The GitHub profiles carry an `identity_check` block. Nothing is marked as evidence. Thin own-repo footprints: Anders Hejlsberg (4 repos; work lives in org repos), DHH (8; work in rails/basecamp orgs), Linus Torvalds (9; the GitHub repo is a mirror and discussion happens on mailing lists). These need org-repo and mailing-list adapters.
+
+## E5 — Decision tools for agents (2026-11-21)
+
+**Question.** Can an agent get from 'I face decision X under constraints Y' to a grounded, testable decision through the engine, and report back?
+
+**Built.** `tools/advisor.py` with `decide`, `record_decision` (decision, then outcome by `decision_id`) and `request_gap`, exposed in the CLI and as MCP tools with read-only/local-write annotations. Suggestions are rule-based (see `docs/AGENT-INTERFACE.md`).
+
+**Measured.**
+- `decide` output for a two-question decision: about 13 KB (~3.3k tokens). Off-domain decisions return `unmatched` with no suggestion.
+- A word-overlap constraint matcher produced noise ("only", "models", "prs") on the first realistic decision. **Removed.** Fit to constraints is left to the calling agent.
+- A test exposed a **temporal leak**: `--as-of 2026-10-01` still returned Theo's 'name models by family' method, because one of its evidence items predated the cut-off while its wording came from later tstack evidence. `knowable()` is now strict: all cited evidence must be published by `as_of`.
+- **Usability check (1 run, claude-sonnet-5-5 as consumer).** Scenario: set up review of agent PRs with only Anthropic and OpenAI available and same-day merges. The agent spotted that Theo's council needs three providers and Poteto's panel needs a Gemini seat. It chose a two-family panel with a capped loop and severity triage, cited 5 record ids, proposed a scaled-down cmp-0001 test, and produced a `record-decision` payload that validated without changes. One misreading: it said Poteto's panel runs at max effort, but her current defaults cap at xhigh. Attribution-wise it described the sources as 'low-confidence, self-reported' and claimed no endorsement.
+
+**Verdict.** Useful enough to keep. Next: try the MCP route from a live Claude Code / T3 Code session in another repo. Measure whether `decide` changes decisions versus no tool on a set of real decisions, using logged outcomes. Make volatility and current-default details harder to misread (e.g. put the latest effective state first in each option).
+
+## E4 — Engineering buckets and cross-engineer comparisons (2026-11-21)
+
+**Question.** Does sorting decisions and methods into buckets of decision questions (1) make alignment and difference between engineers visible, and (2) improve retrieval?
+
+**Setup.** `taxonomy/buckets.json`: 12 buckets and 18 questions, grown from the 27 existing decisions and methods. Every decision and method is tagged with `questions`. `comparisons/comparisons.jsonl` has 5 comparisons (`basis: inferred`), one per question where both engineers have records. New commands `buckets` and `compare`, plus MCP tools. Search text now includes the bucket and question wording and keywords. Context packs lead with up to 2 relevant comparisons.
+
+**Coverage (Theo + Poteto).** 5 questions compared: review-who and model-defaults are `partially-aligned`/`context-dependent`, model-pinning `differs`, ask-or-decide and capability-distribution `partially-aligned`. 13 questions have only one engineer. Those are research targets, e.g. Theo on orchestration, Poteto on proof, autonomy limits and attribution.
+
+**Retrieval** (`research/eval/retrieval-v0.json`, 10 hand-labelled queries, `run_retrieval.py`):
+
+| | relevant record in top 3 | mean recall within top 8 |
+|---|---|---|
+| Before buckets | 8/10 | 0.67 |
+| After buckets | 9/10 | 0.97 |
+
+Comparisons attached to packs: plausible for 8/10 queries. One is spurious ("API throttling" got the capability-distribution comparison because a lexically matching MCP record ranked first) and one is borderline.
+
+**Threats.** The same author (me) wrote the question keywords, the record tags and the query labels, so the gain is likely overstated. The labels need re-doing blind by someone who has not seen the taxonomy. Raw word-overlap scoring still favours long records: "autonomous agent reviews and merges its own PR" still ranks Poteto's orchestration records first.
+
+**Verdict.** Keep. The taxonomy is cheap, validated (unknown question ids, comparisons citing untagged records and single-engineer comparisons all fail `validate`), and it already turned up one tagging inconsistency. Next: blind query labels; normalise scores by record length; test the comparison hypotheses, starting with cmp-0001 (reviewer setups on planted defects), which also covers cmp-0004.
+
+## E3 — Held-out prediction, MCQ v0 (2026-11-21) — INVALID DESIGN
+
+Details: `research/eval/heldout-mcq-v0.json`.
+
+**Setup.** 6 decisions dated after the model's knowledge cutoff (June 2026), 4 options each. The baseline got no context. The context arm got `context --as-of <day before>` packs.
+
+**Result.** Baseline 6/6, context 5/6. **No conclusion.** Threats:
+1. The correct options were more specific than the distractors. The baseline's own reasons cite that specificity.
+2. All six packs sat in one prompt, so a later question's pack exposed an earlier question's answer. The context arm noticed and used it.
+3. n=6 with one run per arm.
+
+**One useful signal.** The context arm missed Q2 by anchoring on the latest snapshot ("panels at high"). For an engineer who changes defaults within days (5 model-default changes in 2 months), a profile can pin the agent to a state that is already stale. Context packs should show how fast an engineer changes, not only the latest state.
+
+**Next design (v1).** Open-ended prediction ("what will they do, and why"), graded blind by a different model family against a rubric from the held-out record. One question per prompt. Length-matched options if MCQ is kept. At least 20 items across both engineers, 3 runs per arm. Also an engineering-task arm: does the pack change the quality of a real decision, judged against later outcomes, not only whether it predicts the engineer?

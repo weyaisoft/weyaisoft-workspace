@@ -29,6 +29,12 @@ Public acceptance or deployment is evidence of use, not validation. A performanc
 
 Life-cycle changes must link prior and newer IDs. **No overwriting history to erase contradictions.**
 
+## Buckets and comparisons
+
+Decisions and methods carry `questions`: ids from `taxonomy/buckets.json`. A record answers a question only if its choice would be a valid answer to that exact question. Bucket by the problem being decided, not by technology.
+
+When two or more engineers have records for one question, write a comparison in `comparisons/comparisons.jsonl`: each engineer's position (record ids, stance, context, effectiveness evidence), the relation (`aligned`, `differs`, `partially-aligned`, `context-dependent`), what they share, each differing variable, a hypothesis and a test design. Comparisons are always `basis: inferred` and are E-Profiles' reading, not either engineer's view. A difference is a hypothesis to test. It never shows that one method is better until a test result is recorded. Different contexts often explain a difference better than different preferences, so record the context.
+
 ## Minimum reference
 
 Every claim/decision/method/evolution event references one or more `evidence_ids`, except explicit research-gap records. An evidence record includes source id, canonical URL/permalink or immutable revision, attribution, dates, locator and citation-safe extract/summary.

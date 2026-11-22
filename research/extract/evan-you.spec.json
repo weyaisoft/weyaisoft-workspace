@@ -1,0 +1,669 @@
+{
+  "engineer_id": "evan-you",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "evan-you-ev-0001",
+      "url": "https://github.com/vuejs/rfcs/pull/17#issuecomment-468334815",
+      "basis": "explicit",
+      "attribution": "Issue comment by yyx990803 on his own RFC PR vuejs/rfcs #17 (Class API proposal)",
+      "locator": "issue comment replying to a question about Vue.extend vs classes",
+      "summary": "While the Class API RFC was open, says Vue.extend keeps working as part of the object-based API, but TypeScript users are recommended to use classes in v3 because that is where type-inference work will focus.",
+      "quote": "recommended to use classes in v3",
+      "limitations": [
+        "Stance at RFC stage, before team decision; reversed three months later (evan-you-ev-0002)."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0002",
+      "url": "https://github.com/vuejs/rfcs/pull/17#issuecomment-494242121",
+      "basis": "explicit",
+      "attribution": "Issue comment by yyx990803 on his own RFC PR vuejs/rfcs #17; the PR body was edited to point to this comment",
+      "locator": "comment sections 'Why', 'Problems with the current Class proposal', 'The Replacement: Composition Functions'",
+      "summary": "Drops the Class API proposal. Reasons: unresolved edge cases and spec reliance (stage-2 decorators out of sync with TypeScript), props typing needs either redundant double declaration or decorators, reserved-method namespace, Proxy-as-this implementation complexity and non-tree-shakable conversion code; gains judged questionable. Composition functions (from RFCs #22/#23, inspired by React Hooks) replace it; shipping both would mean three ways to do the same thing.",
+      "quote": "Shipping both composition functions and Class API essentially results in 3 ways of doing the same thing - this is something we want to avoid at all costs.",
+      "limitations": [
+        "Written in the first person plural ('we'); it is his comment but states a team position."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0003",
+      "url": "https://github.com/vuejs/rfcs/pull/294",
+      "basis": "explicit",
+      "attribution": "RFC PR opened by yyx990803 (vuejs/rfcs #294), merged 2021-04-28",
+      "locator": "PR body",
+      "summary": "RFC PR body: drop the IE11 support plan for Vue 3 and backport compatible features to Vue 2.7. Directs feedback to a separate GitHub Discussions thread instead of PR comments, for branched discussion and a clearer PR edit history.",
+      "quote": "Please use the discussion thread linked above to provide feedback, as it provides branched discussions that are easier to follow.",
+      "limitations": [
+        "The PR body follows the RFC template; the discussion-thread instruction may be template text rather than his own wording. Discussion #296 itself was not collected."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0004",
+      "url": "https://github.com/vuejs/rfcs/blob/c787b105f7561315b7c14f44399b96cc1654672e/active-rfcs/0038-vue3-ie11-support.md",
+      "basis": "explicit",
+      "attribution": "RFC file added by yyx990803 in commit c787b105 (merge of #294, 2021-04-28); collected at that commit",
+      "locator": "sections Motivation, The cost of supporting IE11 in Vue 3, For those who absolutely need IE11 support",
+      "summary": "The original plan was to stabilise Vue 3 and add IE11 support later. Dropped because Proxy-based reactivity cannot be polyfilled, so IE11 would need a second ES5 getter/setter implementation with different behaviour; the planned dev-build hybrid that warns about non-IE11 usage risked dev/prod differences; the burden would last the whole major and leak to library authors; IE11 usage below 1% and Microsoft and WordPress dropping it. Recommends Vue 2 for IE11 users, with features backported in 2.7.",
+      "quote": "Vue 3 leverages ES2015 Proxies for a more performant and complete reactivity system, which cannot be polyfilled in IE11.",
+      "event_at": "2021-04-02",
+      "published_at": "2021-04-28",
+      "limitations": [
+        "Usage and ecosystem figures are cited links from 2021, not re-checked.",
+        "Written as 'we' (team voice) in his RFC."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0005",
+      "url": "https://github.com/vuejs/rfcs/discussions/369",
+      "basis": "explicit",
+      "attribution": "GitHub Discussion opened by yyx990803; the drop rationale is his comment discussioncomment-5059028, shown on the collected page under 'yyx990803 Feb 21, 2023 Maintainer Author' (evan-you-ev-0016)",
+      "locator": "discussion comment 5059028, sections 'The Rationale' and 'Migration Plans'",
+      "summary": "Drops Reactivity Transform (refs without .value via compiler macros) after shipping it as experimental. Reasons: without .value it is harder to tell what is tracked; using it only inside SFCs creates inconsistent mental models; conversion between reactive variables and raw refs confuses beginners; and above all the risk of fragmentation because it distorts JavaScript semantics. Migration: codemod to plain Composition API, the feature lives on in the external Vue Macros package, deprecated in 3.3 and removed from core in 3.4.",
+      "quote": "we believe landing it as a stable feature would result in more issues than benefits",
+      "event_at": "2023-02-21",
+      "published_at": "2021-11-26",
+      "limitations": [
+        "Collected as a single HTML page of discussion #369, not the comment permalink; the page shows the RFC body and a subset of comments.",
+        "States 'consensus from the team'; the comment is his, the decision is the team's."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0006",
+      "url": "https://github.com/vuejs/rfcs/pull/420",
+      "basis": "observed",
+      "attribution": "RFC PR opened by yyx990803 (vuejs/rfcs #420, 'Reactivity Transform'), closed without merge 2023-03-26",
+      "locator": "PR metadata and body",
+      "summary": "The Reactivity Transform RFC PR was opened 2021-12-12 and closed unmerged 2023-03-26, about a month after the drop comment in discussion #369.",
+      "quote": "Rendered (for linking to specific sections)",
+      "limitations": [
+        "Body only links to the discussion and rendered file; no rationale in the PR itself. Who closed it is not in the payload."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0007",
+      "url": "https://github.com/vuejs/core/pull/9674",
+      "basis": "explicit",
+      "attribution": "PR opened by yyx990803 (vuejs/core #9674); merged 2023-11-25",
+      "locator": "PR body sections 'Overall 44% Faster SFC Compilation' and 'Twice as Fast Parsing'",
+      "summary": "Rewrites the template parser: the old recursive-descent parser with many regular expressions and lookahead searches is replaced by a finite-state-machine tokenizer forked from htmlparser2 with linear iteration. Codegen line/column and source-map work optimised after profiling. Benchmark on all 225 SFCs of the Elk app with warmup and repeated runs: 44% faster SFC compilation; the PR notes the benchmark excludes CSS, bundling and minification.",
+      "quote": "The parser is rewritten from the ground up and is twice as fast",
+      "limitations": [
+        "Benchmark numbers are the author's own runs; no independent replication collected.",
+        "Who merged the PR is not in the collected payload (merge time only)."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0008",
+      "url": "https://github.com/vuejs/core/pull/10397",
+      "basis": "explicit",
+      "attribution": "PR opened by yyx990803 (vuejs/core #10397); merged 2024-02-25",
+      "locator": "PR body sections intro, Memory Usage Improvements, Performance Comparison",
+      "summary": "Refactors reactivity to version counting plus a doubly-linked list of dependencies, inspired by Preact signals; fixes computed bugs and makes four open PRs stale. Computeds subscribe lazily and unsubscribe when they lose subscribers, so they are garbage-collected more reliably (including SSR). Reports memory for 1000 refs/2000 computeds/1000 effects going from 1426k to 631k (-56%) and benchmark gains, with full before/after benchmark tables in the PR.",
+      "quote": "This PR refactors the core reactivity system to use version counting and a doubly-linked list data structure inspired by",
+      "limitations": [
+        "Benchmarks are the author's own synthetic cases; no independent replication collected.",
+        "Who merged the PR is not in the collected payload (merge time only)."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0009",
+      "url": "https://github.com/vuejs/core/pull/11067",
+      "basis": "explicit",
+      "attribution": "PR opened by yyx990803 (vuejs/core #11067); merged 2024-06-04",
+      "locator": "PR body",
+      "summary": "Replaces compiler static node hoisting with caching per component instance. Hoisting was meant to reuse nodes and give a diffing fast path, but because the vdom attaches real DOM to VNodes each instance cloned the hoisted nodes anyway, and hoisting could keep the first owner instance in memory forever (#5256). Cached nodes are now lazily created per instance and collected on unmount. Codegen changes significantly but is meant to be backwards compatible; shipped in a minor to get alpha/beta testing time.",
+      "quote": "Node hoisting has created various issues in the past.",
+      "limitations": [
+        "Who designed the original hoisting is not established in collected sources.",
+        "Who merged the PR is not in the collected payload (merge time only)."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0010",
+      "url": "https://github.com/vitejs/vite/pull/4371",
+      "basis": "explicit",
+      "attribution": "PR opened by yyx990803 (vitejs/vite #4371), merged 2021-07-27",
+      "locator": "PR body",
+      "summary": "Ran a simple benchmark minifying Tailwind's CDN build: esbuild 223ms vs clean-css 1333ms, output 2894kb vs 2865kb. Switches CSS minification to esbuild, deprecating build.cleanCssOptions; also removes an option, a dependency and its typings.",
+      "quote": "is almost ~6x the speed while producing only ~1% larger output",
+      "limitations": [
+        "Single input file benchmark, one run reported.",
+        "Who merged the PR is not in the collected payload (merge time only)."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0011",
+      "url": "https://github.com/vitejs/vite/pull/5041",
+      "basis": "explicit",
+      "attribution": "PR opened by yyx990803 (vitejs/vite #5041), merged 2021-09-23",
+      "locator": "PR body and Caveats",
+      "summary": "Defaults build.minify to esbuild instead of terser, citing an external minification benchmark (20-40x faster, 1-2% worse compression), and warns when terserOptions was set. Caveat: esbuild 0.13's optionalDependencies install makes Yarn download binaries for all platforms; suggests encouraging npm/pnpm and switching the Vite repo itself to pnpm.",
+      "quote": "which is 20 ~ 40x faster than terser and only 1 ~ 2% worse compression",
+      "limitations": [
+        "Speed/size figures come from a third-party benchmark he linked, not from his own measurement.",
+        "Who merged the PR is not in the collected payload (merge time only)."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0012",
+      "url": "https://github.com/vitejs/vite/pull/5060",
+      "basis": "observed",
+      "attribution": "PR opened by yyx990803 (vitejs/vite #5060, 'workflow: switch to pnpm'), merged 2021-09-24",
+      "locator": "PR metadata (body empty)",
+      "summary": "Switches the Vite repository to pnpm one day after #5041 suggested it.",
+      "quote": null,
+      "limitations": [
+        "Empty PR body; no stated rationale in this PR. Link to #5041's caveat is by timing and wording, an inference.",
+        "Who merged the PR is not in the collected payload (merge time only)."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0013",
+      "url": "https://github.com/rolldown/rolldown/issues/543",
+      "basis": "explicit",
+      "attribution": "Issue opened by yyx990803 (rolldown/rolldown #543, 'Migrate from Yarn / Lerna to pnpm'), closed 2024-03-14",
+      "locator": "issue body",
+      "summary": "Lerna and Yarn were used in Rolldown for legacy reasons; pnpm's old Docker issues should no longer apply (per Brooooooklyn); asks to investigate whether pnpm improves CI time.",
+      "quote": "Lerna was used for legacy reasons but is actually no longer necessary.",
+      "limitations": [
+        "Whether the migration happened and whether CI time improved is not in the collected payload."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0014",
+      "url": "https://github.com/yyx990803/vite-vs-next-turbo-hmr/blob/9af462198add1ebff886e1038a3ad39a5f42cf71/README.md",
+      "basis": "explicit",
+      "attribution": "README in his own repo yyx990803/vite-vs-next-turbo-hmr, commit 9af46219 by yyx990803 (2022-10-28)",
+      "locator": "README sections Methodology (step 4), Numbers, Notes",
+      "summary": "HMR benchmark of Vite vs Next+turbopack: 1000 generated components, client-mode Next for parity, Vite switched to an swc React refresh plugin so both use the same transforms, a separate watcher process timestamps the file change and the rendered Date.now() marks completion; 5 runs on an M1 MacBook Pro. States that Vite's default React plugin uses Babel because swc adds 58MB install weight (Vite itself 19MB) for marginal HMR improvement.",
+      "quote": "using swc results in 58MB of extra install weight (when Vite itself is 19MB) for marginal HMR improvement",
+      "event_at": "2022-10-28",
+      "published_at": "2022-10-28",
+      "limitations": [
+        "Collected at commit 9af46219; later commits by other contributors changed the setup. Numbers are single-machine."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0015",
+      "url": "https://github.com/vuejs/rfcs/pull/17",
+      "basis": "explicit",
+      "attribution": "PR body of vuejs/rfcs #17, opened by yyx990803; PR closed unmerged 2019-05-21 and titled '[Abandoned] Class API proposal'",
+      "locator": "PR body (as edited after the drop)",
+      "summary": "The Class API RFC PR body links the rendered proposal and states that the proposal has been dropped, pointing to his drop comment (evan-you-ev-0002).",
+      "quote": "Update: this proposal has been dropped.",
+      "event_at": "2019-05-21",
+      "limitations": [
+        "Who edited the body and when is not in the payload; the close date 2019-05-21 matches the drop comment."
+      ]
+    },
+    {
+      "id": "evan-you-ev-0016",
+      "url": "https://github.com/vuejs/rfcs/discussions/369",
+      "basis": "explicit",
+      "attribution": "Comment by yyx990803 dated Feb 21, 2023 on the collected discussion #369 page (discussioncomment-5059028)",
+      "locator": "comment header and opening sentence; section 'The Rationale'",
+      "summary": "He announces that the RFC is being dropped with consensus from the team, and that Reactivity Transform had been shipped as experimental to gather feedback from real-world usage.",
+      "quote": "we are officially dropping this RFC with consensus from the team",
+      "event_at": "2023-02-21",
+      "published_at": "2023-02-21",
+      "limitations": [
+        "Page-level capture of the discussion, not the comment permalink.",
+        "Team decision announced by him, not a personal decision."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "evan-you-dec-0001",
+      "problem": "Give Vue 3 components better TypeScript inference (Class API RFC stage).",
+      "constraints": [
+        "Vue 2 object-based API (Vue.extend) must keep working"
+      ],
+      "alternatives": [
+        "Keep only the object-based API"
+      ],
+      "choice": "In his proposed Class API RFC, recommend classes to TypeScript users in v3, with Vue.extend continuing to work as part of the object-based API.",
+      "rationale": "His comment: classes are where future type-inference work would focus.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0001",
+        "evan-you-ev-0002",
+        "evan-you-ev-0015"
+      ],
+      "event_at": "2019-02-28",
+      "published_at": "2019-02-28",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Proposal withdrawn 2019-05-21 in his comment announcing the drop (evan-you-ev-0002) and the edited, closed PR (evan-you-ev-0015); see evan-you-dec-0002.",
+      "questions": [
+        "q-api-redundancy"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0002",
+      "problem": "Choose Vue 3's new component authoring API given the Class API's typing and implementation problems.",
+      "constraints": [
+        "Existing object-based options API stays",
+        "Stage-2 decorators out of sync with TypeScript",
+        "Proxy used as this for reactivity tracking"
+      ],
+      "alternatives": [
+        "Class API with prop decorators",
+        "Class API with generic Props argument (double declaration)"
+      ],
+      "choice": "Announce (in team voice) the withdrawal of his Class API RFC; composition functions, from the APIs proposed in RFCs #22/#23, presented as the better direction at that point, with a separate RFC to formally introduce them.",
+      "rationale": "Per his comment: the Class API did not achieve better TypeScript support, complicated the internals (Proxy as this, non-tree-shakable conversion code) and did not improve logic composition; shipping both would give three ways to do the same thing.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0002",
+        "evan-you-ev-0015"
+      ],
+      "event_at": "2019-05-21",
+      "published_at": "2019-05-21",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": "evan-you-dec-0001",
+      "outcome": "Class API PR closed unmerged 2019-05-21. Later Composition API RFCs (#42, #78) exist but were not collected, so adoption of the proposed API is not established here.",
+      "questions": [
+        "q-api-redundancy"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0003",
+      "problem": "Whether Vue 3 should still deliver the planned IE11 support.",
+      "constraints": [
+        "Proxy-based reactivity cannot be polyfilled",
+        "Commitment would last the whole major version",
+        "Library authors would inherit the choice"
+      ],
+      "alternatives": [
+        "Ship a second ES5 getter/setter build of Vue 3",
+        "Dev build mixing Proxy and ES5 implementations that warns about non-IE11 usage"
+      ],
+      "choice": "Propose, in an RFC he opened 2021-04-02 (team voice), dropping the IE11 support plan for Vue 3, recommending Vue 2 for IE11 users and redirecting effort to backporting compatible features to Vue 2.7; listed backport candidates (Composition API plugin merge, script setup, emits, typings, Vite support) were explicitly tentative.",
+      "rationale": "Behaviour inconsistencies between Proxy and ES5 builds, dev/prod risk, long-term maintenance burden, leak to library authors, IE11 below 1% and declining; supporting it would prolong its life.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0003",
+        "evan-you-ev-0004"
+      ],
+      "event_at": "2021-04-02",
+      "published_at": "2021-04-02",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "RFC PR #294 merged 2021-04-28 (accepted). The backport list was to be finalised in a separate RFC; whether 2.7 shipped each item was not collected.",
+      "questions": [
+        "q-legacy-compat"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0004",
+      "problem": "Users find .value on refs cumbersome; Reactivity Transform (compiler macros for refs without .value) had shipped as experimental.",
+      "constraints": [
+        "Feature already used by some users",
+        "External functions still expect raw refs"
+      ],
+      "alternatives": [
+        "Stabilise Reactivity Transform in core"
+      ],
+      "choice": "Vue team decision, announced by him on 2023-02-21: drop the RFC; deprecate in 3.3, remove from core in 3.4, point users to a codemod or the external Vue Macros package.",
+      "rationale": "Per his comment: hidden tracking without .value, inconsistent mental models when used only inside SFCs, extra ref conversion to learn, and above all ecosystem fragmentation from semantics that distort JavaScript.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0005",
+        "evan-you-ev-0016",
+        "evan-you-ev-0006"
+      ],
+      "event_at": "2023-02-21",
+      "published_at": "2023-02-21",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "RFC PR #420 closed unmerged 2023-03-26. The 3.3/3.4 deprecation and removal were plans in the comment; release sources were not checked.",
+      "questions": [
+        "q-api-redundancy",
+        "q-feature-withdrawal",
+        "q-build-vs-ecosystem"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0005",
+      "problem": "Pick Vite's default minifiers for JS and CSS.",
+      "constraints": [
+        "Build speed versus output size",
+        "Yarn installs all esbuild platform binaries (caveat for JS change)"
+      ],
+      "alternatives": [
+        "terser (JS)",
+        "clean-css (CSS)"
+      ],
+      "choice": "Use esbuild by default for CSS minification (2021-07, deprecating build.cleanCssOptions) and for JS minification (2021-09, warning if terserOptions set).",
+      "rationale": "CSS: ~6x faster for ~1% larger output, also removes an option and a dependency. JS: 20-40x faster for 1-2% worse compression (third-party benchmark).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0010",
+        "evan-you-ev-0011"
+      ],
+      "event_at": "2021-09-23",
+      "published_at": "2021-09-23",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Both PRs merged. Current Vite defaults not checked.",
+      "questions": [
+        "q-artifact-size",
+        "q-preset-defaults"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0006",
+      "problem": "Which transform Vite's default React plugin should use for JSX and HMR.",
+      "constraints": [
+        "Install weight of the default toolchain"
+      ],
+      "alternatives": [
+        "swc (used by turbopack and by an optional plugin)"
+      ],
+      "choice": "States in his benchmark README that Vite's default React plugin uses Babel rather than swc; for this benchmark he used an swc React refresh plugin so Vite and turbopack use the same transforms.",
+      "rationale": "swc adds 58MB of install weight (Vite itself is 19MB) for marginal HMR improvement.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0014"
+      ],
+      "event_at": null,
+      "published_at": "2022-10-28",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "When or by whom the Babel default was originally chosen is not in the source; the plugin's own repository was not collected.",
+      "questions": [
+        "q-build-toolchain",
+        "q-preset-defaults"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0007",
+      "problem": "Compiler static node hoisting kept owner instances in memory and gave little real reuse.",
+      "constraints": [
+        "vdom attaches actual DOM to VNodes",
+        "Generated code must stay backwards compatible"
+      ],
+      "alternatives": [
+        "Keep module-level hoisting and patch the leak (#10959 attempted a related fix)"
+      ],
+      "choice": "Replace hoisting with lazily created per-instance caching collected on unmount; ship in a minor with alpha/beta time.",
+      "rationale": "Hoisting already cloned nodes per instance, so caching per instance gives the same reuse without the memory issue.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0009"
+      ],
+      "event_at": "2024-06-04",
+      "published_at": "2024-06-04",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2024-06-04; closes #5256, #9219, #10959. Post-release effect not collected.",
+      "questions": [
+        "q-rewrite-strategy"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0008",
+      "problem": "The Vue template parser (recursive descent with many regular expressions and lookahead searches) was slow.",
+      "constraints": [
+        "Benchmarked on all 225 SFCs of a real app before merge"
+      ],
+      "alternatives": [],
+      "choice": "Rewrite the parser from the ground up as a finite-state-machine tokenizer forked from htmlparser2 with linear iteration (PR opened 2023-11-25).",
+      "rationale": "Linear parsing with minimal lookahead; the PR reports the parser twice as fast and SFC compilation 44% faster on its benchmark.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0007"
+      ],
+      "event_at": "2023-11-25",
+      "published_at": "2023-11-25",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2023-11-25 (merger not in the payload). Gains are his own benchmark; the reactivity refactor is a separate record (evan-you-dec-0010).",
+      "questions": [
+        "q-rewrite-strategy"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0009",
+      "problem": "Monorepo package manager for Vite (2021) and Rolldown (2024).",
+      "constraints": [
+        "Yarn downloads all esbuild platform binaries (#5041 caveat)",
+        "Earlier pnpm Docker issues (Rolldown)"
+      ],
+      "alternatives": [
+        "Yarn",
+        "Lerna (Rolldown)"
+      ],
+      "choice": "Vite: opened #5060 'workflow: switch to pnpm', merged 2021-09-24 (observed). Rolldown: opened issue #543 (2024-03-11) proposing a move from Yarn/Lerna to pnpm and asking to investigate whether it improves CI time.",
+      "rationale": "Rolldown (explicit): Yarn and Lerna were kept only for legacy reasons and old pnpm Docker issues should no longer apply. Vite (inferred): #5060 has no body; #5041's Yarn caveat a day earlier is the likely trigger.",
+      "basis": "observed",
+      "evidence_ids": [
+        "evan-you-ev-0011",
+        "evan-you-ev-0012",
+        "evan-you-ev-0013"
+      ],
+      "event_at": "2021-09-24",
+      "published_at": "2021-09-23",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Vite #5060 merged 2021-09-24. Rolldown #543 closed 2024-03-14; no migration PR collected, so the Rolldown switch is a proposal here, not a confirmed change.",
+      "questions": [
+        "q-workspace-tooling"
+      ]
+    },
+    {
+      "id": "evan-you-dec-0010",
+      "problem": "Vue's reactivity system had computed bugs and computeds that were not reliably garbage-collected.",
+      "constraints": [
+        "Changes limited to @vue/reactivity; Vue core's public API surface unaffected"
+      ],
+      "alternatives": [],
+      "choice": "Refactor reactivity to version counting plus a doubly-linked dependency list inspired by Preact signals, with lazily subscribing computeds (PR opened 2024-02-24).",
+      "rationale": "Per the PR: fixes computed bugs, lowers memory (reported -56% on a synthetic case) and makes computed GC more reliable; four open PRs are closed as stale.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0008"
+      ],
+      "event_at": "2024-02-25",
+      "published_at": "2024-02-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2024-02-25 (merger not in the payload). Reported gains are his own synthetic benchmarks. The PR does not describe the stale PRs as a rejected alternative.",
+      "questions": [
+        "q-rewrite-strategy"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "evan-you-meth-0001",
+      "name": "Justify performance and tooling changes with a stated benchmark in the PR",
+      "description": "Documented examples: his PRs carry before/after numbers with the workload named (all 225 SFCs of a real app with warmup and repeated runs; synthetic ref/computed/effect graphs with memory totals; a single Tailwind CDN file), and the compiler PR states what its benchmark excludes. A cross-tool comparison got its own public repo with generated components, equalised transforms and a separate timestamping process. Not every PR states its benchmark's scope.",
+      "basis": "observed",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "evan-you-ev-0007",
+        "evan-you-ev-0008",
+        "evan-you-ev-0010",
+        "evan-you-ev-0014"
+      ],
+      "conditions": [
+        "Framework and build-tool internals, 2021-2024",
+        "Author's own machines; no independent replication collected"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof",
+        "q-alternative-evaluation"
+      ]
+    },
+    {
+      "id": "evan-you-meth-0002",
+      "name": "Public RFCs with discussion threads, experimental release and written withdrawals (Vue examples)",
+      "description": "Inferred pattern from separate Vue cases: the IE11 RFC PR he opened routes feedback to a branched Discussions thread; Reactivity Transform shipped as experimental to gather real-world feedback and was then dropped in his comment announcing team consensus, with reasons and a migration plan; the Class API RFC was withdrawn in his comment listing the problems and the replacement direction, and the PR body was updated to point to it. Not shown to be a general written process.",
+      "basis": "inferred",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "evan-you-ev-0002",
+        "evan-you-ev-0015",
+        "evan-you-ev-0003",
+        "evan-you-ev-0005",
+        "evan-you-ev-0016"
+      ],
+      "conditions": [
+        "Vue core team RFC process, 2019-2023",
+        "Large user base giving feedback"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-alternative-evaluation"
+      ]
+    },
+    {
+      "id": "evan-you-meth-0003",
+      "name": "Stage risky changes and withdrawals across releases (two Vue cases)",
+      "description": "Inferred common pattern from two cases: his compiler PR (#11067) proposes shipping a large codegen change in a minor to get alpha/beta testing time; the team's Reactivity Transform plan he announced deprecates the feature in 3.3 and removes it from core in 3.4, with a codemod and the external Vue Macros package. Completion of the stages was not checked against release sources.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "evan-you-ev-0005",
+        "evan-you-ev-0009"
+      ],
+      "conditions": [
+        "Vue 3 minors 3.3-3.5"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-feature-withdrawal",
+        "q-rewrite-strategy"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "evan-you-evo-0001",
+      "change": "Class API went from his recommendation to TypeScript users in the proposed RFC (2019-02-28) to his announcement, in team voice, that the proposal was dropped (2019-05-21), with composition functions presented as the better direction at that point.",
+      "event_at": "2019-05-21",
+      "published_at": "2019-05-21",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "evan-you-dec-0001"
+      ],
+      "after_ids": [
+        "evan-you-dec-0002"
+      ],
+      "reason": "Per his drop comment: typing complexity, reserved-method namespace, implementation complexity and questionable gains; composition functions emerged from RFCs #22/#23.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0001",
+        "evan-you-ev-0002",
+        "evan-you-ev-0015"
+      ]
+    },
+    {
+      "id": "evan-you-evo-0002",
+      "change": "Reactivity Transform went from RFC (PR opened 2021-12-12) and experimental release to dropped by Vue team consensus, announced in his comment of 2023-02-21, with deprecation planned for 3.3 and removal from core for 3.4.",
+      "event_at": "2023-02-21",
+      "published_at": "2023-02-21",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "evan-you-dec-0004"
+      ],
+      "reason": "Per his comment: real-world use showed mental-model and fragmentation costs outweighing succinct syntax.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0016",
+        "evan-you-ev-0005",
+        "evan-you-ev-0006"
+      ]
+    },
+    {
+      "id": "evan-you-evo-0003",
+      "change": "Vue 3 IE11 plan went from 'release Vue 3, then add IE11 support later' to dropping it: proposed in his RFC on 2021-04-02, accepted when the RFC PR merged on 2021-04-28.",
+      "event_at": "2021-04-02",
+      "published_at": "2021-04-02",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "evan-you-dec-0003"
+      ],
+      "reason": "Proxy reactivity cannot be polyfilled; cost and ecosystem leak; IE11 decline.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0003",
+        "evan-you-ev-0004"
+      ]
+    },
+    {
+      "id": "evan-you-evo-0004",
+      "change": "Vue compiler moved from module-level static node hoisting to per-instance caching (2024-06).",
+      "event_at": "2024-06-04",
+      "published_at": "2024-06-04",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "evan-you-dec-0007"
+      ],
+      "reason": "Memory retention of first owner instance; hoisted nodes were cloned per instance anyway.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0009"
+      ]
+    },
+    {
+      "id": "evan-you-evo-0005",
+      "change": "Vite build minification defaults moved from clean-css (CSS, 2021-07) and terser (JS, 2021-09) to esbuild.",
+      "event_at": "2021-09-23",
+      "published_at": "2021-09-23",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "evan-you-dec-0005"
+      ],
+      "reason": "Large speed gain for 1-2% size loss.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "evan-you-ev-0010",
+        "evan-you-ev-0011"
+      ]
+    },
+    {
+      "id": "evan-you-evo-0006",
+      "change": "Vite repository switched from Yarn to pnpm (#5060, merged 2021-09-24); for Rolldown he proposed moving from Yarn/Lerna to pnpm (#543, 2024-03-11), implementation not collected.",
+      "event_at": "2021-09-24",
+      "published_at": "2021-09-23",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "evan-you-dec-0009"
+      ],
+      "reason": "Rolldown proposal (explicit): Yarn/Lerna kept only for legacy reasons. Vite (inferred): no reason in #5060; #5041's Yarn caveat a day earlier is the likely trigger.",
+      "reason_basis": "inferred",
+      "evidence_ids": [
+        "evan-you-ev-0011",
+        "evan-you-ev-0012",
+        "evan-you-ev-0013"
+      ]
+    }
+  ]
+}

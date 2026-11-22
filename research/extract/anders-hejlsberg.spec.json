@@ -1,0 +1,591 @@
+{
+  "engineer_id": "anders-hejlsberg",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "anders-hejlsberg-ev-0001",
+      "url": "https://github.com/microsoft/TypeScript/pull/3823",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/TypeScript #3823), merged 2015-07-21",
+      "locator": "PR body, rationale paragraph after first examples",
+      "summary": "Introduces 'fresh' object literals: assigning a fresh literal with properties the target type lacks is an error; freshness is lost on type assertion or widening; an index signature opts a type out. Rationale: the literal's own type is never captured, so knowledge of excess or misspelled properties would otherwise be silently lost. A later 'UPDATE 2' in the body names a -suppressExcessPropertyErrors option (#4484) to disable the check.",
+      "quote": "since the fresh types of the object literals are never captured in variables, static knowledge of the excess or misspelled properties should not be silently lost",
+      "limitations": [
+        "When the UPDATE 2 escape hatch was added, and by whom (#4484), is not established from collected sources."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0002",
+      "url": "https://github.com/microsoft/TypeScript/pull/3823",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/TypeScript #3823), merged 2015-07-21",
+      "locator": "PR body, UPDATE 1",
+      "summary": "The same PR stops performing subtype reduction on union types (non-lossy deduplication instead) and makes union types preserve the order of their constituent types, like intersection types.",
+      "quote": "Similar to intersection types, union types now preserve order of the constituent types.",
+      "limitations": [
+        "UPDATE 1 refers to details in the comment thread, which was not collected."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0003",
+      "url": "https://github.com/microsoft/TypeScript/pull/7140",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/TypeScript #7140), merged 2016-03-21",
+      "locator": "PR body, opening paragraph and Compatibility section",
+      "summary": "Adds null- and undefined-aware types behind a new --strictNullChecks switch. The new syntax (null/undefined type names, the ! operator) is accepted in both modes; in regular mode null/undefined are erased from unions and ! has no effect, so updated declaration files still work for code not using the switch.",
+      "quote": "Thus, declaration files that are updated to use null- and undefined-aware types can still be used in regular type checking mode for backwards compatiblity.",
+      "limitations": [
+        "Design discussion in #185 is referenced but not collected."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0004",
+      "url": "https://github.com/microsoft/TypeScript/pull/7140",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/TypeScript #7140)",
+      "locator": "PR body, Compatibility section (struck-through sentence)",
+      "summary": "States that strict null checking requires every file in a compilation to be null-aware. A sentence contemplating a pragma for declaration files, so the compiler could verify referenced files are null-aware, is struck through in the body: the per-file idea was dropped.",
+      "quote": "We are contemplating a pragma of some form that can be added to declaration files",
+      "limitations": [
+        "When the sentence was struck through, and why, is not in the collected payload."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0005",
+      "url": "https://github.com/microsoft/TypeScript/pull/18654",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/TypeScript #18654), merged 2017-10-02",
+      "locator": "PR body, first two paragraphs",
+      "summary": "Adds --strictFunctionTypes: function-type parameters are checked contravariantly instead of bivariantly, except parameters of method and constructor declarations, so generic types like Array<T> stay mostly covariant; strict methods would make many generic types invariant and be a much bigger break. The switch joins the --strict family, so it breaks only --strict users. Notes that variance emerges from use, without C#/Scala-style variance annotations.",
+      "quote": "Methods are excluded specifically to ensure generic classes and interfaces (such as `Array<T>`) continue to mostly relate covariantly.",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0006",
+      "url": "https://github.com/microsoft/TypeScript/pull/58296",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/TypeScript #58296), 2024-04-23; closed without merge",
+      "locator": "PR body, first paragraph",
+      "summary": "Proposes --enforceReadonly: readonly properties must stay readonly across subtyping and assignability, derived classes/interfaces may not drop inherited readonly, and as const / const type parameters become 'as const as possible' without violating constraints.",
+      "quote": "This PR introduces a new `--enforceReadonly` compiler option to enforce read-only semantics in type relations.",
+      "limitations": [
+        "Closed unmerged per the collected envelope; the closure reason was not collected and is not attributed to him."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0007",
+      "url": "https://github.com/microsoft/TypeScript/pull/58296#issuecomment-2073636781",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR #58296, 2024-04-23, answering why the flag is not called strictReadonly",
+      "locator": "issue comment",
+      "summary": "Keeps --enforceReadonly out of the --strict family for the same reason as --exactOptionalPropertyTypes: too breaking and not wanted by everyone.",
+      "quote": "It's too breaky to be in the `--strict` family of options and not necessarily desired by everyone.",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0008",
+      "url": "https://github.com/microsoft/TypeScript/pull/58296#issuecomment-2078253283",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR #58296, 2024-04-25",
+      "locator": "issue comment, final paragraph",
+      "summary": "Revises the PR to exclude methods from strict readonly checking. Reasons: Readonly<Item> vs an interface with an inherited method should stay assignable; methods have always been mutable and cannot be marked readonly; users would misread readonly methods as non-mutating; few requests; mutation is common in interception and prototype patterns. Rejected alternative: making Readonly<T> skip method-origin properties ('Readonly<T> is supposed to make every property readonly').",
+      "quote": "In my opinion, the best course of action is to simply exclude methods from strict `readonly` checking.",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0009",
+      "url": "https://github.com/microsoft/TypeScript/pull/58296#issuecomment-2236636014",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR #58296, 2024-07-18",
+      "locator": "issue comment, second paragraph",
+      "summary": "Explains history: readonly was added years after TypeScript 1.0 and checking it strictly was too breaking, so only direct assignments error. --enforceReadonly is the final step; it breaks much code but some users will pay that cost, and adoption over time might justify moving it into --strict. Rejects a stronger second readonly-like modifier as more confusing.",
+      "quote": "Over time we may see enough code updated to the stricter semantics that we could consider including the option in the `--strict` family of flags.",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0010",
+      "url": "https://github.com/microsoft/TypeScript/pull/58296#issuecomment-2236636014",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR #58296, 2024-07-18",
+      "locator": "issue comment, last paragraph",
+      "summary": "Rejects per-module or per-type control of the stricter checking: mixing 'weak' and 'strong' types in relations is hard to reason about; cites the global --strict flags as precedent. Code updated for the flag keeps compiling without it.",
+      "quote": "We aren't providing a way to control the checking on an individual module or type basis, mostly because it becomes very hard to reason about.",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0011",
+      "url": "https://github.com/microsoft/typescript-go/pull/200",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/typescript-go #200), merged 2025-01-08",
+      "locator": "PR body",
+      "summary": "In the native (Go) port, replaces type-ID-based ordering with a total ordering of types based on names, declaration order and literal values, independent of type creation order and never resolving constituents or members, so union constituents are ordered (and reduced) the same regardless of when unions are materialized. Expects some performance penalty, not significant.",
+      "quote": "free of dependencies on type creation order and never requires resolution of constituent types or members",
+      "limitations": [
+        "The body does not say why creation-order independence matters (e.g. concurrency); that motive is not stated here.",
+        "'doesn't appear to be significant' is his statement; no numbers in the body."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0012",
+      "url": "https://github.com/microsoft/typescript-go/pull/200#issuecomment-2566627410",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR typescript-go #200, 2024-12-31, after review comments by jakebailey about file-path dependence",
+      "locator": "issue comment",
+      "summary": "Changes the comparison to order types first by kind, then by name, then by declaration order.",
+      "quote": "This makes the ordering less sensitive to source code movement and file renaming.",
+      "limitations": [
+        "Reviewer comments that prompted it are by others and only summarised from the thread, not attributed to him."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0013",
+      "url": "https://github.com/microsoft/typescript-go/pull/200#issuecomment-2576513733",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR typescript-go #200, 2025-01-08",
+      "locator": "issue comment",
+      "summary": "Source-position ordering now compares the file's index in the program's file list instead of file paths; types carry a reference to their checker (also needed by the language service, and lets relating types from different checkers panic). Reports measuring the extra field's cost on compiling VS Code.",
+      "quote": "I verified that the cost of adding this field is less than 0.5% (when compiling VSCode).",
+      "limitations": [
+        "Single self-reported measurement; no artifacts or run count."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0014",
+      "url": "https://github.com/microsoft/TypeScript/issues/63527#issuecomment-4615276410",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on issue microsoft/TypeScript #63527 (opened by robpalme), 2026-06-03",
+      "locator": "issue comment",
+      "summary": "Argues that after 'x as T' or 'x satisfies T' only operators of the same or lower precedence than relational operators can meaningfully follow; a higher-precedence operator means the assertion cannot be erased without changing meaning, so it should not be parsed as part of the expression. Announces a PR that stops parsing there and predicts no real-world breakage.",
+      "quote": "I would be very surprised if that breaks anything in the real world.",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0015",
+      "url": "https://github.com/microsoft/typescript-go/pull/4192#issuecomment-4617401909",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR typescript-go #4192, 2026-06-03, replying to jakebailey reporting a hit in VS Code",
+      "locator": "issue comment",
+      "summary": "A reviewer noted that VS Code has an expression of this kind; he confirms it ('length as any as number / factor'), which the first rule would reject, and narrows the rule to allow a higher-precedence operator after as/satisfies when no other operator was consumed before.",
+      "quote": "We need to be a little more conservative and permit `as` and `satisfies` followed by higher precedence operator as long as we haven't consumed any other operators.",
+      "limitations": [
+        "No VS Code build failure is shown; the source establishes only that the first rule would reject the expression.",
+        "A later top800 run was requested (anders-hejlsberg-ev-0023); its result is a bot comment, not collected as his statement."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0016",
+      "url": "https://github.com/microsoft/typescript-go/pull/4192#issuecomment-4616984261",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR typescript-go #4192, 2026-06-03",
+      "locator": "issue comment",
+      "summary": "Asked whether to wait for or port the change to the old (Strada) codebase to run the top800 repo test, prefers testing on the Go codebase.",
+      "quote": "My strong preference would be to test it on this code base.",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0017",
+      "url": "https://github.com/microsoft/typescript-go/pull/4296#issuecomment-4695555808",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR typescript-go #4296 (linear-probing hash tables for links), 2026-06-12; PR closed unmerged",
+      "locator": "issue comment",
+      "summary": "When CI perf runs showed no measurable difference, he questioned the perf pipeline and cited local measurement on compiling VS Code. A follow-up comment says most reported check times were zero.",
+      "quote": "I'm consistently seeing 5-10% improvement in check time locally when compiling VS Code.",
+      "limitations": [
+        "Self-reported local numbers; CI run disputed them. Whether the CI run was faulty is not settled in collected sources.",
+        "PR closed unmerged; the later merged link-store PR #4329 builds on another author's #4226 instead."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0018",
+      "url": "https://github.com/microsoft/typescript-go/pull/200#discussion_r1899833844",
+      "basis": "explicit",
+      "attribution": "Review-thread reply by ahejlsberg on his own PR typescript-go #200, 2024-12-30",
+      "locator": "review comment",
+      "summary": "Aims for the most stable ordering possible; rules out putting an index on SourceFile because a source file can belong to several programs at once.",
+      "quote": "Unfortunately we can't just stick an index on `SourceFile` because it is entirely possible for a source file to belong to multiple programs at the same time.",
+      "limitations": [
+        "The reviewer comment he replies to is not collected or attributed here."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0019",
+      "url": "https://github.com/microsoft/typescript-go/pull/200#discussion_r1900218531",
+      "basis": "explicit",
+      "attribution": "Review-thread reply by ahejlsberg on his own PR typescript-go #200, 2024-12-31",
+      "locator": "review comment",
+      "summary": "Suggests possibly tagging lib.d.ts files as a separate group so install location does not affect ordering, but otherwise thinks sorting by file paths is fine; named types now sort by name first, so source location matters only for unnamed and identically named types.",
+      "quote": "We may want to specially tag lib.d.ts files and order them as a separate group before or after regular files such that install location doesn't affect ordering.",
+      "limitations": [
+        "At this point he still considered file-path sorting acceptable; the later switch to file indices (2025-01-08) states no reason."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0020",
+      "url": "https://github.com/microsoft/typescript-go/pull/200#discussion_r1900223325",
+      "basis": "explicit",
+      "attribution": "Review-thread reply by ahejlsberg on his own PR typescript-go #200, 2024-12-31",
+      "locator": "review comment",
+      "summary": "compareSymbols and compareTypes guarantee a total ordering, ultimately falling back to IDs; compareNodes is only a helper.",
+      "quote": "The `compareSymbols` and `compareTypes` functions guarantee a total ordering (ultimately falling back to IDs)",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0021",
+      "url": "https://github.com/microsoft/TypeScript/pull/58296#discussion_r1681787437",
+      "basis": "explicit",
+      "attribution": "Review-thread reply by ahejlsberg on his own PR microsoft/TypeScript #58296, 2024-07-17",
+      "locator": "review comment",
+      "summary": "Says the fix ultimately belongs in the DOM generator, but without a workaround in the PR almost nothing compiles because lib.dom.d.ts fails to check under --enforceReadonly (shows two TS2430 errors).",
+      "quote": "without this workaround it's pretty much impossible to compile anything because `lib.dom.d.ts` fails to check properly with `--enforceReadonly`",
+      "limitations": [
+        "A later same-day review comment by him (r1681803821) says an unspecified change is no longer necessary and will be backed out; whether it refers to this workaround is not established."
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-ev-0022",
+      "url": "https://github.com/microsoft/typescript-go/pull/4192",
+      "basis": "explicit",
+      "attribution": "PR opened by ahejlsberg (microsoft/typescript-go #4192), merged 2026-06-04",
+      "locator": "PR body",
+      "summary": "The PR implementing the parser rule for as/satisfies followed by higher-precedence operators, fixing microsoft/TypeScript #63527 as discussed in his issue comment.",
+      "quote": "Fixes https://github.com/microsoft/TypeScript/issues/63527 as discussed",
+      "limitations": []
+    },
+    {
+      "id": "anders-hejlsberg-ev-0023",
+      "url": "https://github.com/microsoft/typescript-go/pull/4192#issuecomment-4625027325",
+      "basis": "explicit",
+      "attribution": "Comment by ahejlsberg on his own PR typescript-go #4192, 2026-06-04",
+      "locator": "issue comment",
+      "summary": "Requests a top800 real-world repository run from typescript-bot.",
+      "quote": "@typescript-bot test top800",
+      "limitations": [
+        "A request only; the bot's result is not collected as his statement."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "anders-hejlsberg-dec-0001",
+      "problem": "Structural assignability silently accepts object literals with misspelled or extra properties.",
+      "constraints": [
+        "Structural typing must keep allowing wider values in general"
+      ],
+      "alternatives": [],
+      "choice": "Treat object literals as 'fresh': a fresh literal assigned to a variable or passed for a parameter of a non-empty target type is an error if it specifies properties the target lacks; freshness is lost on type assertion or widening; an index signature in the target permits the excess properties it matches.",
+      "rationale": "The literal's own type is never captured, so information about excess or misspelled properties would otherwise be silently lost.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0001"
+      ],
+      "event_at": "2015-07-21",
+      "published_at": "2015-07-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Merged. PR body later documents an option to suppress the errors (#4484, not collected).",
+      "questions": [
+        "q-strictness-rollout",
+        "q-soundness-tradeoff"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-dec-0002",
+      "problem": "null and undefined were assignable to every type, so their misuse could not be detected.",
+      "constraints": [
+        "Existing code and declaration files assume the lax rule"
+      ],
+      "alternatives": [
+        "A pragma in declaration files to verify null-awareness per file (contemplated, then struck through)"
+      ],
+      "choice": "Null-aware types behind a global --strictNullChecks switch; new syntax accepted and harmless in regular mode so updated declaration files stay backward compatible.",
+      "rationale": "Backward compatibility for declaration files used by code not yet on the switch.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0003",
+        "anders-hejlsberg-ev-0004"
+      ],
+      "event_at": "2016-03-21",
+      "published_at": "2016-02-18",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Merged 2016-03-21.",
+      "questions": [
+        "q-strictness-rollout"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-dec-0003",
+      "problem": "Function parameters were compared bivariantly, accepting assignments that are not provably sound.",
+      "constraints": [
+        "Generic types such as Array<T> must stay mostly covariant",
+        "Limit breakage"
+      ],
+      "alternatives": [
+        "Also check method parameters strictly (much bigger break; many generic types would become invariant; 'may continue to explore')"
+      ],
+      "choice": "--strictFunctionTypes: contravariant checking for function-type parameters, methods and constructors excluded; included in the --strict family.",
+      "rationale": "Catch provably unsound assignments while keeping common generic types covariant; breaking only for --strict users. Background, not an alternative considered in the PR: unlike C# and Scala variance annotations, TypeScript's variance emerges from structural use.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0005"
+      ],
+      "event_at": "2017-10-02",
+      "published_at": "2017-09-21",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Merged 2017-10-02.",
+      "questions": [
+        "q-soundness-tradeoff",
+        "q-strictness-rollout",
+        "q-preset-defaults"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-dec-0004",
+      "problem": "readonly properties can be made mutable by assigning the containing object to a mutable type.",
+      "constraints": [
+        "readonly was added late; strict checking would break much code",
+        "lib.dom.d.ts fails to check under the flag; the PR carried a workaround, with the real fix belonging in the DOM generator (review comment 2024-07-17, anders-hejlsberg-ev-0021)"
+      ],
+      "alternatives": [
+        "Put it in --strict (as --strictReadonly): 'too breaky'",
+        "A second, stronger readonly-like modifier: 'would just add to the confusion'",
+        "Per-module or per-type control: 'very hard to reason about'",
+        "Make Readonly<T> skip method-origin properties: rejected",
+        "Strict checking of methods too: dropped 2024-04-25"
+      ],
+      "choice": "Proposed 2024-04-23 as a separate global opt-in --enforceReadonly flag outside --strict; revised 2024-04-25 to exclude methods (when a target property is a method, the source's readonly state is ignored). On 2024-07-18 he added that it might move into --strict once enough code is updated.",
+      "rationale": "Close the last gap in readonly checking for users willing to pay the migration cost without breaking everyone.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0006",
+        "anders-hejlsberg-ev-0007",
+        "anders-hejlsberg-ev-0008",
+        "anders-hejlsberg-ev-0009",
+        "anders-hejlsberg-ev-0010",
+        "anders-hejlsberg-ev-0021"
+      ],
+      "event_at": "2024-04-25",
+      "published_at": "2024-04-23",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "PR closed without merge (collected envelope); closure reason not collected.",
+      "questions": [
+        "q-strictness-rollout",
+        "q-preset-defaults",
+        "q-soundness-tradeoff"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-dec-0005",
+      "problem": "In the Go port, type ordering by type ID depended on type creation order, so union constituents could be ordered and reduced differently depending on when unions were materialized.",
+      "constraints": [
+        "Must not resolve constituent types or members to compare",
+        "Small performance cost acceptable",
+        "A source file may belong to several programs"
+      ],
+      "alternatives": [
+        "Keep type-ID ordering",
+        "Compare file paths (he noted lib.d.ts install location could affect ordering, but on 2024-12-31 still thought path sorting fine; replaced by file indices 2025-01-08 without a stated reason)",
+        "Store an index on SourceFile (ruled out: a source file can belong to several programs)"
+      ],
+      "choice": "Aim: an ordering of types independent of when unions are materialized. The merged comparator orders by kind, then name, then type-specific tie-breakers (declaration order via the file's index in the program's file list, literal values), with a final ID fallback that the code itself calls unstable for reverse-mapped types.",
+      "rationale": "Make ordering independent of when and how unions are materialized and less sensitive to code movement and file renames (stated aim; the ID fallback keeps some order dependence).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0011",
+        "anders-hejlsberg-ev-0012",
+        "anders-hejlsberg-ev-0013",
+        "anders-hejlsberg-ev-0018",
+        "anders-hejlsberg-ev-0019",
+        "anders-hejlsberg-ev-0020"
+      ],
+      "event_at": "2025-01-08",
+      "published_at": "2024-12-27",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2025-01-08; extra checker field measured <0.5% cost on VS Code (self-reported).",
+      "questions": [
+        "q-deterministic-ordering"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-dec-0006",
+      "problem": "Under erasableSyntaxOnly, when 'x as T' is followed by a higher-precedence operator, erasing the type assertion can change how the expression is grouped.",
+      "constraints": [
+        "Do not break real-world code"
+      ],
+      "alternatives": [
+        "Report an error in erasableSyntaxOnly mode (the issue's request)",
+        "Stop parsing at any higher-precedence operator after as/satisfies (first version; it would reject an expression in VS Code that a reviewer pointed out and he confirmed)"
+      ],
+      "choice": "As he describes the revised behaviour after the VS Code report (with accepted and rejected examples): the parser ends the expression at a higher-precedence operator following as/satisfies, but accepts that operator when no earlier binary operator has been consumed. The exact comparison in the final merged code (typescript-go #4192) is not shown in the collected parser diff.",
+      "rationale": "Such an operator cannot meaningfully belong to the expression; narrowed after a reviewer identified VS Code code the first rule would reject.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0014",
+        "anders-hejlsberg-ev-0015",
+        "anders-hejlsberg-ev-0022"
+      ],
+      "event_at": "2026-06-04",
+      "published_at": "2026-06-03",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "PR typescript-go #4192, which he opened, merged 2026-06-04 (anders-hejlsberg-ev-0022).",
+      "questions": [
+        "q-erasable-syntax"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "anders-hejlsberg-meth-0001",
+      "name": "Introduce stricter type checking as global flags placed by breakage",
+      "description": "Observed pattern, synthesised by E-Profiles: stricter checks arrive as compiler-wide flags whose placement depends on breakage. --strictNullChecks (2016) was a new global switch; --strictFunctionTypes (2017) joined the --strict family in its introducing PR, breaking only --strict users; the unmerged --enforceReadonly proposal (2024) stayed outside --strict as 'too breaky', with inclusion in --strict a possible later step. Cross-mode compatibility (updated code still compiles without the flag) is stated for null-aware declaration files and for the readonly proposal. A general staging rule is inferred, not stated.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0003",
+        "anders-hejlsberg-ev-0004",
+        "anders-hejlsberg-ev-0005",
+        "anders-hejlsberg-ev-0007",
+        "anders-hejlsberg-ev-0009",
+        "anders-hejlsberg-ev-0010"
+      ],
+      "conditions": [
+        "Type checker with a large installed base (TypeScript, 2016-2024)"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-strictness-rollout",
+        "q-preset-defaults"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-meth-0002",
+      "name": "Exempt methods from new strict relation checks",
+      "description": "Cross-case reading by E-Profiles of two stated exemptions. Shipped (2017): --strictFunctionTypes excludes parameters of method and constructor declarations so generic types like Array<T> stay mostly covariant. Unmerged proposal (2024): --enforceReadonly ignores the source's readonly state when the target property is declared as a method. A general policy across tightening checks is inferred.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0005",
+        "anders-hejlsberg-ev-0008"
+      ],
+      "conditions": [
+        "Structural type system where methods are mutable and widely used in generic library types"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-soundness-tradeoff"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-meth-0003",
+      "name": "Check compiler changes against real-world code such as VS Code",
+      "description": "Combined by E-Profiles from separate typescript-go acts: he reports local measurements on compiling VS Code (<0.5% cost of a checker field; 5-10% check-time gain in an unmerged PR, where he questioned CI perf results showing no difference); he confirmed a VS Code expression a reviewer found that his first parse rule would reject, then narrowed the rule; he preferred testing on the Go codebase and requested a typescript-bot top800 run (result not collected as his statement).",
+      "basis": "inferred",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0013",
+        "anders-hejlsberg-ev-0015",
+        "anders-hejlsberg-ev-0016",
+        "anders-hejlsberg-ev-0017",
+        "anders-hejlsberg-ev-0023"
+      ],
+      "conditions": [
+        "typescript-go, 2024-2026",
+        "CI perf pipeline whose results he disputed in #4296"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "anders-hejlsberg-evo-0001",
+      "change": "Union constituent order: 2015 unions 'preserve order of the constituent types' (#3823); by 2024 ordering was by type ID (stated in typescript-go #200, origin not attributed); 2024-12/2025-01 his Go port replaces it with a total order based on type names, declaration order and literal values (#200 body), revised on 2024-12-31 to order by kind first, then name, then declaration order.",
+      "event_at": "2025-01-08",
+      "published_at": "2024-12-27",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "anders-hejlsberg-dec-0005"
+      ],
+      "reason": "Ordering independent of type creation order and of when unions are materialized.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0002",
+        "anders-hejlsberg-ev-0011",
+        "anders-hejlsberg-ev-0012"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-evo-0002",
+      "change": "Within typescript-go #200: ordering moved to kind-first then name then declaration order (2024-12-31), then from file paths to program file indices (2025-01-08).",
+      "event_at": "2025-01-08",
+      "published_at": "2024-12-31",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "anders-hejlsberg-dec-0005"
+      ],
+      "reason": "Stated for the 2024-12-31 step: kind/name/declaration ordering is less sensitive to code movement and file renaming. The 2025-01-08 switch to file indices states no reason; in the review thread he had noted that lib.d.ts install location could affect path ordering and that an index cannot live on SourceFile, so linking the switch to install-location dependence is inferred.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0012",
+        "anders-hejlsberg-ev-0013",
+        "anders-hejlsberg-ev-0018",
+        "anders-hejlsberg-ev-0019"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-evo-0003",
+      "change": "--enforceReadonly first checked methods too; two days later methods were excluded (2024-04-25).",
+      "event_at": "2024-04-25",
+      "published_at": "2024-04-25",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "anders-hejlsberg-dec-0004"
+      ],
+      "reason": "Readonly<Item> vs interfaces with inherited methods should stay assignable; methods have always been mutable.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0006",
+        "anders-hejlsberg-ev-0008"
+      ]
+    },
+    {
+      "id": "anders-hejlsberg-evo-0004",
+      "change": "Erasable as/satisfies parsing: first version stopped at any higher-precedence operator; same day narrowed to allow it when no other operator was consumed (2026-06-03).",
+      "event_at": "2026-06-03",
+      "published_at": "2026-06-03",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "anders-hejlsberg-dec-0006"
+      ],
+      "reason": "A reviewer identified VS Code code using the pattern, which he confirmed ('It does indeed'), contrary to his prediction of no real-world breakage; no executed test or build failure is documented.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0014",
+        "anders-hejlsberg-ev-0015"
+      ]
+    }
+  ]
+}

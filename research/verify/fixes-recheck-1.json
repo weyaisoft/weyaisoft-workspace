@@ -1,0 +1,26 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "theo-dec-0015",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Explicit position is the advice against bulk copying; repo privacy not claimed; global-file rationale left with theo-dec-0019.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0001",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Effectiveness theoretical: the named method was never merged; merged replay cap noted as narrower containment.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0002",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Says he opened the agent-credited PR and it merged, merger unknown; no acceptance claim.",
+   "added_evidence": []
+  }
+ ]
+}

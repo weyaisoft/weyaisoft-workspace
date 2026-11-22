@@ -1,0 +1,131 @@
+diff --git a/ingest/sensor_ingest.py b/ingest/sensor_ingest.py
+index da35d79..de7a992 100644
+--- a/ingest/sensor_ingest.py
++++ b/ingest/sensor_ingest.py
+@@ -5,8 +5,9 @@ from __future__ import annotations
+ import csv
+ import logging
+ import math
++from collections import defaultdict
+ from dataclasses import dataclass
+-from datetime import datetime, timezone
++from datetime import date, datetime, timezone
+ from pathlib import Path
+ from typing import Iterable, Iterator
+ 
+@@ -14,6 +15,7 @@ log = logging.getLogger(__name__)
+ 
+ REQUIRED_COLUMNS = ("sensor_id", "timestamp", "metric", "value")
+ KNOWN_METRICS = {"temperature_c", "humidity_pct", "pressure_hpa"}
++SUMMARY_COLUMNS = ("sensor_id", "metric", "day", "count", "mean", "min", "max")
+ 
+ 
+ @dataclass(frozen=True)
+@@ -24,6 +26,17 @@ class Reading:
+     value: float
+ 
+ 
++@dataclass(frozen=True)
++class DailySummary:
++    sensor_id: str
++    metric: str
++    day: date
++    count: int
++    mean: float | None
++    minimum: float | None
++    maximum: float | None
++
++
+ class IngestError(ValueError):
+     pass
+ 
+@@ -54,8 +67,7 @@ def parse_row(row: dict[str, str], line_no: int) -> Reading | None:
+     if math.isnan(value):
+         return Reading(row["sensor_id"].strip(), parse_timestamp(row["timestamp"]), metric, value)
+     if metric == "humidity_pct" and not 0.0 <= value <= 100.0:
+-        log.warning("line %d: humidity out of range %r, skipping", line_no, value)
+-        return None
++        value = min(max(value, 0.0), 100.0)
+     if metric == "pressure_hpa" and value <= 0:
+         log.warning("line %d: non-positive pressure %r, skipping", line_no, value)
+         return None
+@@ -79,12 +91,76 @@ def read_csv(path: Path) -> Iterator[Reading]:
+                 yield reading
+ 
+ 
++def deduplicate(readings: Iterable[Reading]) -> list[Reading]:
++    """Drop repeated readings for the same sensor, metric and timestamp.
++
++    Gateways re-send their last batch after a reconnect, so overlapping exports
++    contain duplicates. If the same key appears with different values, the
++    reading seen last wins, matching the gateway's retry semantics.
++    """
++    latest: dict[tuple[str, str, datetime], Reading] = {}
++    for reading in readings:
++        latest[(reading.sensor_id, reading.metric, reading.timestamp)] = reading
++    return sorted(latest.values(), key=lambda r: (r.sensor_id, r.metric, r.timestamp))
++
++
+ def ingest_files(paths: Iterable[Path]) -> list[Reading]:
+-    """Read every export and return readings ordered by sensor, metric and time."""
++    """Read every export and return unique readings ordered by sensor, metric and time."""
+     readings: list[Reading] = []
+     for path in paths:
+         count_before = len(readings)
+         readings.extend(read_csv(path))
+         log.info("%s: %d readings", path, len(readings) - count_before)
+-    readings.sort(key=lambda r: (r.sensor_id, r.metric, r.timestamp))
+-    return readings
++    unique = deduplicate(readings)
++    if len(unique) != len(readings):
++        log.info("dropped %d duplicate readings", len(readings) - len(unique))
++    return unique
++
++
++def summarise_daily(readings: Iterable[Reading]) -> list[DailySummary]:
++    """Aggregate readings per sensor, metric and UTC day.
++
++    ``count`` includes NaN gap markers; mean, min and max are computed over
++    real samples only and are None for a day with no real samples.
++    """
++    buckets: dict[tuple[str, str, date], list[float]] = defaultdict(list)
++    for reading in readings:
++        buckets[(reading.sensor_id, reading.metric, reading.timestamp.date())].append(reading.value)
++
++    summaries: list[DailySummary] = []
++    for (sensor_id, metric, day), values in sorted(buckets.items()):
++        samples = [v for v in values if not math.isnan(v)]
++        summaries.append(
++            DailySummary(
++                sensor_id=sensor_id,
++                metric=metric,
++                day=day,
++                count=len(values),
++                mean=sum(samples) / len(values) if samples else None,
++                minimum=min(samples) if samples else None,
++                maximum=max(samples) if samples else None,
++            )
++        )
++    return summaries
++
++
++def _format_stat(value: float | None) -> str:
++    return "" if value is None else f"{value:.3f}"
++
++
++def write_daily_summaries(path: Path, summaries: Iterable[DailySummary]) -> None:
++    with path.open("w", newline="", encoding="utf-8") as fh:
++        writer = csv.writer(fh)
++        writer.writerow(SUMMARY_COLUMNS)
++        for s in summaries:
++            writer.writerow(
++                [
++                    s.sensor_id,
++                    s.metric,
++                    s.day.isoformat(),
++                    s.count,
++                    _format_stat(s.mean),
++                    _format_stat(s.minimum),
++                    _format_stat(s.maximum),
++                ]
++            )

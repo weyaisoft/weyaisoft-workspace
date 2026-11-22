@@ -1,0 +1,241 @@
+{
+ "computed_on": "2026-11-21",
+ "scoring": "idf+stem",
+ "min_terms": 2,
+ "min_score": null,
+ "separable": false,
+ "offdomain_ceiling": 9.427,
+ "indomain_floor": 4.09,
+ "offdomain_best_scores_at_min_terms": {
+  "plan a wedding seating chart for cousins": 0.0,
+  "bake a sourdough loaf with a stiff starter": 0.0,
+  "replace the brake pads on a 2015 hatchback": 0.0,
+  "choose a running shoe for marathon training": 8.894,
+  "write a cover letter for a nursing job": 6.263,
+  "pick paint colours for a north-facing bedroom": 0.0,
+  "train a puppy to stop barking at night": 7.832,
+  "file a tax return as a sole trader": 7.846,
+  "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked through?": 6.72,
+  "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?": 7.069,
+  "Plan a three-day walking itinerary for Lisbon with a budget for food": 0.0,
+  "What is the best way to get red wine out of a light carpet?": 8.38,
+  "Help me write a polite note asking my neighbour to keep their dog quiet at night": 9.427,
+  "Which stretches help lower back pain after sitting all day?": 8.049,
+  "How do I bleed the radiators in my house before winter?": 0.0,
+  "Suggest a weekly chore rota for a family with two teenagers": 6.965,
+  "Should I fix the rate on my mortgage for two years or five years?": 8.626,
+  "What should I pack for a week of camping with small children in the rain?": 0.0
+ },
+ "indomain_best_relevant": [
+  {
+   "q": "autonomous agent reviews and merges its own PR",
+   "best_relevant_score": 9.294,
+   "terms": 4
+  },
+  {
+   "q": "how many models should review agent-written code",
+   "best_relevant_score": 8.556,
+   "terms": 4
+  },
+  {
+   "q": "should the agent ask me or just decide",
+   "best_relevant_score": 9.485,
+   "terms": 3
+  },
+  {
+   "q": "pin model versions or always use the latest",
+   "best_relevant_score": 14.237,
+   "terms": 4
+  },
+  {
+   "q": "coordinate many parallel coding agents",
+   "best_relevant_score": 13.054,
+   "terms": 4
+  },
+  {
+   "q": "server crashes when clients reconnect with a huge backlog",
+   "best_relevant_score": 18.483,
+   "terms": 4
+  },
+  {
+   "q": "keep prompts and skill instructions short",
+   "best_relevant_score": 7.609,
+   "terms": 3
+  },
+  {
+   "q": "how to mark commits and comments written by AI",
+   "best_relevant_score": 4.09,
+   "terms": 2
+  },
+  {
+   "q": "what should a project starter include by default",
+   "best_relevant_score": 12.26,
+   "terms": 4
+  },
+  {
+   "q": "third-party API keeps throttling us",
+   "best_relevant_score": 9.197,
+   "terms": 3
+  },
+  {
+   "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a lot of context every session. Should we wrap these capabilities as small command-line programs the agent discovers on demand instead?",
+   "best_relevant_score": 34.126,
+   "terms": 12
+  },
+  {
+   "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull requests. What contribution policy or gate should we put in place?",
+   "best_relevant_score": 15.463,
+   "terms": 5
+  },
+  {
+   "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and import-style builds, or can it be import-only?",
+   "best_relevant_score": 18.077,
+   "terms": 7
+  },
+  {
+   "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts on merge and nobody can review its diff. Is it worth moving to a human-readable format even if installs get a bit slower?",
+   "best_relevant_score": 26.487,
+   "terms": 9
+  },
+  {
+   "q": "A popular function in our library does something different from what its name implies. Should we fix the semantics in a breaking major release, or deprecate it and introduce new names to stay compatible?",
+   "best_relevant_score": 32.525,
+   "terms": 11
+  },
+  {
+   "q": "We keep accumulating small incompatible changes and hate scaring users with big version bumps. What release numbering scheme lets us ship breaking changes gradually?",
+   "best_relevant_score": 31.639,
+   "terms": 10
+  },
+  {
+   "q": "I want to add a stricter soundness check to our type checker but it will flag lots of existing code. Should it be a per-file directive, a per-module setting, or one compiler-wide opt-in switch?",
+   "best_relevant_score": 48.398,
+   "terms": 14
+  },
+  {
+   "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended on the old behaviour. Do we back it out or tell the downstream users to adjust?",
+   "best_relevant_score": 20.676,
+   "terms": 8
+  },
+  {
+   "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workload got slower on older hardware. How seriously should I treat a performance regression report, and when is a partial rollback enough?",
+   "best_relevant_score": 34.202,
+   "terms": 9
+  },
+  {
+   "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considering porting it wholesale to a memory-safe language using agents. Port everything at once or migrate piece by piece, and how do we know the port is done?",
+   "best_relevant_score": 35.986,
+   "terms": 11
+  },
+  {
+   "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a transpile-and-bundle toolchain, or can modern browsers load the modules directly?",
+   "best_relevant_score": 30.79,
+   "terms": 9
+  },
+  {
+   "q": "Can we get rid of the separate in-memory store and run background workers, caching and websocket fan-out off the main SQL database to cut infrastructure?",
+   "best_relevant_score": 20.425,
+   "terms": 6
+  },
+  {
+   "q": "What should the default number of worker threads per process be for our web server? We care about p99 response times more than raw requests per second.",
+   "best_relevant_score": 25.738,
+   "terms": 9
+  },
+  {
+   "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. Should we drop it and let the linter's autofix handle style, or keep defaults and not configure anything?",
+   "best_relevant_score": 33.647,
+   "terms": 10
+  },
+  {
+   "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How do I isolate it so a prompt injection cannot reach my credentials or personal accounts?",
+   "best_relevant_score": 28.168,
+   "terms": 8
+  },
+  {
+   "q": "Running several agents on the same repo at once: let them share one working copy on main, or give each its own isolated checkout?",
+   "best_relevant_score": 31.578,
+   "terms": 12
+  },
+  {
+   "q": "When is it worth delegating to child agents rather than having one agent do the task itself, and how do I keep visibility into what the helpers are doing?",
+   "best_relevant_score": 7.704,
+   "terms": 3
+  },
+  {
+   "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sessions, maybe models from a different vendor, and how many review rounds before stopping?",
+   "best_relevant_score": 17.343,
+   "terms": 7
+  },
+  {
+   "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a rule be added, and when should old rules be removed?",
+   "best_relevant_score": 13.429,
+   "terms": 6
+  },
+  {
+   "q": "Before the agent starts a big feature, should I write a long design document, use the harness's planning mode, or just talk it through and then say go?",
+   "best_relevant_score": 28.432,
+   "terms": 10
+  },
+  {
+   "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking effort to the maximum worth the extra latency and cost?",
+   "best_relevant_score": 14.985,
+   "terms": 6
+  },
+  {
+   "q": "Does a person still need to go through generated code line by line before it is merged, or is it fine to control the design and rely on testing and model reviews?",
+   "best_relevant_score": 20.752,
+   "terms": 9
+  },
+  {
+   "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out without breaking clients that only speak the old one: global config toggle, negotiation per connection, or a hard cutover?",
+   "best_relevant_score": 32.167,
+   "terms": 10
+  },
+  {
+   "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write ourselves, just to keep the build and install footprint lean?",
+   "best_relevant_score": 12.328,
+   "terms": 5
+  },
+  {
+   "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. Should we render that on the server with server components, or is there a simpler fix?",
+   "best_relevant_score": 35.391,
+   "terms": 10
+  },
+  {
+   "q": "How should I benchmark a performance change and present the numbers in the pull request so reviewers trust it?",
+   "best_relevant_score": 9.801,
+   "terms": 4
+  },
+  {
+   "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows it confuses people and splits the ecosystem. What's a responsible way to withdraw it?",
+   "best_relevant_score": 27.93,
+   "terms": 8
+  },
+  {
+   "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited. What retry and skip strategy should the polling use?",
+   "best_relevant_score": 24.954,
+   "terms": 7
+  },
+  {
+   "q": "Starting a new backend service and a separate command-line utility. Which should be written in Go and which in Rust?",
+   "best_relevant_score": 5.37,
+   "terms": 2
+  },
+  {
+   "q": "How much of the actual logic should I let the AI assistant write, versus writing the core functions by hand and using it only for boilerplate?",
+   "best_relevant_score": 31.497,
+   "terms": 9
+  }
+ ],
+ "dense": {
+  "model": "BAAI/bge-m3",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "threshold": 0.5276,
+  "default_url": "http://100.64.0.26:8865",
+  "threshold_source": "research/eval/semantic-results-v1.json: midpoint between the highest off-domain top-1 (0.485) and lowest in-domain top-1 (0.5703) on the v0 sets only; applied unchanged to blind v1 (10/10 off-domain rejected, 0/30 in-domain rejected)",
+  "computed_on": "2026-11-22",
+  "timeout_s": 30,
+  "index_timeout_s": 1800
+ }
+}

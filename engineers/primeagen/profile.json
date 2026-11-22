@@ -2,12 +2,101 @@
   "schema_version": 1,
   "engineer_id": "primeagen",
   "name": "ThePrimeagen",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (24 evidence records, 2021-2026), mostly from auto-generated captions of solo videos on his own YouTube channel, plus his repos harpoon, 99 and skills. He built Harpoon (per-project file marks) after rejecting fuzzy finding, buffers, Vim marks and his own two-alternate-file plugin; the Harpoon project has since deprecated Harpoon 1 for Harpoon 2. In 2022 he moved from Vim with a portable Vimscript config to Neovim with full Lua, calling Vim 9 script a not-invented-here mistake and arguing for contributing to off-the-shelf tools. His workflow rules (2025): stay on defaults, never search with your eyes, don't switch because something is newer, configuration is a liability. On AI: Copilot for boilerplate only (2023), no AI in Neovim (2025), then his 99 Neovim agent dropped code replacement for search/work (2026-02), and in 2026-06 he said AI makes him slow down on work he cares about and that he wants to code for the joy of it. He compared left-pad versions with a long server benchmark instead of micro benchmarks. His agent planning skill requires a failing end-to-end test first.",
+  "principles": [
+    {
+      "statement": "Optimise navigation: one key to the few files or places in focus, fuzzy find otherwise, never search with your eyes",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "primeagen-dec-0001",
+        "primeagen-dec-0002",
+        "primeagen-meth-0003"
+      ]
+    },
+    {
+      "statement": "Stay on defaults; add only small scripts that remove repeated friction, since configuration is a liability",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "primeagen-meth-0003",
+        "primeagen-dec-0009",
+        "primeagen-evo-0006"
+      ]
+    },
+    {
+      "statement": "Prefer an existing, general tool and contribute the missing part over inventing a bespoke one",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "primeagen-dec-0004",
+        "primeagen-evo-0001"
+      ]
+    },
+    {
+      "statement": "AI assistance for boilerplate, search and supporting work; keep logic and code he cares about hand-written",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "primeagen-evo-0003"
+      ]
+    },
+    {
+      "statement": "Distrust micro benchmarks; measure under sustained, realistic load and prefer native platform methods",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "primeagen-meth-0001"
+      ]
+    },
+    {
+      "statement": "Choose a language by the project's type and the goal (job market, learning), not by preference",
+      "basis": "explicit",
+      "lifecycle": "historical",
+      "record_ids": [
+        "primeagen-dec-0005",
+        "primeagen-dec-0006"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "Most evidence is auto-generated YouTube captions of solo videos; ThePrimeTime channel (UCUyeluBRhGPCW4rPe_UvBZQ) is verified but mostly reaction content quoting others and was not collected.",
+    "Twitch VODs (where he says most repos are developed) were not collected: Helix API needs a registered client, VODs expire and have no transcripts.",
+    "Reason for the Harpoon 1 -> Harpoon 2 rewrite and its date were not found in collected sources; harpoon PRs and issues not yet collected.",
+    "No reason found for removing fill_in_function from 99, or for using no AI in Neovim in 2025.",
+    "Netflix-era decisions (falcor, reactivesocket-js, rxjs repos, 2014-2016) not examined; contributions there may be team work.",
+    "Benchmark raw data and scripts for the left-pad comparison not collected; repos like bun-vs-node, go-vs-rust, json-vs-proto may hold them.",
+    "Frontend Masters courses (algorithms, Vim, Rust for TypeScript devs) not inspected; access and rights unreviewed.",
+    "Whether his skills repo rules (test-first, all e2e) match his own hand-coding practice is not established."
+  ],
+  "evidence_ids": [
+    "primeagen-ev-0001",
+    "primeagen-ev-0002",
+    "primeagen-ev-0003",
+    "primeagen-ev-0004",
+    "primeagen-ev-0005",
+    "primeagen-ev-0006",
+    "primeagen-ev-0007",
+    "primeagen-ev-0008",
+    "primeagen-ev-0009",
+    "primeagen-ev-0010",
+    "primeagen-ev-0011",
+    "primeagen-ev-0012",
+    "primeagen-ev-0013",
+    "primeagen-ev-0014",
+    "primeagen-ev-0015",
+    "primeagen-ev-0016",
+    "primeagen-ev-0017",
+    "primeagen-ev-0018",
+    "primeagen-ev-0019",
+    "primeagen-ev-0020",
+    "primeagen-ev-0021",
+    "primeagen-ev-0022",
+    "primeagen-ev-0023",
+    "primeagen-ev-0024"
+  ]
 }

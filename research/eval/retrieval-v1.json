@@ -1,0 +1,156 @@
+{
+  "id": "retrieval-v1",
+  "note": "Blind labels written by an agent that did not see the taxonomy, comparisons or earlier eval sets.",
+  "queries": [
+    {
+      "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a lot of context every session. Should we wrap these capabilities as small command-line programs the agent discovers on demand instead?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["mario-zechner-dec-0002", "peter-steinberger-dec-0002", "mario-zechner-meth-0001", "peter-steinberger-evo-0001", "theo-dec-0001"]
+    },
+    {
+      "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull requests. What contribution policy or gate should we put in place?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["mitchell-hashimoto-dec-0006", "mitchell-hashimoto-dec-0007", "mario-zechner-dec-0007", "mario-zechner-dec-0006", "dhh-dec-0009"]
+    },
+    {
+      "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and import-style builds, or can it be import-only?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["anthony-fu-dec-0002", "anthony-fu-dec-0001", "anthony-fu-evo-0001", "jarred-sumner-dec-0005"]
+    },
+    {
+      "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts on merge and nobody can review its diff. Is it worth moving to a human-readable format even if installs get a bit slower?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["jarred-sumner-dec-0007", "jarred-sumner-evo-0001", "jarred-sumner-dec-0002"]
+    },
+    {
+      "q": "A popular function in our library does something different from what its name implies. Should we fix the semantics in a breaking major release, or deprecate it and introduce new names to stay compatible?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["simon-willison-dec-0002", "simon-willison-evo-0001", "tanner-linsley-dec-0003"]
+    },
+    {
+      "q": "We keep accumulating small incompatible changes and hate scaring users with big version bumps. What release numbering scheme lets us ship breaking changes gradually?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["anthony-fu-dec-0010", "anthony-fu-dec-0009", "anthony-fu-meth-0003", "anthony-fu-evo-0004"]
+    },
+    {
+      "q": "I want to add a stricter soundness check to our type checker but it will flag lots of existing code. Should it be a per-file directive, a per-module setting, or one compiler-wide opt-in switch?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["anders-hejlsberg-meth-0001", "anders-hejlsberg-dec-0004", "anders-hejlsberg-dec-0002", "anders-hejlsberg-dec-0003", "anders-hejlsberg-evo-0005"]
+    },
+    {
+      "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended on the old behaviour. Do we back it out or tell the downstream users to adjust?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["linus-torvalds-dec-0002", "linus-torvalds-meth-0001", "linus-torvalds-evo-0001", "linus-torvalds-dec-0006"]
+    },
+    {
+      "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workload got slower on older hardware. How seriously should I treat a performance regression report, and when is a partial rollback enough?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["linus-torvalds-dec-0004", "linus-torvalds-evo-0002", "linus-torvalds-meth-0001", "linus-torvalds-dec-0009"]
+    },
+    {
+      "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considering porting it wholesale to a memory-safe language using agents. Port everything at once or migrate piece by piece, and how do we know the port is done?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["jarred-sumner-dec-0008", "jarred-sumner-meth-0002", "jarred-sumner-meth-0003", "mitchell-hashimoto-dec-0004"]
+    },
+    {
+      "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a transpile-and-bundle toolchain, or can modern browsers load the modules directly?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["dhh-dec-0002", "dhh-evo-0001", "dhh-dec-0001", "dhh-meth-0001"]
+    },
+    {
+      "q": "Can we get rid of the separate in-memory store and run background workers, caching and websocket fan-out off the main SQL database to cut infrastructure?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["dhh-dec-0004", "dhh-meth-0001"]
+    },
+    {
+      "q": "What should the default number of worker threads per process be for our web server? We care about p99 response times more than raw requests per second.",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["dhh-dec-0006", "dhh-meth-0002"]
+    },
+    {
+      "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. Should we drop it and let the linter's autofix handle style, or keep defaults and not configure anything?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["anthony-fu-dec-0003", "anthony-fu-dec-0005", "theo-meth-0012", "theo-dec-0006", "dhh-dec-0005"]
+    },
+    {
+      "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How do I isolate it so a prompt injection cannot reach my credentials or personal accounts?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["mario-zechner-dec-0003", "simon-willison-dec-0008", "dhh-dec-0007"]
+    },
+    {
+      "q": "Running several agents on the same repo at once: let them share one working copy on main, or give each its own isolated checkout?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["peter-steinberger-dec-0007", "peter-steinberger-dec-0006", "peter-steinberger-evo-0005", "theo-dec-0016", "jarred-sumner-meth-0003"]
+    },
+    {
+      "q": "When is it worth delegating to child agents rather than having one agent do the task itself, and how do I keep visibility into what the helpers are doing?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["theo-dec-0016", "mario-zechner-dec-0008", "mario-zechner-evo-0005", "mario-zechner-dec-0001"]
+    },
+    {
+      "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sessions, maybe models from a different vendor, and how many review rounds before stopping?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["poteto-meth-0003", "theo-dec-0008", "jarred-sumner-meth-0001", "theo-meth-0004"]
+    },
+    {
+      "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a rule be added, and when should old rules be removed?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["peter-steinberger-meth-0003", "mitchell-hashimoto-meth-0001", "poteto-meth-0001", "theo-meth-0007", "theo-meth-0008"]
+    },
+    {
+      "q": "Before the agent starts a big feature, should I write a long design document, use the harness's planning mode, or just talk it through and then say go?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["peter-steinberger-dec-0009", "peter-steinberger-evo-0004", "antirez-meth-0002", "mitchell-hashimoto-meth-0002", "mario-zechner-meth-0002"]
+    },
+    {
+      "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking effort to the maximum worth the extra latency and cost?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["poteto-dec-0003", "peter-steinberger-dec-0004", "poteto-evo-0004", "peter-steinberger-dec-0005", "antirez-dec-0004"]
+    },
+    {
+      "q": "Does a person still need to go through generated code line by line before it is merged, or is it fine to control the design and rely on testing and model reviews?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["antirez-dec-0006", "antirez-evo-0003", "mitchell-hashimoto-meth-0002", "mario-zechner-dec-0009", "dhh-meth-0004"]
+    },
+    {
+      "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out without breaking clients that only speak the old one: global config toggle, negotiation per connection, or a hard cutover?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["antirez-dec-0002", "antirez-dec-0001", "antirez-evo-0001"]
+    },
+    {
+      "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write ourselves, just to keep the build and install footprint lean?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["antirez-dec-0008", "tanner-linsley-dec-0012", "evan-you-dec-0006"]
+    },
+    {
+      "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. Should we render that on the server with server components, or is there a simpler fix?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["tanner-linsley-dec-0010", "tanner-linsley-dec-0012", "tanner-linsley-evo-0003"]
+    },
+    {
+      "q": "How should I benchmark a performance change and present the numbers in the pull request so reviewers trust it?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["evan-you-meth-0001", "poteto-meth-0004", "jarred-sumner-meth-0004", "tanner-linsley-meth-0001", "primeagen-meth-0001"]
+    },
+    {
+      "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows it confuses people and splits the ecosystem. What's a responsible way to withdraw it?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["evan-you-dec-0004", "evan-you-meth-0003", "evan-you-meth-0002", "evan-you-evo-0002"]
+    },
+    {
+      "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited. What retry and skip strategy should the polling use?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["theo-dec-0002", "theo-meth-0002"]
+    },
+    {
+      "q": "Starting a new backend service and a separate command-line utility. Which should be written in Go and which in Rust?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["primeagen-dec-0005", "peter-steinberger-dec-0015"]
+    },
+    {
+      "q": "How much of the actual logic should I let the AI assistant write, versus writing the core functions by hand and using it only for boilerplate?",
+      "engineers": ["poteto", "theo", "primeagen", "jarred-sumner", "tanner-linsley", "anthony-fu", "evan-you", "mario-zechner", "simon-willison", "peter-steinberger", "mitchell-hashimoto", "linus-torvalds", "antirez", "dhh", "anders-hejlsberg"],
+      "relevant": ["primeagen-dec-0007", "primeagen-evo-0003", "mario-zechner-dec-0009", "antirez-dec-0005", "antirez-dec-0003"]
+    }
+  ]
+}

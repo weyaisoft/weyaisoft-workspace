@@ -2,12 +2,85 @@
   "schema_version": 1,
   "engineer_id": "jarred-sumner",
   "name": "Jarred Sumner",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (22 evidence records from 2021, 2023, 2024 and 2026): his own oven-sh/bun issues, comments and PR, his bylined bun.com blog posts, and his personal site, which says he created Bun. Early bun install design (2021) was performance-first and measured: binary lockfile and manifest cache, BoringSSL over s2n-tls after rejecting Cronet, and a stated objection to application-level virtual filesystems for packages. In 2024 he reversed the binary lockfile for a JSONC text lockfile, judging that team developer experience outweighed the speed benefit, and called bunfig's TOML probably a mistake. His bylined posts argue for ecosystem compatibility (native CommonJS support, which Bun's runtime has) and for building capabilities into Bun (the Bun Shell) instead of relying on polyfills. In May 2026 he ported Bun from Zig to Rust with agent workflows to stop recurring memory-lifetime bugs: a mechanical, all-at-once port gated by the unchanged test suite, with adversarial review by separate reviewer agents. His outcome claims (19 regressions fixed, size and benchmark gains) are self-reported.",
+  "principles": [
+    {
+      "statement": "Prefer enforcement by the compiler over style guides and review for memory-lifetime bugs",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["jarred-sumner-dec-0008", "jarred-sumner-evo-0002"]
+    },
+    {
+      "statement": "Rewrite all at once as a behaviour-preserving mechanical port, gated by a language-independent test suite; merging is not releasing",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["jarred-sumner-dec-0008", "jarred-sumner-meth-0002"]
+    },
+    {
+      "statement": "Split authoring and reviewing between agents; adversarial reviewers look for why the code is wrong",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["jarred-sumner-meth-0001"]
+    },
+    {
+      "statement": "When agents go wrong, fix the workflow that generates the code rather than the code",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["jarred-sumner-meth-0003"]
+    },
+    {
+      "statement": "Prototype and measure alternatives before choosing (inferred across cases); 'We don't accept performance regressions' (stated)",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": ["jarred-sumner-meth-0004", "jarred-sumner-dec-0004", "jarred-sumner-dec-0002"]
+    },
+    {
+      "statement": "Speed is weighed against team developer experience; he gave up a binary lockfile for reviewable text",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["jarred-sumner-dec-0007", "jarred-sumner-evo-0001", "jarred-sumner-evo-0004"]
+    },
+    {
+      "statement": "Stay compatible with what the ecosystem already uses (CommonJS, the standard filesystem rather than a virtual one) and build missing capabilities in",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": ["jarred-sumner-dec-0003", "jarred-sumner-dec-0005", "jarred-sumner-dec-0006"]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "oven-sh/bun is a team repo with heavy agent and bot use; recent (2026) PRs by Jarred-Sumner have bodies up to 65k characters that are likely agent-drafted. Only PR #30412 (short, first-person) was used; per-PR human vs agent authorship is unknown.",
+    "No PR review comments collected: his roughly 85 recent review events in oven-sh/bun are unsampled, so how he reviews other people's code is unknown.",
+    "The Rust-rewrite outcome rests on his own post and PR; no independent crash-rate, memory-bug or benchmark comparison was collected. Post-merge evidence beyond the post (release notes for v1.4) not collected.",
+    "Whether the text lockfile became the default in v1.2 was not collected (only the plan).",
+    "The original bunfig.toml decision and why TOML was chosen were not found.",
+    "X/Twitter (x.com/jarredsumner) is blocked by robots.txt and not collected; his early design reasoning there is missing except where embedded in blog posts.",
+    "Bun docs, his own small repos (e.g. fastbench, mactrace, poof, bun-pr) and talks/podcasts were not examined.",
+    "Disclosure in the 2026 post: Bun was acquired by Anthropic and he used a pre-release Anthropic model; this sample was extracted by an Anthropic model and is unreviewed by a human."
+  ],
+  "evidence_ids": [
+    "jarred-sumner-ev-0001",
+    "jarred-sumner-ev-0002",
+    "jarred-sumner-ev-0003",
+    "jarred-sumner-ev-0004",
+    "jarred-sumner-ev-0005",
+    "jarred-sumner-ev-0006",
+    "jarred-sumner-ev-0007",
+    "jarred-sumner-ev-0008",
+    "jarred-sumner-ev-0009",
+    "jarred-sumner-ev-0010",
+    "jarred-sumner-ev-0011",
+    "jarred-sumner-ev-0012",
+    "jarred-sumner-ev-0013",
+    "jarred-sumner-ev-0014",
+    "jarred-sumner-ev-0015",
+    "jarred-sumner-ev-0016",
+    "jarred-sumner-ev-0017",
+    "jarred-sumner-ev-0018",
+    "jarred-sumner-ev-0019",
+    "jarred-sumner-ev-0020",
+    "jarred-sumner-ev-0021",
+    "jarred-sumner-ev-0022"
+  ]
 }

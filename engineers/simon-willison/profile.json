@@ -2,12 +2,117 @@
   "schema_version": 1,
   "engineer_id": "simon-willison",
   "name": "Simon Willison",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-22",
+  "summary": "Small first sample (28 evidence records, 2019-2026) from his own repos (sqlite-utils, llm, datasette-lite) and own site. He deliberates in public issue threads in his own repos, listing options, failed attempts and reversals; one release post links back to its thread. In sqlite-utils (2019) he shipped a breaking 2.0 to give upsert its SQLite meaning rather than keep a wrong name, while stating a general preference for long unbroken 1.x lines. In llm (2024) he researched several providers' APIs before designing a general 'attachments' concept, and within two days changed his mind on the Python API, from positional arguments to attachments supplied by keyword, to reduce breakage. Datasette Lite moved from a 2022 web-worker + innerHTML design he later called a hack to a 2026 service-worker design that began as an agent-generated research spike and, he says, shipped once he felt familiar with how it works (PR merged 2026-11-13, announced 2026-11-17). In 2026 he also published an 'external sandbox' pattern for agent code execution (a project with Prime Radiant), and his November 2026 datasette-lite PRs put agent-written detail in collapsed blocks named after the model or end with a Co-Authored-By trailer. A 2019 X post states his versioning ideal (a version like 1.173: many features, no breaks), two weeks before he decided the breaking sqlite-utils 2.0.",
+  "principles": [
+    {
+      "statement": "Fix a wrong API meaning with a breaking major release rather than keep it under a misleading name; avoid inventing new terms",
+      "basis": "explicit",
+      "lifecycle": "historical",
+      "record_ids": [
+        "simon-willison-dec-0002",
+        "simon-willison-evo-0001"
+      ]
+    },
+    {
+      "statement": "Prefer explicit keyword arguments for new API capabilities so callers are less likely to break (one llm case)",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "simon-willison-dec-0005",
+        "simon-willison-evo-0002"
+      ]
+    },
+    {
+      "statement": "Record design deliberation, alternatives and reversals in public issue threads",
+      "basis": "observed",
+      "lifecycle": "current",
+      "record_ids": [
+        "simon-willison-meth-0001"
+      ]
+    },
+    {
+      "statement": "Gather concrete upstream API examples before designing a cross-provider abstraction",
+      "basis": "explicit",
+      "lifecycle": "historical",
+      "record_ids": [
+        "simon-willison-meth-0002",
+        "simon-willison-dec-0003"
+      ]
+    },
+    {
+      "statement": "Ship an agent-generated prototype once he understands how it works (stated for Datasette Lite; not a stated general rule)",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "simon-willison-meth-0003"
+      ]
+    },
+    {
+      "statement": "Run agent-executed code in a separate sandbox, with network allow-listing and no shared secrets",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "simon-willison-dec-0008"
+      ]
+    },
+    {
+      "statement": "Show bugs and fixes with runnable, version-pinned URL demos",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "simon-willison-meth-0004"
+      ]
+    },
+    {
+      "statement": "Prefer long unbroken major versions with many backwards-compatible releases; break only when a discrepancy is too big to keep",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "simon-willison-dec-0010",
+        "simon-willison-dec-0002"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "Only 3 of about 1000 public repos sampled (sqlite-utils 2019, llm 2024, datasette-lite 2022/2026); Datasette core, shot-scraper and the plugin ecosystem not yet researched.",
+    "Site feed holds only the latest 30 entries (2026-11-10..20); older posts were fetched one page at a time (one so far). TIL site and 'Using LLMs' series not collected.",
+    "External sandbox work was done with Prime Radiant; their fuller post was not collected, so his individual share of the design is unknown.",
+    "2026 datasette-lite PR bodies are largely agent-written (collapsed blocks named after the model); wording is his account's statement, not proof of personal authorship.",
+    "llm #331 (earlier images-only design) and #590 (attachments ship) not collected; the current llm attachments signature was not re-checked against 2026 code.",
+    "No effectiveness data: all methods are 'observed' (used, outcome not measured). No held-out prediction evaluation run yet.",
+    "Proposed taxonomy questions (taxonomy/proposals/simon-willison.json) await curator review.",
+    "X coverage is limited to posts linked from other collected sources (collected 2026-11-22 via X's public embed endpoint, no login); there is no timeline, so X-derived records are a non-random sample. t.co links in them are unresolved and some posts are truncated at ~280 characters."
+  ],
+  "evidence_ids": [
+    "simon-willison-ev-0001",
+    "simon-willison-ev-0002",
+    "simon-willison-ev-0003",
+    "simon-willison-ev-0004",
+    "simon-willison-ev-0005",
+    "simon-willison-ev-0006",
+    "simon-willison-ev-0007",
+    "simon-willison-ev-0008",
+    "simon-willison-ev-0009",
+    "simon-willison-ev-0010",
+    "simon-willison-ev-0011",
+    "simon-willison-ev-0012",
+    "simon-willison-ev-0013",
+    "simon-willison-ev-0014",
+    "simon-willison-ev-0015",
+    "simon-willison-ev-0016",
+    "simon-willison-ev-0017",
+    "simon-willison-ev-0018",
+    "simon-willison-ev-0019",
+    "simon-willison-ev-0020",
+    "simon-willison-ev-0021",
+    "simon-willison-ev-0022",
+    "simon-willison-ev-0023",
+    "simon-willison-ev-0024",
+    "simon-willison-ev-0025",
+    "simon-willison-ev-0026",
+    "simon-willison-ev-0027",
+    "simon-willison-ev-0028"
+  ]
 }

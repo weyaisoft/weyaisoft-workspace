@@ -1,0 +1,794 @@
+{
+  "engineer_id": "primeagen",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "primeagen-ev-0001",
+      "url": "https://www.youtube.com/watch?v=Qnos8aApa9g",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel UC8ENHE5xdFSwx71u3fDH5Xw (linked from GitHub social_accounts); solo conference talk 'Harpoon : Vim Conference 2021'",
+      "locator": "07:11-08:18",
+      "event_at": null,
+      "summary": "Explains why he rejected the alternatives to Harpoon one by one: :bnext/:bprev stack navigation ('somehow the worst form of navigation'), and Vim marks, because marks are lost when switching projects (global or local) and keep a stale position instead of where he last was in the file.",
+      "quote": "your marks are all gone because they're global or local",
+      "limitations": [
+        "Auto-generated captions; quote checked for readability.",
+        "The talk retells his history; the dates of the earlier attempts are not given."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0002",
+      "url": "https://www.youtube.com/watch?v=Qnos8aApa9g",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo talk",
+      "locator": "09:26-10:30",
+      "event_at": null,
+      "summary": "His own earlier plugin attempt, two alternate files (rendered 'af plus' in the captions), was scrapped because past two items the order shifts and he has to read it with his eyes, like cmd-tab with three apps; a jump-list plugin was also dropped.",
+      "quote": "i mean i thought why not two alternative files right",
+      "limitations": [
+        "Auto-generated captions.",
+        "No reason given for dropping the jump-list plugin."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0003",
+      "url": "https://www.youtube.com/watch?v=Qnos8aApa9g",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo talk",
+      "locator": "06:06-06:38 and 11:03-11:36",
+      "event_at": null,
+      "summary": "Design of Harpoon: marks, but per project, saving line and column when the buffer changes or Vim quits, with a UI to reorder or delete entries. Premise: while working on a feature you have about two to four main files (mapping to four fingers); the rest are reached by LSP or fuzzy finder. Demo shows per-path (per git worktree) lists.",
+      "quote": "we're doing marks but we're gonna make it per project",
+      "limitations": [
+        "Auto-generated captions.",
+        "Effect on his navigation speed is self-reported, not measured."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0004",
+      "url": "https://github.com/ThePrimeagen/harpoon/blob/1bc17e3e42ea3c46b33c0bbad6a880792692a1b3/README.md",
+      "basis": "explicit",
+      "attribution": "README of ThePrimeagen/harpoon (his own repository), master branch at 1bc17e3",
+      "locator": "top banner and 'The Problems' section",
+      "summary": "Legacy Harpoon README states the problem (frequenting a small set of files; fuzzy finder, :bnext/:bprev too repetitive, alternate file not enough) and marks the master branch deprecated in favour of the harpoon2 branch.",
+      "quote": "This is a deprecated and all future changes will be to the branch `harpoon2`.",
+      "limitations": [
+        "README has several contributors; who wrote each line is not established from the collected file.",
+        "The date of the deprecation note is not in the collected file."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0005",
+      "url": "https://github.com/ThePrimeagen/harpoon/blob/87b1a3506211538f460786c23f98ec63ad9af4e5/README.md",
+      "basis": "explicit",
+      "attribution": "README of ThePrimeagen/harpoon, harpoon2 branch at 87b1a35 (merge commit by ThePrimeagen, 2025-10-31)",
+      "locator": "'The Problems' / 'The Solutions' sections",
+      "summary": "Harpoon 2 widens the problem to project commands, persistent terminals, sending commands to other tmux windows or any custom action on a single key, and the solution to unlimited lists with items; requires Neovim 0.8+.",
+      "quote": "Unlimited lists and items within the lists",
+      "limitations": [
+        "No reason for the rewrite is stated in the README.",
+        "Line-level authorship not established."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0006",
+      "url": "https://www.youtube.com/watch?v=hJzqEAf2U4I",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo screencast",
+      "locator": "00:00-00:35 and 09:25-10:04",
+      "event_at": null,
+      "summary": "Builds a small bash script (fzf over a list of languages and coreutils, read a query, curl cht.sh) opened in a tmux window from a tmux key binding, because switching windows to curl cheat.sh by hand was a 'sucky workflow'. States he likes small, easy-to-understand scripts like this.",
+      "quote": "these are one of my favorite type of little scripts to have right they're pretty small pretty straightforward to understand",
+      "limitations": [
+        "Captions marked not auto-generated by YouTube."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0007",
+      "url": "https://www.youtube.com/watch?v=D4YTJ2W5q4Y",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video 'Why I use Vim in 2022'",
+      "locator": "04:31-05:48",
+      "event_at": null,
+      "summary": "After trying Doom Emacs, Spacemacs, SpaceVim and Neovim he used Vim for years, and has now switched back to Neovim, for tree-sitter (an AST in the editor), the built-in LSP client, and Lua as the plugin language instead of a bespoke one (Vimscript).",
+      "quote": "except for now i have switched back to neovim i do think neovim is the best",
+      "limitations": [
+        "Auto-generated captions.",
+        "When exactly he switched back is not stated."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0008",
+      "url": "https://www.youtube.com/watch?v=p0Q3oDY9A5s",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video 'I am done with vim' (retelling of a Twitch hot take)",
+      "locator": "00:31-03:18",
+      "event_at": null,
+      "summary": "Calls Vim 9 script a mistake: a breaking change that invents a bespoke language (spec, tokenizer, parser, analyzer, a decade of bugs) instead of embedding Lua or MicroPython, while Neovim shipped an LSP client and tree-sitter. Generalises: admits past not-invented-here choices and argues contributing the missing last percent to an off-the-shelf tool is almost always simpler than building it.",
+      "quote": "if it meets at 99 giving back to the community trying to drive the change for that last percentage is categorically simpler than building it yourself almost always",
+      "limitations": [
+        "Auto-generated captions.",
+        "Prediction about Vim's popularity is opinion, not evidence."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0009",
+      "url": "https://www.youtube.com/watch?v=p0Q3oDY9A5s",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video",
+      "locator": "03:18-03:52",
+      "event_at": null,
+      "summary": "States he had kept much of his config in Vimscript to keep the door open to going back to Vim, and that Vim 9 script is one reason he now goes full Lua, citing Neovim's group consensus versus what looks like one person's decision in Vim.",
+      "quote": "one of the reasons why i've decided to go full lua for my vim config",
+      "limitations": [
+        "Auto-generated captions."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0010",
+      "url": "https://www.youtube.com/watch?v=LbmvbXPj8Fs",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video 'Rust or Go for my next project?'",
+      "locator": "00:00-02:48",
+      "event_at": null,
+      "summary": "Advises choosing by goal and project, not at random: Go for a web server (simple concurrency; Rust would be painful and hard to finish for a first project), Rust for a CLI (string processing, libraries, type system), Go if the goal is to get hired (many more jobs). Says the advice could change in a year if Rust jobs grow.",
+      "quote": "if your project involves the web some sort of server i just highly recommend go",
+      "limitations": [
+        "Auto-generated captions; 'rush rust' and 'rowing' are caption errors and are not quoted.",
+        "Advice to others, not a record of one of his own project choices."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0011",
+      "url": "https://www.youtube.com/watch?v=RDd71IUIgpg",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video 'CoPilot Review: My Thoughts After 6 Months'",
+      "locator": "00:35-01:40, 03:52-04:58, 08:17-09:26",
+      "event_at": null,
+      "summary": "After six months with Copilot: no comment-driven development (its quicksort allocated arrays, defeating the algorithm); he writes the function himself and lets Copilot complete; uses it for boilerplate and type mapping with explicit types; shows it missing a ms-to-s conversion and a divide-by-zero. Recommends juniors not use it; he will keep reducing any logic it produces.",
+      "quote": "I almost exclusively never let co-pilot write my functions",
+      "limitations": [
+        "Auto-generated captions.",
+        "Bug examples are demonstrations, not a measured defect rate."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0012",
+      "url": "https://www.youtube.com/watch?v=PHvbLmLPX6s",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video 'This Lesson Taught Me How To Do Better Benchmarks'",
+      "locator": "00:00-03:49",
+      "event_at": null,
+      "summary": "His live attempt at a faster left-pad turned out slower. He then argues micro benchmarks mislead (noisy local machine, hidden garbage collection, V8 rope strings that defer cost to use) and re-measures every left-pad behind a server with Apache Bench, sleeps between runs, forced GC after one idle second, 50 million requests over about 36 hours, reporting averages of medians.",
+      "quote": "manually execute garbage collection on the server if no requests have happened within one second",
+      "limitations": [
+        "Auto-generated captions.",
+        "Raw benchmark data and scripts are not in the collected material; one host (a Linode instance)."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0013",
+      "url": "https://www.youtube.com/watch?v=PHvbLmLPX6s",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video",
+      "locator": "04:22-05:30",
+      "event_at": null,
+      "summary": "Result: the Stack Overflow recursive version and the original left-pad were slowest; a contributor's version and native String.prototype.padStart were fastest, within margin of error. Takeaway: prefer native or vendor-implemented methods, since the platform keeps optimising them.",
+      "quote": "stick with syntax or vendor implemented options where possible and you will mostly get the best performance",
+      "limitations": [
+        "Auto-generated captions.",
+        "Single workload (left-pad) in Node/V8; generalisation is his."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0014",
+      "url": "https://www.youtube.com/watch?v=ZH3iKbEiks0",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video 'I was wrong btw' (contains a sponsor read, not quoted)",
+      "locator": "01:07-03:56",
+      "event_at": null,
+      "summary": "States his rules for setting up his environment: the goal is developer experience, not looks; stay on defaults; never search with your eyes (one key, else fuzzy find); do not switch to something because it is newer; build tools that improve the experience, not to save a keystroke. Says he now uses Arch Linux and Hyprland after mocking Arch, and is trying window gaps he said he would not want.",
+      "quote": "try not to stray from defaults",
+      "limitations": [
+        "Captions read as manually corrected but some names are garbled ('Peudes', 'Zelage'); only clean stretches quoted."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0015",
+      "url": "https://www.youtube.com/watch?v=ZH3iKbEiks0",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video",
+      "locator": "07:47-08:53",
+      "event_at": null,
+      "summary": "Switched his window-manager key from Alt, used for about eight years, to Super, because other programs use Alt and his bindings made their shortcuts useless; accepts the muscle-memory cost.",
+      "quote": "so many other programs use alt and they would render all those shortcuts useless",
+      "limitations": [
+        "Caption quality fair."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0016",
+      "url": "https://www.youtube.com/watch?v=ZH3iKbEiks0",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video",
+      "locator": "13:54-14:26",
+      "event_at": null,
+      "summary": "Says he used to make custom shortcuts (e.g. aliasing git status) but long since stopped and uses tools as their creators intended, because custom scripts break when something changes; configuration is a liability, rarely an advantage. Says most editing is navigation, so he optimises navigation instead.",
+      "quote": "Every line of configuration you add is liability.",
+      "limitations": [
+        "When he stopped is not dated."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0017",
+      "url": "https://www.youtube.com/watch?v=ZH3iKbEiks0",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video",
+      "locator": "11:41-12:48",
+      "event_at": null,
+      "summary": "As of mid-2025 he uses no AI in Neovim (open to trying Avante and Supermaven later); about 80% of navigation is LSP, otherwise Harpoon, then Telescope.",
+      "quote": "my Neo Vim kind of experience, I don't use the old AI as they call it",
+      "limitations": [
+        "He gives no reason for not using AI in the editor (the sentence trails off)."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0018",
+      "url": "https://www.youtube.com/watch?v=HwmqZTnb7Co",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo dev-log video 'I learned Odin'",
+      "locator": "00:32-03:17",
+      "event_at": null,
+      "summary": "A tower-defense game built with friends in Lua/LÖVE stalled; he is rewriting it in Odin because a 70-80k-line Lua codebase goes wrong a lot and he wanted to learn Odin. Likes Odin's vendored libraries (Raylib, Box2D: effectively no dependencies) and finds Raylib's interfaces better than LÖVE's; praises Odin's explicit overload sets and 'using'.",
+      "quote": "I don't really love Lua when Lua becomes 70, 80,000 lines of Lua",
+      "limitations": [
+        "Auto-generated captions.",
+        "Rewrite in progress after 20-30 hours; outcome unknown."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0019",
+      "url": "https://www.youtube.com/watch?v=HwmqZTnb7Co",
+      "basis": "explicit",
+      "attribution": "ThePrimeagen, own YouTube channel; solo video",
+      "locator": "05:31-06:38 and 07:45-09:25",
+      "event_at": null,
+      "summary": "AI works with Odin but still produces poor code he refactors completely. Says trying to adopt AI programming over the past 6-12 months drained some of his joy: he can move fast when he does not care, but must slow down greatly when he does, and has not seen others' speed-up; he wants to go back to coding for the joy of coding.",
+      "quote": "if I actually like care about the thing, I find that I have to greatly slow down",
+      "limitations": [
+        "Auto-generated captions.",
+        "Self-report; no measurement of speed.",
+        "His explicit 'by hand' remark concerns possibly co-developing the game in Jai as well; it does not show the Odin rewrite is hand-coded throughout."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0020",
+      "url": "https://github.com/ThePrimeagen/99/commit/9573427f855a68ae359b346eeccd279df17c0e66",
+      "basis": "explicit",
+      "attribution": "Commit by ThePrimeagen in his own repo ThePrimeagen/99, 'small update on readme'",
+      "locator": "README.md patch, 'Project Direction'",
+      "summary": "README states 99 is his exploration of mixing AI with 'tradcoding' and that hand coding is still very important.",
+      "quote": "I believe that hand coding is still very important",
+      "limitations": []
+    },
+    {
+      "id": "primeagen-ev-0021",
+      "url": "https://github.com/ThePrimeagen/99/commit/a1b352493c4a333fa7f2479796918ca878279eb9",
+      "basis": "observed",
+      "attribution": "Commit by ThePrimeagen in ThePrimeagen/99",
+      "locator": "commit message and file list",
+      "summary": "Removes the fill_in_function operation (an AI op that fills in a function body) with its tests for C++, Elixir, Ruby and TypeScript.",
+      "quote": "AXED fill_in_function",
+      "limitations": [
+        "The commit gives no reason."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0022",
+      "url": "https://github.com/ThePrimeagen/99/commit/6a64e0b2f4c7f1e3911db1f8318e5d7c68cb8dff",
+      "basis": "explicit",
+      "attribution": "Commit by ThePrimeagen in ThePrimeagen/99, 'docs readme generation'",
+      "locator": "README.md patch, '_99' section",
+      "summary": "README: 99 is meant to augment the programmer, not replace them; it began (and the original video was) about replacing specific pieces of code, but with use he finds the better use is 'search' and 'work', the direction of the library.",
+      "quote": "The more i use 99 the more i realize the better use is",
+      "limitations": [
+        "Commit title says 'readme generation'; whether parts of the README text were generated is not established."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0023",
+      "url": "https://github.com/ThePrimeagen/99/commit/9be01a1a50a61635ea7169e01c85fab41638ad66",
+      "basis": "explicit",
+      "attribution": "Commit by ThePrimeagen in ThePrimeagen/99",
+      "locator": "commit message",
+      "summary": "Commit touching the 'vibe' and 'search' ops and adding quickfix navigation tests; message says the vibe feature is roughly there but he dislikes what it is and is moving on.",
+      "quote": "I genuinely dislike what it is",
+      "limitations": [
+        "What exactly he dislikes about the vibe op is not stated."
+      ]
+    },
+    {
+      "id": "primeagen-ev-0024",
+      "url": "https://github.com/ThePrimeagen/skills/blob/fa570dd76421dc9b608e2a8134d4457206f3f953/skills/prime-planning/SKILL.md",
+      "basis": "explicit",
+      "attribution": "Agent skill file in ThePrimeagen/skills (repo description: 'just some skills that describe how i like to program'); file added in commit 21f6c25 by GitHub user ThePrimeagen, 2026-02-25",
+      "locator": "whole file (three bullets)",
+      "summary": "Planning skill for agents: every feature plan must include how it will be tested; write the test first and prove it fails, then build the feature to pass it; tests cover UI behaviour via Playwright and every test is end-to-end.",
+      "quote": "test creation should happen before the feature is created, prove that it fails",
+      "limitations": [
+        "An instruction to coding agents; whether he applies the same rule when coding by hand is not established.",
+        "Authorship of the commit is from the GitHub commits API at collection time; the commit itself was not collected."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "primeagen-dec-0001",
+      "problem": "Jump quickly between the handful of files in focus during a feature, across Vim restarts and projects.",
+      "constraints": [
+        "Neovim",
+        "Two to four primary files per feature; the rest reachable by LSP or fuzzy finder",
+        "Works per git worktree path"
+      ],
+      "alternatives": [
+        "Fuzzy finder for every jump",
+        "Alternate file",
+        ":bnext/:bprev",
+        "Vim marks (global or local)",
+        "His own earlier plugin with two alternate files (called 'af plus' in the captions)",
+        "Jump-list navigation plugin"
+      ],
+      "choice": "Write Harpoon: per-project file marks that remember line and column, with an editable UI to reorder or delete entries, bound to single keys.",
+      "rationale": "Fuzzy finding the same files repeatedly hurt; marks were lost across projects and kept stale positions; more than two alternate files means reading a list with your eyes.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0001",
+        "primeagen-ev-0002",
+        "primeagen-ev-0003",
+        "primeagen-ev-0004",
+        "primeagen-ev-0017"
+      ],
+      "event_at": null,
+      "published_at": "2021-11-02",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "The original branch is marked deprecated in favour of Harpoon 2 (README, ev-0004; dec-0002); he still navigates with Harpoon in mid-2025 (ev-0017). The creation date is not stated in collected sources.",
+      "questions": [
+        "q-editor-navigation"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0002",
+      "problem": "Harpoon's scope beyond file marks (terminals, tmux commands, custom actions).",
+      "constraints": [
+        "Neovim 0.8+"
+      ],
+      "alternatives": [
+        "Harpoon 1 (marks plus terminals)"
+      ],
+      "choice": "Project-level transition in his own repository (ThePrimeagen/harpoon), as documented in the READMEs: Harpoon 2 on a separate harpoon2 branch (unlimited lists with items and custom actions), master marked deprecated. No collected source attributes the transition decision or its design to him personally; his only dated act in the sources is merging a contributor's configuration bug fix (PR #668, 2025-10-31), which shows he maintains Harpoon 2, not that he decided the transition.",
+      "rationale": "Not stated in the collected READMEs.",
+      "basis": "observed",
+      "evidence_ids": [
+        "primeagen-ev-0004",
+        "primeagen-ev-0005"
+      ],
+      "event_at": null,
+      "published_at": null,
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "primeagen-dec-0001",
+      "outcome": "unknown",
+      "questions": [
+        "q-editor-navigation"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0003",
+      "problem": "Which editor and config language to commit to.",
+      "constraints": [
+        "Wanted to keep the option of returning to Vim"
+      ],
+      "alternatives": [
+        "Neovim with Lua config"
+      ],
+      "choice": "Use Vim for years and keep much of his config in Vimscript so the door back to Vim stays open.",
+      "rationale": "Keep the config portable to Vim.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0007",
+        "primeagen-ev-0009"
+      ],
+      "event_at": null,
+      "published_at": "2022-07-04",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Replaced by Neovim plus a full Lua config (dec-0004).",
+      "questions": [
+        "q-tool-adoption"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0004",
+      "problem": "Which editor and config language to commit to.",
+      "constraints": [
+        "Vim 9 script is a breaking change to Vimscript"
+      ],
+      "alternatives": [
+        "Vim with Vim 9 script",
+        "Vimscript config kept portable"
+      ],
+      "choice": "Neovim (switched back by 2022-05-27), and on 2022-07-04 'decided to go full lua' for his config, with no looking back.",
+      "rationale": "Neovim has tree-sitter, a built-in LSP client and Lua (a general, well-documented embedded language); Vim 9 script invents a bespoke language, a not-invented-here choice, and looks like one person's decision.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0007",
+        "primeagen-ev-0008",
+        "primeagen-ev-0009",
+        "primeagen-ev-0017"
+      ],
+      "event_at": null,
+      "published_at": "2022-07-04",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "primeagen-dec-0003",
+      "outcome": "He still uses Neovim, navigating with LSP, Harpoon and Telescope, in mid-2025 (ev-0017).",
+      "questions": [
+        "q-tool-adoption"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0005",
+      "problem": "Pick Go or Rust for a new project.",
+      "constraints": [
+        "Advice to learners, 2022 job market"
+      ],
+      "alternatives": [
+        "Go",
+        "Rust",
+        "Choosing at random"
+      ],
+      "choice": "Decide by goal and project: Go for web servers and for getting hired; Rust for CLI tools.",
+      "rationale": "Go's concurrency model is simple and jobs are plentiful; Rust is painful for a first server project but strong for string processing and CLIs.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0010"
+      ],
+      "event_at": null,
+      "published_at": "2022-04-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "He said it could change within a year; no later restatement collected.",
+      "questions": [
+        "q-implementation-language"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0006",
+      "problem": "Continue a 70-80k-line Lua/LÖVE tower-defense game.",
+      "constraints": [
+        "Personal project, no deadline",
+        "Little game-programming experience"
+      ],
+      "alternatives": [
+        "Stay on Lua/LÖVE",
+        "Jai (may co-develop later)"
+      ],
+      "choice": "Rewrite the game in Odin with vendored Raylib and core JSON, effectively no dependencies.",
+      "rationale": "Large Lua codebases go wrong a lot; Odin is built for game programming and he wanted to learn it; Raylib's interface is easier to reason about than LÖVE's.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0018"
+      ],
+      "event_at": null,
+      "published_at": "2026-06-04",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "In progress after 20-30 hours; level two renders with pathing and data loaded from JSON.",
+      "questions": [
+        "q-implementation-language",
+        "q-rewrite-strategy"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0007",
+      "problem": "How much code to let an AI completion tool (Copilot) write.",
+      "constraints": [
+        "Six months of use, 2022-2023",
+        "Experienced developer"
+      ],
+      "alternatives": [
+        "Comment-driven generation of whole functions",
+        "Not using Copilot (his advice for juniors)"
+      ],
+      "choice": "Write the function himself and accept completions; use Copilot for boilerplate and type mapping, keep reducing any logic it produces.",
+      "rationale": "Generated logic is often flawed, wrong or inefficient (quicksort with allocations, unit and divide-by-zero bugs); boilerplate from explicit types is its strength.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0011",
+        "primeagen-ev-0017",
+        "primeagen-ev-0020",
+        "primeagen-ev-0021",
+        "primeagen-ev-0022"
+      ],
+      "event_at": null,
+      "published_at": "2023-02-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "By mid-2025 he used no AI in Neovim (ev-0017); from 2026-02 his 99 Neovim plugin explores AI in the editor (ev-0020 to ev-0023, dec-0008).",
+      "questions": [
+        "q-ai-assist-scope",
+        "q-tool-adoption"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0008",
+      "problem": "What an in-editor AI agent (his Neovim plugin 99) should do.",
+      "constraints": [
+        "Neovim",
+        "Providers such as OpenCode and Claude Code",
+        "Beta API"
+      ],
+      "alternatives": [
+        "Replacing specific pieces of code (fill_in_function, the original direction)",
+        "A 'vibe' op"
+      ],
+      "choice": "In his 99 plugin: removed fill_in_function (2026-02-08); README direction toward 'search' and 'work' that augment the programmer (2026-02-23), with hand coding still very important (README, 2026-02-18); said he dislikes the vibe op and is moving on (2026-02-25).",
+      "rationale": "With use he found search and work the better use; he believes hand coding is still very important; he dislikes the vibe op. No reason given for removing fill_in_function itself.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0020",
+        "primeagen-ev-0021",
+        "primeagen-ev-0022",
+        "primeagen-ev-0023",
+        "primeagen-ev-0019"
+      ],
+      "event_at": "2026-02-23",
+      "published_at": "2026-02-23",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "primeagen-dec-0007",
+      "outcome": "unknown. In a 2026-06-04 video he says that when he cares about the work, AI makes him slow down greatly (ev-0019).",
+      "questions": [
+        "q-ai-assist-scope"
+      ]
+    },
+    {
+      "id": "primeagen-dec-0009",
+      "problem": "Which modifier key to use for window-manager bindings.",
+      "constraints": [
+        "About eight years of Alt muscle memory",
+        "Hyprland on Arch Linux, 2025"
+      ],
+      "alternatives": [
+        "Alt"
+      ],
+      "choice": "Super as the window-manager key.",
+      "rationale": "Many programs use Alt, so Alt bindings made their shortcuts useless; ties to his rule of staying on defaults.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0014",
+        "primeagen-ev-0015"
+      ],
+      "event_at": null,
+      "published_at": "2025-07-03",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "He reports struggling with muscle memory but being happy with the change.",
+      "questions": [
+        "q-personal-config-scope"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "primeagen-meth-0001",
+      "name": "Compare implementations under sustained server load, not micro benchmarks",
+      "description": "Put each candidate behind a server, drive it with Apache Bench, sleep between runs, force GC when idle, run tens of millions of requests, and compare averages of per-batch medians; prefer native platform methods when they tie.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "primeagen-ev-0012",
+        "primeagen-ev-0013"
+      ],
+      "conditions": [
+        "Node/V8 string padding (left-pad)",
+        "One Linode host, about 36 hours",
+        "2023-05"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    },
+    {
+      "id": "primeagen-meth-0002",
+      "name": "Test-first, end-to-end-only planning for agents",
+      "description": "Every feature plan states how it will be tested; the test is written first and shown to fail, then the feature makes it pass; tests exercise UI behaviour through Playwright and are all end-to-end.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "primeagen-ev-0024"
+      ],
+      "conditions": [
+        "Agent skill file, 2026-02",
+        "Web projects (Cloudflare, Drizzle, Better Auth skills in the same repo)"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof",
+        "q-agent-task-brief"
+      ]
+    },
+    {
+      "id": "primeagen-meth-0003",
+      "name": "Small scripts for repeated friction; no config that only saves keystrokes",
+      "description": "E-Profiles composite of his statements and examples. Explicit advice (2025): stay on tool defaults, never search with your eyes, build tools that improve the experience rather than save a keystroke, and treat every added line of configuration as a liability. Observed examples: a small cheat.sh script bound to a tmux key (2021), and navigation tools such as Harpoon. The combined rule (script only repeated friction, bind it to one key) is not stated by him as one method.",
+      "basis": "inferred",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "primeagen-ev-0006",
+        "primeagen-ev-0014",
+        "primeagen-ev-0016"
+      ],
+      "conditions": [
+        "Personal development environment (tmux, Neovim, window manager)",
+        "2021-2025"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-personal-config-scope"
+      ]
+    },
+    {
+      "id": "primeagen-meth-0004",
+      "name": "Judge a tool by extended own use, then state where it helps and where not",
+      "description": "Use a tool in real work for a long stretch (Copilot six months; successive navigation schemes until one stuck; Odin 20-30 hours; Hyprland gaps 'give it a shot') and report concrete failure cases and the narrow use that works.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "primeagen-ev-0001",
+        "primeagen-ev-0002",
+        "primeagen-ev-0011",
+        "primeagen-ev-0014",
+        "primeagen-ev-0018"
+      ],
+      "conditions": [
+        "Personal tooling and languages",
+        "Inferred pattern across videos 2021-2026, not a stated procedure"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-tool-adoption",
+        "q-alternative-evaluation"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "primeagen-evo-0001",
+      "change": "From Vim with a Vimscript config kept portable to Neovim with a full Lua config: Neovim reported by 2022-05-27; the decision to go full Lua reported 2022-07-04. When the Lua migration was completed is unknown.",
+      "event_at": "2022-07-04",
+      "published_at": "2022-07-04",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "primeagen-dec-0003"
+      ],
+      "after_ids": [
+        "primeagen-dec-0004"
+      ],
+      "reason": "Neovim's tree-sitter, LSP client and Lua; Vim 9 script seen as a not-invented-here mistake and a one-person decision.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0007",
+        "primeagen-ev-0008",
+        "primeagen-ev-0009"
+      ]
+    },
+    {
+      "id": "primeagen-evo-0002",
+      "change": "Project-level change in his own repository: Harpoon 1 (per-project file marks, master branch) marked deprecated in favour of Harpoon 2 (unlimited lists with custom actions) on the harpoon2 branch. His personal role in the transition is not established; separately, he merged a contributor's configuration bug fix on harpoon2 (PR #668, 2025-10-31), which shows later maintenance.",
+      "event_at": null,
+      "published_at": null,
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "primeagen-dec-0001"
+      ],
+      "after_ids": [
+        "primeagen-dec-0002"
+      ],
+      "reason": "Not stated in collected sources.",
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "primeagen-ev-0004",
+        "primeagen-ev-0005"
+      ]
+    },
+    {
+      "id": "primeagen-evo-0003",
+      "change": "AI in his editor: Copilot for limited completions of functions he starts, boilerplate and type mapping (2023-02) -> no AI in Neovim (2025-07) -> building the 99 Neovim agent, dropping code replacement (fill_in_function, 2026-02-08) for search/work (README, 2026-02-23). Dated observation 2026-06-04: AI makes him slow down greatly on work he cares about, and he wants to go back to coding for the joy of coding; hand coding is a stated intention, not shown for the Odin rewrite.",
+      "event_at": "2026-02-23",
+      "published_at": "2026-02-23",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "primeagen-dec-0007"
+      ],
+      "after_ids": [
+        "primeagen-dec-0008"
+      ],
+      "reason": "Explicit for 99's direction: from experience he found search and work the better use (not measured); hand coding still matters. No reason given for the 2025 absence of AI or for removing fill_in_function.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0011",
+        "primeagen-ev-0017",
+        "primeagen-ev-0021",
+        "primeagen-ev-0022",
+        "primeagen-ev-0019"
+      ]
+    },
+    {
+      "id": "primeagen-evo-0004",
+      "change": "Game moved from Lua/LÖVE to an Odin/Raylib rewrite, under way by the 2026-06-04 video (after 20-30 hours of work); start date unknown.",
+      "event_at": "2026-06-04",
+      "published_at": "2026-06-04",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "primeagen-dec-0006"
+      ],
+      "reason": "Lua at 70-80k lines goes wrong a lot; wanted to learn Odin.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0018"
+      ]
+    },
+    {
+      "id": "primeagen-evo-0005",
+      "change": "As reported by the 2025-07-03 video, each change already made or under way: window-manager key Alt -> Super after about eight years; from mocking Arch Linux to using Arch with Hyprland; trying window gaps he had said he would not want. No shared switch date is given.",
+      "event_at": "2025-07-03",
+      "published_at": "2025-07-03",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "primeagen-dec-0009"
+      ],
+      "reason": "Alt conflicted with other programs' shortcuts. For Arch he credits being shamed by another creator; no technical reason given.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0014",
+        "primeagen-ev-0015"
+      ]
+    },
+    {
+      "id": "primeagen-evo-0006",
+      "change": "From writing his own shortcut aliases to using tools as their creators intended (undated; stated 2025-07).",
+      "event_at": null,
+      "published_at": "2025-07-03",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "primeagen-meth-0003"
+      ],
+      "reason": "Custom shortcuts break when tools change; configuration is a liability.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "primeagen-ev-0016"
+      ]
+    }
+  ]
+}

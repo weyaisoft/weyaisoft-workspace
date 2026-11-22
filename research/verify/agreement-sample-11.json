@@ -1,0 +1,229 @@
+{
+ "results": [
+  {
+   "record_id": "poteto-meth-0001",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-4.json"
+  },
+  {
+   "record_id": "poteto-evo-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "poteto-meth-0002",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "theo-meth-0012",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "theo-meth-0011",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "theo-evo-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "primeagen-evo-0006",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-2.json"
+  },
+  {
+   "record_id": "primeagen-dec-0007",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "primeagen-dec-0006",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-2.json"
+  },
+  {
+   "record_id": "jarred-sumner-evo-0005",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "jarred-sumner-evo-0004",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "jarred-sumner-meth-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "tanner-linsley-evo-0002",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "tanner-linsley-dec-0006",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-1.json"
+  },
+  {
+   "record_id": "tanner-linsley-dec-0004",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "anthony-fu-evo-0002",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-2.json"
+  },
+  {
+   "record_id": "anthony-fu-dec-0010",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "anthony-fu-dec-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-2.json"
+  },
+  {
+   "record_id": "evan-you-dec-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "evan-you-evo-0005",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-1.json"
+  },
+  {
+   "record_id": "evan-you-dec-0002",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "mario-zechner-meth-0003",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-3.json"
+  },
+  {
+   "record_id": "mario-zechner-evo-0001",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "mario-zechner-dec-0006",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "simon-willison-dec-0001",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-1.json"
+  },
+  {
+   "record_id": "simon-willison-evo-0001",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-1.json"
+  },
+  {
+   "record_id": "simon-willison-dec-0009",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-1.json"
+  },
+  {
+   "record_id": "peter-steinberger-dec-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-2.json"
+  },
+  {
+   "record_id": "peter-steinberger-dec-0002",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "peter-steinberger-dec-0007",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0008",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "mitchell-hashimoto-evo-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0001",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-3.json"
+  },
+  {
+   "record_id": "linus-torvalds-evo-0005",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "linus-torvalds-dec-0015",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "linus-torvalds-dec-0011",
+   "codex_verdict": "supported",
+   "codex_round": "results-all-3.json"
+  },
+  {
+   "record_id": "antirez-dec-0008",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "antirez-meth-0002",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "antirez-dec-0004",
+   "codex_verdict": "supported",
+   "codex_round": "results-7.json"
+  },
+  {
+   "record_id": "dhh-evo-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "dhh-dec-0008",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-2.json"
+  },
+  {
+   "record_id": "dhh-dec-0010",
+   "codex_verdict": "minor-issue",
+   "codex_round": "results-recheck-3.json"
+  },
+  {
+   "record_id": "anders-hejlsberg-meth-0003",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-3.json"
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0001",
+   "codex_verdict": "supported",
+   "codex_round": "results-recheck-3.json"
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0002",
+   "codex_verdict": "supported",
+   "codex_round": "results-7.json"
+  }
+ ]
+}

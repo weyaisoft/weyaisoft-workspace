@@ -1,0 +1,1362 @@
+{
+  "verifier": "gpt-6.2-sol",
+  "package": "data/verify/all-1.jsonl",
+  "results": [
+    {
+      "record_id": "theo-dec-0003",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "misattributed",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "PR #5147 credits the build to Claude Fable 5 in Claude Code. Browne's attributable action is opening and merging the fix, and the earlier unmerged #3825 shows a separate proposal without a stated comparison or rejection reason.",
+      "suggested_fix": "Record the observed merge, attribute the containment rationale to the agent-credited PR, and describe #3825 as earlier work."
+    },
+    {
+      "record_id": "theo-dec-0004",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "misattributed",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "PR #4240 is marked 'Generated with Claude Code' and says it cherry-picked #3950 and #3958. Browne's opening and merging support his integration of the defaults, while the rationale for the old 200k guard is credited to #3950.",
+      "suggested_fix": "Record the observed integration and distinguish the PR's agent-drafted explanation, the contributors' changes, and the no-catalog fallback."
+    },
+    {
+      "record_id": "theo-dec-0005",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The June comment rejects bundling Prettier, while the July and January replies concern different requests. 'Very built into next at the moment' describes a constraint at that time, with no permanent framework policy.",
+      "suggested_fix": "Split the dated responses, or label the scope pattern inferred and limit the Next.js claim to the January reply."
+    },
+    {
+      "record_id": "theo-dec-0006",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The September 28 issue says 'I'll poll chat' and asks to add the plugin by default. The later Tailwind-only restriction is documented in juliusmarminge's #582, outside the record's citations.",
+      "suggested_fix": "Describe the poll as planned, credit the implementation to #517's author, and cite #582 for partial project supersession."
+    },
+    {
+      "record_id": "theo-dec-0007",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The README describes MIT licensing, harness fallbacks and keeping settings outside the skills. Neither cited text gives the November 21 star and fork counts.",
+      "suggested_fix": "Cite dated GitHub repository metadata for those counts or omit the figures."
+    },
+    {
+      "record_id": "theo-dec-0008",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The published skill and diffs support the process, with scoring added October 25 and early result handling added November 11. October 24 is the initial publication date, whereas the cited snapshot is the November 11 revision.",
+      "suggested_fix": "Date the initial skill and its revisions separately, and qualify scoring as code-review-only with PR reporting when there is a PR."
+    },
+    {
+      "record_id": "theo-dec-0009",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The workflow, proof and merge gate are directly specified. Production changes and data deletion sit outside the invocation's grant and require asking the user.",
+      "suggested_fix": "Describe the excluded actions as requiring separate authorization and retain the absolute branch-protection rule."
+    },
+    {
+      "record_id": "theo-dec-0010",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The three skills explicitly prescribe disclosure and contributor credit. They also allow harness-only attribution if the model is unavailable, and exclude text the user explicitly asks to post verbatim without attribution.",
+      "suggested_fix": "Carry those exceptions into the choice."
+    },
+    {
+      "record_id": "theo-dec-0011",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The 2024 captions support mostly stock macOS and describe the 2013 Air as possibly triple-booted. The cited 2024 video cannot establish supersession by the Linux setup.",
+      "suggested_fix": "Describe Linux installed on the Air without specifying a boot count, and cite the July 2026 video for the partial shift in where development runs."
+    },
+    {
+      "record_id": "theo-dec-0012",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The July video describes his Linux fleet and reports longer jobs and near-limit usage. Pasting screenshots is a limitation he raises for bare SSH, and the small-file benchmark compares specific machines.",
+      "suggested_fix": "Scope the benchmark to the tested hosts and describe image pasting as a requirement that plain SSH did not meet."
+    },
+    {
+      "record_id": "theo-dec-0013",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "He says a minimal framework would be Next.js six months behind and calls Next.js the best fit for his work at the time. The publication date is supported, with the exact decision date open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-dec-0014",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "He describes moving off the DIY sync engine, streaming partial output by SSE and using Redis pub/sub for restoration. He totals the savings as '$1,500 plus' and gives two approximate $800 line items alongside a roughly $600 Convex bill.",
+      "suggested_fix": "Use his reported $1,500-plus total or present the two approximate line items and distinguish gross savings from the Convex bill."
+    },
+    {
+      "record_id": "theo-dec-0015",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The August talk supports his first-person global rewrite and deliberately unpublished file. The compound choice still says to keep the skills private even though its outcome acknowledges that he published a subset in October.",
+      "suggested_fix": "Date the private-skills choice as historical and keep the global-file practice in a separate current record."
+    },
+    {
+      "record_id": "theo-dec-0016",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "He reads the one-pass exception, the breadth and adversarial-review use cases, and the file-ownership rule, then says collisions motivated the latter.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-dec-0017",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The August and October talks support trigger descriptions and combined invocations. The prompt-duplication rationale is stated in the October talk for Claude Code manual invocation.",
+      "suggested_fix": "Scope prompt duplication to Claude Code and identify the October statement as a later explanation."
+    },
+    {
+      "record_id": "theo-dec-0018",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The 3–5% figure is Theo's rough estimate for Codex models in Claude Code versus Codex. The transcript supports a harness-agnostic direction but gives neither a general harness comparison nor a measured result.",
+      "suggested_fix": "Qualify the number as his estimate for that model and harness pairing."
+    },
+    {
+      "record_id": "theo-meth-0001",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "problem",
+        "dates": "ok"
+      },
+      "issue": "The incremental updates and reserialization changes are described by #3825, which closed unmerged. The narrower replay cap and snapshot fallback were accepted in the agent-credited #5147.",
+      "suggested_fix": "Give the merged containment its own observed record tied to Browne's acceptance, and retain the unmerged broader technique as a proposal."
+    },
+    {
+      "record_id": "theo-meth-0002",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "misattributed",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The fail-open probe and per-branch backoff are documented in #5673, which credits the work to Claude Opus 5 in Claude Code. Browne opened and merged the PR.",
+      "suggested_fix": "Attribute the implementation and rationale to the agent-credited PR and record Browne's observed acceptance."
+    },
+    {
+      "record_id": "theo-meth-0003",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "His 2022 comments directly support keeping optional additions out of the base starter in the cases discussed. The broader rule 'anything a user can just npm install stays out' omits his Tailwind-specific Prettier advocacy and uses a different maintainer's later PR as support.",
+      "suggested_fix": "Label the broad pattern inferred, state the scope and exception, and credit the Tailwind-only implementation to its author."
+    },
+    {
+      "record_id": "theo-meth-0004",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The 3-to-5-round budget and severity labels are from sol-loop, while follow-ups and the narrower-code preference are in babysit-pr. Council calls for review until delegates are satisfied and specifies no round cap.",
+      "suggested_fix": "Separate the skills' rules, or mark the combined method inferred and exclude council from the budget claim."
+    },
+    {
+      "record_id": "theo-meth-0006",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Sol-loop explicitly says to pick the latest Sol unless the user named a version and forbids hard-coded IDs. Council likewise specifies current flagship defaults and honors named members.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-meth-0007",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The talks describe turning repeated prompts into skills, asking agents for feedback on failures, using examples and manually editing instructions. The record scopes these practices to Browne's own workflow.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-meth-0008",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The talk distinguishes the global communication-oriented file from the repository file, whose product principles say what agents should 'never compromise on.' The record combines those two files into one recipe with all entries described as defaults.",
+      "suggested_fix": "Separate the two instruction layers and describe the repository principles alongside the stated developer override."
+    },
+    {
+      "record_id": "theo-meth-0009",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Browne links proof and unattended merges to the six-hour nightly and reports 27 of 32 runs merged without another look. The record treats this as observed use.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-meth-0010",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "His lock-in discussion explicitly distinguishes work discarded from work newly required and asks about self-hosting and stopping payments.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-meth-0011",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "He recommends an app-only database and sending analytics data elsewhere, and says Convex is for TypeScript developers. The source gives no requirement that every consumer be TypeScript.",
+      "suggested_fix": "Limit the language condition to the application stack he discusses and keep analytics consumers outside that condition."
+    },
+    {
+      "record_id": "theo-meth-0012",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The video supports stock defaults and no personal Prettier config. He says he tries to minimize 'how much I change at once,' while the record turns that into a one-tool-at-a-time rule.",
+      "suggested_fix": "Describe limiting simultaneous changes as his personal preference."
+    },
+    {
+      "record_id": "theo-evo-0001",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The June comment declines Prettier, the September 20 comment explains the Tailwind benefit, and the September 28 issue proposes including it by default.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-evo-0002",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Julius Marminge explicitly says he moved Prettier into the Tailwind installer and cites the npm-install principle. The collection dates confirm the opening and merge.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-evo-0003",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The collection dates put the first PR's opening on July 9 and closing on July 15, with #5147 merged July 31. Three weeks describes the opening-to-merge interval, while the closing-to-merge gap was 16 days.",
+      "suggested_fix": "Give the opening, closure and merge dates and describe both as PR events."
+    },
+    {
+      "record_id": "theo-evo-0004",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The October 25 diff adds numerical scores per code-review round and places them in the PR description when work ends in a PR.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-evo-0005",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The October 28 commit requires pre-audit checks and fixes but explicitly exempts code being discarded when exploring a replacement.",
+      "suggested_fix": "Restore the exception for code being replaced and mention the pre-audit checks."
+    },
+    {
+      "record_id": "theo-evo-0006",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The co-authored commit adds immediate evaluation of findings and skips waiting only for delegates the user marked non-blocking. The quoted commit message describes the change without giving a motive or proving prior behavior.",
+      "suggested_fix": "Describe the added rule, preserve the co-author credit and set reason_basis to unknown."
+    },
+    {
+      "record_id": "theo-evo-0007",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The October 24 diff adds the permission to both skills within the same day as initial publication. It covers proof-needed tests and preserves substantive testing and system approval rules.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-evo-0008",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The July and August talks support the shift in development and agent workloads and the listed motivations. The 2024 and July 2026 dates are publication dates for retrospective accounts of changes already made.",
+      "suggested_fix": "Use the videos as evidence of the setups by those dates and leave the exact switch date open."
+    },
+    {
+      "record_id": "theo-evo-0009",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Browne recounts his Linux years, the Mac transition and how his manager's stock setup changed his thinking. The publication date is known and the transition date is appropriately left open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-evo-0010",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "He dates his initial skepticism to roughly 2021 and recounts the Tanner conversation, sponsorship, infrastructure realization and sync-engine bottleneck. The exact migration date remains open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-evo-0011",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The August advice warns against blindly installing another person's entire set of skills, while the later repo offers skills as editable starting points. The video acknowledges viewer demand before he starts the repo but does not identify it as the sole or decisive cause.",
+      "suggested_fix": "Describe the change in public availability without casting the August advice as a blanket prohibition, and label viewer demand as an inferred motive."
+    },
+    {
+      "record_id": "theo-evo-0012",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The two talks document a change in his stated emphasis on frameworks, and the later talk connects that shift to better models. The record leaves his actual framework usage open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-evo-0013",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "He recounts recommending Claude Code for his Codex subscription and now estimates a 3–5% gap for Codex models in that specific pairing. Model training on harness data is his broader explanation for how users will choose harnesses.",
+      "suggested_fix": "Identify the numbers as his estimate for Codex models in the two harnesses and keep the prior recommendation as his retrospective account."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0001",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Linsley's 2019 account supports creating React Static about two years earlier and lists general SSG benefits. He describes scale and dynamic content as problems discovered through maintenance, and mentions Gatsby as a comparator and Next.js SPR as a later alternative.",
+      "suggested_fix": "Separate the original motivation from the later limits and alternatives, and describe Gatsby as a comparison."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0002",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "In the July 9 post he chooses Next.js 'for now,' explains SPR's appeal, and announces the React Static handoff. The record leaves later actual Next.js usage open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-dec-0003",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR migration guide says matching active queries refetch and inactive ones are marked stale. Later in the same body it documents `refetchActive: false`, which disables the refetch.",
+      "suggested_fix": "Say active queries refetch by default and mention the opt-out."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0005",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "insufficient-excerpt",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The June 17 reply contains a nested quote reporting the draft removal, while Linsley's June 18 comment confirms that he restored `force`. The original June 15 text and its revision date remain unavailable in the collected source.",
+      "suggested_fix": "Describe a reported draft removal, date it no later than the June 17 reply, and cite the June 18 restoration to support supersession."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0006",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Linsley writes that he restored `force` for lazy prefetching of stale queries. The final migration guide shows the fourth-argument form, and the collection metadata confirms the PR merged.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-dec-0007",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR explicitly replaces stream injection with Suspense, walks loader data to extract promises and streams, and removes the need for `defer()`. It distinguishes React 18's `Await` from React 19's `use`.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-dec-0008",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The specific example is preventing server-capable router imports from pulling in `useState` and other client-side code. The record reverses the direction by framing it as server-only code entering client bundles.",
+      "suggested_fix": "Scope the runtime-warning preference to the mixed imports discussed, including the direction of his example."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0010",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Linsley reports the team's RSC move and gives before-and-after results. The 358 KiB figure is highlighting-related transfer on one docs page, and the results are for the overall change on measured routes.",
+      "suggested_fix": "Attribute the adoption to the tanstack.com team as described by Linsley and scope the figures to the measured pages."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0011",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "He says Start supports `use client` for server-owned composition and uses Composite Components for the reverse arrangement. He argues for client ownership when the UI ultimately runs there.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-dec-0012",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The report supports the replacement and the stated trade-offs, but the SSR version was already on production URLs during the July 4 comparison. July 24 is the write-up date.",
+      "suggested_fix": "Use July 4 as an upper bound for the rollout and keep July 24 as the publication date."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0013",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The post supports the Preact trial, agent-built projection and initial two-site scope. Linsley says the experiment was already running by the write-up, with only his personal-site migration tied to the draft day.",
+      "suggested_fix": "Use May 7 for publication and date the experiment and two deployments as occurring by then."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0014",
+      "engineer_id": "tanner-linsley",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Linsley announces that Redact 0.2.0 'is out' and gives the stable integrations and synchronous trade-off. He describes the maintenance commitment as collective, and the post dates the announcement.",
+      "suggested_fix": "Credit Linsley with announcing the team's release and commitment, and use a release artifact if an exact release date is needed."
+    },
+    {
+      "record_id": "tanner-linsley-meth-0002",
+      "engineer_id": "tanner-linsley",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Linsley reports the spec-guided implementation and tests, the two live sites and a repeated pattern of describing production defects and obtaining fixes. The method is scoped to observed use.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-meth-0003",
+      "engineer_id": "tanner-linsley",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The report identifies the production URLs and two-run mobile Lighthouse averages, breaks down payloads, and calls out normal intervening production changes. It scopes the comparison to those routes.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-meth-0004",
+      "engineer_id": "tanner-linsley",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The collected PR body has a question-form migration guide with before/after examples, and Linsley's comment confirms a revision based on user feedback. The body is the final edited version and cannot establish its exact contents at opening.",
+      "suggested_fix": "Say the PR maintained a migration guide during review, or cite the opening revision for the initial wording."
+    },
+    {
+      "record_id": "tanner-linsley-evo-0001",
+      "engineer_id": "tanner-linsley",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Linsley explicitly presents the new Next.js SPR direction and announces the handoff, explaining it with SSG scaling and content trade-offs. Read as the change in direction announced on July 9, the dates fit.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-evo-0002",
+      "engineer_id": "tanner-linsley",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The June 17 quoted draft text and Linsley's June 18 restoration support the direction of change. They do not establish that removal happened exactly three days before restoration.",
+      "suggested_fix": "Say the removal was reported by June 17 and the restoration was explicit on June 18, or cite the original June 15 draft."
+    },
+    {
+      "record_id": "tanner-linsley-evo-0003",
+      "engineer_id": "tanner-linsley",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Linsley's July 24 post reports both the early-2026 adoption and the site's replacement of RSC. Its benchmarks show the replacement in production by July 4.",
+      "suggested_fix": "Separate the publication date from the rollout, which was complete on the measured production routes by July 4."
+    },
+    {
+      "record_id": "tanner-linsley-evo-0004",
+      "engineer_id": "tanner-linsley",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The posts establish the shift from a two-site experiment to a maintained library and the production-use rationale. The October post announces that 0.2.0 'is out' without independently dating the release.",
+      "suggested_fix": "Date the public announcement October 26 and use contemporaneous release metadata to give the release date separately."
+    },
+    {
+      "record_id": "evan-you-dec-0001",
+      "engineer_id": "evan-you",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "You's February comment explicitly recommends classes for Vue 3 TypeScript users and says `Vue.extend` would still work. The record cites only that comment for a choice marked superseded.",
+      "suggested_fix": "Call it the recommendation in the proposed Class API and add the May 21 withdrawal comment as evidence of supersession."
+    },
+    {
+      "record_id": "evan-you-dec-0003",
+      "engineer_id": "evan-you",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "You opened the public April 2 RFC for the team's plan, which merged April 28. The merged text expressly calls the backport list tentative, and the record dates the proposal with the merge version's publication date.",
+      "suggested_fix": "Credit You with proposing the team plan, present the listed backports as candidates, and distinguish April 2 publication from April 28 acceptance."
+    },
+    {
+      "record_id": "evan-you-dec-0005",
+      "engineer_id": "evan-you",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "You's two Vite PRs document both defaults, the distribution caveat and the benchmark sources. CSS is explicitly dated to July and the September date marks the last change.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "evan-you-dec-0006",
+      "engineer_id": "evan-you",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The README explains Babel as the default's install-size trade-off and uses SWC for this particular benchmark. It does not date the original Babel decision or give a benchmark-only policy for SWC.",
+      "suggested_fix": "Use October 28 as publication, leave the original decision date unknown, and describe SWC use in the cited benchmark."
+    },
+    {
+      "record_id": "evan-you-dec-0007",
+      "engineer_id": "evan-you",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "You's PR explains the first-owner memory issue, existing per-instance cloning, lazy per-instance caching, compatibility, and minor-release testing. The collection confirms merge on June 4.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "evan-you-dec-0008",
+      "engineer_id": "evan-you",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The parser PR calls its parser a ground-up rewrite, while #10397 describes a reactivity refactor and lists superseded PRs, without saying incremental fixes were a rejected alternative. The collection verifies that You opened both PRs and their merge dates, without identifying the merger.",
+      "suggested_fix": "Split out the two dated designs and limit attribution to opening or authoring unless merge-actor evidence is added."
+    },
+    {
+      "record_id": "evan-you-dec-0009",
+      "engineer_id": "evan-you",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Vite #5060 records a merged switch and has an empty body. Rolldown #543 asks whether migrating would improve CI, and its closure alone does not establish implementation.",
+      "suggested_fix": "Separate the observed Vite switch and inferred trigger from You's explicit Rolldown proposal, and cite implementation evidence if claiming the latter shipped."
+    },
+    {
+      "record_id": "evan-you-meth-0002",
+      "engineer_id": "evan-you",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The branched discussion, experimental rollout, and drop announcement come from different Vue RFCs. You's Reactivity Transform comment reports team consensus, and the package does not establish that updating the PR to point to a drop notice is a general process.",
+      "suggested_fix": "Record each scoped example with its actor or label the combined process inferred, and cite the edited Class API PR if keeping that specific step."
+    },
+    {
+      "record_id": "evan-you-meth-0003",
+      "engineer_id": "evan-you",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The compiler PR proposes a minor release with prerelease testing, and the Reactivity Transform comment announces the team's planned deprecation and removal. These are distinct Vue cases and establish no single explicit staging method.",
+      "suggested_fix": "Record the compiler and team migration plans separately or label their common pattern inferred. Cite release evidence for completed stages."
+    },
+    {
+      "record_id": "evan-you-evo-0001",
+      "engineer_id": "evan-you",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The February recommendation is You's own comment. His May comment announces the team's withdrawal and gives the typing, namespace and implementation reasons, with composition functions described as the better direction.",
+      "suggested_fix": "Credit You with announcing the team's withdrawal and describe composition functions as the preferred proposal at that point."
+    },
+    {
+      "record_id": "evan-you-evo-0002",
+      "engineer_id": "evan-you",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The full Discussion identifies You's February 21, 2023 comment and records an experimental rollout followed by the drop and migration plan. He explicitly reports team consensus, and the cited discussion URL points to the original thread rather than that dated comment.",
+      "suggested_fix": "Attribute the decision to the Vue team as announced by You and cite `discussioncomment-5059028` directly."
+    },
+    {
+      "record_id": "evan-you-evo-0003",
+      "engineer_id": "evan-you",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The merged RFC explicitly describes the team's original plan and reasons for changing it. April 2 was You's public proposal and April 28 was the merge.",
+      "suggested_fix": "Record the public proposal and the team's acceptance as separate dated events."
+    },
+    {
+      "record_id": "evan-you-evo-0004",
+      "engineer_id": "evan-you",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR shows the old module-level output, new per-instance cache and rationale about first-owner retention and per-instance cloning. Merge metadata supports the June 4 event.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "evan-you-evo-0005",
+      "engineer_id": "evan-you",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The two merged PRs document the July CSS and September JS switches and their separate speed and output-size trade-offs. September 23 is the date of the last switch.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "evan-you-evo-0006",
+      "engineer_id": "evan-you",
+      "record_type": "evolution",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The Rolldown citation shows You proposing a Yarn/Lerna migration and suggesting a CI investigation, while Vite's PR confirms the switch but gives no reason. The record treats both as completed despite having no Rolldown implementation artifact.",
+      "suggested_fix": "Track Rolldown as a proposal until an implementation is cited, and give the Vite timing-based rationale its own inferred basis."
+    },
+    {
+      "record_id": "simon-willison-dec-0001",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The issue describes whole-row replacement for both methods. Willison's 2.0 post explains his original assumption and documents the change, and his collected issue comment links the downstream bug.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "simon-willison-dec-0003",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The October issue directly explains the shift from images to attachments and why `--attach` was unavailable. It describes provider-dependent prompt inputs, while the record's problem also mentions outputs.",
+      "suggested_fix": "Limit the scope to attachment inputs supported by the provider, and retain the later report that the feature shipped."
+    },
+    {
+      "record_id": "simon-willison-dec-0005",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Willison says 'required keyword argument' when contrasting two ways to supply attachments. Both comments concern how to pass attachments, and neither says that ordinary prompts must include them.",
+      "suggested_fix": "Describe `attachments=` as keyword-only when supplied, and distinguish the October design decision from the current shipped signature."
+    },
+    {
+      "record_id": "simon-willison-dec-0006",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The May 2022 prototype and later retrospective support the web-worker version and its JavaScript limitation. The record cites no 2026 source for supersession, and the local issue metadata shows #8 closed November 13, 2026.",
+      "suggested_fix": "Add Willison's November 2026 rewrite post and record the issue's closure date."
+    },
+    {
+      "record_id": "simon-willison-dec-0007",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Willison describes the released architecture in his November 17 post, while #94 was opened November 1 and its detailed compatibility and test claims are agent-credited. The roughly 30-second state limit is explicitly browser-dependent.",
+      "suggested_fix": "Separate PR opening, merge and release announcement, attribute test and compatibility details to the PR, and restore the browser qualification."
+    },
+    {
+      "record_id": "simon-willison-dec-0008",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The post directly describes the sandbox pattern and motivation and credits the work to Willison together with Prime Radiant. It announces already-released implementations without dating the original design choice.",
+      "suggested_fix": "Credit Willison as a collaborator and author reporting the joint design, and use November 17 for publication or announcement."
+    },
+    {
+      "record_id": "simon-willison-dec-0009",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The four collected PR bodies use collapsed model or harness labels, but #95 starts with an image and the bodies show no `Co-Authored-By` trailer. The examples span November 1–14.",
+      "suggested_fix": "Record the observed formatting on those PRs, link a specific commit for any trailer, and date the observations as a range."
+    },
+    {
+      "record_id": "simon-willison-meth-0002",
+      "engineer_id": "simon-willison",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The research issue gives the schema and CLI questions, and its collected comments contain examples from OpenAI, Anthropic and Gemini. Willison later says this research informed the shipped attachments feature.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "simon-willison-meth-0003",
+      "engineer_id": "simon-willison",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Willison's retrospective supports the May spike and shipping in November once familiar with it. The bug breakdown is mainly in the PR's Claude-credited block, and the sources document one shipping decision without a general 'ship only after' rule.",
+      "suggested_fix": "Frame this as the Datasette Lite case, attribute the PR details and explainer to their credited sources, and label any generalized workflow inferred."
+    },
+    {
+      "record_id": "simon-willison-meth-0004",
+      "engineer_id": "simon-willison",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The article links the same data in two browser-side Datasette demos pinned with `?ref=`, one reproducing the bug and one showing the fix. It documents use on one bug.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "simon-willison-evo-0001",
+      "engineer_id": "simon-willison",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Willison's earlier issue explains the whole-row behavior, and the December 30 post announces the breaking 2.0 release and explains the semantic discrepancy.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "simon-willison-evo-0002",
+      "engineer_id": "simon-willison",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The October 26 comment favors positional attachments during design, and the October 28 comments explain switching to `attachments=` after a positional `system` test broke. The keyword is required for supplying attachments, rather than required for every call.",
+      "suggested_fix": "Describe two API designs under development and say that attachments must be supplied by keyword when present."
+    },
+    {
+      "record_id": "simon-willison-evo-0003",
+      "engineer_id": "simon-willison",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Willison's retrospective supports the old behavior, the 2026 architecture, and his stated readiness to ship. His collected May 2022 comment credits Jonty for suggesting the service-worker-to-web-worker handoff.",
+      "suggested_fix": "Cite the attributed 2022 suggestion and distinguish the November announcement from the PR's earlier opening and merge."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 28,
+      "minor-issue": 42,
+      "overstated": 13,
+      "unsupported": 0,
+      "misattributed": 3,
+      "insufficient-excerpt": 1
+    },
+    "by_engineer": {
+      "evan-you": {
+        "supported": 4,
+        "minor-issue": 6,
+        "overstated": 5,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "simon-willison": {
+        "supported": 4,
+        "minor-issue": 9,
+        "overstated": 0,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "tanner-linsley": {
+        "supported": 7,
+        "minor-issue": 10,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 1
+      },
+      "theo": {
+        "supported": 13,
+        "minor-issue": 17,
+        "overstated": 7,
+        "unsupported": 0,
+        "misattributed": 3,
+        "insufficient-excerpt": 0
+      }
+    },
+    "patterns": [
+      "Agent-credited PRs support the engineer's observed act of opening, merging, or accepting work. The technical rationale and implementation can have separate credit.",
+      "Team RFCs and first-person accounts distinguish proposing or reporting a team choice from making it individually.",
+      "Several general methods combine rules from different skills or project cases. Their shared pattern is inferred unless a source states it directly.",
+      "Announcement, PR opening, merge, and rollout dates often differ. Some superseded records need the later source cited directly.",
+      "Reported benchmarks and deployment establish scoped outcomes or use. No method claims validated effectiveness, and one observed method combines a merged subset with an unmerged proposal."
+    ]
+  }
+}

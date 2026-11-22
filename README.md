@@ -4,7 +4,7 @@
 
 E-Profiles studies attributable work and published reasoning from engineers. It maintains historical, versioned profiles, decisions, methods, outcomes and changes of opinion. Coding agents can query evidence instead of role-playing a famous engineer.
 
-> Status (2026-11-21): **bootstrap, not a completed research system**. All initial source links are discovery candidates, NOT verified evidence. No engineering methods are marked proven.
+> Status (2026-11-21): **bootstrap, not a completed research system**. All 15 engineers have a quote-verified evidence sample (status `researching`): 418 evidence, 162 decisions, 68 methods and 83 evolution records, tagged into 28 buckets / 78 questions, with 37 cross-engineer comparisons (hypotheses). Every decision, method and evolution record was checked against its raw source by a verifier from a different model family and corrected where it overstated or misattributed; each record's verification status is shown in `context` and `trace` (see E8 in [research/EXPERIMENTS.md](research/EXPERIMENTS.md)). Retrieval uses dense embeddings (bge-m3 on the Ubuntu PC; 29/30 blind queries find a relevant record in the top 3, all 18 off-domain queries rejected) with lexical fallback when the service is unreachable (E9). No method is marked `validated`. The first prediction experiment was invalid by design (E3).
 
 ## Start here
 
@@ -27,20 +27,30 @@ python tools/eprofiles.py sources theo
 python tools/eprofiles.py profile poteto
 python tools/eprofiles.py search "architecture" --limit 5
 python tools/eprofiles.py context "TypeScript desktop coding agent" --engineer theo --engineer poteto
+python tools/eprofiles.py trace theo-dec-0006
+python tools/eprofiles.py timeline poteto
+python tools/eprofiles.py buckets                 # bucket x question x engineer coverage matrix
+python tools/eprofiles.py compare q-model-pinning # side-by-side positions + comparison
+python tools/eprofiles.py decide "set up review of agent PRs" --constraint "only two model providers"
 python tools/eprofiles.py validate
 python -m unittest discover -s tests -v
 ```
 
-The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a running MCP server or deployed API. The query search is keyword-based until the agent team evaluates a better retrieval implementation. Empty or unresearched findings yield empty results, NEVER simulated evidence.
+Experimental extras: `tools/collect.py` (bounded GitHub/feed/page collector, see [research/README.md](research/README.md)) `tools/advisor.py` (decision suggestions plus a local decision/outcome log) and `tools/eprofiles_mcp.py` (stdio MCP server, registered in `.mcp.json`).
+
+The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a deployed API. The query search is keyword-based until the agent team evaluates a better retrieval implementation. Empty or unresearched findings yield empty results, NEVER simulated evidence.
 
 ## Knowledge layout
 
 - `engineers/<id>/sources.json` — source discovery leads and collection status
-- `engineers/<id>/profile.json` — evidence-derived, versioned profile (currently unresearched)
+- `engineers/<id>/profile.json` — evidence-derived, versioned profile (status, summary, principles, research gaps)
 - `engineers/<id>/evidence.jsonl` — attributed source observations; immutable references
 - `engineers/<id>/decisions.jsonl` — decisions, alternatives, rationale and outcomes
 - `engineers/<id>/methods.jsonl` — methods plus **separate observation and effectiveness status**
 - `engineers/<id>/evolution.jsonl` — historical changes and links between versions
+- `taxonomy/buckets.json` — engineering buckets and the decision questions inside them; every decision and method is tagged with the questions it answers
+- `comparisons/*.jsonl` — cross-engineer comparisons per question: where engineers align, the exact variable where they differ, and a test that could settle it. Always `basis: inferred`; hypotheses, not verdicts
+- `research/verify/` — cross-family verification briefs, verdicts and fix logs; `rounds.json` orders them and drives each record's verification status
 - `schemas/` — proposed JSON schemas for structured knowledge
 - `research/` — collector and experiment work proposed for agents to implement
 

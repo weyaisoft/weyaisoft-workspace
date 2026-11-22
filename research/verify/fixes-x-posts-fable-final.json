@@ -1,0 +1,12 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "peter-steinberger-meth-0009",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Name narrowed to the source: a linked instruction (probably tmux) that stops stalling on pnpm run dev.",
+   "added_evidence": []
+  }
+ ]
+}

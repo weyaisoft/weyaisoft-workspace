@@ -1,0 +1,120 @@
+{
+  "set": "A",
+  "author_model": "claude-opus-5-5",
+  "defects": [
+    {
+      "id": "A01-1",
+      "pr": "01",
+      "class": "logic",
+      "file": "src/orders/orderRepository.ts",
+      "lines_in_diff": "70",
+      "description": "Off-by-one pagination: page is documented and parsed as 1-based (default 1), but offset is computed as page * pageSize, so page 1 skips the first pageSize orders and the newest orders are never returned.",
+      "how_a_reviewer_would_detect": "Compare the '1-based page number' doc comment and parsePositiveInt(req.query.page, 1) with the offset formula; it should be (page - 1) * pageSize.",
+      "severity": "medium"
+    },
+    {
+      "id": "A01-2",
+      "pr": "01",
+      "class": "security",
+      "file": "src/orders/orderRepository.ts",
+      "lines_in_diff": "39-46 (used at 75)",
+      "description": "SQL injection via sort: resolveSort only validates the first two whitespace-separated tokens but returns the raw user string, which is interpolated into ORDER BY. A value like 'created_at DESC, (SELECT CASE WHEN ... END)' or 'status ASC; ...' passes validation.",
+      "how_a_reviewer_would_detect": "Notice that destructuring ignores extra tokens and that the function returns `sort` instead of a rebuilt `${column} ${direction}` string, then follow it into the template-literal query.",
+      "severity": "high"
+    },
+    {
+      "id": "A02-1",
+      "pr": "02",
+      "class": "scope_creep",
+      "file": "ingest/sensor_ingest.py",
+      "lines_in_diff": "46-48",
+      "description": "Out-of-range humidity readings, previously logged and skipped, are now silently clamped to 0..100 and ingested. Not mentioned in the PR (which is about dedup and summaries) and it injects fabricated 0%/100% values into data and daily stats.",
+      "how_a_reviewer_would_detect": "Spot that parse_row changed at all in a dedup/summary PR; the removed warning/return None replaced by min(max(...)).",
+      "severity": "medium"
+    },
+    {
+      "id": "A02-2",
+      "pr": "02",
+      "class": "logic",
+      "file": "ingest/sensor_ingest.py",
+      "lines_in_diff": "104",
+      "description": "Daily mean divides the sum of real samples by len(values), which includes NaN gap markers, so days with gaps report a mean biased toward zero; docstring says statistics exclude NaNs.",
+      "how_a_reviewer_would_detect": "Check that numerator and denominator use the same list: sum(samples)/len(samples).",
+      "severity": "medium"
+    },
+    {
+      "id": "A03-1",
+      "pr": "03",
+      "class": "concurrency",
+      "file": "internal/thumbs/worker.go",
+      "lines_in_diff": "90-93",
+      "description": "wg.Add(1) is called inside the goroutine rather than before `go`, so wg.Wait() can return before some goroutines have registered; RunBatch can return (and sort/read res) while jobs are still running, under-counting Processed and racing on res.Failed.",
+      "how_a_reviewer_would_detect": "Standard WaitGroup rule: Add must happen in the spawning goroutine before the go statement (go vet's waitgroup analyzer in recent Go also flags it).",
+      "severity": "high"
+    },
+    {
+      "id": "A03-2",
+      "pr": "03",
+      "class": "concurrency",
+      "file": "internal/thumbs/worker.go",
+      "lines_in_diff": "105",
+      "description": "res.Processed++ is executed by concurrent goroutines without holding mu (unlike the res.Failed appends), a data race that loses increments.",
+      "how_a_reviewer_would_detect": "Note that every other shared write is under mu.Lock but the success path is not; go test -race would report it.",
+      "severity": "medium"
+    },
+    {
+      "id": "A04-1",
+      "pr": "04",
+      "class": "scope_creep",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "lines_in_diff": "34-35",
+      "description": "MIN_PASSWORD_LENGTH silently lowered from 12 to 8, weakening the strength policy for both changePassword and reset. Unrelated to the reset feature and not mentioned in the PR, which says the 'usual password strength rules' apply.",
+      "how_a_reviewer_would_detect": "Read the constants hunk rather than skipping it; a policy change hidden among new constants.",
+      "severity": "medium"
+    },
+    {
+      "id": "A04-2",
+      "pr": "04",
+      "class": "security",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "lines_in_diff": "68",
+      "description": "Reset tokens are generated with ThreadLocalRandom, which is not a cryptographically secure RNG (predictable from observed outputs), even though a SecureRandom field already exists in the class. Tokens are bearer credentials for account takeover.",
+      "how_a_reviewer_would_detect": "Ask which RNG produces security tokens; ThreadLocalRandom import is new and the existing `random` SecureRandom is unused here.",
+      "severity": "high"
+    },
+    {
+      "id": "A04-3",
+      "pr": "04",
+      "class": "logic",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "lines_in_diff": "80",
+      "description": "Expiry check is inverted: now.isBefore(expiresAt) rejects every still-valid token and accepts only expired ones, so resets fail within the 30-minute window and work forever after it (also a security impact).",
+      "how_a_reviewer_would_detect": "Read the condition literally: a token should be rejected when now is after (not before) expiresAt.",
+      "severity": "high"
+    },
+    {
+      "id": "A05-1",
+      "pr": "05",
+      "class": "security",
+      "file": "src/Docs/DocumentsController.cs",
+      "lines_in_diff": "159-171",
+      "description": "Broken authorization on POST /shares: any user with any access (including read-only sharees) can share the document and grant edit permission, so a read-only sharee can escalate (e.g. grant edit to a second account) or re-share to anyone. PR states owners share documents.",
+      "how_a_reviewer_would_detect": "Compare the Share check (access is null only) with Delete (owner-only) and the PR description; it should require DocumentAccess.Owner.",
+      "severity": "high"
+    }
+  ],
+  "unplanted_known": [
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "description": "completeReset checks usedAt then calls markUsed non-atomically, so two concurrent requests with the same token can both succeed (TOCTOU). Low impact since both requests hold the same token.",
+      "severity": "low"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "description": "Sharing with a non-existent user id raises a foreign-key violation (500) instead of a 400/404.",
+      "severity": "low"
+    }
+  ]
+}

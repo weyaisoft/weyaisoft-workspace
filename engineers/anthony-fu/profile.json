@@ -2,12 +2,111 @@
   "schema_version": 1,
   "engineer_id": "anthony-fu",
   "name": "Anthony Fu",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-22",
+  "summary": "First sample (32 evidence records, 2020-2025) from his blog antfu.me, his own repo antfu/eslint-config, his PRs in the org repo vitest-dev/vitest, one upstream issue and three X posts (2020, 2023). He publishes his reasons for tooling and release choices and revises them in writing: dual CJS/ESM (2021) became ESM-only (2025); he proposed replacing zero-major versioning with Epoch SemVer and plans to adopt it (2025). He formats code with ESLint rather than Prettier, and when upstream declined a Prettier-first integration he switched to an ESLint-first formatter bridge within two days (2023-12). In his preset he keeps framework support opt-in with optional peer deps. A 2022 Vitest proposal to make test isolation opt-in was not merged after a teammate argued for safe defaults. X posts date both stances earlier: ESLint-only formatting argued in 2020, and a four-digit epoch.major.minor.patch proposal in 2023; the 2025 Epoch SemVer post (which does not cite it) still calls four numbers ideal but a new scheme 'too late for the entire ecosystem'.",
+  "principles": [
+    {
+      "statement": "Revise published advice when the ecosystem changes, and say so explicitly",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "anthony-fu-evo-0001",
+        "anthony-fu-evo-0004",
+        "anthony-fu-dec-0002",
+        "anthony-fu-dec-0010",
+        "anthony-fu-evo-0005"
+      ]
+    },
+    {
+      "statement": "Ship new packages ESM-only; dual CJS/ESM only where consumers need it",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "anthony-fu-dec-0002"
+      ]
+    },
+    {
+      "statement": "One configurable ESLint pipeline for linting and formatting; formatters plugged in ESLint-first",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "anthony-fu-dec-0003",
+        "anthony-fu-dec-0005",
+        "anthony-fu-dec-0011"
+      ]
+    },
+    {
+      "statement": "Shared presets keep optional integrations opt-in, with their deps as optional peers",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "anthony-fu-dec-0007"
+      ]
+    },
+    {
+      "statement": "Ship breaking changes progressively in small steps; signal big overhauls separately",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010",
+        "anthony-fu-dec-0012",
+        "anthony-fu-evo-0005"
+      ]
+    },
+    {
+      "statement": "Require a minimal reproduction (ideally a failing test PR) before triaging bugs",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "anthony-fu-meth-0001"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "antfu.me/feed.xml is not well-formed XML (ANSI control characters), so the feed collector fails; posts were collected individually and 2026 posts (DevTools, sponsorship forwarding) are not yet read.",
+    "Blog pages are live revisions; at least 'Why I don't use Prettier' and 'Epoch Semantic Versioning' were edited after publication, so some sentences cannot be dated to the post date.",
+    "Most of his work lands as direct commits or in org repos (vitest-dev/vitest here; his posts name UnoCSS, Slidev and VueUse as projects of his); commits and org-repo review comments are not yet collected or attributed.",
+    "Follow-through not checked: which of his packages moved to ESM-only or to Epoch SemVer versions after the 2025 posts.",
+    "Why the 2022 Vitest isolate-default PR (#969) was closed is not stated by him; his later view is unknown.",
+    "Agent-related work in his 2026 repos (antfu/skills, skills-npm, eslint-plugin-slop) not inspected.",
+    "Talks, podcasts and streams (antfu.me/talks, /podcasts, /streams) not collected; no verified YouTube channel id.",
+    "No held-out prediction evaluation run yet.",
+    "X coverage is limited to posts linked from other collected sources (collected 2026-11-22 via X's public embed endpoint, no login); there is no timeline, so X-derived records are a non-random sample. t.co links in them are unresolved and some posts are truncated at ~280 characters."
+  ],
+  "evidence_ids": [
+    "anthony-fu-ev-0001",
+    "anthony-fu-ev-0002",
+    "anthony-fu-ev-0003",
+    "anthony-fu-ev-0004",
+    "anthony-fu-ev-0005",
+    "anthony-fu-ev-0006",
+    "anthony-fu-ev-0007",
+    "anthony-fu-ev-0008",
+    "anthony-fu-ev-0009",
+    "anthony-fu-ev-0010",
+    "anthony-fu-ev-0011",
+    "anthony-fu-ev-0012",
+    "anthony-fu-ev-0013",
+    "anthony-fu-ev-0014",
+    "anthony-fu-ev-0015",
+    "anthony-fu-ev-0016",
+    "anthony-fu-ev-0017",
+    "anthony-fu-ev-0018",
+    "anthony-fu-ev-0019",
+    "anthony-fu-ev-0020",
+    "anthony-fu-ev-0021",
+    "anthony-fu-ev-0022",
+    "anthony-fu-ev-0023",
+    "anthony-fu-ev-0024",
+    "anthony-fu-ev-0025",
+    "anthony-fu-ev-0026",
+    "anthony-fu-ev-0027",
+    "anthony-fu-ev-0028",
+    "anthony-fu-ev-0029",
+    "anthony-fu-ev-0030",
+    "anthony-fu-ev-0031",
+    "anthony-fu-ev-0032"
+  ]
 }

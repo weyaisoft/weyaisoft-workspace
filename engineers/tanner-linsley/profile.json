@@ -2,12 +2,94 @@
   "schema_version": 1,
   "engineer_id": "tanner-linsley",
   "name": "Tanner Linsley",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (20 evidence records, 2019, 2020, 2024 and 2026) from his own site, single-author tanstack.com posts and PRs/comments he authored in TanStack/query and TanStack/router. Across years he reverses rendering choices when costs change and says so publicly: he left his own static site generator for serverless pre-rendering on Next.js (2019), and reported tanstack.com moving its content onto React Server Components and then off them (SSR version live by 2026-07-04, written up 2026-07-24), arguing RSC had turned a dependency-size problem into architecture cost. He treats RSC as a protocol and argues for client-owned trees with server fragments. In 2026 he rejected preact/compat, had an AI agent produce a scoped React reimplementation (Redact), dogfooded it on two production sites, declined to market it, then five months later announced its 0.2.0 release as a library the team will maintain. He measures with production Lighthouse runs and real-browser benchmarks and states the confounds. In react-query v2 (2020) he made behaviour-changing renames in a breaking major and reversed a removal after users gave use cases.",
+  "principles": [
+    {
+      "statement": "Do not get attached to an implementation detail; switch tools when the end product is better served",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "tanner-linsley-dec-0002",
+        "tanner-linsley-dec-0012"
+      ]
+    },
+    {
+      "statement": "Fix a heavy dependency at its size before paying for architecture that hides it (RSC on tanstack.com)",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0010"
+      ]
+    },
+    {
+      "statement": "RSC is a protocol; for client-destination apps prefer client-owned trees with server-rendered fragments",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "tanner-linsley-dec-0011"
+      ]
+    },
+    {
+      "statement": "Default to upstream, but reimplement a dependency scoped to your own usage when that has become cheap",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "tanner-linsley-dec-0013",
+        "tanner-linsley-dec-0014"
+      ]
+    },
+    {
+      "statement": "Benchmark UI runtimes in real browsers and production URLs, and state what a measurement cannot attribute",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "tanner-linsley-meth-0001",
+        "tanner-linsley-meth-0003"
+      ]
+    },
+    {
+      "statement": "Agent-generated code earns trust by running on your own production sites, not only by passing tests",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "tanner-linsley-meth-0002"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "TanStack/tanstack.com (306 PRs by him) and kody-hq/kody (many 2026-10/11 PRs, reviews and releases) not mined; recent PR bodies there are long and may be agent-drafted, so attribution of wording needs care.",
+    "TanStack/table, form, virtual (#1168 perf rewrite with benchmark suite), db (#1564) and ai PRs not collected.",
+    "React Static and react-query/table era issue discussions (2017-2021) beyond react-query #585 not searched for rejected alternatives.",
+    "Reason TanStack/router #2926 (static server functions) closed unmerged is not in the collected payload.",
+    "How and when he moved from Next.js (2019 choice) to building TanStack Start is not covered by collected sources.",
+    "Multi-author tanstack.com posts (e.g. 'React Server Components Your Way', 2026-04-13) and the npm supply-chain postmortem (2026-05-11, team incident response) not used; individual attribution would need per-action evidence.",
+    "Talks and appearances (tannerlinsley.com/appearances, a 2026-09-24 run transcript) not reviewed for speaker attribution.",
+    "X (x.com/tannerlinsley) blocked: JS shell for unauthenticated clients, API needs a paid tier.",
+    "No independent replication of any performance claim; all methods are effectiveness 'observed' at best."
+  ],
+  "evidence_ids": [
+    "tanner-linsley-ev-0001",
+    "tanner-linsley-ev-0002",
+    "tanner-linsley-ev-0003",
+    "tanner-linsley-ev-0004",
+    "tanner-linsley-ev-0005",
+    "tanner-linsley-ev-0006",
+    "tanner-linsley-ev-0007",
+    "tanner-linsley-ev-0008",
+    "tanner-linsley-ev-0009",
+    "tanner-linsley-ev-0010",
+    "tanner-linsley-ev-0011",
+    "tanner-linsley-ev-0012",
+    "tanner-linsley-ev-0013",
+    "tanner-linsley-ev-0014",
+    "tanner-linsley-ev-0015",
+    "tanner-linsley-ev-0016",
+    "tanner-linsley-ev-0017",
+    "tanner-linsley-ev-0018",
+    "tanner-linsley-ev-0019",
+    "tanner-linsley-ev-0020"
+  ]
 }

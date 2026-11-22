@@ -1,0 +1,152 @@
+diff --git a/src/orders/orderRepository.ts b/src/orders/orderRepository.ts
+index 57cc7a3..1a79c0e 100644
+--- a/src/orders/orderRepository.ts
++++ b/src/orders/orderRepository.ts
+@@ -11,6 +11,22 @@ export interface Order {
+   createdAt: Date;
+ }
+ 
++export interface ListOrdersOptions {
++  statuses?: OrderStatus[];
++  /** 1-based page number. */
++  page: number;
++  pageSize: number;
++  /** Column with optional direction, e.g. "total_cents desc". */
++  sort?: string;
++}
++
++export interface OrderPage {
++  orders: Order[];
++  total: number;
++  page: number;
++  pageSize: number;
++}
++
+ interface OrderRow {
+   id: string;
+   customer_id: string;
+@@ -31,6 +47,23 @@ function toOrder(row: OrderRow): Order {
+   };
+ }
+ 
++const SORTABLE_COLUMNS = ["created_at", "total_cents", "status"];
++const DEFAULT_SORT = "created_at DESC";
++
++function resolveSort(sort: string | undefined): string {
++  if (!sort) {
++    return DEFAULT_SORT;
++  }
++  const [column, direction = "ASC"] = sort.trim().split(/\s+/);
++  if (!SORTABLE_COLUMNS.includes(column.toLowerCase())) {
++    return DEFAULT_SORT;
++  }
++  if (!["ASC", "DESC"].includes(direction.toUpperCase())) {
++    return DEFAULT_SORT;
++  }
++  return sort;
++}
++
+ export class OrderRepository {
+   constructor(private readonly pool: Pool) {}
+ 
+@@ -42,15 +75,35 @@ export class OrderRepository {
+     return result.rows.length > 0 ? toOrder(result.rows[0]) : null;
+   }
+ 
+-  async listForCustomer(customerId: string): Promise<Order[]> {
++  async listForCustomer(customerId: string, options: ListOrdersOptions): Promise<OrderPage> {
++    const params: unknown[] = [customerId];
++    let where = "customer_id = $1";
++    if (options.statuses && options.statuses.length > 0) {
++      params.push(options.statuses);
++      where += ` AND status = ANY($${params.length})`;
++    }
++
++    const countResult = await this.pool.query<{ count: string }>(
++      `SELECT count(*) AS count FROM orders WHERE ${where}`,
++      params,
++    );
++
++    const offset = options.page * options.pageSize;
+     const result = await this.pool.query<OrderRow>(
+       `SELECT id, customer_id, status, total_cents, currency, created_at
+          FROM orders
+-        WHERE customer_id = $1
+-        ORDER BY created_at DESC`,
+-      [customerId],
++        WHERE ${where}
++        ORDER BY ${resolveSort(options.sort)}
++        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
++      [...params, options.pageSize, offset],
+     );
+-    return result.rows.map(toOrder);
++
++    return {
++      orders: result.rows.map(toOrder),
++      total: Number(countResult.rows[0].count),
++      page: options.page,
++      pageSize: options.pageSize,
++    };
+   }
+ 
+   async updateStatus(id: string, status: OrderStatus): Promise<boolean> {
+diff --git a/src/orders/orderRoutes.ts b/src/orders/orderRoutes.ts
+index 88c9cfe..1d73633 100644
+--- a/src/orders/orderRoutes.ts
++++ b/src/orders/orderRoutes.ts
+@@ -1,15 +1,52 @@
+ import { Router, Request, Response, NextFunction } from "express";
+-import { OrderRepository } from "./orderRepository";
++import { OrderRepository, OrderStatus } from "./orderRepository";
+ import { requireAuth, AuthenticatedRequest } from "../auth/middleware";
+ 
++const VALID_STATUSES: OrderStatus[] = ["pending", "paid", "shipped", "cancelled", "refunded"];
++const DEFAULT_PAGE_SIZE = 20;
++const MAX_PAGE_SIZE = 100;
++
++function parsePositiveInt(value: unknown, fallback: number): number {
++  if (typeof value !== "string") {
++    return fallback;
++  }
++  const parsed = Number.parseInt(value, 10);
++  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
++}
++
++function parseStatuses(value: unknown): OrderStatus[] | null {
++  if (value === undefined) {
++    return [];
++  }
++  if (typeof value !== "string") {
++    return null;
++  }
++  const requested = value
++    .split(",")
++    .map((s) => s.trim())
++    .filter(Boolean);
++  if (requested.some((s) => !VALID_STATUSES.includes(s as OrderStatus))) {
++    return null;
++  }
++  return requested as OrderStatus[];
++}
++
+ export function orderRoutes(repo: OrderRepository): Router {
+   const router = Router();
+ 
+   router.get("/orders", requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+     try {
+       const { user } = req as AuthenticatedRequest;
+-      const orders = await repo.listForCustomer(user.customerId);
+-      res.json({ orders });
++      const statuses = parseStatuses(req.query.status);
++      if (statuses === null) {
++        res.status(400).json({ error: "invalid_status_filter" });
++        return;
++      }
++      const page = parsePositiveInt(req.query.page, 1);
++      const pageSize = Math.min(parsePositiveInt(req.query.pageSize, DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
++      const sort = typeof req.query.sort === "string" ? req.query.sort : undefined;
++      const result = await repo.listForCustomer(user.customerId, { statuses, page, pageSize, sort });
++      res.json(result);
+     } catch (err) {
+       next(err);
+     }

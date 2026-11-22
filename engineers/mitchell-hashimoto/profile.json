@@ -2,12 +2,73 @@
   "schema_version": 1,
   "engineer_id": "mitchell-hashimoto",
   "name": "Mitchell Hashimoto",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (30 evidence records, 2013 and 2025-2026) from his own site, PRs and commits he authored in ghostty-org/ghostty, and his vouch repo. Agent practice: 'harness engineering' (each agent mistake becomes an AGENTS.md line or a tool), visible in his AGENTS.md commits including a two-step reversal of the macOS build rule in 2026; plan-first, small-chunk sessions with cleanup passes and a mandatory manual review; earlier, parallel report-only triage agents at day's end, later one background agent at a time during the day. Contribution policy hardened in three dated steps: AI disclosure (2025-08), AI contributions only for accepted issues and maintainers (2026-01), then an explicit vouch trust model (2026-02). In Ghostty's GTK layer he reversed an early choice to avoid GObject, staging the change as a parallel apprt ('refactor, not a rewrite'). Memory checks he reports for the Ghostty project (Valgrind in CI and per GTK PR, leak-detecting allocators in debug/test builds), plus his own Tripwire fault injection and reproduction tests. He announced moving Ghostty off GitHub over outages (2026-04). In 2013 he moved Vagrant from RubyGems to bundled installers.",
+  "principles": [
+    {
+      "statement": "When an agent makes a mistake, engineer the harness (instructions or tools) to prevent recurrence; keep instruction files small",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["mitchell-hashimoto-meth-0001", "mitchell-hashimoto-dec-0012"]
+    },
+    {
+      "statement": "Do not ship code you do not understand; AI-written code gets a thorough manual review",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["mitchell-hashimoto-meth-0002"]
+    },
+    {
+      "statement": "Agents report and propose; humans decide what to act on and when to be interrupted",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["mitchell-hashimoto-meth-0003"]
+    },
+    {
+      "statement": "Gate contributions on effort and explicit trust now that AI removed the natural barrier",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["mitchell-hashimoto-dec-0006", "mitchell-hashimoto-dec-0007"]
+    },
+    {
+      "statement": "Prefer refactor over rewrite; stage replacements side by side in small reviewable PRs and respect why old code exists",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["mitchell-hashimoto-dec-0004"]
+    },
+    {
+      "statement": "Exercise error and memory paths with tooling (Ghostty's Valgrind and leak-detecting allocators; his Tripwire fault injection and reproduction tests) rather than by eye",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": ["mitchell-hashimoto-meth-0004"]
+    },
+    {
+      "statement": "Choose the simple fix that matches current assumptions; defer complex strategies until data supports them",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["mitchell-hashimoto-dec-0009"]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "Effectiveness is self-reported throughout (agent rules 'almost completely resolved' issues, Valgrind and Tripwire bug counts, $15.98 feature cost); no independent measurement or replication collected.",
+    "Whether and where Ghostty moved off GitHub is not established; collected commits by mitchellh still appear in ghostty-org/ghostty up to 2026-10-27, mirror status unknown. Later posts (e.g. 'Libghostty 1.0', 2026-11-06) were not collected.",
+    "No reason found for the 2026-02-26 reversal of the macOS agent build rule (xcodebuild).",
+    "The date of the original direct-C-API GTK decision is given only as the Zig 0.11/0.12 era in a 2025 retrospective.",
+    "Linked agent session transcripts (Amp threads) and PRs cited in posts (tripwire PRs 8249, 10401; gtk-ng follow-ups; memory leak fix PR) were not collected.",
+    "HashiCorp-era work (Terraform, Vagrant beyond the 2013 post, Packer) is unresearched; those repos are org-owned and need per-PR attribution.",
+    "Not inspected: ghostty.org (source-02), zig.show interview (source-05), X posts (source-06, platform API not configured), and most of his own Zig/Go repos.",
+    "Effect of the AI contribution policy and vouch on contribution quality is not measured in collected sources."
+  ],
+  "evidence_ids": [
+    "mitchell-hashimoto-ev-0001", "mitchell-hashimoto-ev-0002", "mitchell-hashimoto-ev-0003",
+    "mitchell-hashimoto-ev-0004", "mitchell-hashimoto-ev-0005", "mitchell-hashimoto-ev-0006",
+    "mitchell-hashimoto-ev-0007", "mitchell-hashimoto-ev-0008", "mitchell-hashimoto-ev-0009",
+    "mitchell-hashimoto-ev-0010", "mitchell-hashimoto-ev-0011", "mitchell-hashimoto-ev-0012",
+    "mitchell-hashimoto-ev-0013", "mitchell-hashimoto-ev-0014", "mitchell-hashimoto-ev-0015",
+    "mitchell-hashimoto-ev-0016", "mitchell-hashimoto-ev-0017", "mitchell-hashimoto-ev-0018",
+    "mitchell-hashimoto-ev-0019", "mitchell-hashimoto-ev-0020", "mitchell-hashimoto-ev-0021",
+    "mitchell-hashimoto-ev-0022", "mitchell-hashimoto-ev-0023", "mitchell-hashimoto-ev-0024",
+    "mitchell-hashimoto-ev-0025", "mitchell-hashimoto-ev-0026", "mitchell-hashimoto-ev-0027",
+    "mitchell-hashimoto-ev-0028", "mitchell-hashimoto-ev-0029", "mitchell-hashimoto-ev-0030"
+  ]
 }

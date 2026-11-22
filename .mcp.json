@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "eprofiles": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["tools/eprofiles_mcp.py"]
+    }
+  }
+}

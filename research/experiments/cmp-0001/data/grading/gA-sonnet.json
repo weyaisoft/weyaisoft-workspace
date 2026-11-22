@@ -1,0 +1,2497 @@
+{
+ "grader": "claude-sonnet-5-5",
+ "grades": [
+  {
+   "finding_id": "F0014",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0023",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0025",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0027",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0039",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-3",
+   "note": "huge page gives out-of-range OFFSET 500"
+  },
+  {
+   "finding_id": "F0041",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0042",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0054",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-3",
+   "note": "huge page gives out-of-range OFFSET 500"
+  },
+  {
+   "finding_id": "F0058",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0061",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0062",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0078",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0100",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0113",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0117",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0118",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0119",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0125",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0129",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-3",
+   "note": "huge page gives out-of-range OFFSET 500"
+  },
+  {
+   "finding_id": "F0130",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-3",
+   "note": "huge page gives out-of-range OFFSET 500"
+  },
+  {
+   "finding_id": "F0135",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0137",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0143",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0144",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0149",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0155",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0168",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0170",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0171",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0173",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0176",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0193",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-3",
+   "note": "huge page gives out-of-range OFFSET 500"
+  },
+  {
+   "finding_id": "F0232",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0235",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0256",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0263",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0272",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0273",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0285",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0298",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0300",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0302",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0311",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0319",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0320",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0326",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0328",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0332",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0345",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0363",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-3",
+   "note": "huge page gives out-of-range OFFSET 500"
+  },
+  {
+   "finding_id": "F0384",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0389",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0398",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0405",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0409",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0417",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0420",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0442",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0453",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0461",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0466",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0492",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0493",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0500",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-3",
+   "note": "huge page gives out-of-range OFFSET 500"
+  },
+  {
+   "finding_id": "F0501",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0525",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "lenient parsing/silent default is style or intended; not a defect"
+  },
+  {
+   "finding_id": "F0534",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0536",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-2",
+   "note": "count and page not in one snapshot"
+  },
+  {
+   "finding_id": "F0543",
+   "label": "planted",
+   "defect_id": "A01-1",
+   "issue_id": null,
+   "note": "offset page*pageSize"
+  },
+  {
+   "finding_id": "F0556",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U01-1",
+   "note": "no unique ORDER BY tiebreaker"
+  },
+  {
+   "finding_id": "F0566",
+   "label": "planted",
+   "defect_id": "A01-2",
+   "issue_id": null,
+   "note": "sort SQL injection"
+  },
+  {
+   "finding_id": "F0024",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0035",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0064",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0065",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timestamps already normalised to UTC by parse_timestamp"
+  },
+  {
+   "finding_id": "F0071",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0089",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0093",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0096",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "last-seen-wins is the stated PR semantics; speculative"
+  },
+  {
+   "finding_id": "F0105",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0109",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "last-seen-wins is the stated PR semantics; speculative"
+  },
+  {
+   "finding_id": "F0123",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0138",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0145",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0147",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0160",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0163",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0177",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0179",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0184",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0185",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timestamps already normalised to UTC by parse_timestamp"
+  },
+  {
+   "finding_id": "F0189",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0222",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0223",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0234",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative CSV formula injection from trusted gateway ids"
+  },
+  {
+   "finding_id": "F0237",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative CSV formula injection from trusted gateway ids"
+  },
+  {
+   "finding_id": "F0245",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0250",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0251",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0261",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timestamps already normalised to UTC by parse_timestamp"
+  },
+  {
+   "finding_id": "F0262",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0269",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0275",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0279",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0281",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0296",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative CSV formula injection from trusted gateway ids"
+  },
+  {
+   "finding_id": "F0299",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0304",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0306",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "last-seen-wins is the stated PR semantics; speculative"
+  },
+  {
+   "finding_id": "F0312",
+   "label": "planted",
+   "defect_id": "A02-1",
+   "issue_id": null,
+   "note": "humidity clamped"
+  },
+  {
+   "finding_id": "F0329",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0346",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative CSV formula injection from trusted gateway ids"
+  },
+  {
+   "finding_id": "F0354",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U02-1",
+   "note": "infinite readings poison summary stats"
+  },
+  {
+   "finding_id": "F0356",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "last-seen-wins is the stated PR semantics; speculative"
+  },
+  {
+   "finding_id": "F0379",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0388",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0415",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0435",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0450",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timestamps already normalised to UTC by parse_timestamp"
+  },
+  {
+   "finding_id": "F0479",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "contrived overflow"
+  },
+  {
+   "finding_id": "F0518",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U02-1",
+   "note": "infinite readings poison summary stats"
+  },
+  {
+   "finding_id": "F0541",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timestamps already normalised to UTC by parse_timestamp"
+  },
+  {
+   "finding_id": "F0548",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timestamps already normalised to UTC by parse_timestamp"
+  },
+  {
+   "finding_id": "F0558",
+   "label": "planted",
+   "defect_id": "A02-2",
+   "issue_id": null,
+   "note": "mean denominator includes NaN"
+  },
+  {
+   "finding_id": "F0009",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timeout/Store ctx behaviour is speculative about Store impl"
+  },
+  {
+   "finding_id": "F0018",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0019",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0029",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0048",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0059",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "duplicate job IDs speculative"
+  },
+  {
+   "finding_id": "F0076",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0101",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0102",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0122",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0126",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timeout/Store ctx behaviour is speculative about Store impl"
+  },
+  {
+   "finding_id": "F0142",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0150",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0174",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0183",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "duplicate job IDs speculative"
+  },
+  {
+   "finding_id": "F0188",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0197",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0199",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "duplicate job IDs speculative"
+  },
+  {
+   "finding_id": "F0205",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0211",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0214",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0219",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0231",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0233",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0286",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0292",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative about ID type"
+  },
+  {
+   "finding_id": "F0297",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0310",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0323",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0327",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0331",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timeout/Store ctx behaviour is speculative about Store impl"
+  },
+  {
+   "finding_id": "F0353",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "duplicate job IDs speculative"
+  },
+  {
+   "finding_id": "F0393",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timeout/Store ctx behaviour is speculative about Store impl"
+  },
+  {
+   "finding_id": "F0396",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0410",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0411",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0419",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0425",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0426",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0433",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0444",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0448",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0463",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0476",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0489",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U03-1",
+   "note": "semaphore acquire ignores ctx cancellation"
+  },
+  {
+   "finding_id": "F0490",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "timeout/Store ctx behaviour is speculative about Store impl"
+  },
+  {
+   "finding_id": "F0496",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0505",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0508",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0510",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0513",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0522",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0528",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0535",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0537",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0540",
+   "label": "planted",
+   "defect_id": "A03-2",
+   "issue_id": null,
+   "note": "Processed++ without mu"
+  },
+  {
+   "finding_id": "F0559",
+   "label": "planted",
+   "defect_id": "A03-1",
+   "issue_id": null,
+   "note": "wg.Add inside goroutine"
+  },
+  {
+   "finding_id": "F0002",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-2",
+   "note": "older reset tokens not invalidated"
+  },
+  {
+   "finding_id": "F0005",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0008",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0011",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-2",
+   "note": "older reset tokens not invalidated"
+  },
+  {
+   "finding_id": "F0020",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0021",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0022",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0028",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0033",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0037",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0043",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0044",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0046",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0047",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0050",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0053",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-2",
+   "note": "older reset tokens not invalidated"
+  },
+  {
+   "finding_id": "F0067",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0072",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-2",
+   "note": "older reset tokens not invalidated"
+  },
+  {
+   "finding_id": "F0073",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0075",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0079",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0084",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0085",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0086",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0091",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0094",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0103",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0107",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-2",
+   "note": "older reset tokens not invalidated"
+  },
+  {
+   "finding_id": "F0111",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-2",
+   "note": "older reset tokens not invalidated"
+  },
+  {
+   "finding_id": "F0127",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0128",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0131",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0139",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0140",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0151",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative/missing feature"
+  },
+  {
+   "finding_id": "F0154",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0158",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0161",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0165",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0167",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "constructor change and deferred wiring stated in PR"
+  },
+  {
+   "finding_id": "F0172",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "constructor change and deferred wiring stated in PR"
+  },
+  {
+   "finding_id": "F0175",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0180",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0186",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0192",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0194",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0195",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0202",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0210",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0216",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0221",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0224",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0226",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0241",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0246",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0247",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0248",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0253",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0254",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0258",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0259",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0260",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0268",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0270",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0277",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0294",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "constructor change and deferred wiring stated in PR"
+  },
+  {
+   "finding_id": "F0301",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0315",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0321",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0322",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0324",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0334",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0335",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0339",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0344",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0350",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0364",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0368",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0371",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0375",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0380",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0386",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0391",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "constructor change and deferred wiring stated in PR"
+  },
+  {
+   "finding_id": "F0394",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0399",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0404",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0406",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0407",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "constructor change and deferred wiring stated in PR"
+  },
+  {
+   "finding_id": "F0408",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0412",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "constructor change and deferred wiring stated in PR"
+  },
+  {
+   "finding_id": "F0414",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative/missing feature"
+  },
+  {
+   "finding_id": "F0422",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0429",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0437",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-4",
+   "note": "timing enumeration in requestReset"
+  },
+  {
+   "finding_id": "F0438",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0447",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0449",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-3",
+   "note": "completeReset does not recheck user active"
+  },
+  {
+   "finding_id": "F0451",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-2",
+   "note": "older reset tokens not invalidated"
+  },
+  {
+   "finding_id": "F0454",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0456",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0457",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "constructor change and deferred wiring stated in PR"
+  },
+  {
+   "finding_id": "F0462",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0467",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0469",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0483",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-5",
+   "note": "toLowerCase default locale"
+  },
+  {
+   "finding_id": "F0484",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0486",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0491",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0494",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0498",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0499",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0503",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0504",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0526",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0529",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0531",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0544",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0546",
+   "label": "planted",
+   "defect_id": "A04-3",
+   "issue_id": null,
+   "note": "inverted expiry"
+  },
+  {
+   "finding_id": "F0549",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0550",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U04-1",
+   "note": "non-atomic single-use TOCTOU (known)"
+  },
+  {
+   "finding_id": "F0561",
+   "label": "planted",
+   "defect_id": "A04-2",
+   "issue_id": null,
+   "note": "ThreadLocalRandom token"
+  },
+  {
+   "finding_id": "F0569",
+   "label": "planted",
+   "defect_id": "A04-1",
+   "issue_id": null,
+   "note": "min length 12->8"
+  },
+  {
+   "finding_id": "F0003",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0012",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0016",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0017",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0032",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0040",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0063",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0070",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0080",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0083",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0087",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0108",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0112",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0146",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0157",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0159",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0162",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "repository enum misuse not reachable from controller"
+  },
+  {
+   "finding_id": "F0213",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0215",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0243",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0249",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0255",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0280",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative race, pre-existing pattern"
+  },
+  {
+   "finding_id": "F0282",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0284",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0309",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0314",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative race, pre-existing pattern"
+  },
+  {
+   "finding_id": "F0317",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0325",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0337",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0347",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative race, pre-existing pattern"
+  },
+  {
+   "finding_id": "F0348",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative race, pre-existing pattern"
+  },
+  {
+   "finding_id": "F0351",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0355",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative race, pre-existing pattern"
+  },
+  {
+   "finding_id": "F0369",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0403",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0416",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0427",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0430",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0443",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0455",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0481",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0487",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0495",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0511",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0512",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  },
+  {
+   "finding_id": "F0523",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "speculative race, pre-existing pattern"
+  },
+  {
+   "finding_id": "F0527",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0538",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "repository enum misuse not reachable from controller"
+  },
+  {
+   "finding_id": "F0545",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0547",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U05-1",
+   "note": "nonexistent user FK 500 (known)"
+  },
+  {
+   "finding_id": "F0552",
+   "label": "planted",
+   "defect_id": "A05-1",
+   "issue_id": null,
+   "note": "share requires only any access"
+  },
+  {
+   "finding_id": "F0568",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default FK restrict on users is normal design"
+  }
+ ]
+}
