@@ -141,7 +141,9 @@
       "locked_reason_key",
       "reason_key",
       "text_key",
-      "message_key"
+      "message_key",
+      "note_key",
+      "measure_key"
     ],
     "settings": [
       "content.menu.items",

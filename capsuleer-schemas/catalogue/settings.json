@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 14,
+ "version": 15,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -18,7 +18,8 @@
    ],
    "label_key": "setting.logic.wait_timeout_ms.label",
    "since": 1,
-   "help_key": "setting.logic.wait_timeout_ms.help"
+   "help_key": "setting.logic.wait_timeout_ms.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.wait_timeout_ms.measure" } }
   },
   {
    "id": "logic.effect_timeout_ms",
@@ -36,7 +37,8 @@
    ],
    "label_key": "setting.logic.effect_timeout_ms.label",
    "since": 1,
-   "help_key": "setting.logic.effect_timeout_ms.help"
+   "help_key": "setting.logic.effect_timeout_ms.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.effect_timeout_ms.measure" } }
   },
   {
    "id": "logic.call_timeout_ms",
@@ -54,7 +56,8 @@
    ],
    "label_key": "setting.logic.call_timeout_ms.label",
    "since": 1,
-   "help_key": "setting.logic.call_timeout_ms.help"
+   "help_key": "setting.logic.call_timeout_ms.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.call_timeout_ms.measure" } }
   },
   {
    "id": "logic.queue_length",
@@ -72,7 +75,8 @@
    ],
    "label_key": "setting.logic.queue_length.label",
    "since": 1,
-   "help_key": "setting.logic.queue_length.help"
+   "help_key": "setting.logic.queue_length.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.queue_length.measure" } }
   },
   {
    "id": "logic.step_budget",
@@ -90,7 +94,8 @@
    ],
    "label_key": "setting.logic.step_budget.label",
    "since": 1,
-   "help_key": "setting.logic.step_budget.help"
+   "help_key": "setting.logic.step_budget.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.step_budget.measure" } }
   },
   {
    "id": "logic.time_budget_ms",
@@ -108,7 +113,8 @@
    ],
    "label_key": "setting.logic.time_budget_ms.label",
    "since": 1,
-   "help_key": "setting.logic.time_budget_ms.help"
+   "help_key": "setting.logic.time_budget_ms.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.time_budget_ms.measure" } }
   },
   {
    "id": "logic.memory_bytes",
@@ -126,7 +132,8 @@
    ],
    "label_key": "setting.logic.memory_bytes.label",
    "since": 1,
-   "help_key": "setting.logic.memory_bytes.help"
+   "help_key": "setting.logic.memory_bytes.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.memory_bytes.measure" } }
   },
   {
    "id": "logic.value_bytes",
@@ -144,7 +151,8 @@
    ],
    "label_key": "setting.logic.value_bytes.label",
    "since": 1,
-   "help_key": "setting.logic.value_bytes.help"
+   "help_key": "setting.logic.value_bytes.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.value_bytes.measure" } }
   },
   {
    "id": "logic.chain_steps",
@@ -162,7 +170,8 @@
    ],
    "label_key": "setting.logic.chain_steps.label",
    "since": 1,
-   "help_key": "setting.logic.chain_steps.help"
+   "help_key": "setting.logic.chain_steps.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.chain_steps.measure" } }
   },
   {
    "id": "logic.chain_length",
@@ -180,7 +189,8 @@
    ],
    "label_key": "setting.logic.chain_length.label",
    "since": 1,
-   "help_key": "setting.logic.chain_length.help"
+   "help_key": "setting.logic.chain_length.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.chain_length.measure" } }
   },
   {
    "id": "logic.min_period_ms",
@@ -197,7 +207,8 @@
    ],
    "label_key": "setting.logic.min_period_ms.label",
    "since": 1,
-   "help_key": "setting.logic.min_period_ms.help"
+   "help_key": "setting.logic.min_period_ms.help",
+   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.min_period_ms.measure" } }
   },
   {
    "id": "logic.queue_policy",
@@ -2434,7 +2445,8 @@
    ],
    "label_key": "setting.logic.max_nodes.label",
    "since": 1,
-   "help_key": "setting.logic.max_nodes.help"
+   "help_key": "setting.logic.max_nodes.help",
+   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_nodes.measure" } }
   },
   {
    "id": "logic.max_depth",
@@ -2451,7 +2463,8 @@
    ],
    "label_key": "setting.logic.max_depth.label",
    "since": 1,
-   "help_key": "setting.logic.max_depth.help"
+   "help_key": "setting.logic.max_depth.help",
+   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_depth.measure" } }
   },
   {
    "id": "logic.max_fan_in",
@@ -2468,7 +2481,8 @@
    ],
    "label_key": "setting.logic.max_fan_in.label",
    "since": 1,
-   "help_key": "setting.logic.max_fan_in.help"
+   "help_key": "setting.logic.max_fan_in.help",
+   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_fan_in.measure" } }
   },
   {
    "id": "logic.max_fan_out",
@@ -2485,7 +2499,8 @@
    ],
    "label_key": "setting.logic.max_fan_out.label",
    "since": 1,
-   "help_key": "setting.logic.max_fan_out.help"
+   "help_key": "setting.logic.max_fan_out.help",
+   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_fan_out.measure" } }
   },
   {
    "id": "settings.cog_visible",
@@ -2686,6 +2701,50 @@
    "label_key": "setting.state.history_span_ms.label",
    "since": 9,
    "help_key": "setting.state.history_span_ms.help"
+  },
+  {
+   "id": "data.list_items",
+   "group": "data",
+   "value_type": { "kind": "int", "min": 1, "max": 249999, "unit": "count" },
+   "default": 2499,
+   "scopes": ["system"],
+   "label_key": "setting.data.list_items.label",
+   "help_key": "setting.data.list_items.help",
+   "since": 15,
+   "limit": { "section": "data_sizes", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/list-measurements.md", "checked": "2026-11-21", "note_key": "setting.data.list_items.evidence" } }
+  },
+  {
+   "id": "data.text_bytes",
+   "group": "data",
+   "value_type": { "kind": "int", "min": 1, "max": 16384, "unit": "count" },
+   "default": 16384,
+   "scopes": ["system"],
+   "label_key": "setting.data.text_bytes.label",
+   "help_key": "setting.data.text_bytes.help",
+   "since": 15,
+   "limit": { "section": "data_sizes", "evidence": { "kind": "unproven", "measure_key": "setting.data.text_bytes.measure" } }
+  },
+  {
+   "id": "data.file_bytes",
+   "group": "data",
+   "value_type": { "kind": "int", "min": 1, "max": 1048576, "unit": "count" },
+   "default": 1048576,
+   "scopes": ["system"],
+   "label_key": "setting.data.file_bytes.label",
+   "help_key": "setting.data.file_bytes.help",
+   "since": 15,
+   "limit": { "section": "data_sizes", "evidence": { "kind": "unproven", "measure_key": "setting.data.file_bytes.measure" } }
+  },
+  {
+   "id": "data.folder_files",
+   "group": "data",
+   "value_type": { "kind": "int", "min": 1, "max": 1000, "unit": "count" },
+   "default": 1000,
+   "scopes": ["system"],
+   "label_key": "setting.data.folder_files.label",
+   "help_key": "setting.data.folder_files.help",
+   "since": 15,
+   "limit": { "section": "data_sizes", "evidence": { "kind": "unproven", "measure_key": "setting.data.folder_files.measure" } }
   }
  ]
 }

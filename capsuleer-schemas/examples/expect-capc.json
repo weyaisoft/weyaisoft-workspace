@@ -3338,5 +3338,15 @@
   "code": "L_WIRE_TYPE",
   "path": ".capsules[0].wires[0]",
   "message": "wire unit.age -> unit.gate joins different value types or units"
+ },
+ "limit-on-group.json": {
+  "code": "A_LIMIT_PLACE",
+  "path": ".capsules[0].values.logic.step_budget",
+  "message": "logic.step_budget is a platform limit, whose world value only platform.settings holds"
+ },
+ "list-over-limit.json": {
+  "code": "T_LIMIT",
+  "path": ".put[0].capsule.state_fields.picks.max_items",
+  "message": "max_items 3000 is above data.list_items, which is 2499 in this world"
  }
 }

@@ -254,6 +254,33 @@
         }
       }
     },
+    "Bound": {
+      "description": "A size bound: a whole number, or a platform limit named by its setting id, which stands for that setting's value in the world (REQ-0010, ARC-0007 point 4).",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "$ref": "#/$defs/LimitRef"
+        }
+      ]
+    },
+    "LimitRef": {
+      "description": "A platform limit named by its setting id, such as data.list_items or logic.value_bytes. The setting must be a limit (its definition has limit) whose value is a whole number; capc refuses any other.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limit"
+      ],
+      "properties": {
+        "limit": {
+          "type": "string",
+          "pattern": "^(data|logic)\\.[a-z][a-z0-9_]*$",
+          "maxLength": 96
+        }
+      }
+    },
     "TextType": {
       "description": "Text limited in UTF-8 bytes. format token = a Token; uri = an https URL; text_key = a key into the text table (labels are never stored as literal text on capsules); plain = free text.",
       "type": "object",
@@ -268,9 +295,8 @@
           "const": "text"
         },
         "max_bytes": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 16384
+          "description": "A whole number of bytes, at most the world's data.text_bytes (capc refuses a larger one, naming it), or a named limit, which takes that setting's world value (core 35, REQ-0010).",
+          "$ref": "#/$defs/Bound"
         },
         "format": {
           "enum": [
@@ -426,9 +452,8 @@
           "minimum": 0
         },
         "max_items": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1024
+          "description": "A whole number of items, at most the world's data.list_items (capc refuses a larger one, naming it), or a named limit, which takes that setting's world value (core 35, REQ-0010).",
+          "$ref": "#/$defs/Bound"
         },
         "unique": {
           "description": "Whether items must be distinct. Omitted means false.",
@@ -457,9 +482,8 @@
           "$ref": "#/$defs/ValueType"
         },
         "max_entries": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1024
+          "description": "A whole number of entries, at most the world's data.list_items (capc refuses a larger one, naming it), or a named limit, which takes that setting's world value (core 35, REQ-0010).",
+          "$ref": "#/$defs/Bound"
         }
       }
     },

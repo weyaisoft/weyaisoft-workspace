@@ -43,6 +43,8 @@ mod emit;
 mod matrix;
 #[path = "incremental.rs"]
 mod incremental;
+#[path = "limits.rs"]
+mod limits;
 pub(crate) use matrix::generate as matrix;
 #[derive(Default)]
 pub(crate) struct CheckCache {
@@ -2160,6 +2162,8 @@ pub fn check(
             for (path, doc) in &documents[baseline_count..] { w.add(doc, path, &mut errors); }
         }
     }
+    // REQ-0010: the catalogue's ports that name a platform limit take its world value.
+    limits::resolve_catalogue(&mut w);
     for (path, doc) in documents {
         if s(&doc["schema"]) == "capsuleer/package@1" {
             for (j, r) in list(&doc["requires"]["renderers"]).iter().enumerate() {

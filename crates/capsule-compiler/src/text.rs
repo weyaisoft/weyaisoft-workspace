@@ -17,6 +17,9 @@ const TEXT_KEYS: &[&str] = &[
     "reason_key",
     "text_key",
     "message_key",
+    // A limit setting's evidence (setting catalogue 15, REQ-0010): its note and how it will be measured.
+    "note_key",
+    "measure_key",
 ];
 const MENU_SETTINGS: &[&str] = &["content.menu.items", "content.keymap.bindings"];
 // The text renderer's placeholders prop (renderer-contracts.json): its text's {name}s are the capsule's input ports.

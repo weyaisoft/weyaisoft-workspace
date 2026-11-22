@@ -477,6 +477,11 @@ pub(super) fn same_type(a: &Value, b: &Value) -> bool {
     same(&normalise(a), &normalise(b))
 }
 fn units(w: &World, vt: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+    // REQ-0010: a size bound names a whole-number limit, and a capsule's own number is at most the world's limit.
+    super::limits::check(w, vt, !cap.is_empty(), cap, path, errors);
+    units_only(w, vt, cap, path, errors);
+}
+fn units_only(w: &World, vt: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
     if let Some(unit) = vt["unit"].as_str() {
         if w.get("unit", unit).is_none() {
             issue(
@@ -491,12 +496,12 @@ fn units(w: &World, vt: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnost
     }
     for field in ["item", "value", "of"] {
         if vt[field].is_object() {
-            units(w, &vt[field], cap, path, errors);
+            units_only(w, &vt[field], cap, path, errors);
         }
     }
     for field in ["fields", "cases"] {
         for (_, t) in entries(&vt[field]) {
-            units(w, t, cap, path, errors);
+            units_only(w, t, cap, path, errors);
         }
     }
 }
@@ -873,7 +878,7 @@ fn value_inner(
         }
         "text" => {
             if let Some(text) = v.as_str() {
-                if text.len() as f64 > integer(&vt["max_bytes"]).unwrap_or(f64::INFINITY) {
+                if text.len() as f64 > super::limits::bound(w, &vt["max_bytes"]).unwrap_or(f64::INFINITY) {
                     bad(errors, format!("text exceeds byte limit: {} bytes, over {}", text.len(), vt["max_bytes"]));
                 }
                 let pattern = match s(&vt["format"]) {
@@ -969,7 +974,7 @@ fn value_inner(
                 bad(errors, "expected a list".into());
                 return Ok(());
             };
-            if items.len() as f64 > integer(&vt["max_items"]).unwrap_or(f64::INFINITY)
+            if items.len() as f64 > super::limits::bound(w, &vt["max_items"]).unwrap_or(f64::INFINITY)
                 || (items.len() as f64) < integer(&vt["min_items"]).unwrap_or(0.0)
             {
                 bad(errors, "list length outside bounds".into());
@@ -1000,7 +1005,7 @@ fn value_inner(
                 bad(errors, "expected a record".into());
                 return Ok(());
             };
-            if kind == "map" && items.len() as f64 > integer(&vt["max_entries"]).unwrap_or(f64::INFINITY)
+            if kind == "map" && items.len() as f64 > super::limits::bound(w, &vt["max_entries"]).unwrap_or(f64::INFINITY)
             {
                 bad(errors, "too many map entries".into());
             }
@@ -1154,7 +1159,7 @@ fn derived(w: &World, o: &Value, from: &str) -> Value {
         "map_value" => vt["value"].clone(),
         "optional_map_value" => optional(&vt["value"]),
         "map_keys" if vt.is_object() => {
-            json!({"kind":"list","item":{"kind":"text","max_bytes":64,"format":"token"},"max_items":vt["max_entries"].as_i64().unwrap_or(1024),"unique":true})
+            json!({"kind":"list","item":{"kind":"text","max_bytes":64,"format":"token"},"max_items":super::limits::bound(w, &vt["max_entries"]).map_or(json!(1024), |n| json!(n as i64)),"unique":true})
         }
         "interval_width" => optional(&width(&vt["of"])),
         _ => Value::Null,
@@ -1737,7 +1742,9 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
     let mut all = baseline.map(|b| b.ports.clone()).unwrap_or_default();
     all.retain(|id, _| w.get("capsule", id).is_some());
     for (id, e) in w.capsules() {
-        all.insert(id.clone(), ports(w, schemas, &e.value, &e.path, errors));
+        // REQ-0010: a port whose type names a platform limit carries the world's value, as the image's ports do.
+        let resolved = ports(w, schemas, &e.value, &e.path, errors).iter().map(|p| super::limits::resolved(w, p)).collect();
+        all.insert(id.clone(), resolved);
     }
     for (id, e) in w.capsules() {
         let c = &e.value;
@@ -1893,6 +1900,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
             let op_path = format!("{path}.logic.op");
             units(w, &o["value_type"], id, &op_path, errors);
             units(w, &o["result_type"], id, &op_path, errors);
+            super::limits::each(w, &o, id, &op_path, errors);
             if let Some(t) = w.get("type", s(&c["type"]["id"])) {
                 if t["logic"]["op"].is_string() && t["logic"]["op"] != o["name"] {
                     issue(

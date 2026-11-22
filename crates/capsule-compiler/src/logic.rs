@@ -394,7 +394,7 @@ impl<'a> Logic<'a> {
         let times = if o["each"] == true {
             integer(&o["max_items"]).unwrap_or(0.0)
         } else if LIST_CALLS.contains(&self.kind(id)) {
-            integer(&o["value_type"]["max_items"]).unwrap_or(0.0)
+            super::limits::bound(self.w, &o["value_type"]["max_items"]).unwrap_or(0.0)
         } else {
             1.0
         };
@@ -1999,7 +1999,7 @@ impl<'a> Logic<'a> {
                 Some(format!("machine state_variable {variable} must be a variable the machine owns"))
             } else if vt["kind"] != "text" || vt["format"] != "plain" {
                 Some(format!("machine state_variable {variable} must hold plain text"))
-            } else if integer(&vt["max_bytes"]).unwrap_or(0.0) < longest as f64 {
+            } else if super::limits::bound(self.w, &vt["max_bytes"]).unwrap_or(0.0) < longest as f64 {
                 Some(format!("machine state_variable {variable} holds fewer than the {longest} bytes its longest state takes"))
             } else {
                 self.children_of(id)

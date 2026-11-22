@@ -1806,7 +1806,7 @@ pub mod capsule_type {
         /// Ports every capsule of this type has. Logic types also get the ports their op defines.
         #[serde(rename = "ports", default, deserialize_with = "crate::present")]
         pub ports: Option<Vec<super::capsule::Port>>,
-        /// Capsules of this type are made at runtime, one per object (a tab per record, a cell per field, a field capsule per setting). The family capsule declares the pattern; each member is <family id>.<key> and binds to its object.
+        /// Capsules of this type are made at runtime, one per object (a tab per record, a cell per field, a field capsule per setting). The family capsule declares the pattern; each member is <family id>.<key> and binds to its object. Core 35 (REQ-0010) removed max_members, which nothing read.
         #[serde(rename = "family", default, deserialize_with = "crate::present")]
         pub family: Option<CapsuleTypeFamily>,
         /// Logic types: which op their capsules run.
@@ -1882,15 +1882,13 @@ pub mod capsule_type {
         Free,
     }
 
-    /// Capsules of this type are made at runtime, one per object (a tab per record, a cell per field, a field capsule per setting). The family capsule declares the pattern; each member is <family id>.<key> and binds to its object.
+    /// Capsules of this type are made at runtime, one per object (a tab per record, a cell per field, a field capsule per setting). The family capsule declares the pattern; each member is <family id>.<key> and binds to its object. Core 35 (REQ-0010) removed max_members, which nothing read.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct CapsuleTypeFamily {
         /// What each member stands for.
         #[serde(rename = "binds_to")]
         pub binds_to: CapsuleTypeFamilyBindsTo,
-        #[serde(rename = "max_members", default, deserialize_with = "crate::present")]
-        pub max_members: Option<crate::Integer>,
     }
 
     /// What each member stands for.
@@ -3157,7 +3155,7 @@ pub mod capsule {
         pub event: Option<super::value_types::DottedId>,
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<crate::Integer>,
-        /// Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms.
+        /// Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms. Core 35 (REQ-0010): no ceiling of its own; logic.wait_timeout_ms bounds it.
         #[serde(rename = "duration_ms", default, deserialize_with = "crate::present")]
         pub duration_ms: Option<crate::Integer>,
     }
@@ -3299,6 +3297,7 @@ pub mod capsule {
     pub struct OpCache {
         #[serde(rename = "name")]
         pub name: OpCacheName,
+        /// Core 35 (REQ-0010): no ceiling; the one-day cap bounded no resource.
         #[serde(rename = "max_age_ms")]
         pub max_age_ms: crate::Integer,
     }
@@ -3371,6 +3370,7 @@ pub mod capsule {
         /// Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.
         #[serde(rename = "each", default, deserialize_with = "crate::present")]
         pub each: Option<OpUseEach>,
+        /// Core 35 (REQ-0010): no ceiling of its own; capc refuses one above the world's data.list_items, naming it.
         #[serde(rename = "max_items", default, deserialize_with = "crate::present")]
         pub max_items: Option<crate::Integer>,
         /// One approval for the whole batch (decision money_loop_batch_approval). The key may appear only with each; capc refuses it, true or false, on a use without each. A use with each of a script that can move money runs it once per item, so it is refused unless this use sets it to true or every path to the step runs inside the body of a loop that sets it. Only true asks the approval: one request, asked before the first call, states the list of money-moving actions every call up to max_items would take and covers them all; it is still owner's, and still expires and fails closed. Absent or false asks none.
@@ -3440,6 +3440,7 @@ pub mod capsule {
         pub name: OpLoopName,
         #[serde(rename = "kind")]
         pub kind: OpLoopKind,
+        /// Core 35 (REQ-0010): no ceiling of its own; logic.step_budget bounds a run's passes.
         #[serde(rename = "max_iterations")]
         pub max_iterations: crate::Integer,
         /// One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it, on every path to the step; an effect whose compensation moves money counts as one. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
@@ -5727,6 +5728,9 @@ pub mod setting_definition {
         /// Catalogue version that added it.
         #[serde(rename = "since")]
         pub since: crate::Integer,
+        /// Marks a platform limit (REQ-0010, ARC-0007, setting catalogue 15): where the Settings page shows it and what backs its range and default. A limit's world value lives on platform.settings; a group other than platform.settings can't hold one (A_LIMIT_PLACE).
+        #[serde(rename = "limit", default, deserialize_with = "crate::present")]
+        pub limit: Option<SettingDefinitionLimit>,
         #[serde(rename = "deprecated", default, deserialize_with = "crate::present")]
         pub deprecated: Option<SettingDefinitionDeprecated>,
     }
@@ -5800,6 +5804,90 @@ pub mod setting_definition {
         #[serde(rename = "equals")]
         pub equals: serde_json::Value,
     }
+
+    /// Marks a platform limit (REQ-0010, ARC-0007, setting catalogue 15): where the Settings page shows it and what backs its range and default. A limit's world value lives on platform.settings; a group other than platform.settings can't hold one (A_LIMIT_PLACE).
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SettingDefinitionLimit {
+        /// runs: what a run may take; program_size: how large a program may be; data_sizes: how large a value, list, text or file may be.
+        #[serde(rename = "section")]
+        pub section: SettingDefinitionLimitSection,
+        #[serde(rename = "evidence")]
+        pub evidence: LimitEvidence,
+    }
+
+    /// runs: what a run may take; program_size: how large a program may be; data_sizes: how large a value, list, text or file may be.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum SettingDefinitionLimitSection {
+        #[serde(rename = "runs")]
+        Runs,
+        #[serde(rename = "program_size")]
+        ProgramSize,
+        #[serde(rename = "data_sizes")]
+        DataSizes,
+    }
+
+    /// What backs a limit's range and default. measured: a measurement under evidence/; source: a named outside source (a URL or a repository path); unproven: no recorded reason yet, with how it will be measured. Each key is a text key in catalogue/text.en-GB.json.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum LimitEvidence {
+        Measured(LimitEvidenceMeasured),
+        Source(LimitEvidenceSource),
+        Unproven(LimitEvidenceUnproven),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LimitEvidenceMeasured {
+        #[serde(rename = "kind")]
+        pub kind: LimitEvidenceMeasuredKind,
+        /// The evidence file, a path under evidence/.
+        #[serde(rename = "ref")]
+        pub ref_: String,
+        #[serde(rename = "checked")]
+        pub checked: Day,
+        #[serde(rename = "note_key")]
+        pub note_key: super::value_types::DottedId,
+    }
+
+    json_const!(
+        LimitEvidenceMeasuredKind = r#""measured""#
+    );
+
+    /// The day the evidence was checked, YYYY-MM-DD.
+    pub type Day = String;
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LimitEvidenceSource {
+        #[serde(rename = "kind")]
+        pub kind: LimitEvidenceSourceKind,
+        /// A URL or a repository path.
+        #[serde(rename = "ref")]
+        pub ref_: String,
+        #[serde(rename = "checked")]
+        pub checked: Day,
+        #[serde(rename = "note_key")]
+        pub note_key: super::value_types::DottedId,
+    }
+
+    json_const!(
+        LimitEvidenceSourceKind = r#""source""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LimitEvidenceUnproven {
+        #[serde(rename = "kind")]
+        pub kind: LimitEvidenceUnprovenKind,
+        /// How it will be measured.
+        #[serde(rename = "measure_key")]
+        pub measure_key: super::value_types::DottedId,
+    }
+
+    json_const!(
+        LimitEvidenceUnprovenKind = r#""unproven""#
+    );
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -6395,8 +6483,9 @@ pub mod value_types {
     pub struct TextType {
         #[serde(rename = "kind")]
         pub kind: TextTypeKind,
+        /// A whole number of bytes, at most the world's data.text_bytes (capc refuses a larger one, naming it), or a named limit, which takes that setting's world value (core 35, REQ-0010).
         #[serde(rename = "max_bytes")]
-        pub max_bytes: crate::Integer,
+        pub max_bytes: Bound,
         #[serde(rename = "format")]
         pub format: TextTypeFormat,
     }
@@ -6404,6 +6493,22 @@ pub mod value_types {
     json_const!(
         TextTypeKind = r#""text""#
     );
+
+    /// A size bound: a whole number, or a platform limit named by its setting id, which stands for that setting's value in the world (REQ-0010, ARC-0007 point 4).
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum Bound {
+        Integer(crate::Integer),
+        LimitRef(LimitRef),
+    }
+
+    /// A platform limit named by its setting id, such as data.list_items or logic.value_bytes. The setting must be a limit (its definition has limit) whose value is a whole number; capc refuses any other.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LimitRef {
+        #[serde(rename = "limit")]
+        pub limit: String,
+    }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum TextTypeFormat {
@@ -6522,8 +6627,9 @@ pub mod value_types {
         pub item: Box<ValueType>,
         #[serde(rename = "min_items", default, deserialize_with = "crate::present")]
         pub min_items: Option<crate::Integer>,
+        /// A whole number of items, at most the world's data.list_items (capc refuses a larger one, naming it), or a named limit, which takes that setting's world value (core 35, REQ-0010).
         #[serde(rename = "max_items")]
-        pub max_items: crate::Integer,
+        pub max_items: Bound,
         /// Whether items must be distinct. Omitted means false.
         #[serde(rename = "unique", default, deserialize_with = "crate::present")]
         pub unique: Option<bool>,
@@ -6544,8 +6650,9 @@ pub mod value_types {
         pub key: Option<RefTarget>,
         #[serde(rename = "value")]
         pub value: Box<ValueType>,
+        /// A whole number of entries, at most the world's data.list_items (capc refuses a larger one, naming it), or a named limit, which takes that setting's world value (core 35, REQ-0010).
         #[serde(rename = "max_entries")]
-        pub max_entries: crate::Integer,
+        pub max_entries: Bound,
     }
 
     json_const!(
