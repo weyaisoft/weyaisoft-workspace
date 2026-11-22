@@ -51,6 +51,128 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E13 — pap-0001: do paper claims or engineer evidence improve a real decision? (2026-11-22)
+
+**Setup.** `research/experiments/pap-0001/` (pre-registered before any arm ran). Task: decide
+whether and when E-Profiles' exact bge-m3 search (1024-d) needs an approximate index as the corpus
+grows to 1M, and write a benchmark. Four arms, Opus 5.5 high, one run each, isolated folders, no
+web or repo access: A0 nothing, A1 engineer evidence (`context` + `match` output), A2 paper claims
+(`papers` output), A3 both. Ground truth measured first on the Ubuntu PC: exact top-10 at 1M =
+128.7 ms single query, 3.9 GB; query embedding 0.5-1.1 s; corpus embedding ~0.47 s/doc.
+
+**Result.** A0 8/8, A1 8/8, A2 8/8, A3 7/8 (blind Opus grader; benchmarks run by me on the
+server, all four within 1% of the measured 1M latency). Every arm kept exact search and named
+corpus embedding (~132 h at 1M) as the bottleneck; every arm underestimated 1M latency from local
+extrapolation, and no context fixed that. Paper claims were taken up (data-dependence caveats
+appear only in A2/A3); engineer evidence added nothing an unaided arm lacked. Cost: A0 71.5k
+tokens / 183 s; A1 81.1k / 233 s; A2 75.4k / 183 s; A3 87.2k / 244 s.
+
+**Verdict.** No measurable benefit on a decision in a domain the model already knows. Per the
+stop rule: no scale-up of paper collection or matching on this basis. Revised hypothesis: research
+intelligence pays only where it carries information the agent lacks or holds wrongly (post-training
+papers, retractions, failed replications, project-specific measurements). Next test must use such
+a case. Threats: one run per arm; the grader and arms are the same model; the task author knew the
+ground truth.
+
+## E12 — Research papers as first-class evidence: collection, claims, links, matching (2026-11-22)
+
+**Question.** Can the existing evidence engine take research papers (claims, versions,
+challenges) and connect them to engineer records cheaply and honestly, and does capability
+matching give usable answers? Pilot stages P1-P4 of `research/PAPER-IMPLEMENTATION-PILOT.md`.
+
+**Design choices (challenging the PR #2 briefs).**
+- No second system: papers reuse the collector envelope, `Store`, the quote-checked
+  `build_records.py` (now `--paper`), `validate`, retrieval and the MCP server. Five proposed
+  object types became three files: `papers/<id>/paper.json` (derived from envelopes only),
+  `claims.jsonl` + `evidence.jsonl` (quote-checked), and one `links/links.jsonl` whose typed
+  relations cover implementations (`implements` + pinned `artifact`), evaluations
+  (`evaluates`/`replicates`/`challenges`) and evolution (`refines`/`supersedes`).
+- Seven proposed paper tools and five matching tools became two MCP tools (`eprofiles_papers`,
+  `eprofiles_match`) and three CLI commands; each MCP tool costs schema context in every session.
+- The four axes of the brief are kept separate per claim: `source_status` (paper.json),
+  `basis`, `effectiveness` (EVIDENCE.md vocabulary), `replication`. `validate` rejects
+  `validated` without `independently-replicated`.
+
+**Sources checked live (2026-11-22).** arXiv: `export.arxiv.org` robots.txt disallows all
+agents, so metadata comes from the OAI-PMH service (`oaipmh.arxiv.org`, arXivRaw: every version
+with date, licence, comments); arxiv.org allows /abs, /html, /pdf with Crawl-delay 15 (now
+honoured by `Http.get`, including across papers). OpenAlex: single-work lookups cost $0 without a
+key (`X-RateLimit-Cost-USD: 0`); searches cost $0.001 from a shared $0.10/day per-IP budget; a free
+key needs the owner's email (not requested). Crossref: no key; `update-to`/`updated-by` carry
+corrections and retractions. Semantic Scholar: HTTP 429 without a key; not used.
+
+**P1 collection.** 6 papers in two domains (ANN search: HNSW 1603.09320, "Down with the
+Hierarchy" 2412.01940, ANN worst case 2310.19126; LLM judges: MT-Bench 2306.05685,
+self-recognition 2404.13076, self-preference 2410.21819). 15 versions; 5 papers have arXiv HTML,
+HNSW needed PDF + pdftotext. Statuses from Crossref/OpenAlex: 5 peer-reviewed, 1 preprint. All 6
+with all versions: 28 requests, 106 s (crawl delay dominates). Rerun: no new envelopes except one
+expected metadata revision (abstracts added), i.e. idempotent.
+
+**P2 claims.** Two Opus 5.5 (high) extractors, one per domain (wall time and tokens not captured by the delegate tool): 44 claims, 141
+evidence items, all quotes verbatim (builder-enforced), 19 cross-paper links (9 challenges, 6
+refines, 3 extends, 1 replicates...). Version tracking found real changes: HNSW v1 claimed simple
+deletion with N-independent cost, removed by v4; the hubs paper softened "confirms" to "suggests"
+and grew from 1 to 3 memory datasets; MT-Bench added the self-enhancement bias to the abstract in
+v2. One claim is `validated` (HNSW hierarchy speedup at d=4/8, reproduced by the hubs paper).
+Brief ambiguity caught by `validate`: extractors put open questions in `questions` (bucket ids);
+moved to `open_questions`, brief fixed.
+
+**P2 verification** (Opus 5.5 with an adversarial brief; same model as the extractors, so weaker
+than cross-family). LLM-judge papers: 14 supported, 5 minor, 1 overstated (a claim listed two
+judges the paper excludes). ANN papers + engineer links: 13 supported, 16 minor, 3 overstated,
+1 unsupported. Patterns: version histories checked only first vs latest (HNSW v2 already had what
+was attributed to v1 only); links aimed at the wrong claim or marked explicit when the paper never
+discusses the target; dropped qualifiers ("at least for relatively low dimensional"). The pilot's
+only `validated` claim was wrong: the cited replication tested a different comparison; now
+`observed`, so no claim is validated. My own links: Poteto's cross-family verifier had been
+removed (#1249) and the antirez recall tool measures Redis's modified HNSW, not the paper's; one
+link had no supporting evidence and was removed. 33 records fixed; re-check results are in
+`research/verify/paper-rounds.json`.
+
+**Engineer links.** antirez's Redis vector-sets `hnsw.c` cites the paper ("Based on the paper by
+Yu. A. Malkov, D. A. Yashunin") and lists deviations; all 21 commits to it in the subtree history
+are his (GitHub API). Added antirez-dec-0009 (own HNSW with reciprocal links, int8, true deletion,
+graph serialisation) and antirez-meth-0005 (recall test against exact scan, PR #14408), a
+`research-implementation` bucket, and 9 links (1 implements with pinned artifact, 1 extends,
+1 evaluates, 6 `informs`, which are E-Profiles readings with no claim of influence).
+Error caught before commit: I first wrote a BSD licence into the envelope's rights field without
+checking; LICENSE at that commit says "Copyright Redis Ltd. All Rights Reserved". Corrected.
+
+**Automatic engineer-to-paper discovery.** The collected corpus (about 29 MB of raw sources,
+15 engineers) contains zero arXiv/DOI links. GitHub code search for `arxiv.org/abs`,
+`doi.org/10.` and "based on the paper" in repos owned by each engineer (45 requests, 311 s):
+46 hits for 7 engineers, about half (23) in code the engineer did not write (Linux files by
+other authors, a vendored llama.cpp copy, Apple SDK headers, third-party notices). It missed
+the one real implementation link (antirez's HNSW lives in the `redis` org and cites the paper
+by name, not URL). Verdict: code search yields candidates that need commit-authorship checks;
+org repos and name citations need a different query.
+
+**P3 matching** (`research/eval/match-v0.json`, expectations written before the run by me, the
+link author, so not independent; dense retrieval):
+
+| Check | Result |
+|---|---|
+| expected `direct` found | 2/3 (missed: antirez for "persisting a graph index"; his record is below the retrieval threshold for that wording, shown as `paper_linked_without_role_evidence`) |
+| no unexpected `direct` | 6/6 |
+| negative controls excluded | 12/13 (antirez appears `adjacent` for "choose judge models") |
+| off-domain task returns nobody | 1/1 |
+| latency | 134-446 ms per task (3 roles) |
+
+`adjacent` is too broad on agent-workflow roles: 8 and 12 of 15 engineers clear the dense
+threshold, which was calibrated to reject off-domain queries, not to separate capability. The
+order carries signal (top 3 for the reviewer-model role are the expected Poteto, Theo,
+Steinberger), but scores of relevant and unrelated engineers overlap (dhh 0.550 above Sumner
+0.539), so no cutoff was invented; candidates now carry `rank`. Two bugs fixed: a paper link made
+an engineer `direct` for unrelated roles, and links counted when no paper was in scope.
+
+**P4 access.** MCP schema +1,843 chars (8,489 → 10,332). Claim packs first held one claim per 6k
+chars (full view ~3.5k); a compact pack form now fits 3 claims with challenges inline (~1.4k
+tokens). Off-domain query returns `insufficient-evidence`. Lexical ranking over claims (no dense
+threshold exists for claims yet). Embedding service: per-document cache added after measuring
+that any record edit re-embedded everything (390 s for 823 docs).
+
+**Not yet shown.** Whether any of this improves an engineering outcome: pap-0001 (P5).
+
 ## E11 — X posts without an account; same-family verification (2026-11-22)
 
 **Collection.** The owner has no X account, so timelines (official API or cookie scrapers) are out.

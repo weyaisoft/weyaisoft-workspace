@@ -127,17 +127,21 @@ def comparisons():
 
 VERIFY_ROUNDS = ROOT / "research" / "verify" / "rounds.json"
 _VERIFICATION = {}
+_VERIFICATION_OTHER = {}
 
 
-def verification():
-    """{record_id: status} from research/verify/rounds.json, latest event wins. A status is the
-    cross-family verifier's verdict ("supported", "minor-issue", "overstated", ...) with its issue,
-    or "fixed-awaiting-recheck" when a fix came after the last verdict. Records never checked are
-    absent (callers report them as "unverified")."""
-    if _VERIFICATION or not VERIFY_ROUNDS.exists():
-        return _VERIFICATION
-    for rnd in json_file(VERIFY_ROUNDS)["rounds"]:
-        data = json_file(VERIFY_ROUNDS.parent / rnd["file"])
+def verification(rounds_path=None):
+    """{record_id: status} from research/verify/rounds.json (or another rounds file, e.g.
+    paper-rounds.json), latest event wins. A status is the verifier's verdict ("supported",
+    "minor-issue", "overstated", ...) with its issue, or "fixed-awaiting-recheck" when a fix came
+    after the last verdict. Records never checked are absent (callers report "unverified")."""
+    rounds_path = rounds_path or VERIFY_ROUNDS
+    cache = _VERIFICATION if rounds_path == VERIFY_ROUNDS else _VERIFICATION_OTHER.setdefault(
+        str(rounds_path), {})
+    if cache or not rounds_path.exists():
+        return cache
+    for rnd in json_file(rounds_path)["rounds"]:
+        data = json_file(rounds_path.parent / rnd["file"])
         for r in data["results"]:
             if rnd["kind"] == "results":
                 status = {"verdict": r["verdict"], "verifier": data.get("verifier"),
@@ -153,8 +157,8 @@ def verification():
             else:
                 status = {"verdict": "fixed-awaiting-recheck", "round": rnd["file"],
                           "change": r.get("change")}
-            _VERIFICATION[r["record_id"]] = status
-    return _VERIFICATION
+            cache[r["record_id"]] = status
+    return cache
 
 
 def verification_of(record_id):

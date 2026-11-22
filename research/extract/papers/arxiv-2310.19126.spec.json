@@ -172,7 +172,7 @@
     },
     {
       "id": "arxiv-2310.19126-claim-0002",
-      "claim": "No analogous worst-case guarantee can be proved for HNSW or NSG with this technique because their neighbour selection corresponds to alpha=1.",
+      "claim": "The authors' proof technique does not give an analogous query-time guarantee for HNSW or NSG, because those algorithms' neighbour selection corresponds to alpha=1 (the authors say they 'cannot prove' such guarantees; this is not an impossibility result).",
       "claim_type": "correctness",
       "conditions": {
         "datasets": [],
@@ -199,7 +199,7 @@
     },
     {
       "id": "arxiv-2310.19126-claim-0003",
-      "claim": "There are simple 2D Euclidean point sets (constant doubling dimension), n from 10^5 to 2*10^6, on which the authors' own HNSW implementation (efConstruction=200, M=64, single thread, random seeds) and NSG cannot achieve good Recall@5 for most n unless the search queue length L is at least about 10% of n, i.e. empirical query time for reasonable accuracy grows linearly in n.",
+      "claim": "There are simple 2D Euclidean point sets (constant doubling dimension), n from 10^5 to 2*10^6, on which the HNSW authors' public implementation (hnswlib, cited as [29]) (efConstruction=200, M=64, single thread, random seeds) and NSG cannot achieve good Recall@5 for most n unless the search queue length L is at least about 10% of n, i.e. empirical query time for reasonable accuracy grows linearly in n.",
       "claim_type": "negative-result",
       "conditions": {
         "datasets": [
@@ -207,7 +207,7 @@
         ],
         "metric": "Recall@5 vs L as % of n, averaged over 10 runs",
         "baseline": "",
-        "hardware_software": "hnswlib (authors' code), NSG authors' code; HNSW efConstruction=200, M=64, num_threads=1",
+        "hardware_software": "hnswlib (HNSW authors' public code, [29]), NSG authors' code ([16]); HNSW efConstruction=200, M=64, num_threads=1",
         "scale": "n = 10^5 to 2*10^6"
       },
       "assumptions": [
@@ -324,18 +324,18 @@
       "note": "Challenges the generalisation that HNSW's robustness removes the need to choose an algorithm per dataset: simple low-dimensional adversarial data defeats it. The authors explicitly say they do not contradict the original benchmark results, and recommend validating answer quality on new data."
     },
     {
-      "relation": "refines",
+      "relation": "informs",
       "source": "arxiv-2310.19126-claim-0002",
       "target": "arxiv-1603.09320-claim-0003",
-      "basis": "explicit",
+      "basis": "inferred",
       "evidence_ids": [
         "arxiv-2310.19126-ev-0002",
         "arxiv-2310.19126-ev-0003"
       ],
-      "note": "The paper quotes the HNSW authors' open question on Delaunay-approximation resilience in high dimensions and answers part of it: no worst-case guarantee is provable for HNSW's alpha=1 pruning by their technique, while alpha>1 slow-preprocessing DiskANN has one for bounded doubling dimension."
+      "note": "The paper explicitly quotes the HNSW authors' open question on Delaunay-approximation resilience in high dimensions as motivation, but does not resolve high-dimensional behaviour: its guarantee is for DiskANN slow preprocessing (alpha>1) on bounded doubling dimension, it says its technique cannot give a guarantee for HNSW's alpha=1 selection, and its HNSW instances are 2D. Only the quotation is explicit; the connection to HNSW's high-dimensional scaling results is E-Profiles' reading."
     },
     {
-      "relation": "challenges",
+      "relation": "informs",
       "source": "arxiv-2310.19126-claim-0003",
       "target": "arxiv-1603.09320-claim-0006",
       "basis": "inferred",
@@ -343,7 +343,7 @@
         "arxiv-2310.19126-ev-0002",
         "arxiv-2310.19126-ev-0007"
       ],
-      "note": "HNSW's diversity heuristic (Alg. 4) corresponds to robust pruning with alpha=1; HNSW reports it preserves connectivity on clustered data. On the constructed 2D instance the heuristic does not prevent linear-time search; Indyk & Xu need alpha>1 plus slow preprocessing for a guarantee."
+      "note": "This paper does not compare HNSW's diversity heuristic with simple closest-neighbour selection. It notes that HNSW uses a similar neighbour selection with alpha=1 and shows that hnswlib (which uses the heuristic) needs L of about 10% of n on its constructed 2D instance, whereas alpha>1 with slow preprocessing has a guarantee. Relevant to the limits of alpha=1 pruning, not to the heuristic-vs-simple comparison in the target claim."
     }
   ]
 }

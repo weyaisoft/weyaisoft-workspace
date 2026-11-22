@@ -383,8 +383,8 @@
         "Control tasks span the plausible confounders."
       ],
       "basis": "demonstrated-experiment",
-      "effectiveness": "theoretical",
-      "effectiveness_note": "The experiments are measured, but the causal conclusion is explicitly not validated by the authors (they say mechanistic tools would be needed). arxiv-2410.21819 proposes a competing explanation (low perplexity / familiarity, regardless of authorship) under different conditions; see links.",
+      "effectiveness": "observed",
+      "effectiveness_note": "Correlational and control evidence measured by the authors; the causal claim is explicitly not validated by them.",
       "replication": "code-available",
       "versions": [
         "v1"
@@ -504,10 +504,10 @@
         "arxiv-2404.13076-ev-0021",
         "arxiv-2404.13076-ev-0001"
       ],
-      "note": "Cites Zheng et al. as first recognizing LLMs' preference for their own generations and measures it directly. Conditions differ: 2306.05685 compared LLM-judge win rates with expert human win rates on MT-bench multi-turn chat and called the result undetermined (GPT-4 +10%, Claude-v1 +25%, GPT-3.5 none); 2404.13076 measures self-preference on news summarization (XSUM, CNN/DailyMail) with GPT-4, GPT-3.5 and Llama-2-7b-chat as same-checkpoint evaluator and generator, using token-probability confidence, but with no human quality ratings, so it shows self-favouring scores rather than disagreement with humans. It finds self-preference for GPT-3.5 (unlike 2306.05685's MT-bench GPT-3.5 result) and GPT-4."
+      "note": "Cites Zheng et al. as among the works that first recognizing LLMs' preference for their own generations and measures it directly. Conditions differ: 2306.05685 compared LLM-judge win rates with expert human win rates on MT-bench multi-turn chat and called the result undetermined (GPT-4 +10%, Claude-v1 +25%, GPT-3.5 none); 2404.13076 measures self-preference on news summarization (XSUM, CNN/DailyMail) with GPT-4, GPT-3.5 and Llama-2-7b-chat as same-checkpoint evaluator and generator, using token-probability confidence, but with no human quality ratings, so it shows self-favouring scores rather than disagreement with humans. It finds self-preference for GPT-3.5 (unlike 2306.05685's MT-bench GPT-3.5 result) and GPT-4."
     },
     {
-      "relation": "refines",
+      "relation": "extends",
       "source": "arxiv-2404.13076-claim-0003",
       "target": "arxiv-2306.05685-claim-0001",
       "basis": "inferred",
@@ -515,7 +515,7 @@
         "arxiv-2404.13076-ev-0008",
         "arxiv-2404.13076-ev-0011"
       ],
-      "note": "Proposes a mechanism for the self-enhancement effect 2306.05685 could not establish: self-recognition correlates linearly with self-preference after fine-tuning GPT-3.5 and Llama 2 on summarization. Causal status is evidence-only (authors' own limitation) and is contested by arxiv-2410.21819's perplexity explanation."
+      "note": "Proposes self-recognition as a candidate mechanism for self-preference, measured on summarization; 2306.05685's MT-bench self-enhancement result remains inconclusive."
     },
     {
       "relation": "extends",

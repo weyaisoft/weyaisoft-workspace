@@ -68,6 +68,15 @@ def reset_cache():
     _CACHE.clear()
 
 
+PAPER_ROUNDS = ROOT / "research" / "verify" / "paper-rounds.json"
+
+
+def verification_of(record_id):
+    """Latest verification status of a claim or link (research/verify/paper-rounds.json)."""
+    import eprofiles as ep
+    return ep.verification(PAPER_ROUNDS).get(record_id, {"verdict": "unverified"})
+
+
 def link_id(relation, source, target):
     return "link-" + hashlib.sha1(f"{relation}|{source}|{target}".encode("utf-8")).hexdigest()[:10]
 
@@ -310,6 +319,8 @@ def compact(view, score):
     if rel:
         item["related"] = rel
     item["urls"] = sorted({e["url"] for e in view["evidence"] if e.get("url")})
+    v = verification_of(view["id"])
+    item["verification"] = v["verdict"]
     return item
 
 
@@ -386,12 +397,12 @@ def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_r
     scope = set(paper_ids or [])
     data = load()
     direct = {}
-    for ln in data["links"]:
+    for ln in data["links"] if scope else []:  # 'direct' is relative to papers in scope
         if ln.get("relation") not in DIRECT_RELATIONS or not knowable(ln, as_of):
             continue
         for mine, other in ((ln["source"], ln["target"]), (ln["target"], ln["source"])):
             p = _paper_of(other)
-            if not p or (scope and p not in scope):
+            if not p or p not in scope:
                 continue
             try:
                 eid, kind, rec = ep.find_record(mine)
@@ -407,15 +418,16 @@ def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_r
         by_eng = {}
         for h in hits:
             by_eng.setdefault(h["engineer_id"], []).append(h)
-        cands = []
+        cands, linked_only = [], []
         for eid in engineer_ids:
             recs = by_eng.get(eid, [])
-            if eid in direct:
-                tier = "direct"
-            elif recs:
-                tier = "adjacent"
-            else:
+            if not recs:
+                # A paper link alone does not show capability for this role (E12: antirez's
+                # HNSW link made him 'direct' for capacity planning before this check).
+                if eid in direct:
+                    linked_only.append(eid)
                 continue
+            tier = "direct" if eid in direct else "adjacent"
             ver = []
             for h in recs[:3]:
                 v = ep.verification_of(h["record"]["id"])
@@ -431,11 +443,15 @@ def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_r
         order = {"direct": 0, "adjacent": 1}
         cands.sort(key=lambda c: (order[c["tier"]],
                                   -max([r["similarity"] for r in c["records"]] or [0])))
+        for i, c in enumerate(cands, 1):
+            c["rank"] = i
         if per_role:
             cands = cands[:per_role]
         out["roles"].append({"role": role, "candidates": cands,
+                             "paper_linked_without_role_evidence": linked_only,
                              "no_evidence": sorted(set(engineer_ids) - {c["engineer_id"]
-                                                                        for c in cands})})
+                                                                        for c in cands}
+                                                   - set(linked_only))})
     out["retrieval"] = dict(ep.LAST_BACKEND)
     out["warning"] = ("Profile-based suggestions from attributable records, not the engineers' "
                       "participation or endorsement. 'adjacent' means similar recorded work, not "

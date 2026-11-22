@@ -8,6 +8,8 @@
       adds revisions when something changed (new version, correction, retraction).
   python tools/papers.py build <paper_id>|--all
       Writes papers/<id>/paper.json from the newest envelopes (no hand-written metadata).
+  python tools/papers.py links
+      Rebuilds links/links.jsonl from the paper specs and research/extract/links.spec.json.
 
 Status vocabulary (docs/PAPER-INTELLIGENCE.md, question 1 of 4): preprint, peer-reviewed,
 corrected, retracted, withdrawn, unknown. Peer review is NOT effectiveness; see docs/EVIDENCE.md.
@@ -173,9 +175,14 @@ def main():
     bd = sub.add_parser("build")
     bd.add_argument("paper_id", nargs="?")
     bd.add_argument("--all", action="store_true")
+    sub.add_parser("links")
     a = p.parse_args()
     try:
-        if a.cmd == "add":
+        if a.cmd == "links":
+            import research_papers
+            rows = research_papers.build_links()
+            out = {"links": len(rows)}
+        elif a.cmd == "add":
             http = collect.Http()
             out = [add(x, a.all_versions, http) for x in a.arxiv]
         else:

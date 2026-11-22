@@ -1,0 +1,11 @@
+{
+  "fixer": "claude-opus-5-5 (orchestrator)",
+  "results": [
+    {"record_id": "arxiv-2404.13076-claim-0001", "action": "fixed", "change": "Outgoing links corrected: Poteto link notes the cross-family verifier was removed (#1249) and only the cross-vendor arena judge remains; cmp-0001 link no longer says no paper tests same-vendor judges (GPT-4 judges GPT-3.5 outputs, not isolated as a variable); Zheng et al. credited among the first works.", "added_evidence": []},
+    {"record_id": "arxiv-2404.13076-claim-0003", "action": "fixed", "change": "Link to 2306.05685-claim-0001 changed from refines to extends (inferred): a candidate mechanism measured on summarization; the MT-bench result stays inconclusive.", "added_evidence": []},
+    {"record_id": "arxiv-2404.13076-claim-0004", "action": "fixed", "change": "Effectiveness theoretical -> observed: controls and the inverse test were measured; the causal claim is explicitly not validated.", "added_evidence": []},
+    {"record_id": "arxiv-2410.21819-claim-0002", "action": "fixed", "change": "Link to 2306.05685-claim-0002 changed from challenges to refines: it conditions the agreement figure on the judge being a contestant, it does not dispute it.", "added_evidence": []},
+    {"record_id": "arxiv-2410.21819-claim-0004", "action": "fixed", "change": "Judge list narrowed to the four models the paper names as stronger than humans; stablelm no clear tendency; dolly inconsistent between text and figure caption.", "added_evidence": []},
+    {"record_id": "arxiv-2410.21819-claim-0005", "action": "fixed", "change": "Effectiveness theoretical -> observed: stratified observational measurement; causal reading is the authors' hedged interpretation.", "added_evidence": []}
+  ]
+}

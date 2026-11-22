@@ -1,0 +1,27 @@
+{
+ "description": "Verification rounds for paper claims and paper/engineer links (same event logic as rounds.json; kept separate so engineer-record checks are unaffected). Verifiers so far are the same model as the extractors (Claude Opus 5.5): a weaker check than cross-family.",
+ "rounds": [
+  {
+   "kind": "results",
+   "file": "results-papers-ann.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 verifier, adversarial brief; same model as extractor."
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-judge.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 verifier, adversarial brief; same model as extractor."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-judge.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-ann.json",
+   "date": "2026-11-22"
+  }
+ ]
+}

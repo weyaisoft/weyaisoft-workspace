@@ -377,7 +377,7 @@
     },
     {
       "id": "arxiv-2410.21819-claim-0004",
-      "claim": "Open-model LLM judges (Vicuna-7b/13b, Koala-13b, oasst-pythia-12b, dolly-v2-12b, stablelm-tuned-alpha-7b) prefer the lower-perplexity response of a pair, measured by their own perplexity, more strongly than human raters do (stronger than humans for Vicuna-13b, Vicuna-7b, Koala-13b and oasst-pythia-12b); Llama 2 and Llama 3 family judges also shift their judgments with perplexity more than humans.",
+      "claim": "Vicuna-7b, Vicuna-13b, Koala-13b and oasst-pythia-12b, used as pairwise judges, prefer the lower-perplexity response more strongly than human raters do; stablelm-tuned-alpha-7b shows no clear tendency, and dolly-v2-12b is included by the text but excluded by the Figure 3 caption. Llama 2/3 family judges change their evaluations with perplexity more than humans.",
       "claim_type": "mechanism",
       "conditions": {
         "datasets": [
@@ -427,8 +427,8 @@
         "inferred: perplexity under the judge is the operative familiarity signal and not a correlate of another cue (e.g. style the judge recognizes)."
       ],
       "basis": "demonstrated-experiment",
-      "effectiveness": "theoretical",
-      "effectiveness_note": "The stratified comparison is measured, but the causal conclusion is the authors' interpretation ('suggests', 'may be') from observational binning, and it is untested for GPT-4, the evaluator with the largest measured bias. The authors' own discussion attributes GPT-4's cases to style/policy alignment.",
+      "effectiveness": "observed",
+      "effectiveness_note": "Stratified observational measurement on open judges; the causal interpretation is the authors' hedged reading, untested for GPT models.",
       "replication": "unknown",
       "versions": [
         "v1",
@@ -504,7 +504,7 @@
       "note": "2306.05685 could not determine whether self-enhancement bias exists (MT-bench, expert labels, GPT-4 +10% win rate vs humans). Using 2306.05685's own Arena data and prompt, with crowd labels and a recall-gap metric, 2410.21819 reports GPT-4 bias 0.520 (own response chosen in 57.5% of 278 pairs humans judged worse; 94.5% of 1960 pairs humans judged better). Differs in dataset (Arena vs MT-bench), labels (crowd vs expert), metric (recall gap vs win-rate gap) and scoring (token probabilities, order-averaged). Not a statistically tested contradiction; the 2306.05685 inconclusive statement stays recorded."
     },
     {
-      "relation": "challenges",
+      "relation": "refines",
       "source": "arxiv-2410.21819-claim-0002",
       "target": "arxiv-2306.05685-claim-0002",
       "basis": "inferred",

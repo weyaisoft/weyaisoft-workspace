@@ -244,22 +244,62 @@
       "summary": "Strongest wording of the claim, retained in all versions.",
       "quote": "conclusively demonstrating that we can remove the hierarchy on high-dimensional inputs with impunity",
       "limitations": []
+    },
+    {
+      "id": "arxiv-2412.01940-ev-0025",
+      "url": "https://arxiv.org/abs/2412.01940v3",
+      "basis": "explicit",
+      "attribution": "Paper authors (Blaise Munyampirwa, Vihan Lakshman, Benjamin Coleman), arXiv v3",
+      "locator": "Appendix B (Reproduction of Prior Studies), Figure 9",
+      "summary": "The replicated HNSW-paper finding is the HNSW-vs-flat-graph advantage at d=4 and d=8 on uniform synthetic data.",
+      "quote": "Our results demonstrating a significant advantage with HNSW on synthetic datasets with dimensionality",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2412.01940-ev-0026",
+      "url": "https://arxiv.org/abs/2412.01940v2",
+      "basis": "explicit",
+      "attribution": "Paper authors (Blaise Munyampirwa, Vihan Lakshman, Benjamin Coleman), arXiv v2",
+      "locator": "Hub connectivity tests, top-1% threshold",
+      "summary": "v2 already reports the stricter top-1% hub test (null rejected in all but one case).",
+      "quote": "Here, we are able to reject the null hypothesis",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2412.01940-ev-0027",
+      "url": "https://arxiv.org/abs/2412.01940v3",
+      "basis": "explicit",
+      "attribution": "Paper authors (Blaise Munyampirwa, Vihan Lakshman, Benjamin Coleman), arXiv v3",
+      "locator": "Appendix F.3, Table 7",
+      "summary": "The authors read the insertion-order regression as support (not a direct test) for metric-space dimensionality strongly contributing to hub formation; the K-occurrence analysis was infeasible.",
+      "quote": "However, we believe that the results in Table 7 still support the idea that the dimensionality of the metric space strongly contributes to the formation of hubs in the",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2412.01940-ev-0028",
+      "url": "https://arxiv.org/abs/2412.01940v3",
+      "basis": "explicit",
+      "attribution": "Paper authors (Blaise Munyampirwa, Vihan Lakshman, Benjamin Coleman), arXiv v3",
+      "locator": "Section 3.2.2 (ANN Benchmarks)",
+      "summary": "The ANN Benchmarks comparison (Figures 4-5) covers the non-GloVe ANN Benchmarks datasets of Table 4 (NYTimes 290K, GIST 1M, SIFT 1M, MNIST 60K, DEEP1B 10M).",
+      "quote": "we report the p50 and p99 latency of all of the non-GloVe ANN Benchmarks.",
+      "limitations": []
     }
   ],
   "claims": [
     {
       "id": "arxiv-2412.01940-claim-0001",
-      "claim": "On high-dimensional real embedding benchmarks (13 datasets, 1M-100M vectors, incl. four 100M BigANN sets), searching hnswlib's extracted base layer as a flat NSW graph (flatnav) gives median and p99 latency vs recall essentially identical to full hierarchical hnswlib HNSW; the hierarchy gives no consistent, discernible benefit.",
+      "claim": "On high-dimensional real embedding benchmarks (13 datasets of 60K-100M vectors per Table 4, which the authors describe as 1 million to 100 million, incl. four 100M BigANN sets), searching hnswlib's extracted base layer as a flat NSW graph (flatnav) gives median and p99 latency vs recall essentially identical to full hierarchical hnswlib HNSW; the hierarchy gives no consistent, discernible benefit.",
       "claim_type": "negative-result",
       "conditions": {
         "datasets": [
-          "four 100M BigANN Benchmarks datasets (e.g. BigANN, Microsoft SpaceV, Yandex DEEP, Yandex Text-to-Image)",
-          "ANN Benchmarks datasets (~1M), incl. GIST, GloVe"
+          "four 100M BigANN Benchmarks datasets (BigANN, Microsoft SpaceV, Yandex DEEP, Yandex Text-to-Image)",
+          "ANN Benchmarks datasets (Table 4: NYTimes 290K, GIST 1M, SIFT 1M, MNIST 60K, DEEP1B 10M; GloVe 1.2M listed but not in Figures 4-5)"
         ],
         "metric": "p50 and p99 query latency vs recall (k=100 by default)",
         "baseline": "hnswlib HNSW (full hierarchy)",
         "hardware_software": "AWS c6i.8xlarge (Ice Lake, 64 GB) for <100M; AMD EPYC 9J14 96-core, 1 TB RAM for 100M; hnswlib build, flatnav search",
-        "scale": "1M-100M; billion-scale not tested"
+        "scale": "60K-100M (authors' summary: 1M-100M); billion-scale not tested"
       },
       "assumptions": [
         "Searching the extracted bottom layer with flatnav's reimplementation isolates the hierarchy's effect (same construction code)",
@@ -283,7 +323,8 @@
         "arxiv-2412.01940-ev-0005",
         "arxiv-2412.01940-ev-0006",
         "arxiv-2412.01940-ev-0007",
-        "arxiv-2412.01940-ev-0024"
+        "arxiv-2412.01940-ev-0024",
+        "arxiv-2412.01940-ev-0028"
       ],
       "limitations": [
         "Billion-scale datasets not tested",
@@ -305,7 +346,7 @@
         "metric": "median latency vs recall, k=1",
         "baseline": "flatnav flat NSW (nmslib sw-graph could not be run)",
         "hardware_software": "hnswlib vs flatnav",
-        "scale": "synthetic"
+        "scale": "synthetic; dataset size not stated"
       },
       "assumptions": [
         "flatnav is conceptually identical to sw-graph with engineering parity to hnswlib (authors' statement)",
@@ -339,12 +380,12 @@
       "claim_type": "negative-result",
       "conditions": {
         "datasets": [
-          "ANN Benchmarks datasets as in Figure 5"
+          "non-GloVe ANN Benchmarks datasets as in Figures 4-5 (NYTimes, GIST, SIFT, MNIST, DEEP1B)"
         ],
         "metric": "p50 latency vs recall",
         "baseline": "hnswlib HNSW",
         "hardware_software": "AMD EPYC 9J14 96-core, 1 TB RAM",
-        "scale": "~1M"
+        "scale": "ANN Benchmarks datasets (60K-10M)"
       },
       "assumptions": [],
       "basis": "demonstrated-experiment",
@@ -359,7 +400,7 @@
         "arxiv-2412.01940-ev-0012"
       ],
       "limitations": [
-        "Shown on ANN Benchmarks scale; 100M from-scratch builds not reported in the quoted passage"
+        "Shown on ANN Benchmarks datasets (60K-10M); 100M from-scratch builds not reported"
       ],
       "questions": []
     },
@@ -376,7 +417,7 @@
         "metric": "peak memory during construction",
         "baseline": "hnswlib",
         "hardware_software": "32 cores, memory profiler",
-        "scale": "100M (v1); BigANN subset (v3)"
+        "scale": "100M (BigANN in v1; BigANN, Microsoft SpaceV, Yandex DEEP in v2/v3)"
       },
       "assumptions": [],
       "basis": "demonstrated-experiment",
@@ -425,11 +466,12 @@
         "v2",
         "v3"
       ],
-      "version_changes": "v1 reported only the top-5% (p95 access) regime and noted that Yandex-DEEP showed no hub-subgraph connectivity effect; v3 adds the stricter top-1% test with larger effect sizes and drops the Yandex-DEEP exception sentence.",
+      "version_changes": "v1: top-5% (p95 access) test only, with a sentence noting that Yandex-DEEP shows no hub-subgraph connectivity effect. v2 adds the stricter top-1% test (null rejected in all but one case, larger effect sizes) and keeps the Yandex-DEEP exception sentence. v3 keeps both tests and drops the exception sentence.",
       "evidence_ids": [
         "arxiv-2412.01940-ev-0015",
         "arxiv-2412.01940-ev-0016",
-        "arxiv-2412.01940-ev-0022"
+        "arxiv-2412.01940-ev-0022",
+        "arxiv-2412.01940-ev-0026"
       ],
       "limitations": [
         "Not all datasets reject the null",
@@ -481,11 +523,12 @@
     },
     {
       "id": "arxiv-2412.01940-claim-0007",
-      "claim": "Hub formation is driven mainly by metric-space hubness (dimensionality) rather than preferential attachment from insertion order: insertion order explains only a modest share of node-access variance in synthetic data (more for angular datasets).",
+      "claim": "Insertion order explains little of the node-access variance (log-log R^2: <0.1-8.7% on synthetic L2 data, 3.0-24.6% on synthetic angular data, <=0.5% on GloVe, NYTimes, GIST, Yandex-DEEP and Microsoft SpaceV); the authors read this as support that metric-space dimensionality strongly contributes to hub formation, which they could not test directly because the K-occurrence distribution was infeasible to compute.",
       "claim_type": "mechanism",
       "conditions": {
         "datasets": [
-          "synthetic L2 and angular datasets"
+          "synthetic IID Normal, L2 and angular, d=16-1536",
+          "GloVe, NYTimes, GIST, Yandex-DEEP, Microsoft SpaceV"
         ],
         "metric": "R^2 of log node-access count vs log insertion order",
         "baseline": "",
@@ -493,11 +536,11 @@
         "scale": ""
       },
       "assumptions": [
-        "k-occurrence distribution could not be computed (O(n^2)), so metric hubness is not directly regressed"
+        "K-occurrence distribution could not be computed (O(n^2)), so metric hubness is not directly regressed"
       ],
       "basis": "demonstrated-experiment",
       "effectiveness": "observed",
-      "effectiveness_note": "Partial test: rules insertion order in/out only modestly; the positive attribution to metric hubness is indirect.",
+      "effectiveness_note": "Partial test: the regression shows insertion order explains a small share of node access (up to ~25% on angular synthetic data); the positive attribution to metric-space dimensionality is the authors' belief ('we believe ... still support the idea'), not directly tested.",
       "replication": "code-available",
       "versions": [
         "v2",
@@ -506,11 +549,12 @@
       "version_changes": "v1 hypothesised that hubness leads to preferential attachment and did not test insertion order; v2/v3 add the insertion-order regression (Table 7). The v1 hypothesis sentence is retained.",
       "evidence_ids": [
         "arxiv-2412.01940-ev-0020",
-        "arxiv-2412.01940-ev-0021"
+        "arxiv-2412.01940-ev-0021",
+        "arxiv-2412.01940-ev-0027"
       ],
       "limitations": [
-        "Synthetic data only",
-        "Metric hubness not directly measured"
+        "Metric hubness not directly measured",
+        "Insertion order explains up to ~25% of variance on angular synthetic data"
       ],
       "questions": []
     }
@@ -520,34 +564,35 @@
       "relation": "challenges",
       "source": "arxiv-2412.01940-claim-0001",
       "target": "arxiv-1603.09320-claim-0005",
-      "basis": "explicit",
+      "basis": "inferred",
       "evidence_ids": [
         "arxiv-2412.01940-ev-0003",
         "arxiv-2412.01940-ev-0004",
         "arxiv-2412.01940-ev-0005"
       ],
-      "note": "HNSW reports a measurable speedup from the hierarchy on 100k random d=1024 vectors and a smaller one on 5M SIFT (nmslib, 1-NN, recall 0.9). This paper finds no consistent p50/p99 latency-recall gap between hnswlib HNSW and its extracted flat base layer on 13 real embedding datasets (1M-100M, k=100). Conditions differ (datasets, library, k, hardware); billion scale untested."
+      "note": "E-Profiles' reading: this paper does not discuss HNSW's d=1024 or SIFT mL experiments (it only reports the HNSW lead author saying high-dimensional performance 'remained less clear'). HNSW reports a measurable speedup from the hierarchy on 100k random d=1024 vectors and a smaller one on 5M SIFT (nmslib, 1-NN, recall 0.9, mL=0 vs mL>0 in one implementation). This paper finds no consistent p50/p99 latency-recall gap between hnswlib HNSW and its extracted flat base layer searched by flatnav on 13 real embedding datasets (60K-100M, k=100). Conditions differ (datasets, library, k, hardware); billion scale untested."
     },
     {
       "relation": "challenges",
       "source": "arxiv-2412.01940-claim-0003",
       "target": "arxiv-1603.09320-claim-0005",
-      "basis": "explicit",
+      "basis": "inferred",
       "evidence_ids": [
         "arxiv-2412.01940-ev-0012"
       ],
-      "note": "A graph built with mL=0 equivalent (no hierarchy during construction) matches hnswlib HNSW on ANN Benchmarks-scale high-dimensional data, so the hierarchy's effect on construction is also not visible there."
+      "note": "E-Profiles' reading: this paper does not discuss HNSW's mL experiments. A flat graph built by flatnav without any hierarchy matches hnswlib HNSW on the non-GloVe ANN Benchmarks datasets (60K-10M, p50 latency vs recall), so a construction benefit from the hierarchy is not visible there. flatnav's from-scratch graph is not shown to equal HNSW's own mL=0 setting."
     },
     {
       "relation": "replicates",
       "source": "arxiv-2412.01940-claim-0002",
-      "target": "arxiv-1603.09320-claim-0004",
+      "target": "arxiv-1603.09320-claim-0002",
       "basis": "explicit",
       "evidence_ids": [
         "arxiv-2412.01940-ev-0008",
-        "arxiv-2412.01940-ev-0009"
+        "arxiv-2412.01940-ev-0009",
+        "arxiv-2412.01940-ev-0025"
       ],
-      "note": "Independent code (flatnav vs hnswlib) reproduces a significant hierarchy speedup on uniform random d=4 and d=8 (k=1, median latency vs recall); the speedup disappears by d=32. Original NSW baseline (sw-graph) could not be run."
+      "note": "The paper replicates the HNSW paper's HNSW-versus-flat-NSW comparison: hnswlib HNSW shows a significant advantage over flatnav's flat NSW graph on uniform random d=4 and d=8 data, disappearing by d=32. Conditions differ from the original: k=1 (original 10-NN), median latency vs recall (original distance computations and scaling with N, which are not re-measured), dataset size not stated, hnswlib vs flatnav (original nmslib sw-graph could not be run). It does not re-run HNSW's mL ablation (claim-0004)."
     },
     {
       "relation": "refines",
@@ -569,7 +614,7 @@
         "arxiv-2412.01940-ev-0003",
         "arxiv-2412.01940-ev-0017"
       ],
-      "note": "HNSW v4 asserts (without data shown) that hub-start NSW performs worse than HNSW on high-dimensional data. This paper measures a flat NSW graph (entry handled by flatnav's search, hubs reached early) matching HNSW on high-dimensional real data. Note v1 of HNSW compared hub-start NSW to plain NSW, not to HNSW."
+      "note": "HNSW v4 asserts (without data shown) that hub-start NSW performs worse than HNSW on high-dimensional data. This paper measures a flat graph matching HNSW on high-dimensional real data, but that graph is hnswlib's extracted base layer (built with the hierarchy and HNSW's pruning) searched by flatnav, not hub-start NSW; its entry-point handling is not described as a hub start. Indirect conflict only. Note v1-v3 of HNSW compared hub-start NSW to plain NSW, not to HNSW."
     },
     {
       "relation": "refines",

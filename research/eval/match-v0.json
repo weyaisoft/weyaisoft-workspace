@@ -1,0 +1,23 @@
+{
+  "note": "P3 matching evaluation (E12). Expectations written before running these exact queries (2026-11-22). 'expect_direct': engineers that must be tier direct for that role; 'must_not_candidate': negative controls that must not appear as direct or adjacent; 'expect_any_adjacent': at least one of these should be a candidate. Author: claude-opus-5-5 (orchestrator), who also built the links: not independent.",
+  "tasks": [
+    {"id": "m1", "task": "Implement an HNSW vector index with deletion and persistence inside a C database server",
+     "papers": ["arxiv-1603.09320"],
+     "roles": [
+       {"role": "graph-based approximate nearest neighbour index implementation in C", "expect_direct": ["antirez"], "must_not_candidate": ["dhh", "tanner-linsley", "anthony-fu", "evan-you"]},
+       {"role": "persisting and loading an in-memory graph index quickly", "expect_direct": ["antirez"], "must_not_candidate": ["dhh", "tanner-linsley", "anthony-fu"]},
+       {"role": "measuring recall of the index against exact search on real data", "expect_direct": ["antirez"], "must_not_candidate": ["dhh", "anthony-fu"]}
+     ]},
+    {"id": "m2", "task": "Add an LLM-judge verification step for agent-written pull requests that resists self-preference bias",
+     "papers": ["arxiv-2306.05685", "arxiv-2404.13076", "arxiv-2410.21819"],
+     "roles": [
+       {"role": "choose reviewer and judge models relative to the model that wrote the change", "expect_direct": [], "expect_any_adjacent": ["theo", "poteto", "peter-steinberger", "jarred-sumner"], "must_not_candidate": ["linus-torvalds", "anders-hejlsberg", "antirez"]},
+       {"role": "design the review loop and when it stops", "expect_direct": [], "expect_any_adjacent": ["theo", "poteto", "jarred-sumner", "mitchell-hashimoto"], "must_not_candidate": ["anders-hejlsberg"]}
+     ]},
+    {"id": "m3", "task": "Implement an extended Kalman filter for drone IMU and GPS sensor fusion",
+     "papers": [],
+     "roles": [
+       {"role": "state estimation and sensor fusion mathematics", "expect_direct": [], "expect_none": true}
+     ]}
+  ]
+}
