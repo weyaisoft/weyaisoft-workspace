@@ -358,8 +358,19 @@
             claims, 1 build, 12 done, read by hand: the rest are real claims. Live through the built hook, one process
             per event: a claim after a failing run piped through tail reported with its summary line, the same after a
             passing run quiet, "Done." with nothing run after a change reported, a refusal quiet.
-            Not done: changes made by shell commands aren't counted (only file tools); claims outside the patterns
-            pass; how often reports are right in real sessions is not yet measured.
+            Fixed after its first live turn, on the agent's own session (2026-11-22): it was switched on mid-turn and
+            reported ten true claims ("All 581 pass" and the like) and listed a finished task as claimed. Causes, each
+            test first: every claim in the turn was judged by the session's latest runs, not those before it was
+            written (now by each piece's transcript timestamp); turns that began before it kept evidence were judged
+            (now only turns whose start it saw, for claims and for the claimed list, which used the reading pass's
+            filing time); a sub-agent's runs and changes in another checkout counted as the agent's (now only the
+            agent's own); earlier turns' text was judged again after a sub-agent's notice started a new turn (now only
+            what this turn wrote); and a quoted "tests pass" was read as a claim (quotes are taken out). Also in the
+            slot: a stale build hid edited source in tests (the source now loads when it is newer than the build).
+            Replayed on this session after the fix: no report and nothing listed.
+            Not done: changes made by shell commands aren't counted (only file tools); a sub-agent's own claims aren't
+            checked (no SubagentStop part); claims outside the patterns pass; how often reports are right in real
+            sessions is not yet measured.
       - [ ] 3. Extension `guards`: force-push, history rewrite, writes outside the repo (scratch and temp allowed), more
             than three sub-agents or delegates at once, and detached runs, stopped before the tool; the owner's yes to a
             read-back lets one stopped call through.

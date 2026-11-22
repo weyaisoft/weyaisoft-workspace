@@ -130,7 +130,7 @@ describe("claims at the end of a turn", () => {
     on();
     await prompt();
     await changed();
-    expect(await stop("Done, and the tests pass.")).toMatch(/no test run is recorded/);
+    expect(await stop("Done, and the tests pass.")).toMatch(/no test run of yours is recorded/);
   });
 
   it("doesn't take a refusal, a condition, a question or a partial count for a claim (old fault 5)", async () => {
@@ -158,6 +158,75 @@ describe("claims at the end of a turn", () => {
     await changed();
     await ran("npm test", VITEST_FAILED, false);
     expect(await stop("Pushed the branch.")).toMatch(/says "Fixed: all tests pass\."/);
+  });
+
+  // Found live on the agent's own session (2026-11-22): in a long turn, claims true when written ("All 581 pass" right
+  // after a passing run) were judged against the session's latest runs, and claims written before the extension was
+  // switched on were judged at all; and a sub-agent's runs and changes, in another checkout, counted as the agent's.
+  const said = (text: string, at = new Date().toISOString()) =>
+    appendFileSync(transcript, `${JSON.stringify({ type: "assistant", timestamp: at, message: { role: "assistant", content: [{ type: "text", text }] } })}\n`);
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+
+  it("judges each claim by the runs before it was written, not by later ones", async () => {
+    on();
+    await prompt();
+    appendFileSync(transcript, `${JSON.stringify({ type: "user", message: { role: "user", content: "go on" } })}\n`);
+    await ran("npm test", VITEST_PASSED);
+    await tick();
+    said("All 12 tests pass.");
+    await tick();
+    await changed();
+    await ran("npm test", VITEST_FAILED, false);
+    expect(await stop("I'm looking at the failure now.")).not.toMatch(/evidence/i);
+  });
+
+  it("leaves alone claims written before the extension began keeping evidence", async () => {
+    appendFileSync(transcript, `${JSON.stringify({ type: "user", message: { role: "user", content: "go on" } })}\n`);
+    said("All 569 tests pass.", "2020-01-01T00:00:00.000Z");
+    on();
+    await prompt();
+    expect(await stop("Merged.")).not.toMatch(/evidence/i);
+  });
+
+  it("leaves alone a turn that began before the extension was switched on, even its later claims", async () => {
+    await prompt(); // the turn starts with the extension off
+    await ran("npm test", VITEST_PASSED); // not recorded: the extension is off
+    on();
+    await ran("git status", "On branch main"); // the extension now keeps evidence, as it did live
+    await tick();
+    said("All 602 tests pass.");
+    expect(await stop("Merged.")).not.toMatch(/evidence/i);
+  });
+
+  it("judges only what was written in this turn: earlier turns were judged at their own end", async () => {
+    on();
+    await prompt();
+    await ran("npm test", VITEST_FAILED, false);
+    await tick();
+    said("All tests pass.");
+    expect(await stop("All tests pass.")).toMatch(/evidence/);
+    // A sub-agent's notice starts a new turn; the owner hasn't spoken, so the reply still reaches back to the claim.
+    await prompt("<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n</task-notification>");
+    expect(await stop("Reviewing the result.")).not.toMatch(/evidence/i);
+  });
+
+  it("doesn't take a quoted phrase for a claim", async () => {
+    on();
+    await prompt();
+    await ran("npm test", VITEST_FAILED, false);
+    expect(await stop('It checks "tests pass", "it builds" and "done" claims against the runs.')).not.toMatch(/evidence/i);
+    expect(await stop("It checks “tests pass” claims against the runs.")).not.toMatch(/evidence/i);
+  });
+
+  it("judges the agent's claims by its own runs and changes, not a sub-agent's", async () => {
+    on();
+    await prompt();
+    await event({ hook_event_name: "PostToolUse", agent_id: "sub1", tool_name: "Bash", tool_input: { command: "npm test" }, tool_response: { stdout: VITEST_FAILED, stderr: "" } });
+    await event({ hook_event_name: "PostToolUse", agent_id: "sub1", tool_name: "Write", tool_input: { file_path: join(project, "other.ts"), content: "x" }, tool_response: {} });
+    await ran("npm test", VITEST_PASSED);
+    expect(await stop("All 12 tests pass.")).not.toMatch(/evidence/i);
+    await prompt();
+    expect(await stop("Done.")).not.toMatch(/evidence/i); // the sub-agent's change isn't the agent's work this turn
   });
 
   it("checks a build claim against the last build", async () => {
@@ -241,6 +310,23 @@ describe("work marked done on words alone", () => {
     expect(first).toContain("All 569 tests pass on main [k-1]");
     expect(first).not.toMatch(/c-2|c-3|c-4|k-2|k-3/);
     expect(context(await prompt())).not.toMatch(/on words alone/); // each one is shown once
+  });
+
+  // Found live (2026-11-22): a task finished before the extension was switched on was listed, because its completion
+  // time is when the reading pass filed it, and a sub-agent's changes in another checkout made it look like code work.
+  it("judges a task only by the turn its work was done in, seen whole, and only by the agent's own changes", async () => {
+    on();
+    bucket("commitments_tasks", []);
+    await event({ hook_event_name: "PostToolUse", agent_id: "sub1", tool_name: "Write", tool_input: { file_path: join(project, "x.ts"), content: "x" }, tool_response: {} });
+    await new Promise((r) => setTimeout(r, 5));
+    // Completed in a turn whose start the extension never saw (no owner message since it began).
+    bucket("commitments_tasks", [item("c-7", "Fix the reading pass", "completed", new Date().toISOString())]);
+    expect(context(await prompt())).not.toMatch(/on words alone/);
+    // Completed in a seen turn, where only a sub-agent changed files.
+    await event({ hook_event_name: "PostToolUse", agent_id: "sub1", tool_name: "Write", tool_input: { file_path: join(project, "y.ts"), content: "x" }, tool_response: {} });
+    await new Promise((r) => setTimeout(r, 5));
+    bucket("commitments_tasks", [item("c-8", "Review the sub-agent's work", "completed", new Date().toISOString())]);
+    expect(context(await prompt())).not.toMatch(/on words alone/);
   });
 
   it("doesn't list a task done in a turn that changed no files", async () => {

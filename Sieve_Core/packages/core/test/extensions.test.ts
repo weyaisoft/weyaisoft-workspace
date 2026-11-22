@@ -1,7 +1,7 @@
 // The extension slot (owner, 2026-11-22: optional checking goes into extensions, not the core, each switched on or off
 // per repo; docs/design/core-config.md, "Extensions"). An extension is a folder with extension.json, its code, and its
 // own settings and rules, which load as a layer between the core's and the user's only while it is switched on.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -174,6 +174,21 @@ describe("the extension slot", () => {
 
   // The tests run against the source with no build first (vitest.config.ts), so a shipped extension's built code (main,
   // in dist/) isn't there yet; its source is loaded instead, and `sieve check` doesn't call the code missing.
+  // Found 2026-11-22: after a build, a test of an edited extension ran the old built code, so a fix looked like it failed.
+  it("loads an extension's source when it is newer than its built code", async () => {
+    demo({ main: "dist/index.js", source: "src/index.ts" });
+    mkdirSync(join(ext, "dist"), { recursive: true });
+    mkdirSync(join(ext, "src"), { recursive: true });
+    const code = (from: string) => `export const parts = { 'demo.note': { onPrompt: () => '${from}' }, 'demo.guard': {}, 'demo.sub': {} };\n`;
+    writeFileSync(join(ext, "dist", "index.js"), code("from the old build"));
+    writeFileSync(join(ext, "src", "index.ts"), code("from the newer source"));
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(join(ext, "dist", "index.js"), old, old);
+    on();
+    const said = await handle({ hook_event_name: "UserPromptSubmit", session_id: "S", cwd: project, prompt: "hi", transcript_path: join(project, "none.jsonl") }, env);
+    expect(JSON.stringify(said)).toContain("from the newer source");
+  });
+
   it("loads an extension's source when its built code isn't there", async () => {
     demo({ main: "dist/index.js", source: "src/index.ts" });
     mkdirSync(join(ext, "src"), { recursive: true });
