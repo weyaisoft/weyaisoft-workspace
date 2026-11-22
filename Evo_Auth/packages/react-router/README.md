@@ -25,4 +25,6 @@ export const evo = createEvoAuth(authConfig, { target: "http://127.0.0.1:3011" }
 ## Links
 
 <!-- docs-links:start -->
+- [Documentation](https://weyaisoft.github.io/evo-auth-docs/)
+- [Changelog](https://weyaisoft.github.io/evo-auth-docs/changelog)
 <!-- docs-links:end -->

@@ -1,7 +1,8 @@
 {
   "name": "@evo-auth/nextjs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Next.js App Router integration for @evo-auth/core and @evo-auth/react.",
+  "homepage": "https://weyaisoft.github.io/evo-auth-docs",
   "license": "MIT",
   "keywords": [
     "auth",

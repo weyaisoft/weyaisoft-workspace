@@ -101,7 +101,13 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   { text: "Changelog", items: [page("Changelog", "/changelog")] },
 ];
 
+// The site is served under the path of the docs address in scripts/release-settings.json ("/" when there is none), so a
+// plain `pnpm --filter site build` is built for the live address and needs no --base flag.
+const docsUrl: string | null = JSON.parse(readFileSync(fileURLToPath(new URL("../../scripts/release-settings.json", import.meta.url)), "utf8")).docsUrl;
+const base = docsUrl ? `${new URL(docsUrl).pathname.replace(/\/+$/, "")}/` : "/";
+
 export default defineConfig({
+  base,
   srcDir: "../docs",
   // The spikes are internal measurement notes (ruling Q9): no page, no search entry, at any address.
   srcExclude: ["spikes/**"],

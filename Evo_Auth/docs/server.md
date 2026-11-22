@@ -25,7 +25,7 @@ What this version does not have: a dashboard, other databases, more than one pro
 
 ## 2. Install and set up
 
-Nothing is on npm. The tarballs are `evo-auth-core-0.1.0.tgz`, `evo-auth-server-0.1.0.tgz` and `evo-auth-react-0.1.0.tgz`. Install core first so that its command exists, then run `init` with `--server`:
+The packages are on npm: `@evo-auth/core`, `@evo-auth/server` and `@evo-auth/react`. Install core first so that its command exists (`npm install @evo-auth/core@0.1.1`), then run `init` with `--server`:
 
 ```
 npx @evo-auth/core init --server
@@ -39,7 +39,7 @@ Wrote evo-auth.config.ts.
 Wrote .env.example.
 Wrote evo-auth.server.mjs.
 Install the packages:
-  npm install ./evo-auth-core-0.1.0.tgz ./evo-auth-server-0.1.0.tgz ./evo-auth-react-0.1.0.tgz
+  npm install @evo-auth/core@0.1.1 @evo-auth/server@0.1.1 @evo-auth/react@0.1.1
 Next: evo-auth keys generate
 ```
 
