@@ -12,6 +12,8 @@ const KEYS = [
 ];
 // Approved by the owner, 2026-11-17 (buckets.md, "Status values").
 const STATUSES: Record<string, string[]> = {
+  // Goals got current and dropped on 2026-11-22 (owner): a goal filed from a message the owner withdrew couldn't be dropped.
+  goals_requirements: ["current", "dropped"],
   questions: ["open", "answered", "needs_revisiting"],
   decisions: ["current", "superseded", "rejected"],
   commitments_tasks: ["outstanding", "completed", "dropped"],

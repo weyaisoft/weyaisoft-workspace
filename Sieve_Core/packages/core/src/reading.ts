@@ -111,7 +111,7 @@ function openItems(root: string): { id: string; bucket: string; status: string; 
     questions: (i) => i.status === "open" || i.status === "needs_revisiting",
     commitments_tasks: (i) => i.status === "outstanding",
     decisions: (i) => i.status === "current",
-    goals_requirements: () => true,
+    goals_requirements: (i) => i.status !== "dropped",
   };
   for (const [bucket, test] of Object.entries(keep)) {
     for (const item of loadBucket(root, bucket).filter(test)) open.push({ id: item.id, bucket, status: item.status, text: item.text });

@@ -38,7 +38,10 @@
         "before_execution",
         "on_stop"
       ],
-      "statuses": [],
+      "statuses": [
+        "current",
+        "dropped"
+      ],
       "sources": [
         "owner"
       ]

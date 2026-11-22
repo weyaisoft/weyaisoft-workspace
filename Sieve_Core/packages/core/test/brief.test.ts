@@ -40,7 +40,13 @@ describe("the brief at session start", () => {
   it("shows what is still live, bucket by bucket, and leaves out what is settled", async () => {
     buckets({
       current_state: [item("s-current", "The judge is live; the brief is next.", "")],
-      goals_requirements: [item("g-1", "Sieve Core working in this repository", "")],
+      // A goal filed before goals had statuses ("") is live; a dropped one is not (found live, 2026-11-22: a message
+      // meant for another repo was filed as seven goals, and goals couldn't be dropped).
+      goals_requirements: [
+        item("g-1", "Sieve Core working in this repository", ""),
+        item("g-2", "Collect research papers", "dropped"),
+        item("g-3", "Long lists are collapsible", "current"),
+      ],
       questions: [item("q-1", "Which tunnel does Ubuntu use?", "open"), item("q-2", "Use Redis?", "answered")],
       decisions: [
         item("d-1", "The judge is Sonnet 5.5 at low effort", "current", { reason: "best score, 0.7 s" }),
@@ -53,6 +59,8 @@ describe("the brief at session start", () => {
     expect(brief).toContain("Sieve's brief");
     expect(brief).toContain("Where things stand: The judge is live; the brief is next.");
     expect(brief).toContain("- Sieve Core working in this repository");
+    expect(brief).toContain("- Long lists are collapsible");
+    expect(brief).not.toContain("Collect research papers");
     expect(brief).toContain("- Which tunnel does Ubuntu use? [q-1]");
     expect(brief).toContain("- The judge is Sonnet 5.5 at low effort (because best score, 0.7 s) [d-1]");
     expect(brief).toContain("- Build the brief [c-1]");

@@ -59,6 +59,11 @@
             named commands, and the Bash list's programs, with every pipeline part, block and subexpression checked.
             Over the 541 distinct commands recorded here, 72 more now pass, all of them only reading; none held before
             passes that changes anything.
+      - [x] Goals can be dropped (owner approved, 2026-11-22). A message meant for another repo was filed here as 7
+            goals and 3 tasks; the owner said "wrong repo ignore that", but goals had no status, so they stayed in every
+            brief. Goals now take `current` or `dropped` (older goals, with none, count as current), the brief and the
+            reading pass leave dropped goals out, and the reading pass drops everything filed from a message the owner
+            withdraws. The 10 items were dropped by hand.
 - [x] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
       2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
       bucket from CLAUDE.md and the files it loads; 3. the reading pass at Stop into the buckets; 4. the brief at

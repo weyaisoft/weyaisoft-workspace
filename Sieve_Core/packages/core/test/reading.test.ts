@@ -160,6 +160,24 @@ describe("the reading pass", () => {
     expect(bucket("questions")[0].history.at(-1)).toMatchObject({ status: "answered", quote: "yes rename it" });
   });
 
+  // Found live, 2026-11-22: the owner sent a message meant for another repo, then said "wrong repo ignore that". Its
+  // tasks could be dropped, but its seven goals could not: goals had no statuses, so they stayed in every brief.
+  it("files a goal as current, and drops it when the owner withdraws it, so it is no longer offered or briefed", async () => {
+    said(["owner", "Build autonomous discovery of research papers."]);
+    const filed = { items: [{ bucket: "goals_requirements", text: "Discover research papers", status: "current", source: "O1", quote: "autonomous discovery of research papers" }], updates: [], current_state: "" };
+    await stop(proxy(JSON.stringify(filed)));
+    const id = bucket("goals_requirements")[0].id;
+    expect(bucket("goals_requirements")[0].status).toBe("current");
+    said(["owner", "wrong repo ignore that"]);
+    await stop(proxy(JSON.stringify({ items: [], updates: [{ id, status: "dropped", source: "O1", quote: "wrong repo ignore that" }], current_state: "" })));
+    expect(calls[1]!.user).toContain(`${id} (goals_requirements, current)`);
+    expect(calls[1]!.system).toMatch(/goals_requirements \(statuses: current, dropped\)/);
+    expect(bucket("goals_requirements")[0]).toMatchObject({ status: "dropped" });
+    said(["owner", "ok"]);
+    await stop(proxy(JSON.stringify({ items: [], updates: [], current_state: "" })));
+    expect(calls[2]!.user).not.toContain(id);
+  });
+
   it("switches to the fallback model on an answer it can't read, and announces it", async () => {
     said(["owner", "ok use redis for the cache"]);
     const out = await stop(proxy("I think the owner decided on Redis.", JSON.stringify({ items: [], updates: [], current_state: "" })));

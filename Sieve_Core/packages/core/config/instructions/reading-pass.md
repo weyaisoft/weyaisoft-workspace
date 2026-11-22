@@ -25,7 +25,10 @@ Rules for every item and update:
   the owner may simply decline is not one. Someone else's task is "other".
 - Use a status only from the bucket's list; buckets without statuses take "".
 - Use "updates" when the segments settle an open item listed below: a question answered, a commitment completed or
-  dropped, a decision superseded. Don't file a new item for it as well.
+  dropped, a decision superseded, a goal dropped. Don't file a new item for it as well.
+- When the owner withdraws a message ("wrong repo, ignore that", "scrap that"), drop every open item filed from it:
+  goals and commitments "dropped", questions "answered", decisions "rejected". File nothing new from the withdrawn
+  message.
 - File nothing for small talk, thanks or tool chatter. An empty list is a fine answer.
 
 The buckets you file into, each with what belongs in it:
