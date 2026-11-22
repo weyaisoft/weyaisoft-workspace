@@ -4,10 +4,11 @@
  * running Sieve's single entry point, and a second, async one for an event's background parts. The project's other settings and other hooks are kept; Sieve's own earlier
  * entries are replaced, and removed from events that no longer have parts. Nothing is written if anything is wrong.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CORE_CONFIG, type Config } from "./config.js";
 import { PART_NAMES } from "./hook.js";
+import { skillAllowed } from "./skills.js";
 
 /** Marks a hook command as Sieve's, so a later install finds and replaces it. */
 export const SIEVE_MARK = "# sieve-core";
@@ -62,6 +63,38 @@ export function plannedHooks(config: Config): Record<string, HookEntry[]> {
     }
   }
   return planned;
+}
+
+/** Marks a skill file as Sieve's copy; without it, the file is the owner's and Sieve leaves it alone. */
+export const SKILL_MARK = "<!-- sieve-core:";
+const CORE_SKILLS = join(CORE_CONFIG, "skills");
+
+/**
+ * The skills Sieve ships (config/skills/<name>/SKILL.md; the first is keep-docs-current, owner 2026-11-22), copied
+ * into the project's .claude/skills, where Claude Code finds them. A copy still carrying Sieve's mark is kept up to
+ * date; one without it is the owner's own. A skill the repo doesn't allow isn't installed.
+ */
+export function installCoreSkills(project: string, config: Config): { written: string[] } {
+  const written: string[] = [];
+  const names = existsSync(CORE_SKILLS) ? readdirSync(CORE_SKILLS, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
+  const on = config.settings.skills?.enabled !== false;
+  for (const name of names.sort()) {
+    if (on && !skillAllowed(config, name)) continue;
+    const source = join(CORE_SKILLS, name, "SKILL.md");
+    if (!existsSync(source)) continue;
+    const text = readFileSync(source, "utf8").replace(/\r\n/g, "\n");
+    const file = join(project, ".claude", "skills", name, "SKILL.md");
+    if (existsSync(file)) {
+      const there = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+      if (!there.includes(SKILL_MARK) || there === text) continue;
+    }
+    mkdirSync(join(project, ".claude", "skills", name), { recursive: true });
+    const temporary = `${file}.${process.pid}.tmp`;
+    writeFileSync(temporary, text, "utf8");
+    renameSync(temporary, file);
+    written.push(name);
+  }
+  return { written };
 }
 
 export function installHooks(project: string, config: Config): InstallResult {

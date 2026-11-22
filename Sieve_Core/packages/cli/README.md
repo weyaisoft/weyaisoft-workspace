@@ -1,7 +1,8 @@
 Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 
 - `sieve test`: run every pattern's and list's examples over the merged layers (core, user, repo).
-- `sieve install`: write Claude Code's hooks for the project from `hooks.json`.
+- `sieve install`: write Claude Code's hooks for the project from `hooks.json`, and the skills Sieve ships into
+  `.claude/skills`.
 - `sieve check`: validate every file in every layer.
 - `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
 - `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list

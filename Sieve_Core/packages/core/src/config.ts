@@ -72,6 +72,16 @@ export interface RuleCheck {
   allow?: string;
   /** Files this check doesn't apply to. */
   except_paths?: string;
+  /**
+   * The work a skill covers (skills mechanisms, owner 2026-11-22), by a pattern's name: the check applies only when a
+   * file changed in the work matches it. Before a command, the work is what its git repo's branch has changed from the
+   * default branch (committed, changed and new files); at the end of a turn, the files the turn's tools changed.
+   */
+  changed?: string;
+  /** Changed files this pattern matches satisfy the check (the documents were updated, say). */
+  unless_changed?: string;
+  /** Also remind at the end of a turn whose changes the check covers (needs `changed`). */
+  at_stop?: boolean;
   action: "stop" | "warn";
 }
 

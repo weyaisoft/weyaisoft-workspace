@@ -3,7 +3,7 @@ export { CORE_CONFIG, FILES, layers, loadConfig, type Bucket, type Config, type 
 export { runExamples, type ExampleResult } from "./examples.js";
 export { checkConfig, explainConfig, type CheckResult, type ExplainLine } from "./check.js";
 export { handle, type HookInput, type HookOutput } from "./hook.js";
-export { DEFAULT_HOOK_COMMAND, installHooks, plannedHooks, SIEVE_MARK, type InstallResult } from "./install.js";
+export { DEFAULT_HOOK_COMMAND, installCoreSkills, installHooks, plannedHooks, SIEVE_MARK, SKILL_MARK, type InstallResult } from "./install.js";
 export { availableModels, checkSystems, effortsFor, readKey, textModels, type Role, type Systems } from "./systems.js";
 export { answer, defaultProbe, detect, openQuestions, skip, type Probe, type Question } from "./setup.js";
 export { parseRules, refreshRules, ruleFiles, type Rule, type RulesBucket } from "./rules.js";

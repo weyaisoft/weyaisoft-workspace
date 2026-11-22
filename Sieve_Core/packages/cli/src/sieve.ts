@@ -17,6 +17,7 @@ import {
   detect,
   explainConfig,
   findChanges,
+  installCoreSkills,
   installHooks,
   installSkillOverrides,
   languageOf,
@@ -47,7 +48,7 @@ import { startApp, type App } from "sieve-app";
 const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
   "  sieve test      run every pattern's and list's examples, in every layer",
-  "  sieve install   write Claude Code's hooks for this project from hooks.json",
+  "  sieve install   write Claude Code's hooks for this project from hooks.json, and the skills Sieve ships into .claude/skills",
   "  sieve check     validate every file in every layer",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
@@ -90,6 +91,9 @@ function install(project: string, env: NodeJS.ProcessEnv, config: Config, print:
     const result = installHooks(project, config);
     const events = result.events.join(", ") || "no events";
     print(result.changed ? `sieve install: wrote ${result.file} (Sieve runs at ${events}).` : `sieve install: ${result.file} already up to date (${events}).`);
+    // The skills Sieve ships (keep-docs-current first), into .claude/skills, before the skills are listed below.
+    const shipped = installCoreSkills(project, config);
+    if (shipped.written.length) print(`sieve install: wrote Sieve's skills into .claude/skills: ${shipped.written.join(", ")}.`);
     // Skills this repo doesn't allow: switched off in Claude Code's own settings too (skillOverrides), where it can.
     const home = env.HOME || env.USERPROFILE || homedir();
     const overrides = installSkillOverrides(project, config, home, env.SIEVE_STATE || resolve(project, config.settings.state_dir));

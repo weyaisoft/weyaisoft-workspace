@@ -290,6 +290,24 @@
         suggested or listed in "only" mode; nested .claude/skills below the project aren't read (Claude Code loads them
         lazily); the user-layer default isn't written for every repo at once (each repo's `sieve install` applies it);
         numbers are per repo only; the Rules page doesn't show a check's `paths` and `requires_skill` yet.
+- [x] Skills mechanisms for any skill in any repo, the documents check first (owner, 2026-11-22: available to any
+      skill in any repo; every skill check starts off in a new repo except the documents check, which warns).
+      - Built: a rule's check can name the work a skill covers (`changed`: files changed in the work; before a command,
+        its git repo's branch against the default branch, committed or not, following the command's `cd` or `git -C`),
+        what satisfies it (`unless_changed`, or `requires_skill` used in the session), and a reminder at the end of a
+        turn whose file tools changed covered files (`at_stop`); `sieve check` validates them. Core rule `docs_current`:
+        a commit or pull request (`skills.commit_or_pr`) whose work changes code (`docs.code`: source, scripts and
+        config, not tests, lock files or Sieve's state) but no document (`docs.documents`) is warned about, and so is
+        any publish (`skills.publish`), until the `keep-docs-current` skill has been used; the end of such a turn says
+        so too. Sieve ships the skill (`config/skills/keep-docs-current/SKILL.md`: after a change, find the documents
+        that name what changed and fix them in the same work; before a publish, check every document whole), and
+        `sieve install` copies it into the repo's `.claude/skills`, leaving a copy without Sieve's mark alone and
+        skipping it where the repo doesn't allow it. A repo switches the rule off, or makes it stop, in its own
+        `rules.json`. Tests: `skill-checks.test.ts` (17, against real git repos).
+      - Not done: a per-repo map of which document follows which code (the skill searches the documents for what
+        changed instead, and uses a map a repo keeps in its CLAUDE.md); changes made by shell commands aren't in the
+        end-of-turn reminder (only file tools carry paths; the commit check sees them through git); the app's Rules
+        page doesn't show the new fields.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
