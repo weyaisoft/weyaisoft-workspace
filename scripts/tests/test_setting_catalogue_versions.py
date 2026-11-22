@@ -149,8 +149,7 @@ class ShippedCatalogueTests(unittest.TestCase):
 # Version 34 adds the shell and requests types, the launcher's compact form (the app switcher) and the icons list
 # capc checks appearance.icon against (#659).
 # Version 35 turns the platform limits on for the group type, so platform.settings can hold them (REQ-0010, ARC-0007),
-# names the limit in place of a copied number on the ports that copy one (error reasons, record keys, csv_read's refused
-# rows, folder.listed, input.text, layout.box and the change effects' value inputs) and drops family max_members.
+# names data.folder_files in place of folder.listed's copied 1,000, and drops family max_members.
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -184,7 +183,7 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  32: "bdd947b2ba9f44c6add95d27dd1ec439a0769310c3a06fa84a58e43ddb01d6c9",
                  33: "bb461475683d8d186123e590f28d56471afff622e2dbb129e27a835a8cd87429",
                  34: "099541fff2f99c6860b5694dc54c228bc9c1ad2bd9fc5a9160df92117a646379",
-                 35: "c34b242bbd2ccb6551773439a4f52387124578cc8ad8e19f85e807f541216592"}
+                 35: "afa9b6de3bcc76e7e8217bc972a38db398f923541852fa1155e4575046a24937"}
 
 
 class ShippedCoreTests(unittest.TestCase):

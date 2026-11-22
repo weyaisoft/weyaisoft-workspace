@@ -3793,9 +3793,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -3830,9 +3828,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -4671,9 +4667,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -4864,9 +4858,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     },
@@ -4928,9 +4920,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -5434,9 +5424,7 @@
      "direction": "in",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 256,
       "format": "plain"
      },
      "required": true
@@ -5515,9 +5503,7 @@
      "direction": "in",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 256,
       "format": "plain"
      },
      "required": true
@@ -5714,9 +5700,7 @@
         },
         "reason": {
          "kind": "text",
-         "max_bytes": {
-          "limit": "data.text_bytes"
-         },
+         "max_bytes": 200,
          "format": "plain"
         }
        },
@@ -5725,9 +5709,7 @@
         "reason"
        ]
       },
-      "max_items": {
-       "limit": "data.list_items"
-      }
+      "max_items": 1000
      }
     },
     {
@@ -6519,9 +6501,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     },
@@ -6565,9 +6545,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -6608,9 +6586,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -6648,9 +6624,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     },
@@ -6691,9 +6665,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -6846,9 +6818,7 @@
      "name": "key",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 256,
       "format": "plain"
      },
      "purpose": "The value of the table's key field in that row, as text; empty when the table names no key field."
@@ -7341,9 +7311,7 @@
         "distance"
        ]
       },
-      "max_items": {
-       "limit": "data.list_items"
-      }
+      "max_items": 1024
      },
      "purpose": "Each capsule it is connected to or names, never all pairs: that box, which side it ends on (left_of, above), inside, overlapping, and the edge gap in px. Defined in the schema README."
     }
@@ -7679,9 +7647,7 @@
      "name": "value",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 1024,
       "format": "plain"
      },
      "purpose": "The value it sent."
@@ -8373,9 +8339,7 @@
      "name": "name",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 256,
       "format": "plain"
      },
      "purpose": "The file's name in the folder, as folder.listed gives it (a table row's key carries it)."
@@ -8504,9 +8468,7 @@
       "kind": "optional",
       "of": {
        "kind": "text",
-       "max_bytes": {
-        "limit": "logic.value_bytes"
-       },
+       "max_bytes": 16384,
        "format": "plain"
       }
      },
@@ -8645,9 +8607,7 @@
      "name": "value",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "The new value as JSON text, of the setting's value type; null goes back to its default."
@@ -8751,9 +8711,7 @@
      "name": "tokens",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "Token name to {\"kind\", \"value\"}, as JSON text."
@@ -8798,9 +8756,7 @@
      "name": "steps",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "Its steps in order, as a JSON array of steps (each {do, capsule, value?, part?, from?}); [] to add them later."
@@ -8898,9 +8854,7 @@
      "name": "step",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "The step as JSON text: {do, capsule, value?, part?, from?}."
@@ -8947,9 +8901,7 @@
       "kind": "optional",
       "of": {
        "kind": "text",
-       "max_bytes": {
-        "limit": "logic.value_bytes"
-       },
+       "max_bytes": 16384,
        "format": "plain"
       }
      },
@@ -9028,9 +8980,7 @@
       "kind": "optional",
       "of": {
        "kind": "text",
-       "max_bytes": {
-        "limit": "logic.value_bytes"
-       },
+       "max_bytes": 16384,
        "format": "plain"
       }
      },
@@ -9124,9 +9074,7 @@
      "name": "value_type",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "Its value type as JSON text, such as {\"kind\": \"bool\"}."
@@ -9135,9 +9083,7 @@
      "name": "value",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "Its starting value as JSON text, of its value type."
@@ -9216,9 +9162,7 @@
       "kind": "optional",
       "of": {
        "kind": "text",
-       "max_bytes": {
-        "limit": "logic.value_bytes"
-       },
+       "max_bytes": 16384,
        "format": "plain"
       }
      },
@@ -9230,9 +9174,7 @@
       "kind": "optional",
       "of": {
        "kind": "text",
-       "max_bytes": {
-        "limit": "logic.value_bytes"
-       },
+       "max_bytes": 16384,
        "format": "plain"
       }
      },
@@ -9281,9 +9223,7 @@
       "kind": "optional",
       "of": {
        "kind": "text",
-       "max_bytes": {
-        "limit": "data.text_bytes"
-       },
+       "max_bytes": 256,
        "format": "plain"
       }
      },
@@ -9351,9 +9291,7 @@
      "name": "op",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "The op with its params as JSON text, such as {\"name\": \"records_put\", \"value_type\": {...}, \"key\": \"id\"}."
@@ -9364,9 +9302,7 @@
       "kind": "optional",
       "of": {
        "kind": "text",
-       "max_bytes": {
-        "limit": "logic.value_bytes"
-       },
+       "max_bytes": 16384,
        "format": "plain"
       }
      },
@@ -9568,9 +9504,7 @@
      "name": "value_type",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "Its value type as JSON text, the same as the rule port feeding it."
@@ -9627,9 +9561,7 @@
      "name": "value_type",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "logic.value_bytes"
-      },
+      "max_bytes": 16384,
       "format": "plain"
      },
      "purpose": "Its value type as JSON text, the list op's item type or reduce's result type."
