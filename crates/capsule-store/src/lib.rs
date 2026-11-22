@@ -383,6 +383,68 @@ fn shipped_limit_default(id: &str) -> Option<i64> {
     let shipped = released_catalogue(shipped_catalogue_version())?;
     list(&shipped.catalogue["settings"]).iter().find(|d| d["id"] == id && d["limit"].is_object())?["default"].as_i64()
 }
+/// What the core adoption moves (REQ-0010 step 4): the stored system limit rows it deletes, the capsules that take
+/// their values (platform.settings and any capsule a row was for), and a new platform.settings's documents and text.
+struct LimitMoves { deleted: Vec<SettingValue>, capsules: Vec<Capsule>, rows: Rows }
+fn limit_moves(world: &World, rows: &Rows) -> Result<LimitMoves, String> {
+    const PLATFORM: &str = "platform.settings";
+    let mut deleted: Vec<SettingValue> = rows.settings.iter()
+        .filter(|row| row.scope == "system" && shipped_limit_default(&row.setting).is_some()).cloned().collect();
+    deleted.sort_by(|a, b| (&a.capsule, &a.setting, a.revision).cmp(&(&b.capsule, &b.setting, b.revision)));
+    let mut out = LimitMoves { deleted: vec![], capsules: vec![], rows: Rows::default() };
+    if deleted.is_empty() { return Ok(out); }
+    // The newest value per capsule and setting.
+    let mut newest: BTreeMap<(String, String), Value> = BTreeMap::new();
+    for row in &deleted {
+        let body: Value = serde_json::from_str(&row.body).map_err(|e| format!("setting value {}: {e}", row.id))?;
+        newest.insert((row.capsule.clone(), row.setting.clone()), body["value"].clone());
+    }
+    let mut bodies: BTreeMap<String, (Capsule, Value)> = BTreeMap::new();
+    for ((capsule, setting), value) in newest {
+        let target = if capsule == "*" { PLATFORM.to_string() } else { capsule };
+        if !bodies.contains_key(&target) {
+            let held = rows.capsules.iter().find(|c| c.id == target).cloned();
+            let (row, body) = match held {
+                Some(row) => {
+                    let mut body: Value = serde_json::from_str(&row.body).map_err(|e| e.to_string())?;
+                    body["revision"] = json!(body["revision"].as_u64().unwrap_or(0) + 1);
+                    (row, body)
+                }
+                None if target == PLATFORM => {
+                    // The world lacks platform.settings: it comes from packages/platform, with the text it names that the
+                    // world's text lacks, each file a document of its own.
+                    let mut next = world.next_document;
+                    let mut new = Rows::default();
+                    for (name, text) in embedded::PLATFORM_PACKAGE {
+                        split(next, (*name).to_string(), (*text).to_string(), &mut new)?;
+                        next += 1;
+                    }
+                    new.text.retain(|t| !rows.text.iter().any(|held| held.id == t.id));
+                    let row = new.capsules.iter().find(|c| c.id == PLATFORM).cloned().ok_or("packages/platform holds no platform.settings")?;
+                    let body: Value = serde_json::from_str(&row.body).map_err(|e| e.to_string())?;
+                    out.rows.documents.extend(new.documents);
+                    out.rows.text.extend(new.text);
+                    (row, body)
+                }
+                // A row for a capsule the world no longer holds moves nowhere; it only goes.
+                None => continue,
+            };
+            bodies.insert(target.clone(), (row, body));
+        }
+        let (_, body) = bodies.get_mut(&target).expect("inserted above");
+        let own = body["values"][&setting].as_i64();
+        let combined = match (own, value.as_i64()) {
+            (Some(own), Some(given)) if setting == "logic.min_period_ms" => json!(own.max(given)),
+            (Some(own), Some(given)) if target != PLATFORM => json!(own.min(given)),
+            _ => value,
+        };
+        if !body["values"].is_object() { body["values"] = json!({}); }
+        body["values"][&setting] = combined;
+    }
+    out.capsules = bodies.into_values().map(|(mut row, body)| { row.body = body.to_string(); row }).collect();
+    out.deleted = deleted;
+    Ok(out)
+}
 /// The world's value of a platform limit (REQ-0010 step 4, ARC-0007 point 5): platform.settings's own value in the
 /// store, else the shipped catalogue's default. None when the id names no limit.
 pub fn world_limit(store: &impl Backend, id: &str) -> Option<i64> {
@@ -2288,7 +2350,12 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
             }
         }
     }
-    if !core_due && themes.is_empty() { return Ok(json!({"adopted":false,"core":version}).to_string()); }
+    // REQ-0010 step 4 (ARC-0007 points 1 and 6): each stored system value of a platform limit moves, in this same system
+    // revision, into the one place a limit's value has: the world-wide "*" row's newest value into platform.settings's
+    // own values (put from packages/platform when the world lacks it), a row for one capsule into that capsule's own
+    // values, combined with what it declares as the compiler combines them. The rows go; A_LIMIT_PLACE refuses any after.
+    let moves = limit_moves(&world, &rows)?;
+    if !core_due && themes.is_empty() && moves.deleted.is_empty() { return Ok(json!({"adopted":false,"core":version}).to_string()); }
     let mut core = Rows::default();
     let mut dropped = Vec::new();
     let mut text = Vec::new();
@@ -2328,6 +2395,17 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     adopted.documents.extend(core.documents.iter().cloned());
     adopted.capsules.extend(core.capsules.iter().cloned());
     adopted.text.extend(text.iter().cloned());
+    let deleted_settings: Vec<String> = moves.deleted.iter().map(|row| row.id.clone()).collect();
+    let deleted_value_documents: Vec<u64> = moves.deleted.iter().map(|row| row.document).collect();
+    adopted.settings.retain(|row| !deleted_settings.contains(&row.id));
+    adopted.documents.retain(|d| !deleted_value_documents.contains(&d.ordinal));
+    adopted.capsules.retain(|c| !moves.capsules.iter().any(|m| m.id == c.id));
+    adopted.capsules.extend(moves.capsules.iter().cloned());
+    adopted.documents.extend(moves.rows.documents.iter().cloned());
+    adopted.text.extend(moves.rows.text.iter().cloned());
+    world.next_document += moves.rows.documents.len() as u64;
+    world.documents += moves.rows.documents.len() as u64;
+    world.documents -= deleted_value_documents.len() as u64;
     let documents = materialize(adopted)?;
     let revision = world.revision + 1;
     let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
@@ -2345,6 +2423,7 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     world.documents -= trials.len() as u64;
     let mut delete_documents = if core_due { vec![held.ordinal] } else { vec![] };
     delete_documents.extend(trials.iter().map(|t| t.ordinal));
+    delete_documents.extend(deleted_value_documents.iter().copied());
     delete_documents.extend(themes.iter().map(|t| t.ordinal));
     let mut replaced_themes: Vec<Value> = themes.iter().map(|t| template(t).map(|v| v["id"].clone())).collect::<Result<_,_>>()?;
     // Two rows of one id (a file-loaded world) are both replaced; the id is named once.
@@ -2354,22 +2433,34 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     documents.extend(themes);
     // Ticket 2759: the adoption isn't a change set, but it makes a revision, so the log keeps a small entry naming the
     // core versions and the themes it replaced, made by the system.
-    let body = if core_due {
+    let moved: Vec<Value> = moves.deleted.iter().map(|row| json!({"capsule":row.capsule,"setting":row.setting})).collect();
+    let mut body = if core_due {
         json!({"intent":format!("Adopt the core catalogue version {version} this build ships, replacing version {held_version}"),
             "core":version,"replaced":held_version,"themes":replaced_themes})
+    } else if replaced_themes.is_empty() {
+        json!({"intent":format!("Move {} stored system limit {} into platform.settings", moved.len(), if moved.len() == 1 { "value" } else { "values" }),
+            "core":version,"themes":replaced_themes})
     } else {
         let ids: Vec<&str> = replaced_themes.iter().filter_map(Value::as_str).collect();
         json!({"intent":format!("Bring back the shipped {} {}, which a held theme of the same id had replaced", if ids.len() == 1 { "theme" } else { "themes" }, ids.join(", ")),
             "core":version,"themes":replaced_themes})
     };
-    // The outcome says what changed: the core it adopted, and any shipped themes it brought back (repaired).
+    // The outcome says what changed: the core it adopted, any shipped themes it brought back (repaired) and the stored
+    // limit values it moved (REQ-0010 step 4).
     let mut outcome = if core_due { json!({"adopted":true,"core":version,"replaced":held_version}) }
-        else { json!({"adopted":false,"repaired":true,"core":version}) };
+        else { json!({"adopted":false,"repaired":!replaced_themes.is_empty(),"core":version}) };
     if !replaced_themes.is_empty() { outcome["themes"] = json!(replaced_themes); }
+    if !moved.is_empty() { outcome["moved"] = json!(moved); body["moved"] = json!(moved); }
+    documents.extend(moves.rows.documents.iter().cloned());
+    let mut capsules = core.capsules;
+    capsules.extend(moves.capsules.iter().cloned());
+    let mut text = text;
+    text.extend(moves.rows.text.iter().cloned());
     let patch = Patch {
-        rows: Rows { documents, capsules: core.capsules, text, ..Rows::default() },
+        rows: Rows { documents, capsules, text, ..Rows::default() },
         delete_documents,
         delete_capsules: dropped,
+        delete_settings: deleted_settings,
         checkpoint: Some(checkpoint(&session, revision)?),
         notification: revision_update(store, revision, image_revision),
         log: Some(ChangeSetLog { revision, name:"core adoption".into(), made_by:json!({"kind":"system","id":"capsuleer"}).to_string(),

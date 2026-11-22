@@ -55,6 +55,15 @@ fn main() {
         out.push_str(&format!("({:?}, include_str!({file:?})),\n", file.file_name().unwrap().to_str().unwrap()));
     }
     out.push_str("];\n");
+    // packages/platform, the world's Platform settings capsule and its text (REQ-0010 step 4): the core adoption puts it
+    // in a world that lacks it when it moves stored system limit values into it.
+    out.push_str("pub const PLATFORM_PACKAGE: &[(&str, &str)] = &[\n");
+    let platform = root.join("packages").join("platform");
+    for file in files(&platform) {
+        out.push_str(&format!("({:?}, include_str!({file:?})),\n", format!("packages/platform/{}", file.file_name().unwrap().to_str().unwrap())));
+    }
+    out.push_str("];\n");
+    println!("cargo:rerun-if-changed={}", platform.display());
     println!("cargo:rerun-if-changed={}", schemas.display());
     fs::write(PathBuf::from(env::var("OUT_DIR").unwrap()).join("embedded.rs"), out).unwrap();
 }

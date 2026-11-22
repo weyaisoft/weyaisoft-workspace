@@ -131,3 +131,46 @@ fn the_agents_set_setting_changes_a_limit_and_undo_reverts_it() {
     assert!(settings["values"].get("data.list_items").is_none(), "{settings}");
     assert_eq!(settings["revision"], 3);
 }
+
+/// A stored system value as a store loaded by a build before step 4 holds it: its own document and its setting row,
+/// written in place, since this build's checks refuse such a row (A_LIMIT_PLACE).
+fn hold_system_value(store: &mut MemoryStore, capsule: &str, setting: &str, value: i64, revision: u64) {
+    let doc = json!({"schema":"capsuleer/setting-value@1","capsule":capsule,"setting":setting,"scope":"system","value":value,
+        "revision":revision,"changed_ms":SAVED_MS,"changed_by":"owner"});
+    let ordinal = store.metadata.next_document;
+    store.metadata.next_document += 1;
+    store.metadata.documents += 1;
+    store.documents.insert(ordinal, Document { ordinal, name: format!("value-{capsule}-{setting}.json"), template: "null".into(), active: true });
+    store.settings.insert(setting_id(&doc), SettingValue { id: setting_id(&doc), document: ordinal, capsule: capsule.into(),
+        setting: setting.into(), scope: "system".into(), person: None, locale: None, revision, body: doc.to_string() });
+}
+
+#[test]
+fn the_core_adoption_moves_stored_system_limit_values_into_platform_settings() {
+    // ARC-0007 point 6: a store whose world lacks platform.settings and holds "*" rows for two limits beside the
+    // examples' non-limit system value (logic.queue_policy).
+    let baseline: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(baseline).to_string(), true).unwrap();
+    assert!(!store.capsules.contains_key("platform.settings"));
+    hold_system_value(&mut store, "*", "data.list_items", 900, 1);
+    hold_system_value(&mut store, "*", "logic.step_budget", 5000, 2);
+    let before = store.metadata.revision;
+    let outcome: Value = serde_json::from_str(&adopt_shipped_core(&mut store).unwrap()).unwrap();
+    assert_eq!(outcome["moved"].as_array().map(Vec::len), Some(2), "{outcome}");
+    // One system revision, logged as the system's, holds the move.
+    assert_eq!(store.metadata.revision, before + 1);
+    let entry = &history(&store, 1, None).unwrap()[0];
+    assert_eq!(entry.made_by, Maker { kind: "system".into(), id: "capsuleer".into() });
+    // platform.settings came from packages/platform with the values; no system limit row is left, the queue policy stays.
+    let settings = capsule(&store, "platform.settings");
+    assert_eq!(settings["values"], json!({"placement.shown": false, "data.list_items": 900, "logic.step_budget": 5000}));
+    assert!(!store.settings.values().any(|row| row.scope == "system" && row.setting != "logic.queue_policy"), "{:?}", store.settings.keys());
+    assert!(store.settings.values().any(|row| row.setting == "logic.queue_policy"));
+    assert!(store.text.values().any(|t| t.key == "platform.settings.title"));
+    // The world the move left passes a change to platform.settings, and a second adoption moves nothing.
+    let kept = set_limit(&mut store, "data.list_items", json!(900));
+    assert!(kept.is_ok(), "the moved values are a world the compiler accepts: {kept:?}");
+    let again: Value = serde_json::from_str(&adopt_shipped_core(&mut store).unwrap()).unwrap();
+    assert_eq!(again, json!({"adopted": false, "core": again["core"]}));
+}

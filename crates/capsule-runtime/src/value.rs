@@ -422,10 +422,15 @@ pub(crate) fn runtime_shape(r: &Runtime) -> Result<(), String> {
 pub(crate) fn owned_text(def: &str, what: &str, text: &str) -> Result<(), Fault> {
     owned(VALUE_TYPES, def, &Json::String(text.into())).map_err(|e| Fault::malformed(format!("{what} {text:?} is not a {def}: {e}")))
 }
-/// A reason within data.text_bytes's ceiling, the most any world's error_reason port holds (REQ-0010 step 4): one
-/// longer is cut and says so, never cut silently. A port's own, the world's, value is applied where the reason fills it.
+/// The most characters a run-time value's reason holds: value-types.schema.json's unknown and error reason maxLength,
+/// which an error_reason port copies (survey D12; naming data.text_bytes there is issue 985).
+const REASON_CHARS: usize = 200;
+/// A reason within REASON_CHARS: one longer is cut at a character and says so (REQ-0010 point 4), never cut silently.
 fn clip(text: String) -> String {
-    crate::files::reason_within(text, crate::ceiling("data.text_bytes").map_or(usize::MAX, |n| n as usize))
+    if text.chars().count() <= REASON_CHARS { return text; }
+    let note = format!(" … (cut at {REASON_CHARS} characters)");
+    let keep = REASON_CHARS - note.chars().count();
+    text.chars().take(keep).collect::<String>() + &note
 }
 
 fn kind(vt: &Json) -> &str {

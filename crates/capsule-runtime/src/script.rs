@@ -631,8 +631,6 @@ impl<'a> Session<'a> {
                     let reason = reason.strip_prefix(step.as_str()).and_then(|r| r.strip_prefix('.')).and_then(|r| r.split_once(": "))
                         .filter(|(port, _)| !port.is_empty() && port.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
                         .map_or(reason.clone(), |(_, why)| why.to_string());
-                    // error_reason is held to data.text_bytes (core 36): a longer reason is cut and says so.
-                    let reason = crate::files::reason_within(reason, crate::files::Limits::of(self.image).text_bytes);
                     let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
                         ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
                     // Dispatch is control flow, even when the diagnostic text exceeds the value budget.

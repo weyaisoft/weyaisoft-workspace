@@ -9,20 +9,24 @@ use crate::{value, Runtime, Value};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeMap;
 
-/// The world's limits a file's content and a CSV read are held to (REQ-0010 step 4, ARC-0007 point 5): the image's
-/// platform.settings values, else the catalogue defaults.
-pub(crate) struct Limits { pub file_bytes: usize, pub list_items: usize, pub text_bytes: usize }
+/// What a file's content and a CSV read are held to: the world's data.file_bytes (REQ-0010 step 4, ARC-0007 point 5,
+/// platform.settings's value else the catalogue default), and the refused rows and their reasons to the csv_read step's
+/// own refused port as the image resolved it, never a copy of its numbers.
+pub(crate) struct Limits { pub file_bytes: usize, pub refused_items: usize, pub reason_bytes: usize }
 impl Limits {
-    pub(crate) fn of(image: &crate::Image) -> Self {
-        let get = |id: &str| image.world_limit(id).map_or(usize::MAX, |n| n as usize);
-        Self { file_bytes: get("data.file_bytes"), list_items: get("data.list_items"), text_bytes: get("data.text_bytes") }
+    pub(crate) fn of(image: &crate::Image, step: &str) -> Self {
+        let most = |n: Option<u64>| n.map_or(usize::MAX, |n| n as usize);
+        let refused = image.ports(step).iter().find(|p| p.name == "refused").map(|p| &p.value_type);
+        Self { file_bytes: most(image.world_limit("data.file_bytes")),
+            refused_items: most(refused.and_then(|vt| value::size_bound(vt, "max_items"))),
+            reason_bytes: most(refused.and_then(|vt| value::size_bound(&vt["item"]["fields"]["reason"], "max_bytes"))) }
     }
 }
 
-/// A reason as long as data.text_bytes allows: one longer is cut at a character's edge and says so, never silently.
+/// A reason as long as its port allows: one longer is cut at a character's edge and says so, never silently.
 pub(crate) fn reason_within(reason: String, most: usize) -> String {
     if reason.len() <= most { return reason; }
-    let note = format!(" … (cut at data.text_bytes, {most} bytes)");
+    let note = format!(" … (cut at {most} bytes)");
     let mut end = most.saturating_sub(note.len());
     while !reason.is_char_boundary(end) { end -= 1; }
     let cut = format!("{}{note}", &reason[..end]);
@@ -219,11 +223,12 @@ pub(crate) fn read(vt: &Json, csv: &Json, text: &str, limits: &Limits) -> Result
         match made {
             Ok(record) => records.push(record),
             Err(reason) => {
-                // The refused rows are a list, held to data.list_items; their reasons to data.text_bytes (core 36).
-                if refused.len() == limits.list_items {
-                    return Err(refused_whole(format!("more than {} rows don't fit its records, the most data.list_items lists", limits.list_items)));
+                // The refused rows and their reasons are held to the refused port's bounds; a reason past its bound is
+                // cut and says so (REQ-0010 point 4), and one row past the list's is refused whole, as before.
+                if refused.len() == limits.refused_items {
+                    return Err(refused_whole(format!("more than {} rows don't fit its records", limits.refused_items)));
                 }
-                let reason = reason_within(reason, limits.text_bytes);
+                let reason = reason_within(reason, limits.reason_bytes);
                 refused.push(Value::Record(BTreeMap::from([
                     ("row".into(), Value::Int { value: line as i64, unit: Some("count".into()) }),
                     ("reason".into(), Value::Text(reason)),
@@ -280,7 +285,7 @@ pub(crate) fn write(vt: &Json, csv: &Json, items: &[Value], limits: &Limits) -> 
 #[cfg(test)]
 mod tests {
     /// The catalogue defaults, as a world holding no platform.settings values reads them.
-    const LIMITS: Limits = Limits { file_bytes: 1_048_576, list_items: 2499, text_bytes: 16_384 };
+    const LIMITS: Limits = Limits { file_bytes: 1_048_576, refused_items: 1000, reason_bytes: 200 };
     use super::*;
 
     fn vt() -> Json {
