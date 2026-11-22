@@ -192,7 +192,11 @@ export async function extensionPart<T>(config: Config, name: string): Promise<T 
   const ext = on(config).find((e) => name.startsWith(`${e.name}.`));
   if (!ext || !extensionDeclares(config, name)) return null;
   const built = join(ext.dir, ext.manifest!.main);
-  const file = existsSync(built) || !ext.manifest!.source ? built : join(ext.dir, ext.manifest!.source);
+  const source = ext.manifest!.source ? join(ext.dir, ext.manifest!.source) : "";
+  // The source when there is no build, or when it is newer than the build (a stale build would hide an edit: found
+  // 2026-11-22); a published package ships no source, so it always runs its build.
+  const newer = (a: string, b: string) => statSync(a).mtimeMs > statSync(b).mtimeMs;
+  const file = source && existsSync(source) && (!existsSync(built) || newer(source, built)) ? source : built;
   if (!modules.has(file)) modules.set(file, import(pathToFileURL(file).href) as Promise<{ parts?: Record<string, unknown> }>);
   const part = (await modules.get(file)!).parts?.[name];
   if (!isObject(part)) throw new Error(`the part "${name}" is named in extension ${ext.name}'s extension.json, but its code doesn't have it`);

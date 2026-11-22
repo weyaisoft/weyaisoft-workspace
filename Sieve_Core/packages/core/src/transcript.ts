@@ -2,7 +2,14 @@
 import { readFileSync } from "node:fs";
 
 type Part = { type?: string; text?: string };
-type Entry = { type?: string; isMeta?: boolean; origin?: { kind?: string }; message?: { content?: string | Part[] } };
+type Entry = {
+  type?: string;
+  isMeta?: boolean;
+  isSidechain?: boolean;
+  timestamp?: string;
+  origin?: { kind?: string };
+  message?: { content?: string | Part[] };
+};
 
 /** The whole transcript (it used to read only the last 2 MB, so a long tool output after the reply hid it). */
 function tail(path: string): string[] {
@@ -74,6 +81,28 @@ export function lastReplyMatching(path: string, pattern: RegExp, notOwner?: RegE
 }
 
 /** The agent's last reply to the owner: the text of the assistant entries after the owner's last message. */
+/**
+ * The agent's latest reply as its pieces, each with when it was written (the entry's timestamp; "" when the transcript
+ * has none). A sub-agent's own transcript lines (isSidechain) are not the agent's reply.
+ */
+export function replyPieces(path: string, notOwner?: RegExp): { text: string; at: string }[] {
+  let pieces: { text: string; at: string }[] = [];
+  for (const line of tail(path)) {
+    if (!line.trim()) continue;
+    let entry: Entry;
+    try {
+      entry = JSON.parse(line) as Entry;
+    } catch {
+      continue;
+    }
+    if (ownerSpoke(entry, notOwner)) pieces = [];
+    else if (entry.type === "assistant" && !entry.isSidechain && Array.isArray(entry.message?.content)) {
+      for (const part of entry.message.content) if (part?.type === "text" && part.text) pieces.push({ text: part.text, at: entry.timestamp ?? "" });
+    }
+  }
+  return pieces;
+}
+
 export function lastReply(path: string, notOwner?: RegExp): string {
   let texts: string[] = [];
   for (const line of tail(path)) {

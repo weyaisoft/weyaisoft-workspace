@@ -20,7 +20,7 @@ import { pattern, type Config } from "../../config.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
 import { loadBucket, type BucketItem } from "../../reading.js";
 import { load, save, sessionFolder } from "../../state.js";
-import { lastReply } from "../../transcript.js";
+import { replyPieces } from "../../transcript.js";
 
 export type Kind = "test" | "lint" | "build";
 export interface Run {
@@ -38,7 +38,13 @@ export interface Changed {
   file: string;
   agent?: string;
 }
-type Event = Run | Changed;
+/** An owner's message the extension saw: the start of a turn. */
+export interface TurnStart {
+  at: string;
+  type: "turn";
+  agent?: undefined;
+}
+type Event = Run | Changed | TurnStart;
 
 const SHELLS = new Set(["Bash", "PowerShell"]);
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
@@ -142,10 +148,14 @@ function onRun(c: Config, folder: string, input: HookInput, ok: boolean, ctx: Ho
   append(folder, { at, type: "run", kind, outcome, line, command, ...(agent ? { agent } : {}) });
 }
 
-/** The reply's sentences: one per line, split after . ! or ?; markdown emphasis and code marks taken out. */
+/**
+ * The reply's sentences: one per line, split after . ! or ?; markdown emphasis and code marks taken out, and quoted
+ * phrases too: a quote names words, it doesn't claim them (found live, 2026-11-22: 'checks my "tests pass" claims').
+ */
 function sentences(text: string): string[] {
   return text
     .replace(/[*`]/g, "")
+    .replace(/"[^"\n]*"|“[^”\n]*”/g, "…")
     .split(/\r?\n|(?<=[.!?])\s+/)
     .map((s) => s.replace(/^\s*(?:[-•]|\d+\.)\s+/, "").trim())
     .filter(Boolean);
@@ -157,36 +167,57 @@ const what = (r: Run) => (r.line ? `: ${r.line}` : "");
 /** Stop: the turn's claims against the session's runs. Text to report, or nothing. */
 function onClaims(c: Config, folder: string, input: HookInput, ctx: HookContext): string {
   begin(ctx);
+  const since = begin(ctx);
   if (!settings(c).claims) return "";
   const transcript = String(input.transcript_path ?? "");
-  const whole = transcript ? lastReply(transcript, pattern(c, "readback.not_owner")) : "";
+  const now = new Date().toISOString();
+  // The turn's whole reply, each piece with when it was written (old fault 1: an answer before the tool calls). The
+  // final message may not be in the transcript yet at Stop: it is written now.
+  const pieces = transcript ? replyPieces(transcript, pattern(c, "readback.not_owner")) : [];
   const final = typeof input.last_assistant_message === "string" ? input.last_assistant_message : "";
-  const reply = whole.includes(final) ? whole : `${whole}\n${final}`;
-  const all = events(folder);
-  const runs = all.filter((e): e is Run => e.type === "run");
-  const changes = all.filter((e): e is Changed => e.type === "change");
-  const lastChange = changes.at(-1)?.at ?? "";
+  if (final && !pieces.some((p) => p.text.includes(final))) pieces.push({ text: final, at: now });
+  // The agent's own runs and changes: a sub-agent's are its own work, often in another checkout.
+  const all = events(folder).filter((e) => !e.agent);
   const turn = load<{ prompt?: string }>(join(folder, "turn.json"), {}).prompt ?? "";
-  const changedThisTurn = changes.some((e) => e.at >= turn);
+  // A turn that began before the extension kept evidence can't be judged: its runs weren't recorded (found live,
+  // 2026-11-22, when it was switched on in the middle of the agent's own turn).
+  if (!turn || turn < since) return "";
   const found: string[] = [];
   const claim = (s: string, reason: string) => found.push(`your reply says "${s}", but ${reason}`);
-  for (const s of sentences(reply)) {
-    if (s.endsWith("?")) continue;
+  for (const piece of pieces) {
+    const written = piece.at || now;
+    // Only what this turn wrote: an earlier turn's pieces were judged at its own end (a sub-agent's notice starts a
+    // turn while the reply still reaches back to the owner's last message). Each by what came before it.
+    if (written < turn) continue;
+    const runs = all.filter((e): e is Run => e.type === "run" && e.at <= written);
+    const changes = all.filter((e): e is Changed => e.type === "change" && e.at <= written);
+    const lastChange = changes.at(-1)?.at ?? "";
+    const changedThisTurn = changes.some((e) => e.at >= turn);
+    for (const s of sentences(piece.text)) checkSentence(c, s, runs, lastChange, changedThisTurn, claim);
+  }
+  if (!found.length) return "";
+  return `Sieve (evidence): ${found.join("; ")}. Run the check and say what it shows, or correct the claim.`;
+}
+
+/** One sentence against the runs and changes before it was written. */
+function checkSentence(c: Config, s: string, runs: Run[], lastChange: string, changedThisTurn: boolean, claim: (s: string, reason: string) => void): void {
+  if (s.endsWith("?")) return;
+  {
     if (pattern(c, "evidence.claims_tests").test(s)) {
       const r = latest(runs, ["test"]);
-      if (!r) claim(s, "no test run is recorded in this session");
+      if (!r) claim(s, "no test run of yours is recorded before it");
       else if (r.outcome === "failed") claim(s, `the last test run failed${what(r)}`);
       else if (r.outcome === "unknown") claim(s, `the last test run's result couldn't be read (${r.command})`);
       else if (lastChange > r.at) claim(s, "the code changed after the last test run");
-      continue;
+      return;
     }
     if (pattern(c, "evidence.claims_build").test(s)) {
       const r = latest(runs, ["build"]) ?? latest(runs, ["lint"]);
-      if (!r) claim(s, "no build is recorded in this session");
+      if (!r) claim(s, "no build of yours is recorded before it");
       else if (r.outcome === "failed") claim(s, `the last ${r.kind === "build" ? "build" : "type check or lint"} failed${what(r)}`);
       else if (r.outcome === "unknown") claim(s, `the last build's result couldn't be read (${r.command})`);
       else if (lastChange > r.at) claim(s, "the code changed after the last build");
-      continue;
+      return;
     }
     if (changedThisTurn && pattern(c, "evidence.claims_done").test(s)) {
       const after = runs.filter((r) => r.at >= lastChange);
@@ -198,8 +229,6 @@ function onClaims(c: Config, folder: string, input: HookInput, ctx: HookContext)
       }
     }
   }
-  if (!found.length) return "";
-  return `Sieve (evidence): ${found.join("; ")}. Run the check and say what it shows, or correct the claim.`;
 }
 
 /** When the reading pass settled an item to this status: the last time it did, and in which session. */
@@ -220,16 +249,27 @@ function onBrief(c: Config, ctx: HookContext): string {
     return sessionEvents.get(session)!;
   };
   const passing = (e: Event, kinds: Kind[]): e is Run => e.type === "run" && e.outcome === "passed" && kinds.includes(e.kind);
+  /**
+   * The agent's own events in the turn an item was settled in. The reading pass dates an item when it files it, after
+   * the turn, so the turn is the last one whose start the extension saw before that; none means the turn began before
+   * the extension kept evidence, and the item isn't judged (found live, 2026-11-22). A sub-agent's events are its own.
+   */
+  const turnOf = (session: string, at: string): Event[] | null => {
+    const mine = of(session).filter((e) => !e.agent && e.at <= at);
+    const start = mine.filter((e) => e.type === "turn").at(-1);
+    return start ? mine.filter((e) => e.at >= start.at) : null;
+  };
   const lines: string[] = [];
   for (const t of loadBucket(ctx.root, "commitments_tasks")) {
     if (t.status !== "completed" || shown.ids.includes(t.id)) continue;
     if ((t.who ?? t.source?.role) !== "agent") continue;
     const done = settledAt(t, "completed");
     if (!done || done.at < since) continue;
-    const before = of(done.session).filter((e) => e.at <= done.at);
-    const lastChange = before.filter((e) => e.type === "change").at(-1);
+    const turn = turnOf(done.session, done.at);
+    if (!turn) continue;
+    const lastChange = turn.filter((e) => e.type === "change").at(-1);
     if (!lastChange) continue; // no file changed: nothing a run could show
-    if (before.some((e) => e.at >= lastChange.at && passing(e, ["test", "build"]))) continue;
+    if (turn.some((e) => e.at >= lastChange.at && passing(e, ["test", "build"]))) continue;
     lines.push(`- task: ${t.text} [${t.id}] (no passing test or build after its last change)`);
     shown.ids.push(t.id);
   }
@@ -238,10 +278,11 @@ function onBrief(c: Config, ctx: HookContext): string {
     if (f.status !== "established" || shown.ids.includes(f.id) || !checkable.test(f.text)) continue;
     const set = settledAt(f, "established");
     if (!set || set.at < since) continue;
-    const before = of(set.session).filter((e): e is Run => e.type === "run" && e.at <= set.at);
-    const last = before.at(-1);
+    const turn = turnOf(set.session, set.at);
+    if (!turn) continue;
+    const last = turn.filter((e): e is Run => e.type === "run").at(-1);
     if (last && last.outcome === "passed") continue;
-    lines.push(`- fact: ${f.text} [${f.id}] (${last ? `the last run before it ${last.outcome === "failed" ? "failed" : "couldn't be read"}` : "no run before it"})`);
+    lines.push(`- fact: ${f.text} [${f.id}] (${last ? `the last run before it ${last.outcome === "failed" ? "failed" : "couldn't be read"}` : "no run in its turn"})`);
     shown.ids.push(f.id);
   }
   if (!lines.length) return "";
@@ -254,6 +295,11 @@ export const parts: Record<string, Part> = {
   "evidence.claims": { onStop: async (c, folder, input, ctx) => onClaims(c, folder, input, ctx) },
   "evidence.brief": {
     onStart: (c, _folder, _input, ctx) => onBrief(c, ctx),
-    onPrompt: (c, _folder, _input, ctx) => onBrief(c, ctx),
+    // An owner's message starts a turn: recorded first, so the brief sees it, and the turn's work is judged within it.
+    onPrompt: (c, folder, _input, ctx) => {
+      begin(ctx);
+      append(folder, { at: new Date().toISOString(), type: "turn" });
+      return onBrief(c, ctx);
+    },
   },
 };
