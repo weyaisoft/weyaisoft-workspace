@@ -90,8 +90,9 @@ export function onStop(config: Config, project: string, root: string, folder: st
   if (readback.pending && config.settings.readback.enabled) {
     const since = readback.pending.at;
     const readOnly = config.rules.lists["readback.read_only"];
+    const ps = config.rules.lists["readback.read_only_powershell"];
     const changed = fresh.filter(
-      (a) => a.ok === true && (a.at ?? "") >= since && changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly),
+      (a) => a.ok === true && (a.at ?? "") >= since && changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly, ps),
     );
     if (changed.length) {
       const lines = changed.map((a) => `${a.tool} ${String(a.input ?? "")}`);
@@ -105,12 +106,14 @@ export function onStop(config: Config, project: string, root: string, folder: st
   if (last && config.settings.readback.enabled) {
     const items = approvedItems(config, last.readback);
     const readOnly = config.rules.lists["readback.read_only"];
+    // Found live, 2026-11-22: read-only PowerShell commands counted as changes, so the note fired on turns that changed nothing.
+    const ps = config.rules.lists["readback.read_only_powershell"];
     const changed = fresh.some(
       (a) =>
         a.ok === true &&
         (a.at ?? "") >= last.at &&
         ownProjectChange(project, a) &&
-        changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly),
+        changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly, ps),
     );
     if (items > 1 && changed && !pattern(config, "readback.names_item").test(reply)) {
       said.push(`Sieve: the agent changed files under ${items} approved items without saying which item each change was for. Say it in your next reply.`);

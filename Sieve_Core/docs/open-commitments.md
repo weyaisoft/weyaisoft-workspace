@@ -52,6 +52,13 @@
             read-back and confirms none (`readback.not_owner`), and it no longer ends the agent's reply in the
             transcript, so the owner's next answer is judged against the whole reply, including what came before the
             notice (`transcript.ts`; found live when a sub-agent finished while a read-back waited).
+      - [x] The hold holds only changes (2026-11-22). Found live: a read-only command was held because it began with
+            `cd`, and every PowerShell command was held whatever it did, so the on-stop note "say which item each change
+            was for" also fired on turns that only looked. Bash's list now has `cd`, more looking programs and gh's
+            looking commands; PowerShell has its own list (`readback.read_only_powershell`): cmdlets with a reading verb,
+            named commands, and the Bash list's programs, with every pipeline part, block and subexpression checked.
+            Over the 541 distinct commands recorded here, 72 more now pass, all of them only reading; none held before
+            passes that changes anything.
 - [x] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
       2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
       bucket from CLAUDE.md and the files it loads; 3. the reading pass at Stop into the buckets; 4. the brief at

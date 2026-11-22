@@ -191,7 +191,7 @@ export function beforeTool(config: Config, project: string, root: string, folder
   const tool = String(input.tool_name ?? "");
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const id = String(input.tool_use_id ?? "");
-  if (!id || !changesFiles(tool, args, config.rules.lists["readback.read_only"])) return;
+  if (!id || !changesFiles(tool, args, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"])) return;
   const repo = repoFor(project, root, folder, now);
   if (!repo) return;
   const pending: Pending = { before: snapshot(project, root, repo, safe(id)), at: now };

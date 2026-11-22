@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../src/hook.js";
 import { loadConfig } from "../src/config.js";
-import { readOnly } from "../src/parts/readback.js";
+import { readOnly, readOnlyPowerShell } from "../src/parts/readback.js";
 
 let project: string;
 let transcript: string;
@@ -58,6 +58,35 @@ describe("the read-back", () => {
     held(await tool(EDIT));
     held(await tool(bash("echo x > app/cache.py")));
     expect((await tool(bash("git status"))).permissionDecision).toBeUndefined(); // looking is fine: the impact needs it
+  });
+
+  // Found live, 2026-11-22: while a read-back waited, a command that only read files was held because it began with
+  // `cd`, and every PowerShell command was held whatever it did. The hold is for changes only.
+  const ps = (command: string) => ({ tool_name: "PowerShell", tool_input: { command } });
+  it("lets commands that only read through while a read-back waits, in either shell, and still holds changes", async () => {
+    agentSaid(QUESTIONS);
+    await say("yes go ahead");
+    const looks = [
+      bash(`cd "D:/Projects/x" && grep -n '"license"' packages/*/package.json; ls packages/*/LICENSE* 2>/dev/null; grep -n -i "licen" docs/a.md 2>/dev/null | head`),
+      bash("cd packages/core && git log --oneline -3"),
+      bash("gh pr view 408 --json state"),
+      ps("Get-NetTCPConnection -LocalPort 7341 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess"),
+      ps(`Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object CommandLine -match 'sieve.js' | Select-Object ProcessId, CommandLine`),
+      ps("Set-Location D:\\Projects; git status"),
+    ];
+    for (const call of looks) expect((await tool(call)).permissionDecision, JSON.stringify(call)).toBeUndefined();
+    for (const call of [
+      bash("cd packages && rm -rf dist"),
+      bash("gh pr merge 408"),
+      ps("Remove-Item -Recurse dist"),
+      ps("Get-ChildItem *.tmp | Remove-Item"),
+      ps("Get-Content a.txt | Set-Content b.txt"),
+      ps("Get-Process node | Stop-Process"),
+      ps("Get-ChildItem | ForEach-Object { $_.Delete() }"),
+      ps("Start-Process node -ArgumentList 'app.js'"),
+      ps("'x' > out.txt"),
+      ps("& ./script.ps1"),
+    ]) held(await tool(call));
   });
 
   it("lets changes through after a plain yes to the read-back, and keeps what was confirmed", async () => {
@@ -193,6 +222,9 @@ describe("what may run while a read-back waits", () => {
   const list = loadConfig(process.cwd(), { SIEVE_HOME: "/nonexistent" }).rules.lists["readback.read_only"];
   for (const command of list.must_pass) it(`passes: ${command}`, () => expect(readOnly(command, list)).toBe(true));
   for (const command of list.must_hold) it(`holds: ${command}`, () => expect(readOnly(command, list)).toBe(false));
+  const ps = loadConfig(process.cwd(), { SIEVE_HOME: "/nonexistent" }).rules.lists["readback.read_only_powershell"];
+  for (const command of ps.must_pass) it(`passes in PowerShell: ${command}`, () => expect(readOnlyPowerShell(command, ps, list)).toBe(true));
+  for (const command of ps.must_hold) it(`holds in PowerShell: ${command}`, () => expect(readOnlyPowerShell(command, ps, list)).toBe(false));
 });
 
 // When the read-back fires (test/readback-cases.json). Old fault (2026-11-20): it fired on the owner's own questions,

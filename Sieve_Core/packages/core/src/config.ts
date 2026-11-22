@@ -30,6 +30,17 @@ export interface ReadOnlyList {
   git_listing: string[];
   git_listing_forbidden: string[];
   find_forbidden: string[];
+  /** gh commands that only look ("pr view"), as the subcommand and its action. */
+  gh?: string[];
+  must_pass: string[];
+  must_hold: string[];
+}
+
+/** PowerShell commands that only look: cmdlets with these verbs, and these commands and keywords. */
+export interface ReadOnlyPowerShellList {
+  what: string;
+  verbs: string[];
+  commands: string[];
   must_pass: string[];
   must_hold: string[];
 }
@@ -80,7 +91,7 @@ export interface Config {
     /** Merged across layers by id; a layer switches one off with enabled: false. */
     rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; enabled?: boolean; checks?: RuleCheck[] }[];
     patterns: Record<string, Pattern>;
-    lists: { "readback.read_only": ReadOnlyList } & Record<string, unknown>;
+    lists: { "readback.read_only": ReadOnlyList; "readback.read_only_powershell": ReadOnlyPowerShellList } & Record<string, unknown>;
   };
   hooks: {
     moments: Record<string, { events: string[] }>;
