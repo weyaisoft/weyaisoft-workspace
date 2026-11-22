@@ -9,8 +9,8 @@ use super::World;
 use crate::{entries, integer, s, Diagnostic, Phase};
 use serde_json::{json, Value};
 
-/// The value-type fields that may name a limit.
-pub(super) const BOUNDS: [&str; 3] = ["max_bytes", "max_items", "max_entries"];
+/// The value-type fields that may name a limit: the size bounds, and an int's max (a count of items, a file's size).
+pub(super) const BOUNDS: [&str; 4] = ["max_bytes", "max_items", "max_entries", "max"];
 /// The one capsule that holds the world's value of each limit (ARC-0007 point 1).
 pub(super) const PLATFORM: &str = "platform.settings";
 
@@ -155,7 +155,8 @@ pub(super) fn check(w: &World, vt: &Value, declared: bool, cap: &str, path: &str
                     "Name a limit setting from the catalogue, such as data.list_items or data.text_bytes.",
                 );
             }
-        } else if declared {
+        } else if declared && field != "max" {
+            // A declared int max is its own range; only a size is capped by a limit.
             let limit = capping(field);
             if let (Some(n), Some(most)) = (integer(b), world(w, limit)) {
                 if n > most {

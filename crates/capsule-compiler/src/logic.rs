@@ -558,7 +558,8 @@ impl<'a> Logic<'a> {
             let key = (to.to_string(), s(&wire["to"]["port"]).to_string());
             if let (Some(a), Some(b)) = (a, b) {
                 supplied.insert(key.clone());
-                if !types::same_type(&a["value_type"], &b["value_type"]) {
+                // The ARC-0007 point 4 ruling: a wire joins when every value its source carries fits its target.
+                if !types::fits(self.w, &a["value_type"], &b["value_type"]) {
                     secret_wire(errors, id, &at, from, to, &a["value_type"], &b["value_type"]);
                 }
             }

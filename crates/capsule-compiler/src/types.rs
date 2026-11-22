@@ -476,6 +476,66 @@ pub(super) fn normalise(vt: &Value) -> Value {
 pub(super) fn same_type(a: &Value, b: &Value) -> bool {
     same(&normalise(a), &normalise(b))
 }
+/// The size and range bounds a join compares by direction (the ARC-0007 point 4 ruling, REQ-0010); every other field of
+/// a value type is its shape, which must be the same on both sides.
+const JOIN_BOUNDS: &[&str] = &["max_bytes", "max_items", "max_entries", "min_items", "min", "max"];
+/// The parts of a value type that are value types themselves, each compared by `fits` in turn.
+const JOIN_CHILDREN: &[&str] = &["item", "value", "of", "fields", "cases"];
+/// Whether every value a port of type `from` can carry fits a port of type `to`, so a wire or binding may join them in
+/// that direction (the ARC-0007 point 4 ruling, REQ-0010). The two have the same shape: kind, unit, format, choices and
+/// the rest, with their item, value, field and case types fitting in turn. Each bound of `from` lies inside `to`'s: no
+/// more bytes, items or entries, no fewer items, and an int's min and max inside `to`'s. A named limit compares by its
+/// world value, as T_LIMIT reads it. A bound `to` lacks takes anything; one `from` lacks fits no bound `to` has.
+pub(super) fn fits(w: &World, from: &Value, to: &Value) -> bool {
+    let (a, b) = (normalise(from), normalise(to));
+    if a["kind"] != b["kind"] {
+        return false;
+    }
+    let int = a["kind"] == "int";
+    let bound = |v: &Value| super::limits::bound(w, v);
+    for key in JOIN_BOUNDS {
+        let (x, y) = (&a[*key], &b[*key]);
+        let within = match *key {
+            // An int's range; a decimal's min and max are exact decimals and stay part of its shape.
+            "min" | "max" if !int => continue,
+            "min" => y.is_null() || matches!((bound(x), bound(y)), (Some(x), Some(y)) if x >= y),
+            "min_items" => integer(x).unwrap_or(0.0) >= integer(y).unwrap_or(0.0),
+            _ => y.is_null() || matches!((bound(x), bound(y)), (Some(x), Some(y)) if x <= y),
+        };
+        if !within {
+            return false;
+        }
+    }
+    for key in JOIN_CHILDREN {
+        let (x, y) = (&a[*key], &b[*key]);
+        let joined = match (*key, x, y) {
+            (_, Value::Null, Value::Null) => true,
+            ("fields" | "cases", Value::Object(x), Value::Object(y)) => {
+                x.len() == y.len() && x.iter().all(|(k, t)| y.get(k).is_some_and(|u| fits(w, t, u)))
+            }
+            (_, x, y) if x.is_object() && y.is_object() && x.get("kind").is_some() => fits(w, x, y),
+            (_, x, y) => same(x, y),
+        };
+        if !joined {
+            return false;
+        }
+    }
+    let shape = |v: &Value| {
+        let mut v = v.clone();
+        if let Some(o) = v.as_object_mut() {
+            for key in JOIN_CHILDREN {
+                o.remove(*key);
+            }
+            for key in JOIN_BOUNDS {
+                if int || !["min", "max"].contains(key) {
+                    o.remove(*key);
+                }
+            }
+        }
+        v
+    };
+    same(&shape(&a), &shape(&b))
+}
 fn units(w: &World, vt: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
     // REQ-0010: a size bound names a whole-number limit, and a capsule's own number is at most the world's limit.
     super::limits::check(w, vt, !cap.is_empty(), cap, path, errors);
@@ -707,7 +767,7 @@ fn value_inner(
             None => bad(errors, "expected a whole number".into()),
             Some(n) => {
                 if (n < integer(&vt["min"]).unwrap_or(f64::NEG_INFINITY)
-                    || n > integer(&vt["max"]).unwrap_or(f64::INFINITY))
+                    || n > super::limits::bound(w, &vt["max"]).unwrap_or(f64::INFINITY))
                     && !list(&vt["special"]).iter().any(|s| same(&s["value"], v))
                 {
                     let bounds = match (vt.get("min"), vt.get("max")) {
@@ -1412,7 +1472,7 @@ fn ports(
                     );
                 }
             }
-        } else if !t.is_null() && !same_type(t, &d["value_type"]) {
+        } else if !t.is_null() && !same_type(t, &super::limits::resolved(w, &d["value_type"])) {
             issue(
                 errors,
                 "T_PORT_TYPE",
@@ -1837,7 +1897,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                 if !o.is_null() {
                     issue(errors, "T_BINDING_SOURCE", id, &at, "a logic capsule takes a program's output by wire or use, not an output binding");
                 } else if let Some(x) = out {
-                    if p.is_some_and(|p| !same_type(&p["value_type"], &x["value_type"])) {
+                    if p.is_some_and(|p| !fits(w, &x["value_type"], &p["value_type"])) {
                         issue(errors, "T_BINDING_TYPE", id, &at, "output binding type differs from port");
                     }
                 } else {
@@ -1846,7 +1906,15 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
             }
             if b["source"]["kind"] == "variable" {
                 if let (Some(p), Some(v)) = (p, w.get("capsule", s(&b["source"]["ref"]))) {
-                    if !same_type(&p["value_type"], &w.op(v)["value_type"]) {
+                    // The ARC-0007 point 4 ruling: a binding joins by the way its values flow. The variable feeds an
+                    // input; an output feeds the variable; a control's or input's value reads the variable and writes it
+                    // back as the person changes it (app/src/interact.tsx), so both ways must hold there.
+                    let var = w.op(v)["value_type"].clone();
+                    let renderer = w.get("type", s(&c["type"]["id"])).map_or("", |t| s(&t["renderer"]));
+                    let both = b["port"] == "value" && ["control", "input"].contains(&renderer);
+                    let reads = p["direction"] != "out" || both;
+                    let writes = p["direction"] == "out" || both;
+                    if (reads && !fits(w, &var, &p["value_type"])) || (writes && !fits(w, &p["value_type"], &var)) {
                         issue(
                             errors,
                             "T_BINDING_TYPE",
