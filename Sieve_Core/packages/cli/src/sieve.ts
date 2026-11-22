@@ -17,6 +17,7 @@ import {
   detect,
   explainConfig,
   findChanges,
+  findExtensions,
   installCoreSkills,
   installHooks,
   installSkillOverrides,
@@ -36,6 +37,7 @@ import {
   skip,
   unitsHere,
   where,
+  writeExtensionSwitch,
   writeSkillSwitch,
   type AtlasMap,
   type Change,
@@ -58,6 +60,8 @@ const USAGE = [
   "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads",
   "  sieve skills    list every skill Claude Code can load here, whether this repo allows it, and what happened with each",
   "  sieve skills on|off <name>   allow or stop one skill in this repo (then sieve install)",
+  "  sieve extensions   list the extensions Sieve knows (optional parts outside the core), and whether each is on here",
+  "  sieve extensions on|off <name>   switch one on or off in this repo, then install the hooks",
   "  sieve app [--port N]   start the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given; 0 picks a free one)",
   "  sieve changes   list the recorded changes, oldest first, with the approved item each was for, and the linked commits",
   "  sieve changes --item <number or words>   the code changes (with diffs, and the code ids they touched) and commits for one approved item",
@@ -372,6 +376,48 @@ function skills(project: string, env: NodeJS.ProcessEnv, config: Config, words: 
   return 0;
 }
 
+/**
+ * `sieve extensions`: every extension Sieve knows here, on or off. `sieve extensions on|off <name>` switches one in the
+ * repo's layer (checked first) and installs the hooks at once, since an extension can add events of its own.
+ */
+function extensions(project: string, env: NodeJS.ProcessEnv, words: string[], print: Print): number {
+  const [sub, name] = words;
+  if (sub === "on" || sub === "off") {
+    if (!name) {
+      print(USAGE);
+      return 2;
+    }
+    const result = writeExtensionSwitch(project, env, name, sub === "on", checkConfig);
+    if (result.problems.length) {
+      for (const problem of result.problems) print(`✗ ${problem}`);
+      print(`sieve extensions: nothing changed in ${result.file}.`);
+      return 1;
+    }
+    print(`sieve extensions: ${name} is now ${sub} in this repo (${result.file}).`);
+    let config: Config;
+    try {
+      config = loadConfig(project, env);
+    } catch (error) {
+      print(`sieve: ${(error as Error).message}`);
+      return 1;
+    }
+    return install(project, env, config, print);
+  }
+  if (sub !== undefined) {
+    print(USAGE);
+    return 2;
+  }
+  const found = findExtensions(project, env);
+  for (const e of found) {
+    const how = e.source === "shipped" ? "ships with Sieve" : e.source === "path" ? e.dir : "not found";
+    print(`${e.enabled ? "on " : "off"}  ${e.name}  ${e.what}  (${how}${e.switchedBy ? `; switched in ${e.switchedBy}` : ""})`);
+    for (const problem of e.problems) print(`       ✗ ${problem}`);
+  }
+  const on = found.filter((e) => e.enabled).length;
+  print(`sieve extensions: ${found.length} ${found.length === 1 ? "extension" : "extensions"}, ${on} on here.`);
+  return 0;
+}
+
 /** The app's default port: any free one would do; a fixed one keeps the address the same between runs. */
 const APP_PORT = 7341;
 /** The apps this process started (the command keeps running while one is open). */
@@ -411,11 +457,12 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules", "skills", "changes", "where", "units"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units"].includes(command ?? "")) {
     print(USAGE);
     return 2;
   }
   if (command === "check") return check(project, env, print);
+  if (command === "extensions") return extensions(project, env, words.slice(1), print);
   let config: Config;
   try {
     config = loadConfig(project, env);

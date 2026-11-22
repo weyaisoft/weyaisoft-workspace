@@ -12,6 +12,7 @@ import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { loadConfig, pattern, type Config } from "./config.js";
 import { startedDirectly } from "./entry.js";
+import { eventParts, extensionPart } from "./extensions.js";
 import { judge, type Offered } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as atlas from "./parts/atlas.js";
@@ -52,7 +53,8 @@ export interface HookContext {
   again?: (event: string) => Promise<HookOutput>;
 }
 
-interface Part {
+/** One part of Sieve's work at the events it handles. An extension's code exports its parts in this shape. */
+export interface Part {
   /** Text for the agent, or { block } to stop the owner's message before it reaches the agent (a skill not allowed). */
   onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | { block: string } | Promise<string>;
   /** Before a tool call: the reason to stop it, or null; or a warning that lets it through; or context for the agent. */
@@ -278,10 +280,11 @@ export async function handle(
   const deadlineMs = options.deadlineMs ?? (background ? backgroundDeadline(config) : deadline(config, event));
   const ctx: HookContext = { deadlineMs, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
   ctx.again = (other) => handle({ ...input, hook_event_name: other }, env, post, { deadlineMs });
-  const names = (background ? config.hooks.background?.[event] : config.hooks.parts[event]) ?? [];
+  const names = eventParts(config, event, background);
   for (const name of names) {
-    const part = PARTS[name];
     try {
+      // The core's parts, then a switched-on extension's (loaded from its code only when one of its parts runs).
+      const part = PARTS[name] ?? (await extensionPart<Part>(config, name));
       if (!part) throw new Error(`hooks.json names a part "${name}" that Sieve doesn't have`);
       if (event === "PreToolUse" && part.onTool) {
         const reason = part.onTool(config, folder, input, ctx);

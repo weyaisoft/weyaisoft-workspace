@@ -21,5 +21,6 @@
     "mode": "all_except",
     "list": [],
     "suggest": true
-  }
+  },
+  "extensions": {}
 }

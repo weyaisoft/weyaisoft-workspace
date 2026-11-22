@@ -335,6 +335,23 @@
         changed instead, and uses a map a repo keeps in its CLAUDE.md); changes made by shell commands aren't in the
         end-of-turn reminder (only file tools carry paths; the commit check sees them through git); the app's Rules
         page doesn't show the new fields.
+- [ ] Extensions: the old system's missing checks, outside the core, switched on or off per repo (owner approved,
+      2026-11-22: "we should do those 2 first but as extensions not part of core and can be toggled on or off"; read
+      back as three items, built in order, each test first in its own PR). Found by comparing with the reference
+      repository (its stage docs, plans and code).
+      - [x] 1. The extension slot (`src/extensions.ts`; `docs/design/core-config.md`, "4. Extending it"). A folder with
+            `extension.json`, its code and its own settings, rules and instructions; shipped in `packages/core/extensions/`
+            or named by `path`; switched by `settings.extensions.<name>.enabled`, every one off in a new repo. While on,
+            its config is a layer after the core's and its parts run after the core's (the change memory stays last
+            before a tool). `sieve check` checks every extension, on or off; `sieve extensions [on|off <name>]` and the
+            app's Extensions page list and switch, installing the hooks at once. Tests: `extensions.test.ts` in core,
+            cli and app (16). The "SemAtlas as an extension" design wording was never this: SemAtlas stays a core part.
+      - [ ] 2. Extension `evidence`: test, build and lint runs judged by the runner's own summary line; a "done" or
+            "tests pass" claim at the end of a turn checked against them, reported, never blocking; tasks and facts with
+            no run behind them shown as claimed. The old system's faults as test cases.
+      - [ ] 3. Extension `guards`: force-push, history rewrite, writes outside the repo (scratch and temp allowed), more
+            than three sub-agents or delegates at once, and detached runs, stopped before the tool; the owner's yes to a
+            read-back lets one stopped call through.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
