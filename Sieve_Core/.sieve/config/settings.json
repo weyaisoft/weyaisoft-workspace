@@ -5,6 +5,12 @@
   "extensions": {
     "evidence": {
       "enabled": true
+    },
+    "guards": {
+      "enabled": true
     }
+  },
+  "guards": {
+    "allowed_paths": ["D:\\scratch", "/tmp/claude-1000"]
   }
 }

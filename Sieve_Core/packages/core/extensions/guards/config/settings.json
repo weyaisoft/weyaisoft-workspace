@@ -1,0 +1,11 @@
+{
+  "guards": {
+    "force_push": true,
+    "history_rewrite": true,
+    "outside_writes": true,
+    "allowed_paths": [],
+    "delegates": true,
+    "delegate_limit": 3,
+    "detached": true
+  }
+}

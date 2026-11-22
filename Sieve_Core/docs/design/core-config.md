@@ -98,6 +98,31 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     extension saw are judged. Settings `evidence.claims`,
     `evidence.brief`. Not caught: changes made by shell commands (only file tools are counted; `edit_with_tools` stops
     shell edits anyway); a claim worded outside the patterns.
+  - **guards** (owner approved, 2026-11-22; the hard rules in CLAUDE.md): before a tool call it stops a force-push
+    (`--force`, `-f` in a flag group, `--force-with-lease`, `--mirror`, a `+refspec`, `gh api` forcing a ref; after
+    `cd`, `&&`, `;` and with `git -C`); a history rewrite (`filter-branch`, `filter-repo`, BFG, `reflog expire` or
+    `delete`, `update-ref -d` on a branch); a write outside the project (the file tools by their path; shell commands
+    by their redirections and the common writing commands, `cd` and `Set-Location` followed in order); an Agent or
+    T3 `delegate_task` call while three are running; and a detached run (`nohup`, `setsid`, `disown`, `screen -dm`,
+    `tmux new -d` always; a single `&`, `start /b` or `Start-Process` without `-Wait` unless the same command waits for
+    it), also in the code of a sub-agent's or delegate's brief. Rebase, `commit --amend` and `reset --hard` pass: they
+    move only this checkout's branch, publishing the result needs a force-push (stopped), and the old commits stay in
+    the reflog (whose clearing is stopped). Writes may go to the project, the system's temp folder (Claude Code's
+    scratchpad is in it), `~/.claude/projects/*/memory/` and `~/.claude/plans/`, and `guards.allowed_paths`. Running
+    sub-agents and delegates are counted from the session's transcript and its sub-agents' (a background launch runs
+    until Claude Code's `<task-notification>` or T3's "Delegated task ... [status]" names it), plus the calls the guard
+    let through whose result hasn't come (foreground agents, parallel calls). A stopped call is kept in the session's
+    `guards.json` by its tool and a hash of its input (`guard-` and 8 hex digits); once the owner confirms a read-back
+    naming that id, later than the stop (`readback.json`), the same call goes through once. Settings
+    `guards.force_push`, `history_rewrite`, `outside_writes`, `allowed_paths`, `delegates`, `delegate_limit` (3, the
+    owner's rule), `detached`; a layer may also switch a rule off. Its rules carry no core `checks`, so `rulecheck`
+    doesn't run its patterns again. Not caught: a relative path after a `cd` the guard can't resolve (a variable),
+    writes by programs it doesn't know (`git clone` into another folder, `npm install -g`, a script's own writes),
+    PowerShell's backtick-escaped quotes (read as plain quotes), `Win32_Process Create` and
+    `[Diagnostics.Process]::Start`, a detached run asked for in a brief's prose rather than its code, an agent resumed
+    with SendMessage or started by the Workflow tool, and two parallel calls whose hooks run at the same moment. Stopped
+    though harmless: a `Start-Process` the command ends with `Stop-Process` rather than waits for, and opening a file or
+    URL with `Start-Process`; the owner's read-back lets such a call through.
 
 ### 5. Testing it
 

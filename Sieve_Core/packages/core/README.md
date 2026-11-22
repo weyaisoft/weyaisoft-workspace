@@ -34,7 +34,10 @@ What it does, at Claude Code's hook moments:
   <name>`, or the app). A new repository starts with every one off. Sieve ships its own in `extensions/`; another is
   named by its folder. Shipped: `evidence`, which checks "tests pass", "builds" and "done" claims against the test,
   build and lint runs (judged by the runner's own summary line), reports the ones the runs don't back, and lists work
-  marked done with no passing run behind it.
+  marked done with no passing run behind it; and `guards`, which stops a force-push, a history rewrite, a write
+  outside the repository (temp, Claude Code's memory and listed paths allowed), more than three sub-agents or
+  delegates at once, and a detached run, before the tool runs. The owner's yes to a read-back naming a stopped call
+  lets that one call through.
 
 Configuration is in three layers (the core's files in `config/`, the user's `~/.sieve/config/`, the repository's
 `.sieve/config/`), with a switched-on extension's settings and rules as a layer after the core's. Models are called only through a cliproxy on the same machine, never with a provider API key.

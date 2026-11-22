@@ -1,0 +1,233 @@
+{
+  "rules": [
+    {
+      "id": "guards_force_push",
+      "what": "No force-push: git push with --force, -f (alone or among other short flags), --force-with-lease or --mirror, a +refspec, or a GitHub API call forcing a ref, in Bash or PowerShell, also after cd, && or ; and with git -C. Stopped before the tool; the owner's yes to a read-back naming the stopped call lets that one call through.",
+      "source": "extension guards; CLAUDE.md hard rules (\"No force-push, no history rewrite\"); owner, 2026-11-22",
+      "moments": ["before_tool"],
+      "needs_user_rule": false,
+      "patterns": ["guards.force_push"]
+    },
+    {
+      "id": "guards_history_rewrite",
+      "what": "No history rewrite: git filter-branch, git filter-repo, the BFG cleaner, git reflog expire or delete, and git update-ref -d on a branch are stopped. A rebase, an amend and a reset --hard pass: they move only this checkout's branch, so on an unpushed branch they are ordinary work, publishing a rewritten branch needs a force-push (stopped), and the old commits stay in the reflog (whose clearing is stopped).",
+      "source": "extension guards; CLAUDE.md hard rules (\"No force-push, no history rewrite\"); owner, 2026-11-22",
+      "moments": ["before_tool"],
+      "needs_user_rule": false,
+      "patterns": ["guards.history_rewrite"]
+    },
+    {
+      "id": "guards_outside_writes",
+      "what": "No writes outside the repository except scratch and temp: the file tools (Write, Edit, MultiEdit, NotebookEdit) may write in the project folder, the system's temp folder (Claude Code's scratchpad is in it), Claude Code's memory folders (~/.claude/projects/*/memory/) and plans (~/.claude/plans/), and the paths settings.guards.allowed_paths lists. Shell commands are checked as a best effort: redirections and the common writing commands (cp, mv, tee, mkdir, rm, Set-Content, Out-File, Copy-Item, curl -o and the like) with a target outside.",
+      "source": "extension guards; CLAUDE.md hard rules (\"No writes outside this repository except scratch and temp\"); owner, 2026-11-22",
+      "moments": ["before_tool"],
+      "needs_user_rule": false,
+      "patterns": ["guards.writing_command", "guards.copy_command", "guards.download_command"]
+    },
+    {
+      "id": "guards_delegates",
+      "what": "At most three sub-agents or delegates at once (settings.guards.delegate_limit): an Agent call or a T3 delegate_task while that many are running is stopped. Running: a call let through whose result hasn't come, and a background launch with no task notification yet (read from the session's transcript and its sub-agents' transcripts).",
+      "source": "extension guards; the limit is the owner's rule in CLAUDE.md's hard rules (\"At most three sub-agents or delegates at once\"); owner, 2026-11-22",
+      "moments": ["before_tool"],
+      "needs_user_rule": false,
+      "patterns": ["guards.delegate_tool", "guards.task_notification", "guards.delegate_done", "guards.still_running"]
+    },
+    {
+      "id": "guards_detached",
+      "what": "No detached runs: nohup, setsid, disown, screen -dm and tmux new -d are stopped; a single & after a command, start /b and Start-Process without -Wait are stopped unless the same command waits for them (wait, Wait-Process, .WaitForExit()). Checked in commands and in the code of a sub-agent's or delegate's brief. Claude Code's own run_in_background is a tracked task, so it passes.",
+      "source": "extension guards; CLAUDE.md hard rules (\"long runs are the delegate's own tracked task, never detached\"); owner, 2026-11-22",
+      "moments": ["before_tool"],
+      "needs_user_rule": false,
+      "patterns": ["guards.detached", "guards.background", "guards.waits"]
+    }
+  ],
+  "patterns": {
+    "guards.force_push": {
+      "what": "A force-push: git (with any -C, -c or --options) push and, before the next ; & | or line, --force, --force-with-lease, a short flag group with f, --mirror or a +refspec; or gh api forcing a git ref. Run on the command with quoted text that holds spaces or ; & | < > blanked, so a commit message can't match.",
+      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+push\\b[^;&|\\n]*?\\s(?:--force(?:-with-lease)?(?![\\w-])|-[a-zA-Z]*f[a-zA-Z]*(?![\\w-])|--mirror(?![\\w-])|['\"]?\\+[^\\s;&|'\"]+)|\\bgh\\s+api\\b[^;&|\\n]*\\bgit/refs\\b[^;&|\\n]*\\bforce=true\\b",
+      "flags": "",
+      "must_match": [
+        "git push --force",
+        "git push -f origin main",
+        "git push origin main --force-with-lease",
+        "git push --force-with-lease=main:abc123 origin main",
+        "git push origin +main",
+        "git push origin +HEAD:refs/heads/main",
+        "cd /d/Projects/repo && git push -uf origin feature",
+        "git -C D:\\Projects\\x push --force",
+        "git -C \"\" push --force origin main",
+        "Set-Location D:\\x; git push origin main -f",
+        "git push --mirror",
+        "gh api -X PATCH repos/o/r/git/refs/heads/main -f sha=abc -F force=true"
+      ],
+      "must_not_match": [
+        "git push origin main",
+        "git push -u origin sieve/guards",
+        "git push --follow-tags origin main",
+        "git push origin feature-fix",
+        "git push --force-if-includes origin main",
+        "git push origin main && echo -f",
+        "git fetch --force origin",
+        "git push origin :old-branch",
+        "gh api repos/o/r/git/refs/heads/main"
+      ]
+    },
+    "guards.history_rewrite": {
+      "what": "Rewriting history: git filter-branch or filter-repo, git reflog expire or delete, git update-ref -d on a branch (refs/heads/ or HEAD), git-filter-repo, the BFG cleaner. Rebase, commit --amend and reset --hard are not in it (see the rule's reason).",
+      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+(?:(?:filter-branch|filter-repo)(?!\\s+--(?:version|help)\\b)|reflog\\s+(?:expire|delete)|update-ref\\b[^;&|\\n]*\\s-d\\s+(?:--\\s+)?(?:refs/heads/|HEAD\\b))|\\bgit-filter-repo\\b|\\bbfg(?:[\\w.-]*\\.jar)?\\s+--?[a-z]",
+      "flags": "",
+      "must_match": [
+        "git filter-branch --tree-filter 'rm -f secrets.txt' HEAD",
+        "git filter-repo --path secrets.txt --invert-paths",
+        "git reflog expire --expire=now --all",
+        "git reflog delete HEAD@{1}",
+        "git update-ref -d refs/heads/feature",
+        "cd repo; git -C sub update-ref -d refs/heads/main",
+        "git -c core.quotepath=off filter-branch -f --index-filter x",
+        "git-filter-repo --analyze",
+        "java -jar bfg-1.14.0.jar --strip-blobs-bigger-than 100M"
+      ],
+      "must_not_match": [
+        "git rebase origin/main",
+        "git rebase --onto main topic~2 topic",
+        "git commit --amend --no-edit",
+        "git reset --hard origin/main",
+        "git reflog",
+        "git reflog show --date=iso",
+        "git update-ref refs/heads/topic HEAD",
+        "git update-ref -d refs/remotes/origin/old",
+        "git log --grep=filter-branch",
+        "git branch -d merged-topic",
+        "git filter-repo --version 2>&1 | head -1",
+        "git filter-branch --help"
+      ]
+    },
+    "guards.detached": {
+      "what": "A run meant to outlive its shell, stopped whatever follows: nohup or setsid in command position, disown, screen -dm, tmux new -d. Each needs a command after it, so a brief that only names them (`nohup`) doesn't match. Run on the command with quoted text that holds spaces or ; & | < > blanked and heredocs taken out.",
+      "regex": "(?:^|[;&|({\\n])\\s*(?:\\w+=\\S*\\s+)*(?:sudo\\s+)?(?:nohup|setsid)\\s+[^\\s;&|)`]|[;&|\\n]\\s*disown\\b|(?:^|\\n)\\s*disown\\s+-?%?\\w|\\bscreen\\s+(?:-\\w*d\\w*m|-d\\s+-m)|\\btmux\\s+new(?:-session)?\\b[^;&|\\n]*\\s-d\\b",
+      "flags": "im",
+      "must_match": [
+        "nohup node server.js > server.log 2>&1 &",
+        "FOO=1 nohup ./run.sh",
+        "cd x; nohup python train.py",
+        "setsid -f node watcher.js",
+        "long-task & disown",
+        "disown -h %1",
+        "screen -dmS work ./run.sh",
+        "tmux new-session -d -s work ./run.sh"
+      ],
+      "must_not_match": [
+        "echo nohup",
+        "grep -rn nohup scripts/",
+        "nohup",
+        "disown",
+        "screen -ls",
+        "tmux attach -t work",
+        "npm run dev &"
+      ]
+    },
+    "guards.background": {
+      "what": "A run started in the background, stopped unless the same command waits for it (guards.waits): a single & after a command on the same line (not &&, &>, >&, |&, an escaped \\&, or PowerShell's call operator, which starts a line or follows = ( { or ;), start /b, and Start-Process or saps in command position without -Wait. Each needs a command, so a brief that only names them (`&`, `Start-Process`) doesn't match. Found replaying 252,025 real commands (2026-11-22): every PowerShell & hit was the call operator at a line's start.",
+      "regex": "[^\\s;&|({\\n>=,`\\\\][ \\t]*&(?![&>`\\d])|\\bstart\\s+(?:\"\"\\s+)?/b\\s+[^\\s;&|`]|(?:^|[;&|({\\n=])\\s*(?:Start-Process|saps)\\b(?![^;|\\n]*\\s-Wait\\b)\\s+[^\\s;|`]",
+      "flags": "im",
+      "must_match": [
+        "npm run dev &",
+        "node server.js > out.log 2>&1 &",
+        "sleep 600 & echo started",
+        "(cd app && npm start &)",
+        "(npm install --silent > /dev/null 2>&1 &) ; cat package.json",
+        "cmd /c start /b node server.js",
+        "start \"\" /b node server.js",
+        "Start-Process node -ArgumentList server.js",
+        "Start-Process -FilePath node -NoNewWindow",
+        "$p = Start-Process ssh -ArgumentList x -PassThru",
+        "try {\n  Start-Process -FilePath x.exe }"
+      ],
+      "must_not_match": [
+        "npm test && npm run build",
+        "node x.js > out.log 2>&1",
+        "make &> build.log",
+        "ls |& tee out.txt",
+        "& git status",
+        "$out = & git status",
+        "if ($a) { & git status }",
+        "Set-Location D:\\x\n& $py -m pytest -x",
+        "gh api repos/o/r/issues?state=all\\&per_page=1",
+        "Start-Process node -ArgumentList server.js -Wait",
+        "Start-Process -Wait -FilePath msiexec",
+        "grep -n Start-Process setup.ps1",
+        "&",
+        "2>&1",
+        "start /b",
+        "Start-Process"
+      ]
+    },
+    "guards.waits": {
+      "what": "The command waits for what it started in the background, so it isn't left detached: wait in command position, Wait-Process, .WaitForExit(, Wait-Job, Receive-Job -Wait.",
+      "regex": "(?:^|[;&|({\\n])[ \\t]*wait(?![\\w-])|\\bWait-Process\\b|\\.WaitForExit\\(|\\bWait-Job\\b|\\bReceive-Job\\b[^;|\\n]*\\s-Wait\\b",
+      "flags": "im",
+      "must_match": [
+        "for j in 1 2; do ( npm test ) & done; wait",
+        "a & b & wait; echo done",
+        "$p = Start-Process x -PassThru; $p.WaitForExit()",
+        "Wait-Process -Id $p.Id",
+        "Get-Job | Wait-Job"
+      ],
+      "must_not_match": ["$A wait-for-device 2>/dev/null & sleep 0", "echo waiting", "sleep 5", "adb wait-for-usb-device"]
+    },
+    "guards.writing_command": {
+      "what": "A program or cmdlet (or its alias) that writes, moves or deletes files, as the first word of a command: its targets are checked against the allowed folders.",
+      "regex": "^(?:cp|mv|tee|touch|mkdir|rm|rmdir|ln|install|rsync|scp|truncate|copy|move|del|erase|md|ren|Out-File|Set-Content|Add-Content|Clear-Content|New-Item|ni|Remove-Item|ri|Copy-Item|cpi|Move-Item|mi|Rename-Item|rni|Expand-Archive|Compress-Archive|Export-Csv|Export-Clixml|curl|wget|Invoke-WebRequest|iwr|Invoke-RestMethod|irm)$",
+      "flags": "i",
+      "must_match": ["cp", "mv", "tee", "mkdir", "rm", "Set-Content", "out-file", "New-Item", "Remove-Item", "Copy-Item", "curl", "Invoke-WebRequest"],
+      "must_not_match": ["cat", "Get-Content", "cpio", "ls", "Test-Path", "git", "grep", "Select-String"]
+    },
+    "guards.copy_command": {
+      "what": "A writing command that only writes its destination (the last plain argument, or -Destination, -t or --target-directory): what it copies from may be anywhere.",
+      "regex": "^(?:cp|copy|Copy-Item|cpi|install|rsync|scp|ln)$",
+      "flags": "i",
+      "must_match": ["cp", "Copy-Item", "rsync", "ln"],
+      "must_not_match": ["mv", "Move-Item", "tee", "rm"]
+    },
+    "guards.download_command": {
+      "what": "A download command: only the file it saves to (curl -o or --output, wget -O, --output-document or -P, -OutFile) is a write.",
+      "regex": "^(?:curl|wget|Invoke-WebRequest|iwr|Invoke-RestMethod|irm)$",
+      "flags": "i",
+      "must_match": ["curl", "wget", "Invoke-WebRequest", "iwr"],
+      "must_not_match": ["cp", "Invoke-Expression", "git"]
+    },
+    "guards.delegate_tool": {
+      "what": "A tool that starts a sub-agent or a delegate: Claude Code's Agent tool (Task in older versions) and T3's delegate_task.",
+      "regex": "^(?:Agent|Task|mcp__t3-code__delegate_task)$",
+      "flags": "",
+      "must_match": ["Agent", "Task", "mcp__t3-code__delegate_task"],
+      "must_not_match": ["TaskStop", "SendMessage", "mcp__t3-code__task_status", "mcp__t3-code__task_cancel", "Bash"]
+    },
+    "guards.task_notification": {
+      "what": "Claude Code's notice that a background task stopped, as it is written into the transcript (a queue-operation's content, a queued_command attachment's prompt, or a user entry): its task-id, tool-use-id and status.",
+      "regex": "<task-notification>[\\s\\S]*?</task-notification>",
+      "flags": "",
+      "must_match": [
+        "<task-notification>\n<task-id>a53485714a44a8432</task-id>\n<tool-use-id>toolu_01XVgYffNN8rwPCPdyntDwFe</tool-use-id>\n<status>completed</status>\n</task-notification>"
+      ],
+      "must_not_match": ["A <task-notification> arrives when the workflow completes.", "task-notification"]
+    },
+    "guards.delegate_done": {
+      "what": "T3's notice that a delegated task stopped (written as a queue-operation and a user entry): its task id, its title, and its status in brackets.",
+      "regex": "Delegated task (\\S+) \\(.*?\\) \\[([a-z_ ]+)\\]",
+      "flags": "",
+      "must_match": [
+        "Delegated task node:delegated-task:command%3Amcp%3Af46a5dbb%3Adelegate-task%3A07603527 (Lane 2 build: HUD tools (issue 196)) [completed]: (report cut)",
+        "Delegated task node:delegated-task:f7eaf1f1 (Review A) [failed]:"
+      ],
+      "must_not_match": ["Delegated task started", "mcp__t3-code__delegate_task"]
+    },
+    "guards.still_running": {
+      "what": "A status that says a task is still going (anything else in a notification or a result ends it): T3's delegate_task answers \"running\" when it starts one in the background.",
+      "regex": "^(?:running|pending|queued|started|in_progress|working|waiting)$",
+      "flags": "i",
+      "must_match": ["running", "pending", "in_progress"],
+      "must_not_match": ["completed", "failed", "stopped", "killed", "cancelled", "async_launched"]
+    }
+  }
+}
