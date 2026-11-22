@@ -45,8 +45,8 @@ fn ann(revision: u64) -> Value { value("rooms.main", "layout.width", "personal",
 fn locale() -> Value { value("rooms.main", "layout.width", "locale", json!({"locale":"en-GB"}), json!(1200), 1) }
 /// Replaces the loaded override (revision 3), switching it off and keeping its value.
 fn opacity_off() -> Value { value("header", "appearance.opacity", "override", json!({"enabled":false}), json!(90), 4) }
-/// Replaces the loaded system limit (revision 1).
-fn system_limit() -> Value { value("*", "logic.max_nodes", "system", json!({}), json!(801), 2) }
+/// Replaces the loaded system queue policy (revision 1). A platform limit has no stored system value (REQ-0010 step 4).
+fn system_policy() -> Value { value("*", "logic.queue_policy", "system", json!({}), json!("drop_newest"), 2) }
 fn set(value: Value, replaces: Option<u64>) -> Value { json!({"value":value,"replaces_revision":replaces}) }
 fn reset(v: &Value, revision: u64) -> Value {
     let mut r = json!({"capsule":v["capsule"],"setting":v["setting"],"scope":v["scope"],"revision":revision});
@@ -99,14 +99,14 @@ fn personal_shared_locale_and_override_values_are_saved_and_read_back() {
     let mut store = loaded();
     assert_eq!(personal(&store, "owner"), vec![owner()], "a value loaded with the world is a stored row");
     apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None), set(locale(), None),
-        set(opacity_off(), Some(3)), set(system_limit(), Some(1))], vec![])).unwrap();
+        set(opacity_off(), Some(3)), set(system_policy(), Some(1))], vec![])).unwrap();
     assert_eq!(store.metadata.revision, 1);
     // Ticket 1596: a read with no person holds no personal values; a person's read adds only their own.
     assert_eq!(stored(&store, Some("rooms.main"), None), sorted(vec![shared(), locale()]));
     assert_eq!(personal(&store, "ann"), vec![ann(1)]);
     assert_eq!(stored(&store, Some("rooms.main"), Some("ann")), sorted(vec![shared(), ann(1), locale()]));
     assert_eq!(stored(&store, Some("header"), None), vec![opacity_off()], "the replaced override keeps one row");
-    assert_eq!(stored(&store, Some("*"), None), vec![system_limit()], "the replaced system value keeps one row");
+    assert_eq!(stored(&store, Some("*"), None), vec![system_policy()], "the replaced system value keeps one row");
     let all = stored(&store, None, None);
     assert_eq!(all.len(), 5, "three loaded non-personal values (two replaced) and two new ones: {all:?}");
     assert!(all.contains(&baseline("examples/valid/secret-setting-value.json")), "a secret value keeps its flag");
@@ -172,12 +172,12 @@ fn a_reset_removes_one_value_and_no_restart_brings_it_back() {
 fn stale_replacements_and_resets_are_refused_with_nothing_written() {
     let mut store = loaded();
     apply(&mut store, change(0, vec![set(ann(1), None)], vec![])).unwrap();
-    let new_limit = value("*", "logic.max_nodes", "system", json!({}), json!(801), 1);
+    let new_policy = value("*", "logic.queue_policy", "system", json!({}), json!("drop_newest"), 1);
     let stale = [
         ("R_REPLACES_REVISION", change(1, vec![set(shared(), None), set(ann(1), None)], vec![])),
         ("R_REPLACES_REVISION", change(1, vec![set(shared(), None), set(ann(3), Some(2))], vec![])),
         ("R_RESET_REVISION", change(1, vec![set(shared(), None)], vec![reset(&ann(1), 2)])),
-        ("R_REPLACES_REVISION", change(1, vec![set(shared(), None), set(new_limit, None)], vec![])),
+        ("R_REPLACES_REVISION", change(1, vec![set(shared(), None), set(new_policy, None)], vec![])),
         ("R_DUPLICATE_SETTING", change(1, vec![set(shared(), None), set(ann(2), Some(1))], vec![reset(&ann(1), 1)])),
     ];
     let restarted = restarts(&mut store);
@@ -202,10 +202,10 @@ fn stale_replacements_and_resets_are_refused_with_nothing_written() {
 fn a_restarted_session_checks_against_the_stored_values() {
     let mut store = loaded();
     apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None), set(locale(), None),
-        set(opacity_off(), Some(3)), set(system_limit(), Some(1))], vec![reset(&owner(), 1)])).unwrap();
+        set(opacity_off(), Some(3)), set(system_policy(), Some(1))], vec![reset(&owner(), 1)])).unwrap();
     let opacity_on = value("header", "appearance.opacity", "override", json!({"enabled":true}), json!(80), 5);
     let next = dry(change(1, vec![set(ann(2), Some(1)), set(opacity_on, Some(4))],
-        vec![reset(&shared(), 1), reset(&locale(), 1), reset(&system_limit(), 2)]));
+        vec![reset(&shared(), 1), reset(&locale(), 1), reset(&system_policy(), 2)]));
     let warm = apply_change_set(&mut store, "next", &next, &mut NoMeter).unwrap();
     let docs = materialize(store.rows()).unwrap();
     let full = report(&Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs)).check_documents(&[("next", &next)], 1));
@@ -273,7 +273,7 @@ fn a_generated_value_source_name_collision_writes_nothing() {
     assert!(error.contains("R_DOCUMENT_NAME") && error.contains("collision@1.set[0].value"), "{error}");
     assert!(store == before);
     assert_eq!(store.cache.revision(), Some(0), "the refusal keeps the warm session");
-    apply_change_set(&mut store, "collision", &change(0, vec![set(system_limit(), Some(1))], vec![]).to_string(), &mut NoMeter).unwrap();
+    apply_change_set(&mut store, "collision", &change(0, vec![set(system_policy(), Some(1))], vec![]).to_string(), &mut NoMeter).unwrap();
     apply_change_set(&mut store, "distinct", &change(1, vec![set(shared(), None)], vec![]).to_string(), &mut NoMeter).unwrap();
     assert_eq!(stored(&store, Some("rooms.main"), Some("owner")), sorted(vec![shared(), owner()]));
     assert_eq!(store.metadata.revision, 2);
