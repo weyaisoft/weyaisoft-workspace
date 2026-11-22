@@ -28,7 +28,8 @@ export const NEEDS: Record<string, Table[]> = {
   rollback_plan: [...WORLD, 'log'],
   record_live_state: ['capsules', 'settings', 'image', 'live', 'counters'],
   settle_request: ['requests'],
-  request_effects: ['counters'],
+  // A save_file request's file is bounded by the world's data.file_bytes, platform.settings's value (REQ-0010 step 4).
+  request_effects: ['capsules', 'counters'],
   load_world_batch: WORLD,
   adopt_shipped_core: WORLD,
   persist_checked_state: WORLD,
