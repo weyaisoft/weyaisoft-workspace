@@ -105,6 +105,12 @@
             Every item quotes the exact words it came from; one whose words aren't there is dropped. A failed pass is
             announced and the same text read next time. Live trial on this session: 16 items in 23 s, none dropped.
             Still to do: when a rule applies and which moment checks it (Rules bucket) is not yet filled.
+            A report of what isn't done is not a commitment (2026-11-22). Found live: the agent's list of known gaps
+            ("I haven't yet measured...") was filed as its promise and reported at Stop as left undone. The reader is
+            now told a commitment needs someone to say it will be done or be told to do it. Scored live with
+            `tools/score-reading.mjs` on `tools/reading-commitment-cases.json`, 5 runs each: before, 40 of 50 on the
+            cases it was shaped on ("Remaining:" 0 of 5, "Not done:" 2 of 5); after, 50 of 50, and 40 of 40 on 8
+            wordings written beforehand and not used to shape it (which already passed: they guard real promises).
       - [x] 4. The brief (2026-11-21): at SessionStart the agent gets what is still live in the buckets (where things
             stand, goals, open questions, current decisions with reasons, outstanding work, what went wrong), every
             live item; before each owner message only what is new since the last brief. Settled
