@@ -113,6 +113,26 @@ describe("the reading pass", () => {
     expect(calls[0]!.system).toMatch(/saying what isn't done yet [\s\S]* is not a commitment/i);
   });
 
+  // Found 2026-11-22 (and by the old system, link plan C2): what the owner types while the agent is busy is stored as a
+  // queued_command attachment, not a user entry, and is almost never written again as one (37 exact repeats in 1,044
+  // across this PC's transcripts), so the reading pass never read it. Only origin "human" is the owner: task notices,
+  // a lead's relayed messages ("peer", or no origin), CI events and delegate results are not.
+  it("reads what the owner typed while the agent was busy, and nothing else that was queued", async () => {
+    const queued = (prompt: string, extra: Record<string, unknown>) =>
+      appendFileSync(transcript, `${JSON.stringify({ type: "attachment", isSidechain: false, attachment: { type: "queued_command", prompt, ...extra } })}\n`);
+    said(["owner", "build the lock"], ["agent", "Building the lock now."]);
+    queued("also add a test for two hooks at once", { commandMode: "prompt", origin: { kind: "human" }, humanTurn: true });
+    queued("<task-notification>\n<status>completed</status>\n</task-notification>", { commandMode: "task-notification", origin: { kind: "task-notification" } });
+    queued("New instruction from your lead: stop at 20.", { commandMode: "prompt", origin: { kind: "peer" } });
+    queued("Lead: read their results now.", { commandMode: "prompt" });
+    said(["agent", "Added the test too."]);
+    await stop(proxy(JSON.stringify({ items: [], updates: [], current_state: "" })));
+    const user = calls[0]!.user;
+    expect(user).toContain("[O2] also add a test for two hooks at once");
+    expect(user).toContain("[A2] Added the test too.");
+    expect(user).not.toMatch(/task-notification|stop at 20|read their results/);
+  });
+
   it("reads only what is new since the last pass, and calls no model when nothing is", async () => {
     said(["owner", "ok use redis for the cache"], ["agent", "I'll add the cache module and its tests. Should I rename reports.py?"]);
     await stop(proxy(JSON.stringify(ITEMS)));

@@ -49,7 +49,18 @@ export interface BucketItem {
   history: { at: string; status: string; session: string; quote?: string }[];
 }
 
-type Entry = { type?: string; isMeta?: boolean; isSidechain?: boolean; message?: { content?: string | { type?: string; text?: string }[] } };
+type Content = string | { type?: string; text?: string }[];
+type Entry = {
+  type?: string;
+  isMeta?: boolean;
+  isSidechain?: boolean;
+  message?: { content?: Content };
+  /** What the owner types while the agent is busy is stored as a queued_command attachment, not a user entry. */
+  attachment?: { type?: string; prompt?: Content; origin?: { kind?: string } };
+};
+
+const textOf = (content: Content | undefined): string =>
+  typeof content === "string" ? content : Array.isArray(content) ? content.filter((p) => p?.type === "text" && p.text).map((p) => p.text).join("\n") : "";
 
 /** The owner's and the agent's words in the transcript after `offset`, and the offset to read from next time. */
 export function readSegments(path: string, offset: number): { segments: Segment[]; next: number } {
@@ -82,10 +93,12 @@ export function readSegments(path: string, offset: number): { segments: Segment[
       continue;
     }
     if (e.isSidechain || e.isMeta) continue;
-    const content = e.message?.content;
-    const words = typeof content === "string" ? content : Array.isArray(content) ? content.filter((p) => p?.type === "text" && p.text).map((p) => p.text).join("\n") : "";
+    // A queued message is the owner's only when Claude Code marks it typed by a human: task notices, a lead's relayed
+    // messages ("peer", or no origin), CI events and delegate results are queued too (found over this PC's transcripts).
+    const queuedByOwner = e.type === "attachment" && e.attachment?.type === "queued_command" && e.attachment.origin?.kind === "human";
+    const words = queuedByOwner ? textOf(e.attachment?.prompt) : textOf(e.message?.content);
     if (!words.trim()) continue;
-    if (e.type === "user") {
+    if (e.type === "user" || queuedByOwner) {
       if (/^\s*(<|Caveat:|\[Request interrupted)/.test(words)) continue;
       segments.push({ key: `O${++owners}`, role: "owner", text: words.trim() });
     } else if (e.type === "assistant") {
