@@ -337,6 +337,28 @@ test('FAIL-0112: an agent gives a program an input, so a list op runs it per ite
   expect([taken.isError, taken.content[0].text]).toEqual([true, `${amountOf} already has an output named out; an input needs a name of its own.`])
 })
 
+// Issue 964: change_variable's value input took at most 16,384 bytes, though the store and the runtime hold a value up
+// to logic.value_bytes (1 MiB by default), so an app's starting value couldn't be as large as the values it works with.
+// Core 35 names logic.value_bytes on the change effects' value inputs, and the tool script's own input names it too.
+test('#964: change_variable sets a starting value larger than 16,384 bytes', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  const NOTES = { kind: 'list', item: { kind: 'text', max_bytes: 64, format: 'plain' }, max_items: 2000 }
+  const notes = (await ok('add_variable', { attach_to: 'blank.first', name: 'Notes', value_type: NOTES, value: ['first'],
+    intent: 'Keep a long list of notes.', description: 'A starting list of notes far larger than one text input used to take.' })).variable
+  const many = Array.from({ length: 2000 }, (_, i) => `note ${String(i).padStart(4, '0')} kept as a starting value`)
+  expect(JSON.stringify(many).length).toBeGreaterThan(16384)
+  await ok('change_variable', { variable: notes, value: many })
+  expect((await world(t)).capsules.get(notes).logic.op.value).toEqual(many)
+})
+
 test('#742: an agent dates a variable\'s starting value as of a day, changes it, and takes it away; a zone tzdata lacks is refused', async () => {
   const t = await loaded()
   const store = storeOf(t)

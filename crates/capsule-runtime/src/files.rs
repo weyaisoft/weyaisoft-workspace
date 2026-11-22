@@ -177,7 +177,7 @@ pub(crate) fn read(vt: &Json, csv: &Json, text: &str) -> Result<(Vec<Value>, Vec
             return Err(refused_whole(format!("Its header has no {field} column, which every row needs.")));
         }
     }
-    let max = vt["max_items"].as_u64().unwrap_or(u64::MAX) as usize;
+    let max = crate::value::size_bound(vt, "max_items").unwrap_or(u64::MAX) as usize;
     let (mut records, mut refused, mut read) = (vec![], vec![], 0i64);
     for (line, cells) in rows {
         if cells.iter().all(|c| c.trim().is_empty()) { continue; }

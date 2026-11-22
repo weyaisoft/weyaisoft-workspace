@@ -443,10 +443,21 @@ pub(crate) fn integer(v: &Json) -> Option<i64> {
 fn bound(vt: &Json, key: &str) -> Result<Option<i128>, Fault> {
     match &vt[key] {
         Json::Null => Ok(None),
+        // A size bound naming a platform limit (core 35, REQ-0010). The compiler gives the image's ports the world's
+        // value; one a declaration names takes the shipped catalogue's default until the runtime reads the world's
+        // platform.settings (REQ-0010 step 4).
+        Json::Object(o) if o.contains_key("limit") => {
+            let id = o["limit"].as_str().unwrap_or("");
+            crate::limit_default(id).map(|n| Some(i128::from(n))).ok_or_else(|| format!("the descriptor's {key} names {id}, which is no platform limit").into())
+        }
         // Exact for every JSON integer serde_json reads as one; a larger one is read as a float, which as i128 is its
         // whole value, saturating far past any length or value here.
         v => v.as_i64().map(i128::from).or_else(|| v.as_u64().map(i128::from)).or_else(|| v.as_f64().filter(|f| f.fract() == 0.0).map(|f| f as i128)).map(Some).ok_or_else(|| format!("the descriptor's {key} {v} is not a whole number").into()),
     }
+}
+/// A size bound as a whole number, a named platform limit's included, or None when there is none or it isn't one.
+pub(crate) fn size_bound(vt: &Json, key: &str) -> Option<u64> {
+    bound(vt, key).ok().flatten().and_then(|n| u64::try_from(n).ok())
 }
 /// ZoneType describes the zone's shape only in prose (no schema definition owns it), so it stays here, matching the
 /// compiler's types phase.

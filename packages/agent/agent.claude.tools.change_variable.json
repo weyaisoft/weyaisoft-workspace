@@ -42,7 +42,9 @@
         "kind": "optional",
         "of": {
           "kind": "text",
-          "max_bytes": 16384,
+          "max_bytes": {
+            "limit": "logic.value_bytes"
+          },
           "format": "plain"
         }
       },

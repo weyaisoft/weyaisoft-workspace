@@ -117,7 +117,7 @@
  "catalogue-version-no-migration.json": {
   "code": "E_CATALOGUE_MIGRATION",
   "path": ".version",
-  "message": "setting catalogue is at version 15 but has no migration from 14 to 15"
+  "message": "setting catalogue is at version 16 but has no migration from 15 to 16"
  },
  "change-set-bad-capsule.json": {
   "code": "R_UNKNOWN_NAME",
@@ -132,7 +132,7 @@
  "change-set-catalogue-add-since.json": {
   "code": "R_CATALOGUE_ADD_SINCE",
   "path": ".catalogues[0].add[0]",
-  "message": "setting appearance.badge is since 1, not the new version 15"
+  "message": "setting appearance.badge is since 1, not the new version 16"
  },
  "change-set-catalogue-core.json": {
   "code": "R_CATALOGUE_CORE",
@@ -142,12 +142,12 @@
  "change-set-catalogue-migration-held.json": {
   "code": "R_CATALOGUE_MIGRATION_HELD",
   "path": ".catalogues[0].migration",
-  "message": "the world already holds the setting catalogue's migration from 13 to 14"
+  "message": "the world already holds the setting catalogue's migration from 14 to 15"
  },
  "change-set-catalogue-migration-step.json": {
   "code": "R_CATALOGUE_MIGRATION_STEP",
   "path": ".catalogues[0].migration",
-  "message": "the migration must move the setting catalogue from 14 to 15"
+  "message": "the migration must move the setting catalogue from 15 to 16"
  },
  "change-set-catalogue-migration-target.json": {
   "code": "R_UNKNOWN_NAME",
@@ -157,7 +157,7 @@
  "change-set-catalogue-new.json": {
   "code": "R_CATALOGUE_NEW",
   "path": ".catalogues[0]",
-  "message": "there is no new setting catalogue; replaces_version must name the held version 14"
+  "message": "there is no new setting catalogue; replaces_version must name the held version 15"
  },
  "change-set-catalogue-revise-group.json": {
   "code": "R_CATALOGUE_REVISE_GROUP",
@@ -182,7 +182,7 @@
  "change-set-catalogue-stale.json": {
   "code": "R_CATALOGUE_REPLACES_VERSION",
   "path": ".catalogues[0].replaces_version",
-  "message": "setting catalogue replaces version 15, held version 14"
+  "message": "setting catalogue replaces version 16, held version 15"
  },
  "change-set-catalogue-twice.json": {
   "code": "R_CATALOGUE_TWICE",
@@ -197,7 +197,7 @@
  "change-set-catalogue-version-skip.json": {
   "code": "R_CATALOGUE_NEXT_VERSION",
   "path": ".catalogues[0].version",
-  "message": "setting catalogue has version 16, expected 15"
+  "message": "setting catalogue has version 17, expected 16"
  },
  "change-set-component-unraised.json": {
   "code": "R_COMPONENT_UNRAISED",
@@ -372,7 +372,7 @@
  "codes-catalogue-no-migration.json": {
   "code": "R_CATALOGUE_MIGRATION_MISSING",
   "path": ".catalogues[0]",
-  "message": "the setting catalogue's step from 14 to 15 needs a migration, and the world holds none"
+  "message": "the setting catalogue's step from 15 to 16 needs a migration, and the world holds none"
  },
  "codes-delete-wrong-revision.json": {
   "code": "R_DELETE_REVISION",
@@ -1459,11 +1459,6 @@
   "path": ".capsules[0].logic.op.max_effects",
   "message": "may run up to 4 effects, over its max_effects of 3"
  },
- "loop-max-iterations-over.json": {
-  "code": "S_RANGE",
-  "path": ".capsules[2].logic.op.max_iterations",
-  "message": "outside maximum 100000"
- },
  "loop-money-compensation-unbatched.json": {
   "code": "L_LOOP_MONEY",
   "path": ".capsules[0].flow",
@@ -1687,7 +1682,7 @@
  "migration-gap.json": {
   "code": "E_MIGRATION_GAP",
   "path": ".from_version",
-  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 14"
+  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 15"
  },
  "migration-step.json": {
   "code": "E_MIGRATION_STEP",
@@ -3270,9 +3265,9 @@
   "message": "use pins a future component revision"
  },
  "use-max-items-over.json": {
-  "code": "S_RANGE",
+  "code": "T_LIMIT",
   "path": ".capsules[5].logic.op.max_items",
-  "message": "outside maximum 1024"
+  "message": "max_items 2500 is above data.list_items, which is 2499 in this world"
  },
  "use-revision-word.json": {
   "code": "S_ALTERNATIVE",
@@ -3338,5 +3333,15 @@
   "code": "L_WIRE_TYPE",
   "path": ".capsules[0].wires[0]",
   "message": "wire unit.age -> unit.gate joins different value types or units"
+ },
+ "limit-on-group.json": {
+  "code": "A_LIMIT_PLACE",
+  "path": ".capsules[0].values.logic.step_budget",
+  "message": "logic.step_budget is a platform limit, whose world value only platform.settings holds"
+ },
+ "list-over-limit.json": {
+  "code": "T_LIMIT",
+  "path": ".put[0].capsule.state_fields.picks.max_items",
+  "message": "max_items 3000 is above data.list_items, which is 2499 in this world"
  }
 }

@@ -103,3 +103,31 @@ fn the_shopping_pages_list_script_passes_its_cas_test_capsule() {
     let report = Session::new(&image, "en-GB").run_test("cas.tests.shop.add");
     assert_eq!(report["status"], "pass", "{report}");
 }
+
+/// Issue 604: records_find and records_remove took a key of at most 256 bytes, so a record whose text key was longer
+/// could be added but never found or removed. Their key input now names data.text_bytes (core 35, REQ-0010), and a key
+/// field is at most that by T_LIMIT. Here the errands are keyed by their 1,000-byte task text, and a 600-byte task is
+/// added, renamed and dropped by its key.
+#[test]
+fn a_record_with_a_key_longer_than_256_bytes_is_found_and_removed() {
+    let mut docs = compiler_support::world(&["records-and-state"]);
+    let (_, doc) = docs.iter_mut().find(|(n, _)| n.ends_with("records-and-state.json")).unwrap();
+    for c in doc["capsules"].as_array_mut().unwrap().iter_mut().filter(|c| c["id"].as_str().unwrap().starts_with("errands.")) {
+        let mut text = c.to_string().replace("\"max_bytes\":256", "\"max_bytes\":1000");
+        if c["id"] == "errands.list.found" || c["id"] == "errands.list.dropped" {
+            text = text.replace("\"key\":\"id\"", "\"key\":\"task\"");
+        }
+        *c = serde_json::from_str(&text).unwrap();
+    }
+    let bytes = compiler_support::emit(&docs).unwrap_or_else(|r| panic!("a 1,000-byte key: {:?}", compiler_support::reasons(&r)));
+    let image = Image::load(&bytes).unwrap();
+    let mut session = Session::new(&image, "en-GB");
+    let long = "errand ".repeat(86);
+    assert!(long.len() > 600);
+    call(&mut session, "add", &long, "");
+    call(&mut session, "add", "Ring Sam", "");
+    assert_eq!(items(&session).as_array().unwrap().len(), 2);
+    // Dropping by the long task text finds its record and removes it.
+    call(&mut session, "drop", "", &long);
+    assert_eq!(items(&session), json!([{"id":2,"task":"Ring Sam","status":"open"}]));
+}

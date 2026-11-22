@@ -394,7 +394,7 @@ impl<'a> Logic<'a> {
         let times = if o["each"] == true {
             integer(&o["max_items"]).unwrap_or(0.0)
         } else if LIST_CALLS.contains(&self.kind(id)) {
-            integer(&o["value_type"]["max_items"]).unwrap_or(0.0)
+            super::limits::bound(self.w, &o["value_type"]["max_items"]).unwrap_or(0.0)
         } else {
             1.0
         };
@@ -558,7 +558,8 @@ impl<'a> Logic<'a> {
             let key = (to.to_string(), s(&wire["to"]["port"]).to_string());
             if let (Some(a), Some(b)) = (a, b) {
                 supplied.insert(key.clone());
-                if !types::same_type(&a["value_type"], &b["value_type"]) {
+                // The ARC-0007 point 4 ruling: a wire joins when every value its source carries fits its target.
+                if !types::fits(self.w, &a["value_type"], &b["value_type"]) {
                     secret_wire(errors, id, &at, from, to, &a["value_type"], &b["value_type"]);
                 }
             }
@@ -1999,7 +2000,7 @@ impl<'a> Logic<'a> {
                 Some(format!("machine state_variable {variable} must be a variable the machine owns"))
             } else if vt["kind"] != "text" || vt["format"] != "plain" {
                 Some(format!("machine state_variable {variable} must hold plain text"))
-            } else if integer(&vt["max_bytes"]).unwrap_or(0.0) < longest as f64 {
+            } else if super::limits::bound(self.w, &vt["max_bytes"]).unwrap_or(0.0) < longest as f64 {
                 Some(format!("machine state_variable {variable} holds fewer than the {longest} bytes its longest state takes"))
             } else {
                 self.children_of(id)

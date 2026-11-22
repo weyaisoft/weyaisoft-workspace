@@ -377,6 +377,12 @@ pub fn shipped_catalogue_version() -> u64 {
         serde_json::from_str::<Value>(text).ok().and_then(|catalogue| catalogue["version"].as_u64()).expect("the shipped setting catalogue has a version")
     })
 }
+/// A platform limit's default in the setting catalogue this build ships (a setting whose definition has limit, setting
+/// catalogue 15), for a size bound that names it (REQ-0010).
+fn shipped_limit_default(id: &str) -> Option<i64> {
+    let shipped = released_catalogue(shipped_catalogue_version())?;
+    list(&shipped.catalogue["settings"]).iter().find(|d| d["id"] == id && d["limit"].is_object())?["default"].as_i64()
+}
 /// The setting catalogue versions released before the one this build ships, as the embedded
 /// capsuleer-schemas/catalogue/setting-ledger.json records them. A store more than one version behind steps through each
 /// in turn (scripts/dev_store.py's refresh, one checked set per version), so it saves these too on its way to the
@@ -2037,10 +2043,18 @@ fn run_requestable(id: &str) -> Option<Value> {
 /// number within its range, a record holding exactly its fields, each required one present and fitting, and a capsule
 /// the store holds (a folder save's group capsule, BRN-0141).
 fn run_port_fits(store: &impl Backend, vt: &Value, value: &Value) -> bool {
+    // A bound is absent, a number, or (core 35, REQ-0010) {"limit": "<setting id>"}, read as that limit's default in the
+    // shipped setting catalogue, as the runtime reads it; a bound naming no limit fits nothing.
+    let bound = |b: &Value| -> Option<Option<i64>> {
+        if b.is_null() { return Some(None) }
+        if let Some(n) = b.as_i64() { return Some(Some(n)) }
+        Some(Some(shipped_limit_default(b["limit"].as_str()?)?))
+    };
     match vt["kind"].as_str() {
         Some("ref") if vt["to"] == "capsule" => value.as_str().is_some_and(|id| store.capsule(id).is_some()),
-        Some("text") => value.as_str().is_some_and(|text| vt["max_bytes"].as_u64().is_none_or(|max| text.len() as u64 <= max)),
-        Some("int") => value.as_i64().is_some_and(|n| vt["min"].as_i64().is_none_or(|min| n >= min) && vt["max"].as_i64().is_none_or(|max| n <= max)),
+        Some("text") => value.as_str().is_some_and(|text| bound(&vt["max_bytes"]).is_some_and(|max| max.is_none_or(|max| text.len() as i64 <= max))),
+        Some("int") => value.as_i64().is_some_and(|n| bound(&vt["min"]).is_some_and(|min| min.is_none_or(|min| n >= min))
+            && bound(&vt["max"]).is_some_and(|max| max.is_none_or(|max| n <= max))),
         Some("object") => {
             let (Some(fields), Some(given)) = (vt["fields"].as_object(), value.as_object()) else { return false };
             given.keys().all(|k| fields.contains_key(k))

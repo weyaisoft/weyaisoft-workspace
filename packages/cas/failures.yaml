@@ -1113,3 +1113,19 @@ failures:
     status: closed
     fix: 'PR 673: in the Workbench look a plain capsule holding other capsules on a page keeps its handle, and the room for it, out of sight, as the side bar and the rail do; it still moves from its menu'
     test: {file: app/grip-overlap-browser.test.mjs, name: 'at 1440 px on Wholesale in edit mode, every move handle on the page lies inside its own capsule''s outline'}
+  - id: FAIL-0140
+    date: '2026-11-22'
+    kind: schema_gap
+    what_failed: 'The agent tool''s change_variable couldn''t set a starting value larger than 16,384 bytes (issue #964): the change effects'' value and JSON inputs (catalogue/core.json) and the tool script''s own value input were text of 16,384 bytes, a copy of the text limit, though the store and the runtime hold a value up to logic.value_bytes (1 MiB by default). Lifts'' ~700 KB log had to be seeded through apply_change_set instead (PR 951).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 984: core 35 names logic.value_bytes on the change effects'' value and JSON inputs, and packages/agent''s change_variable names it on its value input; a wire joins a narrower source to a wider target (the ARC-0007 point 4 ruling), so a store''s older tool scripts still compile'
+    test: {file: app/convex/agent-logic.test.ts, name: '#964: change_variable sets a starting value larger than 16,384 bytes'}
+  - id: FAIL-0141
+    date: '2026-11-22'
+    kind: schema_gap
+    what_failed: 'records_find and records_remove took a key of at most 256 bytes (catalogue/core.json), while capc accepted a text key field of any size, so a record whose key text was longer could be added with records_put but never found or removed (issue #604).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 984: core 35 names data.text_bytes on records_find''s and records_remove''s key inputs, and T_LIMIT keeps a declared key field within data.text_bytes, so every key a record can hold can be matched'
+    test: {file: crates/capsule-runtime/tests/records.rs, name: a_record_with_a_key_longer_than_256_bytes_is_found_and_removed}

@@ -151,7 +151,11 @@
   "structure.link_to",
   "text.keywords",
   "text.name",
-  "layout.place_contents"
+  "layout.place_contents",
+  "data.list_items",
+  "data.text_bytes",
+  "data.file_bytes",
+  "data.folder_files"
  ],
  "versions": [
   {
@@ -205,6 +209,10 @@
   {
    "version": 14,
    "sha256": "e680ad3f2ed3608acb283ee1a94f8ffe59bdcd46d0e9958f4339fd26c98f2635"
+  },
+  {
+   "version": 15,
+   "sha256": "d28453cb08164721a25183d5d038f625147a420d1ca1f3b6f33da4c995aedf9e"
   }
  ]
 }

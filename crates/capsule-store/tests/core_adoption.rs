@@ -357,3 +357,141 @@ fn exact_shipped_themes_and_tried_themes_are_left_alone() {
     assert_eq!(serde_json::from_str::<Value>(&adopt_shipped_core(&mut store).unwrap()).unwrap(), json!({"adopted":false,"core":shipped_core()["version"]}));
     assert!(store == after, "a repaired world is left alone");
 }
+
+/// The shipped setting catalogue's settings a version added.
+fn settings_since(version: u64) -> Vec<Value> {
+    let (_, text) = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/settings.json")).unwrap();
+    let catalogue: Value = serde_json::from_str(text).unwrap();
+    catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] == version).cloned().collect()
+}
+/// The catalogue text keys setting catalogue 15 added: the new settings' words and each limit's evidence words.
+fn words_since_15() -> Vec<String> {
+    let (_, text) = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/settings.json")).unwrap();
+    let catalogue: Value = serde_json::from_str(text).unwrap();
+    let added: Vec<String> = settings_since(15).iter().map(|s| format!("setting.{}.", s["id"].as_str().unwrap())).collect();
+    let (_, words) = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/text.en-GB.json")).unwrap();
+    let words: Value = serde_json::from_str(words).unwrap();
+    let mut keys: Vec<String> = words["entries"].as_object().unwrap().keys().filter(|k| added.iter().any(|a| k.starts_with(a.as_str()))).cloned().collect();
+    for setting in catalogue["settings"].as_array().unwrap() {
+        for key in ["note_key", "measure_key"] {
+            if let Some(key) = setting["limit"]["evidence"][key].as_str() { keys.push(key.to_string()); }
+        }
+    }
+    keys
+}
+/// packages/agent's documents as main shipped them before core 35 (8b59af7f): change_variable's own value input 16,384
+/// bytes, where the shipped package names logic.value_bytes.
+fn agent_before_35() -> Vec<(String, String)> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/agent");
+    let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+    names.sort();
+    names.into_iter().map(|p| {
+        let name = format!("packages/agent/{}", p.file_name().unwrap().to_string_lossy());
+        let mut doc: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        if name.ends_with("agent.claude.tools.change_variable.json") {
+            assert_eq!(doc["ports"][1]["value_type"]["of"]["max_bytes"], json!({"limit": "logic.value_bytes"}));
+            doc["ports"][1]["value_type"]["of"]["max_bytes"] = json!(16384);
+        }
+        (name, doc.to_string())
+    }).collect()
+}
+/// A store as main left it before REQ-0010 step 3 (8b59af7f): core 34 (tests/fixtures/core-34.json, main's core.json),
+/// setting catalogue 14 (the release, its ledger and words, no migration to 15), the schema examples and the agent
+/// package as main shipped them. This build's capsule-type schema no longer has a family's max_members, which core 34's
+/// types carry, so a fresh load of core 34 is refused; a store loaded by an older build holds it in its core document's
+/// row, which adoption replaces without checking it (adopt_shipped_core checks the world with the shipped core). The
+/// world is loaded with those fields left out and the row then holds core 34 exactly, as such a store's does.
+fn before_35() -> MemoryStore {
+    let added: Vec<Value> = settings_since(15).iter().map(|s| s["id"].clone()).collect();
+    assert!(!added.is_empty(), "catalogue 15 adds settings");
+    let words = words_since_15();
+    let quoted: Vec<String> = added.iter().map(|id| id.to_string()).collect();
+    let mut sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().filter(|(n, t)| {
+        let n = n.replace('\\', "/");
+        // The step's own migration, the corpus set that steps from 15, and an example naming a catalogue 15 setting
+        // came with the step; main held none of them.
+        !n.ends_with("catalogue/setting-migration-15.json") && !n.ends_with("examples/valid/change-set-catalogue-revision.json")
+            && !(n.contains("examples/valid/") && quoted.iter().any(|id| t.contains(id.as_str())))
+    }).map(|(n, t)| {
+        let path = n.replace('\\', "/");
+        let text = if path.ends_with("catalogue/core.json") {
+            let mut core: Value = serde_json::from_str(include_str!("fixtures/core-34.json")).unwrap();
+            for t in core["types"].as_array_mut().unwrap() {
+                if let Some(family) = t.get_mut("family").and_then(Value::as_object_mut) { family.remove("max_members"); }
+            }
+            core.to_string()
+        } else if path.ends_with("catalogue/settings.json") {
+            embedded::RELEASES.iter().find(|(r, _)| r.ends_with("settings-14.json")).unwrap().1.to_string()
+        } else if path.ends_with("catalogue/setting-ledger.json") {
+            let mut ledger: Value = serde_json::from_str(t).unwrap();
+            ledger["settings"].as_array_mut().unwrap().retain(|id| !added.contains(id));
+            ledger["versions"].as_array_mut().unwrap().retain(|v| v["version"].as_u64().unwrap() < 15);
+            ledger.to_string()
+        } else if path.ends_with("catalogue/text.en-GB.json") {
+            let mut text: Value = serde_json::from_str(t).unwrap();
+            for key in &words { text["entries"].as_object_mut().unwrap().remove(key); }
+            text.to_string()
+        } else {
+            t.to_string()
+        };
+        (n.to_string(), text)
+    }).collect();
+    sources.extend(agent_before_35());
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    let core = store.documents.values_mut().filter(|d| d.active)
+        .find(|d| serde_json::from_str::<Value>(&d.template).unwrap()["schema"] == "capsuleer/core@1").unwrap();
+    core.template = include_str!("fixtures/core-34.json").to_string();
+    assert!(core.template.contains("\"max_members\""), "the held core 34 keeps its family max_members");
+    store
+}
+/// The refresh's catalogue step from 14 to 15 (scripts/dev_store.py catalogue_step): the settings 15 adds, the ones it
+/// revises (the run budgets gain limit), its migration and the words the store lacks.
+fn step_to_15(store: &MemoryStore) -> String {
+    let released = released_catalogue(15).unwrap();
+    let held = released_catalogue(14).unwrap().catalogue;
+    let old: std::collections::BTreeMap<&str, &Value> = held["settings"].as_array().unwrap().iter().map(|s| (s["id"].as_str().unwrap(), s)).collect();
+    let settings = released.catalogue["settings"].as_array().unwrap();
+    let add: Vec<&Value> = settings.iter().filter(|s| !old.contains_key(s["id"].as_str().unwrap())).collect();
+    let revise: Vec<Value> = settings.iter().filter_map(|s| {
+        let held = old.get(s["id"].as_str().unwrap())?;
+        let mut s = s.clone();
+        s["since"] = held["since"].clone();
+        (&s != *held).then_some(s)
+    }).collect();
+    assert!(revise.iter().any(|s| s["id"] == "logic.step_budget"), "the run budgets gain limit");
+    let (_, words) = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/text.en-GB.json")).unwrap();
+    let words: Value = serde_json::from_str(words).unwrap();
+    let text: serde_json::Map<String, Value> = words_since_15().into_iter().map(|k| { let v = words["entries"][&k].clone(); (k, v) }).collect();
+    json!({"schema":"capsuleer/change-set@1","id":"cas.catalogue","made_by":{"kind":"system","id":"capsuleer"},
+        "intent":"Step the setting catalogue from 14 to 15 without resetting saved values or person state",
+        "base_world_revision":store.metadata.revision,"check_only":false,
+        "catalogues":[{"catalogue":"setting_catalogue","replaces_version":14,"version":15,"add":add,"revise":revise,"migration":released.migration.unwrap()}],
+        "put":[],"delete":[],"text":{"en-GB":text}}).to_string()
+}
+
+/// REQ-0010 step 3, the ARC-0007 point 4 ruling: a store made before core 35 (core 34, setting catalogue 14, its examples
+/// and main's agent package, whose change_variable input is 16,384 bytes) adopts core 35. Core 35's group policy names
+/// the catalogue 15 settings, so the store takes the catalogue step first; its documents then join the named ports.
+#[test]
+fn a_store_from_before_core_35_adopts_it_after_its_catalogue_step() {
+    let mut store = before_35();
+    assert_eq!(held_core(&store)["version"], json!(34));
+    let (settings, states) = (store.settings.clone(), store.states.clone());
+    // Before the step the store's catalogue lacks the settings core 35's group policy names: refused, nothing written.
+    let held = store.clone();
+    let error = adopt_shipped_core(&mut store).unwrap_err();
+    for id in ["data.list_items", "data.text_bytes", "data.file_bytes", "data.folder_files"] {
+        assert!(error.contains(&format!("unknown setting {id}")), "{error}");
+    }
+    assert!(store == held, "a refused adoption writes nothing");
+    // The catalogue step under core 34, then the adoption.
+    { let change = step_to_15(&store); apply_change_set(&mut store, "step", &change, &mut NoMeter) }.unwrap();
+    let outcome = adopt_shipped_core(&mut store).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap()["adopted"], json!(true));
+    assert_eq!(held_core(&store)["version"], shipped_core()["version"]);
+    assert_eq!((store.settings.clone(), store.states.clone()), (settings, states), "saved values and person state are kept");
+    emit_app_image(&mut store).unwrap();
+    let image: Value = serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap();
+    assert_eq!((image["built_against"]["core"].clone(), image["built_against"]["setting_catalogue"].clone()), (json!(35), json!(15)));
+}

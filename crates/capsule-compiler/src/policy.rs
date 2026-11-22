@@ -337,6 +337,7 @@ fn type_policies(w: &World, errors: &mut Vec<Diagnostic>) {
 /// uses, whose app-wide bindings `globals` compares with every other used keymap's.
 pub(super) fn capsule_unit(w: &World, id: &str, e: &Entry, errors: &mut Vec<Diagnostic>) -> Option<String> {
     let c = &e.value;
+    super::limits::place(w, id, c, &e.path, errors);
     let t = w.get("type", s(&c["type"]["id"]))?;
     for (key, v) in entries(&c["values"]) {
         if ["off", "locked"].contains(&policy(t, key)) {

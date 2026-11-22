@@ -10,6 +10,17 @@
         "PRD/prd.json",
         "PRD/architecture.json"
       ]
+    },
+    {
+      "date": "2026-11-22",
+      "text": "agent-made choice, the owner's /wwtd: no close E-Profiles evidence; chosen because it is the only option under which existing stores still adopt the core",
+      "why": "PR 984's point 4 gap: ports naming a limit broke every document and stored copy joined to them under exact type equality. Ruling (a): wires and bindings join by direction (a source's bounds inside the target's), named limits compare by world value, and an int max may name a limit (ARC-0007 revision 4)",
+      "files": [
+        "crates/capsule-compiler/src/types.rs",
+        "crates/capsule-compiler/src/logic.rs",
+        "crates/capsule-compiler/src/limits.rs",
+        "capsuleer-schemas/catalogue/core.json"
+      ]
     }
   ]
 }

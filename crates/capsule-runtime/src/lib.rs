@@ -131,6 +131,16 @@ pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 /// The catalogues this runtime ships; an image must be built against the same versions.
 const CORE: &str = include_str!("../../../capsuleer-schemas/catalogue/core.json");
 const SETTINGS: &str = include_str!("../../../capsuleer-schemas/catalogue/settings.json");
+/// A platform limit's default in the shipped setting catalogue (a setting whose definition has limit, setting
+/// catalogue 15), for a size bound that names it (REQ-0010).
+pub(crate) fn limit_default(id: &str) -> Option<u64> {
+    static LIMITS: std::sync::OnceLock<BTreeMap<String, u64>> = std::sync::OnceLock::new();
+    LIMITS.get_or_init(|| {
+        let catalogue: Json = serde_json::from_str(SETTINGS).expect("the shipped setting catalogue is JSON");
+        list(&catalogue["settings"]).iter().filter(|d| d["limit"].is_object())
+            .filter_map(|d| Some((s(&d["id"]).to_string(), d["default"].as_u64()?))).collect()
+    }).get(id).copied()
+}
 const LAYERS: [&str; 6] = ["catalogue_default", "type_default", "own", "shared", "personal", "global_override"];
 
 /// Why an image, a program or a setting was refused.
