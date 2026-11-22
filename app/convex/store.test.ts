@@ -336,7 +336,7 @@ test('file content is kept once by its hash and read only with the access key; a
     await expect(t.action(api.store.read_file, { key, hash })).rejects.toThrow(/access key/)
     await expect(t.action(api.store.put_file, { key, content: 'other' })).rejects.toThrow(/access key/)
   }
-  await expect(t.action(api.store.put_file, { key: KEY, content: 'x'.repeat(1_048_577) })).rejects.toThrow(/at most 1048576 bytes/)
+  await expect(t.action(api.store.put_file, { key: KEY, content: 'x'.repeat(1_048_577) })).rejects.toThrow(/at most data.file_bytes, 1048576 bytes in this world/)
   const file = { name: 'expenses.csv', type: 'text/csv', size, hash }
   const before = await rowsOf(t)
   await roundTrip(t, 'request_effects', { profile: 'mia', requests: JSON.stringify([{ effect: 'save_file', ports: { file } }]) }, 'mia')
