@@ -228,10 +228,16 @@ pub(super) fn place(w: &World, id: &str, c: &Value, path: &str, errors: &mut Vec
 
 /// A_LIMIT_PLACE (ARC-0007 points 1 and 6): a stored system value for a limit setting, the world-wide "*" row or one
 /// for a single capsule, is refused. Each store's "*" rows were moved into platform.settings by one system change set
-/// (the core adoption), so a limit's world value has one place.
+/// (the core adoption), so a limit's world value has one place. Under a core whose group type can't hold the limit
+/// (before core 35) the row is still the world's only place for it: a store stepping its setting catalogue there keeps
+/// the row until the core adoption that follows the step moves it.
 pub(super) fn stored(w: &World, v: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
     let key = s(&v["setting"]);
     if v["scope"] != "system" || !is_limit(w, key) {
+        return;
+    }
+    let group = w.tables.contains_key("type").then(|| w.get("type", "group")).flatten();
+    if group.is_some_and(|t| ["off", "locked"].contains(&super::policy(t, key))) {
         return;
     }
     issue_with_fix(
