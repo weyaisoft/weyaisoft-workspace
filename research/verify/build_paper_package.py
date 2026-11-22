@@ -67,11 +67,12 @@ def main():
     a.add_argument("--links", action="store_true", help="links that touch engineer records")
     a.add_argument("--ids-from", nargs="*", default=[],
                    help="fixes files: re-check only their fixed records (claims and links)")
+    a.add_argument("--ids", nargs="*", default=[], help="explicit claim or link ids")
     a.add_argument("--name", required=True)
     args = a.parse_args()
     data = rp.load()
     rows = []
-    wanted = set()
+    wanted = set(args.ids)
     for f in args.ids_from:
         fx = json.loads((ROOT / f).read_text("utf-8"))
         for r in fx["results"]:

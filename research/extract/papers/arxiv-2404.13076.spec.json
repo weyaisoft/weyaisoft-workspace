@@ -499,23 +499,25 @@
       "relation": "extends",
       "source": "arxiv-2404.13076-claim-0001",
       "target": "arxiv-2306.05685-claim-0001",
-      "basis": "explicit",
+      "basis": "inferred",
       "evidence_ids": [
         "arxiv-2404.13076-ev-0021",
         "arxiv-2404.13076-ev-0001"
       ],
-      "note": "Cites Zheng et al. as among the works that first recognizing LLMs' preference for their own generations and measures it directly. Conditions differ: 2306.05685 compared LLM-judge win rates with expert human win rates on MT-bench multi-turn chat and called the result undetermined (GPT-4 +10%, Claude-v1 +25%, GPT-3.5 none); 2404.13076 measures self-preference on news summarization (XSUM, CNN/DailyMail) with GPT-4, GPT-3.5 and Llama-2-7b-chat as same-checkpoint evaluator and generator, using token-probability confidence, but with no human quality ratings, so it shows self-favouring scores rather than disagreement with humans. It finds self-preference for GPT-3.5 (unlike 2306.05685's MT-bench GPT-3.5 result) and GPT-4."
+      "note": "E-Profiles' reading (the paper cites, but does not say it extends, Zheng et al.): Cites Zheng et al. as among the works that first recognizing LLMs' preference for their own generations and measures it directly. Conditions differ: 2306.05685 compared LLM-judge win rates with expert human win rates on MT-bench multi-turn chat and called the result undetermined (GPT-4 +10%, Claude-v1 +25%, GPT-3.5 none); 2404.13076 measures self-preference on news summarization (XSUM, CNN/DailyMail) with GPT-4, GPT-3.5 and Llama-2-7b-chat as same-checkpoint evaluator and generator, using token-probability confidence, but with no human quality ratings, so it shows self-favouring scores rather than disagreement with humans. It finds self-preference for GPT-3.5 (unlike 2306.05685's MT-bench GPT-3.5 result) and GPT-4. 2404.13076 characterises Zheng et al. as having recognised self-preference, although 2306.05685 called its own result undetermined."
     },
     {
-      "relation": "extends",
+      "relation": "informs",
       "source": "arxiv-2404.13076-claim-0003",
       "target": "arxiv-2306.05685-claim-0001",
       "basis": "inferred",
       "evidence_ids": [
         "arxiv-2404.13076-ev-0008",
-        "arxiv-2404.13076-ev-0011"
+        "arxiv-2404.13076-ev-0011",
+        "arxiv-2404.13076-ev-0015",
+        "arxiv-2404.13076-ev-0016"
       ],
-      "note": "Proposes self-recognition as a candidate mechanism for self-preference, measured on summarization; 2306.05685's MT-bench self-enhancement result remains inconclusive."
+      "note": "Proposes self-recognition as a candidate mechanism for self-preference: a correlation across fine-tuned GPT-3.5 and Llama 2 on XSUM/CNN summarization; the authors say it does not fully validate the causal link. 2306.05685's MT-bench self-enhancement result remains inconclusive. No influence implied."
     },
     {
       "relation": "extends",

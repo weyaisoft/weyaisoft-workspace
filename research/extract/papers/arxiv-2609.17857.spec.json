@@ -618,7 +618,7 @@
         "arxiv-2609.17857-ev-0017",
         "arxiv-2609.17857-ev-0018"
       ],
-      "note": "2306.05685 proposes judging both orders and counting inconsistent verdicts as a tie (GPT-4, GPT-3.5, Claude-v1, 2023). 2609.17857 shows the same rule also zeroes genuine preference on reversed pairs, so with high reversal (55.4% overall, Gemma 2 78.8%, quantized open-weight judges Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5) the reconciled estimate understates family preference (shown only for that bias); it adds a 50% reversal bound to tell position-following from content noise. Does not dispute the mitigation for position bias itself."
+      "note": "E-Profiles' reading: 2609.17857's own counterbalancing rule (s=0.5 for reversed pairs; it cites Zheng et al. (2023) for judge biases and its MT-Bench prompts, not for this rule) matches 2306.05685's swap-and-tie rule on reversed pairs (the two orders pick different winners; both score them as a tie) but not elsewhere (a win in one order and a tie in the other scores 0.75 under 2609.17857's averaging, a tie under Zheng's rule) (GPT-4, GPT-3.5, Claude-v1, 2023). 2609.17857 argues that this rule removes any genuine family-preference signal on reversed pairs (reversed pairs contribute zero signed preference by design), so with high reversal (55.4% overall, Gemma 2 78.8%; quantized open-weight judges Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5) the reconciled estimate can understate family preference (shown only for that bias; the 0.211 consistent-pair value is neither a corrected estimate nor a bound)."
     },
     {
       "relation": "informs",

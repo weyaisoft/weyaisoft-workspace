@@ -570,7 +570,7 @@
         "arxiv-2412.01940-ev-0004",
         "arxiv-2412.01940-ev-0005"
       ],
-      "note": "E-Profiles' reading: this paper does not discuss HNSW's d=1024 or SIFT mL experiments (it only reports the HNSW lead author saying high-dimensional performance 'remained less clear'). HNSW reports a measurable speedup from the hierarchy on 100k random d=1024 vectors and on 5M SIFT an improvement v4 calls 'higher' (without saying than what) but smaller than the gain from the neighbour-selection heuristic (v1-v3: 'moderate') (nmslib, 10-NN, recall 0.9, mL=0 vs mL>0 in one implementation). This paper finds no consistent p50/p99 latency-recall gap between hnswlib HNSW and its extracted flat base layer searched by flatnav on 13 real embedding datasets (60K-100M, k=100). Conditions differ (datasets, library, k, hardware); billion scale untested."
+      "note": "E-Profiles' reading: this paper does not discuss HNSW's d=1024 or SIFT mL experiments (it only reports the HNSW lead author saying high-dimensional performance 'remained less clear'). HNSW reports a measurable speedup from the hierarchy on 100k random d=1024 vectors and on 5M SIFT an improvement v4 calls 'higher' (without saying than what) but smaller than the gain from the neighbour-selection heuristic (v1-v3: 'moderate') (nmslib, recall 0.9; d=1024 1-NN; SIFT 10-NN in v1-v3, 1-NN in v4; mL=0 vs mL>0). This paper finds no consistent p50/p99 latency-recall gap between hnswlib HNSW and its extracted flat base layer searched by flatnav on 13 real embedding datasets (60K-100M, k=100). Conditions differ (datasets, library, k, hardware); billion scale untested."
     },
     {
       "relation": "challenges",
@@ -595,7 +595,7 @@
       "note": "The paper replicates the HNSW paper's HNSW-versus-flat-NSW comparison: hnswlib HNSW shows a significant advantage over flatnav's flat NSW graph on uniform random d=4 and d=8 data, disappearing by d=32. Conditions differ from the original: k=1 (original 10-NN), median latency vs recall (original distance computations and scaling with N, which are not re-measured), dataset size not stated, hnswlib vs flatnav (original nmslib sw-graph could not be run). It does not re-run HNSW's mL ablation (claim-0004)."
     },
     {
-      "relation": "refines",
+      "relation": "informs",
       "source": "arxiv-2412.01940-claim-0002",
       "target": "arxiv-1603.09320-claim-0003",
       "basis": "inferred",
@@ -603,7 +603,7 @@
         "arxiv-2412.01940-ev-0010",
         "arxiv-2412.01940-ev-0011"
       ],
-      "note": "Where HNSW leaves high-dimensional behaviour open, this paper proposes d<32 as the boundary below which the hierarchy pays off (from uniform synthetic data plus real-data parity). The paper reports that the HNSW lead author said high-dimensional performance was less clear."
+      "note": "Bears on HNSW's open high-dimensional scaling question without refining it: this paper proposes d<32 as the boundary below which the hierarchy pays off (from uniform synthetic data plus real-data parity). The paper reports that the HNSW lead author said high-dimensional performance was less clear. 2412.01940 does not measure query-cost scaling with N; its d<32 rule conflicts with HNSW's own d=1024/SIFT hierarchy-benefit result (see link-48073f1bfe)."
     },
     {
       "relation": "informs",

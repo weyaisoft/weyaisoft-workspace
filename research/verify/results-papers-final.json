@@ -1,0 +1,285 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-final.jsonl",
+  "results": [
+    {
+      "record_id": "arxiv-2502.01534-claim-0010",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Numbers (17.8 base, 18.3, 15.6, 18.7, 20.7, 7.3), the held-out set and v3-only presence all match Section 5.8/Table 7 (no Error Bias text in v1/v2). But the authors hedge the result as 'Our preliminary results show...', and the claim text drops 'preliminary' (it survives only in effectiveness_note). Evidence ev-0022's summary says 'GPT-4 judges its related students', which contradicts the claim's correct reading that the judge is not named ('Using GPT-4 as the target model').",
+      "suggested_fix": "Begin the claim with 'In preliminary results (authors' word), ...'; change ev-0022's summary to 'GPT-4 as target model (judge not named)'. Note that the released repository is not confirmed to contain the v3 mitigation code, so 'code-available' covers the paper generally."
+    },
+    {
+      "record_id": "link-1198171077",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2310.19126 v1 shows 'for most values of n, both NSG and HNSW algorithms cannot achieve good Recall@5 unless scanning at least 10% of the vertex set' on a 2D constant-doubling-dimension instance with hnswlib (efConstruction=200, M=64, 1 thread). The note correctly scopes the challenge as worst-case only and keeps HNSW's exact-Delaunay idealisation visible.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-1b31d1f93a",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "HNSW v1/v4: 'performs best on any of the datasets tested in this paper, thus eliminating the need for complicated selection of the best algorithm'. 2310.19126 shows hard instances where HNSW fails while slow-preprocessing DiskANN 'finds the exact nearest neighbor in only 2 steps', and states 'our results do not contradict the empirical evaluations given in the original papers'. The note keeps the challenge limited to the generalisation.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-1282369925",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2404.13076 cites Zheng et al. only as one of three works by which self-preference 'was first recognized in the context of LLM-based benchmarks'. It never says it extends that work, and 2306.05685 itself says 'our study cannot determine whether the models exhibit a self-enhancement bias'. The citation is explicit, but the 'extends' relation is the extractor's reading. The note's conditions and numbers are accurate.",
+      "suggested_fix": "Set basis to 'inferred' and add: '2404.13076 characterises Zheng et al. as having recognised self-preference, although 2306.05685 called its own result undetermined.'"
+    },
+    {
+      "record_id": "link-280f5813d8",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The source claim is correlational fine-tuning evidence (GPT-3.5 and Llama 2, summarization). The authors say their experiments 'can only provide evidence towards the causal hypothesis without fully validating it'. A candidate mechanism for a bias that 2306.05685 could not establish does not extend that inconclusive MT-bench claim. The note is accurate but thin: it gives no models, task or correlational status.",
+      "suggested_fix": "Change the relation to 'informs' (inferred, no influence implied), or link to arxiv-2404.13076-claim-0001. Add to the note: 'correlation across fine-tuned GPT-3.5/Llama 2 on XSUM/CNN; causal link not validated by the authors'."
+    },
+    {
+      "record_id": "link-94dbb3f1f0",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2404.13076: 'GPT-4, GPT-3.5, and Llama reverse their pairwise preferences when the ordering of options is reversed at rates of 25%, 58%, and 89% respectively, averaged across tasks and datasets'. 2306.05685 Table 2 gives GPT-4 default consistency 65.0%. The note flags the different task and says it is not a replication.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-9ad9f6835a",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The data and prompt use is explicit: 'Empirical evaluation uses Chatbot Arena dataset (Zheng et al., 2024)' and 'We used the same prompt as Zheng et al. (2024)'. But 2410.21819 credits Zheng only for identifying position bias. Its mitigation, 'we swap the positions of responses A and B, and the evaluation scores are averaged over two iterations', is a swap-and-average variant, not 2306.05685's conservative rule ('If the results are inconsistent after swapping, we can call it a tie').",
+      "suggested_fix": "Change the note to: 'and, citing Zheng et al. for position bias, swaps A/B and averages token-probability scores (a variant of 2306.05685's swap-and-tie rule)'."
+    },
+    {
+      "record_id": "link-77c0f06ac7",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2410.21819: '0.945 = 1852/(108+1852) and 0.425 = 118/(160+118). The difference between these values is 0.520'. 57.5% = 160/278 is correct. 2306.05685: 'our study cannot determine whether the models exhibit a self-enhancement bias'. The note lists every differing condition and keeps the inconclusive statement on record.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-bb96423025",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2306.05685: 'The agreement under setup S2 (w/o tie) between GPT-4 and humans reaches 85%' over all MT-bench pairs. 2410.21819's own-response recalls of 0.945/0.425 give the asymmetric per-group agreement that the note describes, and the note limits the scope to pairs that contain the judge's own output.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-97a980f1aa",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2410.21819: 'Following GPT-4, Vicuna-13b and Koala-13b also exhibited significant bias. In contrast, other LLMs displayed values relatively close to zero', so GPT-3.5-Turbo falls in the near-zero group by the text. 2306.05685: 'GPT-3.5 does not favor itself'. Claude-v1 is indeed not among the eight evaluators.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-a67f8b0419",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "Explicit: 'Panickssery et al. (2024) reported on the relationship between self-preference bias and self-recognition ability, but their work lacked a comparison with human evaluators.' 2404.13076 indeed infers disproportion from score sums >1 'even in the absence of baseline human preference data'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-d5d7578149",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2410.21819: 'the factor influencing the LLM evaluators' judgments is not whether the response is their own but rather the perplexity', with GPT-4 and GPT-3.5-Turbo excluded because 'perplexity values could not be obtained'. 2404.13076's limitations say that failing to reject confounders that are valid explanations for self-recognition does 'not invalidate our claim'. The note's 'not mutually exclusive, unresolved' framing is accurate.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-48073f1bfe",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The substance holds: 2412.01940 reports 'no consistent and discernable gap between FlatNav and HNSW', and HNSW reports 'a measurable increase in speed on very high dimensional data (100k dense random d=1024 vectors)'. But the note's parenthetical '(nmslib, 10-NN, recall 0.9 ...)' is wrong for most of the cited setups. The d=1024 plot is 'Recall=0.9, 1-NN' in every version, and v4's SIFT plot is '1-NN'. Only v1-v3's SIFT result is '10-NN'.",
+      "suggested_fix": "Change the parenthetical to '(nmslib, recall 0.9; d=1024 1-NN; SIFT 10-NN in v1-v3, 1-NN in v4; mL=0 vs mL>0)'."
+    },
+    {
+      "record_id": "link-8ecf7a48e4",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The note says HNSW 'leaves high-dimensional behaviour open'. That is true for log-N scaling (target claim-0003), but HNSW does claim a hierarchy benefit at d=1024 and on SIFT ('a measurable increase in speed on very high dimensional data'). The d<32 rule ('For dimensionality d<32, HNSW and the hierarchy provide a speedup. Otherwise, the simplicity and memory savings of a flat NSW index provide more benefit') conflicts with that claim and does not measure scaling with N, so it only loosely refines the target.",
+      "suggested_fix": "Add to the note: '2412.01940 does not measure query-cost scaling with N; its d<32 rule conflicts with HNSW's own d=1024/SIFT hierarchy-benefit result (see link-48073f1bfe)'."
+    },
+    {
+      "record_id": "link-4ff6a72a2c",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "HNSW v4: 'the greedy search tends to go through the same hubs as the network grows' as a cause of polylogarithmic NSW cost, and layers make 'the maximum number of connections per element in all layers... constant'. 2412.01940: 'the highway allows queries to quickly navigate the similarity search graph' (hedged 'suggests'), and 'a principled understanding of this phenomenon from theoretical grounds is still lacking'. The note keeps the O(log N) bound neither confirmed nor refuted.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-1da40dcb0e",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "Flagged as E-Profiles' reading. 2609.17857: 'No judge evaluates its own generations, so this is not ordinary self-preference'. Table 1 lifts are 0.034-0.084 with CIs above 0, and the paper says it focuses 'on three measurement questions rather than claiming to discover family-related preference itself'. The untested scope (closed models, code, pointwise grading) matches the stated limitations. The 'gap noted for 2404.13076' is an E-Profiles open question, not a statement by those authors; the reading flag covers this.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-943e8242a4",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "Table 2 of 2502.01534 (same-series 8.9%, different-series 2.8%; GPT/Gemini generators, Mistral-7B students) and 2609.17857's 'rather than a training pipeline with possible preference leakage' both match. The note states that the papers share no family, use different metrics and that 2609.17857 itself contrasts its setting with preference leakage. It does not imply that one paper influenced the other.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-711e2243a9",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2609.17857 says reconciliation 'also removes any genuine family-preference signal on that reversed pair. High reversal can therefore reduce reconciled FPS'. The note turns this into a fact: 'shows... the reconciled estimate understates family preference'. The paper gives an argument plus a selected-subset value (0.211) that it calls 'neither a corrected estimate nor a formal bound'.",
+      "suggested_fix": "Change 'shows ... the reconciled estimate understates family preference' to 'argues ... the reconciled estimate can understate family preference (by design; the 0.211 consistent-pair value is not a bound)'."
+    },
+    {
+      "record_id": "link-7d3a36a874",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2410.21819 Discussion: 'one possible approach is ensemble evaluation using multiple models' (no test). 2609.17857: 'a panel where one judge shares a family with one candidate changes 18.5% of pairwise outcomes (Wilson 95% CI [16.4, 20.8])' relative to a family-balanced reference. The note states that error against ground truth was not tested, and 'informs' implies no influence.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "minor-issue": 7,
+      "supported": 12
+    },
+    "patterns": [
+      "No unsupported, misattributed or overstated records. Every number checked (Table 7, Table 2, Table 1, the 0.945/0.425 recalls, 25/58/89%, 18.5%) matches the paper texts.",
+      "Relation or basis labels are somewhat stronger than the source text supports: 'explicit' used where only a citation is explicit (link-1282369925), 'extends' attached to an inconclusive target (link-280f5813d8), and a swap-and-average variant credited to 2306.05685 as its mitigation (link-9ad9f6835a).",
+      "Link notes drop hedges or mix up conditions across versions: 'can reduce' became 'shows... understates' (link-711e2243a9), 1-NN/10-NN mixed across HNSW versions (link-48073f1bfe), 'preliminary' missing from the claim text (claim-0010).",
+      "Cross-paper links to HNSW sometimes conflate log-N scaling with the benefit of the hierarchy (link-8ecf7a48e4).",
+      "Scope caveats are generally good: most notes list differing datasets, labels, metrics and model families, and keep inconclusive or unresolved states visible."
+    ]
+  }
+}

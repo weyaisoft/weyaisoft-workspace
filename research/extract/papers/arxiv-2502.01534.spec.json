@@ -235,7 +235,7 @@
       "basis": "explicit",
       "attribution": "Paper authors (Li et al.), arXiv v3",
       "locator": "Section 5.8, Table 7",
-      "summary": "Mitigation on human-labelled pairs (PPE, MTBench, Human Preference) where GPT-4 judges its related students (e.g. Vicuna, Alpaca). Error Bias: base 17.8, prompting 18.3, CoT 15.6, paraphrase 18.7, auto-calibration 20.7, contextual calibration 7.3.",
+      "summary": "Mitigation on human-labelled pairs (PPE, MTBench, Human Preference) with GPT-4 as the target model (judge not named) and its related students (e.g. Vicuna, Alpaca). Error Bias: base 17.8, prompting 18.3, CoT 15.6, paraphrase 18.7, auto-calibration 20.7, contextual calibration 7.3.",
       "quote": "Our preliminary results show that contextual calibration with an additional held - out set for bias adjustment is the most effective, reducing Error Bias from 17.8 to 7.3.",
       "limitations": [
         "Authors call the results preliminary; sample counts not given in the text."
@@ -594,7 +594,7 @@
     },
     {
       "id": "arxiv-2502.01534-claim-0010",
-      "claim": "On human-labelled pairs with GPT-4 as the target model (the judge is not named) and responses from GPT-4-related students (e.g. Vicuna, Alpaca), contextual calibration with a held-out bias-adjustment set reduces Error Bias from 17.8 to 7.3, while chain-of-thought gives 15.6 and an impartiality prompt (18.3), paraphrasing (18.7) and auto-calibration (20.7) do not reduce it.",
+      "claim": "In preliminary results (the authors' word), on human-labelled pairs with GPT-4 as the target model (the judge is not named) and responses from GPT-4-related students (e.g. Vicuna, Alpaca), contextual calibration with a held-out bias-adjustment set reduces Error Bias from 17.8 to 7.3, while chain-of-thought gives 15.6 and an impartiality prompt (18.3), paraphrasing (18.7) and auto-calibration (20.7) do not reduce it.",
       "claim_type": "performance",
       "conditions": {
         "datasets": [

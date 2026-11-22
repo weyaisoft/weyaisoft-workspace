@@ -1,0 +1,45 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-final-recheck-2.jsonl",
+  "results": [
+    {
+      "record_id": "link-d75ee753d9",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "None. 2404.13076 v1 reports the fine-tuning correlation (\"results in a strong linear correlation between a model's self-recognition ability and it's self-preference\") and hedges it (\"can only provide evidence towards the causal hypothesis without fully validating it\"); 2306.05685 v4 says \"our study cannot determine whether the models exhibit a self-enhancement bias.\" Relation informs/inferred with 'No influence implied' is appropriate.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-0f03a650ca",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "None. 2410.21819 v2: \"Empirical evaluation uses Chatbot Arena dataset (Zheng et al., 2024)\" and \"We used the same prompt as Zheng et al. (2024)\"; the swap step cites Zheng only for position bias (\"according to Zheng et al. (2024), LLMs may exhibit position bias\"). The swap-and-tie comparison is labelled as E-Profiles' reading. Side note: 2306.05685 v4 describes the release as \"30K conversations with human preferences\" while 2410.21819 says 33,000 dialogues; the note states neither number, so no defect.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-3a88328ee8",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "None. 2412.01940 v3 proposes \"For dimensionality d<32, HNSW and the hierarchy provide a speedup. Otherwise, the simplicity and memory savings of a flat NSW index provide more benefit\" and reports the HNSW lead author \"noted the performance on higher dimensional vectors remained less clear\"; it reports 10M/100M results but no query-cost-vs-N analysis. The conflict is grounded in 1603.09320 v4: increasing mL \"leads to a measurable increase in speed on very high dimensional data (100k dense random d=1024 vectors\" with a larger gain for SIFT. Note explicitly says it does not refine the target.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-711e2243a9",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "problem", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "The note says 2609.17857 \"cites Zheng et al. only for the existence of position bias\", but the paper cites Zheng et al. (2023) for \"position, verbosity, and self-enhancement biases\", for reporting \"high human agreement\", and as the source of 78 of its 194 prompts (\"drawn from MT-Bench (78) ... (Zheng et al., 2023\"). The substantive points hold: the rule is the paper's own (\"a reversed pair receives s=0.5\"), it is not cited to Zheng, it matches 2306.05685's \"only declare a win when an answer is preferred in both orders ... we can call it a tie\", and the hedge \"can therefore reduce reconciled FPS\" and the 0.211 caveat are kept.",
+      "suggested_fix": "Replace \"it cites Zheng et al. only for the existence of position bias, not for this rule\" with \"it cites Zheng et al. (2023) for judge biases and its MT-Bench prompts, not for this rule\"."
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 3, "minor-issue": 1},
+    "patterns": [
+      "Relations, inferred-basis labelling and hedges are correct on all four links; no influence or endorsement implied.",
+      "One over-narrow citation characterisation ('cites Zheng et al. only for position bias') in link-711e2243a9; 2609.17857 also cites Zheng et al. for other biases and as a prompt source."
+    ]
+  }
+}

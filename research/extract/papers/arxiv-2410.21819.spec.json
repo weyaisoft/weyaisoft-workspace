@@ -481,7 +481,7 @@
   "links": [
     {
       "relation": "uses",
-      "source": "arxiv-2410.21819-claim-0001",
+      "source": "arxiv-2410.21819-claim-0002",
       "target": "arxiv-2306.05685",
       "basis": "explicit",
       "evidence_ids": [
@@ -489,7 +489,7 @@
         "arxiv-2410.21819-ev-0009",
         "arxiv-2410.21819-ev-0010"
       ],
-      "note": "Uses the Chatbot Arena human-preference data released with 2306.05685, its pairwise judge prompt, and its swap-positions mitigation for position bias."
+      "note": "The empirical evaluation uses the Chatbot Arena human-preference data released with 2306.05685 and its pairwise judge prompt; citing Zheng et al. only for the existence of position bias, it swaps A/B and averages token-probability scores (E-Profiles' reading: a variant of 2306.05685's swap-and-tie rule, which the paper does not cite for this)."
     },
     {
       "relation": "refines",

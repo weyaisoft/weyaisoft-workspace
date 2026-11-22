@@ -152,6 +152,15 @@ removed (#1249) and the antirez recall tool measures Redis's modified HNSW, not 
 link had no supporting evidence and was removed. 33 records fixed; re-check results are in
 `research/verify/paper-rounds.json`.
 
+**Closing rounds (2026-11-22).** The 13 links between two papers that had never been checked on their
+own, plus 6 fixed records, went to a separate Opus 5.5 verifier: 12 supported, 7 minor (relation
+labels stronger than the source, e.g. `extends`/`refines` where the papers measure different
+quantities; dropped hedges such as "preliminary"; k-NN mislabelled per version; E-Profiles'
+comparisons worded as the paper's). Fixed, then re-checked by fresh agents until clean
+(7 → 4 → 1 → 1 record). Four links changed relation or source, so they have new ids; the old
+ids show as `replaced` (`verification()` in `tools/eprofiles.py` now records that). Final: all 97 paper
+claims and links supported, none unverified or awaiting re-check.
+
 **Engineer links.** antirez's Redis vector-sets `hnsw.c` cites the paper ("Based on the paper by
 Yu. A. Malkov, D. A. Yashunin") and lists deviations; all 21 commits to it in the subtree history
 are his (GitHub API). Added antirez-dec-0009 (own HNSW with reciprocal links, int8, true deletion,

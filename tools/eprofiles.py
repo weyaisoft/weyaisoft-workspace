@@ -134,7 +134,7 @@ def verification(rounds_path=None):
     """{record_id: status} from research/verify/rounds.json (or another rounds file, e.g.
     paper-rounds.json), latest event wins. A status is the verifier's verdict ("supported",
     "minor-issue", "overstated", ...) with its issue, or "fixed-awaiting-recheck" when a fix came
-    after the last verdict. Records never checked are absent (callers report "unverified")."""
+    after the last verdict ("replaced" when the fix gave the record a new id). Records never checked are absent (callers report "unverified")."""
     rounds_path = rounds_path or VERIFY_ROUNDS
     cache = _VERIFICATION if rounds_path == VERIFY_ROUNDS else _VERIFICATION_OTHER.setdefault(
         str(rounds_path), {})
@@ -157,6 +157,14 @@ def verification(rounds_path=None):
             else:
                 status = {"verdict": "fixed-awaiting-recheck", "round": rnd["file"],
                           "change": r.get("change")}
+                # A fix that changed a link's relation or endpoints gives it a new id: the new
+                # record awaits its re-check and the old id points to it.
+                new = [i for i in [r.get("new_id"), *(r.get("new_ids") or [])]
+                       if i and i != r["record_id"]]
+                for nid in new:
+                    cache[nid] = dict(status)
+                if new:
+                    status = {"verdict": "replaced", "round": rnd["file"], "by": new}
             cache[r["record_id"]] = status
     return cache
 
