@@ -262,8 +262,10 @@
       sieve-core-cli 0.1.0, UNLICENSED until the owner chooses a licence (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
       `sieve-core-cli` (the command is still `sieve`). A fresh project installed from the registry ran `sieve install`,
-      `check` and `test`. Not yet published: 0.1.0's README still names `sieve-cli`, and on Linux and macOS its `npx
-      sieve` does nothing (fixed in #397); both go out with the next version, which needs the owner's go-ahead.
+      `check` and `test`. 0.1.1 published 2026-11-22 (owner approved; #403), carrying #396 to #401 and the README
+      naming `sieve-core-cli`. The first token had stopped working (npm: 401), so the owner gave a new one through the
+      secure prompt. Installed from the registry into fresh projects on Windows and in a Linux container: `npx sieve
+      install`, `check` and `test` all run (on 0.1.0 they did nothing on Linux).
 
 ## Open questions for the owner (one at a time)
 
