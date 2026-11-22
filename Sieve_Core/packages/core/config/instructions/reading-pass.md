@@ -23,6 +23,10 @@ Rules for every item and update:
   something is the agent's ("agent"). The agent saying the owner may or should do something (revoke a token, choose a
   licence, look at a page) is the owner's ("owner"), and only a commitment if the owner is expected to do it; an option
   the owner may simply decline is not one. Someone else's task is "other".
+- A commitment needs someone to say the work will be done ("I'll...", "next I'm going to...") or to be told to do it.
+  Saying what isn't done yet (a list of known gaps, "remaining:", "not done:", "still untested", "I haven't checked
+  ...") is not a commitment, however it is headed; nor is an offer still waiting for an answer. File such a report under
+  the bucket it describes (Current State, Problems & Corrections), or not at all.
 - Use a status only from the bucket's list; buckets without statuses take "".
 - Use "updates" when the segments settle an open item listed below: a question answered, a commitment completed or
   dropped, a decision superseded, a goal dropped. Don't file a new item for it as well.

@@ -104,6 +104,15 @@ describe("the reading pass", () => {
     expect(calls[0]!.system).toMatch(/"who" is whoever is to do it/);
   });
 
+  // Found live (2026-11-22): the agent's list of known gaps ("I haven't yet measured...", "Remaining: ...", "Not done:
+  // ...") was filed as work it promised, and the on-stop check then reported it as left undone. The model's reading is
+  // scored live by tools/score-reading.mjs on tools/reading-commitment-cases.json; this keeps the rule in its prompt.
+  it("tells the reader that a report of what isn't done is not a commitment", async () => {
+    said(["agent", "Remaining: the uninstall command. Not done: the lock for hooks running at once."]);
+    await stop(proxy(JSON.stringify({ items: [], updates: [], current_state: "" })));
+    expect(calls[0]!.system).toMatch(/saying what isn't done yet [\s\S]* is not a commitment/i);
+  });
+
   it("reads only what is new since the last pass, and calls no model when nothing is", async () => {
     said(["owner", "ok use redis for the cache"], ["agent", "I'll add the cache module and its tests. Should I rename reports.py?"]);
     await stop(proxy(JSON.stringify(ITEMS)));
