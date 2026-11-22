@@ -3,8 +3,8 @@
  * "Testing it"). This runs them all over the merged layers, so a change in any layer shows at once what it breaks,
  * including a change that breaks the core's own examples. `sieve test` prints the result.
  */
-import type { Config, Pattern, ReadOnlyList } from "./config.js";
-import { readOnly } from "./parts/readback.js";
+import type { Config, Pattern, ReadOnlyList, ReadOnlyPowerShellList } from "./config.js";
+import { readOnly, readOnlyPowerShell } from "./parts/readback.js";
 
 export interface ExampleResult {
   kind: "pattern" | "list";
@@ -15,8 +15,11 @@ export interface ExampleResult {
 }
 
 /** Each kind of list has the check that reads it. A list Sieve has no check for fails, since nothing could use it. */
-const LIST_CHECKS: Record<string, (list: never, item: string) => boolean> = {
+const LIST_CHECKS: Record<string, (list: never, item: string, lists: Config["rules"]["lists"]) => boolean> = {
   "readback.read_only": (list: ReadOnlyList, command: string) => readOnly(command, list),
+  // PowerShell runs the programs, git and gh commands of readback.read_only as well, so its check reads both lists.
+  "readback.read_only_powershell": (list: ReadOnlyPowerShellList, command: string, lists) =>
+    readOnlyPowerShell(command, list, lists["readback.read_only"]),
 };
 
 export function layersOf(config: Config, prefix: string): string[] {
@@ -49,7 +52,7 @@ function checkPattern(pattern: Partial<Pattern>): string[] {
   return failures;
 }
 
-function checkList(name: string, list: Record<string, unknown>): string[] {
+function checkList(name: string, list: Record<string, unknown>, lists: Config["rules"]["lists"]): string[] {
   const check = LIST_CHECKS[name];
   if (!check) return ["Sieve has no check for this list"];
   const failures: string[] = [];
@@ -57,8 +60,8 @@ function checkList(name: string, list: Record<string, unknown>): string[] {
   const hold = strings(list.must_hold);
   if (!pass?.length) failures.push("no must_pass examples");
   if (!hold?.length) failures.push("no must_hold examples");
-  for (const item of pass ?? []) if (!check(list as never, item)) failures.push(`must pass: ${item}`);
-  for (const item of hold ?? []) if (check(list as never, item)) failures.push(`must hold: ${item}`);
+  for (const item of pass ?? []) if (!check(list as never, item, lists)) failures.push(`must pass: ${item}`);
+  for (const item of hold ?? []) if (check(list as never, item, lists)) failures.push(`must hold: ${item}`);
   return failures;
 }
 
@@ -68,7 +71,7 @@ export function runExamples(config: Config): ExampleResult[] {
     results.push({ kind: "pattern", name, layers: layersOf(config, `rules.patterns.${name}`), failures: checkPattern(pattern) });
   }
   for (const [name, list] of Object.entries(config.rules.lists ?? {})) {
-    const failures = list && typeof list === "object" ? checkList(name, list as Record<string, unknown>) : ["not a list"];
+    const failures = list && typeof list === "object" ? checkList(name, list as Record<string, unknown>, config.rules.lists) : ["not a list"];
     results.push({ kind: "list", name, layers: layersOf(config, `rules.lists.${name}`), failures });
   }
   return results;

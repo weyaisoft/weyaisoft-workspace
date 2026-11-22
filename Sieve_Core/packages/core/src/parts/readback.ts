@@ -6,7 +6,7 @@
  * the examples it must keep to.
  */
 import { join } from "node:path";
-import { pattern, type Config, type ReadOnlyList } from "../config.js";
+import { pattern, type Config, type ReadOnlyList, type ReadOnlyPowerShellList } from "../config.js";
 import type { Decision } from "../judge.js";
 import { load, save } from "../state.js";
 
@@ -122,14 +122,14 @@ export function onTool(config: Config, folder: string, tool: string, input: Reco
   if (!config.settings.readback.enabled) return null;
   const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
   if (!state.pending) return null;
-  return changesFiles(tool, input, config.rules.lists["readback.read_only"]) ? HOLD : null;
+  return changesFiles(tool, input, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"]) ? HOLD : null;
 }
 
-export function changesFiles(tool: string, input: Record<string, unknown>, list: ReadOnlyList): boolean {
+/** Whether a call can change files. A PowerShell command counts as a change unless `ps` is given and it only reads. */
+export function changesFiles(tool: string, input: Record<string, unknown>, list: ReadOnlyList, ps?: ReadOnlyPowerShellList): boolean {
   if (EDIT_TOOLS.has(tool)) return true;
   if (tool === "Bash") return !readOnly(String(input.command ?? ""), list);
-  // PowerShell commands aren't read for what they do, so every one is held (a gap until 2026-11-21).
-  if (tool === "PowerShell") return true;
+  if (tool === "PowerShell") return !ps || !readOnlyPowerShell(String(input.command ?? ""), ps, list);
   return false;
 }
 
@@ -202,6 +202,8 @@ export function readOnly(command: string, list: ReadOnlyList): boolean {
     if (!program) continue;
     if (program === "git") {
       if (!gitReadOnly(args, list)) return false;
+    } else if (program === "gh") {
+      if (!ghReadOnly(args, list)) return false;
     } else if (program === "find") {
       if (args.some((a) => list.find_forbidden.includes(a))) return false;
     } else if (!list.programs.includes(program)) {
@@ -215,6 +217,134 @@ export function readOnly(command: string, list: ReadOnlyList): boolean {
     } else if (program === "date" && args.some((a) => a === "-s" || a.startsWith("--set"))) {
       return false;
     }
+  }
+  return true;
+}
+
+/** gh: only the subcommand-and-action pairs the list names ("pr view"); `gh api` and anything else is held. */
+function ghReadOnly(args: string[], list: ReadOnlyList): boolean {
+  const [sub, action] = args;
+  return Boolean(sub && action && (list.gh ?? []).includes(`${sub} ${action}`));
+}
+
+// ---------------------------------------------------------------------------------------------- PowerShell
+
+type PsWord = { text: string; quoted: boolean };
+
+/**
+ * Split a PowerShell command into segments: on ; | && || and new lines, and at every ( ) { } $( @( @{, so what runs
+ * inside a block, a group or a subexpression (also one inside a "..." string) is a segment of its own and is checked.
+ * Returns null for anything not understood, which is then held: a backtick (escape or line continuation), an unclosed
+ * quote or bracket, or a method call (a name right before "(", as in $x.Delete() or [IO.File]::WriteAllText(...)).
+ */
+function parsePowerShell(command: string): PsWord[][] | null {
+  if (command.includes("`")) return null;
+  const segments: PsWord[][] = [];
+  let words: PsWord[] = [];
+  let word = "";
+  let quoted = false;
+  let inWord = false;
+  const modes: string[] = ["code"]; // "code", "'" or '"'; a "$(" inside a "..." string pushes "code" until its ")"
+  const endWord = () => {
+    if (inWord) words.push({ text: word, quoted });
+    word = "";
+    quoted = false;
+    inWord = false;
+  };
+  const endSegment = () => {
+    endWord();
+    if (words.length) segments.push(words);
+    words = [];
+  };
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i] as string;
+    const mode = modes.at(-1);
+    if (mode === "'") {
+      if (c === "'" && command[i + 1] === "'") word += command[++i];
+      else if (c === "'") modes.pop();
+      else word += c;
+      continue;
+    }
+    if (mode === '"') {
+      if (c === '"' && command[i + 1] === '"') word += command[++i];
+      else if (c === '"') modes.pop();
+      else if (c === "$" && command[i + 1] === "(") {
+        // the string so far ends its segment; the subexpression is a segment of its own, checked as code
+        endSegment();
+        modes.push("sub", "code");
+        i++;
+      } else word += c;
+      continue;
+    }
+    // code
+    if (c === "'" || c === '"') {
+      if (!inWord) quoted = true;
+      inWord = true;
+      modes.push(c);
+    } else if (c === "(" || c === "{" || ((c === "$" || c === "@") && (command[i + 1] === "(" || command[i + 1] === "{"))) {
+      // a name right before "(" is a method call, unless it is a keyword written without a space ("if(")
+      if (c === "(" && inWord && !/^(?:if|elseif|foreach|for|while|switch)$/i.test(word)) return null;
+      if (c !== "(" && c !== "{") i++;
+      endSegment();
+      modes.push("code");
+    } else if (c === ")" || c === "}") {
+      endSegment();
+      if (modes.length < 2) return null;
+      modes.pop();
+      if (modes.at(-1) === "sub") {
+        modes.pop(); // back inside the "..." string: its rest is a string word starting a segment of its own
+        quoted = true;
+        inWord = true;
+      }
+    } else if (c === ";" || c === "\n" || c === "|" || (c === "&" && command[i + 1] === "&")) {
+      if (c === "&" || (c === "|" && command[i + 1] === "|")) i++;
+      endSegment();
+    } else if (c === " " || c === "\t" || c === "\r" || c === ",") {
+      endWord();
+    } else {
+      word += c;
+      inWord = true;
+    }
+  }
+  if (modes.length !== 1) return null;
+  endSegment();
+  return segments;
+}
+
+const PS_SAFE_TARGET = /^(?:\$null|&\d)$/i;
+
+export function readOnlyPowerShell(command: string, ps: ReadOnlyPowerShellList, list: ReadOnlyList): boolean {
+  const segments = parsePowerShell(command);
+  if (segments === null) return false;
+  const verbs = new Set(ps.verbs.map((v) => v.toLowerCase()));
+  const commands = new Set(ps.commands.map((v) => v.toLowerCase()));
+  for (let words of segments) {
+    // redirections: only into $null or another stream
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i] as PsWord;
+      if (w.quoted) continue;
+      const redirect = /^(\d|\*)?>>?(.*)$/.exec(w.text);
+      if (!redirect) continue;
+      const target = redirect[2] || words[i + 1]?.text || "";
+      if (!PS_SAFE_TARGET.test(target)) return false;
+    }
+    words = words.filter((w, i) => w.quoted || !(/^(\d|\*)?>>?/.test(w.text) || (i > 0 && /^(\d|\*)?>>?$/.test((words[i - 1] as PsWord).text))));
+    // an assignment to a variable changes no file; what is assigned is checked
+    if (words.length >= 2 && /^\$[\w:]+$/.test((words[0] as PsWord).text) && (words[1] as PsWord).text === "=") words = words.slice(2);
+    const first = words[0];
+    if (!first) continue;
+    const name = first.text;
+    if (first.quoted || /^\d/.test(name)) continue; // a string or number on its own is only output
+    if (name.startsWith("$")) continue; // an expression (methods were refused when parsing)
+    if (/^\.\w/.test(name) || /^-\w+$/.test(name)) continue; // a property of a group's result; an operator
+    if (name === "&" || name === "." || name.startsWith("[")) return false; // call operator, dot-sourcing, .NET type
+    const lower = name.toLowerCase();
+    if (commands.has(lower)) continue;
+    const verb = /^([a-z]+)-[a-z0-9]+$/i.exec(name)?.[1]?.toLowerCase();
+    if (verb && verbs.has(verb)) continue;
+    // a program (or an alias such as ls or cat) that readback.read_only allows, checked the same way
+    const text = words.map((w) => (w.quoted ? `'${w.text.replace(/'/g, "")}'` : w.text.replace(/[\\]/g, "/"))).join(" ");
+    if (!readOnly(text, list)) return false;
   }
   return true;
 }

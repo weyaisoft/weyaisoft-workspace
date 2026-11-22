@@ -186,10 +186,11 @@ describe("work promised this turn and not done", () => {
 });
 
 describe("the hold while a read-back waits", () => {
-  it("holds PowerShell commands too", async () => {
+  // PowerShell is no way around the hold. Since 2026-11-22 a PowerShell command that only reads may run (as in Bash).
+  it("holds PowerShell commands that change files too", async () => {
     mkdirSync(session(), { recursive: true });
     writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: { owner: "yes", at: "t" }, confirmed: [] }));
-    const out = await handle({ hook_event_name: "PreToolUse", session_id: "T", cwd: project, tool_name: "PowerShell", tool_input: { command: "Get-ChildItem" } }, env);
+    const out = await handle({ hook_event_name: "PreToolUse", session_id: "T", cwd: project, tool_name: "PowerShell", tool_input: { command: "Get-ChildItem *.log | Remove-Item" } }, env);
     expect((out.hookSpecificOutput as { permissionDecision?: string }).permissionDecision).toBe("deny");
   });
 
