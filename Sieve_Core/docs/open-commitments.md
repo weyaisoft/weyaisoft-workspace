@@ -105,6 +105,13 @@
             Every item quotes the exact words it came from; one whose words aren't there is dropped. A failed pass is
             announced and the same text read next time. Live trial on this session: 16 items in 23 s, none dropped.
             Still to do: when a rule applies and which moment checks it (Rules bucket) is not yet filled.
+            What the owner types while the agent is busy is read (2026-11-22; the old system's link plan found it at C2).
+            Claude Code stores it as a `queued_command` attachment, not a user entry, and almost never writes it again as
+            one (37 exact repeats in 1,044 across this PC's transcripts), so the reading pass had never read it. Only
+            `origin.kind` "human" counts as the owner: task notices, a lead's relayed messages ("peer" or no origin), CI
+            events and delegate results are queued too and stay out. On real transcripts: two lost owner messages now
+            read in one, 138 more owner messages in a Capsuleer session, and no notice or relay read as the owner that
+            wasn't before.
             A report of what isn't done is not a commitment (2026-11-22). Found live: the agent's list of known gaps
             ("I haven't yet measured...") was filed as its promise and reported at Stop as left undone. The reader is
             now told a commitment needs someone to say it will be done or be told to do it. Scored live with
