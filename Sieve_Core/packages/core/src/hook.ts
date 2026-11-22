@@ -285,7 +285,12 @@ export async function handle(
         const reason = part.onTool(config, folder, input, ctx);
         if (reason && typeof reason === "object") {
           if ("context" in reason) texts.push(reason.context);
-          else reports.push(reason.warn);
+          else {
+            // A warning is for the agent (additionalContext, which reaches Claude next to the tool's result) and is
+            // also shown to the user (systemMessage, which Claude doesn't see): hooks.md, found live 2026-11-22.
+            texts.push(reason.warn);
+            reports.push(reason.warn);
+          }
         } else if (reason) {
           return { hookSpecificOutput: { hookEventName: event, permissionDecision: "deny", permissionDecisionReason: reason } };
         }
