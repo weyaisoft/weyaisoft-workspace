@@ -10,7 +10,7 @@ import { checkConfig } from "../src/check.js";
 import { loadConfig, type Config } from "../src/config.js";
 import { runExamples } from "../src/examples.js";
 import { handle, type HookContext, type HookInput } from "../src/hook.js";
-import { parts, runningDelegates } from "../src/extensions/guards/index.js";
+import { metrics, parts, runningDelegates } from "../src/extensions/guards/index.js";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 // Paths that are only named, never written: outside the temp folder, so only the guard's own allowances apply.
@@ -379,6 +379,31 @@ describe("guards: the owner's yes lets one stopped call through", () => {
     expect(bash("git push --force origin main")).toMatch(/guards_force_push/);
     const saved = JSON.parse(readFileSync(join(folder, "guards.json"), "utf8"));
     expect(saved.stopped.some((s: { id: string; used?: string }) => s.id === id && s.used)).toBe(true);
+  });
+});
+
+describe("guards: its numbers", () => {
+  // Owner, 2026-11-22: the extension's own numbers, shown in the app.
+  const numbers = () => Object.fromEntries(metrics["guards.counts"]!(loadConfig(dir, env), join(dir, ".sieve", "state")).map((m) => [m.name, m.value]));
+
+  it("counts every stop by rule, a repeated stop each time, and calls let through after the owner's yes, across sessions", () => {
+    expect(numbers()).toMatchObject({ "calls stopped": 0, "let through once after the owner's yes": 0 });
+    const id = /guard-[0-9a-f]{8}/.exec(bash("git push --force origin main") ?? "")?.[0];
+    bash("git push --force origin main");
+    guard("Write", { file_path: join(OUTSIDE, "a.ts"), content: "x" });
+    confirm(`Read-back:\n1. Allow the stopped call ${id}: force-push main.`, new Date(Date.now() + 1000));
+    expect(bash("git push --force origin main")).toBeNull();
+    folder = join(dir, ".sieve", "state", "OTHER");
+    bash("nohup node server.js &");
+    expect(numbers()).toEqual({
+      "calls stopped": 4,
+      "force-pushes": 2,
+      "history rewrites": 0,
+      "writes outside the repo": 1,
+      "sub-agents over the limit": 0,
+      "detached runs": 1,
+      "let through once after the owner's yes": 1,
+    });
   });
 });
 

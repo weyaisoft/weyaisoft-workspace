@@ -398,6 +398,19 @@
             Not done: shell writes by programs it doesn't know and relative paths it can't resolve; PowerShell's
             backtick-escaped quotes; agents resumed with SendMessage or started by the Workflow tool aren't counted;
             two parallel calls whose hooks run at once can both pass; outside-write stops in other repos not measured.
+      - [x] 4. Extensions' own numbers in the app (owner approved, 2026-11-22, after asking whether the web UI takes new
+            settings and metrics: settings already did, any setting in any layer; numbers didn't). `extension.json`
+            `metrics` names a function in the code's `metrics` export, `(config, stateRoot) => [{ name, value, what }]`;
+            `extensionMetrics` asks each switched-on extension, and one that fails or gives a non-number is a problem
+            shown beside the rest. The app's Extensions page shows them, with no app change for a new number. evidence
+            counts runs (failed, unreadable), end-of-turn checks and the claims they flagged (a `judged` event, new), and
+            tasks and facts shown as claimed; guards counts stops by rule (a repeat of the same call each time: new
+            `times`) and calls let through after the owner's yes. Tests: extensions (2), evidence (1 and a line),
+            guards (1), app (`extensions-api.test.ts`, 4, in Node: the page tests' jsdom environment can't load an
+            extension's code from a temporary folder; `extensions.test.tsx`, 2). Live on this repo's records through the
+            built API: evidence 42 runs, 16 failed, 10 unreadable, 1 shown as claimed; end-of-turn checks start at 0
+            (counted from this change on); guards 0 stops, true (no session here has a `guards.json` yet). 30 ms.
+            Not done: `sieve extensions` in the CLI doesn't print them; numbers are totals, not per day or per session.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

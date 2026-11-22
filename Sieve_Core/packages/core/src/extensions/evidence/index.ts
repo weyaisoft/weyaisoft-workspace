@@ -14,9 +14,10 @@
  *   build after that change, and a fact about runs marked established with no passing run before it, are shown as
  *   claimed, each once. Only work done while the extension keeps evidence is judged.
  */
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pattern, type Config } from "../../config.js";
+import type { Metric } from "../../extensions.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
 import { loadBucket, type BucketItem } from "../../reading.js";
 import { load, save, sessionFolder } from "../../state.js";
@@ -44,7 +45,14 @@ export interface TurnStart {
   type: "turn";
   agent?: undefined;
 }
-type Event = Run | Changed | TurnStart;
+/** An end-of-turn check of the agent's claims, and how many it flagged (for the extension's numbers). */
+export interface Judged {
+  at: string;
+  type: "judged";
+  flagged: number;
+  agent?: undefined;
+}
+type Event = Run | Changed | TurnStart | Judged;
 
 const SHELLS = new Set(["Bash", "PowerShell"]);
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
@@ -195,6 +203,7 @@ function onClaims(c: Config, folder: string, input: HookInput, ctx: HookContext)
     const changedThisTurn = changes.some((e) => e.at >= turn);
     for (const s of sentences(piece.text)) checkSentence(c, s, runs, lastChange, changedThisTurn, claim);
   }
+  append(folder, { at: now, type: "judged", flagged: found.length });
   if (!found.length) return "";
   return `Sieve (evidence): ${found.join("; ")}. Run the check and say what it shows, or correct the claim.`;
 }
@@ -289,6 +298,45 @@ function onBrief(c: Config, ctx: HookContext): string {
   save(shownFile, shown);
   return `Sieve (evidence): marked done or established on words alone, with no passing run behind it. Treat these as claimed until a run shows them:\n${lines.join("\n")}`;
 }
+
+/** Every session's events: each session folder under the state root that has an evidence.jsonl. */
+function allEvents(root: string): Event[] {
+  let folders: string[];
+  try {
+    folders = readdirSync(root, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => join(root, d.name));
+  } catch {
+    return [];
+  }
+  return folders.flatMap((f) => events(f));
+}
+
+/** The extension's numbers for the app (owner, 2026-11-22), counted from its records in every session. */
+function counts(_c: Config, root: string): Metric[] {
+  const all = allEvents(root);
+  const runs = all.filter((e): e is Run => e.type === "run");
+  const judged = all.filter((e): e is Judged => e.type === "judged");
+  const shown = load<{ ids?: unknown }>(join(root, "evidence", "reported.json"), {}).ids;
+  return [
+    { name: "test, build and lint runs", value: runs.length, what: "Runs recorded, the agent's and its sub-agents'." },
+    { name: "runs that failed", value: runs.filter((r) => r.outcome === "failed").length, what: "By the runner's own summary line, else its exit status." },
+    {
+      name: "runs whose result couldn't be read",
+      value: runs.filter((r) => r.outcome === "unknown").length,
+      what: "No summary line, and the exit status may not be the runner's (a pipe, ; or ||).",
+    },
+    { name: "end-of-turn checks", value: judged.length, what: "Turns whose reply was checked against the runs." },
+    { name: "claims flagged", value: judged.reduce((n, j) => n + j.flagged, 0), what: "Claims the runs didn't back, reported to the owner and the agent." },
+    {
+      name: "tasks and facts shown as claimed",
+      value: Array.isArray(shown) ? shown.length : 0,
+      what: "Work marked done, or facts about runs marked established, with no passing run behind them.",
+    },
+  ];
+}
+
+export const metrics: Record<string, (c: Config, root: string) => Metric[]> = { "evidence.counts": counts };
 
 export const parts: Record<string, Part> = {
   "evidence.runs": { onAfterTool: (c, folder, input, ok, ctx) => onRun(c, folder, input, ok, ctx) },

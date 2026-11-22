@@ -174,6 +174,10 @@ export interface ExtensionRow {
   /** The layer whose settings switched it; null when none mentions it (off). */
   switchedBy: "core" | "user" | "repo" | null;
   problems: string[];
+  /** The numbers it counts (its extension.json `metrics`); null while it is off or counts none. */
+  metrics: { name: string; value: number; what?: string }[] | null;
+  /** Why some or all of its numbers couldn't be read. */
+  metricsProblem?: string;
 }
 
 export interface ExtensionsResponse {

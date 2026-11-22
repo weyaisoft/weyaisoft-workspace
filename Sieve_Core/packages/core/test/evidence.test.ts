@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 import { runExamples } from "../src/examples.js";
-import { outcomeOf, kindOf } from "../src/extensions/evidence/index.js";
+import { metrics, outcomeOf, kindOf } from "../src/extensions/evidence/index.js";
 import { handle, type HookOutput } from "../src/hook.js";
 import type { Post } from "../src/models.js";
 
@@ -261,6 +261,35 @@ describe("claims at the end of a turn", () => {
   });
 });
 
+/** The extension's numbers for the app (owner, 2026-11-22), by name. */
+function numbers(): Record<string, number> {
+  const list = metrics["evidence.counts"]!(loadConfig(project, env), join(project, ".sieve", "state"));
+  return Object.fromEntries(list.map((m) => [m.name, m.value]));
+}
+
+describe("its numbers", () => {
+  it("counts runs by outcome, end-of-turn checks and the claims they flagged, across sessions", async () => {
+    on();
+    expect(numbers()).toMatchObject({ "test, build and lint runs": 0, "end-of-turn checks": 0, "claims flagged": 0, "tasks and facts shown as claimed": 0 });
+    await prompt();
+    await changed();
+    await ran("npm test 2>&1 | tail -5", VITEST_FAILED);
+    await ran("npm run build", "done");
+    await stop("All 12 tests pass.");
+    await prompt();
+    await stop("Here is the plan.");
+    await handle({ session_id: "OTHER", cwd: project, transcript_path: transcript, hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: { command: "npm test | tail -1" }, tool_response: { stdout: "nothing to read here", stderr: "" } } as never, env, noModel);
+    expect(numbers()).toEqual({
+      "test, build and lint runs": 3,
+      "runs that failed": 1,
+      "runs whose result couldn't be read": 1,
+      "end-of-turn checks": 2,
+      "claims flagged": 1,
+      "tasks and facts shown as claimed": 0,
+    });
+  });
+});
+
 describe("work marked done on words alone", () => {
   const root = () => join(project, ".sieve", "state");
   function bucket(key: string, items: object[]): void {
@@ -310,6 +339,7 @@ describe("work marked done on words alone", () => {
     expect(first).toContain("All 569 tests pass on main [k-1]");
     expect(first).not.toMatch(/c-2|c-3|c-4|k-2|k-3/);
     expect(context(await prompt())).not.toMatch(/on words alone/); // each one is shown once
+    expect(numbers()["tasks and facts shown as claimed"]).toBe(2);
   });
 
   // Found live (2026-11-22): a task finished before the extension was switched on was listed, because its completion

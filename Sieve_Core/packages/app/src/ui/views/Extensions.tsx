@@ -30,6 +30,21 @@ export function ExtensionsView({ data, onToggle }: { data: ExtensionsResponse; o
               {p}
             </p>
           ))}
+          {e.metrics && e.metrics.length > 0 && (
+            <div className="table-wrap">
+              <table aria-label={`${e.name} numbers`}>
+                <tbody>
+                  {e.metrics.map((m) => (
+                    <tr key={m.name} title={m.what}>
+                      <td>{m.name}</td>
+                      <td>{m.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {e.metricsProblem && <p className="problem">{e.metricsProblem}</p>}
         </div>
       ))}
     </section>

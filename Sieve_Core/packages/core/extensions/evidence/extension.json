@@ -9,5 +9,6 @@
     "PostToolUse": ["evidence.runs"],
     "PostToolUseFailure": ["evidence.runs"],
     "Stop": ["evidence.claims"]
-  }
+  },
+  "metrics": "evidence.counts"
 }

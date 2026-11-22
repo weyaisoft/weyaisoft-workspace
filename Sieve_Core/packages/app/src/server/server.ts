@@ -97,7 +97,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL, options:
     if (route === "sessions") return json(res, 200, getSessions(project, env));
     if (route === "check") return json(res, 200, getCheck(project, env));
     if (route === "skills") return json(res, 200, getSkills(project, env));
-    if (route === "extensions") return json(res, 200, getExtensions(project, env));
+    if (route === "extensions") return json(res, 200, await getExtensions(project, env));
     const session = /^sessions\/([^/]+)$/.exec(route);
     if (session) {
       const found = getSession(project, env, decodeURIComponent(session[1]!));
