@@ -75,7 +75,7 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
 - **An extension (owner, 2026-11-22):** optional work outside the core, switched on or off per repo. Built
   (`src/extensions.ts`): an extension is a folder with `extension.json` (`name`, `what`, `main`, and `parts` (and
   `background`) by event, each part named `<name>.<part>`), its code (`main`, a module exporting `parts` in the hook's
-  Part shape), and `config/` with its own `settings.json` (keys of its own; it may not change the core's), `rules.json`
+  Part shape; `source`, if given, is loaded instead while `main` isn't built, since the tests run on the source), and `config/` with its own `settings.json` (keys of its own; it may not change the core's), `rules.json`
   and `instructions/`. Sieve ships some in `packages/core/extensions/`; another is named by `path` (relative to the
   project in the repo's layer, to SIEVE_HOME in the user's). `settings.json` `extensions.<name>.enabled` switches one
   in any layer; a new repo starts with every one off. While one is on, its `config/` is a layer after the core's (so

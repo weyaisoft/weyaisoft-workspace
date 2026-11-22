@@ -172,6 +172,23 @@ describe("the extension slot", () => {
     expect(checkConfig(project, env).problems.join("\n")).toMatch(/demo.*hooks\.json.*extension\.json/);
   });
 
+  // The tests run against the source with no build first (vitest.config.ts), so a shipped extension's built code (main,
+  // in dist/) isn't there yet; its source is loaded instead, and `sieve check` doesn't call the code missing.
+  it("loads an extension's source when its built code isn't there", async () => {
+    demo({ main: "dist/index.js", source: "src/index.ts" });
+    mkdirSync(join(ext, "src"), { recursive: true });
+    writeFileSync(
+      join(ext, "src", "index.ts"),
+      "const note = (): string => 'from the source';\nexport const parts: Record<string, object> = { 'demo.note': { onPrompt: note }, 'demo.guard': {}, 'demo.sub': {} };\n",
+    );
+    on();
+    expect(checkConfig(project, env).problems).toEqual([]);
+    const said = await handle({ hook_event_name: "UserPromptSubmit", session_id: "S", cwd: project, prompt: "hi", transcript_path: join(project, "none.jsonl") }, env);
+    expect(JSON.stringify(said)).toContain("from the source");
+    demo({ main: "dist/index.js", source: "src/gone.ts" });
+    expect(checkConfig(project, env).problems.join("\n")).toMatch(/dist\/index\.js.*not found/);
+  });
+
   it("lists the extensions it knows, on or off, with where each was switched", () => {
     demo();
     repoFile("settings.json", { extensions: { demo: { enabled: true, path: ext } } });

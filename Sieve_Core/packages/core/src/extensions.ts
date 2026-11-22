@@ -28,6 +28,11 @@ export interface Manifest {
   what: string;
   /** The module with the parts, relative to the extension's folder. */
   main: string;
+  /**
+   * Its source, loaded only when `main` isn't built: the tests run against the source with no build first
+   * (vitest.config.ts), so a shipped extension's built code isn't there yet.
+   */
+  source?: string;
   parts?: Record<string, string[]>;
   background?: Record<string, string[]>;
 }
@@ -82,8 +87,11 @@ function readManifest(dir: string, key: string, problems: string[]): Manifest | 
   }
   if (raw.name !== key) problems.push(`its extension.json names itself ${JSON.stringify(raw.name)}, not "${key}"`);
   if (typeof raw.what !== "string" || !raw.what) problems.push("its extension.json says nothing about what it is (what)");
+  if (raw.source !== undefined && (typeof raw.source !== "string" || !raw.source)) problems.push("its extension.json source must be a file");
   if (typeof raw.main !== "string" || !raw.main) problems.push("its extension.json names no code (main)");
-  else if (!existsSync(join(dir, raw.main))) problems.push(`its code ${raw.main} is not found in ${dir}`);
+  else if (!existsSync(join(dir, raw.main)) && !(typeof raw.source === "string" && raw.source && existsSync(join(dir, raw.source)))) {
+    problems.push(`its code ${raw.main} is not found in ${dir}${typeof raw.source === "string" && raw.source ? `, nor its source ${raw.source}` : ""}`);
+  }
   for (const field of ["parts", "background"] as const) {
     const lists = raw[field];
     if (lists === undefined) continue;
@@ -99,7 +107,14 @@ function readManifest(dir: string, key: string, problems: string[]): Manifest | 
       for (const n of names as string[]) if (!n.startsWith(`${key}.`)) problems.push(`part "${n}" must start with "${key}." (its parts are named after it)`);
     }
   }
-  return { name: key, what: typeof raw.what === "string" ? raw.what : "", main: String(raw.main ?? ""), parts: raw.parts as Manifest["parts"], background: raw.background as Manifest["background"] };
+  return {
+    name: key,
+    what: typeof raw.what === "string" ? raw.what : "",
+    main: String(raw.main ?? ""),
+    ...(typeof raw.source === "string" && raw.source ? { source: raw.source } : {}),
+    parts: raw.parts as Manifest["parts"],
+    background: raw.background as Manifest["background"],
+  };
 }
 
 /** Every extension Sieve knows here: those it ships and those a layer names, each on or off, with its problems. */
@@ -176,7 +191,8 @@ const modules = new Map<string, Promise<{ parts?: Record<string, unknown> }>>();
 export async function extensionPart<T>(config: Config, name: string): Promise<T | null> {
   const ext = on(config).find((e) => name.startsWith(`${e.name}.`));
   if (!ext || !extensionDeclares(config, name)) return null;
-  const file = join(ext.dir, ext.manifest!.main);
+  const built = join(ext.dir, ext.manifest!.main);
+  const file = existsSync(built) || !ext.manifest!.source ? built : join(ext.dir, ext.manifest!.source);
   if (!modules.has(file)) modules.set(file, import(pathToFileURL(file).href) as Promise<{ parts?: Record<string, unknown> }>);
   const part = (await modules.get(file)!).parts?.[name];
   if (!isObject(part)) throw new Error(`the part "${name}" is named in extension ${ext.name}'s extension.json, but its code doesn't have it`);
