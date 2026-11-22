@@ -796,7 +796,10 @@ fn build_inner(
             on += usize::from(pol == "on");
             let own = c["values"].get(key);
             let td = t["defaults"].get(key);
-            if pol == "on" && own.is_none() && td.is_none() {
+            // REQ-0010 step 4 (ARC-0007 point 5): platform.settings lists every platform limit, so the image says the
+            // world's value of each, its own or the catalogue default, to every reader (runtime, store, app).
+            let world_layer = id == super::limits::PLATFORM && super::limits::is_limit(w, key);
+            if pol == "on" && own.is_none() && td.is_none() && !world_layer {
                 continue;
             }
             let ds = setting_sources.get(key).cloned().ok_or_else(|| {

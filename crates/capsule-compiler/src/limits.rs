@@ -25,7 +25,8 @@ pub(super) fn is_limit(w: &World, setting: &str) -> bool {
 
 /// platform.settings's own value of a limit, when the world holds platform.settings and it holds one.
 pub(super) fn held(w: &World, setting: &str) -> Option<f64> {
-    w.get("capsule", PLATFORM).and_then(|c| integer(&c["values"][setting]))
+    // A world made by hand for a unit test may hold no capsule table at all.
+    w.tables.contains_key("capsule").then(|| w.get("capsule", PLATFORM)).flatten().and_then(|c| integer(&c["values"][setting]))
 }
 
 /// The world's value of a limit setting: platform.settings's own value, else the catalogue default.

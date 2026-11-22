@@ -9,10 +9,25 @@ use crate::{value, Runtime, Value};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeMap;
 
-/// The most bytes a file's content may hold: the handle's size type allows no more.
-pub const MAX_BYTES: usize = 1_048_576;
-/// The most rows csv_read lists as refused.
-const MAX_REFUSED: usize = 1000;
+/// The world's limits a file's content and a CSV read are held to (REQ-0010 step 4, ARC-0007 point 5): the image's
+/// platform.settings values, else the catalogue defaults.
+pub(crate) struct Limits { pub file_bytes: usize, pub list_items: usize, pub text_bytes: usize }
+impl Limits {
+    pub(crate) fn of(image: &crate::Image) -> Self {
+        let get = |id: &str| image.world_limit(id).map_or(usize::MAX, |n| n as usize);
+        Self { file_bytes: get("data.file_bytes"), list_items: get("data.list_items"), text_bytes: get("data.text_bytes") }
+    }
+}
+
+/// A reason as long as data.text_bytes allows: one longer is cut at a character's edge and says so, never silently.
+pub(crate) fn reason_within(reason: String, most: usize) -> String {
+    if reason.len() <= most { return reason; }
+    let note = format!(" … (cut at data.text_bytes, {most} bytes)");
+    let mut end = most.saturating_sub(note.len());
+    while !reason.is_char_boundary(end) { end -= 1; }
+    let cut = format!("{}{note}", &reason[..end]);
+    if cut.len() <= most { cut } else { reason[..end].to_string() }
+}
 
 fn unavailable(reason: impl Into<String>) -> Runtime {
     Runtime::error("file_unavailable", reason)
@@ -153,7 +168,7 @@ fn cell_value(field: &str, vt: &Json, csv: &Json, cell: &str) -> Result<Value, S
 /// csv_read: the records each row makes, the rows refused with why, and how many rows were read. csv is the op's csv:
 /// how the file writes dates and amounts. A file whose header lacks a required field, names a field twice, or isn't CSV
 /// at all is refused whole.
-pub(crate) fn read(vt: &Json, csv: &Json, text: &str) -> Result<(Vec<Value>, Vec<Value>, i64), Runtime> {
+pub(crate) fn read(vt: &Json, csv: &Json, text: &str, limits: &Limits) -> Result<(Vec<Value>, Vec<Value>, i64), Runtime> {
     let item = &vt["item"];
     let refused_whole = |reason: String| Runtime::error(value::REFUSED, reason);
     let mut rows = rows(text).map_err(|e| refused_whole(format!("The file isn't CSV: {e}.")))?.into_iter();
@@ -204,13 +219,11 @@ pub(crate) fn read(vt: &Json, csv: &Json, text: &str) -> Result<(Vec<Value>, Vec
         match made {
             Ok(record) => records.push(record),
             Err(reason) => {
-                if refused.len() == MAX_REFUSED {
-                    return Err(refused_whole(format!("more than {MAX_REFUSED} rows don't fit its records")));
+                // The refused rows are a list, held to data.list_items; their reasons to data.text_bytes (core 36).
+                if refused.len() == limits.list_items {
+                    return Err(refused_whole(format!("more than {} rows don't fit its records, the most data.list_items lists", limits.list_items)));
                 }
-                // A reason fits its port's 200 bytes, cut at a character's edge.
-                let mut end = reason.len().min(200);
-                while !reason.is_char_boundary(end) { end -= 1; }
-                let reason = reason[..end].to_string();
+                let reason = reason_within(reason, limits.text_bytes);
                 refused.push(Value::Record(BTreeMap::from([
                     ("row".into(), Value::Int { value: line as i64, unit: Some("count".into()) }),
                     ("reason".into(), Value::Text(reason)),
@@ -246,7 +259,7 @@ fn cell(vt: &Json, csv: &Json, v: Option<&Value>) -> String {
 
 /// csv_write: a header row naming the columns in the order csv's columns lists them (else the record's field names in the
 /// order the image keeps them, name order), then one row per item, each ending CRLF.
-pub(crate) fn write(vt: &Json, csv: &Json, items: &[Value]) -> Result<String, Runtime> {
+pub(crate) fn write(vt: &Json, csv: &Json, items: &[Value], limits: &Limits) -> Result<String, Runtime> {
     let fields = &vt["item"]["fields"];
     let names: Vec<String> = match csv["columns"].as_array() {
         Some(columns) => columns.iter().filter_map(Json::as_str).map(String::from).collect(),
@@ -257,8 +270,8 @@ pub(crate) fn write(vt: &Json, csv: &Json, items: &[Value]) -> Result<String, Ru
     for item in items {
         let Value::Record(record) = item else { return Err(Runtime::error(value::REFUSED, format!("an item is a {}, not a record", item.kind()))) };
         out += &(names.iter().map(|n| cell(&fields[n], csv, record.get(n))).collect::<Vec<_>>().join(",") + "\r\n");
-        if out.len() > MAX_BYTES {
-            return Err(Runtime::error("value_size", format!("the CSV would be more than {MAX_BYTES} bytes")));
+        if out.len() > limits.file_bytes {
+            return Err(Runtime::error("value_size", format!("the CSV would be more than data.file_bytes ({} bytes)", limits.file_bytes)));
         }
     }
     Ok(out)
@@ -266,6 +279,8 @@ pub(crate) fn write(vt: &Json, csv: &Json, items: &[Value]) -> Result<String, Ru
 
 #[cfg(test)]
 mod tests {
+    /// The catalogue defaults, as a world holding no platform.settings values reads them.
+    const LIMITS: Limits = Limits { file_bytes: 1_048_576, list_items: 2499, text_bytes: 16_384 };
     use super::*;
 
     fn vt() -> Json {
@@ -286,7 +301,7 @@ mod tests {
     #[test]
     fn a_row_that_doesnt_fit_is_refused_with_its_line_and_why() {
         let text = "\u{feff}Date,Payee,Amount,Balance\n2026-11-01,Grocer,-12.50,100\n2026-11-02,,3,1\n02/11/2026,Bus,-2,1\n\n2026-11-03,Rent,£5,1\n2026-11-04,Pay,1200.00,1\n";
-        let (records, refused, read) = read(&vt(), &Json::Null, text).unwrap();
+        let (records, refused, read) = read(&vt(), &Json::Null, text, &LIMITS).unwrap();
         assert_eq!(read, 5);
         assert_eq!(records.len(), 2);
         let why: Vec<(i64, String)> = refused.iter().map(|r| match r { Value::Record(f) => (match &f["row"] { Value::Int { value, .. } => *value, _ => 0 }, match &f["reason"] { Value::Text(t) => t.clone(), _ => String::new() }), _ => (0, String::new()) }).collect();
@@ -299,18 +314,18 @@ mod tests {
 
     #[test]
     fn a_file_without_a_required_column_or_past_the_list_is_refused() {
-        assert!(matches!(read(&vt(), &Json::Null, "date,amount\n2026-11-01,1\n"), Err(Runtime::Error { reason, .. }) if reason.contains("no payee column")));
+        assert!(matches!(read(&vt(), &Json::Null, "date,amount\n2026-11-01,1\n", &LIMITS), Err(Runtime::Error { reason, .. }) if reason.contains("no payee column")));
         let many = "date,payee,amount\n".to_string() + &"2026-11-01,a,1\n".repeat(4);
-        let (records, refused, _) = read(&vt(), &Json::Null, &many).unwrap();
+        let (records, refused, _) = read(&vt(), &Json::Null, &many, &LIMITS).unwrap();
         assert_eq!((records.len(), refused.len()), (3, 1));
     }
 
     #[test]
     fn written_content_reads_back_as_the_same_records() {
-        let (records, _, _) = read(&vt(), &Json::Null, "date,payee,amount,note\n2026-11-01,\"Smith, J\",-12.50,\"said \"\"ok\"\"\"\n2026-11-02,Bus,2,\n").unwrap();
-        let text = write(&vt(), &Json::Null, &records).unwrap();
+        let (records, _, _) = read(&vt(), &Json::Null, "date,payee,amount,note\n2026-11-01,\"Smith, J\",-12.50,\"said \"\"ok\"\"\"\n2026-11-02,Bus,2,\n", &LIMITS).unwrap();
+        let text = write(&vt(), &Json::Null, &records, &LIMITS).unwrap();
         assert_eq!(text, "date,payee,amount,note\r\n2026-11-01,\"Smith, J\",-12.50,\"said \"\"ok\"\"\"\r\n2026-11-02,Bus,2,\r\n");
-        assert_eq!(read(&vt(), &Json::Null, &text).unwrap().0, records);
+        assert_eq!(read(&vt(), &Json::Null, &text, &LIMITS).unwrap().0, records);
     }
 
     #[test]
@@ -331,32 +346,32 @@ mod tests {
     #[test]
     fn a_text_cell_a_spreadsheet_would_run_is_written_as_text_and_reads_back() {
         let file = "date,payee,amount,note\n2026-11-01,\"=HYPERLINK(\"\"x\"\")\",-1,@SUM(A1)\n2026-11-02,+44 20,2,-refund\n";
-        let (records, refused, _) = read(&vt(), &Json::Null, file).unwrap();
+        let (records, refused, _) = read(&vt(), &Json::Null, file, &LIMITS).unwrap();
         assert!(refused.is_empty(), "{refused:?}");
-        let text = write(&vt(), &Json::Null, &records).unwrap();
+        let text = write(&vt(), &Json::Null, &records, &LIMITS).unwrap();
         assert_eq!(text, "date,payee,amount,note\r\n2026-11-01,\"'=HYPERLINK(\"\"x\"\")\",-1,'@SUM(A1)\r\n2026-11-02,'+44 20,2,'-refund\r\n");
-        assert_eq!(read(&vt(), &Json::Null, &text).unwrap().0, records);
+        assert_eq!(read(&vt(), &Json::Null, &text, &LIMITS).unwrap().0, records);
         // A text that already starts with ' before such a character (typed in, not read) keeps it, however many there are.
-        let (mut records, _, _) = read(&vt(), &Json::Null, "date,payee,amount,note\n2026-11-01,x,1,\n").unwrap();
+        let (mut records, _, _) = read(&vt(), &Json::Null, "date,payee,amount,note\n2026-11-01,x,1,\n", &LIMITS).unwrap();
         let Value::Record(fields) = &mut records[0] else { unreachable!() };
         fields.insert("payee".into(), Value::Text("'-5 refund".into()));
         fields.insert("note".into(), Value::Text("''=x".into()));
-        let text = write(&vt(), &Json::Null, &records).unwrap();
-        assert_eq!(read(&vt(), &Json::Null, &text).unwrap().0, records, "{text}");
+        let text = write(&vt(), &Json::Null, &records, &LIMITS).unwrap();
+        assert_eq!(read(&vt(), &Json::Null, &text, &LIMITS).unwrap().0, records, "{text}");
     }
 
     #[test]
     fn a_uk_statement_reads_by_the_formats_its_csv_declares_and_writes_its_columns_in_order() {
         let csv = json!({"date_format":"dd/mm/yyyy","currency":"£","thousands":true});
         let file = "Date,Payee,Amount\n04/11/2026,Rent,\"-£1,100.00\"\n4/1/2026,Pay,£2500\n05/11/2026,Bus,£-2.10\n06/11/2026,Odd,\"£1,10.00\"\n2026-11-07,Iso,1\n";
-        let (records, refused, _) = read(&vt(), &csv, file).unwrap();
+        let (records, refused, _) = read(&vt(), &csv, file, &LIMITS).unwrap();
         assert_eq!(records.iter().map(|r| (field(r, "date"), field(r, "amount"))).collect::<Vec<_>>(),
             vec![(json!("2026-11-04"), json!("-1100.00")), (json!("2026-01-04"), json!("2500")), (json!("2026-11-05"), json!("-2.10"))]);
         let why: Vec<Json> = refused.iter().map(|r| field(r, "reason")).collect();
         assert_eq!(why, vec![json!("amount \"£1,10.00\" is not an amount like -£1,234.50"), json!("date \"2026-11-07\" is not a date written 01/11/2026")]);
         let out = json!({"date_format":"dd/mm/yyyy","columns":["date","payee","amount","note"]});
-        let text = write(&vt(), &out, &records).unwrap();
+        let text = write(&vt(), &out, &records, &LIMITS).unwrap();
         assert!(text.starts_with("date,payee,amount,note\r\n04/11/2026,Rent,-1100.00,\r\n"), "{text}");
-        assert_eq!(read(&vt(), &csv, &text).unwrap().0, records);
+        assert_eq!(read(&vt(), &csv, &text, &LIMITS).unwrap().0, records);
     }
 }

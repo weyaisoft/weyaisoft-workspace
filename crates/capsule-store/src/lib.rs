@@ -383,6 +383,14 @@ fn shipped_limit_default(id: &str) -> Option<i64> {
     let shipped = released_catalogue(shipped_catalogue_version())?;
     list(&shipped.catalogue["settings"]).iter().find(|d| d["id"] == id && d["limit"].is_object())?["default"].as_i64()
 }
+/// The world's value of a platform limit (REQ-0010 step 4, ARC-0007 point 5): platform.settings's own value in the
+/// store, else the shipped catalogue's default. None when the id names no limit.
+pub fn world_limit(store: &impl Backend, id: &str) -> Option<i64> {
+    let default = shipped_limit_default(id)?;
+    let held = store.capsule("platform.settings").and_then(|c| serde_json::from_str::<Value>(&c.body).ok())
+        .and_then(|c| c["values"][id].as_i64());
+    Some(held.unwrap_or(default))
+}
 /// The setting catalogue versions released before the one this build ships, as the embedded
 /// capsuleer-schemas/catalogue/setting-ledger.json records them. A store more than one version behind steps through each
 /// in turn (scripts/dev_store.py's refresh, one checked set per version), so it saves these too on its way to the
@@ -2043,12 +2051,12 @@ fn run_requestable(id: &str) -> Option<Value> {
 /// number within its range, a record holding exactly its fields, each required one present and fitting, and a capsule
 /// the store holds (a folder save's group capsule, BRN-0141).
 fn run_port_fits(store: &impl Backend, vt: &Value, value: &Value) -> bool {
-    // A bound is absent, a number, or (core 35, REQ-0010) {"limit": "<setting id>"}, read as that limit's default in the
-    // shipped setting catalogue, as the runtime reads it; a bound naming no limit fits nothing.
+    // A bound is absent, a number, or (core 35, REQ-0010) {"limit": "<setting id>"}, read as the world's value of that
+    // limit, as the runtime reads it; a bound naming no limit fits nothing.
     let bound = |b: &Value| -> Option<Option<i64>> {
         if b.is_null() { return Some(None) }
         if let Some(n) = b.as_i64() { return Some(Some(n)) }
-        Some(Some(shipped_limit_default(b["limit"].as_str()?)?))
+        Some(Some(world_limit(store, b["limit"].as_str()?)?))
     };
     match vt["kind"].as_str() {
         Some("ref") if vt["to"] == "capsule" => value.as_str().is_some_and(|id| store.capsule(id).is_some()),

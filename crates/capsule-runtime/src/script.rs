@@ -631,6 +631,8 @@ impl<'a> Session<'a> {
                     let reason = reason.strip_prefix(step.as_str()).and_then(|r| r.strip_prefix('.')).and_then(|r| r.split_once(": "))
                         .filter(|(port, _)| !port.is_empty() && port.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
                         .map_or(reason.clone(), |(_, why)| why.to_string());
+                    // error_reason is held to data.text_bytes (core 36): a longer reason is cut and says so.
+                    let reason = crate::files::reason_within(reason, crate::files::Limits::of(self.image).text_bytes);
                     let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
                         ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
                     // Dispatch is control flow, even when the diagnostic text exceeds the value budget.
@@ -1078,9 +1080,9 @@ impl<'a> Session<'a> {
         body.map_or(Ok(()), |b| self.flow(f, b, w))
     }
 
-    /// The compiler's timeout resolution, using the image's declarations and type layers and the host's system
-    /// store. Shared or personal preferences cannot relax a system limit.
-    fn timeout_limit(&self, f: &Frame, id: &str, setting: &str, inputs: &Inputs) -> Result<i64, Stop> {
+    /// The compiler's timeout resolution, using the image's declarations and type layers and the world's value,
+    /// platform.settings's own (REQ-0010 step 4). Shared or personal preferences cannot relax it.
+    fn timeout_limit(&self, f: &Frame, id: &str, setting: &str) -> Result<i64, Stop> {
         let image = self.image;
         let scopes = [id, f.script.as_str()];
         let number = |v: &serde_json::Value| -> Result<i64, Stop> {
@@ -1090,22 +1092,21 @@ impl<'a> Session<'a> {
                 _ => Err(fail(REFUSED, format!("{id}: invalid {setting}"))),
             }
         };
-        // Match the compiler's logic limits: step, then owner declarations, then type and catalogue defaults.
-        // System records for all three scopes combine by minimum; without an explicit declaration the system
-        // value replaces the default, as it does in the compiler's limit().
+        // Match the compiler's logic limits: step, then owner declarations, then type and catalogue defaults. The
+        // world's value combines with a declaration by the minimum; without an explicit declaration it replaces the
+        // default, as it does in the compiler's limit().
         let declared = image.capsules[id].op.get("timeout_ms").or_else(|| scopes.iter()
             .find_map(|scope| image.json["capsules"][*scope]["declaration"]["values"].get(setting)));
         let default = scopes.iter().find_map(|scope| image.json["capsules"][*scope]["settings"][setting]["layers"]["type_default"].get("value"))
             .unwrap_or(&image.settings[setting]["default"]);
-        let system = ["*", id, f.script.as_str()].into_iter()
-            .filter_map(|scope| crate::Stores::value(inputs, "system", scope, setting))
-            .map(|v| number(&v)).collect::<Result<Vec<_>, _>>()?.into_iter().min();
+        let system = image.json["capsules"][crate::PLATFORM]["settings"][setting]["layers"]["own"].get("value")
+            .map(number).transpose()?;
         let value = number(declared.unwrap_or(default))?;
         Ok(match (system, declared) { (Some(cap), Some(_)) => cap.min(value), (Some(cap), None) => cap, _ => value })
     }
 
     fn wait(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
-        let limit = self.timeout_limit(f, id, "logic.wait_timeout_ms", w.inputs)?;
+        let limit = self.timeout_limit(f, id, "logic.wait_timeout_ms")?;
         let start = w.now.ok_or_else(|| {
             self.test_refuse(id,"a wait needs recorded time");
             fail(UNKNOWN_INPUT,"a wait needs recorded time")
@@ -1204,7 +1205,7 @@ impl<'a> Session<'a> {
         let ins = &read.values;
         let image = self.image;
         let c = &image.capsules[id];
-        let limit = self.timeout_limit(f, id, "logic.effect_timeout_ms", w.inputs)?;
+        let limit = self.timeout_limit(f, id, "logic.effect_timeout_ms")?;
         let action = s(&c.op["action"]);
         let Some((handler, money, approval)) = image.actions.get(action) else {
             let reason = format!("{id} takes {action}, which neither the core catalogue nor the image declares");
@@ -1331,7 +1332,7 @@ impl<'a> Session<'a> {
         })?;
         let timed = image.scripts.contains_key(component) && w.now.is_some();
         if timed {
-            let limit = self.timeout_limit(f, id, "logic.call_timeout_ms", w.inputs)?;
+            let limit = self.timeout_limit(f, id, "logic.call_timeout_ms")?;
             w.deadlines.push((id.into(), w.now.unwrap() + limit));
         }
         let result = (|| {

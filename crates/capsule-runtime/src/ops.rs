@@ -267,6 +267,8 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             let (code, key) = (param(node, "code"), param(node, "reason_key"));
             let reason = cx.image.text(cx.locale, key).unwrap_or(key).to_string();
             fx.failure = Some((code.into(), reason.clone()));
+            // error_reason is held to data.text_bytes (core 36): a longer reason is cut and says so.
+            let reason = crate::files::reason_within(reason, crate::files::Limits::of(cx.image).text_bytes);
             Ok(BTreeMap::from([("error_code".into(), Runtime::Known(Value::Text(code.into()))), ("error_reason".into(), Runtime::Known(Value::Text(reason)))]))
         }
         "not" => match get(ins, "in")? {
@@ -544,7 +546,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         // Goal 28e: a picked file's content as records, and records as content (src/files.rs).
         "csv_read" => {
             let text = crate::files::content(cx.files, get(ins, "file")?)?;
-            let (records, refused, rows) = crate::files::read(&op["value_type"], &op["csv"], text)?;
+            let (records, refused, rows) = crate::files::read(&op["value_type"], &op["csv"], text, &crate::files::Limits::of(cx.image))?;
             Ok(BTreeMap::from([
                 ("records".into(), Runtime::Known(Value::List(records))),
                 ("refused".into(), Runtime::Known(Value::List(refused))),
@@ -554,7 +556,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         "csv_write" => {
             let Value::List(items) = get(ins, "items")? else { return Err(refused("csv_write needs a list")) };
             let Value::Text(name) = get(ins, "name")? else { return Err(refused("csv_write needs a name")) };
-            let text = crate::files::write(&op["value_type"], &op["csv"], items)?;
+            let text = crate::files::write(&op["value_type"], &op["csv"], items, &crate::files::Limits::of(cx.image))?;
             let file = crate::files::handle(name, "text/csv", &text);
             fx.made.push((capsule_compiler::content_hash(text.as_bytes()), text));
             known("file", file)

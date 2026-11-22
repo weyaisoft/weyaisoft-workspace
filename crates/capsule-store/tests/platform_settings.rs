@@ -28,14 +28,15 @@ fn kept(declared: u64) -> Vec<Value> {
     vec![variable("blank.kept", list(json!({"limit":"data.list_items"})), json!([])),
          variable("blank.held", list(json!(declared)), json!([]))]
 }
-/// The baseline, then a system seed: the blank app root, platform.settings from packages/platform and kept().
-fn loaded() -> MemoryStore {
+/// The baseline, then a system seed: the blank app root, platform.settings from packages/platform and kept(2000).
+fn loaded() -> MemoryStore { loaded_declaring(2000) }
+fn loaded_declaring(declared: u64) -> MemoryStore {
     let baseline: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(baseline).to_string(), true).unwrap();
     store.clock_ms = SAVED_MS;
     let mut put: Vec<Value> = vec![package("blank/app.json"), package("platform/platform.settings.json")];
-    put.extend(kept(2000));
+    put.extend(kept(declared));
     let mut text = package("blank/text.en-GB.json")["entries"].clone();
     text.as_object_mut().unwrap().extend(package("platform/text.en-GB.json")["entries"].as_object().unwrap().clone());
     let seed = json!({"schema":"capsuleer/change-set@1","id":"world.seed","made_by":{"kind":"system","id":"dev-store"},
@@ -99,7 +100,8 @@ fn lowering_data_list_items_under_a_declared_list_is_refused_naming_the_capsule(
 
 #[test]
 fn lowering_a_limit_under_kept_data_is_refused_naming_the_app() {
-    let mut store = loaded();
+    // blank.held declares only 100 items, so only what blank.kept keeps stands in the way.
+    let mut store = loaded_declaring(100);
     keep(&mut store, 600);
     // blank.kept names data.list_items, so its declaration follows the limit down; the 600 items it keeps don't.
     refused(&mut store, "data.list_items", json!(599), &["T_VALUE blank.kept", "blank.app"]);
