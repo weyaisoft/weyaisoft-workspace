@@ -67,7 +67,8 @@ def main():
     a.add_argument("--links", action="store_true", help="links that touch engineer records")
     a.add_argument("--ids-from", nargs="*", default=[],
                    help="fixes files: re-check only their fixed records (claims and links)")
-    a.add_argument("--ids", nargs="*", default=[], help="explicit claim or link ids")
+    a.add_argument("--ids", nargs="*", default=[],
+                   help="explicit claim or link ids (replaces --papers/--links selection)")
     a.add_argument("--name", required=True)
     args = a.parse_args()
     data = rp.load()
@@ -114,6 +115,10 @@ def main():
                         ctx[end] = None
             rows.append({"record_type": "links", "record": ln, "endpoints": ctx,
                          "evidence": evs})
+    found = {r["record"]["id"] for r in rows}
+    unknown = sorted(set(args.ids) - found)
+    if unknown:
+        sys.exit(f"unknown or non-matching --ids: {unknown}")
     out = ROOT / "data" / "verify" / f"{args.name}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")

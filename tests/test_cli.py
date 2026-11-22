@@ -612,16 +612,28 @@ class PapersTest(unittest.TestCase):
         cut = out["adjacent_cutoff"]
         self.assertEqual(cut["backend"], "lexical")  # tests force lexical retrieval
         loop, offdomain = out["roles"]
+        floor = loop["adjacent_min_similarity"]
+        self.assertGreaterEqual(floor, cut["min_best_similarity"])
         for c in loop["candidates"]:
             if c["tier"] == "adjacent":
-                self.assertGreaterEqual(c["records"][0]["similarity"], cut["min_best_similarity"])
+                self.assertGreaterEqual(c["records"][0]["similarity"], floor)
         for w in loop["weak_matches"]:
-            self.assertLess(w["similarity"], cut["min_best_similarity"])
-        listed = ([c["engineer_id"] for c in loop["candidates"]] +
-                  [w["engineer_id"] for w in loop["weak_matches"]] + loop["no_evidence"] +
-                  loop["paper_linked_without_role_evidence"])
-        self.assertEqual(sorted(listed), sorted(e["id"] for e in run("list")["data"]))
+            self.assertLess(w["similarity"], floor)
+        everyone = sorted(e["id"] for e in run("list")["data"])
+
+        def listed(role):
+            return sorted([c["engineer_id"] for c in role["candidates"]] +
+                          role["candidates_not_shown"] +
+                          [w["engineer_id"] for w in role["weak_matches"]] + role["no_evidence"] +
+                          role["paper_linked_without_role_evidence"])
+        self.assertEqual(listed(loop), everyone)
         self.assertEqual(offdomain["candidates"], [])
+        # per_role limits shown candidates without moving the rest into no_evidence
+        one = run("match", "x", "--role", "choose between an opinionated formatter and a "
+                  "configurable linter for code style enforcement", "--per-role", "1")["data"]["roles"][0]
+        self.assertEqual(len(one["candidates"]), 1)
+        self.assertTrue(one["candidates_not_shown"])
+        self.assertEqual(listed(one), everyone)
 
 
 if __name__ == "__main__":

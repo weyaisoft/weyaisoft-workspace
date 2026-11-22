@@ -24,23 +24,37 @@
    "not-relevant": 1
   }
  },
- "selection": "max F0.5 (precision-weighted) on relevant, dev roles",
+ "selection": "max F0.5 (precision-weighted) on relevant, dev tasks",
+ "split": {
+  "dev_tasks": 12,
+  "test_tasks": 12,
+  "dev_kinds": {
+   "in-domain": 19,
+   "near-domain": 2,
+   "off-domain": 3
+  },
+  "test_kinds": {
+   "in-domain": 17,
+   "near-domain": 4,
+   "off-domain": 3
+  }
+ },
  "chosen_on_dev": "best >= 0.6",
  "chosen": {
   "dev": {
-   "kept": 23,
-   "of": 90,
-   "precision_relevant": 0.957,
+   "kept": 20,
+   "of": 78,
+   "precision_relevant": 0.95,
    "precision_useful": 1.0,
-   "recall_relevant": 0.71,
+   "recall_relevant": 0.731,
    "not_relevant_kept": 0
   },
   "test": {
-   "kept": 16,
-   "of": 65,
-   "precision_relevant": 0.938,
+   "kept": 19,
+   "of": 77,
+   "precision_relevant": 0.947,
    "precision_useful": 1.0,
-   "recall_relevant": 0.652,
+   "recall_relevant": 0.643,
    "not_relevant_kept": 0
   },
   "all": {
@@ -60,62 +74,62 @@
  "dev_ranking": [
   [
    "best >= 0.6",
-   0.895
+   0.896
   ],
   [
    "best >= 0.61",
-   0.883
+   0.882
   ],
   [
    "best >= 0.61 and >= 0.6 x role top",
-   0.883
+   0.882
   ],
   [
    "best >= 0.61 and >= 0.7 x role top",
-   0.883
+   0.882
   ],
   [
    "best >= 0.61 and >= 0.8 x role top",
-   0.883
+   0.882
   ],
   [
    "best >= 0.59",
-   0.863
+   0.864
+  ],
+  [
+   "best >= 0.62",
+   0.851
+  ],
+  [
+   "best >= 0.63",
+   0.834
   ],
   [
    "best >= 0.58",
-   0.861
+   0.821
   ],
   [
    "best >= 0.58 and >= 0.6 x role top",
-   0.861
-  ],
-  [
-   "best >= 0.58 and >= 0.7 x role top",
-   0.861
-  ],
-  [
-   "best >= 0.58 and >= 0.8 x role top",
-   0.861
+   0.821
   ]
  ],
  "rules": {
   "current (all above calibrated threshold)": {
    "dev": {
-    "kept": 90,
-    "of": 90,
-    "precision_relevant": 0.344,
-    "precision_useful": 0.578,
+    "kept": 78,
+    "of": 78,
+    "precision_relevant": 0.333,
+    "precision_useful": 0.603,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 38
+    "not_relevant_kept": 31
    },
    "test": {
-    "kept": 65,
-    "of": 65,
-    "precision_relevant": 0.354,
-    "precision_useful": 0.554,
+    "kept": 77,
+    "of": 77,
+    "precision_relevant": 0.364,
+    "precision_useful": 0.532,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 29
+    "not_relevant_kept": 36
    },
    "all": {
     "kept": 155,
@@ -128,20 +142,20 @@
   },
   "best >= 0.55": {
    "dev": {
-    "kept": 50,
-    "of": 90,
-    "precision_relevant": 0.6,
-    "precision_useful": 0.86,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 7
+    "kept": 45,
+    "of": 78,
+    "precision_relevant": 0.578,
+    "precision_useful": 0.778,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 10
    },
    "test": {
-    "kept": 37,
-    "of": 65,
-    "precision_relevant": 0.622,
-    "precision_useful": 0.757,
-    "recall_relevant": 1.0,
-    "not_relevant_kept": 9
+    "kept": 42,
+    "of": 77,
+    "precision_relevant": 0.643,
+    "precision_useful": 0.857,
+    "recall_relevant": 0.964,
+    "not_relevant_kept": 6
    },
    "all": {
     "kept": 87,
@@ -154,20 +168,20 @@
   },
   "best >= 0.56": {
    "dev": {
-    "kept": 41,
-    "of": 90,
-    "precision_relevant": 0.732,
-    "precision_useful": 0.951,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 2
+    "kept": 37,
+    "of": 78,
+    "precision_relevant": 0.703,
+    "precision_useful": 0.865,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 5
    },
    "test": {
-    "kept": 32,
-    "of": 65,
-    "precision_relevant": 0.719,
-    "precision_useful": 0.812,
-    "recall_relevant": 1.0,
-    "not_relevant_kept": 6
+    "kept": 36,
+    "of": 77,
+    "precision_relevant": 0.75,
+    "precision_useful": 0.917,
+    "recall_relevant": 0.964,
+    "not_relevant_kept": 3
    },
    "all": {
     "kept": 73,
@@ -180,20 +194,20 @@
   },
   "best >= 0.57": {
    "dev": {
-    "kept": 38,
-    "of": 90,
-    "precision_relevant": 0.789,
-    "precision_useful": 1.0,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 0
+    "kept": 35,
+    "of": 78,
+    "precision_relevant": 0.743,
+    "precision_useful": 0.914,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 3
    },
    "test": {
-    "kept": 27,
-    "of": 65,
-    "precision_relevant": 0.778,
-    "precision_useful": 0.889,
-    "recall_relevant": 0.913,
-    "not_relevant_kept": 3
+    "kept": 30,
+    "of": 77,
+    "precision_relevant": 0.833,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.893,
+    "not_relevant_kept": 0
    },
    "all": {
     "kept": 65,
@@ -206,20 +220,20 @@
   },
   "best >= 0.58": {
    "dev": {
-    "kept": 30,
-    "of": 90,
-    "precision_relevant": 0.867,
-    "precision_useful": 1.0,
-    "recall_relevant": 0.839,
-    "not_relevant_kept": 0
+    "kept": 27,
+    "of": 78,
+    "precision_relevant": 0.815,
+    "precision_useful": 0.963,
+    "recall_relevant": 0.846,
+    "not_relevant_kept": 1
    },
    "test": {
-    "kept": 23,
-    "of": 65,
-    "precision_relevant": 0.87,
-    "precision_useful": 0.957,
-    "recall_relevant": 0.87,
-    "not_relevant_kept": 1
+    "kept": 26,
+    "of": 77,
+    "precision_relevant": 0.923,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 0
    },
    "all": {
     "kept": 53,
@@ -232,19 +246,19 @@
   },
   "best >= 0.59": {
    "dev": {
-    "kept": 27,
-    "of": 90,
-    "precision_relevant": 0.889,
+    "kept": 21,
+    "of": 78,
+    "precision_relevant": 0.905,
     "precision_useful": 1.0,
-    "recall_relevant": 0.774,
+    "recall_relevant": 0.731,
     "not_relevant_kept": 0
    },
    "test": {
-    "kept": 19,
-    "of": 65,
-    "precision_relevant": 0.947,
+    "kept": 25,
+    "of": 77,
+    "precision_relevant": 0.92,
     "precision_useful": 1.0,
-    "recall_relevant": 0.783,
+    "recall_relevant": 0.821,
     "not_relevant_kept": 0
    },
    "all": {
@@ -258,19 +272,19 @@
   },
   "best >= 0.6": {
    "dev": {
-    "kept": 23,
-    "of": 90,
-    "precision_relevant": 0.957,
+    "kept": 20,
+    "of": 78,
+    "precision_relevant": 0.95,
     "precision_useful": 1.0,
-    "recall_relevant": 0.71,
+    "recall_relevant": 0.731,
     "not_relevant_kept": 0
    },
    "test": {
-    "kept": 16,
-    "of": 65,
-    "precision_relevant": 0.938,
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.652,
+    "recall_relevant": 0.643,
     "not_relevant_kept": 0
    },
    "all": {
@@ -284,19 +298,19 @@
   },
   "best >= 0.61": {
    "dev": {
-    "kept": 22,
-    "of": 90,
-    "precision_relevant": 0.955,
+    "kept": 19,
+    "of": 78,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.677,
+    "recall_relevant": 0.692,
     "not_relevant_kept": 0
    },
    "test": {
-    "kept": 16,
-    "of": 65,
-    "precision_relevant": 0.938,
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.652,
+    "recall_relevant": 0.643,
     "not_relevant_kept": 0
    },
    "all": {
@@ -310,19 +324,19 @@
   },
   "best >= 0.62": {
    "dev": {
-    "kept": 20,
-    "of": 90,
-    "precision_relevant": 0.95,
+    "kept": 17,
+    "of": 78,
+    "precision_relevant": 0.941,
     "precision_useful": 1.0,
-    "recall_relevant": 0.613,
+    "recall_relevant": 0.615,
     "not_relevant_kept": 0
    },
    "test": {
-    "kept": 14,
-    "of": 65,
+    "kept": 17,
+    "of": 77,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.609,
+    "recall_relevant": 0.607,
     "not_relevant_kept": 0
    },
    "all": {
@@ -337,18 +351,18 @@
   "best >= 0.63": {
    "dev": {
     "kept": 16,
-    "of": 90,
+    "of": 78,
     "precision_relevant": 0.938,
     "precision_useful": 1.0,
-    "recall_relevant": 0.484,
+    "recall_relevant": 0.577,
     "not_relevant_kept": 0
    },
    "test": {
     "kept": 13,
-    "of": 65,
+    "of": 77,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.565,
+    "recall_relevant": 0.464,
     "not_relevant_kept": 0
    },
    "all": {
@@ -363,18 +377,18 @@
   "best >= 0.64": {
    "dev": {
     "kept": 12,
-    "of": 90,
+    "of": 78,
     "precision_relevant": 0.917,
     "precision_useful": 1.0,
-    "recall_relevant": 0.355,
+    "recall_relevant": 0.423,
     "not_relevant_kept": 0
    },
    "test": {
     "kept": 12,
-    "of": 65,
+    "of": 77,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.522,
+    "recall_relevant": 0.429,
     "not_relevant_kept": 0
    },
    "all": {
@@ -389,18 +403,18 @@
   "best >= 0.65": {
    "dev": {
     "kept": 11,
-    "of": 90,
+    "of": 78,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.355,
+    "recall_relevant": 0.423,
     "not_relevant_kept": 0
    },
    "test": {
     "kept": 11,
-    "of": 65,
+    "of": 77,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.478,
+    "recall_relevant": 0.393,
     "not_relevant_kept": 0
    },
    "all": {
@@ -414,20 +428,20 @@
   },
   "gap <= 0.02": {
    "dev": {
-    "kept": 24,
-    "of": 90,
-    "precision_relevant": 0.792,
-    "precision_useful": 0.958,
-    "recall_relevant": 0.613,
-    "not_relevant_kept": 1
+    "kept": 22,
+    "of": 78,
+    "precision_relevant": 0.773,
+    "precision_useful": 0.909,
+    "recall_relevant": 0.654,
+    "not_relevant_kept": 2
    },
    "test": {
-    "kept": 18,
-    "of": 65,
-    "precision_relevant": 0.889,
-    "precision_useful": 0.889,
-    "recall_relevant": 0.696,
-    "not_relevant_kept": 2
+    "kept": 20,
+    "of": 77,
+    "precision_relevant": 0.9,
+    "precision_useful": 0.95,
+    "recall_relevant": 0.643,
+    "not_relevant_kept": 1
    },
    "all": {
     "kept": 42,
@@ -440,20 +454,20 @@
   },
   "gap <= 0.03": {
    "dev": {
-    "kept": 25,
-    "of": 90,
-    "precision_relevant": 0.76,
-    "precision_useful": 0.92,
-    "recall_relevant": 0.613,
-    "not_relevant_kept": 2
+    "kept": 24,
+    "of": 78,
+    "precision_relevant": 0.708,
+    "precision_useful": 0.833,
+    "recall_relevant": 0.654,
+    "not_relevant_kept": 4
    },
    "test": {
-    "kept": 22,
-    "of": 65,
-    "precision_relevant": 0.727,
-    "precision_useful": 0.818,
-    "recall_relevant": 0.696,
-    "not_relevant_kept": 4
+    "kept": 23,
+    "of": 77,
+    "precision_relevant": 0.783,
+    "precision_useful": 0.913,
+    "recall_relevant": 0.643,
+    "not_relevant_kept": 2
    },
    "all": {
     "kept": 47,
@@ -467,19 +481,19 @@
   "gap <= 0.04": {
    "dev": {
     "kept": 28,
-    "of": 90,
-    "precision_relevant": 0.75,
-    "precision_useful": 0.929,
-    "recall_relevant": 0.677,
-    "not_relevant_kept": 2
+    "of": 78,
+    "precision_relevant": 0.607,
+    "precision_useful": 0.75,
+    "recall_relevant": 0.654,
+    "not_relevant_kept": 7
    },
    "test": {
     "kept": 28,
-    "of": 65,
-    "precision_relevant": 0.643,
-    "precision_useful": 0.75,
-    "recall_relevant": 0.783,
-    "not_relevant_kept": 7
+    "of": 77,
+    "precision_relevant": 0.786,
+    "precision_useful": 0.929,
+    "recall_relevant": 0.786,
+    "not_relevant_kept": 2
    },
    "all": {
     "kept": 56,
@@ -492,20 +506,20 @@
   },
   "gap <= 0.05": {
    "dev": {
-    "kept": 37,
-    "of": 90,
-    "precision_relevant": 0.676,
-    "precision_useful": 0.865,
-    "recall_relevant": 0.806,
-    "not_relevant_kept": 5
+    "kept": 38,
+    "of": 78,
+    "precision_relevant": 0.526,
+    "precision_useful": 0.684,
+    "recall_relevant": 0.769,
+    "not_relevant_kept": 12
    },
    "test": {
-    "kept": 33,
-    "of": 65,
-    "precision_relevant": 0.576,
-    "precision_useful": 0.667,
-    "recall_relevant": 0.826,
-    "not_relevant_kept": 11
+    "kept": 32,
+    "of": 77,
+    "precision_relevant": 0.75,
+    "precision_useful": 0.875,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 4
    },
    "all": {
     "kept": 70,
@@ -518,20 +532,20 @@
   },
   "gap <= 0.06": {
    "dev": {
-    "kept": 46,
-    "of": 90,
-    "precision_relevant": 0.609,
-    "precision_useful": 0.783,
-    "recall_relevant": 0.903,
-    "not_relevant_kept": 10
+    "kept": 47,
+    "of": 78,
+    "precision_relevant": 0.489,
+    "precision_useful": 0.66,
+    "recall_relevant": 0.885,
+    "not_relevant_kept": 16
    },
    "test": {
-    "kept": 36,
-    "of": 65,
-    "precision_relevant": 0.528,
-    "precision_useful": 0.639,
-    "recall_relevant": 0.826,
-    "not_relevant_kept": 13
+    "kept": 35,
+    "of": 77,
+    "precision_relevant": 0.686,
+    "precision_useful": 0.8,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 7
    },
    "all": {
     "kept": 82,
@@ -544,20 +558,20 @@
   },
   "gap <= 0.07": {
    "dev": {
-    "kept": 49,
-    "of": 90,
-    "precision_relevant": 0.592,
-    "precision_useful": 0.755,
-    "recall_relevant": 0.935,
-    "not_relevant_kept": 12
+    "kept": 50,
+    "of": 78,
+    "precision_relevant": 0.5,
+    "precision_useful": 0.68,
+    "recall_relevant": 0.962,
+    "not_relevant_kept": 16
    },
    "test": {
-    "kept": 39,
-    "of": 65,
-    "precision_relevant": 0.513,
-    "precision_useful": 0.641,
-    "recall_relevant": 0.87,
-    "not_relevant_kept": 14
+    "kept": 38,
+    "of": 77,
+    "precision_relevant": 0.632,
+    "precision_useful": 0.737,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 10
    },
    "all": {
     "kept": 88,
@@ -570,20 +584,20 @@
   },
   "gap <= 0.08": {
    "dev": {
-    "kept": 56,
-    "of": 90,
-    "precision_relevant": 0.536,
-    "precision_useful": 0.75,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 14
+    "kept": 54,
+    "of": 78,
+    "precision_relevant": 0.463,
+    "precision_useful": 0.685,
+    "recall_relevant": 0.962,
+    "not_relevant_kept": 17
    },
    "test": {
-    "kept": 39,
-    "of": 65,
-    "precision_relevant": 0.513,
-    "precision_useful": 0.641,
-    "recall_relevant": 0.87,
-    "not_relevant_kept": 14
+    "kept": 41,
+    "of": 77,
+    "precision_relevant": 0.61,
+    "precision_useful": 0.732,
+    "recall_relevant": 0.893,
+    "not_relevant_kept": 11
    },
    "all": {
     "kept": 95,
@@ -596,20 +610,20 @@
   },
   "gap <= 0.1": {
    "dev": {
-    "kept": 64,
-    "of": 90,
-    "precision_relevant": 0.469,
-    "precision_useful": 0.703,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 19
+    "kept": 61,
+    "of": 78,
+    "precision_relevant": 0.426,
+    "precision_useful": 0.656,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 21
    },
    "test": {
-    "kept": 47,
-    "of": 65,
-    "precision_relevant": 0.489,
-    "precision_useful": 0.617,
-    "recall_relevant": 1.0,
-    "not_relevant_kept": 18
+    "kept": 50,
+    "of": 77,
+    "precision_relevant": 0.54,
+    "precision_useful": 0.68,
+    "recall_relevant": 0.964,
+    "not_relevant_kept": 16
    },
    "all": {
     "kept": 111,
@@ -622,20 +636,20 @@
   },
   "best >= 0.5 x role top": {
    "dev": {
-    "kept": 90,
-    "of": 90,
-    "precision_relevant": 0.344,
-    "precision_useful": 0.578,
+    "kept": 78,
+    "of": 78,
+    "precision_relevant": 0.333,
+    "precision_useful": 0.603,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 38
+    "not_relevant_kept": 31
    },
    "test": {
-    "kept": 65,
-    "of": 65,
-    "precision_relevant": 0.354,
-    "precision_useful": 0.554,
+    "kept": 77,
+    "of": 77,
+    "precision_relevant": 0.364,
+    "precision_useful": 0.532,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 29
+    "not_relevant_kept": 36
    },
    "all": {
     "kept": 155,
@@ -648,20 +662,20 @@
   },
   "best >= 0.6 x role top": {
    "dev": {
-    "kept": 90,
-    "of": 90,
-    "precision_relevant": 0.344,
-    "precision_useful": 0.578,
+    "kept": 78,
+    "of": 78,
+    "precision_relevant": 0.333,
+    "precision_useful": 0.603,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 38
+    "not_relevant_kept": 31
    },
    "test": {
-    "kept": 65,
-    "of": 65,
-    "precision_relevant": 0.354,
-    "precision_useful": 0.554,
+    "kept": 77,
+    "of": 77,
+    "precision_relevant": 0.364,
+    "precision_useful": 0.532,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 29
+    "not_relevant_kept": 36
    },
    "all": {
     "kept": 155,
@@ -674,20 +688,20 @@
   },
   "best >= 0.7 x role top": {
    "dev": {
-    "kept": 90,
-    "of": 90,
-    "precision_relevant": 0.344,
-    "precision_useful": 0.578,
+    "kept": 78,
+    "of": 78,
+    "precision_relevant": 0.333,
+    "precision_useful": 0.603,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 38
+    "not_relevant_kept": 31
    },
    "test": {
-    "kept": 65,
-    "of": 65,
-    "precision_relevant": 0.354,
-    "precision_useful": 0.554,
+    "kept": 77,
+    "of": 77,
+    "precision_relevant": 0.364,
+    "precision_useful": 0.532,
     "recall_relevant": 1.0,
-    "not_relevant_kept": 29
+    "not_relevant_kept": 36
    },
    "all": {
     "kept": 155,
@@ -700,18 +714,18 @@
   },
   "best >= 0.8 x role top": {
    "dev": {
-    "kept": 75,
-    "of": 90,
-    "precision_relevant": 0.413,
-    "precision_useful": 0.653,
+    "kept": 70,
+    "of": 78,
+    "precision_relevant": 0.371,
+    "precision_useful": 0.629,
     "recall_relevant": 1.0,
     "not_relevant_kept": 26
    },
    "test": {
-    "kept": 55,
-    "of": 65,
-    "precision_relevant": 0.418,
-    "precision_useful": 0.582,
+    "kept": 60,
+    "of": 77,
+    "precision_relevant": 0.467,
+    "precision_useful": 0.617,
     "recall_relevant": 1.0,
     "not_relevant_kept": 23
    },
@@ -726,20 +740,20 @@
   },
   "best >= 0.9 x role top": {
    "dev": {
-    "kept": 46,
-    "of": 90,
-    "precision_relevant": 0.63,
-    "precision_useful": 0.804,
-    "recall_relevant": 0.935,
-    "not_relevant_kept": 9
+    "kept": 50,
+    "of": 78,
+    "precision_relevant": 0.5,
+    "precision_useful": 0.68,
+    "recall_relevant": 0.962,
+    "not_relevant_kept": 16
    },
    "test": {
-    "kept": 38,
-    "of": 65,
-    "precision_relevant": 0.526,
-    "precision_useful": 0.658,
-    "recall_relevant": 0.87,
-    "not_relevant_kept": 13
+    "kept": 34,
+    "of": 77,
+    "precision_relevant": 0.706,
+    "precision_useful": 0.824,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 6
    },
    "all": {
     "kept": 84,
@@ -752,20 +766,20 @@
   },
   "best >= 0.55 and >= 0.6 x role top": {
    "dev": {
-    "kept": 50,
-    "of": 90,
-    "precision_relevant": 0.6,
-    "precision_useful": 0.86,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 7
+    "kept": 45,
+    "of": 78,
+    "precision_relevant": 0.578,
+    "precision_useful": 0.778,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 10
    },
    "test": {
-    "kept": 37,
-    "of": 65,
-    "precision_relevant": 0.622,
-    "precision_useful": 0.757,
-    "recall_relevant": 1.0,
-    "not_relevant_kept": 9
+    "kept": 42,
+    "of": 77,
+    "precision_relevant": 0.643,
+    "precision_useful": 0.857,
+    "recall_relevant": 0.964,
+    "not_relevant_kept": 6
    },
    "all": {
     "kept": 87,
@@ -778,20 +792,20 @@
   },
   "best >= 0.55 and >= 0.7 x role top": {
    "dev": {
-    "kept": 50,
-    "of": 90,
-    "precision_relevant": 0.6,
-    "precision_useful": 0.86,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 7
+    "kept": 45,
+    "of": 78,
+    "precision_relevant": 0.578,
+    "precision_useful": 0.778,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 10
    },
    "test": {
-    "kept": 37,
-    "of": 65,
-    "precision_relevant": 0.622,
-    "precision_useful": 0.757,
-    "recall_relevant": 1.0,
-    "not_relevant_kept": 9
+    "kept": 42,
+    "of": 77,
+    "precision_relevant": 0.643,
+    "precision_useful": 0.857,
+    "recall_relevant": 0.964,
+    "not_relevant_kept": 6
    },
    "all": {
     "kept": 87,
@@ -804,20 +818,20 @@
   },
   "best >= 0.55 and >= 0.8 x role top": {
    "dev": {
-    "kept": 45,
-    "of": 90,
-    "precision_relevant": 0.667,
-    "precision_useful": 0.889,
-    "recall_relevant": 0.968,
-    "not_relevant_kept": 5
+    "kept": 44,
+    "of": 78,
+    "precision_relevant": 0.591,
+    "precision_useful": 0.773,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 10
    },
    "test": {
-    "kept": 37,
-    "of": 65,
-    "precision_relevant": 0.622,
-    "precision_useful": 0.757,
-    "recall_relevant": 1.0,
-    "not_relevant_kept": 9
+    "kept": 38,
+    "of": 77,
+    "precision_relevant": 0.711,
+    "precision_useful": 0.895,
+    "recall_relevant": 0.964,
+    "not_relevant_kept": 4
    },
    "all": {
     "kept": 82,
@@ -830,20 +844,20 @@
   },
   "best >= 0.58 and >= 0.6 x role top": {
    "dev": {
-    "kept": 30,
-    "of": 90,
-    "precision_relevant": 0.867,
-    "precision_useful": 1.0,
-    "recall_relevant": 0.839,
-    "not_relevant_kept": 0
+    "kept": 27,
+    "of": 78,
+    "precision_relevant": 0.815,
+    "precision_useful": 0.963,
+    "recall_relevant": 0.846,
+    "not_relevant_kept": 1
    },
    "test": {
-    "kept": 23,
-    "of": 65,
-    "precision_relevant": 0.87,
-    "precision_useful": 0.957,
-    "recall_relevant": 0.87,
-    "not_relevant_kept": 1
+    "kept": 26,
+    "of": 77,
+    "precision_relevant": 0.923,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 0
    },
    "all": {
     "kept": 53,
@@ -856,20 +870,20 @@
   },
   "best >= 0.58 and >= 0.7 x role top": {
    "dev": {
-    "kept": 30,
-    "of": 90,
-    "precision_relevant": 0.867,
-    "precision_useful": 1.0,
-    "recall_relevant": 0.839,
-    "not_relevant_kept": 0
+    "kept": 27,
+    "of": 78,
+    "precision_relevant": 0.815,
+    "precision_useful": 0.963,
+    "recall_relevant": 0.846,
+    "not_relevant_kept": 1
    },
    "test": {
-    "kept": 23,
-    "of": 65,
-    "precision_relevant": 0.87,
-    "precision_useful": 0.957,
-    "recall_relevant": 0.87,
-    "not_relevant_kept": 1
+    "kept": 26,
+    "of": 77,
+    "precision_relevant": 0.923,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 0
    },
    "all": {
     "kept": 53,
@@ -882,20 +896,20 @@
   },
   "best >= 0.58 and >= 0.8 x role top": {
    "dev": {
-    "kept": 30,
-    "of": 90,
-    "precision_relevant": 0.867,
-    "precision_useful": 1.0,
-    "recall_relevant": 0.839,
-    "not_relevant_kept": 0
+    "kept": 27,
+    "of": 78,
+    "precision_relevant": 0.815,
+    "precision_useful": 0.963,
+    "recall_relevant": 0.846,
+    "not_relevant_kept": 1
    },
    "test": {
-    "kept": 23,
-    "of": 65,
-    "precision_relevant": 0.87,
-    "precision_useful": 0.957,
-    "recall_relevant": 0.87,
-    "not_relevant_kept": 1
+    "kept": 26,
+    "of": 77,
+    "precision_relevant": 0.923,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.857,
+    "not_relevant_kept": 0
    },
    "all": {
     "kept": 53,
@@ -908,19 +922,19 @@
   },
   "best >= 0.61 and >= 0.6 x role top": {
    "dev": {
-    "kept": 22,
-    "of": 90,
-    "precision_relevant": 0.955,
+    "kept": 19,
+    "of": 78,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.677,
+    "recall_relevant": 0.692,
     "not_relevant_kept": 0
    },
    "test": {
-    "kept": 16,
-    "of": 65,
-    "precision_relevant": 0.938,
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.652,
+    "recall_relevant": 0.643,
     "not_relevant_kept": 0
    },
    "all": {
@@ -934,19 +948,19 @@
   },
   "best >= 0.61 and >= 0.7 x role top": {
    "dev": {
-    "kept": 22,
-    "of": 90,
-    "precision_relevant": 0.955,
+    "kept": 19,
+    "of": 78,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.677,
+    "recall_relevant": 0.692,
     "not_relevant_kept": 0
    },
    "test": {
-    "kept": 16,
-    "of": 65,
-    "precision_relevant": 0.938,
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.652,
+    "recall_relevant": 0.643,
     "not_relevant_kept": 0
    },
    "all": {
@@ -960,19 +974,19 @@
   },
   "best >= 0.61 and >= 0.8 x role top": {
    "dev": {
-    "kept": 22,
-    "of": 90,
-    "precision_relevant": 0.955,
+    "kept": 19,
+    "of": 78,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.677,
+    "recall_relevant": 0.692,
     "not_relevant_kept": 0
    },
    "test": {
-    "kept": 16,
-    "of": 65,
-    "precision_relevant": 0.938,
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.652,
+    "recall_relevant": 0.643,
     "not_relevant_kept": 0
    },
    "all": {
@@ -987,18 +1001,18 @@
   "best >= 0.64 and >= 0.6 x role top": {
    "dev": {
     "kept": 12,
-    "of": 90,
+    "of": 78,
     "precision_relevant": 0.917,
     "precision_useful": 1.0,
-    "recall_relevant": 0.355,
+    "recall_relevant": 0.423,
     "not_relevant_kept": 0
    },
    "test": {
     "kept": 12,
-    "of": 65,
+    "of": 77,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.522,
+    "recall_relevant": 0.429,
     "not_relevant_kept": 0
    },
    "all": {
@@ -1013,18 +1027,18 @@
   "best >= 0.64 and >= 0.7 x role top": {
    "dev": {
     "kept": 12,
-    "of": 90,
+    "of": 78,
     "precision_relevant": 0.917,
     "precision_useful": 1.0,
-    "recall_relevant": 0.355,
+    "recall_relevant": 0.423,
     "not_relevant_kept": 0
    },
    "test": {
     "kept": 12,
-    "of": 65,
+    "of": 77,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.522,
+    "recall_relevant": 0.429,
     "not_relevant_kept": 0
    },
    "all": {
@@ -1039,18 +1053,18 @@
   "best >= 0.64 and >= 0.8 x role top": {
    "dev": {
     "kept": 12,
-    "of": 90,
+    "of": 78,
     "precision_relevant": 0.917,
     "precision_useful": 1.0,
-    "recall_relevant": 0.355,
+    "recall_relevant": 0.423,
     "not_relevant_kept": 0
    },
    "test": {
     "kept": 12,
-    "of": 65,
+    "of": 77,
     "precision_relevant": 1.0,
     "precision_useful": 1.0,
-    "recall_relevant": 0.522,
+    "recall_relevant": 0.429,
     "not_relevant_kept": 0
    },
    "all": {
@@ -1064,20 +1078,20 @@
   },
   "n_hits >= 2": {
    "dev": {
-    "kept": 48,
-    "of": 90,
-    "precision_relevant": 0.521,
-    "precision_useful": 0.75,
-    "recall_relevant": 0.806,
-    "not_relevant_kept": 12
+    "kept": 42,
+    "of": 78,
+    "precision_relevant": 0.452,
+    "precision_useful": 0.69,
+    "recall_relevant": 0.731,
+    "not_relevant_kept": 13
    },
    "test": {
-    "kept": 33,
-    "of": 65,
-    "precision_relevant": 0.485,
-    "precision_useful": 0.636,
-    "recall_relevant": 0.696,
-    "not_relevant_kept": 12
+    "kept": 39,
+    "of": 77,
+    "precision_relevant": 0.564,
+    "precision_useful": 0.718,
+    "recall_relevant": 0.786,
+    "not_relevant_kept": 11
    },
    "all": {
     "kept": 81,
@@ -1090,20 +1104,20 @@
   },
   "n_hits >= 3": {
    "dev": {
-    "kept": 23,
-    "of": 90,
-    "precision_relevant": 0.696,
-    "precision_useful": 0.913,
-    "recall_relevant": 0.516,
-    "not_relevant_kept": 2
+    "kept": 22,
+    "of": 78,
+    "precision_relevant": 0.5,
+    "precision_useful": 0.727,
+    "recall_relevant": 0.423,
+    "not_relevant_kept": 6
    },
    "test": {
-    "kept": 18,
-    "of": 65,
-    "precision_relevant": 0.5,
-    "precision_useful": 0.667,
-    "recall_relevant": 0.391,
-    "not_relevant_kept": 6
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.737,
+    "precision_useful": 0.895,
+    "recall_relevant": 0.5,
+    "not_relevant_kept": 2
    },
    "all": {
     "kept": 41,
@@ -1116,20 +1130,20 @@
   },
   "n_hits >= 5": {
    "dev": {
-    "kept": 11,
-    "of": 90,
-    "precision_relevant": 0.636,
-    "precision_useful": 0.818,
-    "recall_relevant": 0.226,
-    "not_relevant_kept": 2
+    "kept": 9,
+    "of": 78,
+    "precision_relevant": 0.556,
+    "precision_useful": 0.667,
+    "recall_relevant": 0.192,
+    "not_relevant_kept": 3
    },
    "test": {
-    "kept": 5,
-    "of": 65,
-    "precision_relevant": 0.6,
-    "precision_useful": 0.6,
-    "recall_relevant": 0.13,
-    "not_relevant_kept": 2
+    "kept": 7,
+    "of": 77,
+    "precision_relevant": 0.714,
+    "precision_useful": 0.857,
+    "recall_relevant": 0.179,
+    "not_relevant_kept": 1
    },
    "all": {
     "kept": 16,

@@ -674,7 +674,7 @@ def validate(engineer_ids):
             live = {r["id"] for e in index() for k in ("decisions", "methods", "evolution")
                     for r in records(e["id"], k)}
             for rid, v in verification().items():
-                if rid not in live and v["verdict"] != "removed":
+                if rid not in live and v["verdict"] not in ("removed", "replaced"):
                     problems.append("verification: unknown record " + rid)
             for eid in engineer_ids:
                 for k in ("decisions", "methods", "evolution"):

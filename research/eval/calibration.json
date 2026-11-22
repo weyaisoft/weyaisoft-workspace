@@ -240,17 +240,18 @@
  },
  "match_adjacent": {
   "computed_on": "2026-11-22",
-  "source": "research/EXPERIMENTS.md E15; research/eval/match-v1-analysis.json and match-v1-lex-analysis.json (48 roles by a separate agent, 581 engineer-role pairs labelled blind by 6 separate agents; cut chosen on odd roles, reported on even)",
-  "rule": "'adjacent' needs the engineer's best retrieved record for the role at or above min_best; engineers above the retrieval threshold but below it are 'weak_matches'",
+  "source": "research/EXPERIMENTS.md E15; research/eval/match-v1-analysis.json and match-v1-lex-analysis.json (48 roles from 24 tasks by a separate agent; 581 engineer-role pairs labelled blind by 6 separate agents; rule chosen by F0.5 on 12 dev tasks, reported on the other 12)",
+  "rule": "'adjacent' needs the engineer's best retrieved record for the role >= min_best and, when set, >= min_fraction_of_top x the best score of any engineer for that role; engineers retrieved but failing it are 'weak_matches'",
   "dense": {
    "model": "BAAI/bge-m3",
+   "chosen_rule": "best >= 0.6",
    "min_best": 0.6,
    "test_roles": {
-    "kept": 16,
-    "of": 65,
-    "precision_relevant": 0.938,
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.947,
     "precision_useful": 1.0,
-    "recall_relevant": 0.652,
+    "recall_relevant": 0.643,
     "not_relevant_kept": 0
    },
    "all_roles": {
@@ -274,21 +275,23 @@
   "lexical": {
    "scoring": "idf+stem",
    "note": "IDF sums depend on the corpus; re-measure after large collection changes",
-   "min_best": 15.21,
+   "chosen_rule": "best >= 15.22 and >= 0.8 x role top",
+   "min_best": 15.22,
+   "min_fraction_of_top": 0.8,
    "test_roles": {
-    "kept": 26,
-    "of": 204,
-    "precision_relevant": 0.769,
-    "precision_useful": 0.962,
-    "recall_relevant": 0.87,
+    "kept": 22,
+    "of": 203,
+    "precision_relevant": 0.818,
+    "precision_useful": 0.955,
+    "recall_relevant": 0.667,
     "not_relevant_kept": 1
    },
    "all_roles": {
-    "kept": 51,
+    "kept": 41,
     "of": 426,
-    "precision_relevant": 0.784,
-    "precision_useful": 0.98,
-    "recall_relevant": 0.702,
+    "precision_relevant": 0.854,
+    "precision_useful": 0.976,
+    "recall_relevant": 0.614,
     "not_relevant_kept": 1
    },
    "before": {
@@ -299,7 +302,7 @@
     "recall_relevant": 1.0,
     "not_relevant_kept": 321
    },
-   "weak_relevant_share": 0.045
+   "weak_relevant_share": 0.057
   }
  }
 }

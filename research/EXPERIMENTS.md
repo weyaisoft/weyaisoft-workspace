@@ -59,50 +59,55 @@ cut-off separate relevant from unrelated candidates, measured rather than guesse
 **Setup.** A separate agent wrote 48 roles from 24 tasks (36 in-domain, 6 near-domain, 6
 off-domain) without reading any records (`research/eval/match-roles-v1.json`).
 `research/eval/build_match_pool.py` ran match's retrieval for every role and kept every engineer the
-old `adjacent` tier would list, with the 3 records it cites: 155 pairs with dense bge-m3 retrieval, 426
-with the lexical fallback. Six separate Opus 5.5 agents (3 per backend) labelled each pair blind
-(no scores or ranks) as relevant / partial / not-relevant from the cited records
-(`research/eval/MATCH-LABEL-BRIEF.md`); 24-28 pairs went to all three labellers. Agreement on the
-shared pairs: dense 18/24 exact, 22/24 on relevant vs not; lexical
-24/28 exact, 26/28. Rules (absolute best-score cut, gap or ratio to the role's top score, hit count,
-combinations) were ranked by precision-weighted F0.5 on the odd-numbered roles and reported on the
-even ones (`research/eval/analyse_match_v1.py`).
+old `adjacent` tier would list, with the 3 records it cites: 155 pairs with dense bge-m3 retrieval,
+426 with the lexical fallback. Six separate Opus 5.5 agents (3 per backend) labelled each pair
+blind (no scores or ranks) as relevant / partial / not-relevant from the cited records
+(`research/eval/MATCH-LABEL-BRIEF.md`); 24 pairs per backend went to all three labellers.
+Agreement on those: dense 18/24 exact, 22/24 on relevant vs not; lexical 23/24 exact, 23/24 on relevant vs not. Rules (absolute best-score cut, gap or ratio
+to the role's top score, hit count, combinations) were ranked by precision-weighted F0.5 on 12 dev
+tasks (both roles of a task on the same side; lexical grid values from dev scores only) and
+reported on the other 12 (`research/eval/analyse_match_v1.py`). A first split by alternate roles
+put sister roles of one task on both sides; an independent reviewer flagged it and the split was
+redone by task (same dense cut; the lexical rule changed from a single cut to the one below).
 
-**Result (dense).** Chosen: best record similarity ≥ 0.60.
-
-| Rule | kept | precision (relevant) | precision (relevant+partial) | recall (relevant) | not-relevant kept |
-|---|---|---|---|---|---|
-| old adjacent, all roles | 155/155 | 0.348 | 0.568 | 1.0 | 67 |
-| ≥ 0.60, dev roles | 23/90 | 0.957 | 1.0 | 0.71 | 0 |
-| ≥ 0.60, held-out roles | 16/65 | 0.938 | 1.0 | 0.652 | 0 |
-
-**Result (lexical fallback).** Chosen: best IDF score ≥ 15.21.
+**Result (dense).** Chosen: `best >= 0.6`.
 
 | Rule | kept | precision (relevant) | precision (relevant+partial) | recall (relevant) | not-relevant kept |
 |---|---|---|---|---|---|
-| old adjacent, all roles | 426/426 | 0.134 | 0.246 | 1.0 | 321 |
-| ≥ 15.21, dev roles | 25/222 | 0.8 | 1.0 | 0.588 | 0 |
-| ≥ 15.21, held-out roles | 26/204 | 0.769 | 0.962 | 0.87 | 1 |
+| old adjacent, all tasks | 155/155 | 0.348 | 0.568 | 1.0 | 67 |
+| chosen, dev tasks | 20/78 | 0.95 | 1.0 | 0.731 | 0 |
+| chosen, held-out tasks | 19/77 | 0.947 | 1.0 | 0.643 | 0 |
+
+**Result (lexical fallback).** Chosen: `best >= 15.22 and >= 0.8 x role top` (the role's top score over all engineers).
+
+| Rule | kept | precision (relevant) | precision (relevant+partial) | recall (relevant) | not-relevant kept |
+|---|---|---|---|---|---|
+| old adjacent, all tasks | 426/426 | 0.134 | 0.246 | 1.0 | 321 |
+| chosen, dev tasks | 19/223 | 0.895 | 1.0 | 0.567 | 0 |
+| chosen, held-out tasks | 22/203 | 0.818 | 0.955 | 0.667 | 1 |
+| best >= 15.22 alone, held-out tasks | 29/203 | 0.759 | 0.966 | 0.815 | 1 |
 
 Below the cut, 17 of 116 dense pairs and
-17 of 375 lexical pairs were relevant, so they are not discarded: `match` now
-returns them per role as `weak_matches` (engineer, best record id, similarity) and states the
-measured share. Near- and off-domain roles produced 1 dense pair and 43 lexical pairs, all
-not-relevant, and none clears either cut.
+22 of 385 lexical pairs were relevant, so they are not discarded: `match` returns them per
+role as `weak_matches` (engineer, best record id, similarity) and states the measured share.
+Near- and off-domain roles produced 2 dense and 43 lexical pairs, all
+not-relevant; none clears either cut.
 
-**Change.** `research_papers.match`: `adjacent` needs the best retrieved record at or above
-`calibration.json` `match_adjacent.<backend>.min_best`; the response carries `adjacent_cutoff`
-(backend, cut, measured precision/recall). `direct` keeps the retrieval threshold: the paper link
-is independent evidence, and the cut would have dropped antirez for "implement an HNSW index"
-(his record scores 0.574). Re-run of match-v0: negative controls excluded
-13/13 (was 12/13), no unexpected direct 6/6, off-domain empty
-1/1; expected adjacent present 1/2 (was 2/2): for "choose reviewer and judge models" the expected
+**Change.** `research_papers.match`: `adjacent` needs the best retrieved record at or above the
+rule in `calibration.json` `match_adjacent.<backend>` (dense only for the calibrated model); each
+role carries `retrieval`, `adjacent_cutoff` and `adjacent_min_similarity`, because the backend can
+change mid-call. `per_role` now limits shown candidates and lists the rest in
+`candidates_not_shown` (before, they fell into `no_evidence`). `direct` keeps the retrieval
+threshold: the paper link is independent evidence, and the cut would have dropped antirez for
+"implement an HNSW index" (his record scores 0.574). Re-run of match-v0: negative controls
+excluded 13/13 (was 12/13), no unexpected direct 6/6, off-domain empty 1/1;
+expected adjacent present 1/2 (was 2/2): for "choose reviewer and judge models" the expected
 Poteto, Theo and Steinberger (0.569-0.577) are now the top three `weak_matches`, not candidates.
 
-**Threats.** Labellers are the same model family as the role writer (separate agents, the
-owner's rule). Labels judge the 3 cited records, not the engineer's whole profile. Lexical cut is
-an IDF sum tied to the current corpus; re-measure after large collection changes. One corpus of
-15 engineers.
+**Threats.** Labellers are the same model as the role writer (separate agents, the owner's rule).
+Labels judge the 3 cited records (up to 900 characters each; `match` shows 240-character
+summaries), not the whole profile. 12 held-out tasks over one corpus of 15 engineers. The lexical
+cut is an IDF sum tied to the current corpus; re-measure after large collection changes.
 
 ## E14 — pap-0002: research the model lacks (2026 paper) on this repo's own decision (2026-11-22)
 
