@@ -397,7 +397,10 @@ fn agent_before_35() -> Vec<(String, String)> {
 }
 /// A store as main left it before REQ-0010 step 3 (8b59af7f): core 34 (tests/fixtures/core-34.json, main's core.json),
 /// setting catalogue 14 (the release, its ledger and words, no migration to 15), the schema examples and the agent
-/// package as main shipped them.
+/// package as main shipped them. This build's capsule-type schema no longer has a family's max_members, which core 34's
+/// types carry, so a fresh load of core 34 is refused; a store loaded by an older build holds it in its core document's
+/// row, which adoption replaces without checking it (adopt_shipped_core checks the world with the shipped core). The
+/// world is loaded with those fields left out and the row then holds core 34 exactly, as such a store's does.
 fn before_35() -> MemoryStore {
     let added: Vec<Value> = settings_since(15).iter().map(|s| s["id"].clone()).collect();
     assert!(!added.is_empty(), "catalogue 15 adds settings");
@@ -412,7 +415,11 @@ fn before_35() -> MemoryStore {
     }).map(|(n, t)| {
         let path = n.replace('\\', "/");
         let text = if path.ends_with("catalogue/core.json") {
-            include_str!("fixtures/core-34.json").to_string()
+            let mut core: Value = serde_json::from_str(include_str!("fixtures/core-34.json")).unwrap();
+            for t in core["types"].as_array_mut().unwrap() {
+                if let Some(family) = t.get_mut("family").and_then(Value::as_object_mut) { family.remove("max_members"); }
+            }
+            core.to_string()
         } else if path.ends_with("catalogue/settings.json") {
             embedded::RELEASES.iter().find(|(r, _)| r.ends_with("settings-14.json")).unwrap().1.to_string()
         } else if path.ends_with("catalogue/setting-ledger.json") {
@@ -432,6 +439,10 @@ fn before_35() -> MemoryStore {
     sources.extend(agent_before_35());
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    let core = store.documents.values_mut().filter(|d| d.active)
+        .find(|d| serde_json::from_str::<Value>(&d.template).unwrap()["schema"] == "capsuleer/core@1").unwrap();
+    core.template = include_str!("fixtures/core-34.json").to_string();
+    assert!(core.template.contains("\"max_members\""), "the held core 34 keeps its family max_members");
     store
 }
 /// The refresh's catalogue step from 14 to 15 (scripts/dev_store.py catalogue_step): the settings 15 adds, the ones it
@@ -467,16 +478,17 @@ fn a_store_from_before_core_35_adopts_it_after_its_catalogue_step() {
     let mut store = before_35();
     assert_eq!(held_core(&store)["version"], json!(34));
     let (settings, states) = (store.settings.clone(), store.states.clone());
-    let before = adopt_shipped_core(&mut store);
-    eprintln!("adoption before the catalogue step: {before:?}");
-    let refused_first = before.is_err();
-    if refused_first {
-        apply_change_set(&mut store, "step", &step_to_15(&store), &mut NoMeter).unwrap();
-        let outcome = adopt_shipped_core(&mut store).unwrap();
-        assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap()["adopted"], json!(true));
-    } else {
-        apply_change_set(&mut store, "step", &step_to_15(&store), &mut NoMeter).unwrap();
+    // Before the step the store's catalogue lacks the settings core 35's group policy names: refused, nothing written.
+    let held = store.clone();
+    let error = adopt_shipped_core(&mut store).unwrap_err();
+    for id in ["data.list_items", "data.text_bytes", "data.file_bytes", "data.folder_files"] {
+        assert!(error.contains(&format!("unknown setting {id}")), "{error}");
     }
+    assert!(store == held, "a refused adoption writes nothing");
+    // The catalogue step under core 34, then the adoption.
+    { let change = step_to_15(&store); apply_change_set(&mut store, "step", &change, &mut NoMeter) }.unwrap();
+    let outcome = adopt_shipped_core(&mut store).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap()["adopted"], json!(true));
     assert_eq!(held_core(&store)["version"], shipped_core()["version"]);
     assert_eq!((store.settings.clone(), store.states.clone()), (settings, states), "saved values and person state are kept");
     emit_app_image(&mut store).unwrap();

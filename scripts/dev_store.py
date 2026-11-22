@@ -278,6 +278,7 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
     capsules = platform_capsules(rows, step)
     taken, replaced, restored = theme_repair(rows)
     stepped = None
+    deferred = False
     if core or taken:
         # The core changes only with a release: the store adopts the core its module ships, checked against the whole
         # world, before any set that may use what the new core adds. Adoption also brings back each shipped theme the
@@ -288,7 +289,14 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
         except StoreError as error:
             what = (f"adopt the shipped core version {core[1]} over the store's {core[0]}" if core
                     else f"bring back the shipped themes ({restored})")
-            raise Refused(f"CAS refresh couldn't {what}; store reason: {error.reason}") from None
+            if not (core and step):
+                raise Refused(f"CAS refresh couldn't {what}; store reason: {error.reason}") from None
+            # A core can name settings a later setting catalogue adds (core 35's group policy names catalogue 15's
+            # limits, REQ-0010), which the store's held catalogue lacks: the catalogue steps first, then the core.
+            deferred = True
+            print(f"CAS refresh couldn't {what} before the setting catalogue steps; it adopts it after them; "
+                  f"store reason: {error.reason}")
+    if (core or taken) and not deferred:
         if core:
             print(f"CAS refresh adopted the shipped core catalogue; version {core[0]} to {core[1]}"
                   f"{f'; {restored}' if replaced else ''}.")
@@ -338,6 +346,17 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
         capsules = platform_capsules(rows, step)
         if reached and not step and reached - first > 1:
             print(f"CAS refresh stepped the setting catalogue from {first} to {reached}, one released version at a time.")
+    if deferred:
+        try:
+            call(server, "mutation", "adopt_shipped_core", key=key)
+        except StoreError as error:
+            raise Refused(f"CAS refresh couldn't adopt the shipped core version {core[1]} over the store's {core[0]} "
+                          f"after the setting catalogue steps; store reason: {error.reason}") from None
+        print(f"CAS refresh adopted the shipped core catalogue after the setting catalogue steps; version {core[0]} to "
+              f"{core[1]}{f'; {restored}' if replaced else ''}.")
+        rows = owner_tables(server, key)
+        revision, change, summary, notes = package_change(rows, package, seed)
+        stepped = revision
     for note in notes:
         print(note)
     if change is None:

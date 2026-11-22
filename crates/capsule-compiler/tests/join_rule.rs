@@ -14,7 +14,8 @@ fn refused_with<'a>(report: &'a Report, code: &str, capsule: &str) -> &'a capsul
         .unwrap_or_else(|| panic!("no {code} on {capsule}: {:?}", reasons(report)))
 }
 /// The sales example with its selected-order variable (the source) and the summary text's selected input (the target)
-/// at these text bounds: the variable feeds the input, one way.
+/// at these text bounds: the variable feeds the input, one way. sales.on_select writes a 256-byte text into the
+/// variable, so the variable is never narrower than that.
 fn sales(variable: Value, input: Value) -> Report {
     let mut world = world(&["logic-variables-select", "content-display", "text.en-GB"]);
     let (_, doc) = world.iter_mut().find(|(n, _)| n.ends_with("content-display.json")).unwrap();
@@ -31,8 +32,8 @@ fn sales(variable: Value, input: Value) -> Report {
 
 #[test]
 fn a_narrower_source_joins_a_wider_target_and_a_wider_one_is_refused() {
-    // Passes: as shipped (256 into 256), and 100 bytes into 256.
-    for (variable, input) in [(json!(256), json!(256)), (json!(100), json!(256))] {
+    // Passes: as shipped (256 into 256), and 256 bytes into 1,000.
+    for (variable, input) in [(json!(256), json!(256)), (json!(256), json!(1000))] {
         let report = sales(variable.clone(), input.clone());
         assert!(report.accepted(), "{variable} into {input}: {:?}", reasons(&report));
     }
@@ -53,10 +54,10 @@ fn a_named_limit_joins_by_its_world_value_on_either_side() {
         let report = sales(json!({"limit": "data.text_bytes"}), input.clone());
         assert!(report.accepted(), "into {input}: {:?}", reasons(&report));
     }
-    // A world that lowers data.text_bytes to 200 makes the same named source fit 256.
+    // A world that lowers data.text_bytes to 256 makes the same named source fit 256, refused above.
     let mut world = world(&["logic-variables-select", "content-display", "text.en-GB"]);
     world.push(("value-text-bytes.json".into(), json!({"schema":"capsuleer/setting-value@1","capsule":"*","setting":"data.text_bytes",
-        "scope":"system","value":200,"revision":1,"changed_ms":1793010000000_i64,"changed_by":"owner"})));
+        "scope":"system","value":256,"revision":1,"changed_ms":1793010000000_i64,"changed_by":"owner"})));
     let (_, doc) = world.iter_mut().find(|(n, _)| n.ends_with("content-display.json")).unwrap();
     let selected = doc["capsules"].as_array_mut().unwrap().iter_mut().find(|c| c["id"] == "sales.selected").unwrap();
     selected["logic"]["op"]["value_type"]["max_bytes"] = json!({"limit": "data.text_bytes"});

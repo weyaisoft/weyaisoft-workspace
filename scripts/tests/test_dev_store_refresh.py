@@ -46,6 +46,9 @@ class RefreshHost(support.FakeHost):
         self.keys = []  # the key each owner read was made with
         self.emitted = None  # the world revision of the last image the store emitted
         self.core_refusal = None  # a reason adopt_shipped_core refuses with
+        # The setting catalogue version the shipped core names settings from: adoption is refused while the held
+        # catalogue is older (core 35 names catalogue 15's limits, REQ-0010).
+        self.core_needs_catalogue = None
 
     def deployed(self):
         self.module_old = False
@@ -260,6 +263,8 @@ class RefreshHost(support.FakeHost):
             return Exception("Could not find public function for 'store:adopt_shipped_core'")
         if self.core_refusal:
             return Exception(self.core_refusal)
+        if self.core_needs_catalogue and self.held("capsuleer/setting-catalogue@1")[1]["version"] < self.core_needs_catalogue:
+            return Exception("R_UNKNOWN_NAME core.json.types[5].policy.data.list_items: unknown setting data.list_items")
         row, core = self.held("capsuleer/core@1")
         shipped = self.shipped_core()
         changed = core["version"] != shipped["version"]
@@ -1242,6 +1247,27 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual([e for e in self.host.events if e in ("adopt_shipped_core", "apply_change_set")][:2],
                          ["adopt_shipped_core", "apply_change_set"])
         self.assertIn("catalogues", self.host.changes[0])
+
+    def test_core_naming_a_later_catalogues_settings_is_adopted_after_the_catalogue_steps(self):
+        # REQ-0010: core 35's group policy names catalogue 15's limits, so a store at an older catalogue can adopt it
+        # only once its catalogue has stepped; the refresh steps the catalogue, then adopts, then the CAS set.
+        self.old_store()
+        self.old_core()
+        shipped = json.loads((self.host.package / "capsuleer-schemas/catalogue/settings.json").read_text(encoding="utf-8"))
+        self.host.core_needs_catalogue = shipped["version"]
+        saved = copy.deepcopy((self.host.settings, self.host.states))
+        output = self.run_refresh()
+        events = [e for e in self.host.events if e in ("adopt_shipped_core", "apply_change_set")]
+        steps = sum("catalogues" in change for change in self.host.changes)
+        self.assertEqual(steps, shipped["version"] - 1, "one step for each released version")
+        self.assertEqual(events[0], "adopt_shipped_core", "adoption is tried first")
+        self.assertEqual(events[1:steps + 1], ["apply_change_set"] * steps)
+        self.assertEqual(events[steps + 1], "adopt_shipped_core", "then adopted after the last catalogue step")
+        self.assertEqual(self.host.held("capsuleer/core@1")[1]["version"], self.host.shipped_core()["version"])
+        self.assertEqual(self.host.held("capsuleer/setting-catalogue@1")[1]["version"], shipped["version"])
+        self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
+        self.assertIn("it adopts it after them; store reason: R_UNKNOWN_NAME", output)
+        self.assertIn("CAS refresh adopted the shipped core catalogue after the setting catalogue steps", output)
 
     def test_core_refused_adoption_writes_nothing_more_and_reports_the_store_reason(self):
         self.loaded()
