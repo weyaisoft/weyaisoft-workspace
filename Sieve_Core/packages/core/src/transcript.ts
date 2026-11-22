@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 
 type Part = { type?: string; text?: string };
-type Entry = { type?: string; isMeta?: boolean; message?: { content?: string | Part[] } };
+type Entry = { type?: string; isMeta?: boolean; origin?: { kind?: string }; message?: { content?: string | Part[] } };
 
 /** The whole transcript (it used to read only the last 2 MB, so a long tool output after the reply hid it). */
 function tail(path: string): string[] {
@@ -13,11 +13,19 @@ function tail(path: string): string[] {
   }
 }
 
-/** The owner's own message: a user entry with text, not a tool result or a meta entry. */
-function ownerSpoke(entry: Entry): boolean {
-  if (entry.type !== "user" || entry.isMeta) return false;
+/**
+ * The owner's own message: a user entry with text, not a tool result, a meta entry, or a prompt Claude Code sent on its
+ * own. A background task's or sub-agent's notice is written as a user entry with origin.kind "task-notification"
+ * (checked in this project's transcripts, 2026-11-22); `notOwner` (the readback.not_owner pattern) catches it and
+ * another session's message by their text. Found live, 2026-11-21: a sub-agent's notice ended the agent's reply, so the
+ * owner's next answer was judged against only what the agent wrote after the notice.
+ */
+function ownerSpoke(entry: Entry, notOwner?: RegExp): boolean {
+  if (entry.type !== "user" || entry.isMeta || entry.origin?.kind === "task-notification") return false;
   const content = entry.message?.content;
-  return typeof content === "string" || (Array.isArray(content) && content.some((p) => p?.type === "text"));
+  const text = typeof content === "string" ? content : Array.isArray(content) ? content.filter((p) => p?.type === "text").map((p) => p.text ?? "").join("\n") : "";
+  if (typeof content !== "string" && !(Array.isArray(content) && content.some((p) => p?.type === "text"))) return false;
+  return !notOwner?.test(text);
 }
 
 /** The agent's latest words: the last text it wrote, as it stands when a tool call it made after them is running. */
@@ -40,7 +48,7 @@ export function lastAgentText(path: string): string {
 }
 
 /** The agent's latest reply (all its text between two owner messages) that the pattern matches, or "". */
-export function lastReplyMatching(path: string, pattern: RegExp): string {
+export function lastReplyMatching(path: string, pattern: RegExp, notOwner?: RegExp): string {
   let found = "";
   let texts: string[] = [];
   const close = () => {
@@ -56,7 +64,7 @@ export function lastReplyMatching(path: string, pattern: RegExp): string {
     } catch {
       continue;
     }
-    if (ownerSpoke(entry)) close();
+    if (ownerSpoke(entry, notOwner)) close();
     else if (entry.type === "assistant" && Array.isArray(entry.message?.content)) {
       for (const part of entry.message.content) if (part?.type === "text" && part.text) texts.push(part.text);
     }
@@ -66,7 +74,7 @@ export function lastReplyMatching(path: string, pattern: RegExp): string {
 }
 
 /** The agent's last reply to the owner: the text of the assistant entries after the owner's last message. */
-export function lastReply(path: string): string {
+export function lastReply(path: string, notOwner?: RegExp): string {
   let texts: string[] = [];
   for (const line of tail(path)) {
     if (!line.trim()) continue;
@@ -76,7 +84,7 @@ export function lastReply(path: string): string {
     } catch {
       continue;
     }
-    if (ownerSpoke(entry)) texts = [];
+    if (ownerSpoke(entry, notOwner)) texts = [];
     else if (entry.type === "assistant" && Array.isArray(entry.message?.content)) {
       for (const part of entry.message.content) if (part?.type === "text" && part.text) texts.push(part.text);
     }

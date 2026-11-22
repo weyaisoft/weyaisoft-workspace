@@ -46,7 +46,12 @@
       - [x] Switched on here (owner, 2026-11-21): Claude Sonnet 5.5 at low effort, fallbacks Opus 5.5 low then GPT-6
             Luna low (`.sieve/config/systems.json`, `settings.json`). Live run: 0.8 s; a dead cliproxy announced all
             three switches and the patterns took over.
-      - [ ] Check that T3 shows the owner Sieve's announcements (system messages).
+      - [x] ~~Check that T3 shows the owner Sieve's announcements (system messages).~~ Closed 2026-11-22: T3 was never
+            meant to show them (owner). Sieve's output reaches the agent, and the agent's replies are what T3 shows.
+      - [x] A sub-agent's or background task's notice is not the owner speaking (2026-11-21, 2026-11-22). It asks for no
+            read-back and confirms none (`readback.not_owner`), and it no longer ends the agent's reply in the
+            transcript, so the owner's next answer is judged against the whole reply, including what came before the
+            notice (`transcript.ts`; found live when a sub-agent finished while a read-back waited).
 - [x] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
       2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
       bucket from CLAUDE.md and the files it loads; 3. the reading pass at Stop into the buckets; 4. the brief at
@@ -259,7 +264,7 @@
         lazily); the user-layer default isn't written for every repo at once (each repo's `sieve install` applies it);
         numbers are per repo only; the Rules page doesn't show a check's `paths` and `requires_skill` yet.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
-      sieve-core-cli 0.1.0, UNLICENSED until the owner chooses a licence (npm answered 202 Accepted; it showed a
+      sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
       `sieve-core-cli` (the command is still `sieve`). A fresh project installed from the registry ran `sieve install`,
       `check` and `test`. 0.1.1 published 2026-11-22 (owner approved; #403), carrying #396 to #401 and the README
