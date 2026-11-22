@@ -1307,9 +1307,9 @@ mod timeouts {
         }
     }
 
-    // All fixtures go through the real compiler and image loader, including system-limit records. The host
-    // provides the same system records to the runtime, since emitted setting layers point to host stores.
-    fn declarations(kind: Kind, explicit: Option<u64>, own: Option<u64>, system: Option<(&str, u64)>, catch: Option<&str>, finally: bool) -> Vec<(String, Json)> {
+    // All fixtures go through the real compiler and image loader. The world's value of a timeout is platform.settings's
+    // own (REQ-0010 step 4, ARC-0007 point 1), which the image carries, so the host supplies no stored system records.
+    fn declarations(kind: Kind, explicit: Option<u64>, own: Option<u64>, world: Option<u64>, catch: Option<&str>, finally: bool) -> Vec<(String, Json)> {
         let mut docs = compiler_support::base();
         let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":1}), None);
         script["values"] = json!({"logic.time_budget_ms":60000});
@@ -1351,15 +1351,22 @@ mod timeouts {
                 probe(&docs,"step",CHILD_END,json!({"name":"return"}),Some("qa.timeout_child"))]);
         }
         docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
-        if let Some((target,n)) = system {
-            docs.push(("timeout-system-value".into(),json!({"schema":"capsuleer/setting-value@1",
-                "capsule":target,"setting":kind.setting(),"scope":"system","value":n,"revision":1,
-                "changed_ms":AT,"changed_by":"builder"})));
-        }
+        if let Some(n) = world { docs.push(platform(kind, json!(n))); }
         docs
     }
-    fn fixture(kind: Kind, explicit: Option<u64>, own: Option<u64>, system: Option<(&str, u64)>, catch: Option<&str>, finally: bool) -> Image {
-        compiled(&declarations(kind,explicit,own,system,catch,finally))
+    /// platform.settings holding the world's value of kind's timeout.
+    fn platform(kind: Kind, value: Json) -> (String, Json) {
+        let mut platform = compiler_support::probe_capsule(&compiler_support::base(), "group", "platform.settings", None, None);
+        platform["values"] = json!({"placement.shown": false, kind.setting(): value});
+        ("platform.settings".into(), platform)
+    }
+    /// A stored system value of kind's timeout on target, as a store held before REQ-0010 step 4 moved them.
+    fn stored_system(kind: Kind, target: &str, n: u64) -> (String, Json) {
+        ("timeout-system-value".into(), json!({"schema":"capsuleer/setting-value@1","capsule":target,"setting":kind.setting(),
+            "scope":"system","value":n,"revision":1,"changed_ms":AT,"changed_by":"builder"}))
+    }
+    fn fixture(kind: Kind, explicit: Option<u64>, own: Option<u64>, world: Option<u64>, catch: Option<&str>, finally: bool) -> Image {
+        compiled(&declarations(kind,explicit,own,world,catch,finally))
     }
 
     fn inputs(kind: Kind, elapsed: i64) -> Inputs {
@@ -1443,22 +1450,19 @@ mod timeouts {
     }
 
     #[test]
-    fn tighter_system_limits_win_for_wait_call_and_effect() {
+    fn a_tighter_world_limit_wins_for_wait_call_and_effect() {
+        // REQ-0010 step 4: the world's value on platform.settings and the step's own combine by minimum.
         // Emit every case before executing any, so a missing runtime feature cannot hide an invalid fixture.
-        let cases: Vec<_> = [Kind::Wait,Kind::Call,Kind::Effect].into_iter().flat_map(|kind|
-            ["*",SCRIPT,WORK].map(|target| (kind,target,fixture(kind,None,Some(100),Some((target,10)),None,false)))).collect();
-        for (kind,target,image) in cases {
-            let input = inputs(kind,11).stored("system",target,kind.setting(),json!(10));
-            timeout(&run(&image,&input));
-        }
+        let cases: Vec<_> = [Kind::Wait,Kind::Call,Kind::Effect].into_iter()
+            .map(|kind| (kind,fixture(kind,None,Some(100),Some(10),None,false))).collect();
+        for (kind,image) in cases { timeout(&run(&image,&inputs(kind,11))); }
     }
 
     #[test]
-    fn a_larger_system_limit_does_not_relax_a_tighter_step_timeout() {
+    fn a_larger_world_limit_does_not_relax_a_tighter_step_timeout() {
         for (kind,image) in [Kind::Wait,Kind::Call,Kind::Effect]
-            .map(|kind| (kind,fixture(kind,Some(10),None,Some((SCRIPT,100)),None,false))) {
-            let input = inputs(kind,11).stored("system",SCRIPT,kind.setting(),json!(100));
-            timeout(&run(&image,&input));
+            .map(|kind| (kind,fixture(kind,Some(10),None,Some(100),None,false))) {
+            timeout(&run(&image,&inputs(kind,11)));
         }
     }
 
@@ -1663,20 +1667,26 @@ mod timeouts {
     }
 
     #[test]
-    fn a_system_limit_without_an_own_value_replaces_the_catalogue_default_like_the_compiler() {
-        let image = fixture(Kind::Call,None,None,Some(("*",40000)),None,false);
-        assert_eq!(run(&image,&inputs(Kind::Call,30001).stored("system","*",Kind::Call.setting(),json!(40000))).failure,None);
-        timeout(&run(&image,&inputs(Kind::Call,40001).stored("system","*",Kind::Call.setting(),json!(40000))));
+    fn a_world_limit_without_an_own_value_replaces_the_catalogue_default_like_the_compiler() {
+        let image = fixture(Kind::Call,None,None,Some(40000),None,false);
+        assert_eq!(run(&image,&inputs(Kind::Call,30001)).failure,None);
+        timeout(&run(&image,&inputs(Kind::Call,40001)));
     }
 
     #[test]
-    fn simultaneous_system_limits_combine_by_minimum_and_reject_malformed_values() {
-        let image = fixture(Kind::Wait,None,Some(100),None,None,false);
-        let input = inputs(Kind::Wait,11).stored("system","*",Kind::Wait.setting(),json!(80))
-            .stored("system",SCRIPT,Kind::Wait.setting(),json!(10)).stored("system",WORK,Kind::Wait.setting(),json!(60));
-        timeout(&run(&image,&input));
-        let input = inputs(Kind::Wait,11).stored("system","*",Kind::Wait.setting(),json!("bad"));
-        assert!(run(&image,&input).failure.is_some());
+    fn stored_system_timeouts_and_a_malformed_world_value_are_refused_before_any_run() {
+        // REQ-0010 step 4 (ARC-0007 points 1 and 2): only platform.settings holds a timeout's world value. A stored
+        // system value, for every capsule or one, is refused (A_LIMIT_PLACE), and so is a world value that isn't one.
+        for target in ["*",SCRIPT,WORK] {
+            let mut docs = declarations(Kind::Wait,None,Some(100),None,None,false);
+            docs.push(stored_system(Kind::Wait,target,10));
+            let refused = compiler_support::reasons(&compiler_support::emit_looping(&docs).unwrap_err());
+            assert!(refused.iter().any(|r| r.starts_with("A_LIMIT_PLACE ")), "{target}: {refused:?}");
+        }
+        let mut docs = declarations(Kind::Wait,None,Some(100),None,None,false);
+        docs.push(platform(Kind::Wait,json!("bad")));
+        let refused = compiler_support::reasons(&compiler_support::emit_looping(&docs).unwrap_err());
+        assert!(refused.iter().any(|r| r.starts_with("T_VALUE platform.settings ")), "{refused:?}");
     }
 
     #[test]
