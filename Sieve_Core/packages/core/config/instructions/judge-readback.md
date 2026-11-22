@@ -4,12 +4,15 @@ else: confirm, answer, question, other.
 
 confirm: the agent's last reply is a read-back (it lists what it takes the owner to have approved and asks for a yes),
   and the owner confirms it as it stands, with nothing added or changed. "yes", "all yes", "a yes b yes",
-  "confirmed, go", "yep do it" all confirm. A yes that adds, removes or changes anything is answer, not confirm.
+  "confirmed, go", "yep do it" all confirm. When the last reply is a read-back, an impatient or annoyed reply that
+  insists on it without changing it ("just do it", "why are you asking again?", "do I need to repeat myself?") also
+  confirms. A yes that adds, removes or changes anything is answer, not confirm.
 answer: the owner responds to something the agent's last reply asked, proposed, recommended or read back: a yes or no,
   a choice between options (even a bare option name with a question mark, like "Postgres?"), a correction, a counter-
   proposal ("why not just use the built-in one?", "can we leave out the second part?"), a pushback that
-  overrules the agent ("why would it need that? just do whatever works"), or a new requirement added to what was
-  read back. A message that asks a question and also decides or overrules something is answer. A yes, a go-ahead or
+  overrules the agent ("why would it need that? just do whatever works"), an angry or sarcastic reply that disputes
+  what the agent proposed or assumed ("is this a joke. where did i approve that?"), or a new requirement added to
+  what was read back. A message that asks a question and also decides or overrules something is answer. A yes, a go-ahead or
   an approval is always answer (or confirm), even when the agent's last reply asked nothing: it may approve something
   said earlier. A short reply that names one of the agent's numbered or listed options ("just the first", "3?") picks
   it, so it is answer, with or without a question mark.
@@ -18,5 +21,9 @@ question: the owner only asks something (how, why, what, whether, can you explai
   question even without a question mark, and so is a remark that the owner can't find or see something.
 other: anything else: a new instruction that doesn't respond to anything the agent asked or proposed ("now write
   tests for the parser" after the agent reports it is done), thanks, a greeting, a status remark, pasted output.
+  Also other: a plain instruction that takes up a single thing the agent offered to do, says it in the owner's own
+  words, and changes nothing in the project or outside it: starting, opening, showing, running or checking something
+  ("start it" after "tell me to start it and I will"). There is nothing in it to misread. An instruction that would
+  change files, commit, publish, delete or send something, or that adds conditions to the offer, is answer.
 
 Judge the owner's words against the agent's reply. Reply with the one word only.

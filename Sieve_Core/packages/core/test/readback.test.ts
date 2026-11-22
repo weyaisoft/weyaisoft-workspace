@@ -217,6 +217,14 @@ describe("when the read-back fires", () => {
     });
   }
 
+  // The judge-only cases are scored live against the model (scratch score-judge.mjs); here, only that each is well formed.
+  it("has judge-only cases that each name a reply the file has", () => {
+    const judgeCases = (CASES as unknown as { judge: Record<string, unknown> }).judge;
+    const groups = Object.entries(judgeCases).filter(([k]) => k !== "what") as [string, [string, string][]][];
+    expect(groups.map(([k]) => k).sort()).toEqual(["confirms", "fires", "not_confirms", "quiet"]);
+    for (const [, list] of groups) for (const [reply, prompt] of list) expect(typeof CASES.replies[reply], `${reply} -> ${prompt}`).toBe("string");
+  });
+
   it("keeps holding changes when the owner asks a question while a read-back waits", async () => {
     agentSaid(QUESTIONS);
     await say("yes go ahead");
