@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkConfig, explainConfig } from "../src/check.js";
 import { layers, loadConfig } from "../src/config.js";
-import { eventParts, findExtensions, writeExtensionSwitch } from "../src/extensions.js";
+import { eventParts, extensionMetrics, findExtensions, writeExtensionSwitch } from "../src/extensions.js";
 import { handle } from "../src/hook.js";
 import { installHooks, plannedHooks } from "../src/install.js";
 import { layersOf } from "../src/examples.js";
@@ -202,6 +202,36 @@ describe("the extension slot", () => {
     expect(JSON.stringify(said)).toContain("from the source");
     demo({ main: "dist/index.js", source: "src/gone.ts" });
     expect(checkConfig(project, env).problems.join("\n")).toMatch(/dist\/index\.js.*not found/);
+  });
+
+  // Owner, 2026-11-22: an extension supplies its own numbers, shown in the app with no app change for each.
+  it("asks a switched-on extension for the numbers it counts, from the state folder, and nothing while it is off", async () => {
+    const code = [
+      "export const parts = { 'demo.note': {}, 'demo.guard': {}, 'demo.sub': {} };",
+      "export const metrics = { 'demo.counts': (c, root) => [{ name: 'notes shown', value: 2, what: `kept in ${root}, word ${c.settings.demo.word}` }] };",
+    ].join("\n");
+    demo({ metrics: "demo.counts" }, code);
+    repoFile("settings.json", { extensions: { demo: { enabled: false, path: ext } } });
+    expect(await extensionMetrics(loadConfig(project, env), "STATE")).toEqual({});
+    on();
+    expect(checkConfig(project, env).problems).toEqual([]);
+    expect(await extensionMetrics(loadConfig(project, env), "STATE")).toEqual({ demo: { metrics: [{ name: "notes shown", value: 2, what: "kept in STATE, word hello" }] } });
+  });
+
+  it("reports numbers its code lacks, that throw or aren't numbers as a problem, and checks the manifest names them after itself", async () => {
+    demo({ metrics: "demo.counts" }, "export const parts = { 'demo.note': {}, 'demo.guard': {}, 'demo.sub': {} };\n");
+    on();
+    expect((await extensionMetrics(loadConfig(project, env), "STATE")).demo?.problem).toMatch(/demo\.counts/);
+    ext = join(project, "ext-demo-2"); // a folder of its own each time: a module is loaded once per path
+    demo({ metrics: "demo.counts" }, "export const parts = {};\nexport const metrics = { 'demo.counts': () => { throw new Error('broken'); } };\n");
+    on();
+    expect((await extensionMetrics(loadConfig(project, env), "STATE")).demo?.problem).toMatch(/broken/);
+    ext = join(project, "ext-demo-3");
+    demo({ metrics: "demo.counts" }, "export const parts = {};\nexport const metrics = { 'demo.counts': () => [{ name: 'fine', value: 1 }, { name: 'bad', value: 'many' }] };\n");
+    on();
+    expect((await extensionMetrics(loadConfig(project, env), "STATE")).demo).toEqual({ metrics: [{ name: "fine", value: 1 }], problem: expect.stringMatching(/bad/) });
+    demo({ metrics: "other.counts" });
+    expect(findExtensions(project, env).find((e) => e.name === "demo")?.problems.join("\n")).toMatch(/other\.counts.*must start with "demo\."/);
   });
 
   it("lists the extensions it knows, on or off, with where each was switched", () => {

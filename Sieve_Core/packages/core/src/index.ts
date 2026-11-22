@@ -3,7 +3,17 @@ export { CORE_CONFIG, FILES, layers, loadConfig, type Bucket, type Config, type 
 export { runExamples, type ExampleResult } from "./examples.js";
 export { checkConfig, explainConfig, type CheckResult, type ExplainLine } from "./check.js";
 export { handle, type HookContext, type HookInput, type HookOutput, type Part } from "./hook.js";
-export { eventParts, findExtensions, SHIPPED_EXTENSIONS, writeExtensionSwitch, type Extension, type Manifest } from "./extensions.js";
+export {
+  eventParts,
+  extensionMetrics,
+  findExtensions,
+  SHIPPED_EXTENSIONS,
+  writeExtensionSwitch,
+  type Extension,
+  type Manifest,
+  type Metric,
+  type MetricsPart,
+} from "./extensions.js";
 export { DEFAULT_HOOK_COMMAND, installCoreSkills, installHooks, plannedHooks, SIEVE_MARK, SKILL_MARK, type InstallResult } from "./install.js";
 export { availableModels, checkSystems, effortsFor, readKey, textModels, type Role, type Systems } from "./systems.js";
 export { answer, defaultProbe, detect, openQuestions, skip, type Probe, type Question } from "./setup.js";

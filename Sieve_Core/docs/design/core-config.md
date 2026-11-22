@@ -83,7 +83,10 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   parts run after the core's for the same event, except the core parts `hooks.json` keeps `last` (the change memory,
   last before a tool); its code is loaded only when one of its parts runs. While it is off, nothing of it is read.
   `sieve check` checks every extension it knows, on or off; `sieve extensions [on|off <name>]` lists and switches
-  (and installs the hooks at once, since an extension can add events); the app has an Extensions page.
+  (and installs the hooks at once, since an extension can add events); the app has an Extensions page. An extension
+  can count numbers of its own (owner, 2026-11-22): `extension.json` `metrics` names a function in its code's `metrics`
+  export, called with the config and the state folder, returning `[{ name, value, what }]`; the Extensions page shows
+  them for each switched-on extension, with no app change, and a failure as a problem beside the rest.
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
     command in command position that runs tests, lints or builds (quoted text taken out first) is judged by the
     runner's own summary line before its exit status, which a pipe, a `;` or a `||` can hide; with no summary line the

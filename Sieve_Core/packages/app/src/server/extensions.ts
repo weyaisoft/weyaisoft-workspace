@@ -4,20 +4,34 @@
  * place, putting the file back on any problem (an extension's path may be relative to the project, so a copy elsewhere
  * would not find it); then the hooks are installed at once, since an extension can add events of its own.
  */
-import { checkConfig, findExtensions, installHooks, loadConfig, writeExtensionSwitch } from "sieve-core";
+import { checkConfig, extensionMetrics, findExtensions, installHooks, loadConfig, stateRoot, writeExtensionSwitch } from "sieve-core";
 import type { ExtensionsResponse, WriteResult } from "./types.js";
 
-export function getExtensions(project: string, env: NodeJS.ProcessEnv): ExtensionsResponse {
+/** Every extension, and the numbers each switched-on one counts (owner, 2026-11-22), with no app change for each. */
+export async function getExtensions(project: string, env: NodeJS.ProcessEnv): Promise<ExtensionsResponse> {
+  let numbers: Awaited<ReturnType<typeof extensionMetrics>> = {};
+  let failed = "";
+  try {
+    const config = loadConfig(project, env);
+    numbers = await extensionMetrics(config, stateRoot(project, config.settings.state_dir, env));
+  } catch (error) {
+    failed = `the numbers couldn't be read: ${(error as Error).message}`;
+  }
   return {
-    extensions: findExtensions(project, env).map((e) => ({
-      name: e.name,
-      what: e.what,
-      enabled: e.enabled,
-      source: e.source,
-      dir: e.dir,
-      switchedBy: e.switchedBy,
-      problems: e.problems,
-    })),
+    extensions: findExtensions(project, env).map((e) => {
+      const n = numbers[e.name];
+      return {
+        name: e.name,
+        what: e.what,
+        enabled: e.enabled,
+        source: e.source,
+        dir: e.dir,
+        switchedBy: e.switchedBy,
+        problems: e.problems,
+        metrics: n?.metrics ?? null,
+        ...(n?.problem ? { metricsProblem: n.problem } : e.enabled && e.manifest?.metrics && failed ? { metricsProblem: failed } : {}),
+      };
+    }),
   };
 }
 

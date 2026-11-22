@@ -7,5 +7,6 @@
     "PreToolUse": ["guards.check"],
     "PostToolUse": ["guards.track"],
     "PostToolUseFailure": ["guards.track"]
-  }
+  },
+  "metrics": "guards.counts"
 }

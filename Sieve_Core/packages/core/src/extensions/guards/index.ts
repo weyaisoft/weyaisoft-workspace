@@ -21,6 +21,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { pattern, type Config } from "../../config.js";
+import type { Metric } from "../../extensions.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
 import { confirmedBefore, type ReadbackState } from "../../parts/readback.js";
 import { load, save } from "../../state.js";
@@ -51,6 +52,8 @@ interface Stopped {
   tool: string;
   rule: string;
   at: string;
+  /** How many times this same call was stopped (for the extension's numbers); 1 when absent. */
+  times?: number;
   /** When the owner's confirmed read-back let it through, and that confirmation's time. */
   used?: string;
   confirmed?: string;
@@ -547,7 +550,9 @@ function check(config: Config, folder: string, input: HookInput, ctx: HookContex
     save(stateFile(folder), state);
     return { context: `Sieve let this call through once (${id}): the owner confirmed a read-back naming it. The rule (${finding.rule}) applies again to the next one.` };
   }
-  if (!state.stopped.some((s) => s.id === id && !s.used)) state.stopped.push({ id, tool, rule: finding.rule, at: now });
+  const again = state.stopped.find((s) => s.id === id && !s.used);
+  if (again) again.times = (again.times ?? 1) + 1;
+  else state.stopped.push({ id, tool, rule: finding.rule, at: now, times: 1 });
   save(stateFile(folder), state);
   const rule = config.rules.rules.find((r) => r.id === finding.rule);
   return [
@@ -572,6 +577,34 @@ function after(config: Config, folder: string, input: HookInput, ok: boolean): v
   else Object.assign(flight, { async: true, ...(result.task ? { task: result.task } : {}) });
   save(stateFile(folder), state);
 }
+
+const COUNTED: [rule: string, name: string, what: string][] = [
+  ["guards_force_push", "force-pushes", "git push --force and the like, in Bash and PowerShell."],
+  ["guards_history_rewrite", "history rewrites", "filter-branch, filter-repo, BFG, reflog expire, deleting a branch's ref."],
+  ["guards_outside_writes", "writes outside the repo", "File tools, and shell commands as a best effort, writing outside the project, temp, scratch and memory."],
+  ["guards_delegates", "sub-agents over the limit", "A sub-agent or delegate started while as many as the limit allows were already running."],
+  ["guards_detached", "detached runs", "nohup, a trailing &, start /b and the like, in commands and briefs."],
+];
+
+/** The extension's numbers for the app (owner, 2026-11-22), from every session's guards.json. */
+function counts(_c: Config, root: string): Metric[] {
+  let stopped: Stopped[] = [];
+  try {
+    stopped = readdirSync(root, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && existsSync(stateFile(join(root, d.name))))
+      .flatMap((d) => loadState(join(root, d.name)).stopped);
+  } catch {
+    // no state yet
+  }
+  const times = (list: Stopped[]) => list.reduce((n, s) => n + (s.times ?? 1), 0);
+  return [
+    { name: "calls stopped", value: times(stopped), what: "Every stop, a repeat of the same call included." },
+    ...COUNTED.map(([rule, name, what]) => ({ name, value: times(stopped.filter((s) => s.rule === rule)), what })),
+    { name: "let through once after the owner's yes", value: stopped.filter((s) => s.used).length, what: "Stopped calls the owner allowed by confirming a read-back naming them." },
+  ];
+}
+
+export const metrics: Record<string, (c: Config, root: string) => Metric[]> = { "guards.counts": counts };
 
 export const parts: Record<string, Part> = {
   "guards.check": { onTool: (c, folder, input, ctx) => check(c, folder, input, ctx) },
