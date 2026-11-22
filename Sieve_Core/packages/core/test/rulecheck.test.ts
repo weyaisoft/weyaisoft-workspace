@@ -68,6 +68,17 @@ describe("secrets in commands", () => {
     expect(JSON.stringify(out)).not.toContain(BEARER);
   });
 
+  // Found live, 2026-11-22: a warning went only into systemMessage, which Claude Code shows the user and not Claude
+  // (hooks.md, "systemMessage: Warning message shown to the user"; "additionalContext ... into Claude's context
+  // window", for PreToolUse "next to the tool result"), so no rule's warning ever reached the agent.
+  it("gives the warning to the agent too, next to the tool's result", async () => {
+    const out = await tool("Bash", { command: `curl -H "${BEARER}" http://127.0.0.1:8317/v1/models` });
+    const spec = out.hookSpecificOutput as { hookEventName?: string; additionalContext?: string };
+    expect(spec.hookEventName).toBe("PreToolUse");
+    expect(spec.additionalContext).toContain("no_secrets");
+    expect(spec.additionalContext).not.toContain(BEARER);
+  });
+
   it("says nothing about ordinary commands", async () => {
     expect(await tool("Bash", { command: "git status" })).toEqual({});
   });

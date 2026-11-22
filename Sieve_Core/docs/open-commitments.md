@@ -304,6 +304,12 @@
         `sieve install` copies it into the repo's `.claude/skills`, leaving a copy without Sieve's mark alone and
         skipping it where the repo doesn't allow it. A repo switches the rule off, or makes it stop, in its own
         `rules.json`. Tests: `skill-checks.test.ts` (17, against real git repos).
+      - Fixed on the live check (2026-11-22): a rule's warning before a tool went only into `systemMessage`, which
+        Claude Code shows the user and not Claude (hooks.md, "systemMessage: Warning message shown to the user"), so
+        no warning of any rule had reached the agent; it now goes into `additionalContext` too, which reaches Claude
+        next to the tool's result. The end-of-turn reminder already reached the agent: the Stop hook runs in the
+        background, and a background hook's `systemMessage` is delivered to Claude on the next turn (hooks.md, "How
+        async hooks execute").
       - Not done: a per-repo map of which document follows which code (the skill searches the documents for what
         changed instead, and uses a map a repo keeps in its CLAUDE.md); changes made by shell commands aren't in the
         end-of-turn reminder (only file tools carry paths; the commit check sees them through git); the app's Rules
