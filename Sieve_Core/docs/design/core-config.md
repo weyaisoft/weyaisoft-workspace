@@ -84,6 +84,18 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   last before a tool); its code is loaded only when one of its parts runs. While it is off, nothing of it is read.
   `sieve check` checks every extension it knows, on or off; `sieve extensions [on|off <name>]` lists and switches
   (and installs the hooks at once, since an extension can add events); the app has an Extensions page.
+  - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
+    command in command position that runs tests, lints or builds (quoted text taken out first) is judged by the
+    runner's own summary line before its exit status, which a pipe, a `;` or a `||` can hide; with no summary line the
+    exit status decides only when it is the runner's, else the outcome is unknown. Runs and the files the file tools
+    changed go in the session's `evidence.jsonl`. At Stop, each sentence of the turn's whole reply (not only the final
+    message) that claims the tests pass, the code builds, or work is done is checked: a failed or unreadable last run,
+    none at all, or a change after it is reported to the owner and the agent; never blocked; a "done" only in a turn that
+    changed files. Before each owner message (and at the start), a task the reading pass marked completed after a change
+    with no passing test or build after it, and a fact about runs marked established with no passing run before it,
+    are listed once as claimed; only work done while the extension keeps evidence. Settings `evidence.claims`,
+    `evidence.brief`. Not caught: changes made by shell commands (only file tools are counted; `edit_with_tools` stops
+    shell edits anyway); a claim worded outside the patterns.
 
 ### 5. Testing it
 

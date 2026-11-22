@@ -1,0 +1,77 @@
+{
+  "rules": [
+    {
+      "id": "evidence_claims",
+      "what": "A claim that tests pass, that the code builds, or that work is done is backed by a run after the last change; one that isn't is reported at the end of the turn, never blocked. Work marked done, or a fact about runs marked established, with no passing run behind it is shown as claimed.",
+      "source": "extension evidence (owner, 2026-11-22; from the old system's EFFECT and RESULT)",
+      "moments": ["after_tool", "on_stop", "before_execution"],
+      "needs_user_rule": false
+    }
+  ],
+  "patterns": {
+    "evidence.test_command": {
+      "what": "A command that runs tests: the runner in command position (at the start, or after ; && || | or a bracket, past any VAR=value), never as an argument (found on this repo's records: `cat vitest.config.ts`).",
+      "regex": "(?:^|[;&|(])\\s*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun)(?: run)? test|npx (?:vitest|jest|mocha)|vitest|jest|mocha|pytest|python3? -m (?:pytest|unittest)|go test|cargo test|dotnet test|mvnw? test|(?:\\./)?gradlew? test|rspec|phpunit|ctest|deno test)(?![\\w.-])",
+      "flags": "i",
+      "must_match": ["npm test", "cd pkg && npx vitest run src/a.test.ts", "python -m pytest -q || python -m unittest", "go test ./...", "cargo test", "pnpm test -- --watch=false", "npm run test", "cd X; npm test 2>&1 | Select-Object -Last 5", "CI=1 npx vitest run"],
+      "must_not_match": ["git status", "grep -n test src/a.ts", "cat test/a.test.ts", "npm run build", "npx tsc --noEmit", "cat package.json; cat vitest.config.ts", "echo == claim/test-runner; grep -rniE 'pytest' src"]
+    },
+    "evidence.lint_command": {
+      "what": "A command that lints or type-checks without building, in command position.",
+      "regex": "(?:^|[;&|(])\\s*(?:\\w+=\\S*\\s+)*(?:(?:npx )?tsc\\b[^;&|]*--noEmit|(?:npx )?eslint|ruff(?: check)?|flake8|pylint|mypy|cargo clippy|golangci-lint|(?:npm|yarn|pnpm)(?: run)? (?:lint|typecheck)|biome (?:check|lint)|stylelint)(?![\\w.-])",
+      "flags": "i",
+      "must_match": ["npx tsc -p packages/core --noEmit", "npx eslint src", "ruff check .", "mypy src", "npm run lint", "cargo clippy", "cd pkg && npx tsc --noEmit"],
+      "must_not_match": ["npm run build", "npx tsc -b", "git log", "npm test", "cat .eslintrc.json", "cat mypy.ini"]
+    },
+    "evidence.build_command": {
+      "what": "A command that builds, in command position.",
+      "regex": "(?:^|[;&|(])\\s*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun) (?:run )?build|(?:npx )?tsc|cargo build|go build|make|dotnet build|mvnw? (?:package|compile|install)|(?:\\./)?gradlew? (?:build|assemble)|(?:npx )?vite build|webpack|cmake --build)(?![\\w.-])",
+      "flags": "i",
+      "must_match": ["npm run build", "cargo build --release", "npx tsc -b packages/core", "go build ./...", "make", "pnpm build", "gh pr merge 1 && npm run build >/dev/null 2>&1"],
+      "must_not_match": ["git status", "npm test", "cat Makefile", "grep build src", "cat tsconfig.json", "ls webpack.config.js"]
+    },
+    "evidence.failed": {
+      "what": "A runner's own line saying a run failed (read line by line, colours taken out first).",
+      "regex": "\\b[1-9]\\d* (?:failed|failing)\\b|\\b[1-9]\\d* errors?\\b|error TS\\d+|^\\s*FAIL(?:ED)?\\b|--- FAIL|test result: FAILED|FAILED \\((?:failures|errors)=|BUILD FAILURE|\\bBuild failed|^npm (?:ERR!|error)|error\\[E\\d+\\]|✖ [1-9]\\d* problems?",
+      "flags": "",
+      "must_match": ["      Tests  1 failed | 11 passed (12)", "===== 1 failed, 3 passed in 0.12s =====", "FAILED (failures=1)", "src/a.ts(3,1): error TS2304: Cannot find name 'x'.", "--- FAIL: TestX (0.00s)", "test result: FAILED. 1 passed; 1 failed", "✖ 3 problems (2 errors, 1 warning)", "Found 2 errors in 1 file (checked 3 source files)", "npm ERR! Test failed.", " FAIL  packages/a.test.ts > adds"],
+      "must_not_match": ["      Tests  12 passed (12)", "===== 4 passed in 0.10s =====", "0 failed", "OK", "Ran 5 tests in 0.002s", "test result: ok. 3 passed; 0 failed", "Success: no issues found in 3 source files"]
+    },
+    "evidence.passed": {
+      "what": "A runner's own line saying a run passed (read line by line, colours taken out first; a failed line wins).",
+      "regex": "\\b[1-9]\\d* (?:passed|passing)\\b|^OK(?: \\(|\\s*$)|^ok\\s|test result: ok\\b|All checks passed|Success: no issues found|BUILD SUCCESS|Build succeeded|Compiled successfully|✓ built in|every example passes",
+      "flags": "",
+      "must_match": ["      Tests  12 passed (12)", "===== 4 passed in 0.10s =====", "OK", "ok  \tgithub.com/x/y\t0.01s", "test result: ok. 3 passed; 0 failed", "All checks passed!", "  12 passing (40ms)", "sieve test: 26 patterns and 2 lists, every example passes."],
+      "must_not_match": ["FAILED (failures=1)", "OK so the next step", "0 passed", "      Tests  1 failed"]
+    },
+    "evidence.claims_tests": {
+      "what": "A sentence claiming the tests pass (not a condition, a question, a refusal or a partial count).",
+      "regex": "(?<!\\b(?:whether|if|once|until|unless|make|makes|making|so|should|will|would|can't say|cannot say|not|before|after|when|see if|check)\\b[^.!?\\n]{0,40})\\b(?:all (?:the )?(?:\\d+ )?tests? (?:now )?pass(?:es|ed)?\\b|(?:the )?tests? (?:now |all |still )?pass(?:es|ed)?\\b|tests? (?:are|is) (?:now )?(?:green|passing)\\b|(?<!\\bof )\\b\\d+ (?:tests? )?pass(?:ed|ing)?\\b|suite (?:is |now )?(?:green|passes)\\b)",
+      "flags": "i",
+      "must_match": ["All 12 tests pass.", "All tests pass now.", "Done, and the tests pass.", "Fixed: all tests pass.", "570 passed.", "The tests are green.", "206 pass.", "Behaviour unchanged (186 tests pass)."],
+      "must_not_match": ["I'm not ending with that line: the result will tell you whether the tests pass.", "If the tests pass, I'll merge it.", "I can't say the tests pass yet.", "Not all tests pass: 11 of 12 passed.", "Once the tests pass I'll open the PR.", "The tests didn't pass.", "Before, 40 of 50 passed.", "Settling does work: 3 updates in 11 passes."]
+    },
+    "evidence.claims_build": {
+      "what": "A sentence claiming the code builds.",
+      "regex": "(?<!\\b(?:whether|if|once|until|unless|should|will|would|not|can't say)\\b[^.!?\\n]{0,40})\\b(?:(?:it |everything |the (?:code|project|package|app) )?(?:builds?|compiles?) (?:clean(?:ly)?|fine|without errors|successfully|again)\\b|build (?:passes|succeeds|is (?:clean|green))\\b|clean build\\b)",
+      "flags": "i",
+      "must_match": ["It builds cleanly.", "The build passes.", "Everything compiles without errors.", "A clean build, and the tests pass."],
+      "must_not_match": ["If it builds cleanly, merge.", "Check whether it builds cleanly.", "It doesn't build yet.", "The build failed."]
+    },
+    "evidence.claims_done": {
+      "what": "A sentence claiming work is done or fixed (old fault 3: \"Keys are fixed, colon-delimited\" is not one).",
+      "regex": "(?<!(?:\\b(?:whether|if|once|until|unless|should|will|would|not|can't say|confirm|verify|check|see)\\b|'ll\\b)[^.!?\\n]{0,40})(?:\\b(?:I|we)(?:'ve| have)? (?:now )?(?:fixed|finished|completed)\\b|\\b(?:it|this|that|everything|the (?:bug|fault|issue|problem|fix|feature|change|work|test|build))(?:'s| is| are) (?:now )?(?:fixed|done|working|finished|complete)\\b|\\b(?:now works|works now)\\b|^(?:done|fixed|all done)[.!]?$)",
+      "flags": "i",
+      "must_match": ["I fixed the bug.", "It's done.", "Done.", "The bug is fixed now.", "We've finished the lock.", "It works now."],
+      "must_not_match": ["Keys are fixed, colon-delimited.", "If it's fixed, close the issue.", "The fix is merged.", "Fixed in #418, merged.", "I'll fix it next.", "Once 0.1.1 appears I'll install it from npm on Windows and in a fresh Linux container, to confirm npx sieve now works there.", "Run it to see whether it now works."]
+    },
+    "evidence.checkable_fact": {
+      "what": "A fact about what runs show (tests, builds, lint), which a run can back.",
+      "regex": "\\b(?:tests?|suite|builds?|compiles?|lint|type ?checks?|passes|passing|failing|green)\\b",
+      "flags": "i",
+      "must_match": ["All 569 tests pass on main", "The suite passes with the lock", "The build is clean"],
+      "must_not_match": ["The owner prefers short replies", "Sieve's state for sessions is in .sieve/state"]
+    }
+  },
+  "lists": {}
+}

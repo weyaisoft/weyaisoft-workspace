@@ -30,9 +30,10 @@ afterEach(() => {
 
 describe("the Extensions API", () => {
   it("lists every extension with whether it is on here", () => {
-    expect(getExtensions(project, env).extensions).toEqual([
-      expect.objectContaining({ name: "demo", what: "A demo extension.", enabled: false, source: "path", problems: [] }),
-    ]);
+    // The ones Sieve ships are listed too, all off in a new repo.
+    const found = getExtensions(project, env).extensions;
+    expect(found.find((e) => e.name === "demo")).toEqual(expect.objectContaining({ what: "A demo extension.", enabled: false, source: "path", problems: [] }));
+    expect(found.filter((e) => e.source === "shipped").every((e) => !e.enabled && !e.problems.length)).toBe(true);
   });
 
   it("switches one on in the repo's layer and installs the hooks; refuses a name no extension has", () => {

@@ -346,9 +346,20 @@
             before a tool). `sieve check` checks every extension, on or off; `sieve extensions [on|off <name>]` and the
             app's Extensions page list and switch, installing the hooks at once. Tests: `extensions.test.ts` in core,
             cli and app (16). The "SemAtlas as an extension" design wording was never this: SemAtlas stays a core part.
-      - [ ] 2. Extension `evidence`: test, build and lint runs judged by the runner's own summary line; a "done" or
-            "tests pass" claim at the end of a turn checked against them, reported, never blocking; tasks and facts with
-            no run behind them shown as claimed. The old system's faults as test cases.
+      - [x] 2. Extension `evidence` (`packages/core/extensions/evidence/`, `src/extensions/evidence/`; design in
+            core-config.md). Runs judged by the runner's own summary line; "tests pass", "builds" and "done" claims at
+            Stop checked against them and reported, never blocking; tasks and run facts with no passing run behind them
+            listed once as claimed. Switched on here. Tests: `evidence.test.ts` (14), with the old system's faults 1, 3,
+            5 and 8 and the trailing-command exit status as cases. Replayed on this repo's records (scratch
+            `evidence-replay.mjs`): 198 recorded test and build runs; 58 failing test runs whose exit status said ok
+            (output piped through grep or tail) read as failed; the unknown ones are runs whose summary was hidden. Two
+            false runs (`cat vitest.config.ts`, a grep for 'vitest|pytest') and two false claims ("11 passes", "to
+            confirm … now works") found there are fixed and kept as examples. Over 446 agent replies: 62 tests-pass
+            claims, 1 build, 12 done, read by hand: the rest are real claims. Live through the built hook, one process
+            per event: a claim after a failing run piped through tail reported with its summary line, the same after a
+            passing run quiet, "Done." with nothing run after a change reported, a refusal quiet.
+            Not done: changes made by shell commands aren't counted (only file tools); claims outside the patterns
+            pass; how often reports are right in real sessions is not yet measured.
       - [ ] 3. Extension `guards`: force-push, history rewrite, writes outside the repo (scratch and temp allowed), more
             than three sub-agents or delegates at once, and detached runs, stopped before the tool; the owner's yes to a
             read-back lets one stopped call through.
