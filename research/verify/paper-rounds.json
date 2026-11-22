@@ -1,5 +1,5 @@
 {
- "description": "Verification rounds for paper claims and paper/engineer links (same event logic as rounds.json; kept separate so engineer-record checks are unaffected). Verifiers so far are the same model as the extractors (Claude Opus 5.5): a weaker check than cross-family.",
+ "description": "Verification rounds for paper claims and paper/engineer links (same event logic as rounds.json; kept separate so engineer-record checks are unaffected). Verifiers are separate agents from the extractors (Claude Opus 5.5); Owner rule (2026-11-22): verification, review and grading are done by a different agent than the one that produced the work; the same model is fine. Cross-family or different-vendor re-checks are not required.",
  "rounds": [
   {
    "kind": "results",
@@ -54,6 +54,17 @@
   {
    "kind": "fixes",
    "file": "fixes-papers-2026.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-recheck-3.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of 13 records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-recheck-3.json",
    "date": "2026-11-22"
   }
  ]

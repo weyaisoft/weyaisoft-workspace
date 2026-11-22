@@ -140,8 +140,8 @@ v2. One claim is `validated` (HNSW hierarchy speedup at d=4/8, reproduced by the
 Brief ambiguity caught by `validate`: extractors put open questions in `questions` (bucket ids);
 moved to `open_questions`, brief fixed.
 
-**P2 verification** (Opus 5.5 with an adversarial brief; same model as the extractors, so weaker
-than cross-family). LLM-judge papers: 14 supported, 5 minor, 1 overstated (a claim listed two
+**P2 verification** (Opus 5.5 with an adversarial brief; separate agents from the extractors; the
+same model is fine per the owner's rule). LLM-judge papers: 14 supported, 5 minor, 1 overstated (a claim listed two
 judges the paper excludes). ANN papers + engineer links: 13 supported, 16 minor, 3 overstated,
 1 unsupported. Patterns: version histories checked only first vs latest (HNSW v2 already had what
 was attributed to v1 only); links aimed at the wrong claim or marked explicit when the paper never
@@ -225,7 +225,7 @@ Claude model from the Opus extractor and the Sonnet verifier, re-checked all 23 
 earlier results: 18 supported, 5 minor (all Peter: small additions to cut-off posts, an unstated
 preference marked explicit, a reason applied to the wrong move, an event date). After fixes and
 three small re-checks (5, then 2, then 1 record): all 23 supported. Still same family; a
-cross-family check stays open.
+cross-family check is not needed (owner rule 2026-11-22: only self-review is excluded).
 
 ## E10 — Reviewer setups on planted defects, testing cmp-0001 (2026-11-22)
 
@@ -267,7 +267,7 @@ recorded. No human reference (owner decision).
 
 **Next.** A harder benchmark is needed before this says anything about diversity: real historical
 bugs (reverted or fixed-later commits) or subtler planted defects calibrated so a single reviewer
-finds ~50-70%, plus wall time per run and a non-Claude grader if one becomes available.
+finds ~50-70%, plus wall time per run. A non-Claude grader is not required (owner rule 2026-11-22).
 
 ## E9 — Dense vs lexical retrieval; dense backend shipped (2026-11-22)
 

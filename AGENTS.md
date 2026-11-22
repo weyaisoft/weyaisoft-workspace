@@ -11,6 +11,7 @@ This repository is a research and evidence engine, **not** a collection of simul
 6. Record event, publication and collection dates separately when known. Preserve historical contradictions and superseded decisions.
 7. Mark lack of evidence as unknown; do not fill profiles with invented statements or force a prediction.
 8. Run `python tools/eprofiles.py validate` and the local tests before proposing knowledge changes.
+9. Never review, check or grade your own work: a separate agent does it (the same model is fine; a different model family or vendor is not required). This is the owner's rule.
 
 ## Never
 - Treat candidate source URLs as verified evidence before inspection.

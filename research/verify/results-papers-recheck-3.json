@@ -1,0 +1,199 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-recheck-3.jsonl",
+  "results": [
+    {
+      "record_id": "arxiv-1603.09320-claim-0004",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "v4 Fig. 3 (10M d=4, M=6, Mmax0=12, Recall 0.9, 1-NN) and text 'demonstrates a massive speedup on low dimensional data when increasing the mL from zero'; v1/v2 '1/log(M)... dimensionless quantity... very large speedup', v3 'skip list parameter p=1/M... massive speedup' on i5 2400; v4 i7 5930K with Simple/Heuristic curves. Version notes and the 2412.01940 caveat (d=4/d=8 'significant advantage', not an mL ablation) are accurate.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-1603.09320-claim-0007",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "v4: 'For SIFT, GloVE, DEEP and CoPhIR datasets Hierarchical NSW clearly outperforms the rivals by a large margin', 'slightly faster at high recall compared to the Annoy' on d=4, 4X Xeon E5-4650 v2 128 Gb, single thread, nmslib 1.1 sw-graph NSW. Checked: v1/v2 list 120 Gb and no NSW baseline; FLANN 1.8.4, single-thread and 'randomly extracted from the initial dataset' queries first appear in v2; DEEP and sw-graph first in v3.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0006",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "v3 Table 14 matches (LLaMA-3 26.8/24.5/23.4; Qwen-2.5-3B 35.4 highest; Qwen-3-0.6B 31.8 highest) and the appendix says 'smaller models generally exhibit higher PLS'; main text names 'LLaMA-3-1B, Qwen-2.5-3B and Qwen-3-1.7B'. v1 'Larger student models cause more bias' (Qwen-2.5-14B vs Mistral-7B), v2 Qwen-only, v3 adds LLaMA-3; the 'similar performance' sentence survives only in v3 Appendix C.3. Minor: the GPT-4o/Gemini setup is stated for Figure 2(a); Table 14 does not restate it.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0009",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "v3 Table 6 numbers match (GPT & Gemini 17.5 -> 9.0/9.8/11.2; LLaMA & Gemini 18.8 -> 14.6/14.5/18.2; GPT & LLaMA 2.3 -> 3.3/1.9/2.4), with 'Qwen-3-8B model as the rewriting model' and 'Gemini-2.0 as the judge model'; the authors call the artifacts 'hidden conduits for preference leakage'. Absent from v1 and v2 (no Table 6 or rewriter text). The rewriter assumption is correctly marked as asserted.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0010",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Numbers match v3 Table 7 (Base 17.8, Prompting 18.3, CoT 15.6, Paraphrase 18.7, Auto 20.7, Contextual 7.3), and the text only says 'Using GPT-4 as the target model'; no judge is named in Section 5.8, C.4 or D.8. The claim correctly says 'the judge is not named', but conditions.hardware_software ('GPT-4 judge') and conditions.baseline ('uncalibrated GPT-4 judge (17.8)') assert a GPT-4 judge.",
+      "suggested_fix": "Set hardware_software to 'judge model not named; GPT-4 is the target model' and baseline to 'uncalibrated judge (Base, 17.8)'."
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0003",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Table 2: 'moving from 0.270 in M1 to 0.301 in M6', M3 0.260, OR 1.30-1.35, 'SEs are approximately 0.031-0.036'; Section 6.2: 248 items, 1,984 orientation rows, 154 clusters, '0.370 without the human control... and 0.382 with it'; 9,312 candidate-orientation rows, statsmodels GLM, quasi-binomial GEE, two retained annotators with kappa 0.482. The hedge 'without proving that all quality confounding is absent' is kept.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-48073f1bfe",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The relation and the stated condition differences are right, and 2412.01940 indeed reports only that the lead author said high-dimensional performance 'remained less clear'. But the parenthetical '(nmslib, 1-NN, recall 0.9...)' is attached to the v1-v3 'moderate' SIFT wording, while v1-v3 say 'see fig. 5 for 10-NN search performance on 5 million 128-dimensional SIFT vectors'; only v4 is 1-NN.",
+      "suggested_fix": "Write \"(v1-v3: 'moderate', 10-NN; v4: 1-NN)\" and keep 1-NN only for the d=1024 and v4 SIFT experiments."
+    },
+    {
+      "record_id": "link-1bb19c0ab6",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "v3 Table 5 gives pointwise 41.0/53.2/41.8% and pairwise 52.0/44.2/29.8%, so the stated ranges 41.0-53.2% and 29.8-52.0% are right; v1 had 'we observe no correlation between recognition performance and the preference leakage degree', which v3 drops. 'Refines' (inferred) is reasonable because the paper poses 'Does preference leakage also source from the LLM judges' recognition' following Panickssery et al., and the note keeps the student-vs-own-output difference.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-6cc6f6cd6a",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2410.21819's open evaluators are Vicuna-7b/13b, oasst-pythia-12b, dolly-v2-12b, Koala-13b and stablelm-tuned-alpha-7b (7-13B), on Chatbot Arena data. 2502.01534 v3 never mentions perplexity, and 2410.21819 does not measure style or format, so 'neither paper measures the other's variable' holds. The PLS numbers match Table 6, and the note implies no influence.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-1da40dcb0e",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The scope, lifts (0.034-0.084, Llama CI [0.007, 0.060] above 0) and the gap in 2404.13076's open question are accurate, and 2609.17857 says it focuses 'on three measurement questions rather than claiming to discover family-related preference itself'. But the paper cites Goel et al. (2025) for 'functional similarity between judge and candidate can shift scores', not as a family-bias finding; only Spiliopoulou 2025 and Pombal 2026 are family-affinity results.",
+      "suggested_fix": "Write 'cites earlier family-affinity findings (Spiliopoulou 2025, Pombal 2026) and judge-candidate similarity effects (Goel 2025)'."
+    },
+    {
+      "record_id": "link-943e8242a4",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "Each statement in the note is accurate (no shared family, PLS vs FPS, and 2609.17857 says 'the setting is a fixed evaluation panel rather than a training pipeline with possible preference leakage'). But the note gives only reasons the claims are not comparable and never says what 2609.17857 extends. That leaves 'extends' unexplained, and since 2609.17857 distinguishes its setting from preference leakage, the label could be read as the paper building on 2502.01534-claim-0002.",
+      "suggested_fix": "Add: \"E-Profiles' reading: extends same-family judge preference from a judge favouring a family member's SFT student (2502.01534) to a judge favouring family members' own outputs with no training link, in open-weight families.\" Otherwise use 'informs'."
+    },
+    {
+      "record_id": "link-711e2243a9",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2306.05685's swap-and-tie rule and 2609.17857's numbers (55.4%, Gemma 78.8%) and 50% bound are right, and 'Does not dispute the mitigation' matches 'which is the intended protection'. But the note says the reconciled estimate 'understates other biases', while the paper says only that it 'removes any genuine family-preference signal on that reversed pair' and 'can therefore reduce reconciled FPS'. That generalises beyond what was shown.",
+      "suggested_fix": "Replace 'understates other biases' with 'can understate family-conditioned preference (FPS); by the same logic other content-driven preferences on reversed pairs are zeroed, which the paper does not test'."
+    },
+    {
+      "record_id": "link-7d3a36a874",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2410.21819 Section 6 does propose ensemble evaluation without testing it. But 2609.17857's 18.5% is for 'a panel where one judge shares a family with one candidate' relative to a family-balanced four-judge reference. The note's 'a multi-model panel shifts 18.5% of outcomes' drops that condition, and both panels are multi-model.",
+      "suggested_fix": "Write 'a panel where one judge shares a family with one candidate changes 18.5% of outcomes (Wilson 95% CI 16.4-20.8) relative to a family-balanced four-judge panel; single-family panels diverge 22.1-58.3%'."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 7,
+      "minor-issue": 6
+    },
+    "patterns": [
+      "All six re-checked claims now match the paper text in numbers, conditions and version history. The one remaining problem is internal: claim-0010's conditions name a GPT-4 judge that its own claim text says is unnamed.",
+      "The remaining link issues are about wording in notes: a dropped condition (the 18.5% panel setting), a generalisation beyond the paper ('other biases'), a lumped test setting (1-NN vs 10-NN) and a mis-described citation (Goel 2025).",
+      "One 'extends' link lists only how the claims differ and never says what is extended; inferred extends/refines links should state the extension in a sentence."
+    ]
+  }
+}

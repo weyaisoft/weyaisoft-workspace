@@ -94,6 +94,8 @@ protocol from first principles and the task's own data. Together with pap-0001 (
 no measurable decision benefit from paper intelligence or engineer matching, and a small token
 cost (+7% to +23% here).
 
+**Owner decision after the run (2026-11-22).** The cross-vendor re-check every arm proposed is not needed: the owner's only rule is that an agent never reviews its own work; a separate agent of the same model is fine. The task's premise (that same-family checking needs a cross-vendor audit) was an agent-written assumption, not a project rule.
+
 **Recommendation.** Do not scale paper collection, autonomous discovery or matching. Keep the
 pilot slice (6 + 2 papers, tools, validation) as an on-demand capability: it is cheap to hold and
 it made the evidence citable and correctly scoped. Revisit only with a case where a decision

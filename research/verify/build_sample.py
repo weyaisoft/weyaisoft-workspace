@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verification packages: records plus the raw source text they cite.
 
-Instead of a human reading every record, a verifier from a different model family checks records
-against the raw collected source text. Two modes:
+Instead of a human reading every record, a separate verifier agent (never the extractor itself;
+the same model is fine, owner rule 2026-11-22) checks records against the raw collected source text. Two modes:
 
   sample:  python research/verify/build_sample.py --seed 7
            seeded stratified sample (2 decisions + 1 method per engineer) to estimate error rates.

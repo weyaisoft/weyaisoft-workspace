@@ -1,4 +1,4 @@
-# Fixer brief (apply cross-family verification findings)
+# Fixer brief (apply independent verification findings)
 
 Repo: `C:\Users\owner\E-Profiles` (Windows; Python 3.14, run with `-X utf8`; write files with the
 file tool, not heredocs). Do not start subagents. Do not use memory about any engineer: only the

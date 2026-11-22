@@ -50,7 +50,7 @@ The commands return **JSON on stdout**. This is a **local bootstrap reader**, no
 - `engineers/<id>/evolution.jsonl` — historical changes and links between versions
 - `taxonomy/buckets.json` — engineering buckets and the decision questions inside them; every decision and method is tagged with the questions it answers
 - `comparisons/*.jsonl` — cross-engineer comparisons per question: where engineers align, the exact variable where they differ, and a test that could settle it. Always `basis: inferred`; hypotheses, not verdicts
-- `research/verify/` — cross-family verification briefs, verdicts and fix logs; `rounds.json` orders them and drives each record's verification status
+- `research/verify/` — independent verification briefs (a separate agent, never the author; same model allowed), verdicts and fix logs; `rounds.json` orders them and drives each record's verification status
 - `schemas/` — proposed JSON schemas for structured knowledge
 - `research/` — collector and experiment work proposed for agents to implement
 

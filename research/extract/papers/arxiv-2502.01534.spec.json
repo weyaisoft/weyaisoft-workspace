@@ -603,8 +603,8 @@
           "Human Preference (Chiang et al. 2024)"
         ],
         "metric": "Error Bias = share of other-wins where judge prefers target-related response minus share of target-wins where judge prefers the other (0 = no bias)",
-        "baseline": "uncalibrated GPT-4 judge (17.8)",
-        "hardware_software": "GPT-4 judge",
+        "baseline": "uncalibrated GPT-4 as target model (judge not named) (17.8)",
+        "hardware_software": "GPT-4 as target model (judge not named)",
         "scale": "sample count not given"
       },
       "assumptions": [],

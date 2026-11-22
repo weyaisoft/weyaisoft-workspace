@@ -26,7 +26,7 @@ examples `research/extract/theo.spec.json` and `research/extract/poteto.spec.jso
 - Windows shell quoting breaks multi-line heredocs. Write JSON and scripts with the file-writing
   tool, then run them. Run Python with `-X utf8`.
 
-## Fidelity rules (from cross-family verification, results-7: 34 of 42 records had issues)
+## Fidelity rules (from independent verification, results-7: 34 of 42 records had issues)
 - A record claims only what its cited quotes and their surrounding source text state. Every
   alternative, rationale, number, date and outcome needs a passage you can point to; if the passage
   is outside the quote, add another evidence record quoting it.

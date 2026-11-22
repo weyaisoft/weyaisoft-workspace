@@ -585,7 +585,7 @@
         "arxiv-2609.17857-ev-0003",
         "arxiv-2609.17857-ev-0007"
       ],
-      "note": "E-Profiles' reading: this addresses, for a limited scope, the gap noted for 2404.13076 (same-family, different-checkpoint judging): yes for open-weight Llama 3.1, Qwen 2.5, Gemma 2 and Yi 1.5 judges (lift 0.034-0.084, all CIs above 0) on English open-ended chat prompts in pairwise judging, with no judge scoring its own generations. 2609.17857 cites earlier family-bias findings (Spiliopoulou 2025, Pombal 2026, Goel 2025) and claims only a measurement correction for pairwise panels. Not tested: closed families (GPT, Claude, Gemini), code or verifiable tasks, pointwise grading."
+      "note": "E-Profiles' reading: this addresses, for a limited scope, the gap noted for 2404.13076 (same-family, different-checkpoint judging): yes for open-weight Llama 3.1, Qwen 2.5, Gemma 2 and Yi 1.5 judges (lift 0.034-0.084, all CIs above 0) on English open-ended chat prompts in pairwise judging, with no judge scoring its own generations. 2609.17857 cites earlier family-affinity findings (Spiliopoulou 2025, Pombal 2026) and judge-candidate similarity work (Goel 2025) and claims only a measurement correction for pairwise panels. Not tested: closed families (GPT, Claude, Gemini), code or verifiable tasks, pointwise grading."
     },
     {
       "relation": "extends",
@@ -595,7 +595,7 @@
       "evidence_ids": [
         "arxiv-2609.17857-ev-0002"
       ],
-      "note": "The two claims share no model family (2502.01534-claim-0002: GPT, Gemini via a Mistral-7B student; 2609.17857: Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5 judging family members' own outputs with no training link) and use different metrics (PLS vs FPS), so magnitudes are not comparable. 2609.17857 itself contrasts its setting with preference leakage."
+      "note": "Extends 2502.01534-claim-0002's related-model preference from a training link (student fine-tuned on a family member's data) to same-family judging of family members' own outputs with no training link. The two claims share no model family (2502.01534-claim-0002: GPT, Gemini via a Mistral-7B student; 2609.17857: Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5 judging family members' own outputs with no training link) and use different metrics (PLS vs FPS), so magnitudes are not comparable. 2609.17857 itself contrasts its setting with preference leakage."
     },
     {
       "relation": "extends",
@@ -618,7 +618,7 @@
         "arxiv-2609.17857-ev-0017",
         "arxiv-2609.17857-ev-0018"
       ],
-      "note": "2306.05685 proposes judging both orders and counting inconsistent verdicts as a tie (GPT-4, GPT-3.5, Claude-v1, 2023). 2609.17857 shows the same rule also zeroes genuine preference on reversed pairs, so with high reversal (55.4% overall, Gemma 2 78.8%, quantized open-weight judges Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5) the reconciled estimate understates other biases; it adds a 50% reversal bound to tell position-following from content noise. Does not dispute the mitigation for position bias itself."
+      "note": "2306.05685 proposes judging both orders and counting inconsistent verdicts as a tie (GPT-4, GPT-3.5, Claude-v1, 2023). 2609.17857 shows the same rule also zeroes genuine preference on reversed pairs, so with high reversal (55.4% overall, Gemma 2 78.8%, quantized open-weight judges Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5) the reconciled estimate understates family preference (shown only for that bias); it adds a 50% reversal bound to tell position-following from content noise. Does not dispute the mitigation for position bias itself."
     },
     {
       "relation": "informs",
@@ -630,7 +630,7 @@
         "arxiv-2609.17857-ev-0025",
         "arxiv-2609.17857-ev-0026"
       ],
-      "note": "2410.21819 proposes (untested) ensemble evaluation across models to reduce self-preference. 2609.17857 shows an ensemble's verdicts depend on family composition: a multi-model panel shifts 18.5% of outcomes relative to a family-balanced panel (open-weight families, pairwise); whether balancing reduces error against ground truth was not tested."
+      "note": "2410.21819 proposes (untested) ensemble evaluation across models to reduce self-preference. 2609.17857 shows an ensemble's verdicts depend on family composition: a multi-model panel shifts 18.5% of outcomes relative to a family-balanced panel when one judge shares a family with one candidate (open-weight families, pairwise); whether balancing reduces error against ground truth was not tested."
     }
   ]
 }
