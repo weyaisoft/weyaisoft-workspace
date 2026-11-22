@@ -60,7 +60,15 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
 - **A new rule using existing kinds of check:** an entry in `rules.json` with its patterns and examples. No code.
   Built (2026-11-21): a rule's `checks` name the tools, the pattern that breaks it, an `allow` pattern and
   `except_paths` for what is fine anyway, and `action` stop or warn; they run before each tool call
-  (`src/parts/rulecheck.ts`).
+  (`src/parts/rulecheck.ts`). Skill checks, for any skill in any repo (owner, 2026-11-22): `requires_skill` keeps the
+  rule once that skill was used in the session; `changed` names the work the check covers (a pattern for changed
+  files: before a command, what its git repo's branch changed from the default branch, committed or not, following
+  the command's own `cd` or `git -C`; at the end of a turn, the files the turn's tools changed); `unless_changed`
+  names changed files that satisfy it; and `at_stop` also reminds at the end of a turn (`src/parts/stopcheck.ts`).
+  Skills Sieve ships are in `config/skills/` and `sieve install` copies them into the repo's `.claude/skills` (a copy
+  without Sieve's mark is the owner's and is left alone; a skill the repo doesn't allow isn't copied). Every skill
+  check starts off in a new repo except `docs_current`, the documents check with the `keep-docs-current` skill, which
+  warns.
 - **A new kind of check:** a part in `packages/core/src/parts/`, added to the hook's parts (`PARTS` in `src/hook.ts`)
   and then named in `hooks.json`, which can only name parts that exist (`sieve check`). This needs code.
 

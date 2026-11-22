@@ -88,13 +88,16 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
       if (!(name in (config.rules.lists ?? {}))) problems.push(`rule ${r.id}: names a list "${name}" that isn't in rules.json`);
     }
     for (const c of r.checks ?? []) {
-      for (const name of [c.pattern, c.allow, c.except_paths, c.paths].filter((n): n is string => n !== undefined)) {
+      for (const name of [c.pattern, c.allow, c.except_paths, c.paths, c.changed, c.unless_changed].filter((n): n is string => n !== undefined)) {
         if (!config.rules.patterns?.[name]) problems.push(`rule ${r.id}: a check names a pattern "${name}" that isn't in rules.json`);
       }
       if (c.pattern === undefined && c.paths === undefined) problems.push(`rule ${r.id}: a check names neither a pattern nor paths, so it can't match anything`);
       if (c.requires_skill !== undefined && (typeof c.requires_skill !== "string" || !c.requires_skill)) {
         problems.push(`rule ${r.id}: requires_skill must be a skill's name`);
       }
+      if (c.at_stop !== undefined && typeof c.at_stop !== "boolean") problems.push(`rule ${r.id}: a check's at_stop must be true or false`);
+      if (c.at_stop && !c.changed) problems.push(`rule ${r.id}: a check with at_stop names no changed files to look at (changed), so it could never remind`);
+      if (c.unless_changed !== undefined && c.changed === undefined) problems.push(`rule ${r.id}: a check names unless_changed without changed`);
       if (c.action !== "stop" && c.action !== "warn") problems.push(`rule ${r.id}: a check's action is "${String(c.action)}"; it must be stop or warn`);
       if (!Array.isArray(c.tools) || !c.tools.length) problems.push(`rule ${r.id}: a check names no tools`);
     }

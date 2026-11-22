@@ -21,6 +21,8 @@ function settings(): void {
   // The reading pass is left out here: these tests are about the check alone.
   mkdirSync(join(project, ".sieve", "config"), { recursive: true });
   writeFileSync(join(project, ".sieve", "config", "hooks.json"), JSON.stringify({ parts: { Stop: ["stopcheck"] } }));
+  // The documents check's reminder has its own tests (skill-checks.test.ts).
+  writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify({ rules: [{ id: "docs_current", enabled: false }] }));
 }
 
 function action(line: object): void {
@@ -62,10 +64,12 @@ describe("changes made while a read-back waited", () => {
     action({ at: "2026-11-21T10:03:00Z", tool: "PowerShell", ok: true, input: "Set-Content x.txt 1" });
     action({ at: "2026-11-21T10:04:00Z", tool: "Write", ok: false, input: "failed.ts", error: "denied" });
     const out = await stop();
-    expect(out.systemMessage).toContain("Sieve: changes were made while a read-back was waiting for the owner's yes");
-    expect(out.systemMessage).toContain("Edit src/cache.ts");
-    expect(out.systemMessage).toContain("PowerShell Set-Content x.txt 1");
-    expect(out.systemMessage).not.toContain("before.ts");
+    // The read-back's own report (the documents check may remind about the same files in a report of its own).
+    const report = String(out.systemMessage).split("\n\n").find((p) => p.includes("read-back was waiting")) ?? "";
+    expect(report).toContain("Sieve: changes were made while a read-back was waiting for the owner's yes");
+    expect(report).toContain("Edit src/cache.ts");
+    expect(report).toContain("PowerShell Set-Content x.txt 1");
+    expect(report).not.toContain("before.ts");
     expect(out.systemMessage).not.toContain("git status");
     expect(out.systemMessage).not.toContain("failed.ts");
     const problems = JSON.parse(readFileSync(join(state(), "buckets", "problems_corrections.json"), "utf8")).items;

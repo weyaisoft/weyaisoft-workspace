@@ -32,7 +32,9 @@ changes.
    configures Sieve on 127.0.0.1. Also built and switched on here: the model judge for the read-back (patterns as
    the last fallback); the ten buckets filled by the reading pass at Stop, and the brief from them at SessionStart and
    before each owner message; compaction repair; the on-stop check; rule checks before tools; skills (import, the
-   owner's choice per repo, suggestions, measuring: `sieve skills`); the change record (`sieve changes`, `sieve
+   owner's choice per repo, suggestions, measuring: `sieve skills`), and skill checks for any skill in any repo, the
+   first being the documents check (`docs_current` with the `keep-docs-current` skill Sieve ships, a warning at
+   commit, pull request and publish, and at the end of a turn); the change record (`sieve changes`, `sieve
    where`, `sieve units`). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure

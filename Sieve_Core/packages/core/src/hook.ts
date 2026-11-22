@@ -117,7 +117,11 @@ const PARTS: Record<string, Part> = {
   // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about.
   rulecheck: {
     onTool: (c, folder, input, ctx) => {
-      const { stop, warn } = rulecheck.onTool(c, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, { folder, root: ctx.root });
+      const { stop, warn } = rulecheck.onTool(c, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, {
+        folder,
+        root: ctx.root,
+        cwd: typeof input.cwd === "string" && input.cwd ? input.cwd : ctx.project,
+      });
       return stop ?? (warn ? { warn } : null);
     },
   },

@@ -158,7 +158,7 @@ describe("rule checks are configured in rules.json", () => {
     mkdirSync(join(project, ".sieve", "config"), { recursive: true });
     writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify({ rules: [{ id: "no_secrets", source: "repo note" }] }));
     const rules = loadConfig(project, env).rules.rules;
-    expect(rules.map((r) => r.id)).toEqual(["readback", "no_secrets", "edit_with_tools", "change_memory", "skill_for_pptx"]);
+    expect(rules.map((r) => r.id)).toEqual(["readback", "no_secrets", "edit_with_tools", "change_memory", "skill_for_pptx", "docs_current"]);
     expect(rules[1]).toMatchObject({ id: "no_secrets", source: "repo note" });
     expect(rules[1]!.checks).toHaveLength(2);
   });

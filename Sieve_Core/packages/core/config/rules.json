@@ -144,9 +144,125 @@
           "action": "warn"
         }
       ]
+    },
+    {
+      "id": "docs_current",
+      "what": "Documents keep up with the code. A commit or pull request whose work changes code but no document, and any publish, is warned about until the keep-docs-current skill has been used in the session; the end of a turn that changed code but no document says so too. On in every repo, as a warning; a repo switches it off or makes it stop in its own rules.json.",
+      "source": "owner, 2026-11-22 (skills mechanisms available for any skill in any repo, the documents check the first; every other skill check starts off, the documents check on as a warning)",
+      "moments": [
+        "before_tool",
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "skills.commit_or_pr",
+        "skills.publish",
+        "docs.code",
+        "docs.documents"
+      ],
+      "checks": [
+        {
+          "what": "This commits or opens a pull request for work that changes code but no document. Use the keep-docs-current skill (the Skill tool) to check which documents the change makes out of date, and fix them in the same work.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "skills.commit_or_pr",
+          "changed": "docs.code",
+          "unless_changed": "docs.documents",
+          "requires_skill": "keep-docs-current",
+          "at_stop": true,
+          "action": "warn"
+        },
+        {
+          "what": "This publishes. Before a publish, use the keep-docs-current skill (the Skill tool) for its full check: every document read against the code it describes, since published documents can't be fixed until the next version.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "skills.publish",
+          "requires_skill": "keep-docs-current",
+          "action": "warn"
+        }
+      ]
     }
   ],
   "patterns": {
+    "skills.commit_or_pr": {
+      "what": "A command that commits (git commit) or opens a pull request (gh pr create).",
+      "regex": "\\bgit\\b(?:\\s+-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+))?\\s+commit(?![-\\w])|\\bgh\\s+pr\\s+create\\b",
+      "flags": "",
+      "must_match": [
+        "git commit -am change",
+        "cd wt && git -C \"D:/x y\" commit -F msg.txt",
+        "gh pr create --fill",
+        "git add -A; git commit"
+      ],
+      "must_not_match": [
+        "git commit-tree abc",
+        "git log --oneline",
+        "gh pr view 3",
+        "echo commit",
+        "git status"
+      ]
+    },
+    "skills.publish": {
+      "what": "A command that publishes a package (npm, pnpm or yarn publish).",
+      "regex": "\\b(?:npm|pnpm)\\s+publish\\b|\\byarn\\s+(?:npm\\s+)?publish\\b",
+      "flags": "",
+      "must_match": [
+        "npm publish --access public",
+        "cd packages/core && npm publish",
+        "pnpm publish",
+        "yarn npm publish"
+      ],
+      "must_not_match": [
+        "npm pack",
+        "npm view sieve-core version",
+        "echo publish",
+        "npm run publish-docs"
+      ]
+    },
+    "docs.documents": {
+      "what": "A document: a README, CHANGELOG, CLAUDE, AGENTS or CONTRIBUTING file, or a text file under docs/ or doc/.",
+      "regex": "(?:^|/)(?:README|CHANGELOG|CLAUDE|AGENTS|CONTRIBUTING)[^/]*\\.md$|(?:^|/)docs?/.+\\.(?:md|mdx|rst|txt|adoc)$",
+      "flags": "i",
+      "must_match": [
+        "README.md",
+        "packages/cli/README.md",
+        "docs/design/buckets.md",
+        "CLAUDE.md",
+        "doc/guide.rst",
+        "CHANGELOG.md"
+      ],
+      "must_not_match": [
+        "src/readme.ts",
+        "packages/core/src/docs.ts",
+        "notes.txt",
+        "src/a.md"
+      ]
+    },
+    "docs.code": {
+      "what": "Code or configuration a document may describe: source, scripts and config files, but not tests, lock files or Sieve's own state.",
+      "regex": "^(?!.*(?:^|/)(?:tests?|__tests__|spec)/)(?!.*\\.(?:test|spec)\\.[^./]+$)(?!(?:.*/)?(?:package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock)$)(?!(?:.*/)?\\.sieve/state/).*\\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cs|rb|php|swift|c|cc|cpp|h|hpp|sh|ps1|json|ya?ml|toml)$",
+      "flags": "i",
+      "must_match": [
+        "src/a.ts",
+        "packages/core/config/rules.json",
+        "lib/b.py",
+        "scripts/run.sh"
+      ],
+      "must_not_match": [
+        "test/a.test.ts",
+        "packages/core/test/x.ts",
+        "src/a.spec.js",
+        "package-lock.json",
+        "README.md",
+        "docs/a.md",
+        "src/__tests__/x.js",
+        ".sieve/state/T/skills.json"
+      ]
+    },
     "skills.pptx_path": {
       "what": "A PowerPoint file: .pptx or its template .potx.",
       "regex": "\\.(?:pptx|potx)$",

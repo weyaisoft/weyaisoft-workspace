@@ -8,6 +8,8 @@
  *   Corrections.
  * - work the agent said it would do this turn that is still outstanding, when its last reply asks the owner nothing
  *   (a reply that asks or waits for the owner has a reason to stop).
+ * - a rule check with a reminder (`at_stop`) whose covered files the turn changed, while neither the files that
+ *   satisfy it changed nor its skill was used (the documents check: code changed, no document).
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -15,7 +17,9 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config } from "../config.js";
 import { loadBucket, type BucketItem } from "../reading.js";
 import { load, save } from "../state.js";
+import { loadSkills, usedSkills, type Skill } from "../skills.js";
 import { approvedItems, changesFiles, prose, type ReadbackState } from "./readback.js";
+import { changedFiles, covered, isSkill, needsSkill } from "./rulecheck.js";
 
 interface Seen {
   /** Lines of actions.jsonl already looked at. */
@@ -46,8 +50,13 @@ function ownProjectChange(project: string, a: Action): boolean {
   if (!FILE_TOOLS.has(String(a.tool ?? ""))) return true;
   const path = String(a.input ?? "");
   if (!path) return true;
-  const inside = relative(resolve(project), resolve(project, path));
-  return inside !== "" && !inside.startsWith("..") && !isAbsolute(inside);
+  return inside(project, path);
+}
+
+/** Whether a path is a file inside the project. */
+function inside(project: string, path: string): boolean {
+  const rel = relative(resolve(project), resolve(project, path));
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
 }
 
 function actions(folder: string): Action[] {
@@ -117,6 +126,25 @@ export function onStop(config: Config, project: string, root: string, folder: st
     );
     if (items > 1 && changed && !pattern(config, "readback.names_item").test(reply)) {
       said.push(`Sieve: the agent changed files under ${items} approved items without saying which item each change was for. Say it in your next reply.`);
+    }
+  }
+
+  // Skill checks with a reminder (skills mechanisms, owner 2026-11-22): the turn changed files a check covers, and
+  // neither the files that satisfy it changed nor its skill was used. Only the turn's file tools carry paths.
+  const turnFiles = fresh
+    .filter((a) => a.ok === true && FILE_TOOLS.has(String(a.tool ?? "")) && a.input && inside(project, String(a.input)))
+    .map((a) => relative(resolve(project), resolve(project, String(a.input))).replace(/\\/g, "/"));
+  if (turnFiles.length) {
+    const used = usedSkills(folder);
+    let skills: Skill[] | null = null;
+    for (const rule of (config.rules.rules ?? []).filter((r) => r.enabled !== false)) {
+      for (const check of (rule.checks ?? []).filter((c) => c.at_stop && c.changed)) {
+        if (check.requires_skill && used.some((u) => isSkill(u, check.requires_skill!))) continue;
+        const files = covered(config, check, [...new Set(turnFiles)]);
+        if (!files) continue;
+        skills ??= loadSkills(root);
+        said.push(`Sieve: ${rule.id}: ${check.what ?? rule.what}${changedFiles(files)}${needsSkill(config, check, skills)}`);
+      }
     }
   }
 

@@ -5,7 +5,7 @@ hooks. Install it with the `sieve` command from `sieve-core-cli`:
 
 ```
 npm install --save-dev sieve-core-cli
-npx sieve install      # writes Sieve's hooks into .claude/settings.json
+npx sieve install      # writes Sieve's hooks into .claude/settings.json, and its skills into .claude/skills
 npx sieve check        # validates Sieve's configuration
 npx sieve app          # a local page that shows and configures Sieve
 ```
@@ -24,7 +24,10 @@ What it does, at Claude Code's hook moments:
   without approval and promises left undone are reported; what a compaction summary dropped is brought back. In a
   one-shot `claude -p` run, where the background stop work never starts, it runs at session end.
 - **Skills:** which skills a repository allows (`sieve skills on|off <name>`), a suggestion when one fits the owner's
-  message, and a record of what was used.
+  message, and a record of what was used. A rule can require a skill for certain work: when a commit, pull request
+  or publish includes changes the skill covers, and at the end of a turn that made them. Every such check starts off
+  except the documents check: Sieve ships a `keep-docs-current` skill, and committing code changes with no document
+  changes, or publishing, is warned about until it has been used.
 
 Configuration is in three layers (the core's files in `config/`, the user's `~/.sieve/config/`, the repository's
 `.sieve/config/`). Models are called only through a cliproxy on the same machine, never with a provider API key.
