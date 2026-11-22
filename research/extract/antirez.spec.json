@@ -602,21 +602,22 @@
       "id": "antirez-dec-0009",
       "problem": "How to implement approximate nearest-neighbour search for Redis vector sets.",
       "constraints": [
-        "Elements must be deletable and the index persisted to and loaded from RDB",
-        "Paper leaves many implementation details open"
+        "Paper leaves many implementation details open",
+        "True element deletion, listed as a feature in the hnsw.c header (antirez-ev-0024)",
+        "The graph saved to and loaded from RDB without re-insertion (blog post, antirez-ev-0026)"
       ],
       "alternatives": [
         "Re-inserting element-vector pairs into the HNSW on load (rejected as about 100x slower, his estimate)"
       ],
-      "choice": "Write his own HNSW in C based on Malkov and Yashunin, deviating where the paper is silent or Redis needs it: bidirectional (reciprocal) links only, normalisation on insert (cosine/dot product only), per-vector int8 quantisation, true deletion with relinking, and serialising the graph links instead of re-inserting on load.",
-      "rationale": "Details not covered in the paper were settled by simulating workloads and checking graph connection quality (antirez-ev-0023); reciprocal links enable true deletion and other features (antirez-ev-0024, antirez-ev-0026); graph serialisation avoids slow re-insertion (antirez-ev-0026).",
+      "choice": "Write his own HNSW in C based on Malkov and Yashunin, deviating where the paper is silent: bidirectional (reciprocal) links only, normalisation on insert (cosine/dot product only), per-vector int8 quantisation, true deletion with relinking, and serialising the graph links instead of re-inserting on load.",
+      "rationale": "Details not covered in the paper were settled by simulating workloads and checking graph connection quality (antirez-ev-0023); reciprocal links enable true deletion and other features (antirez-ev-0024, antirez-ev-0026); graph serialisation avoids slow re-insertion (antirez-ev-0026). Decision date unknown: hnsw.c history starts with 'First internal release.' (2025-01-27) and its header says 'Copyright(C) 2024-Present'; event_at is that first commit.",
       "basis": "explicit",
       "evidence_ids": [
         "antirez-ev-0023",
         "antirez-ev-0024",
         "antirez-ev-0026"
       ],
-      "event_at": "2025-04-01",
+      "event_at": "2025-01-27",
       "published_at": "2025-04-01",
       "collected_at": "2026-11-22",
       "lifecycle": "current",
@@ -713,7 +714,7 @@
     {
       "id": "antirez-meth-0005",
       "name": "Measure approximate-search recall on the user's own data against an exact scan",
-      "description": "Give users a recall test (redis-cli --vset-recall) that runs HNSW queries on a stored vector set and compares them with an exact O(N) scan, reporting average, median, minimum and per-threshold recall, so the EF parameter is chosen per dataset rather than trusted from defaults. He notes that the level of clustering changes HNSW behaviour significantly.",
+      "description": "Give users a recall test (redis-cli --vset-recall) that runs HNSW queries on a stored vector set and compares them with an exact O(N) scan, reporting average, median, minimum and per-threshold recall, allowing users to verify the best EF value to use on their data. He notes that the level of clustering changes HNSW behaviour significantly.",
       "basis": "explicit",
       "effectiveness": "observed",
       "evidence_ids": [
@@ -721,13 +722,16 @@
       ],
       "conditions": [
         "Redis vector sets (HNSW), redis-cli, merged 2026-01-12",
-        "Exact scan is O(N) per query, so it is a test tool, not a serving path"
+        "Ground truth is an O(N) exact scan per query"
       ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
       "questions": [
         "q-approximate-quality"
+      ],
+      "limitations": [
+        "The PR's example run reports 'Max recall: 100.46%', above 100%, so the metric's exact definition is unclear from the PR."
       ]
     }
   ],

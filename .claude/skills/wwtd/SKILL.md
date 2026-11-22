@@ -28,6 +28,8 @@ python "$EPROFILES_ROOT/tools/eprofiles.py" wwtd "<decision>" --constraint "<c1>
 
 If neither is reachable, say so in one line and decide with normal engineering judgement.
 
+Each plan has `match_strength` (`weak`: reached only through records below the measured relevance cut-off; confirm the question is yours before acting on it) and may carry `recorded_result`, a test that ran without settling the fork; weigh it and its limitations.
+
 ## 3. Check fit, then re-ask
 
 For each plan, read every option's `do`, `requires` and `context` against your constraints. If an option cannot work here (missing provider, different platform, contradicts a project rule), call again with `exclude` (CLI: `--exclude <engineer or record id>`). You judge fit; the engine does not.

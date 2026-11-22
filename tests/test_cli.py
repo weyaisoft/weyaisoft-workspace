@@ -71,6 +71,16 @@ class BootstrapTest(unittest.TestCase):
                      "--engineer", "poteto")
         self.assertEqual(result["data"]["matches"], [])
 
+    def test_no_default_size_limits(self):
+        task = "how many models should review agent-written code"
+        ctx = run("context", task)["data"]
+        self.assertEqual(ctx["budget"]["max_chars"], 0)
+        self.assertEqual(ctx["budget"]["omitted_matches"], 0)
+        pk = run("papers", "position bias judge")["data"]
+        self.assertEqual((pk["budget"]["max_chars"], pk["omitted"]), (0, 0))
+        dc = run("decide", task)["data"]
+        self.assertEqual(dc["omitted_questions"], [])
+
     def test_context_respects_budget_and_links_evidence(self):
         data = run("context", "choose default models for a review panel", "--engineer", "poteto",
                    "--max-chars", "2500")["data"]
@@ -127,7 +137,15 @@ class BucketTest(unittest.TestCase):
         qs = {q["id"]: q for b in run("buckets", *two)["data"] for q in b["questions"]}
         self.assertEqual(qs["q-review-who"]["coverage"], "compared")
         self.assertEqual(qs["q-orchestration"]["coverage"], "single:poteto")
-        self.assertIn("theo", qs["q-orchestration"]["gaps"])
+        self.assertNotIn("theo", qs["q-orchestration"]["positions"])
+        self.assertIn("theo", qs["q-orchestration"]["gaps"])  # full by default
+        self.assertIn("summary", qs["q-orchestration"]["positions"]["poteto"][0])
+        compact = {q["id"]: q for b in run("buckets", *two, "--compact")["data"]
+                   for q in b["questions"]}
+        self.assertEqual(compact["q-orchestration"]["positions"]["poteto"],
+                         [r["id"] for r in qs["q-orchestration"]["positions"]["poteto"]])
+        one = run("buckets", "--bucket", "agent-code-review")["data"]
+        self.assertEqual([b["id"] for b in one], ["agent-code-review"])
         # every question Theo and Poteto both answer has a comparison record
         self.assertFalse([q for q in qs.values() if q["coverage"] == "needs-comparison"])
         # across the whole roster, coverage is always one of the known states

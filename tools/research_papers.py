@@ -384,7 +384,16 @@ def ranked_claims(query, as_of=None):
             {"retrieval": "hybrid-claims:" + cfg["model"], "reason": None}, best)
 
 
-def search(query, as_of=None, max_chars=6000, limit=None):
+SCORE_NOTE = ("claims are in rank order; 'score' is the ranking value (reciprocal-rank fusion "
+              "when hybrid, IDF sum when lexical), not a quality rating; 'dense_similarity' is "
+              "semantic closeness to the query. omitted_ids are lower-ranked claims that did not "
+              "fit max_chars: fetch with id.")
+NEXT_LOW = ("The collected papers probably do not address this question (best semantic "
+            "similarity {best:.3f} < {gate}). Check each claim's conditions before relying on it; "
+            "request the missing research with eprofiles_request_gap.")
+
+
+def search(query, as_of=None, max_chars=0, limit=None):
     """Claims pack within a size budget. No match -> 'insufficient-evidence'; matches whose best
     dense similarity is below the calibrated coverage gate -> 'low-coverage' (E16: mostly
     questions the collected papers do not answer; the claims are still returned)."""
@@ -393,17 +402,27 @@ def search(query, as_of=None, max_chars=6000, limit=None):
     result = "matches" if hits else "insufficient-evidence"
     if hits and best_dense is not None and gate is not None and best_dense < gate:
         result = "low-coverage"
-    pack = {"query": query, "as_of": as_of, "result": result, "claims": [], "omitted": 0}
-    used = len(json.dumps(pack))
+    pack = {"query": query, "as_of": as_of, "result": result, "claims": [], "omitted": 0,
+            "omitted_ids": []}
+    # Everything added after the claims counts against the budget too.
+    tail = {"budget": {"max_chars": max_chars, "used_chars": 0, "approx_tokens": 0},
+            "retrieval": backend["retrieval"], "retrieval_reason": backend.get("reason"),
+            "best_dense_similarity": 0.0, "score_note": SCORE_NOTE, "warning": WARNING,
+            "next": NEXT_LOW.format(best=0.0, gate=gate) if result == "low-coverage" else None}
+    used = len(json.dumps(pack)) + len(json.dumps(tail, ensure_ascii=False))
     for score, cid, detail in hits:
         if limit is not None and len(pack["claims"]) >= limit:
             pack["omitted"] += 1
+            pack["omitted_ids"].append(cid)
             continue
         item = compact(claim_view(cid, as_of), score)
         item.update(detail)
         size = len(json.dumps(item, ensure_ascii=False))
         if max_chars and used + size > max_chars:
             pack["omitted"] += 1
+            if used + len(cid) + 4 <= max_chars:  # ids too, while they fit
+                pack["omitted_ids"].append(cid)
+                used += len(cid) + 4
             continue
         pack["claims"].append(item)
         used += size
@@ -412,12 +431,10 @@ def search(query, as_of=None, max_chars=6000, limit=None):
                         "eprofiles_request_gap to ask for the paper, or proceed on engineering "
                         "evidence alone.")
     elif result == "low-coverage":
-        pack["next"] = ("The collected papers probably do not address this question (best "
-                        f"semantic similarity {best_dense:.3f} < {gate}). Check each claim's "
-                        "conditions before relying on it; request the missing research with "
-                        "eprofiles_request_gap.")
+        pack["next"] = NEXT_LOW.format(best=best_dense, gate=gate)
     pack["budget"] = {"max_chars": max_chars, "used_chars": used, "approx_tokens": used // 4}
     pack["retrieval"] = backend["retrieval"]
+    pack["score_note"] = SCORE_NOTE
     if backend.get("reason"):
         pack["retrieval_reason"] = backend["reason"]
     if best_dense is not None:

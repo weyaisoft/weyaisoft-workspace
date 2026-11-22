@@ -51,6 +51,40 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E17 — First-use agent trial; fixes; default size limits removed (2026-11-22)
+
+**Setup.** A fresh Opus 5.5 agent that had not built E-Profiles used only AGENTS.md, the skills
+and the CLI on three tasks: a vector index for an agent memory service (paper + engineer
+evidence), an LLM-judge step for agent-written PRs, and multi-region Postgres failover (out of
+scope). It reported every friction point. Calls took 0.25-0.81 s.
+
+**Found and fixed.**
+
+| Finding | Cause | Fix |
+|---|---|---|
+| `context` for the vector-index task returned 0 matches | two unrelated comparisons (2.2 KB, 1.8 KB) filled the 6,000-char default budget; antirez-dec-0009 was found but omitted | comparisons only through records at or above the E15 cut-off; no default budget |
+| `decide` matched unrelated questions (q-hardware-target, q-capability-distribution) | questions reached through records just above the retrieval threshold (0.528) | each question has `match_strength` strong/weak (E15 cut-off); strong first |
+| `cmp-0001` has a recorded test but `decide`/`wwtd` hid it | status `open` is correct (E10 saturated), but the result was not shown | `recorded_result` in the suggestion and wwtd plans |
+| `meta.retrieval` said `lexical_bootstrap` / `not queried yet` on papers, match, decide | the CLI held two copies of the module | `eprofiles` aliased when run as a script; meta from the response's own retrieval |
+| paper claim ids logged as `unknown_influences` | only engineer records counted | papers, claims, paper evidence, links and code artifacts count |
+| antirez-dec-0009 and antirez-meth-0005 unverified | added for the paper pilot without a check | verified by separate agents (2 minor, fixed, re-checked: both supported) |
+| `--help` covered 8 of 22 commands | | every command has help |
+| paper pack `score` unexplained; omitted claims invisible | | `score_note`, `omitted_ids` |
+
+**Not changed.** `match --role "measure and control LLM judge bias"` misses poteto-meth-0003
+(dense similarity 0.451, below the calibrated retrieval threshold 0.5276 that rejects off-domain
+queries); `search "HNSW"` returns nothing (0.485). Single acronyms and some phrasings sit below
+the threshold; lowering it was not measured. The `next` hint on empty results says to describe
+the problem in words.
+
+**Size limits.** The trial called large outputs (`buckets` 181 KB, `decide` up to 71 KB)
+friction. A 12,000-character default for `decide`/`wwtd`, a 40% comparison cap and compact
+`buckets` were added, then removed: there was no evidence they are needed (owner rule: no limits
+without evidence), and the one measured effect of a default budget was harmful (the 6,000-char
+`context` default dropped the relevant record above). Since this entry no tool has a default
+size limit; `context`, `papers`, `decide` and `wwtd` take an optional `max_chars`, `buckets` an
+optional `compact`. Whether budgets help agents is untested.
+
 ## E16 — Paper-claim search: lexical vs dense vs hybrid (2026-11-22)
 
 **Question.** `eprofiles_papers` ranked claims lexically only. Does dense retrieval improve which
@@ -80,8 +114,8 @@ claims are still returned, and the result is `low-coverage` when the best dense 
 2/16; held-out unanswerable 4/5, answerable 1/15. Off-scope questions with no lexical hit and no claim
 above the dense floor still return `insufficient-evidence`.
 
-Latency (40 queries, warm service): hybrid median 114 ms (p90 124), lexical 3 ms; packs stay
-within the 6k-character budget (median 5.6k). `match` with one role: 125 ms median.
+Latency (40 queries, warm service): hybrid median 114 ms (p90 124), lexical 3 ms; packs stayed
+within the 6k-character budget then in force (median 5.6k; no default budget since E17). `match` with one role: 125 ms median.
 
 **Change.** `research_papers.ranked_claims` / `search`: hybrid when the embedding service answers
 and `calibration.json` `paper_claims` matches its model; lexical otherwise (`retrieval` and
