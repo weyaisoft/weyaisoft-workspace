@@ -34,7 +34,7 @@ it("lists each extension with whether it is on here", async () => {
   const { code, out } = await sieve("extensions");
   expect(code).toBe(0);
   expect(out).toMatch(/^off\s+demo\s+A demo extension\./m);
-  expect(out).toMatch(/1 extension, 0 on here/);
+  expect(out).toMatch(/\d+ extensions?, 0 on here/); // the ones Sieve ships are listed too, all off in a new repo
 });
 
 it("switches one on and off, installing the hooks each time", async () => {

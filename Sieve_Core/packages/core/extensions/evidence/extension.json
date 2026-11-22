@@ -1,0 +1,13 @@
+{
+  "name": "evidence",
+  "what": "Checks what the agent claims against what its test, build and lint runs showed: a \"tests pass\", \"builds\" or \"done\" at the end of a turn that the runs don't back is reported (never blocked), and work marked done, or a fact about runs marked established, with no passing run behind it is shown as claimed.",
+  "main": "../../dist/extensions/evidence/index.js",
+  "source": "../../src/extensions/evidence/index.ts",
+  "parts": {
+    "SessionStart": ["evidence.brief"],
+    "UserPromptSubmit": ["evidence.brief"],
+    "PostToolUse": ["evidence.runs"],
+    "PostToolUseFailure": ["evidence.runs"],
+    "Stop": ["evidence.claims"]
+  }
+}
