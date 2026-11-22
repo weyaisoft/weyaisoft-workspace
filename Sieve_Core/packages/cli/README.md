@@ -1,2 +1,18 @@
-Sieve CLI: `sieve test` runs every pattern's and list's examples over the merged layers (core, user, repo).
-`sieve check` and `sieve explain` come next (docs/design/core-config.md).
+Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
+
+- `sieve test`: run every pattern's and list's examples over the merged layers (core, user, repo).
+- `sieve install`: write Claude Code's hooks for the project from `hooks.json`.
+- `sieve check`: validate every file in every layer.
+- `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
+- `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list
+  the questions left; `sieve setup questions`, `sieve setup answer <path> <value>`, `sieve setup skip <path>`.
+- `sieve rules`: the rules Sieve reads from CLAUDE.md and the files it loads.
+- `sieve skills`: every skill Claude Code can load here, whether this repo allows it, and what happened with each;
+  `sieve skills on|off <name>` allows or stops one (then `sieve install`).
+- `sieve app [--port N]`: the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given).
+- `sieve changes [--item <number or words>]`: the recorded changes with the approved item each was for and the linked
+  commits, or one item's code changes.
+- `sieve where <code id | name>`, `sieve units <file>`: where a unit of code is now, and a file's units with their ids.
+
+The project is `--project`, else `SIEVE_PROJECT`, else `CLAUDE_PROJECT_DIR`, else the current folder. `sieve` with no
+command prints the full usage.

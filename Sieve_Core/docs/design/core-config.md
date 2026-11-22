@@ -3,9 +3,10 @@
 # Sieve core: editable, configurable, extendable, testable (design for the owner's approval)
 
 Owner, 2026-11-20: "settings, patterns, rules, hooks, buckets, everything that makes up core can be edited easily,
-configured easily, extended easily, tested easily." Nothing here is built. The owner approves first.
+configured easily, extended easily, tested easily." Approved by the owner and built (2026-11-20 and 21), except where
+marked not built.
 
-## How it is today (checked in the code, 2026-11-20)
+## How the old system was (checked in its code, 2026-11-20)
 
 - **Buckets.** The ten names are in `schema/buckets.json`, but each bucket's reader is its own Python file with its
   instructions written inside the code. A new bucket means new code.
@@ -24,14 +25,14 @@ configured easily, extended easily, tested easily." Nothing here is built. The o
 
 ### 1. Everything that makes up the core is a file, not code
 
-One folder, `core/`, shipped with the package:
+One folder, `packages/core/config/`, shipped with the package:
 
 | File | What it holds |
 |---|---|
-| `settings.json` | every switch and value: read-back on/off, impact on/off, timeouts, limits (models, effort and the cliproxy are in `systems.json`, below) |
+| `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
 | `buckets.json` | the ten buckets: name, what each holds, its reader's instructions file, what the brief shows from it, which hook moments use it |
-| `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what it does (stop, ask, warn, record), on/off, and its test examples |
-| `hooks.json` | the four moments: which Claude Code events, which parts run, in what order, with what time limit |
+| `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what a check does (stop or warn), on/off, and its test examples |
+| `hooks.json` | the four moments: which Claude Code events and which parts run, in what order; Claude Code's own time limits, with where each is documented (the core asks only for SessionEnd's 60 s; a layer may set `timeout_seconds`) |
 | `instructions/*.md` | every model instruction as plain text, one file each |
 
 The code only carries out what these files say.
@@ -40,7 +41,7 @@ The code only carries out what these files say.
 
 1. **The core** (shipped, never edited in place).
 2. **The user** (`~/.sieve/config/`): their own changes for every repo.
-3. **The repo** (`.sieve/` in the repo): changes for that repo only.
+3. **The repo** (`.sieve/config/` in the repo): changes for that repo only.
 
 A layer can change a value, switch something off or add something. It can't silently remove anything: Sieve can always
 show what was changed and where (`sieve explain`).
@@ -53,13 +54,15 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
 
 ### 4. Extending it
 
-- **A new bucket:** an entry in `buckets.json` and an instructions file. No code.
+- **A new bucket:** an entry in `buckets.json` and an instructions file, which `sieve check` accepts. Not yet without
+  code: the reading pass and the brief read a fixed list of buckets (`READ_BUCKETS` in `src/reading.ts`, the sections in
+  `src/brief.ts`), so a new bucket is checked but not filled or shown until they read it.
 - **A new rule using existing kinds of check:** an entry in `rules.json` with its patterns and examples. No code.
   Built (2026-11-21): a rule's `checks` name the tools, the pattern that breaks it, an `allow` pattern and
   `except_paths` for what is fine anyway, and `action` stop or warn; they run before each tool call
   (`src/parts/rulecheck.ts`).
-- **A new kind of check:** a small Python file with one known function, named in `hooks.json` or `rules.json`. The
-  only case that needs code.
+- **A new kind of check:** a part in `packages/core/src/parts/`, added to the hook's parts (`PARTS` in `src/hook.ts`)
+  and then named in `hooks.json`, which can only name parts that exist (`sieve check`). This needs code.
 
 ### 5. Testing it
 
@@ -67,15 +70,16 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   them all in seconds. This would have caught today's faults (for example, "whether the tests pass" as a must-not).
 - **`sieve check`** validates every file before anything runs. A broken setting fails loudly, not silently.
 - **`sieve explain`** shows the final settings and where each value came from.
-- **Replays:** a saved session runs through the hooks with a given configuration, and the result is compared with
-  what should happen. This is how a change is tested on real sessions before it goes live.
+- **Replays (not built):** a saved session runs through the hooks with a given configuration, and the result is
+  compared with what should happen. This is how a change is tested on real sessions before it goes live.
 
 ## Change memory (DIFFMEM) as part of the core
 
 DIFFMEM (`stages/diffmem-plan.md`, `diffmem-results.md`) records exactly what each tool call changed, shell commands
 included (the transcript records the command, not the change), by snapshotting the working tree before and after each
 call. Its results:
-- **Capture: passed** (replay 14 of 14; live 11 of 11). It is the one part of Sieve installed live on both PCs today.
+- **Capture: passed** (replay 14 of 14; live 11 of 11). (Old system: then the one part of Sieve installed live on
+  both PCs.)
 - **Exact search over the changes, joined to tasks and decisions: passed.** It answered all six history questions,
   where Git alone answered one fully and two in part.
 - **Following code through rename, move, copy and split, with SemAtlas: passed.**
@@ -95,9 +99,9 @@ matching words or meaning. The core should record the link when the change is ma
    decision X now" is a lookup, not a search.
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.
 
-In the design it is the core's after-tool record (the Actions and Results & Evidence buckets), a part named in
-`hooks.json`, with its limits (paths and file types covered, time limits) in `settings.json`. It is also the base layer
-for SemAtlas: each recorded change gives the file and lines, and SemAtlas turns those into a code id.
+Built as the part `changes` (before and after each tool call, named in `hooks.json`), writing `changes.jsonl` and
+switched by `settings.changes.enabled`; it covers the project's whole tree and has no limits of its own. It is also the
+base layer for SemAtlas: each recorded change gives the file and lines, and SemAtlas turns those into a code id.
 
 ## SemAtlas as an extension: new repos addressed from the start
 

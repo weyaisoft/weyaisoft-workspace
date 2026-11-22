@@ -29,8 +29,14 @@ changes.
    with `sieve test`, `sieve check`, `sieve explain` and `sieve install` (`node packages/cli/dist/sieve.js`); and
    `.sieve/config/systems.json` from `sieve setup`: both PCs, both cliproxies and their models, where keys are kept
    (never values), and which model does each of Sieve's jobs. The app (`packages/app`, `sieve app`) displays and
-   configures Sieve on 127.0.0.1.
-   **Next:** the model judge for the read-back, then the ten buckets and four hook moments.
+   configures Sieve on 127.0.0.1. Also built and switched on here: the model judge for the read-back (patterns as
+   the last fallback); the ten buckets filled by the reading pass at Stop, and the brief from them at SessionStart and
+   before each owner message; compaction repair; the on-stop check; rule checks before tools; skills (import, the
+   owner's choice per repo, suggestions, measuring: `sieve skills`); the change record (`sieve changes`, `sieve
+   where`, `sieve units`). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   owner's choice.
+   **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
+   everything Sieve does works, here and on agents, and to fix any fault found without asking first.
 3. **Reaching the other PC** (SSH, Tailscale, PowerShell quirks, GitHub limits): your global `~/.claude/CLAUDE.md`
    on either PC says how. Don't ask the owner.
 4. **Questions for the session that set this project up** (on the Ubuntu PC, in T3): send them with

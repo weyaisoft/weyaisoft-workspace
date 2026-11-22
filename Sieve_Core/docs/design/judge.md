@@ -12,8 +12,14 @@ does none of these (**other**). The read-back acts on that the same way it acts 
   patterns decide and that is announced too. The owner sees it as a system message, the agent is told to pass it on in
   one line, and it is recorded in `.sieve/state/models.jsonl`. A judge with no model chosen is announced once per
   session.
-- **Within the hook's limit:** no model is tried past the hook's time limit less 1.5 s.
+- **Within the hook's limit:** no model is tried past the hook's time limit less 0.5 s (writing the answer was
+  measured at 66–82 ms).
 - **Switched on by `settings.readback.judge`** (off in the core; a layer turns it on once a model is chosen).
+- **Plain instructions and insistence (2026-11-22, #406):** a plain instruction that takes up something the agent
+  offered and changes nothing (start, open, show, run, check) is `other`, so it needs no read-back; anything that
+  changes files, commits, publishes, deletes or sends, or adds conditions, is still `answer`. Insisting on a waiting
+  read-back ("just do it", "why are you asking again?") is `confirm`. These cases are in `readback-cases.json` under
+  `judge`; they are scored against the model only, since the patterns aren't held to them.
 
 ## How the model was chosen
 

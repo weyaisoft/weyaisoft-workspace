@@ -2,8 +2,9 @@
 
 # Bucket definitions
 
-**Status: draft, not approved.** This is the agent's reading of the owner's ten-bucket table, written out so it can be
-corrected before the reading pass is built on it. The definitions are now in the core's configuration
+**Status: the definitions and moments are a draft, not approved** (what an agent needs to know and the status values
+were approved, 2026-11-17 and 2026-11-22). This is the agent's reading of the owner's ten-bucket table; the reading
+pass is now built on it (`packages/core/src/reading.ts`). The definitions are now in the core's configuration
 (2026-11-20): `packages/core/config/buckets.json` (names, what the brief shows, moments, status values, sources) and one
 reader's instructions file per bucket, `packages/core/config/instructions/bucket-<key>.md`. This file stays the design
 they came from; a change to a definition is made in both.
@@ -42,18 +43,21 @@ lanes-8 run, a summary turned the rule's `/notes/failed.txt` into `/notes/faille
 typo, the agent wrote to the wrong file, and a later summary called the typo "the original rule text" and the correct
 hook note the discrepancy. So the record wins: after each compaction the memory system compares what the summary says
 with the record, and re-sends anything it changed, saying which version is the original and where it came from.
+(Built so far, `src/repair.ts`: after a compaction the whole brief comes back, with a list of live items the summary
+left out, matched by id or by most of their words. An item the summary changed, such as a typo, is not yet detected or
+marked as the original.)
 
 ## The ten buckets
 
 ### 1. Rules
 **Belongs:** what the written rule files say: `CLAUDE.md` and the files it loads. One rule is one line of such a
-file. A rule is fixed by the file, not by the conversation, so it changes only when the file changes. The transcript
+file (as built: one bullet, numbered item, paragraph or table row, with its wrapped lines joined). A rule is fixed by the file, not by the conversation, so it changes only when the file changes. The transcript
 shows which version of the file was in force at each point.
 **Does not belong:** anything said in the conversation. You correcting the agent is a Problem & Correction, and you
 choosing to add or change a rule is a Decision. Neither is a rule until it is written into the file.
 **Example:** "No force-push or history rewrite." (from the global `CLAUDE.md` loaded in the sample session)
 **Also recorded for each rule** (decided by the owner): when it applies, and which of the four hook moments checks it
-(before execution, before tool, after tool, on stop).
+(before execution, before tool, after tool, on stop). (The fields are kept for each rule; nothing fills them yet.)
 
 ### 2. Goals & Requirements
 **Belongs:** what must be true at the end: an aim, something the system must do, or what success looks like.
@@ -108,7 +112,8 @@ only when it is written into the rule file.
 
 ### 10. Current State
 **Belongs:** where things stand at the end of the session. Nothing is filed here directly: it is worked out from the
-other nine, and only the latest statement about each thing holds.
+other nine, and only the latest statement about each thing holds. (As built: the reading pass writes it from the
+model's answer as a single item, replaced on each pass.)
 **Does not belong:** how things stood earlier in the session. That history stays in the other buckets.
 **Example of the evidence it draws on:** "PR 200 is merged and installed on Ubuntu."
 
