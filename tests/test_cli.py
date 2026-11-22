@@ -387,6 +387,49 @@ class XPostsTest(unittest.TestCase):
                 collect.COLLECTION, collect.RAW = old
 
 
+class XEmbedTest(unittest.TestCase):
+    def test_author_filter_dedup_and_missing(self):
+        posts = {"111111": {"__typename": "Tweet", "id_str": "111111", "text": "mine",
+                            "created_at": "2026-01-02T00:00:00.000Z",
+                            "user": {"screen_name": "Dev", "id_str": "42"}},
+                 "222222": {"__typename": "Tweet", "id_str": "222222", "text": "theirs",
+                            "user": {"screen_name": "other", "id_str": "7"}}}
+
+        class FakeHttp:
+            def __init__(self):
+                self.urls = []
+
+            def _raw(self, url):
+                self.urls.append(url)
+                q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+                assert q["token"]  # the embed widget's token is always sent
+                t = posts.get(q["id"])
+                return (200, json.dumps(t).encode(), {}) if t else (404, b"", {})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old = collect.COLLECTION, collect.RAW
+            collect.COLLECTION, collect.RAW = Path(tmp) / "c", Path(tmp) / "r"
+            try:
+                store = collect.Store("theo", "theo-source-07")
+                http = FakeHttp()
+                args = type("A", (), {"post": ["https://twitter.com/dev/status/111111", "111111",
+                                               "https://x.com/other/status/222222", "333333"],
+                                      "posts_from": None, "handle": ["@dev"]})()
+                out = collect.x_embed(args, http, store)
+                self.assertEqual([p["id"] for p in out["stored"]], ["111111"])
+                self.assertEqual(out["skipped_other_author"], [{"id": "222222", "author": "other"}])
+                self.assertEqual(out["unavailable"], [{"id": "333333", "status": 404}])
+                self.assertEqual(len(http.urls), 3)  # duplicate id fetched once
+                env = store.latest["x:post:111111"]
+                self.assertEqual(env["actor_id"], "x:Dev:42")
+                self.assertTrue(all(collect.X_EMBED_HOST in u for u in http.urls))
+                with self.assertRaises(ValueError):
+                    collect.x_embed(type("A", (), {"post": ["not-a-post"], "posts_from": None,
+                                                   "handle": ["dev"]})(), http, store)
+            finally:
+                collect.COLLECTION, collect.RAW = old
+
+
 LORE_ATOM = b"""<?xml version="1.0" encoding="us-ascii"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:thr="http://purl.org/syndication/thread/1.0">
 <title>f:a@example.org - search results</title>

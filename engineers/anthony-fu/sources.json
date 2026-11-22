@@ -2962,6 +2962,17 @@
       "verified_at": "2026-11-21",
       "rights_reviewed_at": "2026-11-21",
       "notes": "Public issue in third-party repo prettier/eslint-plugin-prettier opened by antfu (id 11247099). Only his issue body and comments are attributed to him; maintainer BPScott's reply is recorded as another person's view."
+    },
+    {
+      "id": "anthony-fu-source-x02",
+      "title": "X posts (linked posts only)",
+      "url": "https://x.com/antfu7",
+      "kind": "social",
+      "proposed_collector": "x_embed",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "Handle linked as twitter.com/antfu7 and x.com/antfu7 from antfu.me (anthony-fu-source-04); GitHub profile has no twitter field. Single posts linked from verified sources, fetched without login via X's public embed endpoint (tools/collect.py x-embed; owner decision 2026-11-22). No timeline or search without an account, so coverage is limited to linked posts."
     }
   ]
 }

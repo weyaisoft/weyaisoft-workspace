@@ -1,7 +1,7 @@
 # Source collection contracts
 
 > Status 2026-11-21: an experimental bounded collector exists (`tools/collect.py`: `github-items`, `github-actions`, `github-commits`, `github-files`,
-`youtube-transcript`, `feed`, `page`, `lore`). It is run by hand or by an agent, not on a schedule. See `research/EXPERIMENTS.md` E1 and the retrievability table below.
+`youtube-transcript`, `feed`, `page`, `lore`, `nntp-message`, `x-posts`, `x-embed`). It is run by hand or by an agent, not on a schedule. See `research/EXPERIMENTS.md` E1 and the retrievability table below.
 
 All adapters should emit a common envelope:
 `{source_id, upstream_id, canonical_url, actor_id, event_at, published_at, collected_at, revision, content_hash, rights, payload_pointer, collection_status}`.
@@ -10,7 +10,7 @@ All adapters should emit a common envelope:
 - **Blogs/websites**: RSS/Atom, sitemap, structured metadata, stable links; fetch under robots/terms policy, detect updates, preserve revision/hash.
 - **YouTube**: API for channel and video metadata. Obtain transcripts only via lawful, actually available transcript sources or permissioned transcription. Official captions.download is restricted to users who may edit videos; do not assume unrestricted access.
 - **Podcasts**: RSS, episode metadata, published transcripts; transcription only where licensed/authorised; separate speakers.
-- **X/social**: official platform APIs subject to entitlement, rate and terms; keep permalinks and thread relation, capture edits/deletions where allowed.
+- **X/social**: the paid official API (`x-posts`) for timelines; single linked posts without login through X's public embed endpoint (`x-embed`, owner decision 2026-11-22). Keep permalinks and thread relation, capture edits/deletions where allowed.
 - **Bluesky**: public AT Protocol endpoints for posts, threads, identifiers, edits; respect provider limits/terms.
 - **Reddit/Hacker News**: permitted APIs with provenance, author, reply thread and timestamp. Honour access rules and deletion.
 - **Conferences**: event programme, speaker pages, slides, recording and transcript availability; verify speaker identity.
@@ -108,3 +108,21 @@ whose robots.txt allows it.
 ## Attribution warning: agent-written text
 
 Many 2026 PR bodies are drafted by coding agents under the engineer's account (E1: 38% of sampled Theo t3code PRs carry a Claude Code marker; 52% of Poteto's cursor/plugins PRs carry a Cursor agent marker). Treat such text as the account's published, accountable statement, not as proof of personal wording. `research/extract/build_records.py` records this as a limitation automatically.
+
+### `x-embed` adapter (single X posts, no login)
+
+`python tools/collect.py x-embed --engineer E --source S --handle H [--handle H2] (--post URL_OR_ID ... | --posts-from FILE)`
+
+- Fetches `https://cdn.syndication.twimg.com/tweet-result?id=ID&token=T`, the endpoint X's own
+  embed widget uses; `T` is computed as the widget does. No account, cookies or API key.
+- Owner decision 2026-11-22: the owner has no X account and approved this route although the
+  endpoint's robots.txt (`Disallow: /`) and `publish.x.com/robots.txt` (`Disallow: /oembed`) bar
+  crawlers. Robots.txt is not applied to this one host; everything else in `Http` is unchanged.
+- Only posts already linked from collected, verified sources. There is no timeline, search or
+  reply listing without an account, so coverage is limited to linked posts.
+- Posts by anyone other than `--handle` are listed as `skipped_other_author`, not stored.
+  Deleted, protected or age-gated posts are listed as `unavailable`.
+- Long posts (`note_tweet`) may be truncated in this payload; the envelope flags
+  `text_may_be_truncated`.
+- First run 2026-11-22: 78 posts stored (steipete 60, dhh 6, theo 3, poteto 3, antfu7 3,
+  badlogicgames 2, simonw 1), 0 unavailable, 0 misattributed; ~0.3 s per post.

@@ -75,11 +75,11 @@
       "title": "X posts",
       "url": "https://x.com/steipete",
       "kind": "social",
-      "proposed_collector": "platform_api",
-      "status": "blocked",
-      "verified_at": null,
-      "rights_reviewed_at": "2026-11-21",
-      "notes": "Handle 'steipete' confirmed by the GitHub profile twitter field. x.com serves a JS shell to unauthenticated clients and X API read access needs a paid tier and credentials. Not collected; do not scrape."
+      "proposed_collector": "x_embed",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "Handle 'steipete' confirmed by the GitHub profile twitter field. Single posts linked from verified sources, fetched without login via X's public embed endpoint (tools/collect.py x-embed; owner decision 2026-11-22). No timeline or search without an account, so coverage is limited to linked posts."
     },
     {
       "id": "peter-steinberger-source-07",

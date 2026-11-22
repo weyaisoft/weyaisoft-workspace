@@ -51,11 +51,11 @@
       "title": "X posts",
       "url": "https://x.com/poteto",
       "kind": "social",
-      "proposed_collector": "platform_api",
-      "status": "blocked",
-      "verified_at": null,
-      "rights_reviewed_at": "2026-11-21",
-      "notes": "GitHub profile names X handle 'poteto'. x.com serves a JS shell to unauthenticated clients; X API read access requires a paid tier. Not collected."
+      "proposed_collector": "x_embed",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "GitHub profile names X handle 'poteto'. Single posts linked from verified sources, fetched without login via X's public embed endpoint (tools/collect.py x-embed; owner decision 2026-11-22). No timeline or search without an account, so coverage is limited to linked posts."
     },
     {
       "id": "poteto-source-06",

@@ -751,6 +751,83 @@ def x_posts(a, http, store):
             "estimated_cost_usd": round(read * X_PRICE_PER_POST_READ, 3)}
 
 
+X_EMBED_HOST = "cdn.syndication.twimg.com"
+X_EMBED_RIGHTS = ("X Terms; text is the account holder's own. Fetched from X's public embed "
+                  "endpoint (no login) by owner decision 2026-11-22, although its robots.txt "
+                  "disallows crawlers. Store references, hashes and short quotes; raw stays local.")
+X_STATUS_RE = re.compile(r"(?:https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/"
+                         r"([A-Za-z0-9_]{1,15})/status(?:es)?/)?([0-9]{5,20})")
+
+
+def x_embed_token(post_id):
+    """The token X's own embed widget sends (react-tweet's getToken): base36 of id/1e15*pi,
+    with zeros and the point removed."""
+    import math
+    value = (int(post_id) / 1e15) * math.pi
+    whole, frac = int(value), value - int(value)
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    out = ""
+    while True:
+        out = digits[whole % 36] + out
+        whole //= 36
+        if not whole:
+            break
+    for _ in range(12):
+        frac *= 36
+        out += digits[int(frac)]
+        frac -= int(frac)
+    return re.sub(r"0+", "", out) or "a"
+
+
+def x_embed(a, http, store):
+    """Single X posts by URL or id, via X's public embed endpoint; no account, no API key.
+    Owner decision 2026-11-22: allowed despite the endpoint's robots.txt. Only posts already
+    linked from collected sources; there is no timeline or search without an account. Posts whose
+    author is not in --handle are listed as skipped, not stored."""
+    ids = list(a.post or [])
+    if a.posts_from:
+        ids += [ln.strip() for ln in Path(a.posts_from).read_text("utf-8").splitlines() if ln.strip()]
+    handles = {h.lower().lstrip("@") for h in a.handle}
+    stored, skipped, missing, seen = [], [], [], set()
+    for ref in ids:
+        m = X_STATUS_RE.fullmatch(ref.strip())
+        if not m:
+            raise ValueError(f"not an X post URL or id: {ref}")
+        pid = m.group(2)
+        if pid in seen:
+            continue
+        seen.add(pid)
+        url = (f"https://{X_EMBED_HOST}/tweet-result?" +
+               urllib.parse.urlencode({"id": pid, "token": x_embed_token(pid)}))
+        status, body, _ = http._raw(url)  # owner decision: robots.txt not applied to this host
+        if status == 404 or not body.strip() or body.strip() == b"{}":
+            missing.append({"id": pid, "status": status})  # deleted, protected or age-gated
+            continue
+        if status != 200:
+            raise RuntimeError(f"HTTP {status} for post {pid}")
+        t = json.loads(body)
+        if t.get("__typename") == "TweetTombstone" or "user" not in t:
+            missing.append({"id": pid, "status": status, "typename": t.get("__typename")})
+            continue
+        user = t["user"]
+        handle, uid = user.get("screen_name", ""), user.get("id_str")
+        if handle.lower() not in handles:
+            skipped.append({"id": pid, "author": handle})
+            continue
+        quoted = (t.get("quoted_tweet") or {}).get("id_str")
+        parent = t.get("in_reply_to_status_id_str")
+        store.put(upstream_id=f"x:post:{pid}", canonical_url=f"https://x.com/{handle}/status/{pid}",
+                  actor_id=f"x:{handle}:{uid}", kind="x_post", title=None,
+                  event_at=t.get("created_at"), published_at=t.get("created_at"), updated_at=None,
+                  rights=X_EMBED_RIGHTS, raw_bytes=json.dumps(t, ensure_ascii=False,
+                                                               sort_keys=True).encode("utf-8"),
+                  raw_ext=".json", extra={"via": X_EMBED_HOST, "in_reply_to": parent,
+                                          "quoted_post": quoted,
+                                          "text_may_be_truncated": bool(t.get("note_tweet"))})
+        stored.append({"id": pid, "author": handle, "created_at": t.get("created_at")})
+    return {"stored": stored, "skipped_other_author": skipped, "unavailable": missing}
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -813,6 +890,12 @@ def main():
     xp.add_argument("--max-posts", type=int, required=True,
                     help=f"required spend cap: each post read costs ${X_PRICE_PER_POST_READ}")
     xp.add_argument("--exclude", choices=("replies", "retweets", "replies,retweets"))
+    xe = sub.add_parser("x-embed", parents=[common],
+                        help="single X posts by URL/id via X's public embed endpoint; no login")
+    xe.add_argument("--post", action="append", help="post URL or id; repeatable")
+    xe.add_argument("--posts-from", help="file with one post URL or id per line")
+    xe.add_argument("--handle", action="append", required=True,
+                    help="the engineer's verified X handle(s); posts by others are skipped")
     for name in ("feed", "page"):
         sp = sub.add_parser(name, parents=[common])
         sp.add_argument("--url", required=True)
@@ -830,7 +913,7 @@ def main():
         fn = {"github-items": github_items, "github-actions": github_actions,
               "github-commits": github_commits, "github-files": github_files,
               "youtube-transcript": youtube_transcript, "lore": lore,
-              "nntp-message": nntp_message, "x-posts": x_posts,
+              "nntp-message": nntp_message, "x-posts": x_posts, "x-embed": x_embed,
               "feed": feed, "page": page}[a.adapter]
         try:
             detail = fn(a, http, store)

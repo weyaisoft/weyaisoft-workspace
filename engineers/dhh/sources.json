@@ -190,6 +190,17 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Found 2026-11-21 via GitHub search of dhh's public activity: 825 PRs and 29 issues authored by dhh, 2667 threads commented, the largest share of his recent activity. Not collected this pass; next target (Linux distribution defaults, AI-aided contributions)."
+    },
+    {
+      "id": "dhh-source-17",
+      "title": "X posts (linked posts only)",
+      "url": "https://x.com/dhh",
+      "kind": "social",
+      "proposed_collector": "x_embed",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "GitHub API users/dhh (id 2741) twitter_username 'dhh'; posts linked from his own blog feed. Single posts linked from verified sources, fetched without login via X's public embed endpoint (tools/collect.py x-embed; owner decision 2026-11-22). No timeline or search without an account, so coverage is limited to linked posts."
     }
   ]
 }

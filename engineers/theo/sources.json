@@ -71,13 +71,13 @@
     {
       "id": "theo-source-07",
       "title": "X posts",
-      "url": "https://x.com/t3dotgg",
+      "url": "https://x.com/theo",
       "kind": "social",
-      "proposed_collector": "platform_api",
-      "status": "blocked",
-      "verified_at": null,
-      "rights_reviewed_at": "2026-11-21",
-      "notes": "GitHub profile names X handle 'theo' (not 't3dotgg'; seed URL likely wrong). x.com serves a JS shell to unauthenticated clients; X API read access requires a paid tier and app credentials. Not collected; do not scrape."
+      "proposed_collector": "x_embed",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "GitHub API users/t3dotgg (id 6751787) twitter_username 'theo'; seed URL x.com/t3dotgg was wrong. Single posts linked from verified sources, fetched without login via X's public embed endpoint (tools/collect.py x-embed; owner decision 2026-11-22). No timeline or search without an account, so coverage is limited to linked posts."
     },
     {
       "id": "theo-source-08",

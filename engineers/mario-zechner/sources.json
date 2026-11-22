@@ -64,11 +64,11 @@
       "title": "X posts",
       "url": "https://x.com/badlogicgames",
       "kind": "social",
-      "proposed_collector": "platform_api",
-      "status": "blocked",
-      "verified_at": null,
-      "rights_reviewed_at": "2026-11-21",
-      "notes": "x.com serves a JS shell to unauthenticated clients; X API read access needs a paid tier and app credentials. Handle 'badlogicgames' is confirmed by the GitHub profile, seed URL matches. Not collected; do not scrape."
+      "proposed_collector": "x_embed",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "Handle 'badlogicgames' is confirmed by the GitHub profile. Single posts linked from verified sources, fetched without login via X's public embed endpoint (tools/collect.py x-embed; owner decision 2026-11-22). No timeline or search without an account, so coverage is limited to linked posts."
     },
     {
       "id": "mario-zechner-source-06",
