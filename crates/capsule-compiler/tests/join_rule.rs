@@ -16,7 +16,7 @@ fn refused_with<'a>(report: &'a Report, code: &str, capsule: &str) -> &'a capsul
 /// The sales example with its selected-order variable (the source) and the summary text's selected input (the target)
 /// at these text bounds: the variable feeds the input, one way.
 fn sales(variable: Value, input: Value) -> Report {
-    let mut world = world(&["content-display", "text.en-GB"]);
+    let mut world = world(&["logic-variables-select", "content-display", "text.en-GB"]);
     let (_, doc) = world.iter_mut().find(|(n, _)| n.ends_with("content-display.json")).unwrap();
     for c in doc["capsules"].as_array_mut().unwrap() {
         if c["id"] == "sales.selected" {
@@ -54,7 +54,7 @@ fn a_named_limit_joins_by_its_world_value_on_either_side() {
         assert!(report.accepted(), "into {input}: {:?}", reasons(&report));
     }
     // A world that lowers data.text_bytes to 200 makes the same named source fit 256.
-    let mut world = world(&["content-display", "text.en-GB"]);
+    let mut world = world(&["logic-variables-select", "content-display", "text.en-GB"]);
     world.push(("value-text-bytes.json".into(), json!({"schema":"capsuleer/setting-value@1","capsule":"*","setting":"data.text_bytes",
         "scope":"system","value":200,"revision":1,"changed_ms":1793010000000_i64,"changed_by":"owner"})));
     let (_, doc) = world.iter_mut().find(|(n, _)| n.ends_with("content-display.json")).unwrap();
