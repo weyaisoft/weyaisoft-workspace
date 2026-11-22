@@ -116,6 +116,12 @@
    "file": "results-papers-final-recheck-4.json",
    "date": "2026-11-22",
    "note": "Opus 5.5 re-check (separate agent) of 1 link."
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-artifacts.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 (separate agent) check of the 6 code-release links, including GitHub facts via the API."
   }
  ]
 }

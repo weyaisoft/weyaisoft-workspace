@@ -284,6 +284,26 @@
       "summary": "The ANN Benchmarks comparison (Figures 4-5) covers the non-GloVe ANN Benchmarks datasets of Table 4 (NYTimes 290K, GIST 1M, SIFT 1M, MNIST 60K, DEEP1B 10M).",
       "quote": "we report the p50 and p99 latency of all of the non-GloVe ANN Benchmarks.",
       "limitations": []
+    },
+    {
+      "id": "arxiv-2412.01940-ev-0029",
+      "url": "https://arxiv.org/abs/2412.01940v3",
+      "basis": "explicit",
+      "attribution": "Paper authors (Blaise Munyampirwa, Vihan Lakshman, Benjamin Coleman), arXiv v3",
+      "locator": "Section 1 (contributions, footnote 2)",
+      "summary": "The authors release FlatNav, a flattened (non-hierarchical) HNSW implementation.",
+      "quote": "We release an implementation for a flattened version of HNSW, called FlatNav",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2412.01940-ev-0030",
+      "url": "https://arxiv.org/abs/2412.01940v3",
+      "basis": "explicit",
+      "attribution": "Paper authors (Blaise Munyampirwa, Vihan Lakshman, Benjamin Coleman), arXiv v3",
+      "locator": "Section 1 (contributions)",
+      "summary": "URL of the FlatNav release.",
+      "quote": "https://github.com/BlaiseMuhirwa/flatnav , that reaches performance parity with the original hierarchical version with considerable memory savings.",
+      "limitations": []
     }
   ],
   "claims": [
@@ -627,6 +647,27 @@
         "arxiv-2412.01940-ev-0022"
       ],
       "note": "HNSW attributes NSW's polylogarithmic cost partly to greedy search passing through the same hubs and uses layers to fix the per-hop degree. This paper argues that in high dimensions the hub highway itself performs the coarse-routing role of the layers. It does not measure complexity scaling with N, so the O(log N) idealised bound is neither confirmed nor refuted."
+    },
+    {
+      "relation": "implements",
+      "source": "artifact:BlaiseMuhirwa/flatnav",
+      "target": "arxiv-2412.01940",
+      "basis": "explicit",
+      "evidence_ids": [
+        "arxiv-2412.01940-ev-0029",
+        "arxiv-2412.01940-ev-0030"
+      ],
+      "artifact": {
+        "repo": "BlaiseMuhirwa/flatnav",
+        "commit": "3ec1d99c4829283f19ddcf190297efeb4931df5c",
+        "commit_date": "2026-06-04T15:28:01Z",
+        "path": null,
+        "attribution": "official release named in the paper (v1-v3)",
+        "license": "Apache-2.0 (LICENSE.md at this commit: 'Apache License Version 2.0, January 2004')",
+        "checked_at": "2026-11-22",
+        "archived": false
+      },
+      "note": "Header-only C++ flat NSW index with Python bindings; experiments/README.md and experiments/HUBNESS_EXPERIMENTS.md reproduce the paper's benchmarks and hub analysis (README). Not renamed."
     }
   ]
 }

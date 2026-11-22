@@ -250,6 +250,16 @@
       "summary": "Authors report that preliminary experiments found both properties insensitive to prompts, so one prompt design was used.",
       "quote": "Our preliminary experiments indicate that the strength of both properties are insensitive to prompts, so all conditions use the same straightforward prompt design.",
       "limitations": []
+    },
+    {
+      "id": "arxiv-2404.13076-ev-0025",
+      "url": "https://arxiv.org/abs/2404.13076v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Panickssery, Bowman, Feng), arXiv v1",
+      "locator": "Section 1 (contributions)",
+      "summary": "Code for evaluating GPT-4, GPT-3.5 and Llama 2 and for fine-tuning Llama 2 is released (bit.ly short link).",
+      "quote": "Our code for evaluating GPT-4, GPT-3.5, and Llama 2, as well as for fine-tuning Llama 2 is available at https://bit.ly/llm_self_recognition .",
+      "limitations": []
     }
   ],
   "claims": [
@@ -528,6 +538,26 @@
         "arxiv-2404.13076-ev-0007"
       ],
       "note": "Independent observation of order/position bias in a different task: GPT-4 reverses 25% of pairwise summary preferences under order swap (vs 65.0% consistency, i.e. 35% inconsistent, on near-identical MT-bench answers in 2306.05685), GPT-3.5 58%, Llama 2 89%. Not a replication of the same setup."
+    },
+    {
+      "relation": "implements",
+      "source": "artifact:ArjunPanickssery/self_recognition",
+      "target": "arxiv-2404.13076",
+      "basis": "explicit",
+      "evidence_ids": [
+        "arxiv-2404.13076-ev-0025"
+      ],
+      "artifact": {
+        "repo": "ArjunPanickssery/self_recognition",
+        "commit": "5b1cb7321eef8a1564c8c782917e3706aafcc589",
+        "commit_date": "2024-05-17T18:17:37Z",
+        "path": null,
+        "attribution": "official release named in the paper (v1)",
+        "license": "none (no licence file at this commit; GitHub API reports no licence)",
+        "checked_at": "2026-11-22",
+        "archived": false
+      },
+      "note": "Experiment code (summary generation, self-recognition/self-preference evaluation, Llama fine-tuning) with data and results; README is titled with the paper's title. The paper gives https://bit.ly/llm_self_recognition, which redirects (301) to github.com/ArjunPanickssery/self_recognition; not renamed."
     }
   ]
 }

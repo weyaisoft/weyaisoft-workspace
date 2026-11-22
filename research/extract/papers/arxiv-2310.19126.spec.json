@@ -132,6 +132,26 @@
       "summary": "Slow preprocessing applies robust pruning to all vertices; a naive implementation takes O(n^3) time.",
       "quote": "We refer to this procedure as  slow preprocessing , as it can be seen that a naive implementation of this method takes time",
       "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0014",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 1 (experiments) and reference [18]",
+      "summary": "The authors' hard-instance datasets are released on GitHub (reference [18]).",
+      "quote": "Our hard instance examples are available on GitHub at [ 18 ] .",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0015",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Reference [18]",
+      "summary": "URL of the hard-instance release.",
+      "quote": "https://github.com/xuhaike/Hard-Instances-for-Popular-Approximate-Nearest-Neighbor-Search-Implementations , 2023.",
+      "limitations": []
     }
   ],
   "claims": [
@@ -344,6 +364,27 @@
         "arxiv-2310.19126-ev-0007"
       ],
       "note": "This paper does not compare HNSW's diversity heuristic with simple closest-neighbour selection. It notes that HNSW uses a similar neighbour selection with alpha=1 and shows that hnswlib (which uses the heuristic) needs L of about 10% of n on its constructed 2D instance, whereas alpha>1 with slow preprocessing has a guarantee. Relevant to the limits of alpha=1 pruning, not to the heuristic-vs-simple comparison in the target claim."
+    },
+    {
+      "relation": "implements",
+      "source": "artifact:xuhaike/Hard-Instances-for-Popular-Approximate-Nearest-Neighbor-Search-Implementations",
+      "target": "arxiv-2310.19126",
+      "basis": "explicit",
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0014",
+        "arxiv-2310.19126-ev-0015"
+      ],
+      "artifact": {
+        "repo": "xuhaike/Hard-Instances-for-Popular-Approximate-Nearest-Neighbor-Search-Implementations",
+        "commit": "61ba0cdc64719e8d4399c2d178bbcd60c6271442",
+        "commit_date": "2023-11-02T01:50:02Z",
+        "path": null,
+        "attribution": "official release named in the paper (v1)",
+        "license": "none (no licence file at this commit; GitHub API reports no licence)",
+        "checked_at": "2026-11-22",
+        "archived": false
+      },
+      "note": "Data files (n=10^6, d=8) for the paper's hard instances for DiskANN, NSG and HNSW, in each implementation's binary format, with one query and ground truth (README); no code. Not renamed."
     }
   ]
 }

@@ -323,6 +323,13 @@ def compact(view, score):
                        []).append(ln["other"])
     if rel:
         item["related"] = rel
+    code = [{"repo": "https://github.com/" + a["artifact"]["repo"],
+             "commit": a["artifact"].get("commit"), "path": a["artifact"].get("path"),
+             "by": "authors' release" if a["other"].startswith("artifact:") and
+             "official release" in (a["artifact"].get("attribution") or "") else a["other"]}
+            for a in view["links"] if a.get("artifact") and a["relation"] == "implements"]
+    if code:
+        item["code"] = code
     item["urls"] = sorted({e["url"] for e in view["evidence"] if e.get("url")})
     v = verification_of(view["id"])
     item["verification"] = v["verdict"]

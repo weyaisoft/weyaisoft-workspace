@@ -1,0 +1,65 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-artifacts.jsonl",
+  "checked_at": "2026-11-22",
+  "method": "Paper text read at each source_text_path and all other versions in the folder; artifact objects checked live with authenticated gh api (repos/<r>, commits/<sha>, compare/<sha>...<default>, contents?ref=<sha>, license?ref=<sha>, readme?ref=<sha>) and curl for old-URL redirects. Repository content treated as data.",
+  "results": [
+    {
+      "record_id": "link-7ff5b3c875",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "ok"},
+      "issue": "v4 states 'An implementation of the Hierarchical NSW algorithm presented in this paper is also distributed as a part of the open source nmslib library1 together with an external C++ memory-efficient headeronly version ... 2' with footnote '2 https://github.com/nmslib/hnsw'; v3 gives 'https://github.com/yurymalkov/hnsw'; v1/v2 have no hnsw URL, so '(v3, v4)' is right. GitHub now: nmslib/hnswlib exists, not archived, default branch master; ca42672 is the master HEAD (compare: identical) dated 2026-09-14T11:48:05Z; root LICENSE begins 'Apache License Version 2.0, January 2004' and the API reports Apache-2.0; yurymalkov/hnsw and nmslib/hnsw both 301 to nmslib/hnswlib; searchivarius/nmslib returns 404 (gh api and web); README line 2 is 'Header-only C++ HNSW implementation with python bindings, insertions and updates.' Minor nuance only: v1 says the nmslib release 'is also will be distributed' (future tense) and v1/v2 cite it by reference [42]/[43], not a URL.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-31c42f1639",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "ok"},
+      "issue": "v1: 'We will publicly release 80 MT-bench questions, 3K expert votes, and 30K conversations ... https://github.com/lm-sys/FastChat/tree/main/llm-judge'; v2-v4: '... publicly available at https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge', and v4 also says 'The training code is available at https://github.com/lm-sys/FastChat', so it is the authors' own release (v1-v4 correct). GitHub now: lm-sys/FastChat not renamed, not archived, default main; 587d5cf is the main HEAD (identical) dated 2025-06-02T15:22:03Z; LICENSE 'Apache License Version 2.0, January 2004', API Apache-2.0; fastchat/llm_judge exists at the commit (README.md, gen_model_answer.py, gen_judgment.py, show_result.py, data/judge_prompts.jsonl, data/mt_bench/question.jsonl); tree/main/llm-judge returns 404. The llm_judge README says 'you can use MT-bench questions and prompts to evaluate your models with LLM-as-a-judge', matching the note.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-7e6c89f163",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "ok"},
+      "issue": "v1 (only version): 'Our hard instance examples are available on GitHub at [ 18 ]' and '[18] Piotr Indyk and Haike Xu. Hard-instances-for-popular-approximate-nearest-neighbor-search-implementations. https://github.com/xuhaike/...'; owner xuhaike is 'Haike Xu', a co-author. GitHub now: repo exists under that name, not archived, default main; 61ba0cd is the main HEAD (identical) dated 2023-11-02T01:50:02Z; no licence file at the commit and license API returns 404 (none), README has no licence statement; root holds only README.md and DiskANN/NSG/HNSW learn/query/groundtruth files. README: 'We provide the three data sets we construct for DiskANN, NSG, and HNSW ... for n=10^6', 'we have dimension d=8. Our query file only contains one query', matching the note. 'implements' fits only in the README's sense ('implementations of the hard instances designed in our paper'); the note already says it is data, no code.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-0ffbb6dd83",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "ok"},
+      "issue": "v1 (only version): 'Our code for evaluating GPT-4, GPT-3.5, and Llama 2, as well as for fine-tuning Llama 2 is available at https://bit.ly/llm_self_recognition'; bit.ly 301s to github.com/ArjunPanickssery/self_recognition, owner 'Arjun Panickssery' is the first author. GitHub now: not renamed, not archived, default master; 5b1cb73 is the master HEAD (identical) dated 2024-05-17T18:17:37Z; no licence file, license API 404, README has no licence statement. README is only the title '# LLM Evaluators Recognize and Favor Their Own Generations' plus setup, so the note's content list (summary generation, evaluation, Llama fine-tuning, data, results) is not README-backed; it does match the file listing at the commit (generate_summaries.py, experiments.py, llama_eval.py, llama_finetune.py, articles/, summaries/, results*/).",
+      "suggested_fix": "Optionally cite the source of the content list: '... (file listing at this commit; README gives only the paper title and setup)'."
+    },
+    {
+      "record_id": "link-b4bdcedcdf",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "ok"},
+      "issue": "v1, v2 and v3 all say 'We release an implementation for a flattened version of HNSW' with footnote 'https://github.com/BlaiseMuhirwa/flatnav' (v3 adds 'called FlatNav' and 'original hierarchical version'). GitHub now: not renamed, not archived, default main; 3ec1d99 is the main HEAD (identical) dated 2026-06-04T15:28:01Z; LICENSE.md 'Apache License Version 2.0, January 2004', API Apache-2.0; experiments/README.md and experiments/HUBNESS_EXPERIMENTS.md exist. README: 'FlatNav is a fast and header-only graph-based index ... inspired by ... HNSW ... but with the hierarchical component removed', a 'complete Python extension', and points to those two files to reproduce the benchmarks and hub findings, matching the note. Owner profile name is 'Blaise Muhirwa' vs paper author 'Blaise Munyampirwa'; the paper's own 'We release' statement establishes authorship of the release.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-cd6bbfe446",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "ok"},
+      "issue": "v1, v2 and v3 abstracts: 'We release all codes and data at: https://github.com/David-Li0406/Preference-Leakage'; owner is 'Dawei Li', first author. GitHub now: not renamed, not archived, default main; d6f7fce is the main HEAD (identical) dated 2025-05-22T21:50:02Z; no licence file, license API 404, README has no licence statement; root has training/, evaluation/, analysis/, config/. README: 'This is the official repository of the paper Preference Leakage: A Contamination Problem in LLM-as-a-judge', matching the note.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 6, "minor-issue": 0, "overstated": 0, "unsupported": 0, "misattributed": 0, "insufficient-excerpt": 0},
+    "patterns": [
+      "All six artifact objects match GitHub as of 2026-11-22: canonical name, not archived, recorded commit is the current default-branch HEAD with the stated date, licence statement correct (3 Apache-2.0, 3 none), path present where given.",
+      "All six repos are the authors' own releases per the paper text (owner is a paper author or the paper says 'we release'/'available at'), and the listed versions contain the release statement or URL.",
+      "Old URLs behave as the notes say: yurymalkov/hnsw and nmslib/hnsw 301 to nmslib/hnswlib, bit.ly/llm_self_recognition 301 to the repo, searchivarius/nmslib and FastChat tree/main/llm-judge return 404.",
+      "One note (self_recognition) describes contents from the file listing rather than the README, which has only the title and setup; accurate but its source is unstated."
+    ]
+  }
+}

@@ -252,6 +252,26 @@
       "summary": "Arena agreement uses 3K single-turn votes sampled from 30K, covering GPT-4, GPT-3.5, Claude, Vicuna-7B/13B, Koala-13B, Alpaca-13B, LLaMA-13B and Dolly-12B.",
       "quote": "We randomly sample 3K single-turn votes from 30K arena data",
       "limitations": []
+    },
+    {
+      "id": "arxiv-2306.05685-ev-0025",
+      "url": "https://arxiv.org/abs/2306.05685v4",
+      "basis": "explicit",
+      "attribution": "Paper authors (Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez, Stoica), arXiv v4",
+      "locator": "Abstract (footnote)",
+      "summary": "MT-bench questions, expert votes and Arena conversations released in FastChat's fastchat/llm_judge.",
+      "quote": "The MT-bench questions, 3K expert votes, and 30K conversations with human preferences are publicly available at https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge .",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2306.05685-ev-0026",
+      "url": "https://arxiv.org/abs/2306.05685v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez, Stoica), arXiv v1",
+      "locator": "Abstract (footnote)",
+      "summary": "v1 announced the release at the older path FastChat/tree/main/llm-judge.",
+      "quote": "https://github.com/lm-sys/FastChat/tree/main/llm-judge .",
+      "limitations": []
     }
   ],
   "claims": [
@@ -524,5 +544,27 @@
       "questions": []
     }
   ],
-  "links": []
+  "links": [
+    {
+      "relation": "implements",
+      "source": "artifact:lm-sys/FastChat",
+      "target": "arxiv-2306.05685",
+      "basis": "explicit",
+      "evidence_ids": [
+        "arxiv-2306.05685-ev-0025",
+        "arxiv-2306.05685-ev-0026"
+      ],
+      "artifact": {
+        "repo": "lm-sys/FastChat",
+        "commit": "587d5cfa1609a43d192cedb8441cac3c17db105d",
+        "commit_date": "2025-06-02T15:22:03Z",
+        "path": "fastchat/llm_judge",
+        "attribution": "official release named in the paper (v1-v4)",
+        "license": "Apache-2.0 (LICENSE at this commit: 'Apache License Version 2.0, January 2004')",
+        "checked_at": "2026-11-22",
+        "archived": false
+      },
+      "note": "fastchat/llm_judge holds MT-bench questions and prompts plus scripts to generate answers and GPT-4 judgments (gen_model_answer, gen_judgment, show_result) per its README. v1 named tree/main/llm-judge, which now returns 404; v2-v4 name fastchat/llm_judge. The repository is not renamed."
+    }
+  ]
 }

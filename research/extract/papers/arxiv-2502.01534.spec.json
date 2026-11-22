@@ -260,6 +260,16 @@
       "summary": "Real-world case study: AlpacaEval 2.0 (GPT-4 Preview judge) ranks Vicuna 7B/13B/33B 1.33 places higher than LMArena on average, GPT-4 Preview itself 1.00 higher; authors note limited coverage.",
       "quote": "While broader leaderboard coverage would enhance external validity, few student–teacher (distillation) pairs are publicly documented, and most leaderboards lack the metadata needed for controlled cross-model comparisons.",
       "limitations": []
+    },
+    {
+      "id": "arxiv-2502.01534-ev-0025",
+      "url": "https://arxiv.org/abs/2502.01534v3",
+      "basis": "explicit",
+      "attribution": "Paper authors (Li, Sun, Huang, Zhong, Jiang, Han, Zhang, Wang, Liu), arXiv v3",
+      "locator": "Abstract",
+      "summary": "The authors release all code and data on GitHub.",
+      "quote": "We release all codes and data at: https://github.com/David-Li0406/Preference-Leakage",
+      "limitations": []
     }
   ],
   "claims": [
@@ -673,6 +683,26 @@
         "arxiv-2502.01534-ev-0020"
       ],
       "note": "2410.21819 attributes self-preference to low perplexity (open 7-13B judges, Arena dialogue). 2502.01534 points to style and format artifacts inherited by students (paraphrasing them out lowers PLS from 17.5% to 9.0-9.8% for GPT & Gemini; Gemini-2.0 judge). Both are surface-familiarity explanations; neither paper measures the other's variable, so whether style/format acts through perplexity is untested."
+    },
+    {
+      "relation": "implements",
+      "source": "artifact:David-Li0406/Preference-Leakage",
+      "target": "arxiv-2502.01534",
+      "basis": "explicit",
+      "evidence_ids": [
+        "arxiv-2502.01534-ev-0025"
+      ],
+      "artifact": {
+        "repo": "David-Li0406/Preference-Leakage",
+        "commit": "d6f7fcec4b8719c4b0a87c9b72548b2edb22a8c9",
+        "commit_date": "2025-05-22T21:50:02Z",
+        "path": null,
+        "attribution": "official release named in the paper (v1-v3)",
+        "license": "none (no licence file at this commit; GitHub API reports no licence)",
+        "checked_at": "2026-11-22",
+        "archived": false
+      },
+      "note": "README calls it the official repository of the paper; it has training, evaluation and analysis directories and configs. Not renamed."
     }
   ]
 }

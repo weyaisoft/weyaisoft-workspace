@@ -605,6 +605,11 @@ class PapersTest(unittest.TestCase):
         out = run("validate")
         self.assertEqual([p for p in out["data"]["problems"] if "claim" in p or "link" in p], [])
 
+    def test_claim_pack_shows_code_releases(self):
+        pack = run("papers", "HNSW hierarchy high dimensional")["data"]
+        repos = {c["repo"] for item in pack["claims"] for c in item.get("code", [])}
+        self.assertIn("https://github.com/nmslib/hnswlib", repos)
+
     def test_claim_search_hybrid_and_low_coverage(self):
         import eprofiles as ep
         import research_papers as rp

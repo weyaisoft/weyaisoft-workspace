@@ -396,6 +396,36 @@
       "summary": "The strongest improvement over NSW, almost three orders of magnitude, is on wiki-8 with JS divergence.",
       "quote": "The strongest enhancement over NSW, almost by 3 orders of magnitude is observed for the dataset with the lowest dimensionality, the wiki-8 with JS-divergence.",
       "limitations": []
+    },
+    {
+      "id": "arxiv-1603.09320-ev-0040",
+      "url": "https://arxiv.org/abs/1603.09320v4",
+      "basis": "explicit",
+      "attribution": "Paper authors (Yu. A. Malkov, D. A. Yashunin), arXiv v4",
+      "locator": "Section 5 (comparison setup)",
+      "summary": "HNSW implementation is distributed in nmslib and as an external header-only C++ library with incremental index construction (footnote 2).",
+      "quote": "An implementation of the Hierarchical NSW algorithm presented in this paper is also distributed as a part of the open source nmslib library1 together with an external C++ memory-efficient headeronly version with support for incremental index construction2.",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-1603.09320-ev-0041",
+      "url": "https://arxiv.org/abs/1603.09320v4",
+      "basis": "explicit",
+      "attribution": "Paper authors (Yu. A. Malkov, D. A. Yashunin), arXiv v4",
+      "locator": "Footnote 2",
+      "summary": "URL of the header-only HNSW release in v4.",
+      "quote": "2 https://github.com/nmslib/hnsw",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-1603.09320-ev-0042",
+      "url": "https://arxiv.org/abs/1603.09320v3",
+      "basis": "explicit",
+      "attribution": "Paper authors (Yu. A. Malkov, D. A. Yashunin), arXiv v3",
+      "locator": "Footnote 2",
+      "summary": "URL of the external HNSW release in v3 (older owner/name).",
+      "quote": "2 https://github.com/yurymalkov/hnsw",
+      "limitations": []
     }
   ],
   "claims": [
@@ -838,5 +868,28 @@
       "questions": []
     }
   ],
-  "links": []
+  "links": [
+    {
+      "relation": "implements",
+      "source": "artifact:nmslib/hnswlib",
+      "target": "arxiv-1603.09320",
+      "basis": "explicit",
+      "evidence_ids": [
+        "arxiv-1603.09320-ev-0040",
+        "arxiv-1603.09320-ev-0041",
+        "arxiv-1603.09320-ev-0042"
+      ],
+      "artifact": {
+        "repo": "nmslib/hnswlib",
+        "commit": "ca426729609b3221563047ceb269cc1213e0d376",
+        "commit_date": "2026-09-14T11:48:05Z",
+        "path": null,
+        "attribution": "official release named in the paper (v3, v4)",
+        "license": "Apache-2.0 (LICENSE at this commit: 'Apache License Version 2.0, January 2004')",
+        "checked_at": "2026-11-22",
+        "archived": false
+      },
+      "note": "Header-only C++ HNSW implementation with Python bindings, insertions and updates (README). The paper's URLs github.com/yurymalkov/hnsw (v3) and github.com/nmslib/hnsw (v4) both redirect (301) to nmslib/hnswlib. The nmslib release named in v1-v4 is not linked: v3/v4 give github.com/searchivarius/nmslib, which returns 404 today (no redirect)."
+    }
+  ]
 }
