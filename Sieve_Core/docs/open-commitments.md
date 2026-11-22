@@ -55,6 +55,14 @@
             waiting read-back wasn't taken as a yes (10 of 15 missed). The judge now reads a plain instruction that
             takes up the agent's offer and changes nothing as needing no read-back, and insistence as a yes. Scored
             live: 55 of 55 on the new cases, 40 of 40 on wordings it hadn't seen (was 27 of 40).
+      - [x] A go-ahead on work already confirmed needs no fresh read-back (2026-11-22). Found live: the owner
+            confirmed a read-back, the agent reported the work settled and waited for "build it", and the owner's
+            go-ahead was read as a new approval, so the owner confirmed four times. The judge is now told whether a
+            read-back was confirmed earlier in the session, and confirms a go-ahead on work the agent's reply says is
+            already confirmed (never on a proposal still open); the code accepts that confirm only after an earlier
+            confirmed read-back. Scored live, 5 runs each: 15 of 15 go-aheads, 30 of 30 that must not confirm, and
+            no firing case lost apart from the known "only 2?" miss. The wider question, a better method than asking
+            again and again, is next with the owner.
       - [x] A sub-agent's or background task's notice is not the owner speaking (2026-11-21, 2026-11-22). It asks for no
             read-back and confirms none (`readback.not_owner`), and it no longer ends the agent's reply in the
             transcript, so the owner's next answer is judged against the whole reply, including what came before the

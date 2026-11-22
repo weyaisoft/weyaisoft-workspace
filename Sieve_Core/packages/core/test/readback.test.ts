@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../src/hook.js";
 import { loadConfig } from "../src/config.js";
-import { readOnly, readOnlyPowerShell } from "../src/parts/readback.js";
+import { isPending, onPrompt, readOnly, readOnlyPowerShell } from "../src/parts/readback.js";
+import { judgeInput } from "../src/judge.js";
 
 let project: string;
 let transcript: string;
@@ -158,6 +159,42 @@ describe("the read-back", () => {
     expect((await tool(EDIT)).permissionDecision).toBe("deny");
   });
 
+  // Found live, 2026-11-22: the owner confirmed a read-back, the agent then reported it settled and waited for "build
+  // it", and the owner's go-ahead ("3 confirmations for you to build what i have asked") was read as a new approval,
+  // so a fourth read-back was asked for. The judge may now confirm a go-ahead on work already confirmed in the session
+  // without a fresh read-back; with nothing confirmed earlier, its confirm still needs one.
+  describe("a go-ahead on work the owner already confirmed", () => {
+    const SETTLED = "Settled. Both decisions are on record. Nothing is built yet; say \"build it\" when you want it made.";
+    const folder = () => join(project, ".sieve", "state", "A");
+    const config = () => loadConfig(project, env);
+    const at = "2026-11-22T00:00:00.000Z";
+
+    it("goes ahead, with no fresh read-back, when a read-back was confirmed earlier in the session", () => {
+      mkdirSync(folder(), { recursive: true });
+      onPrompt(config(), folder(), QUESTIONS, "1 yes", at, "answer");
+      onPrompt(config(), folder(), "Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\nConfirm?", "yes", at, "confirm");
+      const told = onPrompt(config(), folder(), SETTLED, "3 confirmations for you to build what i have asked", at, "confirm");
+      expect(told).toContain("go-ahead");
+      expect(told).not.toContain("Read-back:");
+      expect(isPending(folder())).toBe(false);
+      const state = JSON.parse(readFileSync(join(folder(), "readback.json"), "utf8"));
+      expect(state.confirmed.at(-1).readback).toBe(SETTLED);
+    });
+
+    it("still asks for a read-back when nothing was confirmed earlier", () => {
+      mkdirSync(folder(), { recursive: true });
+      const told = onPrompt(config(), folder(), SETTLED, "build it", at, "confirm");
+      expect(told).toContain("Read-back:");
+      expect(isPending(folder())).toBe(true);
+    });
+
+    it("tells the judge so, and the judge's instructions say when a go-ahead confirms", () => {
+      expect(judgeInput(SETTLED, "build it", false, [], true)).toContain("already confirmed a read-back earlier in this session: yes");
+      expect(judgeInput(SETTLED, "build it", false)).toContain("already confirmed a read-back earlier in this session: no");
+      expect(config().instructions("judge-readback")).toMatch(/already confirmed/);
+    });
+  });
+
   it("keeps the owner's words and the confirmed read-back whole, however long", async () => {
     agentSaid(QUESTIONS);
     const answer = `yes go ahead ${"and also this ".repeat(60)}END`;
@@ -252,8 +289,8 @@ describe("when the read-back fires", () => {
   // The judge-only cases are scored live against the model (scratch score-judge.mjs); here, only that each is well formed.
   it("has judge-only cases that each name a reply the file has", () => {
     const judgeCases = (CASES as unknown as { judge: Record<string, unknown> }).judge;
-    const groups = Object.entries(judgeCases).filter(([k]) => k !== "what") as [string, [string, string][]][];
-    expect(groups.map(([k]) => k).sort()).toEqual(["confirms", "fires", "not_confirms", "quiet"]);
+    const groups = Object.entries(judgeCases).filter(([, v]) => Array.isArray(v)) as [string, [string, string][]][];
+    expect(groups.map(([k]) => k).sort()).toEqual(["confirms", "fires", "go_ahead_confirms", "go_ahead_not_confirms", "not_confirms", "quiet"]);
     for (const [, list] of groups) for (const [reply, prompt] of list) expect(typeof CASES.replies[reply], `${reply} -> ${prompt}`).toBe("string");
   });
 

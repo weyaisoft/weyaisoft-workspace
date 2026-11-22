@@ -29,9 +29,10 @@ export interface Offered {
   description: string;
 }
 
-export function judgeInput(before: string, prompt: string, pending: boolean, skills: Offered[] = []): string {
+export function judgeInput(before: string, prompt: string, pending: boolean, skills: Offered[] = [], confirmedBefore = false): string {
   const lines = [
     `A read-back is waiting for the owner's confirmation: ${pending ? "yes" : "no"}.`,
+    `The owner already confirmed a read-back earlier in this session: ${confirmedBefore ? "yes" : "no"}.`,
     "The end of the agent's last reply:",
     "<<<",
     before || "(none)",
@@ -63,12 +64,13 @@ export async function judge(
   pending: boolean,
   options: Omit<CallOptions, "system" | "user" | "maxTokens" | "accept">,
   skills: Offered[] = [],
+  confirmedBefore = false,
 ): Promise<Judged> {
   const system = skills.length ? `${config.instructions("judge-readback").trimEnd()}\n\n${config.instructions("judge-skills")}` : config.instructions("judge-readback");
   const result = await callRole(config, "judge", {
     ...options,
     system,
-    user: judgeInput(before, prompt, pending, skills),
+    user: judgeInput(before, prompt, pending, skills, confirmedBefore),
     // Room for models that think before answering; the answer itself is one word (and a skills line when offered).
     accept: (text) => parseDecision(text) !== null,
   });

@@ -15,7 +15,9 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    question with the answer it will act on, and asks the owner to confirm before acting. This happens every time, not
    only when a "yes" is vague or covers several questions. (Since 2026-11-22: a plain instruction that takes up
    something the agent offered and changes nothing needs no read-back, and insisting on a waiting read-back confirms
-   it; see `judge.md`.)
+   it; and once the owner has confirmed a read-back in the session, a go-ahead on work the agent reports already
+   confirmed ("say build it when you want it made", then "build it") confirms too, with no fresh read-back; see
+   `judge.md`.)
 2. **A partial answer stays partial.** "No, I meant only questions 3 and 2" approves those two. The rest stay open
    and still need a decision.
 3. **Each confirmed question is linked directly to its decision,** with who decided and the owner's exact words.

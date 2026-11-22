@@ -62,6 +62,11 @@ export function approvedItems(config: Config, readback: string): number {
   return readback.split("\n").filter((line) => item.test(line) && !open.test(line)).length;
 }
 
+/** Whether the owner has confirmed a read-back earlier in this session. */
+export function confirmedBefore(folder: string): boolean {
+  return load<ReadbackState>(file(folder), structuredClone(EMPTY)).confirmed.length > 0;
+}
+
 /** Whether a read-back is waiting for the owner's yes in this session. */
 export function isPending(folder: string): boolean {
   return load<ReadbackState>(file(folder), structuredClone(EMPTY)).pending !== null;
@@ -98,12 +103,16 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
   const shown = pattern(config, "readback.mark").test(before);
   let does = decision ?? patternDecision(config, before, prompt);
   // A yes with no read-back to confirm answers whatever was asked; after a read-back, anything but a yes or a
-  // question of the owner's own asks for the read-back again.
-  if (does === "confirm" && !shown) does = "answer";
+  // question of the owner's own asks for the read-back again. One exception, from the judge only: a go-ahead on work
+  // the agent reports the owner already confirmed (found live, 2026-11-22: a fourth read-back was asked for), which
+  // needs a read-back confirmed earlier in this session.
+  const goAhead = does === "confirm" && !shown && decision === "confirm" && state.confirmed.length > 0;
+  if (does === "confirm" && !shown && !goAhead) does = "answer";
   if (does === "other" && shown) does = "answer";
   if (does === "confirm") {
     state.confirmed.push({ readback: before, owner: prompt, at: now });
     save(file(folder), { ...state, pending: null });
+    if (goAhead) return "The owner gave the go-ahead on work they already confirmed. Do that work now, exactly as it was confirmed; ask for no further read-back.";
     const several = approvedItems(config, before) > 1 ? " Several items are approved: when you report, say which item (by its number) each change is for." : "";
     return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several}`;
   }

@@ -104,7 +104,7 @@ const PARTS: Record<string, Part> = {
       }
       let decision;
       if (c.settings.readback.enabled && c.settings.readback.judge) {
-        const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.skills?.offer);
+        const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.skills?.offer, readback.confirmedBefore(folder));
         ctx.calls.push(judged.result);
         decision = judged.decision ?? undefined;
         if (ctx.skills) ctx.skills.suggested = judged.skills;

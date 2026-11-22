@@ -9,7 +9,8 @@
     "done": "I've added the cache module and the tests pass.",
     "offer": "The app has stopped, so your link to it won't connect now. To open it, run the app command, or tell me to start it and I will.",
     "offer_change": "The report is ready. Tell me to commit it and I will, or say if you want changes first.",
-    "readback_single": "Read-back:\n1. Start the app: you said \"start it\".\n   Approving this will: run the app in the background; change no files.\nShall I start it?"
+    "readback_single": "Read-back:\n1. Start the app: you said \"start it\".\n   Approving this will: run the app in the background; change no files.\nShall I start it?",
+    "settled": "Settled. A new repo starts with every skill check off, except the documents check, which starts on as a warning. Both decisions are on record. Nothing is built yet; say \"build it\" when you want it made."
   },
   "fires": [
     [
@@ -239,6 +240,20 @@
     "not_confirms": [
       ["readback_single", "wait, use port 8000"],
       ["readback_single", "why does it need to run in the background?"]
+    ],
+    "after_confirmed": "Run with a read-back confirmed earlier in the session. Found live, 2026-11-22: the owner's go-ahead on work already confirmed and reported settled was read as a new approval, and a fourth read-back was asked for.",
+    "go_ahead_confirms": [
+      ["settled", "build it"],
+      ["settled", "jesus this is getting stupid 3 confirmations for you to fucking build what i have asked"],
+      ["settled", "ok go"]
+    ],
+    "go_ahead_not_confirms": [
+      ["settled", "build it, but leave out the publish check"],
+      ["settled", "what would building it involve?"],
+      ["offer_change", "commit it"],
+      ["questions", "yes go ahead"],
+      ["one_question", "yes"],
+      ["proposal", "go"]
     ]
   }
 }
