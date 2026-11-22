@@ -316,6 +316,9 @@ class CasRefreshTests(unittest.TestCase):
         # REQ-0007: the agent's capsules, which every world takes in after its own (dev_store.agent_seed).
         for path in support.json_in(support.ROOT / dev_store.AGENT):
             self.write(path.relative_to(support.ROOT).as_posix(), json.loads(path.read_text(encoding="utf-8")))
+        # REQ-0010 step 4: the world's Platform settings, which every world takes in after the agent's (dev_store.platform_seed).
+        for path in support.json_in(support.ROOT / dev_store.PLATFORM_PACKAGE):
+            self.write(path.relative_to(support.ROOT).as_posix(), json.loads(path.read_text(encoding="utf-8")))
         build = self.package / "crates/capsule-store/build.rs"
         build.parent.mkdir(parents=True, exist_ok=True)
         build.write_bytes((support.STORE / "build.rs").read_bytes())
@@ -1183,10 +1186,10 @@ class CatalogueStepTests(unittest.TestCase):
         # The one-command start republishes through the same fake build and CLI.
         output = self.start_cas()
         self.assertEqual(len(self.publishes()), 1)
-        # The world was loaded at revision 0 and took packages/agent in at 1 (dev_store.load).
+        # The world was loaded at revision 0, took packages/agent in at 1 and packages/platform at 2 (dev_store.load).
         self.assertEqual([("catalogues" in c, c["base_world_revision"]) for c in self.host.changes],
-                         [(True, 1), (True, 2), (True, 3), (True, 4), (True, 5), (True, 6), (True, 7), (True, 8), (True, 9),
-                          (True, 10), (True, 11), (True, 12), (True, 13), (True, 14), (False, 15)])
+                         [(True, 2), (True, 3), (True, 4), (True, 5), (True, 6), (True, 7), (True, 8), (True, 9), (True, 10),
+                          (True, 11), (True, 12), (True, 13), (True, 14), (True, 15), (False, 16)])
         self.assertEqual(self.host.capsules[NAV]["values"]["layout.thickness"], 248)
         self.assertIn("CAS refresh stepped the setting catalogue", output)
 
@@ -1225,7 +1228,8 @@ class CatalogueStepTests(unittest.TestCase):
         _, core = self.host.held("capsuleer/core@1")
         self.assertEqual(core["version"], self.host.shipped_core()["version"])
         (cas,) = self.host.changes
-        self.assertEqual(cas["base_world_revision"], 2, "the CAS set follows the adoption's revision")
+        # Loaded at 0, packages/agent at 1, packages/platform at 2 (dev_store.load), the adoption at 3.
+        self.assertEqual(cas["base_world_revision"], 3, "the CAS set follows the adoption's revision")
         self.assertIn(MAP_TREE, [entry["capsule"]["id"] for entry in cas["put"]])
         self.assertIn(MAP_TREE, self.host.capsules)
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")

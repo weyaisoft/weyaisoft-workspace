@@ -5,7 +5,7 @@
 // size, and its relations to the drawn capsules it is connected to or names, never all pairs (capsuleer-schemas
 // README, Units). Values are exact decimal strings, as the runtime reads a decimal; nine places is the engine's limit.
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { setting, type AppImage } from './image'
+import { relationsBound, setting, type AppImage } from './image'
 import type { CapsuleBox } from './App'
 import { box, decimal, relation, type Box, type Point, type Relation } from './relation'
 
@@ -16,8 +16,6 @@ export interface LayoutBox {
   corners: { top_left: Point; top_right: Point; bottom_left: Point; bottom_right: Point }
   fraction: Box; screen: { width: string; height: string }; relations: Relation[]
 }
-// The most entries a list value may declare (value-types.schema.json max_items), which layout.box's relations declare.
-const MAX_RELATIONS = 1024
 
 const point = (x: number, y: number): Point => ({ x: decimal(x), y: decimal(y) })
 
@@ -64,7 +62,7 @@ export function layoutBoxes(image: AppImage, boxes: CapsuleBox[], screen: { widt
       fraction: { x: fraction(own.x, screen.width), y: fraction(own.y, screen.height),
         width: fraction(own.width, screen.width), height: fraction(own.height, screen.height) },
       screen: { width: decimal(screen.width), height: decimal(screen.height) },
-      relations: relations.slice(0, MAX_RELATIONS),
+      relations: relations.slice(0, relationsBound(image)),
     }]
   })
 }

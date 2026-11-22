@@ -76,6 +76,10 @@ const typedText = (core.events as { id: string; payload?: { name: string; value_
   .find(e => e.id === 'input.text')?.payload?.find(p => p.name === 'value')?.value_type
 /** The most UTF-8 bytes a text input takes: the core catalogue's input.text value, read, not copied (survey D16). */
 export const typedTextBytes = (image: AppImage | undefined): number => boundOf(image, typedText?.max_bytes) ?? Infinity
+const relations = (core.events as { id: string; payload?: { name: string; value_type: Fields }[] }[])
+  .find(e => e.id === 'layout.box')?.payload?.find(p => p.name === 'relations')?.value_type
+/** The most relations a layout.box payload carries: the core catalogue's own bound, read, not copied (survey S21). */
+export const relationsBound = (image: AppImage | undefined): number => boundOf(image, relations?.max_items) ?? Infinity
 
 export function object(value: unknown): value is Fields {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

@@ -27,7 +27,9 @@ In order, it:
    Every world then takes packages/agent/ in as a seed set of its own (agent_seed): the Agent capsule for the agent
    called claude, hidden in the contents host of the world's app root (APP_ROOTS), with its Skills and Tools
    (REQ-0007). A store made before that package existed takes it in at its next start (refresh_cas), and one that
-   took it in before a later addition to it (AGENT_ADDITIONS) takes that addition in then, once, as a set of its own;
+   took it in before a later addition to it (AGENT_ADDITIONS) takes that addition in then, once, as a set of its own.
+   Then every world takes packages/platform/ in as a set of its own (platform_seed): platform.settings, which holds the
+   world's value of each platform limit (REQ-0010); a store whose world lacks it takes it in at its next start;
 5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
 With --export FOLDER it starts nothing: it reads the running store of the world named and writes what was built in it
@@ -222,6 +224,14 @@ APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
 # world that took the package in with the addition already in it has it. Either way the store then holds the addition's
 # text, which no change set removes, so it never comes in twice, even once the agent has changed or deleted it.
 AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.claude.tools.add_input"}
+# REQ-0010 step 4 (ARC-0007 point 1): the world's Platform settings capsule, which holds the world's value of each
+# platform limit. Every new world takes packages/platform/ in as a seed set of its own after packages/agent/, the capsule
+# at the world's top level (no home); a store made before it existed takes it in once at its next start, as an
+# AGENT_ADDITIONS addition is. A store whose core adoption moved stored system limit values already holds it (the
+# adoption puts it from the same folder), so it is taken in only while the world holds no platform.settings, and never
+# refreshed: its values are the world's, changed through set_setting and undone from History.
+PLATFORM_PACKAGE = "packages/platform/"
+PLATFORM_SETTINGS = "platform.settings"
 # Who the store logs dev-store's own change sets (refresh, themes, catalogue steps, seeds) as made by: the system, not an
 # agent, since a person may undo any agent's change set from History (BRN-0147) and nobody may undo the system's, so
 # Undo can't take the platform's frame or a world's seed out (issue 862).
@@ -390,6 +400,14 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
                 continue
             print(f"CAS refresh brought in {AGENT_ADDITIONS[name]} from {AGENT}; capsules: put {len(addition['put'])}.")
             revision = stepped = revision + 1
+    if world is not None and platform_due(rows):
+        # A store made before packages/platform existed takes it in once, after everything else.
+        try:
+            apply(server, key, PLATFORM_PACKAGE + "seed", platform_seed(stepped if stepped is not None else revision))
+        except StoreError as error:
+            raise Refused(f"CAS refresh couldn't bring in {PLATFORM_PACKAGE}; store reason: {error.reason}") from None
+        print(f"CAS refresh brought in the world's Platform settings from {PLATFORM_PACKAGE}.")
+        stepped = (stepped if stepped is not None else revision) + 1
     return stepped
 
 
@@ -822,6 +840,20 @@ def agent_addition(name, base, root=ROOT):
     return change
 
 
+def platform_seed(base, root=ROOT):
+    """packages/platform/ as a seed set of its own on revision base: platform.settings, at the world's top level, and its
+    text (REQ-0010 step 4)."""
+    change = seed_change(PLATFORM_PACKAGE, root, base=base)
+    change["intent"] = f"Add the world's Platform settings from {PLATFORM_PACKAGE.rstrip('/')}"
+    return change
+
+
+def platform_due(rows):
+    """Whether a store whose owner tables are rows still has to take packages/platform/ in: its world holds no
+    platform.settings."""
+    return not any(row["id"] == PLATFORM_SETTINGS for row in rows["capsule"])
+
+
 def agent_additions_due(rows, root=ROOT):
     """The names of the AGENT_ADDITIONS a store whose owner tables are rows hasn't taken in: it holds none of their text."""
     held = {row["key"] for row in rows["text_entry"]}
@@ -857,7 +889,8 @@ def world_package(rows, loaded):
         return id == AGENT_ROOT or (id in homes and id not in seen and agents(homes[id], (*seen, id)))
     files = {}
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
-        if own(row) and not agents(row["id"]):
+        # platform.settings comes into every world from packages/platform/ (platform_seed), so an export leaves it out.
+        if own(row) and not agents(row["id"]) and row["id"] != PLATFORM_SETTINGS:
             files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
     # A list op (filter, reduce, count and the rest) pins the revision of the program it runs per item. That program is
     # written at revision 1 too, so the pin is put back to 1: the revision it reached while being built is one a seeded
@@ -1367,6 +1400,12 @@ def load(args, data, server, state, key):
     except StoreError as error:
         raise Refused(f"seeding {args.db} with {AGENT} failed: {error.reason}") from None
     print(f"Seeded {args.db} with {AGENT} at revision {revision + 1}.")
+    revision += 1
+    try:
+        apply(server, key, PLATFORM_PACKAGE + "seed", platform_seed(revision))
+    except StoreError as error:
+        raise Refused(f"seeding {args.db} with {PLATFORM_PACKAGE} failed: {error.reason}") from None
+    print(f"Seeded {args.db} with {PLATFORM_PACKAGE} at revision {revision + 1}.")
     # Marked loaded only now, so a store left without its seed is loaded again from empty on the next run.
     state["databases"][args.db] = {"loaded": True, "world": args.world}
     write_state(data, state)

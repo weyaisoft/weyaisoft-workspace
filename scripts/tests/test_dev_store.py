@@ -418,6 +418,22 @@ class DevStoreTests(unittest.TestCase):
         # The package's own files are left as they are: only the set gives the Agent its home.
         self.assertNotIn("home", json.loads((ROOT / dev_store.AGENT / "agent.claude.json").read_text(encoding="utf-8")))
 
+    def test_every_world_takes_the_platform_package_in_as_a_seed_set_of_its_own_at_its_top_level(self):
+        """REQ-0010 step 4 (ARC-0007 point 1): packages/platform's one capsule, platform.settings, comes in with no home
+        (beside the apps), kept off every page, with its text, made by dev-store; it is due only while the world lacks it."""
+        docs = [json.loads(p.read_text(encoding="utf-8")) for p in json_in(ROOT / dev_store.PLATFORM_PACKAGE)]
+        (capsule,) = [d for d in docs if d["schema"] == "capsuleer/capsule@1"]
+        (text,) = [d for d in docs if d["schema"] == "capsuleer/text@1"]
+        self.assertEqual((capsule["id"], capsule["type"], capsule["owner"], capsule["values"], "home" in capsule),
+                         ("platform.settings", {"id": "group", "version": 1}, {"kind": "system", "id": "capsuleer"},
+                          {"placement.shown": False}, False))
+        change = dev_store.platform_seed(3)
+        self.assertEqual((change["put"], change["text"], change["base_world_revision"], change["made_by"]),
+                         ([{"capsule": capsule, "replaces_revision": None}], {"en-GB": text["entries"]}, 3,
+                          {"kind": "system", "id": "dev-store"}))
+        self.assertTrue(dev_store.platform_due({"capsule": [{"id": "blank.app"}]}))
+        self.assertFalse(dev_store.platform_due({"capsule": [{"id": "blank.app"}, {"id": "platform.settings"}]}))
+
     def test_an_exported_list_op_pins_the_revision_its_exported_program_is_written_at(self):
         """FAIL-0119: a list op pins the revision of the program it runs per item. The export writes every capsule at
         revision 1, so a pin to an exported program is put back to 1, or a seeded store refuses it as a future revision
@@ -622,10 +638,12 @@ class DevStoreTests(unittest.TestCase):
 
         self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
         self.assertEqual({server.rstrip("/") for server, _, _ in self.host.requests}, {SERVER})
-        # REQ-0007: after the load the world takes packages/agent in as one change set of its own; then the job queue is
-        # started again with the admin key, and no other store function is called.
-        self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], ["apply_change_set", "kick_jobs"])
+        # REQ-0007: after the load the world takes packages/agent in as one change set of its own, then (REQ-0010 step 4)
+        # packages/platform as another; then the job queue is started again with the admin key, and no other store
+        # function is called.
+        self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], ["apply_change_set", "apply_change_set", "kick_jobs"])
         self.assertIn(f"Seeded capsuleer-dev with {dev_store.AGENT} at revision 1.", out.splitlines())
+        self.assertIn(f"Seeded capsuleer-dev with {dev_store.PLATFORM_PACKAGE} at revision 2.", out.splitlines())
 
     def test_deploy_runs_without_the_operators_convex_deployment(self):
         with mock.patch.dict(os.environ, {"CONVEX_DEPLOYMENT": "dev:someone-elses", "CONVEX_DEPLOY_KEY": "placeholder"}):
