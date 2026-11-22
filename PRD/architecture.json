@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 15,
+  "revision": 16,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -223,8 +223,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "REQ-0010 accepted; ARC-0007 still describes its revision"
+          "reviewed_revision": 4,
+          "review_note": "REQ-0010 revision 4 adds the list measurements' evidence only; its description is unchanged"
         }
       ],
       "history": [
