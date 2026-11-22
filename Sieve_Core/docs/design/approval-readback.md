@@ -17,7 +17,11 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    something the agent offered and changes nothing needs no read-back, and insisting on a waiting read-back confirms
    it; and once the owner has confirmed a read-back in the session, a go-ahead on work the agent reports already
    confirmed ("say build it when you want it made", then "build it") confirms too, with no fresh read-back; see
-   `judge.md`.)
+   `judge.md`.) **Since 2026-11-22 (owner: "why cant the readback be part of the initial response"), the read-back
+   comes first:** at the start of every session Sieve tells the agent to write any proposal or request for approval
+   as a finished read-back in that same reply (`instructions/readback-upfront.md`), including the doing itself, so
+   the owner's plain yes confirms it in one round. An answer that changes, adds to or only partly approves it is still
+   read back after it, as above.
 2. **A partial answer stays partial.** "No, I meant only questions 3 and 2" approves those two. The rest stay open
    and still need a decision.
 3. **Each confirmed question is linked directly to its decision,** with who decided and the owner's exact words.

@@ -5,7 +5,7 @@ Sieve keeps the right things in an agent's context and enforces the owner's rule
 
 | Moment | Claude Code events | Job |
 |---|---|---|
-| Before execution | SessionStart, UserPromptSubmit | Load the rules, goals and open work that apply; ask for the read-back after an answer |
+| Before execution | SessionStart, UserPromptSubmit | Load the rules, goals and open work that apply; ask for the read-back in the proposal itself, and after an answer that changes it |
 | Before tool | PreToolUse, PermissionRequest | Check the proposed action; stop one that breaks a rule; hold changes until a read-back is confirmed |
 | After tool | PostToolUse, PostToolUseFailure, PreCompact, PostCompact | Record what really happened; update state; repair what a compaction summary lost |
 | On stop | Stop, SubagentStop, SessionEnd | Check completion and unfinished commitments |

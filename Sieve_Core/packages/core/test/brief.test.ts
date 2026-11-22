@@ -69,7 +69,8 @@ describe("the brief at session start", () => {
   });
 
   it("says nothing when the buckets are empty", async () => {
-    expect(await start()).toEqual({});
+    // The session start also carries the read-back's own instruction (readback part); the brief adds nothing to it.
+    expect(JSON.stringify(await start())).not.toContain("Sieve's brief");
   });
 
   // No cap without proof (owner, 2026-11-21). Claude Code's real limit is 10,000 characters per field; past it Claude
