@@ -63,6 +63,7 @@ class Http:
         self.token = token
         self.x_token = x_token
         self.robots = {}
+        self.last_request = {}
         self.log = []
 
     def allowed(self, url):
@@ -74,6 +75,7 @@ class Http:
             rp = urllib.robotparser.RobotFileParser()
             try:
                 status, body, _ = self._raw(base + "/robots.txt")
+                self.last_request[parts.netloc] = time.monotonic()  # robots.txt counts too
                 rp.parse(body.decode("utf-8", "replace").splitlines() if status == 200 else [])
             except Budget:
                 raise
@@ -134,7 +136,17 @@ class Http:
     def get(self, url, accept=None):
         if not self.allowed(url):
             raise PermissionError("robots.txt disallows " + url)
-        return self._raw(url, accept)
+        parts = urllib.parse.urlsplit(url)
+        rp = self.robots.get(f"{parts.scheme}://{parts.netloc}")
+        delay = rp.crawl_delay(USER_AGENT) if rp else None
+        if delay:  # honour the site's Crawl-delay between our requests to that host
+            last = self.last_request.get(parts.netloc)
+            if last is not None:
+                time.sleep(max(0.0, float(delay) - (time.monotonic() - last)))
+        try:
+            return self._raw(url, accept)
+        finally:
+            self.last_request[parts.netloc] = time.monotonic()
 
     def json(self, url):
         status, body, headers = self.get(url, "application/vnd.github+json")
@@ -159,12 +171,14 @@ def github_token():
 class Store:
     """Append-only envelope log with dedup by (upstream_id, content_hash) and revision numbering."""
 
-    def __init__(self, engineer, source_id):
-        sources = json.loads((ROOT / "engineers" / engineer / "sources.json").read_text("utf-8"))
+    def __init__(self, engineer, source_id, subject="engineers"):
+        """subject: "engineers" (engineers/<id>) or "papers" (papers/<id>, collected into
+        research/collection/papers/<id>)."""
+        sources = json.loads((ROOT / subject / engineer / "sources.json").read_text("utf-8"))
         if source_id not in {s["id"] for s in sources["sources"]}:
-            raise ValueError(f"{source_id} is not in engineers/{engineer}/sources.json")
+            raise ValueError(f"{source_id} is not in {subject}/{engineer}/sources.json")
         self.engineer, self.source_id = engineer, source_id
-        self.dir = COLLECTION / engineer
+        self.dir = COLLECTION / engineer if subject == "engineers" else COLLECTION / subject / engineer
         self.path = self.dir / (source_id + ".jsonl")
         self.cursor_path = self.dir / "cursors.json"
         self.latest = {}
@@ -828,13 +842,191 @@ def x_embed(a, http, store):
     return {"stored": stored, "skipped_other_author": skipped, "unavailable": missing}
 
 
+# --- Research papers (papers/<paper_id>/sources.json) -------------------------------------------
+ARXIV_OAI = "https://oaipmh.arxiv.org/oai"  # official harvesting interface; export.arxiv.org's
+# robots.txt disallows all agents (checked 2026-11-22), so it is not used.
+ARXIV_ID_RE = re.compile(r"^(?:arXiv:)?(\d{4}\.\d{4,5})(v\d+)?$", re.I)
+PAPER_RIGHTS_NOTE = ("Raw text stays local (data/raw); commit envelopes, hashes and short quotes "
+                     "only. Licence per paper: ")
+
+
+def _xml_text(el, path, ns):
+    found = el.find(path, ns)
+    return " ".join(found.text.split()) if found is not None and found.text else None
+
+
+def _rfc2822_iso(value):
+    import email.utils
+    try:
+        return email.utils.parsedate_to_datetime(value).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError):
+        return None
+
+
+def arxiv_metadata(xml_bytes):
+    """Parse an OAI-PMH arXivRaw record: versions with dates, licence, withdrawal comments."""
+    ns = {"o": "http://www.openarchives.org/OAI/2.0/", "r": "http://arxiv.org/OAI/arXivRaw/"}
+    root = ET.fromstring(xml_bytes)
+    err = root.find("o:error", ns)
+    if err is not None:
+        raise RuntimeError(f"arXiv OAI error {err.get('code')}: {err.text}")
+    raw = root.find(".//r:arXivRaw", ns)
+    if raw is None:
+        raise RuntimeError("arXiv OAI response has no arXivRaw record")
+    versions = [{"version": v.get("version"), "date": _rfc2822_iso(_xml_text(v, "r:date", ns)),
+                 "size": _xml_text(v, "r:size", ns)} for v in raw.findall("r:version", ns)]
+    comments = _xml_text(raw, "r:comments", ns)
+    return {"id": _xml_text(raw, "r:id", ns), "title": _xml_text(raw, "r:title", ns),
+            "authors": _xml_text(raw, "r:authors", ns), "versions": versions,
+            "license": _xml_text(raw, "r:license", ns), "comments": comments,
+            "journal_ref": _xml_text(raw, "r:journal-ref", ns), "doi": _xml_text(raw, "r:doi", ns),
+            "categories": _xml_text(raw, "r:categories", ns),
+            "abstract": _xml_text(raw, "r:abstract", ns),
+            "withdrawn_signal": bool(comments and re.search(r"withdraw", comments, re.I))}
+
+
+def pdf_to_text(pdf_bytes):
+    """pdftotext (poppler) via a temp file; returns UTF-8 text bytes or raises RuntimeError."""
+    import shutil
+    import tempfile
+    exe = shutil.which("pdftotext")
+    if not exe:
+        raise RuntimeError("pdftotext not found (install poppler-utils)")
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "paper.pdf"
+        src.write_bytes(pdf_bytes)
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        out = subprocess.run([exe, "-enc", "UTF-8", str(src), "-"], capture_output=True,
+                             timeout=120, creationflags=flags)
+        if out.returncode != 0:
+            raise RuntimeError("pdftotext failed: " + out.stderr.decode("utf-8", "replace"))
+        return out.stdout
+
+
+def arxiv(a, http, store):
+    """Metadata (all versions, licence, withdrawal signal) from arXiv's OAI-PMH service, then the
+    text of the requested versions (default: latest) from arxiv.org/html, falling back to the PDF
+    converted with pdftotext. robots.txt and its Crawl-delay are honoured."""
+    m = ARXIV_ID_RE.match(a.arxiv_id.strip())
+    if not m:
+        raise ValueError(f"not an arXiv id: {a.arxiv_id}")
+    aid = m.group(1)
+    url = ARXIV_OAI + "?" + urllib.parse.urlencode({
+        "verb": "GetRecord", "identifier": f"oai:arXiv.org:{aid}", "metadataPrefix": "arXivRaw"})
+    status, body, _ = http.get(url)
+    if status != 200:
+        raise RuntimeError(f"HTTP {status} for {url}")
+    meta = arxiv_metadata(body)
+    versions = meta["versions"]
+    rights = PAPER_RIGHTS_NOTE + (meta["license"] or "unknown")
+    authors = "paper-authors:" + (meta["authors"] or "unknown")
+    # The OAI response carries a responseDate, so hash the parsed record, not the raw bytes.
+    meta_bytes = json.dumps(meta, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    store.put(upstream_id=f"arxiv:{aid}:meta", canonical_url=f"https://arxiv.org/abs/{aid}",
+              actor_id=authors, kind="paper_metadata",
+              title=meta["title"], event_at=versions[0]["date"] if versions else None,
+              published_at=versions[0]["date"] if versions else None,
+              updated_at=versions[-1]["date"] if versions else None, rights=rights,
+              raw_bytes=meta_bytes, raw_ext=".json")
+    wanted = a.version or ([versions[-1]["version"]] if versions else [])
+    if a.all_versions:
+        wanted = [v["version"] for v in versions]
+    dates = {v["version"]: v["date"] for v in versions}
+    texts = []
+    for ver in wanted:
+        if ver not in dates:
+            raise ValueError(f"{aid} has no version {ver} (has {sorted(dates)})")
+        canonical = f"https://arxiv.org/abs/{aid}{ver}"
+        status, body, _ = http.get(f"https://arxiv.org/html/{aid}{ver}")
+        extra = {"arxiv_version": ver}
+        if status == 200:
+            raw, ext, extra["text_from"] = body, ".html", "arxiv-html"
+        elif status == 404:  # no HTML rendering (older papers): PDF, converted locally
+            status, pdf, _ = http.get(f"https://arxiv.org/pdf/{aid}{ver}")
+            if status != 200:
+                raise RuntimeError(f"HTTP {status} for PDF {aid}{ver}")
+            raw, ext = pdf_to_text(pdf), ".txt"
+            extra.update(text_from="arxiv-pdf+pdftotext", pdf_sha256=sha256(pdf))
+        else:
+            raise RuntimeError(f"HTTP {status} for HTML {aid}{ver}")
+        store.put(upstream_id=f"arxiv:{aid}{ver}:text", canonical_url=canonical,
+                  actor_id=authors, kind="paper_text",
+                  title=meta["title"], event_at=dates[ver], published_at=dates[ver],
+                  updated_at=None, rights=rights, raw_bytes=raw, raw_ext=ext, extra=extra)
+        texts.append({"version": ver, "from": extra["text_from"], "bytes": len(raw)})
+    return {"arxiv_id": aid, "versions": versions, "license": meta["license"],
+            "withdrawn_signal": meta["withdrawn_signal"], "texts": texts}
+
+
+OPENALEX_STABLE = ("id", "doi", "title", "type", "publication_date", "is_retracted", "language",
+                   "primary_location", "locations", "ids", "authorships", "best_oa_location",
+                   "referenced_works")
+
+
+def openalex(a, http, store):
+    """One OpenAlex work (by DOI or OpenAlex id): venue, type, retraction flag, locations,
+    authorships and references. Volatile counts go in the envelope, not the hashed payload, so a
+    citation tick is not a new revision. Single-work lookups cost nothing without a key
+    (X-RateLimit-Cost-USD: 0, checked 2026-11-22)."""
+    key = a.work.strip()
+    if key.lower().startswith("10."):
+        key = "doi:" + key
+    status, body, _ = http.get("https://api.openalex.org/works/" +
+                               urllib.parse.quote(key, safe=":/"))
+    if status != 200:
+        raise RuntimeError(f"HTTP {status} for OpenAlex work {key}")
+    w = json.loads(body)
+    stable = {k: w.get(k) for k in OPENALEX_STABLE}
+    payload = json.dumps(stable, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    venue = ((w.get("primary_location") or {}).get("source") or {}).get("display_name")
+    store.put(upstream_id="openalex:" + w["id"].rsplit("/", 1)[-1], canonical_url=w["id"],
+              actor_id="openalex", kind="paper_index_record", title=w.get("title"),
+              event_at=None, published_at=w.get("publication_date"),
+              updated_at=w.get("updated_date"), rights="OpenAlex metadata, CC0",
+              raw_bytes=payload, raw_ext=".json",
+              extra={"is_retracted": w.get("is_retracted"), "type": w.get("type"),
+                     "venue": venue, "cited_by_count_at_collection": w.get("cited_by_count")})
+    return {"openalex_id": w["id"], "venue": venue, "type": w.get("type"),
+            "is_retracted": w.get("is_retracted"), "cited_by_count": w.get("cited_by_count")}
+
+
+CROSSREF_STABLE = ("DOI", "type", "title", "author", "container-title", "published",
+                   "published-online", "published-print", "update-to", "updated-by", "relation",
+                   "license", "URL")
+
+
+def crossref(a, http, store):
+    """One Crossref DOI record: publication type and dates, and correction/retraction notices
+    (update-to / updated-by), which is where publishers register errata and retractions."""
+    doi = a.doi.strip()
+    status, body, _ = http.get("https://api.crossref.org/works/" +
+                               urllib.parse.quote(doi, safe="/"))
+    if status != 200:
+        raise RuntimeError(f"HTTP {status} for Crossref DOI {doi}")
+    msg = json.loads(body)["message"]
+    stable = {k: msg.get(k) for k in CROSSREF_STABLE}
+    updates = (msg.get("updated-by") or []) + (msg.get("update-to") or [])
+    parts = ((msg.get("published") or {}).get("date-parts") or [[]])[0]
+    payload = json.dumps(stable, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    store.put(upstream_id="crossref:" + doi.lower(), canonical_url="https://doi.org/" + doi,
+              actor_id="crossref", kind="paper_registry_record",
+              title=(msg.get("title") or [None])[0], event_at=None,
+              published_at="-".join(f"{p:02d}" for p in parts) or None, updated_at=None,
+              rights="Crossref metadata (facts)", raw_bytes=payload, raw_ext=".json",
+              extra={"updates": [{"type": u.get("type"), "DOI": u.get("DOI")} for u in updates],
+                     "referenced_by_count_at_collection": msg.get("is-referenced-by-count")})
+    return {"doi": doi, "type": msg.get("type"), "updates": updates}
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sub = p.add_subparsers(dest="adapter", required=True)
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--engineer", required=True)
+    who = common.add_mutually_exclusive_group(required=True)
+    who.add_argument("--engineer")
+    who.add_argument("--paper", help="paper id (papers/<id>/sources.json)")
     common.add_argument("--source", required=True, help="source id from sources.json")
     common.add_argument("--max-requests", type=int, default=None,
                         help="optional request budget; default: none (server rate limits apply)")
@@ -896,6 +1088,14 @@ def main():
     xe.add_argument("--posts-from", help="file with one post URL or id per line")
     xe.add_argument("--handle", action="append", required=True,
                     help="the engineer's verified X handle(s); posts by others are skipped")
+    ax = sub.add_parser("arxiv", parents=[common], help="arXiv metadata (OAI-PMH) + version text")
+    ax.add_argument("--arxiv-id", required=True)
+    ax.add_argument("--version", action="append", help="e.g. v2; repeatable (default: latest)")
+    ax.add_argument("--all-versions", action="store_true")
+    oa = sub.add_parser("openalex", parents=[common], help="one OpenAlex work by DOI or W-id")
+    oa.add_argument("--work", required=True)
+    cr = sub.add_parser("crossref", parents=[common], help="one Crossref DOI record")
+    cr.add_argument("--doi", required=True)
     for name in ("feed", "page"):
         sp = sub.add_parser(name, parents=[common])
         sp.add_argument("--url", required=True)
@@ -906,7 +1106,8 @@ def main():
     a = p.parse_args()
     started = time.monotonic()
     try:
-        store = Store(a.engineer, a.source)
+        store = (Store(a.engineer, a.source) if a.engineer else
+                 Store(a.paper, a.source, subject="papers"))
         token = github_token() if a.adapter.startswith("github") else None
         http = Http(a.max_requests, token,
                     os.environ.get("X_BEARER_TOKEN") if a.adapter == "x-posts" else None)
@@ -914,7 +1115,8 @@ def main():
               "github-commits": github_commits, "github-files": github_files,
               "youtube-transcript": youtube_transcript, "lore": lore,
               "nntp-message": nntp_message, "x-posts": x_posts, "x-embed": x_embed,
-              "feed": feed, "page": page}[a.adapter]
+              "feed": feed, "page": page, "arxiv": arxiv, "openalex": openalex,
+              "crossref": crossref}[a.adapter]
         try:
             detail = fn(a, http, store)
             ok, error = True, None

@@ -32,7 +32,9 @@ A task/paper/claim and its context: target runtime, languages, hardware, scale, 
 
 Expected result: required work decomposition; existing related implementations; engineer-profile candidates per role; basis (`direct` / `adjacent` / `inferred` / `no evidence`); citations and historical changes; competing approaches; how to prototype/evaluate; clear disclosure that these are **profile-based recommendations**, not actual participation by the engineers.
 
-## Proposed future tool contracts (NOT IMPLEMENTED)
+## Proposed future tool contracts
+
+Pilot (2026-11-22): `match_research`, `match_capabilities` and `research_team` are one operation, `eprofiles_match` (task, caller-supplied roles, papers in scope): per role, engineers by tier `direct` (a record linked to an in-scope paper by implements/uses/evaluates/replicates/extends), `adjacent` (records retrieved for the role) or `no_evidence`, with record ids and verification status; no numeric rating. `match_explain` is `paper-trace`/`trace` on the cited ids. `match_feedback` is the existing `eprofiles_record_decision`. The list below is the original proposal.
 
 - `eprofiles_match_research(paper_or_claim_id, task, constraints, as_of, max_chars)`
 - `eprofiles_match_capabilities(task, constraints, max_chars)`

@@ -5,7 +5,7 @@ description: Investigate software engineering and computing research papers, the
 
 # E-Profiles paper researcher
 
-**This skill documents the proposed research workflow. Paper tools are not yet implemented.**
+**Live (pilot):** `python tools/papers.py add --arxiv <id>` collects metadata, versions and text; claims are extracted with `research/extract/PAPER-BRIEF.md` and built with `python research/extract/build_records.py --paper <id>`; agents read them through MCP `eprofiles_papers` or CLI `papers` / `paper-trace`.
 
 Read `AGENTS.md`, `docs/EVIDENCE.md`, `docs/COLLECTORS.md`, `docs/PAPER-INTELLIGENCE.md`, and `research/PAPER-IMPLEMENTATION-PILOT.md`.
 
@@ -20,4 +20,4 @@ When a technical method or paper is under investigation:
 7. Before proposing new collector or records, inspect current GitHub/feed collectors, shared envelope and schemas to avoid duplicate infrastructure.
 8. Return concise evidence, links, unknowns and exact reproducibility gaps. Conduct small prove-or-fail experiments first.
 
-Do not issue nonexistent `eprofiles_papers_*` commands. They are future capabilities listed in the research brief. Use existing tools for accessible evidence until implemented and tested.
+Only `eprofiles_papers` and `eprofiles_match` exist; the other operation names in the research brief are proposals.

@@ -84,7 +84,7 @@ Start with Theo and Poteto. Find a small set of attributable, high-signal decisi
 
 ## Planned extension: research papers and implementer matching
 
-Requirements have been proposed (not implemented) for first-class research papers, testable claims, implementation artifacts, study evolution, contradictory evidence and matching the research to relevant engineer profiles:
+Requirements for first-class research papers, testable claims, implementation artifacts, study evolution, contradictory evidence and matching research to engineer profiles. A pilot slice is live (6 papers; `papers`, `paper-trace`, `match` in the CLI; `eprofiles_papers`, `eprofiles_match` over MCP); status and measurements in the pilot doc:
 
 - [Research paper intelligence](docs/PAPER-INTELLIGENCE.md)
 - [Research-to-engineering matching](docs/RESEARCH-TO-ENGINEERING.md)
@@ -92,4 +92,4 @@ Requirements have been proposed (not implemented) for first-class research paper
 - [Paper research skill](.agents/skills/eprofiles-paper-research/SKILL.md)
 - [Paper matching skill](.agents/skills/eprofiles-paper-match/SKILL.md)
 
-The proposed paper/MCP operations are **not live**; agents should integrate them with existing collectors, the evidence model, E-Profiles consultation tools, and the existing experimentation discipline rather than creating a parallel system.
+Operations not listed as live in the pilot status table are **not live**. The pilot reuses the existing collectors, envelopes, quote-checked record builder, validation, retrieval and MCP server rather than a parallel system.

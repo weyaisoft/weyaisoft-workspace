@@ -140,6 +140,30 @@ TOOLS = [
          "decision_id": {"type": "string", "description": "Set to report an outcome later"},
          "outcome": {"type": "string"},
          "metrics": {"type": "object"}}}},
+    {"name": "eprofiles_papers",
+     "description": "Research-paper claims for a method or question: each claim's conditions, "
+                    "source status (preprint/peer-reviewed/retracted), basis, effectiveness "
+                    "(observed = authors' own measurement; validated = independently replicated), "
+                    "version changes, and challenges from other papers (shown first). "
+                    "'insufficient-evidence' when nothing matches. Pass id instead of query for "
+                    "full provenance of a paper or claim.",
+     "inputSchema": {"type": "object", "properties": {
+         "query": {"type": "string"}, "id": {"type": "string",
+                                             "description": "paper or claim id to trace"},
+         "as_of": AS_OF_PROP,
+         "max_chars": {"type": "integer", "default": 6000, "minimum": 0}}}},
+    {"name": "eprofiles_match",
+     "description": "Which researched engineers' attributable work fits each implementation role "
+                    "of a task or paper: tier direct (linked to the paper), adjacent (similar "
+                    "recorded work) or no evidence, with record ids. Suggests profiles to consult, "
+                    "never participation or endorsement; no fame ranking.",
+     "inputSchema": {"type": "object", "required": ["task"], "properties": {
+         "task": {"type": "string"},
+         "roles": {"type": "array", "items": {"type": "string"},
+                   "description": "Implementation roles you decomposed the task into"},
+         "papers": {"type": "array", "items": {"type": "string"},
+                    "description": "Paper ids in scope (see eprofiles_papers)"},
+         "engineers": ENGINEERS_PROP, "as_of": AS_OF_PROP}}},
     {"name": "eprofiles_request_gap",
      "description": "Ask E-Profiles researchers to cover a question it could not answer (local "
                     "log).",
@@ -193,6 +217,16 @@ def call_tool(name, args):
         return advisor.wwtd(args["decision"], researched, args.get("constraints") or [],
                             args.get("exclude") or [], args.get("as_of"),
                             args.get("max_questions"))
+    if name in ("eprofiles_papers", "eprofiles_match"):
+        import research_papers as rp
+        if name == "eprofiles_match":
+            return rp.match(args["task"], args.get("roles"), args.get("papers"),
+                            args.get("engineers"), args.get("as_of"))
+        if args.get("id"):
+            return rp.trace(args["id"])
+        if not args.get("query"):
+            raise ValueError("give query or id")
+        return rp.search(args["query"], args.get("as_of"), int(args.get("max_chars", 6000)))
     if name == "eprofiles_record_decision":
         return advisor.record_decision(args)
     if name == "eprofiles_request_gap":

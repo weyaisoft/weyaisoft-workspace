@@ -538,5 +538,73 @@ class NntpMessageTest(unittest.TestCase):
                 collect.COLLECTION, collect.RAW = old
 
 
+ARXIV_RAW = b"""<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><GetRecord><record><metadata>
+<arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/"><id>2401.00001</id>
+<version version="v1"><date>Mon, 1 Jan 2024 10:00:00 GMT</date><size>10kb</size></version>
+<version version="v2"><date>Tue, 2 Jul 2024 10:00:00 GMT</date><size>1kb</size></version>
+<title>A  Paper</title><authors>A. One, B. Two</authors>
+<comments>This paper has been withdrawn by the authors</comments>
+<license>http://creativecommons.org/licenses/by/4.0/</license>
+<abstract>We   show X.</abstract></arXivRaw></metadata></record></GetRecord></OAI-PMH>"""
+
+
+class PapersTest(unittest.TestCase):
+    def test_arxiv_metadata_versions_and_withdrawal(self):
+        m = collect.arxiv_metadata(ARXIV_RAW)
+        self.assertEqual([v["version"] for v in m["versions"]], ["v1", "v2"])
+        self.assertEqual(m["versions"][1]["date"], "2024-07-02T10:00:00Z")
+        self.assertTrue(m["withdrawn_signal"])
+        self.assertEqual((m["title"], m["abstract"]), ("A Paper", "We show X."))
+        err = b'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><error code="idDoesNotExist">x</error></OAI-PMH>'
+        with self.assertRaises(RuntimeError):
+            collect.arxiv_metadata(err)
+
+    def test_store_for_papers_uses_its_own_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = collect.COLLECTION, collect.RAW
+            collect.COLLECTION, collect.RAW = Path(tmp) / "c", Path(tmp) / "r"
+            try:
+                store = collect.Store("arxiv-1603.09320", "arxiv-1603.09320-arxiv", subject="papers")
+                store.put(upstream_id="a", canonical_url="https://arxiv.org/abs/1", actor_id="x",
+                          kind="paper_text", title=None, event_at=None, published_at=None,
+                          updated_at=None, rights="r", raw_bytes=b"t", raw_ext=".txt")
+                self.assertTrue((Path(tmp) / "c" / "papers" / "arxiv-1603.09320").exists())
+                with self.assertRaises(ValueError):
+                    collect.Store("arxiv-1603.09320", "theo-source-02", subject="papers")
+            finally:
+                collect.COLLECTION, collect.RAW = old
+
+    def test_link_and_claim_rules(self):
+        import research_papers as rp
+        import eprofiles as ep
+        rp.reset_cache()
+        data = rp.load()
+        ok_art = {"artifact": {"repo": "o/r", "commit": "abc"}}
+        self.assertTrue(rp.resolves("artifact:o/r", ep.find_record, ok_art))
+        self.assertFalse(rp.resolves("artifact:o/r", ep.find_record, {}))
+        self.assertTrue(rp.resolves("experiment:E8", ep.find_record))
+        self.assertFalse(rp.resolves("experiment:E999", ep.find_record))
+        self.assertTrue(rp.resolves("antirez-dec-0009", ep.find_record))
+        self.assertFalse(rp.resolves("nobody-dec-0001", ep.find_record))
+        # 'validated' without independent replication is rejected (peer review is not proof)
+        pid = next(iter(data["papers"]), None)
+        if pid:
+            fake = {"id": pid + "-claim-9999", "paper_id": pid, "basis": "demonstrated-experiment",
+                    "effectiveness": "validated", "replication": "code-available",
+                    "evidence_ids": [], "versions": []}
+            data["claims"][fake["id"]] = fake
+            try:
+                problems = rp.validate(ep.find_record)
+                self.assertTrue(any("needs replication" in p for p in problems))
+                self.assertTrue(any(fake["id"] + ": no evidence_ids" in p for p in problems))
+            finally:
+                rp.reset_cache()
+
+    def test_repository_papers_validate(self):
+        out = run("validate")
+        self.assertEqual([p for p in out["data"]["problems"] if "claim" in p or "link" in p], [])
+
+
 if __name__ == "__main__":
     unittest.main()

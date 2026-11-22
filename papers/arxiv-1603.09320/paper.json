@@ -1,0 +1,73 @@
+{
+  "paper_id": "arxiv-1603.09320",
+  "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+  "authors": "Yu. A. Malkov, D. A. Yashunin",
+  "ids": {
+    "arxiv": "1603.09320",
+    "doi": "10.1109/tpami.2018.2889473",
+    "openalex": "W2963469388"
+  },
+  "versions": [
+    {
+      "date": "2016-03-30T19:29:44Z",
+      "size": "1613kb",
+      "version": "v1"
+    },
+    {
+      "date": "2016-05-21T07:27:25Z",
+      "size": "1590kb",
+      "version": "v2"
+    },
+    {
+      "date": "2017-07-30T12:07:54Z",
+      "size": "2480kb",
+      "version": "v3"
+    },
+    {
+      "date": "2018-08-14T19:29:07Z",
+      "size": "2575kb",
+      "version": "v4"
+    }
+  ],
+  "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+  "published_version_date": "2020-04-01",
+  "source_status": "peer-reviewed",
+  "source_status_basis": [
+    "Crossref type journal-article in IEEE Transactions on Pattern Analysis and Machine Intelligence"
+  ],
+  "updates": [],
+  "texts": [
+    {
+      "version": "v1",
+      "from": "arxiv-pdf+pdftotext",
+      "content_hash": "sha256:e9f399b6df04993737ec4dfb40aef87648e9915a8586933e344f2ff99e5366c9",
+      "collected_at": "2026-11-22T11:45:17Z"
+    },
+    {
+      "version": "v2",
+      "from": "arxiv-pdf+pdftotext",
+      "content_hash": "sha256:3e654e0ba63f7daec8f7b7a33de1e86849026c56a3440031a58e0ab808cb389a",
+      "collected_at": "2026-11-22T11:45:48Z"
+    },
+    {
+      "version": "v3",
+      "from": "arxiv-pdf+pdftotext",
+      "content_hash": "sha256:d92906b6b4a7c09afba96f2e82b35ff998e8df9dfea7df80ef30d2255edab484",
+      "collected_at": "2026-11-22T11:46:20Z"
+    },
+    {
+      "version": "v4",
+      "from": "arxiv-pdf+pdftotext",
+      "content_hash": "sha256:74fcf84a2d529f3288b92a980f9b1ef4f1a731cad8cd2490b6c16c98f3b02378",
+      "collected_at": "2026-11-22T11:46:51Z"
+    }
+  ],
+  "built_from": [
+    "sha256:20de922a6e4ea5a6e67e9a7d80c8e71447b92013c2a370f79bd75d0615e26b24",
+    "sha256:2a48fb88677e2059eb1b6d6b8afc35a1f81e621b7d17583c2c0e52d645522983",
+    "sha256:cfc44ca62a4dd125c70c3b1f37df542153b050cb1d9597f8ade599c750666ee7"
+  ],
+  "built_at": "2026-11-22T12:01:41Z",
+  "note": "Derived from collected envelopes by tools/papers.py build; do not hand-edit. source_status says nothing about whether the paper's claims hold."
+}

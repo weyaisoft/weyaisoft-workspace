@@ -1,6 +1,19 @@
 # Fast prove-or-fail: papers, implementations and engineer matching
 
-**Status:** Work proposal for E-Profiles agents. No paper ingestion or match results are claimed here.
+**Status:** Pilot in progress. Tracking table below (updated with each commit); measurements in
+`research/EXPERIMENTS.md` E12+.
+
+## Implementation tracking
+
+| Stage | State | What exists | Evidence / measurement |
+|---|---|---|---|
+| P1 acquisition | done | `tools/papers.py add` (arXiv OAI-PMH metadata, all versions, licence, withdrawal signal; version text from arxiv.org/html or PDF via pdftotext; OpenAlex work; Crossref record for corrections/retractions). Collector envelopes under `research/collection/papers/`, raw text gitignored. | 6 papers, 15 versions, 28 requests, 106 s with arXiv's 15 s Crawl-delay honoured; rerun adds nothing (idempotent). E12. |
+| P2 claims | extracted; verification pending | `research/extract/PAPER-BRIEF.md`; specs in `research/extract/papers/`; `build_records.py --paper` rejects non-verbatim quotes; `validate` checks the four axes, versions, `validated` ⇒ independent replication. | 44 claims, 141 evidence items, 19 cross-paper links + 9 engineer/comparison links (2 Opus 5.5 extractors). Independent check: not yet run. |
+| P3 matching | first version | `eprofiles.py match` / MCP `eprofiles_match`: tiers direct / adjacent / no evidence per caller-given role. One engineer-paper implementation link (antirez, Redis vector sets HNSW). | Evaluation with negative controls: pending. |
+| P4 agent access | first version | CLI `papers`, `paper-trace`, `match`; MCP `eprofiles_papers`, `eprofiles_match`; `insufficient-evidence` result. | +1,843 chars of MCP tool schema; 6k pack holds 3 claims. Latency and quality vs `context`: pending. |
+| P5 outcome | designed | `research/experiments/pap-0001/` | Not run. |
+
+## Original proposal
 
 ## Ground rules
 

@@ -5,7 +5,7 @@ description: Match a computing research paper or proposed algorithm to evidenced
 
 # E-Profiles research-to-engineering matching
 
-**Matching MCP tools are proposed, not yet implemented. Do not pretend they are live.**
+**Live (pilot):** MCP `eprofiles_match` / CLI `python tools/eprofiles.py match <task> --role <role> --paper <paper_id>`. It returns tiers from attributable records only; you decompose the task into roles. Other operations in the docs are proposals.
 
 Read `docs/RESEARCH-TO-ENGINEERING.md`, `docs/PAPER-INTELLIGENCE.md`, and `docs/EVIDENCE.md`.
 

@@ -647,6 +647,12 @@ def validate(engineer_ids):
         elif any(all_records.values()):
             problems.append(eid + ": has records but profile status is 'unresearched'")
     problems += validate_comparisons(qindex)
+    import research_papers  # papers, claims and links (docs/PAPER-INTELLIGENCE.md)
+    research_papers.reset_cache()
+    problems += research_papers.validate(find_record)
+    for qid in {q for c in research_papers.load()["claims"].values()
+                for q in c.get("questions", [])} - set(qindex):
+        problems.append("papers: unknown question " + qid)
     summary = {}
     if VERIFY_ROUNDS.exists():
         for rnd in json_file(VERIFY_ROUNDS)["rounds"]:
@@ -762,6 +768,22 @@ def main():
     sub.add_parser("feedback", help="summary of logged decisions, outcomes and gaps")
     check = sub.add_parser("validate")
     check.add_argument("--engineer", action="append")
+    pp = sub.add_parser("papers", help="paper claims for a query, with status, conditions and "
+                                       "challenges; 'insufficient-evidence' when none match")
+    pp.add_argument("query")
+    pp.add_argument("--as-of")
+    pp.add_argument("--max-chars", type=int, default=6000)
+    pp.add_argument("--limit", type=int, default=None)
+    pt = sub.add_parser("paper-trace", help="full provenance of a paper or claim")
+    pt.add_argument("id")
+    mt = sub.add_parser("match", help="engineer profiles per implementation role, by evidence "
+                                      "tier (direct / adjacent / no evidence)")
+    mt.add_argument("task")
+    mt.add_argument("--role", action="append", help="implementation role; repeatable")
+    mt.add_argument("--paper", action="append", help="paper id in scope; repeatable")
+    mt.add_argument("--engineer", action="append")
+    mt.add_argument("--as-of")
+    mt.add_argument("--per-role", type=int, default=None)
     a = p.parse_args()
     try:
         all_ids = [e["id"] for e in index()]
@@ -813,6 +835,16 @@ def main():
                 data = fn(payload)
         elif a.command == "validate":
             data = validate(a.engineer or all_ids)
+        elif a.command in ("papers", "paper-trace", "match"):
+            import research_papers as rp
+            if a.command == "papers":
+                data = rp.search(a.query, a.as_of, a.max_chars, a.limit)
+            elif a.command == "paper-trace":
+                data = rp.trace(a.id)
+            else:
+                for eid in a.engineer or []:
+                    known(eid)
+                data = rp.match(a.task, a.role, a.paper, a.engineer, a.as_of, a.per_role)
         else:
             raise ValueError("Unrecognised command")
         out = envelope(data, all_ids, not (a.command == "validate" and data["problems"]))

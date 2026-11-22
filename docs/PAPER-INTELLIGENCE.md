@@ -52,7 +52,9 @@ Keep peer-review status separate from reproducibility and effectiveness; support
 
 Support paper v1 → revised preprint → publication → corrections → follow-up paper → open-source implementation → replication/failed replication → production findings. Preserve what was **knowable as of a date**, not just current status. Track paper version date, experiment date, publication date and discovery/collection date separately. Flag retractions/corrections in downstream agent context.
 
-## Agent operations to investigate (NOT IMPLEMENTED)
+## Agent operations to investigate
+
+Pilot mapping (2026-11-22): `papers_search`, `research_methods` and `research_challenge` are one operation, `eprofiles_papers` (query: claims with all four axes, conditions, version changes and challenges first; `insufficient-evidence` when nothing matches); `paper_trace`, `research_evolution` and `paper_implementations` are `eprofiles_papers` with `id` (full record, evidence, links both ways). `research_request_gap` is the existing `eprofiles_request_gap`. Separate tools were not added: each costs schema context in every session (two tools: +1,843 chars). The list below is the original proposal.
 
 - `eprofiles_papers_search(query, constraints, as_of, max_chars)`
 - `eprofiles_paper_trace(paper_id, version)` (claims, assumptions, source locators, corrections)
