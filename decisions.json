@@ -1,4 +1,15 @@
 {
   "schema_version": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "date": "2026-11-22",
+      "text": "data.list_items is set from logic.step_budget alone: ceiling 249,999 (the step budget's ceiling over map's 4 steps an item), default 2,499 (its default). Large items are left to logic.value_bytes and logic.memory_bytes.",
+      "why": "The owner's choice of 22 Nov (recommendation), after PR 982: the every-budget rule gave default 1,020, under Lifts' declared 1,024, and double-counted bytes the value budget already bounds",
+      "files": [
+        "evidence/BRN-0161/list-measurements.md",
+        "PRD/prd.json",
+        "PRD/architecture.json"
+      ]
+    }
+  ]
 }
