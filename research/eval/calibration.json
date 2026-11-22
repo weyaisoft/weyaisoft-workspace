@@ -304,5 +304,34 @@
    },
    "weak_relevant_share": 0.057
   }
+ },
+ "paper_claims": {
+  "computed_on": "2026-11-22",
+  "source": "research/EXPERIMENTS.md E16; research/eval/claims-v1-analysis.json (40 queries by a separate agent, 765 query-claim pairs labelled blind by 3 separate agents; chosen on odd queries, reported on even)",
+  "model": "BAAI/bge-m3",
+  "ranking": "reciprocal-rank fusion (k=60) of lexical hits and dense hits >= dense_floor",
+  "dense_floor": 0.5,
+  "rrf_k": 60,
+  "coverage_gate": 0.53,
+  "measured": {
+   "ndcg3_answerable": {
+    "dev": 0.754,
+    "test": 0.749
+   },
+   "lexical_ndcg3_answerable": {
+    "dev": 0.677,
+    "test": 0.688
+   },
+   "coverage_flag_rates": {
+    "dev": {
+     "unanswerable_flagged": "4/4",
+     "answerable_flagged": "2/16"
+    },
+    "test": {
+     "unanswerable_flagged": "4/5",
+     "answerable_flagged": "1/15"
+    }
+   }
+  }
  }
 }

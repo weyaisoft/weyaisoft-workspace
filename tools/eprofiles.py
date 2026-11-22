@@ -306,16 +306,27 @@ def _dense_corpus():
                 docs.append({"id": rec["id"], "text": json.dumps(rec, ensure_ascii=False) + " " +
                              question_text(rec, qindex)})
                 meta[rec["id"]] = (e["id"], kind, rec)
-    cid = hashlib.sha256("\n".join(d["id"] + "\t" + d["text"] for d in docs)
-                         .encode("utf-8")).hexdigest()
+    cid = corpus_id(docs)
     _DENSE_CORPUS.update(docs=docs, id=cid, meta=meta)
     return docs, cid, meta
 
 
 def _dense_scores(cfg, query):
+    docs, cid, meta = _dense_corpus()
+    return dense_search(cfg, docs, cid, query), meta
+
+
+def corpus_id(docs):
+    import hashlib
+    return hashlib.sha256("\n".join(d["id"] + "\t" + d["text"] for d in docs)
+                          .encode("utf-8")).hexdigest()
+
+
+def dense_search(cfg, docs, cid, query):
+    """{doc_id: cosine} from the embedding service for any corpus (engineer records, paper
+    claims). The service caches each corpus by id and each document's embedding by text."""
     import urllib.error
     import urllib.request
-    docs, cid, meta = _dense_corpus()
 
     def post(body, timeout):
         req = urllib.request.Request(cfg["url"] + "/search", data=json.dumps(body).encode("utf-8"),
@@ -336,7 +347,7 @@ def _dense_scores(cfg, query):
     if out.get("revision") != cfg.get("revision"):
         raise RuntimeError(f"embedding model revision {out.get('revision')} is not the "
                            f"calibrated {cfg.get('revision')}")
-    return out["scores"], meta
+    return out["scores"]
 
 
 def ranked(query, engineer_ids, kinds, limit=None, as_of=None):

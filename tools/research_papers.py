@@ -253,10 +253,15 @@ def _claim_text(c, paper):
                      c.get("claim_type") or ""])
 
 
+def dense_docs():
+    """Claim documents for the embedding service: the same text the lexical ranker indexes."""
+    data = load()
+    return [{"id": cid, "text": _claim_text(c, data["papers"].get(c["paper_id"], {}))}
+            for cid, c in sorted(data["claims"].items())]
+
+
 def rank_claims(query, as_of=None):
-    """IDF-weighted lexical ranking over claims (same tokeniser as tools/eprofiles.py). The claim
-    corpus is small (tens of records); a dense backend is not used until it is calibrated for
-    claims (the E9 threshold was measured on engineer records only)."""
+    """IDF-weighted lexical ranking over claims (same tokeniser as tools/eprofiles.py)."""
     import math
     import eprofiles as ep
     data = load()
@@ -324,17 +329,71 @@ def compact(view, score):
     return item
 
 
+def _claims_calibration():
+    import eprofiles as ep
+    try:
+        return json.loads(ep.CALIBRATION.read_text("utf-8")).get("paper_claims") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def ranked_claims(query, as_of=None):
+    """[(score, claim_id, detail)], retrieval label, best dense similarity or None.
+
+    With the embedding service (E16): reciprocal-rank fusion of lexical hits and dense hits at or
+    above the calibrated floor (better nDCG@3 than lexical on held-out queries). Without it, or
+    when the claims calibration is missing or for another model: lexical only."""
+    import eprofiles as ep
+    lex = rank_claims(query, as_of)
+    cal = _claims_calibration()
+    cfg, why = ep._dense_config()
+    dense, reason = None, why
+    if cfg and cal.get("model") == cfg.get("model") and query.strip():
+        try:
+            docs = dense_docs()
+            dense = ep.dense_search(cfg, docs, ep.corpus_id(docs), query)
+        except Exception as exc:  # service down or revision mismatch: degrade, say so
+            reason = f"dense unavailable ({type(exc).__name__}: {exc}); lexical claims"
+    elif cfg:
+        reason = "no claims calibration for the dense model; lexical claims"
+    if dense is None:
+        return ([(s, c, {"lexical_score": s}) for s, c in lex],
+                {"retrieval": "lexical-claims", "reason": reason}, None)
+    claims = load()["claims"]
+    dense = {c: s for c, s in dense.items() if c in claims and knowable(claims[c], as_of)}
+    k, floor = cal.get("rrf_k", 60), cal["dense_floor"]
+    fused, detail = {}, {}
+    for i, c in enumerate(sorted(dense, key=lambda c: -dense[c])):
+        if dense[c] >= floor:
+            fused[c] = fused.get(c, 0) + 1 / (k + i + 1)
+    for i, (s, c) in enumerate(lex):
+        fused[c] = fused.get(c, 0) + 1 / (k + i + 1)
+        detail.setdefault(c, {})["lexical_score"] = s
+    for c in fused:
+        detail.setdefault(c, {})["dense_similarity"] = round(dense.get(c, 0.0), 4)
+    order = sorted(fused, key=lambda c: (-fused[c], c))
+    best = max(dense.values(), default=None)
+    return ([(round(fused[c], 5), c, detail[c]) for c in order],
+            {"retrieval": "hybrid-claims:" + cfg["model"], "reason": None}, best)
+
+
 def search(query, as_of=None, max_chars=6000, limit=None):
-    """Claims pack within a size budget. No match -> result 'insufficient-evidence'."""
-    hits = rank_claims(query, as_of)
-    pack = {"query": query, "as_of": as_of, "result": "matches" if hits else
-            "insufficient-evidence", "claims": [], "omitted": 0}
+    """Claims pack within a size budget. No match -> 'insufficient-evidence'; matches whose best
+    dense similarity is below the calibrated coverage gate -> 'low-coverage' (E16: mostly
+    questions the collected papers do not answer; the claims are still returned)."""
+    hits, backend, best_dense = ranked_claims(query, as_of)
+    gate = _claims_calibration().get("coverage_gate")
+    result = "matches" if hits else "insufficient-evidence"
+    if hits and best_dense is not None and gate is not None and best_dense < gate:
+        result = "low-coverage"
+    pack = {"query": query, "as_of": as_of, "result": result, "claims": [], "omitted": 0}
     used = len(json.dumps(pack))
-    for score, cid in hits:
+    for score, cid, detail in hits:
         if limit is not None and len(pack["claims"]) >= limit:
             pack["omitted"] += 1
             continue
         item = compact(claim_view(cid, as_of), score)
+        item.update(detail)
         size = len(json.dumps(item, ensure_ascii=False))
         if max_chars and used + size > max_chars:
             pack["omitted"] += 1
@@ -345,8 +404,17 @@ def search(query, as_of=None, max_chars=6000, limit=None):
         pack["next"] = ("No collected paper claim matches. Do not infer a research basis; use "
                         "eprofiles_request_gap to ask for the paper, or proceed on engineering "
                         "evidence alone.")
+    elif result == "low-coverage":
+        pack["next"] = ("The collected papers probably do not address this question (best "
+                        f"semantic similarity {best_dense:.3f} < {gate}). Check each claim's "
+                        "conditions before relying on it; request the missing research with "
+                        "eprofiles_request_gap.")
     pack["budget"] = {"max_chars": max_chars, "used_chars": used, "approx_tokens": used // 4}
-    pack["retrieval"] = "lexical-claims"
+    pack["retrieval"] = backend["retrieval"]
+    if backend.get("reason"):
+        pack["retrieval_reason"] = backend["reason"]
+    if best_dense is not None:
+        pack["best_dense_similarity"] = round(best_dense, 4)
     pack["warning"] = WARNING
     return pack
 

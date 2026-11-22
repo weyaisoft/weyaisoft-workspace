@@ -5,7 +5,7 @@ description: Investigate software engineering and computing research papers, the
 
 # E-Profiles paper researcher
 
-**Live (pilot):** `python tools/papers.py add --arxiv <id>` collects metadata, versions and text; claims are extracted with `research/extract/PAPER-BRIEF.md` and built with `python research/extract/build_records.py --paper <id>`; agents read them through MCP `eprofiles_papers` or CLI `papers` / `paper-trace`.
+**Live (pilot):** `python tools/papers.py add --arxiv <id>` collects metadata, versions and text; claims are extracted with `research/extract/PAPER-BRIEF.md` and built with `python research/extract/build_records.py --paper <id>`; agents read them through MCP `eprofiles_papers` or CLI `papers` / `paper-trace`. Read `result`: `matches`, `low-coverage` (the collected papers probably do not address the question; check each claim's conditions and request the gap) or `insufficient-evidence`.
 
 Read `AGENTS.md`, `docs/EVIDENCE.md`, `docs/COLLECTORS.md`, `docs/PAPER-INTELLIGENCE.md`, and `research/PAPER-IMPLEMENTATION-PILOT.md`.
 

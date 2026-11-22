@@ -54,7 +54,7 @@ Support paper v1 → revised preprint → publication → corrections → follow
 
 ## Agent operations to investigate
 
-Pilot mapping (2026-11-22): `papers_search`, `research_methods` and `research_challenge` are one operation, `eprofiles_papers` (query: claims with all four axes, conditions, version changes and challenges first; `insufficient-evidence` when nothing matches); `paper_trace`, `research_evolution` and `paper_implementations` are `eprofiles_papers` with `id` (full record, evidence, links both ways). `research_request_gap` is the existing `eprofiles_request_gap`. Separate tools were not added: each costs schema context in every session (two tools: +1,843 chars). The list below is the original proposal.
+Pilot mapping (2026-11-22): `papers_search`, `research_methods` and `research_challenge` are one operation, `eprofiles_papers` (query: claims with all four axes, conditions, version changes and challenges first; hybrid lexical + dense ranking when the embedding service is up, lexical otherwise (E16); result `matches`, `low-coverage` when the collected papers probably do not address the question, or `insufficient-evidence` when nothing matches); `paper_trace`, `research_evolution` and `paper_implementations` are `eprofiles_papers` with `id` (full record, evidence, links both ways). `research_request_gap` is the existing `eprofiles_request_gap`. Separate tools were not added: each costs schema context in every session (two tools: +1,843 chars). The list below is the original proposal.
 
 - `eprofiles_papers_search(query, constraints, as_of, max_chars)`
 - `eprofiles_paper_trace(paper_id, version)` (claims, assumptions, source locators, corrections)

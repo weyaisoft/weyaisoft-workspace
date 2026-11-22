@@ -605,6 +605,38 @@ class PapersTest(unittest.TestCase):
         out = run("validate")
         self.assertEqual([p for p in out["data"]["problems"] if "claim" in p or "link" in p], [])
 
+    def test_claim_search_hybrid_and_low_coverage(self):
+        import eprofiles as ep
+        import research_papers as rp
+        claims = sorted(rp.load()["claims"])
+        cal = rp._claims_calibration()
+        fake = {"model": cal["model"], "url": "x"}
+        orig = ep._dense_config, ep.dense_search
+        try:
+            ep._dense_config = lambda: (fake, None)
+            # One claim far above the floor and unrelated by words: fusion must include it.
+            ep.dense_search = lambda cfg, docs, cid, q: {
+                c: (0.9 if c == claims[0] else 0.1) for c in claims}
+            hits, backend, best = rp.ranked_claims("zzqx unrelated words")
+            self.assertTrue(backend["retrieval"].startswith("hybrid-claims"))
+            self.assertEqual([h[1] for h in hits], [claims[0]])
+            self.assertEqual(rp.search("zzqx unrelated words")["result"], "matches")
+            # Lexical hits but nothing semantically close: flagged, claims still returned.
+            ep.dense_search = lambda cfg, docs, cid, q: {c: 0.2 for c in claims}
+            pack = rp.search("position bias judge")
+            self.assertEqual(pack["result"], "low-coverage")
+            self.assertTrue(pack["claims"])
+            self.assertIn("next", pack)
+            # Service failure degrades to lexical and says so.
+            def boom(*a):
+                raise OSError("down")
+            ep.dense_search = boom
+            pack = rp.search("position bias judge")
+            self.assertEqual(pack["retrieval"], "lexical-claims")
+            self.assertIn("dense unavailable", pack["retrieval_reason"])
+        finally:
+            ep._dense_config, ep.dense_search = orig
+
     def test_match_adjacent_cutoff_and_weak_matches(self):
         out = run("match", "Add an LLM-judge step for agent pull requests",
                   "--role", "design the review loop and when it stops",

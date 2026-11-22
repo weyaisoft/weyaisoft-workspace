@@ -145,7 +145,8 @@ TOOLS = [
                     "source status (preprint/peer-reviewed/retracted), basis, effectiveness "
                     "(observed = authors' own measurement; validated = independently replicated), "
                     "version changes, and challenges from other papers (shown first). "
-                    "'insufficient-evidence' when nothing matches. Pass id instead of query for "
+                    "result 'low-coverage' when the collected papers probably do not address "
+                    "the question, 'insufficient-evidence' when nothing matches. Pass id instead of query for "
                     "full provenance of a paper or claim.",
      "inputSchema": {"type": "object", "properties": {
          "query": {"type": "string"}, "id": {"type": "string",

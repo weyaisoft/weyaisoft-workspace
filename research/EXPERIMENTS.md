@@ -51,6 +51,48 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E16 — Paper-claim search: lexical vs dense vs hybrid (2026-11-22)
+
+**Question.** `eprofiles_papers` ranked claims lexically only. Does dense retrieval improve which
+claims an agent sees, and can it tell when the collected papers do not cover a question?
+
+**Setup.** A separate agent wrote 40 queries from the 8 paper titles only (30 in-scope, 5
+near-scope, 5 off-scope; `research/eval/paper-queries-v1.json`). `research/eval/build_claim_pool.py`
+pooled every lexical hit plus the dense (bge-m3) top 8 per query: 765 query-claim pairs, labelled
+blind by three separate Opus 5.5 agents (`research/eval/CLAIM-LABEL-BRIEF.md`); 24 pairs went to all
+three (22/24 exact agreement, 24/24 on relevant vs not). 31 queries have at least one
+relevant claim (30 in-scope, 1 near-scope); 9 have none. Odd queries choose, even queries report
+(`research/eval/analyse_claims_v1.py`).
+
+**Result.** nDCG@3 on answerable queries (relevant=2, partial=1):
+
+| Ranker | dev | held-out |
+|---|---|---|
+| lexical (before) | 0.677 | 0.688 |
+| dense alone | 0.648 | 0.706 |
+| hybrid: reciprocal-rank fusion of lexical hits and dense hits ≥ 0.50 (chosen) | 0.754 | 0.749 |
+
+Coverage: lexical answered 5 of the 9 unanswerable queries with claims. A single utility
+that rewarded returning nothing for them chose a hard dense gate, but that gate returned nothing
+for 3 answerable in-scope queries (q11, q14, q24): a false "no research exists". Adopted instead:
+claims are still returned, and the result is `low-coverage` when the best dense similarity is below
+0.53 (chosen on dev by flag rate difference). Flagged: dev unanswerable 4/4, answerable
+2/16; held-out unanswerable 4/5, answerable 1/15. Off-scope questions with no lexical hit and no claim
+above the dense floor still return `insufficient-evidence`.
+
+Latency (40 queries, warm service): hybrid median 114 ms (p90 124), lexical 3 ms; packs stay
+within the 6k-character budget (median 5.6k). `match` with one role: 125 ms median.
+
+**Change.** `research_papers.ranked_claims` / `search`: hybrid when the embedding service answers
+and `calibration.json` `paper_claims` matches its model; lexical otherwise (`retrieval` and
+`retrieval_reason` say which). Each claim carries `dense_similarity` and `lexical_score`; the pack
+carries `best_dense_similarity`; `result` is `matches`, `low-coverage` or `insufficient-evidence`.
+`tools/eprofiles.py` `dense_search` serves any corpus (records, claims).
+
+**Threats.** 40 queries, 61 claims, one model family for writer and labellers (separate agents).
+The pool holds only claims some system retrieved; a relevant claim neither found is invisible to
+recall. The coverage gate rests on 9 unanswerable queries.
+
 ## E15 — Tightening match's `adjacent` tier with blind relevance labels (2026-11-22)
 
 **Question.** E12 found `adjacent` too broad (8-12 of 15 engineers per agent-workflow role). Can a
