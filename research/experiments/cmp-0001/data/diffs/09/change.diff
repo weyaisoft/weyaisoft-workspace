@@ -1,0 +1,68 @@
+diff --git a/src/register.rs b/src/register.rs
+index d85c9b7..a2e636a 100644
+--- a/src/register.rs
++++ b/src/register.rs
+@@ -51,6 +51,40 @@ impl Decision {
+     }
+ }
+ 
++#[derive(Clone, Debug, Eq, PartialEq)]
++pub struct TimelineRow {
++    pub first_at: u64,
++    pub last_at: u64,
++    pub actor_id: String,
++    pub series: Series,
++    pub decisions: usize,
++}
++
++impl TimelineRow {
++    fn single(entry: &Decision) -> Self {
++        Self {
++            first_at: entry.at,
++            last_at: entry.at,
++            actor_id: entry.actor_id.clone(),
++            series: entry.series(),
++            decisions: 1,
++        }
++    }
++
++    fn append(&mut self, entry: &Decision, idle_seconds: u64) -> bool {
++        let elapsed = entry.at.checked_sub(self.first_at);
++        if self.series != entry.series()
++            || !elapsed.is_some_and(|delta| delta <= idle_seconds)
++        {
++            return false;
++        }
++
++        self.last_at = entry.at;
++        self.decisions += 1;
++        true
++    }
++}
++
+ #[derive(Default)]
+ pub struct Register {
+     entries: Vec<Decision>,
+@@ -65,6 +99,22 @@ impl Register {
+         &self.entries
+     }
+ 
++    /// Produce the custody timeline in event-time order.
++    pub fn timeline(&self, idle_seconds: u64) -> Vec<TimelineRow> {
++        let mut entries: Vec<_> = self.entries().iter().collect();
++        entries.sort_by_key(|entry| entry.at);
++        let mut rows: Vec<TimelineRow> = Vec::new();
++        for entry in entries {
++            if let Some(row) = rows.last_mut() {
++                if row.append(entry, idle_seconds) {
++                    continue;
++                }
++            }
++            rows.push(TimelineRow::single(entry));
++        }
++        rows
++    }
++
+     pub fn counts(&self) -> BTreeMap<Series, usize> {
+         let mut counts = BTreeMap::new();
+         for entry in self.entries() {

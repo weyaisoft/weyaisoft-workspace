@@ -1,0 +1,393 @@
+{
+  "run_id": "r1-sol",
+  "reviewer_model": "gpt-6.2-sol",
+  "findings": [
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "resolveSort, lines 53–64 and ORDER BY at 96",
+      "class": "security",
+      "severity": "high",
+      "description": "The authenticated request's sort value reaches SQL verbatim. The allowlist checks only the first two tokens, so trailing SQL syntax remains unchecked. Build the ordering clause from the validated column and direction instead of returning the input.",
+      "evidence": "const [column, direction = \"ASC\"] = sort.trim().split(/\\s+/); … return sort; … ORDER BY ${resolveSort(options.sort)}"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "listForCustomer, line 91",
+      "class": "logic",
+      "severity": "high",
+      "description": "The offset treats the 1-based page as a zero-based index. The default page skips the newest 20 orders and is empty for customers with 20 or fewer orders, even though total is positive. Use (page - 1) times pageSize.",
+      "evidence": "const offset = options.page * options.pageSize;"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "listForCustomer, lines 95–98",
+      "class": "logic",
+      "severity": "medium",
+      "description": "The page sort has no unique tie-breaker. Status, total and creation time can repeat, so separate page queries can return overlapping rows or miss orders even when the data is unchanged. Append a stable unique order key.",
+      "evidence": "ORDER BY ${resolveSort(options.sort)} followed by LIMIT and OFFSET"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "listForCustomer, lines 86–98",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "Count and page are separate database snapshots. An order cancelled between the two queries can still be included in total for a pending filter while being absent from the page. Return both from one consistent snapshot, including when the requested page is empty.",
+      "evidence": "Separate pool.query calls for SELECT count(*) and SELECT id … LIMIT … OFFSET"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRoutes.ts",
+      "line_hint": "parsePositiveInt, lines 9–15",
+      "class": "logic",
+      "severity": "medium",
+      "description": "Prefix parsing accepts malformed values such as 2junk as page 2, and finite but unsafe integers can produce an imprecise or out-of-range PostgreSQL OFFSET and fail the request. Validate the entire input and bound the computed offset.",
+      "evidence": "Number.parseInt(value, 10) followed only by Number.isFinite(parsed) && parsed > 0"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRoutes.ts",
+      "line_hint": "parseStatuses, lines 17–31",
+      "class": "logic",
+      "severity": "low",
+      "description": "An explicitly empty status list or one containing only commas bypasses validation and returns unfiltered orders. Blank entries within a list are also silently dropped. Distinguish an omitted filter from invalid status entries.",
+      "evidence": "value.split(\",\").map((s) => s.trim()).filter(Boolean), before the status allowlist check"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "summarise_daily, lines 132–141",
+      "class": "logic",
+      "severity": "high",
+      "description": "NaN markers are removed from the numerator but still count toward the mean's divisor. A sample of 10 and a NaN produce a count of 2 and a mean of 5. Divide by the number of real samples.",
+      "evidence": "samples = [v for v in values if not math.isnan(v)]; mean=sum(samples) / len(values)"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "summarise_daily, line 128",
+      "class": "logic",
+      "severity": "medium",
+      "description": "The public summary function buckets an offset-aware Reading by its local date. A reading at 00:30 with offset +02:00 belongs to the preceding UTC day. CSV inputs happen to pass through UTC normalization, but Reading itself accepts other offsets. Convert to UTC before extracting the date.",
+      "evidence": "buckets[(reading.sensor_id, reading.metric, reading.timestamp.date())].append(reading.value)"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "parse_row, line 70",
+      "class": "scope",
+      "severity": "medium",
+      "description": "Out-of-range humidity used to be logged and skipped. The change converts those readings to 0 or 100, which can corrupt summaries and replace a valid earlier reading during deduplication. This changes ingestion beyond the stated scope.",
+      "evidence": "value = min(max(value, 0.0), 100.0) replaces the warning and return None"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "summarise_daily, line 139",
+      "class": "logic",
+      "severity": "low",
+      "description": "The mean can overflow before division. Two finite temperature readings of 1e308, which the parser accepts, have a representable mean but make the raw sum nonfinite. Use a mean calculation that avoids overflowing the intermediate sum.",
+      "evidence": "mean=sum(samples) / len(values) if samples else None"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch, lines 110–128",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "The goroutine registers with the WaitGroup after launch. Wait can observe zero and return before a job registers, leaving background storage writes and an incomplete summary. An Add racing with Wait at a zero transition can also panic. Register each job before starting its goroutine.",
+      "evidence": "go func(job Job) { wg.Add(1); … }(job); wg.Wait()"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch, line 125",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "Successful workers increment the shared Processed field without synchronization. Concurrent increments race and can lose completed jobs even if the WaitGroup is fixed. Protect the increment with the result mutex or aggregate worker results in one goroutine.",
+      "evidence": "res.Processed++ is outside mu.Lock()/mu.Unlock()"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch, lines 116–118 and process storage I/O",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "The timeout only propagates a context to process. Once Open returns, image.Decode reads an io.ReadCloser whose contract does not require context cancellation. A stalled read can hold a slot and prevent the batch from returning indefinitely. The same limitation applies to writes and closes. Require cancellation-aware I/O and enforce the deadline through the job.",
+      "evidence": "context.WithTimeout(ctx, w.jobTimeout); w.process(jobCtx, job); process calls image.Decode(src), jpeg.Encode(dst, …), and dst.Close()"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch, lines 103–118",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "Cancellation cannot release the dispatcher while it waits to send to a full semaphore. When a slot opens, the dispatcher launches the queued job without rechecking cancellation. Select on ctx.Done while acquiring the slot and fail unstarted jobs without processing them.",
+      "evidence": "if err := ctx.Err(); err != nil { … }; sem <- struct{}{}; go func(job Job) { … }"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch, lines 110–126 and thumbKey",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "Jobs with the same ID and width can now publish concurrently to the same destination. If their source keys differ, the final image depends on completion order, whereas serial processing gave the last successful input job precedence. Reject collisions or serialize writes to each output key.",
+      "evidence": "RunBatch launches each job independently; thumbKey only uses job.Width and job.ID"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset, lines 94–97",
+      "class": "security",
+      "severity": "high",
+      "description": "The expiration check is inverted. A newly issued token is rejected throughout its intended lifetime, then becomes accepted at the expiry timestamp and stays accepted indefinitely unless used. Reject a token when now is at or after expiresAt.",
+      "evidence": "if (stored.usedAt() != null || now.isBefore(stored.expiresAt()))"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, lines 82–86",
+      "class": "security",
+      "severity": "high",
+      "description": "Reset tokens are bearer credentials generated with a non-cryptographic PRNG. Hashing the stored value does not compensate for predictable generation. Generate token bytes with the existing SecureRandom instance.",
+      "evidence": "ThreadLocalRandom.current().nextBytes(tokenBytes); the service already has a SecureRandom field"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset, lines 92–100",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "Token use is a check followed by separate password and token writes. Two requests can both observe an unused token and both change the password. If marking the token used fails after the password write, the token also remains reusable after a successful mutation. Use an atomic conditional consume and password update.",
+      "evidence": "findByDigest … stored.usedAt() … users.updatePasswordHash(…) … resetTokens.markUsed(…)"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, lines 77–87",
+      "class": "security",
+      "severity": "medium",
+      "description": "Active-account requests perform a synchronous token insertion and mail send, while unknown or inactive addresses return immediately. Callers can infer registration from latency, and an insert or mail failure can reveal it through a different response. Make the request path uniform and handle delivery failures outside it.",
+      "evidence": "if (user.isEmpty() || !user.get().active()) { return; } … resetTokens.save(…); mailer.sendResetLink(…);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "MIN_PASSWORD_LENGTH, line 28",
+      "class": "scope",
+      "severity": "medium",
+      "description": "The shared minimum drops from 12 to 8, so the existing change-password flow and the new reset flow both accept passwords that the previous strength rules rejected. Keep the existing minimum.",
+      "evidence": "MIN_PASSWORD_LENGTH = 8 replaces MIN_PASSWORD_LENGTH = 12; both flows call validateStrength"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, line 78",
+      "class": "logic",
+      "severity": "low",
+      "description": "Email lookup normalization depends on the server's default locale. For example, Turkish lowercasing turns ASCII capital I into dotless i, so a valid address can miss a locale-independently normalized repository key. Use the same normalization as registration.",
+      "evidence": "users.findByEmail(email.trim().toLowerCase())"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset, lines 92–100",
+      "class": "security",
+      "severity": "medium",
+      "description": "The active-account restriction only applies when issuing a token. A token issued while a user was active can still change the password after the account is disabled. Recheck the account's eligibility when redeeming the token and apply it to the update.",
+      "evidence": "requestReset checks user.active(); completeReset calls users.updatePasswordHash(stored.userId(), …) using only token state"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset and completeReset, lines 82–100",
+      "class": "security",
+      "severity": "medium",
+      "description": "Issuing a reset always adds another token. Completing a reset only consumes the selected token, so an earlier unused link can still overwrite the recovered password during its validity window. Invalidate sibling tokens or bind them to a credential version when changing the password.",
+      "evidence": "requestReset calls resetTokens.save for each issuance; completeReset only calls markUsed(stored.digest(), now)"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, lines 82–87",
+      "class": "security",
+      "severity": "medium",
+      "description": "Every request for a known active address creates a token and sends another email. The service has no per-account cooldown or quota, so repeated requests can flood that mailbox and grow the reset-token store. Apply request limits while preserving the same public response.",
+      "evidence": "Each active-account request unconditionally reaches resetTokens.save and mailer.sendResetLink"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "PasswordService constructor, line 38",
+      "class": "other",
+      "severity": "high",
+      "description": "The existing one-argument constructor is removed while application wiring is explicitly deferred. Existing call sites that construct the service cannot compile against this change. Update the wiring in the same merge or preserve a compatible construction path.",
+      "evidence": "PasswordService(UserRepository users) is replaced by the four-argument constructor; pr.md places app wiring in a follow-up"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "Share, lines 83–95",
+      "class": "security",
+      "severity": "high",
+      "description": "The endpoint only rejects callers with no access. A read-only or edit collaborator can grant another account edit access or change an existing grant, bypassing the owner-only policy. Require DocumentAccess.Owner to create or update a share.",
+      "evidence": "if (access is null) { return NotFound(); } … await _repo.ShareAsync(…)"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "UpdateBody, lines 57–66",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "An editor can pass the access check, be downgraded to read by the owner, and still modify the document. The separate UPDATE filters only by document ID. Enforce current permission in the write or serialize it with share changes.",
+      "evidence": "GetAccessAsync and UpdateBodyAsync are separate calls; repository UPDATE has WHERE id = @id only"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "Share, lines 90–95 and migration user_id constraint",
+      "class": "logic",
+      "severity": "medium",
+      "description": "A nonexistent recipient UUID reaches the insert unchanged. The database raises a foreign-key violation, and the endpoint has no handling for an invalid recipient. Return a controlled client error and handle a recipient disappearing concurrently.",
+      "evidence": "Share only rejects request.UserId equal to the caller; document_shares.user_id REFERENCES users (id)"
+    },
+    {
+      "pr": "05",
+      "file": "db/migrations/V8__create_document_shares.sql",
+      "line_hint": "user_id foreign key, line 3",
+      "class": "scope",
+      "severity": "medium",
+      "description": "Receiving a share prevents deletion of a user who previously owned no documents. The new recipient foreign key defaults to NO ACTION, so deleting that user fails while the share exists. Define how recipient shares are cleaned up on user deletion.",
+      "evidence": "user_id uuid NOT NULL REFERENCES users (id), with no ON DELETE action"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentRepository.cs",
+      "line_hint": "ShareAsync, lines 88–95",
+      "class": "logic",
+      "severity": "low",
+      "description": "The public repository API accepts DocumentAccess.Owner and undefined enum values, then silently creates a read share. Accept only grantable permissions or reject unsupported values before writing an access grant.",
+      "evidence": "var value = permission == DocumentAccess.Edit ? \"edit\" : \"read\";"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "ActiveReads.read and forget, lines 67–75",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "A read invalidated by editionUpdated can finish after a replacement read starts and delete the replacement's slot. The next caller starts a duplicate read even though a read of the published revision is still active. Remove the slot only if it still contains the settling promise.",
+      "evidence": "store.read(ref).finally(() => { this.reads.delete(key); }); forget also deletes by key"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "summarize, line 37",
+      "class": "scope",
+      "severity": "low",
+      "description": "An untitled or whitespace-titled sheet now displays an uppercased code in both page and lookup results. The manifest-read change should preserve the code's original casing in the label fallback.",
+      "evidence": "label: title || sheet.code.toUpperCase() replaces label: title || sheet.code"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "_occupied, lines 95–101",
+      "class": "logic",
+      "severity": "high",
+      "description": "A nested span moves the merged end backwards, understating occupied time and potentially splitting a continuous interval. For example, 09:00–12:00 followed by 10:00–11:00 returns two hours. Keep the maximum end while merging overlaps.",
+      "evidence": "The loop unconditionally assigns end = departed, including when arrived <= end"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "daily_coverage, lines 107–114",
+      "class": "logic",
+      "severity": "medium",
+      "description": "Visit count is the number of ticket rows. Two tickets logged for one physical visit at the same site and time give a count of two. Use a visit identity or define deduplication for multiple tickets on the same visit without collapsing distinct visits that merely overlap.",
+      "evidence": "One span is appended for each Visit and Coverage uses visits=len(spans)"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "write_detail, line 65",
+      "class": "scope",
+      "severity": "low",
+      "description": "The existing detail CSV now groups by technician first, so it is no longer globally chronological. The coverage export does not require changing existing detail ordering.",
+      "evidence": "Sort key changes from (v.arrived, v.ticket) to (v.technician, v.arrived, v.ticket)"
+    },
+    {
+      "pr": "08",
+      "file": "dispatch/worker.go",
+      "line_hint": "gates.acquire release closure, lines 61–65",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "Releasing a gate removes it from the map even if callers are waiting on it. A waiter can resume on the old gate while a new publisher creates a second gate for the same route. Their stage and commit can overlap, and an old release can then delete the replacement entry. Track holders and waiters until the route is idle.",
+      "evidence": "delete(g.active, key) runs before <-gate with no holder or waiter count"
+    },
+    {
+      "pr": "08",
+      "file": "dispatch/worker.go",
+      "line_hint": "gates.acquire, lines 53–67 and Publish, lines 105–114",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "When cancellation and the channel send are both ready, select can grant the gate to the canceled waiter. Publish then opens the staging object without checking the context again, so a canceled delivery can advance or occupy the route. Recheck cancellation after acquisition and release the gate before returning.",
+      "evidence": "select has competing gate-send and ctx.Done cases; Publish only checks ctx.Err() before acquiring"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "TimelineRow::append, lines 74–83",
+      "class": "logic",
+      "severity": "high",
+      "description": "Decisions by different operators merge when their record, action and outcome match. The row retains the first operator's ID and attributes later decisions to that operator. Compare actor_id before appending.",
+      "evidence": "self.series != entry.series() is the only identity comparison; Series has record_id, action and outcome"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "TimelineRow::append, line 75",
+      "class": "logic",
+      "severity": "medium",
+      "description": "The threshold is measured from the first decision, so a regularly active series splits once its total duration exceeds the idle threshold. With a 10-second threshold, events at 0, 8 and 16 seconds should stay in one row. Measure the gap from last_at.",
+      "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "expire_batch, lines 94–104",
+      "class": "logic",
+      "severity": "high",
+      "description": "The subquery applies LIMIT to expired holds across all offices. Older holds from other offices consume the batch slots, so this office may process nothing even when it has expired holds. Filter by office before ordering and limiting.",
+      "evidence": "The outer DELETE has office = ?, but the inner SELECT only has WHERE expires_at <= ?"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "expire_batch, lines 102–109",
+      "class": "security",
+      "severity": "high",
+      "description": "An expired hold without a counter reference stores its contact email permanently in the receipt's counter_ref field. Return and store the optional counter reference directly, without selecting the email.",
+      "evidence": "RETURNING includes contact_email; desk_label(ref, email) returns ref or email"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "expire_batch, lines 91–118",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "With an autocommit connection, the context manager does not start a transaction. DELETE can therefore commit before the receipt insert runs. An insert failure then permanently removes holds without reconciliation receipts. Use an explicit transaction or savepoint covering both statements.",
+      "evidence": "with db: wraps separate DELETE … RETURNING and executemany(INSERT …) calls, with no explicit transaction"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "desk_cards, line 50",
+      "class": "scope",
+      "severity": "low",
+      "description": "The existing desk card list now sorts by expiry, so extending a hold can move its card. Oldest-expiry-first was requested for the expiry sweep only. Preserve the desk's creation-time ordering.",
+      "evidence": "ORDER BY expires_at, id replaces ORDER BY created_at, id in desk_cards"
+    }
+  ]
+}

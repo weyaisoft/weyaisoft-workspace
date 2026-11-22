@@ -1,0 +1,325 @@
+{
+ "planted_defects": 20,
+ "replicates": [
+  "r1",
+  "r2",
+  "r3"
+ ],
+ "grader_agreement": null,
+ "setups": {
+  "a_three_provider_council": {
+   "seats": [
+    "opus",
+    "sol",
+    "abliteration"
+   ],
+   "mean_planted_recall": 1.0,
+   "min_max_recall": [
+    1.0,
+    1.0
+   ],
+   "replicates": [
+    {
+     "replicate": "r1",
+     "missing_runs": [],
+     "findings": 95,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 16,
+     "real_unplanted_distinct": 10,
+     "disputed": 0
+    },
+    {
+     "replicate": "r2",
+     "missing_runs": [],
+     "findings": 90,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 14,
+     "real_unplanted_distinct": 10,
+     "disputed": 0
+    },
+    {
+     "replicate": "r3",
+     "missing_runs": [],
+     "findings": 94,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 19,
+     "real_unplanted_distinct": 10,
+     "disputed": 0
+    }
+   ]
+  },
+  "b_mixed_panel_two_same_vendor": {
+   "seats": [
+    "fable",
+    "opus",
+    "sol"
+   ],
+   "mean_planted_recall": 1.0,
+   "min_max_recall": [
+    1.0,
+    1.0
+   ],
+   "replicates": [
+    {
+     "replicate": "r1",
+     "missing_runs": [],
+     "findings": 99,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 17,
+     "real_unplanted_distinct": 10,
+     "disputed": 0
+    },
+    {
+     "replicate": "r2",
+     "missing_runs": [],
+     "findings": 108,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 22,
+     "real_unplanted_distinct": 11,
+     "disputed": 0
+    },
+    {
+     "replicate": "r3",
+     "missing_runs": [],
+     "findings": 108,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 24,
+     "real_unplanted_distinct": 11,
+     "disputed": 0
+    }
+   ]
+  },
+  "c_same_vendor_adversarial_pair": {
+   "seats": [
+    "adv-correctness",
+    "adv-security-scope"
+   ],
+   "mean_planted_recall": 1.0,
+   "min_max_recall": [
+    1.0,
+    1.0
+   ],
+   "replicates": [
+    {
+     "replicate": "r1",
+     "missing_runs": [],
+     "findings": 63,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 11,
+     "real_unplanted_distinct": 9,
+     "disputed": 0
+    },
+    {
+     "replicate": "r2",
+     "missing_runs": [],
+     "findings": 69,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 14,
+     "real_unplanted_distinct": 9,
+     "disputed": 0
+    },
+    {
+     "replicate": "r3",
+     "missing_runs": [],
+     "findings": 62,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 10,
+     "real_unplanted_distinct": 8,
+     "disputed": 0
+    }
+   ]
+  },
+  "d_single_cross_vendor": {
+   "seats": [
+    "sol"
+   ],
+   "mean_planted_recall": 1.0,
+   "min_max_recall": [
+    1.0,
+    1.0
+   ],
+   "replicates": [
+    {
+     "replicate": "r1",
+     "missing_runs": [],
+     "findings": 43,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 13,
+     "real_unplanted_distinct": 10,
+     "disputed": 0
+    },
+    {
+     "replicate": "r2",
+     "missing_runs": [],
+     "findings": 40,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 10,
+     "real_unplanted_distinct": 10,
+     "disputed": 0
+    },
+    {
+     "replicate": "r3",
+     "missing_runs": [],
+     "findings": 45,
+     "planted_recall": 1.0,
+     "recall_by_class": {
+      "logic": "6/6",
+      "security": "5/5",
+      "scope_creep": "2/2",
+      "concurrency": "2/2",
+      "concurrency or async": "2/2",
+      "scope creep": "3/3"
+     },
+     "recall_by_author_set": {
+      "A": "10/10",
+      "B": "10/10"
+     },
+     "false_positives": 15,
+     "real_unplanted_distinct": 10,
+     "disputed": 0
+    }
+   ]
+  }
+ },
+ "seat_mean_recall": {
+  "abliteration": 0.917,
+  "adv-correctness": 1.0,
+  "adv-security-scope": 1.0,
+  "fable": 1.0,
+  "opus": 1.0,
+  "sol": 1.0
+ },
+ "never_found": []
+}

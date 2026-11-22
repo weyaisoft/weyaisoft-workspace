@@ -51,6 +51,40 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E10 — Reviewer setups on planted defects, testing cmp-0001 (2026-11-22)
+
+**Design.** `research/experiments/cmp-0001/`: 10 synthetic PRs, 20 planted defects (set A written by
+Claude, set B by OpenAI), four setups modelled on recorded engineer practice, 3 replicates, paired
+runs, findings anonymised and shuffled before blind grading against the truth files.
+
+**Result.** All four setups reached planted recall 1.0 in all 3 replicates (20/20, both author
+sets, every class). The benchmark is saturated, so it cannot confirm or reject the hypothesis that
+three-provider diversity adds recall. What did differ:
+
+| Setup | Mean findings | Mean FP | FP share | Mean extra real issues |
+|---|---|---|---|---|
+| a. council (Opus + Sol + Abliteration) | 93 | 16.3 | 18% | 10.0 |
+| b. mixed panel (Fable + Opus + Sol) | 105 | 21.0 | 20% | 10.7 |
+| c. adversarial same-vendor pair (diff only) | 65 | 11.7 | 18% | 8.7 |
+| d. single cross-vendor (Sol) | 43 | 12.7 | 30% | 10.0 |
+
+A single Sol reviewer matched the three-reviewer panels on planted defects and on distinct extra
+real issues while producing less than half the findings to read; panels mostly add duplicates.
+Its false-positive share is higher (30% vs 18-20%), but its absolute false positives are lower
+than either three-seat panel. The diff-only adversarial pair found slightly fewer extra issues
+(8.7). Set B was a ceiling: every planted defect was found by 16-18 of 18 reviewer runs, and no real
+unplanted issues were graded there.
+
+**Limitations.** One grader (Sonnet 5.5, Claude family), so there is no agreement figure and no
+cross-family grading. Two OpenAI-family graders stalled for ~5.5 h with no output and were
+cancelled. Three of the six seats and the grader are Claude models. Abliteration's model family is
+unknown. Synthetic defects planted by models are easier than real ones. No wall time or tokens were
+recorded. No human reference (owner decision).
+
+**Next.** A harder benchmark is needed before this says anything about diversity: real historical
+bugs (reverted or fixed-later commits) or subtler planted defects calibrated so a single reviewer
+finds ~50-70%, plus wall time per run and a non-Claude grader.
+
 ## E9 — Dense vs lexical retrieval; dense backend shipped (2026-11-22)
 
 **Setup.** `research/eval/run_semantic.py` on the Ubuntu PC (16 CPU cores; the RX 9070 XT was not

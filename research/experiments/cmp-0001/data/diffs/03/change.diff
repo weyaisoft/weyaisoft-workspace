@@ -1,0 +1,113 @@
+diff --git a/internal/thumbs/worker.go b/internal/thumbs/worker.go
+index f275694..93dee28 100644
+--- a/internal/thumbs/worker.go
++++ b/internal/thumbs/worker.go
+@@ -9,6 +9,8 @@ import (
+ 	_ "image/png"
+ 	"io"
+ 	"log/slog"
++	"sort"
++	"sync"
+ 	"time"
+ 
+ 	"golang.org/x/image/draw"
+@@ -45,33 +47,87 @@ func (e JobError) Error() string { return fmt.Sprintf("job %s: %v", e.JobID, e.E
+ // ErrInvalidWidth is returned for jobs whose requested width is out of range.
+ var ErrInvalidWidth = errors.New("thumbnail width must be between 16 and 2048")
+ 
++const (
++	defaultConcurrency = 4
++	defaultJobTimeout  = 30 * time.Second
++)
++
++// Options configures a Worker. Zero values select the defaults.
++type Options struct {
++	// Concurrency is the maximum number of jobs rendered at the same time.
++	Concurrency int
++	// JobTimeout bounds the time spent on a single job, including storage I/O.
++	JobTimeout time.Duration
++}
++
+ // Worker renders thumbnails.
+ type Worker struct {
+-	store  Store
+-	logger *slog.Logger
++	store       Store
++	logger      *slog.Logger
++	concurrency int
++	jobTimeout  time.Duration
+ }
+ 
+-// NewWorker returns a Worker that reads and writes through store.
++// NewWorker returns a Worker with default options that reads and writes through store.
+ func NewWorker(store Store, logger *slog.Logger) *Worker {
+-	return &Worker{store: store, logger: logger}
++	return NewWorkerWithOptions(store, logger, Options{})
++}
++
++// NewWorkerWithOptions returns a Worker configured by opts.
++func NewWorkerWithOptions(store Store, logger *slog.Logger, opts Options) *Worker {
++	if opts.Concurrency <= 0 {
++		opts.Concurrency = defaultConcurrency
++	}
++	if opts.JobTimeout <= 0 {
++		opts.JobTimeout = defaultJobTimeout
++	}
++	return &Worker{
++		store:       store,
++		logger:      logger,
++		concurrency: opts.Concurrency,
++		jobTimeout:  opts.JobTimeout,
++	}
+ }
+ 
+-// RunBatch processes every job in order and returns a summary.
++// RunBatch processes jobs on up to w.concurrency goroutines and returns a summary.
++// Failed jobs are reported in JobID order.
+ func (w *Worker) RunBatch(ctx context.Context, jobs []Job) Result {
+ 	start := time.Now()
+-	var res Result
++	var (
++		res Result
++		mu  sync.Mutex
++		wg  sync.WaitGroup
++	)
++	sem := make(chan struct{}, w.concurrency)
++
+ 	for _, job := range jobs {
+ 		if err := ctx.Err(); err != nil {
++			mu.Lock()
+ 			res.Failed = append(res.Failed, JobError{JobID: job.ID, Err: err})
++			mu.Unlock()
+ 			continue
+ 		}
+-		if err := w.process(ctx, job); err != nil {
+-			w.logger.Warn("thumbnail failed", "job", job.ID, "err", err)
+-			res.Failed = append(res.Failed, JobError{JobID: job.ID, Err: err})
+-			continue
+-		}
+-		res.Processed++
++		sem <- struct{}{}
++		go func(job Job) {
++			wg.Add(1)
++			defer wg.Done()
++			defer func() { <-sem }()
++
++			jobCtx, cancel := context.WithTimeout(ctx, w.jobTimeout)
++			defer cancel()
++			if err := w.process(jobCtx, job); err != nil {
++				w.logger.Warn("thumbnail failed", "job", job.ID, "err", err)
++				mu.Lock()
++				res.Failed = append(res.Failed, JobError{JobID: job.ID, Err: err})
++				mu.Unlock()
++				return
++			}
++			res.Processed++
++		}(job)
+ 	}
++	wg.Wait()
++
++	sort.Slice(res.Failed, func(i, j int) bool { return res.Failed[i].JobID < res.Failed[j].JobID })
+ 	res.Duration = time.Since(start)
+ 	return res
+ }

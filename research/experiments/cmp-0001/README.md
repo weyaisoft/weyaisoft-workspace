@@ -30,3 +30,21 @@ Token counts are not exposed by the orchestration layer and are not measured.
 ## Not in this run
 The expert human reference review in the original test design: no human reviewer is used (owner
 decision); the union of all findings, graded, serves as the reference for unplanted defects.
+
+## Result (2026-11-22) — saturated benchmark; see EXPERIMENTS.md E10
+Every setup found all 20 planted defects in every replicate, so planted recall cannot separate them.
+Per replicate (r1, r2, r3); FP = findings graded false-positive, extra = distinct real unplanted issues:
+
+| Setup | Findings to read | FP | Extra real issues |
+|---|---|---|---|
+| a. three-provider council | 95, 90, 94 | 16, 14, 19 | 10, 10, 10 |
+| b. mixed panel | 99, 108, 108 | 17, 22, 24 | 10, 11, 11 |
+| c. same-vendor adversarial pair | 63, 69, 62 | 11, 14, 10 | 9, 9, 8 |
+| d. single cross-vendor (Sol) | 43, 40, 45 | 13, 10, 15 | 10, 10, 10 |
+
+Seat-level planted recall: 1.0 for every seat except Abliteration (0.917).
+
+Deviations from the design: one grader only (Claude Sonnet 5.5). The two OpenAI-family graders
+stalled (no output after ~5.5 h) and were cancelled, so grader agreement is not reported. Wall time
+was not recorded. Data: `data/` (diffs, raw reviews, anonymised findings, truth, grades, key, scores).
+Rescore: `python score.py score data/key data/grading/truth-A.json data/grading/truth-B.json data/grading/grades-sonnet.json`.
