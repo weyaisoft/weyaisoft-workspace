@@ -4,7 +4,7 @@
 
 E-Profiles studies attributable work and published reasoning from engineers. It maintains historical, versioned profiles, decisions, methods, outcomes and changes of opinion. Coding agents can query evidence instead of role-playing a famous engineer.
 
-> Status (2026-11-21): **bootstrap, not a completed research system**. All 15 engineers have a quote-verified evidence sample (status `researching`): 418 evidence, 162 decisions, 68 methods and 83 evolution records, tagged into 28 buckets / 78 questions, with 37 cross-engineer comparisons (hypotheses). Every decision, method and evolution record was checked against its raw source by a verifier from a different model family and corrected where it overstated or misattributed; each record's verification status is shown in `context` and `trace` (see E8 in [research/EXPERIMENTS.md](research/EXPERIMENTS.md)). Retrieval uses dense embeddings (bge-m3 on the Ubuntu PC; 29/30 blind queries find a relevant record in the top 3, all 18 off-domain queries rejected) with lexical fallback when the service is unreachable (E9). No method is marked `validated`. The first prediction experiment was invalid by design (E3).
+> Status (2026-11-22): **bootstrap, not a completed research system**. All 15 engineers have a quote-verified evidence sample (status `researching`): 484 evidence, 173 decisions, 79 methods and 87 evolution records, tagged into 29 buckets / 84 questions, with 37 cross-engineer comparisons (hypotheses). Every decision, method and evolution record was checked against its raw source by a separate verifier agent (never the extractor) and corrected where it overstated or misattributed: 232 supported, 107 minor-issue (the issue travels with the record); each record's verification status is shown in `context` and `trace` (E8, E17 in [research/EXPERIMENTS.md](research/EXPERIMENTS.md)). Retrieval uses dense embeddings (bge-m3 on the Ubuntu PC; 29/30 blind queries find a relevant record in the top 3, all 18 off-domain queries rejected) with lexical fallback when the service is unreachable (E9). Research-paper pilot: 8 papers, 61 claims, 42 links (incl. 6 authors' code releases), all 97 claims and links independently verified; claim search is hybrid lexical+dense (E16); engineer matching per implementation role uses a cut-off measured with blind labels (E15). Outcome tests found no decision benefit from paper intelligence yet (E13, E14). No method is marked `validated`. The first prediction experiment was invalid by design (E3).
 
 ## Start here
 
@@ -38,7 +38,7 @@ python -m unittest discover -s tests -v
 
 Experimental extras: `tools/collect.py` (bounded GitHub/feed/page collector, see [research/README.md](research/README.md)) `tools/advisor.py` (decision suggestions plus a local decision/outcome log) and `tools/eprofiles_mcp.py` (stdio MCP server, registered in `.mcp.json`).
 
-The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a deployed API. The query search is keyword-based until the agent team evaluates a better retrieval implementation. Empty or unresearched findings yield empty results, NEVER simulated evidence.
+The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a deployed API. Search is semantic (dense bge-m3 embeddings served from the Ubuntu PC, E9) with a keyword fallback when that service is unreachable; every response says which was used in `meta.retrieval`. Empty or unresearched findings yield empty results, NEVER simulated evidence.
 
 ## Knowledge layout
 
@@ -50,7 +50,7 @@ The commands return **JSON on stdout**. This is a **local bootstrap reader**, no
 - `engineers/<id>/evolution.jsonl` — historical changes and links between versions
 - `taxonomy/buckets.json` — engineering buckets and the decision questions inside them; every decision and method is tagged with the questions it answers
 - `comparisons/*.jsonl` — cross-engineer comparisons per question: where engineers align, the exact variable where they differ, and a test that could settle it. Always `basis: inferred`; hypotheses, not verdicts
-- `research/verify/` — cross-family verification briefs, verdicts and fix logs; `rounds.json` orders them and drives each record's verification status
+- `research/verify/` — independent verification briefs (a separate agent, never the author; same model allowed), verdicts and fix logs; `rounds.json` orders them and drives each record's verification status
 - `schemas/` — proposed JSON schemas for structured knowledge
 - `research/` — collector and experiment work proposed for agents to implement
 
@@ -81,3 +81,15 @@ Research agents ingest, attribute, reconstruct and validate. Engineering agents 
 ## Immediate first experiment
 
 Start with Theo and Poteto. Find a small set of attributable, high-signal decisions, hold out later decisions, measure extraction accuracy and whether profiles improve prediction and engineering task outcomes versus a no-profile baseline. **Fast prove or fail**; no giant scrape first.
+
+## Planned extension: research papers and implementer matching
+
+Requirements for first-class research papers, testable claims, implementation artifacts, study evolution, contradictory evidence and matching research to engineer profiles. A pilot slice is live (8 papers; `papers`, `paper-trace`, `match` in the CLI; `eprofiles_papers`, `eprofiles_match` over MCP); status and measurements in the pilot doc:
+
+- [Research paper intelligence](docs/PAPER-INTELLIGENCE.md)
+- [Research-to-engineering matching](docs/RESEARCH-TO-ENGINEERING.md)
+- [Bounded prove-or-fail pilot](research/PAPER-IMPLEMENTATION-PILOT.md)
+- [Paper research skill](.agents/skills/eprofiles-paper-research/SKILL.md)
+- [Paper matching skill](.agents/skills/eprofiles-paper-match/SKILL.md)
+
+Operations not listed as live in the pilot status table are **not live**. The pilot reuses the existing collectors, envelopes, quote-checked record builder, validation, retrieval and MCP server rather than a parallel system.

@@ -8,6 +8,7 @@ record whose quote is not literally present in the collected payload. It also fl
 PR text so attribution limits are recorded rather than forgotten.
 
 Usage: python research/extract/build_records.py <engineer>   (needs data/raw from a collector run)
+       python research/extract/build_records.py --paper <paper_id>   (paper evidence + claims)
 """
 import html
 import json
@@ -59,6 +60,8 @@ def payload_text(env):
     raw = (ROOT / env["payload_pointer"]).read_text("utf-8", errors="replace")
     if env["payload_pointer"].endswith(".json"):
         obj = json.loads(raw)
+        if "versions" in obj and "abstract" in obj:  # arXiv metadata (papers): title + abstract
+            return (obj.get("title") or "") + "\n" + (obj.get("abstract") or "")
         if "snippets" in obj:  # YouTube transcript
             return " ".join(s["text"] for s in obj["snippets"])
         if obj.get("__typename") == "Tweet":  # X post (x-embed adapter): author's text only
@@ -73,10 +76,15 @@ def payload_text(env):
     return raw
 
 
-def main(engineer):
-    spec = json.loads((ROOT / "research" / "extract" / f"{engineer}.spec.json").read_text("utf-8"))
+def main(engineer, subject="engineers"):
+    """subject "papers": spec research/extract/papers/<id>.spec.json, envelopes from
+    research/collection/papers/<id>, output papers/<id>/evidence.jsonl and claims.jsonl."""
+    papers = subject == "papers"
+    spec_dir = ROOT / "research" / "extract" / ("papers" if papers else "")
+    spec = json.loads((spec_dir / f"{engineer}.spec.json").read_text("utf-8"))
+    coll = ROOT / "research" / "collection" / (f"papers/{engineer}" if papers else engineer)
     envelopes = {}
-    for path in (ROOT / "research" / "collection" / engineer).glob("*.jsonl"):
+    for path in coll.glob("*.jsonl"):
         for line in path.read_text("utf-8").splitlines():
             if line.strip():
                 env = json.loads(line)
@@ -105,7 +113,8 @@ def main(engineer):
             if pattern.search(text):
                 limitations.append(note)
         rec = {
-            "id": item["id"], "engineer_id": engineer, "source_id": env["source_id"],
+            "id": item["id"], ("paper_id" if papers else "engineer_id"): engineer,
+            "source_id": env["source_id"],
             "url": item["url"], "upstream_id": env["upstream_id"], "basis": item["basis"],
             "attribution": item["attribution"], "locator": item.get("locator"),
             "event_at": item.get("event_at", env.get("merged_at") or env.get("published_at")),
@@ -117,17 +126,21 @@ def main(engineer):
     if problems:
         print(json.dumps({"ok": False, "problems": problems}, indent=2))
         return 1
-    target = ROOT / "engineers" / engineer / "evidence.jsonl"
+    target = ROOT / subject / engineer / "evidence.jsonl"
     target.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out), "utf-8")
-    for kind in ("decisions", "methods", "evolution"):
+    kinds = ("claims",) if papers else ("decisions", "methods", "evolution")
+    owner = "paper_id" if papers else "engineer_id"
+    for kind in kinds:
         rows = spec.get(kind, [])
-        path = ROOT / "engineers" / engineer / f"{kind}.jsonl"
-        path.write_text("".join(json.dumps({"engineer_id": engineer, **r}, ensure_ascii=False)
+        path = ROOT / subject / engineer / f"{kind}.jsonl"
+        path.write_text("".join(json.dumps({owner: engineer, **r}, ensure_ascii=False)
                                 + "\n" for r in rows), "utf-8")
     print(json.dumps({"ok": True, "evidence": len(out),
-                      **{k: len(spec.get(k, [])) for k in ("decisions", "methods", "evolution")}}))
+                      **{k: len(spec.get(k, [])) for k in kinds}}))
     return 0
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--paper":
+        sys.exit(main(sys.argv[2], subject="papers"))
     sys.exit(main(sys.argv[1]))

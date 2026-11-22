@@ -1,0 +1,28 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/antirez-new-recheck-2.jsonl",
+  "results": [
+    {
+      "record_id": "antirez-dec-0009",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The fixed constraints now credit each claim to the right source: deletion to the hnsw.c header ('implements true elements deletion ... since our links are bidirectional') and RDB save/load to the blog ('I serialized the *graph* representation ... that would be, like, 100 times slower'). The choice, rationale and rejected alternative match the sources, and 'I wrote my own implementation of HNSWs' supports basis explicit. GitHub API checks (2026-11-22): all 21 hnsw.c commits up to c6db0a7 are by antirez, the first is 33d653e24f 'First internal release.' (2025-01-27), c6db0a7 was authored 2025-04-01, and redis/redis imported the subtree on 2025-04-02 (78e0d87177).",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 1},
+    "by_engineer": {"antirez": {"supported": 1}},
+    "patterns": [
+      "The earlier constraint problem (an RDB claim credited to hnsw.c) is fixed. Each constraint now cites the source that states it."
+    ]
+  }
+}

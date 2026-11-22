@@ -71,6 +71,32 @@ class BootstrapTest(unittest.TestCase):
                      "--engineer", "poteto")
         self.assertEqual(result["data"]["matches"], [])
 
+    def test_optional_budgets_fit_or_say_so(self):
+        import advisor
+        import eprofiles as ep
+        import research_papers as rp
+        ids = [e["id"] for e in ep.index()]
+        q = "how should code review work for agent-written changes"
+        for b in (300, 2500, 6000):
+            for name, d in (("context", ep.context(q, ids, None, None, b)),
+                            ("decide", advisor.decide(q, ids, (), None, None, b)),
+                            ("wwtd", advisor.wwtd(q, ids, (), (), None, None, b)),
+                            ("papers", rp.search(q, None, b))):
+                size = len(json.dumps(d, ensure_ascii=False))
+                self.assertTrue(size <= b or d["budget"].get("exceeded"), (name, b, size))
+                if name in ("decide", "wwtd") and not d["unmatched"]:
+                    self.assertTrue(d["matched_questions"] if name == "decide" else d["plans"])
+
+    def test_no_default_size_limits(self):
+        task = "how many models should review agent-written code"
+        ctx = run("context", task)["data"]
+        self.assertEqual(ctx["budget"]["max_chars"], 0)
+        self.assertEqual(ctx["budget"]["omitted_matches"], 0)
+        pk = run("papers", "position bias judge")["data"]
+        self.assertEqual((pk["budget"]["max_chars"], pk["omitted"]), (0, 0))
+        dc = run("decide", task)["data"]
+        self.assertEqual(dc["omitted_questions"], [])
+
     def test_context_respects_budget_and_links_evidence(self):
         data = run("context", "choose default models for a review panel", "--engineer", "poteto",
                    "--max-chars", "2500")["data"]
@@ -127,7 +153,15 @@ class BucketTest(unittest.TestCase):
         qs = {q["id"]: q for b in run("buckets", *two)["data"] for q in b["questions"]}
         self.assertEqual(qs["q-review-who"]["coverage"], "compared")
         self.assertEqual(qs["q-orchestration"]["coverage"], "single:poteto")
-        self.assertIn("theo", qs["q-orchestration"]["gaps"])
+        self.assertNotIn("theo", qs["q-orchestration"]["positions"])
+        self.assertIn("theo", qs["q-orchestration"]["gaps"])  # full by default
+        self.assertIn("summary", qs["q-orchestration"]["positions"]["poteto"][0])
+        compact = {q["id"]: q for b in run("buckets", *two, "--compact")["data"]
+                   for q in b["questions"]}
+        self.assertEqual(compact["q-orchestration"]["positions"]["poteto"],
+                         [r["id"] for r in qs["q-orchestration"]["positions"]["poteto"]])
+        one = run("buckets", "--bucket", "agent-code-review")["data"]
+        self.assertEqual([b["id"] for b in one], ["agent-code-review"])
         # every question Theo and Poteto both answer has a comparison record
         self.assertFalse([q for q in qs.values() if q["coverage"] == "needs-comparison"])
         # across the whole roster, coverage is always one of the known states
@@ -536,6 +570,150 @@ class NntpMessageTest(unittest.TestCase):
                 self.assertNotIn("email:other@example.org", store.latest)
             finally:
                 collect.COLLECTION, collect.RAW = old
+
+
+ARXIV_RAW = b"""<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><GetRecord><record><metadata>
+<arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/"><id>2401.00001</id>
+<version version="v1"><date>Mon, 1 Jan 2024 10:00:00 GMT</date><size>10kb</size></version>
+<version version="v2"><date>Tue, 2 Jul 2024 10:00:00 GMT</date><size>1kb</size></version>
+<title>A  Paper</title><authors>A. One, B. Two</authors>
+<comments>This paper has been withdrawn by the authors</comments>
+<license>http://creativecommons.org/licenses/by/4.0/</license>
+<abstract>We   show X.</abstract></arXivRaw></metadata></record></GetRecord></OAI-PMH>"""
+
+
+class PapersTest(unittest.TestCase):
+    def test_arxiv_metadata_versions_and_withdrawal(self):
+        m = collect.arxiv_metadata(ARXIV_RAW)
+        self.assertEqual([v["version"] for v in m["versions"]], ["v1", "v2"])
+        self.assertEqual(m["versions"][1]["date"], "2024-07-02T10:00:00Z")
+        self.assertTrue(m["withdrawn_signal"])
+        self.assertEqual((m["title"], m["abstract"]), ("A Paper", "We show X."))
+        err = b'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><error code="idDoesNotExist">x</error></OAI-PMH>'
+        with self.assertRaises(RuntimeError):
+            collect.arxiv_metadata(err)
+
+    def test_store_for_papers_uses_its_own_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = collect.COLLECTION, collect.RAW
+            collect.COLLECTION, collect.RAW = Path(tmp) / "c", Path(tmp) / "r"
+            try:
+                store = collect.Store("arxiv-1603.09320", "arxiv-1603.09320-arxiv", subject="papers")
+                store.put(upstream_id="a", canonical_url="https://arxiv.org/abs/1", actor_id="x",
+                          kind="paper_text", title=None, event_at=None, published_at=None,
+                          updated_at=None, rights="r", raw_bytes=b"t", raw_ext=".txt")
+                self.assertTrue((Path(tmp) / "c" / "papers" / "arxiv-1603.09320").exists())
+                with self.assertRaises(ValueError):
+                    collect.Store("arxiv-1603.09320", "theo-source-02", subject="papers")
+            finally:
+                collect.COLLECTION, collect.RAW = old
+
+    def test_link_and_claim_rules(self):
+        import research_papers as rp
+        import eprofiles as ep
+        rp.reset_cache()
+        data = rp.load()
+        ok_art = {"artifact": {"repo": "o/r", "commit": "abc"}}
+        self.assertTrue(rp.resolves("artifact:o/r", ep.find_record, ok_art))
+        self.assertFalse(rp.resolves("artifact:o/r", ep.find_record, {}))
+        self.assertTrue(rp.resolves("experiment:E8", ep.find_record))
+        self.assertFalse(rp.resolves("experiment:E999", ep.find_record))
+        self.assertTrue(rp.resolves("antirez-dec-0009", ep.find_record))
+        self.assertFalse(rp.resolves("nobody-dec-0001", ep.find_record))
+        # 'validated' without independent replication is rejected (peer review is not proof)
+        pid = next(iter(data["papers"]), None)
+        if pid:
+            fake = {"id": pid + "-claim-9999", "paper_id": pid, "basis": "demonstrated-experiment",
+                    "effectiveness": "validated", "replication": "code-available",
+                    "evidence_ids": [], "versions": []}
+            data["claims"][fake["id"]] = fake
+            try:
+                problems = rp.validate(ep.find_record)
+                self.assertTrue(any("needs replication" in p for p in problems))
+                self.assertTrue(any(fake["id"] + ": no evidence_ids" in p for p in problems))
+            finally:
+                rp.reset_cache()
+
+    def test_repository_papers_validate(self):
+        out = run("validate")
+        self.assertEqual([p for p in out["data"]["problems"] if "claim" in p or "link" in p], [])
+
+    def test_paper_ids_drill_down_everywhere(self):
+        claim = "arxiv-1603.09320-claim-0005"
+        self.assertEqual(run("trace", claim)["data"]["type"], "claim")
+        self.assertEqual(run("papers", "--id", claim)["data"]["type"], "claim")
+        link = run("trace", claim)["data"]["links"][0]["link"]
+        self.assertEqual(run("trace", link)["data"]["type"], "link")
+        ev = run("trace", claim)["data"]["record"]["evidence_ids"][0]
+        self.assertIn(claim, run("trace", ev)["data"]["used_by"])
+
+    def test_claim_pack_shows_code_releases(self):
+        pack = run("papers", "HNSW hierarchy high dimensional")["data"]
+        repos = {c["repo"] for item in pack["claims"] for c in item.get("code", [])}
+        self.assertIn("https://github.com/nmslib/hnswlib", repos)
+
+    def test_claim_search_hybrid_and_low_coverage(self):
+        import eprofiles as ep
+        import research_papers as rp
+        claims = sorted(rp.load()["claims"])
+        cal = rp._claims_calibration()
+        fake = {"model": cal["model"], "url": "x"}
+        orig = ep._dense_config, ep.dense_search
+        try:
+            ep._dense_config = lambda: (fake, None)
+            # One claim far above the floor and unrelated by words: fusion must include it.
+            ep.dense_search = lambda cfg, docs, cid, q: {
+                c: (0.9 if c == claims[0] else 0.1) for c in claims}
+            hits, backend, best = rp.ranked_claims("zzqx unrelated words")
+            self.assertTrue(backend["retrieval"].startswith("hybrid-claims"))
+            self.assertEqual([h[1] for h in hits], [claims[0]])
+            self.assertEqual(rp.search("zzqx unrelated words")["result"], "matches")
+            # Lexical hits but nothing semantically close: flagged, claims still returned.
+            ep.dense_search = lambda cfg, docs, cid, q: {c: 0.2 for c in claims}
+            pack = rp.search("position bias judge")
+            self.assertEqual(pack["result"], "low-coverage")
+            self.assertTrue(pack["claims"])
+            self.assertIn("next", pack)
+            # Service failure degrades to lexical and says so.
+            def boom(*a):
+                raise OSError("down")
+            ep.dense_search = boom
+            pack = rp.search("position bias judge")
+            self.assertEqual(pack["retrieval"], "lexical-claims")
+            self.assertIn("dense unavailable", pack["retrieval_reason"])
+        finally:
+            ep._dense_config, ep.dense_search = orig
+
+    def test_match_adjacent_cutoff_and_weak_matches(self):
+        out = run("match", "Add an LLM-judge step for agent pull requests",
+                  "--role", "design the review loop and when it stops",
+                  "--role", "state estimation and sensor fusion mathematics")["data"]
+        cut = out["adjacent_cutoff"]
+        self.assertEqual(cut["backend"], "lexical")  # tests force lexical retrieval
+        loop, offdomain = out["roles"]
+        floor = loop["adjacent_min_similarity"]
+        self.assertGreaterEqual(floor, cut["min_best_similarity"])
+        for c in loop["candidates"]:
+            if c["tier"] == "adjacent":
+                self.assertGreaterEqual(c["records"][0]["similarity"], floor)
+        for w in loop["weak_matches"]:
+            self.assertLess(w["similarity"], floor)
+        everyone = sorted(e["id"] for e in run("list")["data"])
+
+        def listed(role):
+            return sorted([c["engineer_id"] for c in role["candidates"]] +
+                          role["candidates_not_shown"] +
+                          [w["engineer_id"] for w in role["weak_matches"]] + role["no_evidence"] +
+                          role["paper_linked_without_role_evidence"])
+        self.assertEqual(listed(loop), everyone)
+        self.assertEqual(offdomain["candidates"], [])
+        # per_role limits shown candidates without moving the rest into no_evidence
+        one = run("match", "x", "--role", "choose between an opinionated formatter and a "
+                  "configurable linter for code style enforcement", "--per-role", "1")["data"]["roles"][0]
+        self.assertEqual(len(one["candidates"]), 1)
+        self.assertTrue(one["candidates_not_shown"])
+        self.assertEqual(listed(one), everyone)
 
 
 if __name__ == "__main__":

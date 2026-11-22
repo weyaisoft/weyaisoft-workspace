@@ -1,0 +1,483 @@
+{
+ "verifier": "claude-opus-5-5",
+ "package": "data/verify/papers-ann.jsonl",
+ "results": [
+  {
+   "record_id": "arxiv-1603.09320-claim-0001",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "problem"
+   },
+   "issue": "version_changes says v4 'adds the O(N log N) construction bound scoped to relatively low dimensional datasets', but v1 and v2 already state 'for relatively low dimensional datasets the construction time scales as N∙log(N)'. The claim text also drops that scope: v4 says construction is O(N∙log(N)) only 'at least for relatively low dimensional datasets'.",
+   "suggested_fix": "Claim: '...and O(N log N) construction at least for relatively low-dimensional data'. version_changes: the construction bound and its low-dimensional scope are already in v1/v2; v4's change is the exact-Delaunay derivation for search plus the high-dimension caveat."
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0002",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "problem"
+   },
+   "issue": "version_changes says v4 adds that the absolute-time advantage is larger because of the implementation, but v1 already says 'the advance in actual performance is even higher (more than two orders of magnitude for high recall values) mostly due to better algorithm implementation' (d=4, Fig. 9). v4 moves the remark to d=8 (Fig. 12c).",
+   "suggested_fix": "version_changes: 'Same finding in v1 and v4; the implementation-driven absolute-time remark is in v1 for d=4 (>2 orders of magnitude at high recall) and in v4 for d=8 (Fig. 12c).'"
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0003",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "The claim cites the v1 d=24/d=32 result as evidence against log scaling but drops its other half: v1 says scaling 'changes to a power-law at low size with a transition to logarithmic at some point' and presents Fig. 11 as 'demonstrating the transition from power-law to logarithmic scaling at relatively high dimensions'.",
+   "suggested_fix": "Claim: 'v1/v2 report power-law scaling at small sizes for d=24/d=32 with a reported transition to logarithmic at larger sizes...'. Keep the rest."
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0004",
+   "record_type": "claims",
+   "verdict": "overstated",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "problem",
+    "versions": "ok"
+   },
+   "issue": "'validated' / 'independently-replicated' rests on arxiv-2412.01940 Fig. 9, which compares hnswlib HNSW with a flatnav flat NSW graph ('replicated the experiments benchmarking HNSW versus a flat NSW graph') using median latency vs recall at k=1, with no stated dataset size. It does not replicate the mL ablation within one implementation (10M d=4, M=6, Mmax0=12, recall 0.9), and the two sides use different code bases. The replicated comparison is the one in claim-0002 (HNSW vs NSW on d=4 and d=8).",
+   "suggested_fix": "effectiveness: observed; replication: code-available; effectiveness_note: arxiv-2412.01940 reports a significant HNSW-over-flat-NSW advantage on uniform d=4/8 (k=1, different code, size unstated), which supports the direction but does not re-run this ablation. Retarget link-d1a2658b5c to claim-0002 or state the condition differences."
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0005",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Matches v4 Sec. 4.1 ('measurable increase in speed on very high dimensional data... does not introduce any penalty'; SIFT improvement 'less prominent at current settings compared to improvement from the heuristic') and v1 'moderate'. The arxiv-2412.01940 conflict is recorded with its different conditions (real data, k=100, hnswlib).",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0006",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Matches v4 'In all of the considered cases... higher or similar search performance' and 'fails to achieve a high recall for clustered data because the search stucks at the clusters boundaries'. The v1 wording ('vast majority', 'reasonable recall', no mid-dimensional high-recall case) is recorded correctly.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0007",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "The claim lists FALCONN 1.2 among rivals beaten on SIFT, GloVe, DEEP and CoPhIR, but FALCONN ('LSH algorithm for cosine similarity data') appears only in the GloVe panel of Fig. 13; the other panels show NSW, Annoy, VP-tree and FLANN.",
+   "suggested_fix": "Claim: '...outperforms NSW, FLANN 1.8.4, Annoy and VP-tree (and FALCONN 1.2 on GloVe only) by a large margin on SIFT 1M, GloVe 1.2M, DEEP 1M and CoPhIR 2M...'."
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0008",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Matches v4 Sec. 5.4 and Table 3 (HNSW 5.6 h / 42 min, 64 GB; Faiss 12 h / 11 h, 30 / 23.5 GB; 'requires significantly more RAM... much higher accuracy... massive advance in search speed and much faster index construction'). Faiss appears in v3 and v4, not v1/v2. ev-0008 (scaling deviation) does not support this claim.",
+   "suggested_fix": "Drop arxiv-1603.09320-ev-0008 from evidence_ids (it belongs to claim-0003)."
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0009",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "problem",
+    "versions": "ok"
+   },
+   "issue": "'up to ~3 orders of magnitude over NSW on Wiki-8' drops the paper's qualifiers: 'almost by 3 orders of magnitude' and 'for the wiki-8... results are presented for the distance computations number instead of the CPU time' (the Fig. 14 Wiki-8 panel shows the NNDescent graph). 'mixed' covers only the generalisation: arxiv-2310.19126 says 'our results do not contradict the empirical evaluations given in the original papers', so the per-dataset results are uncontested.",
+   "suggested_fix": "Claim: 'almost 3 orders of magnitude fewer distance computations on Wiki-8'. Split or state: per-dataset results observed (uncontested); the 'no need to select an algorithm' generalisation is challenged by arxiv-2310.19126 on constructed 2D instances."
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0010",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Matches v4 Sec. 6 ('cannot be made distributed by using the same techniques... due to cognestion of the higher layer elements'; partitioned throughput 'does not scale well'; skip-list techniques proposed) and v1 'does not scale'.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0011",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "problem"
+   },
+   "issue": "Not v1 only: v2 keeps the section 'Element removal complexity ... under the same assumptions in the limit of large dataset element removal has a complexity independent of N'. Only the abstract's 'admitting simple insertion, deletion' was dropped in v2. v4 has no removal analysis and lists removal as future work.",
+   "suggested_fix": "versions: [v1, v2]; claim: drop 'v1 only'; version_changes: 'Deletion dropped from the abstract in v2; removal-complexity argument kept in v2; absent from v4, which lists updates and removal as future work (v3 not checked).'"
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0012",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "problem",
+    "versions": "ok"
+   },
+   "issue": "'mixed' relies on arxiv-2412.01940, which compares HNSW with hnswlib's extracted base layer (or a flatnav from-scratch graph with HNSW-style pruning) searched by flatnav, not NSW with hub start points. Its entry-point handling is not described as hub start. The conflict is indirect. The v1-to-v4 comparator change is recorded correctly.",
+   "suggested_fix": "effectiveness: unknown (assertion, no data shown), noting arxiv-2412.01940's flat-graph parity as related evidence under different construction; or keep mixed and say that the compared graph is not hub-start NSW."
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0001",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "n/a"
+   },
+   "issue": "Matches Theorem 3.4 ('(α+1)/(α−1)+ϵ-approximate nearest neighbor in O(log_α Δ/((α−1)ϵ))' steps), the degree bound O((4α)^d log Δ), the tightness results (Theorems 3.5, 3.6) and 'naive implementation... takes time O(n^3)'. Single-version paper.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0002",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "n/a"
+   },
+   "issue": "The source says 'we cannot prove query performance guarantees similar to the ones above, as those algorithms use α=1', which describes the authors' own proof, not impossibility. The claim text 'No analogous worst-case guarantee can be proved' reads as impossibility. Linked: link-f8da7c475a ('refines' arxiv-1603.09320-claim-0003, explicit) says the paper 'answers part of' HNSW's high-dimensional resilience question. The paper only quotes that question as motivation; its guarantee is for bounded doubling dimension and its HNSW instances are 2D.",
+   "suggested_fix": "Claim: 'The authors' technique does not give an analogous guarantee for HNSW or NSG because their neighbour selection corresponds to alpha=1.' link-f8da7c475a: basis inferred (explicit only for the quotation) and note 'cites the open question; does not resolve high-dimensional behaviour'; or relation informs."
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0003",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "n/a"
+   },
+   "issue": "'the authors' own HNSW implementation' reads as Indyk & Xu's code. The paper says 'We test our constructed instance using the authors’ code available at [29]', where [29] is Malkov & Yashunin's hnswlib. Linked: link-2e97ad880d 'challenges' arxiv-1603.09320-claim-0006 (heuristic vs simple neighbour selection), but this paper never compares the two selection methods. It only notes that HNSW uses α=1. The other two links (to claim-0001 and claim-0009) are scoped correctly.",
+   "suggested_fix": "Claim: 'the HNSW authors' public implementation (hnswlib)'. link-2e97ad880d: relation informs (or drop); this paper does not test the heuristic-vs-simple comparison."
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0004",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "n/a"
+   },
+   "issue": "Matches Sec. 4.4 ('the average ratio is very high unless L ≥ 0.1n'), the abstract ('at least 0.1n steps before it encounters any of the 5 nearest neighbors') and the Fig. 3 parameters (R=70, L=125, α=2).",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0005",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "n/a"
+   },
+   "issue": "Matches 'our results do not contradict the empirical evaluations given in the original papers' and 'they demonstrate the importance of validating the quality of answers reported by the algorithms when applying them to new data sets'.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0001",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "'13 datasets, 1M-100M' repeats the authors' summary, but Table 4 lists NYTimes (290K) and MNIST (60K), so the tested range is 60K-100M. Linked: link-48073f1bfe is basis explicit, but the paper never addresses HNSW's d=1024/SIFT mL results (it only reports the lead author saying high-dimensional performance 'remained less clear'), so the link is inferred. link-e6a0fadf97's 'entry handled by flatnav's search, hubs reached early' is not stated in the paper as a hub-start design.",
+   "suggested_fix": "scale/claim: '13 datasets, 60K-100M (authors describe them as 1M-100M)'. link-48073f1bfe: basis inferred. link-e6a0fadf97: drop the entry-point assertion; say that the compared graph is hnswlib's base layer, not hub-start NSW."
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0002",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "The claim matches Appendix B ('accelerates search only when d<32', 'For dimensionality d<32, HNSW and the hierarchy provide a speedup. Otherwise... flat NSW index'). But linked link-d1a2658b5c 'replicates' arxiv-1603.09320-claim-0004 (mL ablation, 10M d=4, recall 0.9). The paper replicated 'HNSW versus a flat NSW graph', which is claim-0002's comparison (d=4 and d=8), with no dataset size stated.",
+   "suggested_fix": "Retarget link-d1a2658b5c to arxiv-1603.09320-claim-0002 (or add it) and note: dataset size unstated, k=1, median latency, hnswlib vs flatnav."
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0003",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "The claim matches Appendix E ('flat graph built from scratch with no hierarchy at all... identical results'; EPYC 9J14). It is absent from v1/v2. Linked: link-766b54077e is basis explicit and calls flatnav 'mL=0 equivalent', but the paper does not discuss HNSW's mL experiments, and from-scratch flatnav is not shown to equal HNSW's mL=0 setting. The scale '~1M' also understates the ANN Benchmarks range (60K-10M).",
+   "suggested_fix": "link-766b54077e: basis inferred; replace 'mL=0 equivalent' with 'flat graph built by flatnav without hierarchy'. scale: 'ANN Benchmarks datasets (60K-10M)'."
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0004",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "scale 'BigANN subset (v3)' is misleading. Table 6 lists BigANN, Microsoft SpaceV and Yandex DEEP all at 100M, and 'a subset of the BigANN benchmarks' means three of the benchmark datasets, not a data subset. The numbers (183→113, 104→85.5, 100→60.7 GB; 38/18/39%; 32 cores) and the code caveat in all versions check out.",
+   "suggested_fix": "scale: '100M (BigANN in v1; BigANN, SpaceV, Yandex DEEP in v2/v3)'."
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0005",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "problem"
+   },
+   "issue": "version_changes says v3 adds the top-1% test. v2 already has it ('top-1% threshold... reject the null hypothesis (p<0.05) in all but one case') and still has the Yandex-DEEP exception sentence. Only v3 drops that sentence.",
+   "suggested_fix": "version_changes: 'v1: top-5% only, with a Yandex-DEEP exception sentence; v2 adds the top-1% test (all but one rejected) and keeps the exception; v3 drops the exception sentence.'"
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0006",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Matches v3 Sec. 4.4 ('first 5-10% of the search steps', 'This result suggests...', GloVe lower hub share), v1 'this result confirms', and Appendix F.1 MSMARCO (v3 only). link-4ff6a72a2c (refines claim-0001, inferred) is scoped correctly ('neither confirmed nor refuted').",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0007",
+   "record_type": "claims",
+   "verdict": "overstated",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "'driven mainly by metric-space hubness' goes beyond the authors, who say only that Table 7 'still support[s] the idea that the dimensionality of the metric space strongly contributes' and that the K-occurrence test was infeasible. Insertion order explains up to ~24% of variance on angular data. The record also says 'synthetic data only', but Table 7 includes GloVe, NYTimes, GIST, Yandex-DEEP and SpaceV (≤0.5% explained variance).",
+   "suggested_fix": "Claim: 'Insertion order explains little node-access variance (<0.1-8.7% L2 and 3-24.6% angular synthetic; ≤0.5% on five real datasets); the authors read this as support that metric-space dimensionality strongly contributes to hub formation (not directly tested).' Add the real datasets to conditions and remove the 'Synthetic data only' limitation."
+  },
+  {
+   "record_id": "link-6dc3a0bfa4",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "The raw hnsw.c at c6db0a7c has the header 'Based on the paper by Yu. A. Malkov, D. A. Yashunin.' and 'Originally authored by: Salvatore Sanfilippo.' The decision records his deviations, so 'implements' is right with them noted. The header sentence sits in the cited lines 1-7, though not in ev-0023's quote.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-2650b32380",
+   "record_type": "links",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "problem"
+   },
+   "issue": "The note says 'The paper's deletion claim appears only in v1'. v2 keeps the element-removal complexity argument; only the abstract mention was dropped. The engineer side matches ev-0024 ('true elements deletion... since our links are bidirectional').",
+   "suggested_fix": "Note: 'Deletion is in the v1 abstract and the v1/v2 complexity section; v4 lists removal as future work.'"
+  },
+  {
+   "record_id": "link-1201baf445",
+   "record_type": "links",
+   "verdict": "overstated",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "PR #14408 tests recall of Redis's own vector-set HNSW ('how HNSW performs depending on the data set on a given key'), which uses int8 quantisation, normalisation and bidirectional-only links. It is not an evaluation of the paper or its claims, and the PR does not cite the paper, so 'explicit' covers only the tool. The example uses synthetic queries ('Mixing 3 random element vectors, top 100 results, EF=500').",
+   "suggested_fix": "Target antirez-dec-0009 (the Redis implementation) instead of the paper, or keep the paper as target with relation informs, basis inferred; add 'top-100, queries mixed from 3 random elements' to the note."
+  },
+  {
+   "record_id": "link-536078bec9",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "Paper quote verified ('validating the quality of answers... when applying them to new data sets'). The engineer side matches PR #14408. The note explicitly says it is convergent, not causal.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-1819266f55",
+   "record_type": "links",
+   "verdict": "unsupported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "The only evidence, arxiv-2412.01940-ev-0001 ('a flat navigable small world graph... retains all of the benefits of HNSW'), says nothing about hub formation or insertion order (claim-0007). The note admits 'Different variables'. Insertion order vs metric hubness does not bear on per-dataset recall testing.",
+   "suggested_fix": "Drop the link; link-536078bec9 already carries the per-dataset validation point. If kept, use a 2412.01940 claim and evidence about dataset properties changing search behaviour."
+  },
+  {
+   "record_id": "link-1535482a7d",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "Quote verified in arxiv-2404.13076 v1 ('disproportionately favor summaries written by themselves'). The note keeps the gap that judge and author are the same model and that no paper tests same-family, different-model judges.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-788e364a4f",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "Verified in arxiv-2410.21819 v2: 0.945 (1852/1960) - 0.425 (118/278) = 0.520, the highest among the evaluators ('Following GPT-4, Vicuna-13b and Koala-13b also exhibited significant bias'). The note implies no engineer endorsement.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-61cd470d65",
+   "record_type": "links",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "The note says pstack rules 'use a cross-family verifier'. Per poteto-ev-0013 that rule was in the Orchestrate playbook, which #1249 removed on 2026-11-16. The current rules are a cross-vendor arena judge (ev-0015) and mixed-family panels with two Anthropic seats.",
+   "suggested_fix": "Note: 'used a cross-family per-PR verifier (removed 2026-11-16) and a cross-vendor arena judge; default panels include two Anthropic seats.'"
+  },
+  {
+   "record_id": "link-23bc1ab88b",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "theo-ev-0015 confirms 'one strong model from each of three providers'. The note says his records cite no paper and calls the link convergent only.",
+   "suggested_fix": null
+  }
+ ],
+ "summary": {
+  "by_verdict": {
+   "minor-issue": 16,
+   "overstated": 3,
+   "supported": 13,
+   "unsupported": 1
+  },
+  "patterns": [
+   "version_changes compared only first vs latest and missed intermediate versions: v2 already had HNSW's construction scope, removal complexity and absolute-time remark, and hubs v2 already had the top-1% test.",
+   "Paper-to-paper links marked 'explicit' where the later paper never addresses the target claim (2412.01940 to HNSW claim-0005; 2310.19126 to HNSW claim-0003), and links aimed at the wrong target claim (replicates targets the mL ablation instead of the HNSW-vs-NSW comparison; challenges targets the heuristic comparison).",
+   "Effectiveness raised from cross-condition evidence: 'validated' (HNSW claim-0004) and 'mixed' (claim-0012) rest on experiments that test a different comparison.",
+   "Claims drop the paper's qualifiers ('at least for relatively low dimensional', 'almost', 'transition to logarithmic', 'we believe ... strongly contributes').",
+   "Engineer links: implementation and recall tool verified against raw sources; one link evaluates the paper when it measured Redis's modified implementation; one 'informs' link cites evidence unrelated to its source claim."
+  ]
+ }
+}

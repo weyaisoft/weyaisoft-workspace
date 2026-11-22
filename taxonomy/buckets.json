@@ -1284,6 +1284,40 @@
           ]
         }
       ]
+    },
+    {
+      "id": "research-implementation",
+      "name": "Implementing research",
+      "description": "How algorithms and methods from research papers are turned into production code and how their quality is checked on real workloads.",
+      "questions": [
+        {
+          "id": "q-paper-to-production",
+          "question": "How should an algorithm from a research paper be turned into production code: follow the paper exactly, or deviate where the paper is silent or the workload differs, and how are the deviations checked?",
+          "keywords": [
+            "paper",
+            "algorithm",
+            "implementation",
+            "deviation",
+            "HNSW",
+            "research",
+            "production"
+          ]
+        },
+        {
+          "id": "q-approximate-quality",
+          "question": "How should the quality of an approximate algorithm (nearest-neighbour recall, sketch error) be measured on a specific workload before its parameters or defaults are trusted?",
+          "keywords": [
+            "recall",
+            "approximate",
+            "nearest neighbour",
+            "ANN",
+            "ground truth",
+            "benchmark",
+            "EF",
+            "parameters"
+          ]
+        }
+      ]
     }
   ]
 }

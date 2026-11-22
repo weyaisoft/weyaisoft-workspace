@@ -1,0 +1,12 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Fix after results-papers-final-recheck-2.json (separate verifier agent).",
+ "results": [
+  {
+   "record_id": "link-711e2243a9",
+   "action": "fixed",
+   "change": "what 2609.17857 cites Zheng et al. for, corrected",
+   "added_evidence": []
+  }
+ ]
+}

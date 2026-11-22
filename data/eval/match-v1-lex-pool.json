@@ -1,0 +1,6147 @@
+{
+ "retrieval": {
+  "retrieval": "lexical_bootstrap",
+  "reason": "forced lexical (EPROFILES_RETRIEVAL=lexical)"
+ },
+ "roles": [
+  {
+   "id": "r01",
+   "task": "Set up an autonomous coding-agent pipeline that opens pull requests against a company monorepo",
+   "role": "decide how agent-written pull requests get reviewed before they are merged",
+   "kind": "in-domain",
+   "top_score": 17.064,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 17.064,
+     "n_hits": 7,
+     "scores": [
+      17.064,
+      11.598,
+      8.706
+     ],
+     "records": [
+      "theo-dec-0008",
+      "theo-dec-0009",
+      "theo-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 11.172,
+     "n_hits": 3,
+     "scores": [
+      11.172,
+      7.97,
+      4.167
+     ],
+     "records": [
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-meth-0004",
+      "linus-torvalds-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 10.781,
+     "n_hits": 3,
+     "scores": [
+      10.781,
+      5.668,
+      5.155
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0005",
+      "mitchell-hashimoto-meth-0002",
+      "mitchell-hashimoto-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 8.706,
+     "n_hits": 4,
+     "scores": [
+      8.706,
+      5.668,
+      5.069
+     ],
+     "records": [
+      "poteto-dec-0003",
+      "poteto-meth-0003",
+      "poteto-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.97,
+     "n_hits": 6,
+     "scores": [
+      7.97,
+      6.475,
+      5.668
+     ],
+     "records": [
+      "peter-steinberger-meth-0006",
+      "peter-steinberger-meth-0014",
+      "peter-steinberger-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 7.735,
+     "n_hits": 1,
+     "scores": [
+      7.735
+     ],
+     "records": [
+      "mario-zechner-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 7.021,
+     "n_hits": 2,
+     "scores": [
+      7.021,
+      4.533
+     ],
+     "records": [
+      "tanner-linsley-dec-0006",
+      "tanner-linsley-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.891,
+     "n_hits": 2,
+     "scores": [
+      5.891,
+      4.719
+     ],
+     "records": [
+      "primeagen-meth-0001",
+      "primeagen-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 5.738,
+     "n_hits": 5,
+     "scores": [
+      5.738,
+      5.668,
+      5.668
+     ],
+     "records": [
+      "antirez-meth-0004",
+      "antirez-dec-0003",
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 5.668,
+     "n_hits": 1,
+     "scores": [
+      5.668
+     ],
+     "records": [
+      "dhh-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 5.668,
+     "n_hits": 2,
+     "scores": [
+      5.668,
+      4.097
+     ],
+     "records": [
+      "jarred-sumner-meth-0001",
+      "jarred-sumner-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 5.668,
+     "n_hits": 4,
+     "scores": [
+      5.668,
+      5.339,
+      4.904
+     ],
+     "records": [
+      "simon-willison-meth-0003",
+      "simon-willison-meth-0002",
+      "simon-willison-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 4.904,
+     "n_hits": 1,
+     "scores": [
+      4.904
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 4.167,
+     "n_hits": 1,
+     "scores": [
+      4.167
+     ],
+     "records": [
+      "evan-you-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 4.097,
+     "n_hits": 1,
+     "scores": [
+      4.097
+     ],
+     "records": [
+      "anthony-fu-dec-0007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r02",
+   "task": "Set up an autonomous coding-agent pipeline that opens pull requests against a company monorepo",
+   "role": "define which actions the agent may take unattended, such as merging or pushing, and where it must stop",
+   "kind": "in-domain",
+   "top_score": 26.069,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 26.069,
+     "n_hits": 12,
+     "scores": [
+      26.069,
+      22.273,
+      13.114
+     ],
+     "records": [
+      "theo-dec-0009",
+      "theo-meth-0009",
+      "theo-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 20.407,
+     "n_hits": 8,
+     "scores": [
+      20.407,
+      20.407,
+      20.407
+     ],
+     "records": [
+      "antirez-dec-0003",
+      "antirez-dec-0005",
+      "antirez-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 20.407,
+     "n_hits": 5,
+     "scores": [
+      20.407,
+      20.407,
+      5.114
+     ],
+     "records": [
+      "mario-zechner-dec-0009",
+      "mario-zechner-meth-0004",
+      "mario-zechner-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 20.407,
+     "n_hits": 4,
+     "scores": [
+      20.407,
+      5.662,
+      5.416
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0003",
+      "mitchell-hashimoto-dec-0009",
+      "mitchell-hashimoto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 12.297,
+     "n_hits": 5,
+     "scores": [
+      12.297,
+      8.429,
+      6.98
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0003",
+      "anders-hejlsberg-dec-0006",
+      "anders-hejlsberg-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 11.574,
+     "n_hits": 5,
+     "scores": [
+      11.574,
+      8.341,
+      7.149
+     ],
+     "records": [
+      "dhh-dec-0004",
+      "dhh-dec-0001",
+      "dhh-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 9.974,
+     "n_hits": 3,
+     "scores": [
+      9.974,
+      5.891,
+      3.95
+     ],
+     "records": [
+      "simon-willison-dec-0008",
+      "simon-willison-meth-0003",
+      "simon-willison-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 9.213,
+     "n_hits": 6,
+     "scores": [
+      9.213,
+      7.246,
+      4.538
+     ],
+     "records": [
+      "peter-steinberger-meth-0014",
+      "peter-steinberger-meth-0009",
+      "peter-steinberger-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 7.144,
+     "n_hits": 5,
+     "scores": [
+      7.144,
+      5.839,
+      4.538
+     ],
+     "records": [
+      "primeagen-dec-0002",
+      "primeagen-evo-0002",
+      "primeagen-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 6.563,
+     "n_hits": 4,
+     "scores": [
+      6.563,
+      6.298,
+      4.368
+     ],
+     "records": [
+      "linus-torvalds-dec-0003",
+      "linus-torvalds-dec-0015",
+      "linus-torvalds-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 6.563,
+     "n_hits": 4,
+     "scores": [
+      6.563,
+      5.891,
+      5.891
+     ],
+     "records": [
+      "tanner-linsley-dec-0008",
+      "tanner-linsley-dec-0013",
+      "tanner-linsley-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 5.844,
+     "n_hits": 1,
+     "scores": [
+      5.844
+     ],
+     "records": [
+      "anthony-fu-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 5.673,
+     "n_hits": 2,
+     "scores": [
+      5.673,
+      3.389
+     ],
+     "records": [
+      "jarred-sumner-dec-0008",
+      "jarred-sumner-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 5.673,
+     "n_hits": 4,
+     "scores": [
+      5.673,
+      5.278,
+      4.368
+     ],
+     "records": [
+      "poteto-dec-0002",
+      "poteto-meth-0005",
+      "poteto-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 5.114,
+     "n_hits": 2,
+     "scores": [
+      5.114,
+      4.368
+     ],
+     "records": [
+      "evan-you-dec-0001",
+      "evan-you-dec-0007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r03",
+   "task": "Build a multi-agent system that migrates a large codebase from one UI framework to another",
+   "role": "coordinate dozens of parallel worker agents without them overwriting each other's changes",
+   "kind": "in-domain",
+   "top_score": 16.354,
+   "candidates": [
+    {
+     "engineer_id": "poteto",
+     "best": 16.354,
+     "n_hits": 9,
+     "scores": [
+      16.354,
+      12.548,
+      10.185
+     ],
+     "records": [
+      "poteto-dec-0001",
+      "poteto-dec-0002",
+      "poteto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 14.941,
+     "n_hits": 5,
+     "scores": [
+      14.941,
+      10.223,
+      8.182
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0004",
+      "mitchell-hashimoto-meth-0003",
+      "mitchell-hashimoto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 14.328,
+     "n_hits": 3,
+     "scores": [
+      14.328,
+      10.046,
+      3.631
+     ],
+     "records": [
+      "mario-zechner-dec-0008",
+      "mario-zechner-dec-0009",
+      "mario-zechner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 8.972,
+     "n_hits": 21,
+     "scores": [
+      8.972,
+      8.934,
+      8.704
+     ],
+     "records": [
+      "peter-steinberger-dec-0015",
+      "peter-steinberger-dec-0007",
+      "peter-steinberger-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 8.967,
+     "n_hits": 16,
+     "scores": [
+      8.967,
+      7.807,
+      6.748
+     ],
+     "records": [
+      "theo-dec-0014",
+      "theo-dec-0008",
+      "theo-dec-0016"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 7.95,
+     "n_hits": 6,
+     "scores": [
+      7.95,
+      4.143,
+      4.143
+     ],
+     "records": [
+      "simon-willison-dec-0007",
+      "simon-willison-dec-0004",
+      "simon-willison-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 7.859,
+     "n_hits": 4,
+     "scores": [
+      7.859,
+      5.625,
+      5.304
+     ],
+     "records": [
+      "jarred-sumner-meth-0003",
+      "jarred-sumner-meth-0001",
+      "jarred-sumner-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 6.91,
+     "n_hits": 5,
+     "scores": [
+      6.91,
+      4.69,
+      4.407
+     ],
+     "records": [
+      "linus-torvalds-dec-0012",
+      "linus-torvalds-evo-0006",
+      "linus-torvalds-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 6.502,
+     "n_hits": 2,
+     "scores": [
+      6.502,
+      6.469
+     ],
+     "records": [
+      "anthony-fu-dec-0008",
+      "anthony-fu-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 5.818,
+     "n_hits": 10,
+     "scores": [
+      5.818,
+      5.481,
+      4.551
+     ],
+     "records": [
+      "antirez-meth-0002",
+      "antirez-dec-0003",
+      "antirez-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.587,
+     "n_hits": 2,
+     "scores": [
+      5.587,
+      4.176
+     ],
+     "records": [
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 5.304,
+     "n_hits": 3,
+     "scores": [
+      5.304,
+      5.073,
+      5.073
+     ],
+     "records": [
+      "evan-you-dec-0007",
+      "evan-you-dec-0010",
+      "evan-you-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 4.546,
+     "n_hits": 1,
+     "scores": [
+      4.546
+     ],
+     "records": [
+      "primeagen-evo-0005"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 4.282,
+     "n_hits": 5,
+     "scores": [
+      4.282,
+      3.669,
+      3.669
+     ],
+     "records": [
+      "dhh-dec-0005",
+      "dhh-dec-0008",
+      "dhh-evo-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r04",
+   "task": "Build a multi-agent system that migrates a large codebase from one UI framework to another",
+   "role": "pick which model and reasoning effort each agent role should use by default",
+   "kind": "in-domain",
+   "top_score": 20.819,
+   "candidates": [
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 20.819,
+     "n_hits": 32,
+     "scores": [
+      20.819,
+      16.356,
+      16.356
+     ],
+     "records": [
+      "peter-steinberger-dec-0003",
+      "peter-steinberger-dec-0004",
+      "peter-steinberger-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 16.356,
+     "n_hits": 8,
+     "scores": [
+      16.356,
+      3.631,
+      3.327
+     ],
+     "records": [
+      "antirez-dec-0004",
+      "antirez-meth-0002",
+      "antirez-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 16.356,
+     "n_hits": 7,
+     "scores": [
+      16.356,
+      7.356,
+      7.16
+     ],
+     "records": [
+      "poteto-dec-0003",
+      "poteto-meth-0003",
+      "poteto-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 16.356,
+     "n_hits": 24,
+     "scores": [
+      16.356,
+      8.278,
+      6.588
+     ],
+     "records": [
+      "theo-dec-0008",
+      "theo-evo-0008",
+      "theo-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 6.72,
+     "n_hits": 12,
+     "scores": [
+      6.72,
+      6.72,
+      5.4
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0005",
+      "mitchell-hashimoto-dec-0006",
+      "mitchell-hashimoto-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 6.419,
+     "n_hits": 3,
+     "scores": [
+      6.419,
+      5.972,
+      3.514
+     ],
+     "records": [
+      "evan-you-dec-0005",
+      "evan-you-dec-0003",
+      "evan-you-evo-0005"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 6.232,
+     "n_hits": 7,
+     "scores": [
+      6.232,
+      5.354,
+      3.884
+     ],
+     "records": [
+      "primeagen-dec-0005",
+      "primeagen-evo-0002",
+      "primeagen-evo-0005"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 4.632,
+     "n_hits": 7,
+     "scores": [
+      4.632,
+      4.282,
+      3.514
+     ],
+     "records": [
+      "dhh-evo-0004",
+      "dhh-dec-0005",
+      "dhh-evo-0001"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 4.282,
+     "n_hits": 2,
+     "scores": [
+      4.282,
+      3.884
+     ],
+     "records": [
+      "anthony-fu-dec-0008",
+      "anthony-fu-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 4.095,
+     "n_hits": 4,
+     "scores": [
+      4.095,
+      3.884,
+      3.074
+     ],
+     "records": [
+      "linus-torvalds-dec-0012",
+      "linus-torvalds-evo-0006",
+      "linus-torvalds-dec-0013"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 3.631,
+     "n_hits": 4,
+     "scores": [
+      3.631,
+      3.631,
+      3.261
+     ],
+     "records": [
+      "mario-zechner-dec-0008",
+      "mario-zechner-meth-0003",
+      "mario-zechner-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 3.631,
+     "n_hits": 2,
+     "scores": [
+      3.631,
+      3.514
+     ],
+     "records": [
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 3.514,
+     "n_hits": 1,
+     "scores": [
+      3.514
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 3.514,
+     "n_hits": 3,
+     "scores": [
+      3.514,
+      2.863,
+      2.863
+     ],
+     "records": [
+      "jarred-sumner-evo-0001",
+      "jarred-sumner-evo-0003",
+      "jarred-sumner-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 3.074,
+     "n_hits": 2,
+     "scores": [
+      3.074,
+      3.074
+     ],
+     "records": [
+      "simon-willison-dec-0008",
+      "simon-willison-dec-0009"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r05",
+   "task": "Roll out internal coding-agent skills and conventions to a 40-person engineering team",
+   "role": "keep skill and prompt instructions effective as the underlying models get upgraded",
+   "kind": "in-domain",
+   "top_score": 17.702,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 17.702,
+     "n_hits": 5,
+     "scores": [
+      17.702,
+      15.22,
+      13.514
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0011",
+      "mitchell-hashimoto-meth-0001",
+      "mitchell-hashimoto-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 15.22,
+     "n_hits": 20,
+     "scores": [
+      15.22,
+      13.514,
+      13.514
+     ],
+     "records": [
+      "peter-steinberger-meth-0004",
+      "peter-steinberger-meth-0003",
+      "peter-steinberger-meth-0008"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 15.22,
+     "n_hits": 15,
+     "scores": [
+      15.22,
+      15.22,
+      13.514
+     ],
+     "records": [
+      "theo-dec-0019",
+      "theo-meth-0007",
+      "theo-meth-0008"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 13.514,
+     "n_hits": 5,
+     "scores": [
+      13.514,
+      5.827,
+      5.086
+     ],
+     "records": [
+      "poteto-meth-0001",
+      "poteto-dec-0002",
+      "poteto-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 7.706,
+     "n_hits": 6,
+     "scores": [
+      7.706,
+      6.989,
+      6.023
+     ],
+     "records": [
+      "antirez-meth-0001",
+      "antirez-meth-0002",
+      "antirez-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 6.989,
+     "n_hits": 6,
+     "scores": [
+      6.989,
+      5.957,
+      5.086
+     ],
+     "records": [
+      "mario-zechner-meth-0002",
+      "mario-zechner-dec-0004",
+      "mario-zechner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 5.957,
+     "n_hits": 5,
+     "scores": [
+      5.957,
+      5.895,
+      4.316
+     ],
+     "records": [
+      "simon-willison-dec-0003",
+      "simon-willison-dec-0002",
+      "simon-willison-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.895,
+     "n_hits": 1,
+     "scores": [
+      5.895
+     ],
+     "records": [
+      "tanner-linsley-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 5.086,
+     "n_hits": 3,
+     "scores": [
+      5.086,
+      4.12,
+      4.058
+     ],
+     "records": [
+      "dhh-dec-0008",
+      "dhh-evo-0004",
+      "dhh-evo-0005"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.086,
+     "n_hits": 1,
+     "scores": [
+      5.086
+     ],
+     "records": [
+      "primeagen-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 4.972,
+     "n_hits": 4,
+     "scores": [
+      4.972,
+      3.476,
+      3.476
+     ],
+     "records": [
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-dec-0011",
+      "linus-torvalds-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 3.476,
+     "n_hits": 3,
+     "scores": [
+      3.476,
+      3.476,
+      3.476
+     ],
+     "records": [
+      "evan-you-dec-0001",
+      "evan-you-dec-0002",
+      "evan-you-dec-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r06",
+   "task": "Roll out internal coding-agent skills and conventions to a 40-person engineering team",
+   "role": "label agent-authored commits and PR comments while preserving credit for the human",
+   "kind": "in-domain",
+   "top_score": 16.241,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 16.241,
+     "n_hits": 4,
+     "scores": [
+      16.241,
+      10.443,
+      4.693
+     ],
+     "records": [
+      "linus-torvalds-meth-0004",
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 15.142,
+     "n_hits": 3,
+     "scores": [
+      15.142,
+      8.551,
+      5.607
+     ],
+     "records": [
+      "theo-dec-0010",
+      "theo-meth-0004",
+      "theo-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 10.443,
+     "n_hits": 2,
+     "scores": [
+      10.443,
+      10.443
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0005",
+      "mitchell-hashimoto-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 10.443,
+     "n_hits": 2,
+     "scores": [
+      10.443,
+      4.71
+     ],
+     "records": [
+      "simon-willison-dec-0009",
+      "simon-willison-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 6.639,
+     "n_hits": 2,
+     "scores": [
+      6.639,
+      6.547
+     ],
+     "records": [
+      "peter-steinberger-dec-0007",
+      "peter-steinberger-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 5.607,
+     "n_hits": 1,
+     "scores": [
+      5.607
+     ],
+     "records": [
+      "anthony-fu-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 4.81,
+     "n_hits": 1,
+     "scores": [
+      4.81
+     ],
+     "records": [
+      "jarred-sumner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 4.693,
+     "n_hits": 1,
+     "scores": [
+      4.693
+     ],
+     "records": [
+      "mario-zechner-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 3.896,
+     "n_hits": 1,
+     "scores": [
+      3.896
+     ],
+     "records": [
+      "antirez-meth-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r07",
+   "task": "Build a minimal terminal coding-agent harness that works with local models",
+   "role": "design the file edit tool so stale or hallucinated edits are rejected at low token cost",
+   "kind": "in-domain",
+   "top_score": 32.905,
+   "candidates": [
+    {
+     "engineer_id": "antirez",
+     "best": 32.905,
+     "n_hits": 4,
+     "scores": [
+      32.905,
+      7.073,
+      4.803
+     ],
+     "records": [
+      "antirez-dec-0007",
+      "antirez-dec-0006",
+      "antirez-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 15.206,
+     "n_hits": 10,
+     "scores": [
+      15.206,
+      12.937,
+      8.474
+     ],
+     "records": [
+      "mario-zechner-dec-0001",
+      "mario-zechner-dec-0002",
+      "mario-zechner-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 11.536,
+     "n_hits": 15,
+     "scores": [
+      11.536,
+      8.133,
+      7.378
+     ],
+     "records": [
+      "peter-steinberger-dec-0005",
+      "peter-steinberger-dec-0004",
+      "peter-steinberger-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 9.249,
+     "n_hits": 6,
+     "scores": [
+      9.249,
+      6.691,
+      6.587
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0004",
+      "anders-hejlsberg-dec-0006",
+      "anders-hejlsberg-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 7.218,
+     "n_hits": 3,
+     "scores": [
+      7.218,
+      6.49,
+      4.39
+     ],
+     "records": [
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0003",
+      "tanner-linsley-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 6.892,
+     "n_hits": 7,
+     "scores": [
+      6.892,
+      6.587,
+      6.012
+     ],
+     "records": [
+      "jarred-sumner-meth-0004",
+      "jarred-sumner-dec-0002",
+      "jarred-sumner-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 6.892,
+     "n_hits": 2,
+     "scores": [
+      6.892,
+      4.39
+     ],
+     "records": [
+      "poteto-dec-0006",
+      "poteto-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 6.851,
+     "n_hits": 4,
+     "scores": [
+      6.851,
+      6.173,
+      5.29
+     ],
+     "records": [
+      "evan-you-dec-0010",
+      "evan-you-meth-0001",
+      "evan-you-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.972,
+     "n_hits": 6,
+     "scores": [
+      5.972,
+      4.39,
+      4.39
+     ],
+     "records": [
+      "primeagen-dec-0001",
+      "primeagen-dec-0003",
+      "primeagen-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 5.471,
+     "n_hits": 3,
+     "scores": [
+      5.471,
+      4.772,
+      3.51
+     ],
+     "records": [
+      "theo-dec-0014",
+      "theo-dec-0016",
+      "theo-meth-0012"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.964,
+     "n_hits": 4,
+     "scores": [
+      4.964,
+      4.085,
+      4.085
+     ],
+     "records": [
+      "simon-willison-meth-0001",
+      "simon-willison-dec-0003",
+      "simon-willison-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 4.803,
+     "n_hits": 7,
+     "scores": [
+      4.803,
+      4.39,
+      4.39
+     ],
+     "records": [
+      "linus-torvalds-dec-0006",
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-dec-0014"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 4.39,
+     "n_hits": 1,
+     "scores": [
+      4.39
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 4.285,
+     "n_hits": 8,
+     "scores": [
+      4.285,
+      4.229,
+      4.029
+     ],
+     "records": [
+      "anthony-fu-dec-0008",
+      "anthony-fu-evo-0001",
+      "anthony-fu-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 3.51,
+     "n_hits": 2,
+     "scores": [
+      3.51,
+      3.51
+     ],
+     "records": [
+      "dhh-dec-0002",
+      "dhh-dec-0005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r08",
+   "task": "Build a minimal terminal coding-agent harness that works with local models",
+   "role": "store conversation state locally so the agent can switch LLM providers mid-session",
+   "kind": "in-domain",
+   "top_score": 24.341,
+   "candidates": [
+    {
+     "engineer_id": "mario-zechner",
+     "best": 24.341,
+     "n_hits": 5,
+     "scores": [
+      24.341,
+      10.305,
+      7.449
+     ],
+     "records": [
+      "mario-zechner-dec-0005",
+      "mario-zechner-dec-0001",
+      "mario-zechner-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 9.207,
+     "n_hits": 2,
+     "scores": [
+      9.207,
+      4.507
+     ],
+     "records": [
+      "poteto-dec-0002",
+      "poteto-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 7.677,
+     "n_hits": 6,
+     "scores": [
+      7.677,
+      6.874,
+      5.049
+     ],
+     "records": [
+      "antirez-dec-0007",
+      "antirez-dec-0003",
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 7.677,
+     "n_hits": 5,
+     "scores": [
+      7.677,
+      7.449,
+      5.278
+     ],
+     "records": [
+      "theo-evo-0008",
+      "theo-dec-0014",
+      "theo-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 7.449,
+     "n_hits": 2,
+     "scores": [
+      7.449,
+      4.246
+     ],
+     "records": [
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 6.915,
+     "n_hits": 3,
+     "scores": [
+      6.915,
+      6.915,
+      5.049
+     ],
+     "records": [
+      "simon-willison-dec-0003",
+      "simon-willison-meth-0002",
+      "simon-willison-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.278,
+     "n_hits": 5,
+     "scores": [
+      5.278,
+      5.049,
+      4.507
+     ],
+     "records": [
+      "primeagen-dec-0008",
+      "primeagen-dec-0001",
+      "primeagen-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.049,
+     "n_hits": 9,
+     "scores": [
+      5.049,
+      5.049,
+      4.246
+     ],
+     "records": [
+      "peter-steinberger-dec-0014",
+      "peter-steinberger-evo-0007",
+      "peter-steinberger-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 3.933,
+     "n_hits": 1,
+     "scores": [
+      3.933
+     ],
+     "records": [
+      "jarred-sumner-dec-0008"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r09",
+   "task": "Add vector similarity search to an in-memory key-value data store",
+   "role": "implement an HNSW index from the paper, adapting it to deletes and updates",
+   "kind": "in-domain",
+   "top_score": 17.991,
+   "candidates": [
+    {
+     "engineer_id": "antirez",
+     "best": 17.991,
+     "n_hits": 3,
+     "scores": [
+      17.991,
+      8.574,
+      8.207
+     ],
+     "records": [
+      "antirez-dec-0009",
+      "antirez-meth-0001",
+      "antirez-meth-0005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r10",
+   "task": "Add vector similarity search to an in-memory key-value data store",
+   "role": "measure approximate nearest-neighbour recall on a real workload before setting default parameters",
+   "kind": "in-domain",
+   "top_score": 33.153,
+   "candidates": [
+    {
+     "engineer_id": "antirez",
+     "best": 33.153,
+     "n_hits": 2,
+     "scores": [
+      33.153,
+      19.622
+     ],
+     "records": [
+      "antirez-meth-0005",
+      "antirez-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 8.889,
+     "n_hits": 2,
+     "scores": [
+      8.889,
+      4.849
+     ],
+     "records": [
+      "evan-you-meth-0001",
+      "evan-you-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 8.721,
+     "n_hits": 3,
+     "scores": [
+      8.721,
+      4.849,
+      4.258
+     ],
+     "records": [
+      "peter-steinberger-dec-0004",
+      "peter-steinberger-meth-0013",
+      "peter-steinberger-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 8.298,
+     "n_hits": 4,
+     "scores": [
+      8.298,
+      6.588,
+      6.588
+     ],
+     "records": [
+      "linus-torvalds-dec-0009",
+      "linus-torvalds-dec-0002",
+      "linus-torvalds-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 7.001,
+     "n_hits": 1,
+     "scores": [
+      7.001
+     ],
+     "records": [
+      "jarred-sumner-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 6.53,
+     "n_hits": 3,
+     "scores": [
+      6.53,
+      6.53,
+      4.504
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0003",
+      "anders-hejlsberg-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 6.419,
+     "n_hits": 2,
+     "scores": [
+      6.419,
+      4.258
+     ],
+     "records": [
+      "dhh-dec-0006",
+      "dhh-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 6.419,
+     "n_hits": 3,
+     "scores": [
+      6.419,
+      4.258,
+      4.258
+     ],
+     "records": [
+      "theo-meth-0006",
+      "theo-dec-0008",
+      "theo-dec-0020"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 4.849,
+     "n_hits": 1,
+     "scores": [
+      4.849
+     ],
+     "records": [
+      "primeagen-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.849,
+     "n_hits": 1,
+     "scores": [
+      4.849
+     ],
+     "records": [
+      "simon-willison-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 4.504,
+     "n_hits": 1,
+     "scores": [
+      4.504
+     ],
+     "records": [
+      "poteto-dec-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r11",
+   "task": "Fix memory blowups in a realtime collaboration server under reconnect storms",
+   "role": "stop reconnecting clients from replaying unbounded event history into server memory",
+   "kind": "in-domain",
+   "top_score": 31.561,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 31.561,
+     "n_hits": 5,
+     "scores": [
+      31.561,
+      23.814,
+      9.066
+     ],
+     "records": [
+      "theo-dec-0003",
+      "theo-meth-0001",
+      "theo-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 9.736,
+     "n_hits": 3,
+     "scores": [
+      9.736,
+      6.563,
+      6.406
+     ],
+     "records": [
+      "linus-torvalds-dec-0005",
+      "linus-torvalds-dec-0003",
+      "linus-torvalds-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 9.066,
+     "n_hits": 5,
+     "scores": [
+      9.066,
+      5.736,
+      5.736
+     ],
+     "records": [
+      "tanner-linsley-dec-0008",
+      "tanner-linsley-dec-0007",
+      "tanner-linsley-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.893,
+     "n_hits": 2,
+     "scores": [
+      5.893,
+      5.796
+     ],
+     "records": [
+      "peter-steinberger-meth-0009",
+      "peter-steinberger-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 5.796,
+     "n_hits": 2,
+     "scores": [
+      5.796,
+      5.796
+     ],
+     "records": [
+      "jarred-sumner-dec-0001",
+      "jarred-sumner-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.796,
+     "n_hits": 2,
+     "scores": [
+      5.796,
+      5.796
+     ],
+     "records": [
+      "primeagen-dec-0005",
+      "primeagen-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 5.736,
+     "n_hits": 2,
+     "scores": [
+      5.736,
+      5.736
+     ],
+     "records": [
+      "antirez-dec-0001",
+      "antirez-dec-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r12",
+   "task": "Fix memory blowups in a realtime collaboration server under reconnect storms",
+   "role": "decide whether to revert a merged change that regressed latency for some customers",
+   "kind": "in-domain",
+   "top_score": 19.152,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 19.152,
+     "n_hits": 14,
+     "scores": [
+      19.152,
+      15.178,
+      15.178
+     ],
+     "records": [
+      "linus-torvalds-dec-0009",
+      "linus-torvalds-dec-0004",
+      "linus-torvalds-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 7.67,
+     "n_hits": 7,
+     "scores": [
+      7.67,
+      6.329,
+      6.061
+     ],
+     "records": [
+      "theo-dec-0009",
+      "theo-meth-0002",
+      "theo-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 7.181,
+     "n_hits": 5,
+     "scores": [
+      7.181,
+      4.195,
+      4.195
+     ],
+     "records": [
+      "dhh-dec-0006",
+      "dhh-dec-0005",
+      "dhh-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 6.061,
+     "n_hits": 9,
+     "scores": [
+      6.061,
+      4.719,
+      4.306
+     ],
+     "records": [
+      "evan-you-dec-0009",
+      "evan-you-dec-0003",
+      "evan-you-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.804,
+     "n_hits": 2,
+     "scores": [
+      5.804,
+      3.207
+     ],
+     "records": [
+      "primeagen-dec-0005",
+      "primeagen-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 4.831,
+     "n_hits": 5,
+     "scores": [
+      4.831,
+      3.207,
+      3.207
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0005",
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 4.831,
+     "n_hits": 2,
+     "scores": [
+      4.831,
+      4.195
+     ],
+     "records": [
+      "antirez-dec-0008",
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 4.831,
+     "n_hits": 3,
+     "scores": [
+      4.831,
+      4.719,
+      3.207
+     ],
+     "records": [
+      "poteto-dec-0007",
+      "poteto-dec-0005",
+      "poteto-evo-0001"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 4.719,
+     "n_hits": 2,
+     "scores": [
+      4.719,
+      3.207
+     ],
+     "records": [
+      "tanner-linsley-dec-0007",
+      "tanner-linsley-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 4.306,
+     "n_hits": 4,
+     "scores": [
+      4.306,
+      4.306,
+      4.195
+     ],
+     "records": [
+      "peter-steinberger-evo-0008",
+      "peter-steinberger-meth-0001",
+      "peter-steinberger-dec-0017"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 4.195,
+     "n_hits": 3,
+     "scores": [
+      4.195,
+      3.207,
+      3.207
+     ],
+     "records": [
+      "jarred-sumner-dec-0005",
+      "jarred-sumner-dec-0008",
+      "jarred-sumner-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 4.195,
+     "n_hits": 1,
+     "scores": [
+      4.195
+     ],
+     "records": [
+      "mario-zechner-evo-0005"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 3.207,
+     "n_hits": 1,
+     "scores": [
+      3.207
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 3.207,
+     "n_hits": 1,
+     "scores": [
+      3.207
+     ],
+     "records": [
+      "simon-willison-evo-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r13",
+   "task": "Make a type checker's new parallel implementation deterministic and faster",
+   "role": "keep union member ordering and diagnostic output stable regardless of checking order or concurrency",
+   "kind": "in-domain",
+   "top_score": 35.584,
+   "candidates": [
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 35.584,
+     "n_hits": 4,
+     "scores": [
+      35.584,
+      8.694,
+      4.033
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0005",
+      "anders-hejlsberg-evo-0001",
+      "anders-hejlsberg-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 8.073,
+     "n_hits": 3,
+     "scores": [
+      8.073,
+      4.033,
+      4.033
+     ],
+     "records": [
+      "tanner-linsley-dec-0014",
+      "tanner-linsley-dec-0003",
+      "tanner-linsley-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 7.666,
+     "n_hits": 2,
+     "scores": [
+      7.666,
+      6.17
+     ],
+     "records": [
+      "dhh-meth-0002",
+      "dhh-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 6.17,
+     "n_hits": 6,
+     "scores": [
+      6.17,
+      5.559,
+      4.033
+     ],
+     "records": [
+      "linus-torvalds-dec-0016",
+      "linus-torvalds-dec-0009",
+      "linus-torvalds-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 5.747,
+     "n_hits": 3,
+     "scores": [
+      5.747,
+      4.909,
+      4.033
+     ],
+     "records": [
+      "anthony-fu-dec-0009",
+      "anthony-fu-dec-0005",
+      "anthony-fu-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 5.747,
+     "n_hits": 3,
+     "scores": [
+      5.747,
+      5.747,
+      4.033
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0004",
+      "mitchell-hashimoto-evo-0002",
+      "mitchell-hashimoto-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 5.747,
+     "n_hits": 3,
+     "scores": [
+      5.747,
+      5.559,
+      4.033
+     ],
+     "records": [
+      "theo-meth-0009",
+      "theo-dec-0004",
+      "theo-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 5.529,
+     "n_hits": 2,
+     "scores": [
+      5.529,
+      4.033
+     ],
+     "records": [
+      "evan-you-dec-0005",
+      "evan-you-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 5.529,
+     "n_hits": 1,
+     "scores": [
+      5.529
+     ],
+     "records": [
+      "simon-willison-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 4.909,
+     "n_hits": 4,
+     "scores": [
+      4.909,
+      4.909,
+      4.909
+     ],
+     "records": [
+      "peter-steinberger-dec-0002",
+      "peter-steinberger-dec-0005",
+      "peter-steinberger-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 4.033,
+     "n_hits": 1,
+     "scores": [
+      4.033
+     ],
+     "records": [
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 4.033,
+     "n_hits": 2,
+     "scores": [
+      4.033,
+      4.033
+     ],
+     "records": [
+      "mario-zechner-dec-0003",
+      "mario-zechner-meth-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r14",
+   "task": "Make a type checker's new parallel implementation deterministic and faster",
+   "role": "decide whether a race in the checker that seems nearly impossible to hit should be fixed",
+   "kind": "in-domain",
+   "top_score": 18.834,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 18.834,
+     "n_hits": 1,
+     "scores": [
+      18.834
+     ],
+     "records": [
+      "linus-torvalds-dec-0016"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 9.049,
+     "n_hits": 1,
+     "scores": [
+      9.049
+     ],
+     "records": [
+      "jarred-sumner-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 6.893,
+     "n_hits": 1,
+     "scores": [
+      6.893
+     ],
+     "records": [
+      "dhh-dec-0005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r15",
+   "task": "Build the rendering layer of a React meta-framework",
+   "role": "decide which pages are prerendered at build time and which render on demand",
+   "kind": "in-domain",
+   "top_score": 19.01,
+   "candidates": [
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 19.01,
+     "n_hits": 6,
+     "scores": [
+      19.01,
+      19.01,
+      19.01
+     ],
+     "records": [
+      "tanner-linsley-dec-0001",
+      "tanner-linsley-dec-0002",
+      "tanner-linsley-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 8.744,
+     "n_hits": 1,
+     "scores": [
+      8.744
+     ],
+     "records": [
+      "antirez-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 6.717,
+     "n_hits": 3,
+     "scores": [
+      6.717,
+      6.49,
+      4.281
+     ],
+     "records": [
+      "poteto-meth-0005",
+      "poteto-meth-0002",
+      "poteto-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.518,
+     "n_hits": 3,
+     "scores": [
+      5.518,
+      4.281,
+      4.281
+     ],
+     "records": [
+      "peter-steinberger-dec-0010",
+      "peter-steinberger-dec-0018",
+      "peter-steinberger-evo-0008"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 5.292,
+     "n_hits": 1,
+     "scores": [
+      5.292
+     ],
+     "records": [
+      "mario-zechner-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.945,
+     "n_hits": 1,
+     "scores": [
+      4.945
+     ],
+     "records": [
+      "simon-willison-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 4.281,
+     "n_hits": 1,
+     "scores": [
+      4.281
+     ],
+     "records": [
+      "anthony-fu-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 4.281,
+     "n_hits": 1,
+     "scores": [
+      4.281
+     ],
+     "records": [
+      "dhh-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 4.281,
+     "n_hits": 2,
+     "scores": [
+      4.281,
+      4.281
+     ],
+     "records": [
+      "evan-you-dec-0005",
+      "evan-you-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 4.281,
+     "n_hits": 1,
+     "scores": [
+      4.281
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 3.934,
+     "n_hits": 1,
+     "scores": [
+      3.934
+     ],
+     "records": [
+      "linus-torvalds-dec-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r16",
+   "task": "Build the rendering layer of a React meta-framework",
+   "role": "serialize and stream deferred loader promises to the client during server rendering",
+   "kind": "in-domain",
+   "top_score": 38.106,
+   "candidates": [
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 38.106,
+     "n_hits": 8,
+     "scores": [
+      38.106,
+      9.001,
+      9.001
+     ],
+     "records": [
+      "tanner-linsley-dec-0007",
+      "tanner-linsley-dec-0008",
+      "tanner-linsley-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 10.199,
+     "n_hits": 3,
+     "scores": [
+      10.199,
+      6.97,
+      5.736
+     ],
+     "records": [
+      "theo-dec-0002",
+      "theo-dec-0014",
+      "theo-dec-0020"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.827,
+     "n_hits": 1,
+     "scores": [
+      5.827
+     ],
+     "records": [
+      "peter-steinberger-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.827,
+     "n_hits": 1,
+     "scores": [
+      5.827
+     ],
+     "records": [
+      "primeagen-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 5.827,
+     "n_hits": 1,
+     "scores": [
+      5.827
+     ],
+     "records": [
+      "simon-willison-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 5.736,
+     "n_hits": 2,
+     "scores": [
+      5.736,
+      5.736
+     ],
+     "records": [
+      "antirez-dec-0001",
+      "antirez-dec-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r17",
+   "task": "Speed up the build and test toolchain of a large JavaScript monorepo",
+   "role": "tune the bundler's incremental rebuild cache for very large projects",
+   "kind": "in-domain",
+   "top_score": 11.994,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 11.994,
+     "n_hits": 4,
+     "scores": [
+      11.994,
+      10.125,
+      6.039
+     ],
+     "records": [
+      "jarred-sumner-dec-0002",
+      "jarred-sumner-dec-0001",
+      "jarred-sumner-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 11.602,
+     "n_hits": 3,
+     "scores": [
+      11.602,
+      10.217,
+      5.936
+     ],
+     "records": [
+      "theo-dec-0014",
+      "theo-dec-0013",
+      "theo-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 9.004,
+     "n_hits": 1,
+     "scores": [
+      9.004
+     ],
+     "records": [
+      "primeagen-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 7.805,
+     "n_hits": 2,
+     "scores": [
+      7.805,
+      6.761
+     ],
+     "records": [
+      "linus-torvalds-dec-0002",
+      "linus-torvalds-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 7.153,
+     "n_hits": 2,
+     "scores": [
+      7.153,
+      6.354
+     ],
+     "records": [
+      "dhh-dec-0002",
+      "dhh-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.153,
+     "n_hits": 1,
+     "scores": [
+      7.153
+     ],
+     "records": [
+      "peter-steinberger-dec-0018"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 6.761,
+     "n_hits": 1,
+     "scores": [
+      6.761
+     ],
+     "records": [
+      "evan-you-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 6.431,
+     "n_hits": 3,
+     "scores": [
+      6.431,
+      5.207,
+      5.207
+     ],
+     "records": [
+      "antirez-dec-0008",
+      "antirez-dec-0005",
+      "antirez-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 6.039,
+     "n_hits": 1,
+     "scores": [
+      6.039
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 5.207,
+     "n_hits": 1,
+     "scores": [
+      5.207
+     ],
+     "records": [
+      "anthony-fu-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 5.207,
+     "n_hits": 2,
+     "scores": [
+      5.207,
+      5.207
+     ],
+     "records": [
+      "poteto-dec-0002",
+      "poteto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.207,
+     "n_hits": 2,
+     "scores": [
+      5.207,
+      5.207
+     ],
+     "records": [
+      "tanner-linsley-dec-0013",
+      "tanner-linsley-dec-0014"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r18",
+   "task": "Speed up the build and test toolchain of a large JavaScript monorepo",
+   "role": "decide whether the test runner isolates test files by default despite the speed cost",
+   "kind": "in-domain",
+   "top_score": 18.701,
+   "candidates": [
+    {
+     "engineer_id": "anthony-fu",
+     "best": 18.701,
+     "n_hits": 1,
+     "scores": [
+      18.701
+     ],
+     "records": [
+      "anthony-fu-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 12.293,
+     "n_hits": 5,
+     "scores": [
+      12.293,
+      8.748,
+      6.815
+     ],
+     "records": [
+      "antirez-dec-0005",
+      "antirez-dec-0007",
+      "antirez-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 12.268,
+     "n_hits": 6,
+     "scores": [
+      12.268,
+      11.273,
+      9.415
+     ],
+     "records": [
+      "jarred-sumner-dec-0007",
+      "jarred-sumner-dec-0002",
+      "jarred-sumner-evo-0001"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 8.934,
+     "n_hits": 1,
+     "scores": [
+      8.934
+     ],
+     "records": [
+      "mario-zechner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 8.825,
+     "n_hits": 13,
+     "scores": [
+      8.825,
+      8.389,
+      8.216
+     ],
+     "records": [
+      "peter-steinberger-meth-0010",
+      "peter-steinberger-dec-0013",
+      "peter-steinberger-meth-0009"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 7.885,
+     "n_hits": 3,
+     "scores": [
+      7.885,
+      7.632,
+      4.458
+     ],
+     "records": [
+      "poteto-dec-0005",
+      "poteto-dec-0006",
+      "poteto-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 7.83,
+     "n_hits": 1,
+     "scores": [
+      7.83
+     ],
+     "records": [
+      "simon-willison-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 6.868,
+     "n_hits": 4,
+     "scores": [
+      6.868,
+      4.285,
+      4.285
+     ],
+     "records": [
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-dec-0005",
+      "linus-torvalds-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 6.593,
+     "n_hits": 6,
+     "scores": [
+      6.593,
+      4.81,
+      3.815
+     ],
+     "records": [
+      "dhh-dec-0005",
+      "dhh-meth-0003",
+      "dhh-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 6.321,
+     "n_hits": 4,
+     "scores": [
+      6.321,
+      5.972,
+      4.81
+     ],
+     "records": [
+      "theo-dec-0009",
+      "theo-dec-0016",
+      "theo-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 6.242,
+     "n_hits": 7,
+     "scores": [
+      6.242,
+      4.36,
+      4.285
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0004",
+      "anders-hejlsberg-meth-0003",
+      "anders-hejlsberg-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.675,
+     "n_hits": 2,
+     "scores": [
+      5.675,
+      3.74
+     ],
+     "records": [
+      "tanner-linsley-dec-0001",
+      "tanner-linsley-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 5.129,
+     "n_hits": 4,
+     "scores": [
+      5.129,
+      5.129,
+      5.129
+     ],
+     "records": [
+      "evan-you-dec-0005",
+      "evan-you-dec-0006",
+      "evan-you-evo-0005"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 5.031,
+     "n_hits": 1,
+     "scores": [
+      5.031
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 3.642,
+     "n_hits": 1,
+     "scores": [
+      3.642
+     ],
+     "records": [
+      "primeagen-meth-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r19",
+   "task": "Publish and maintain an open-source TypeScript utility library",
+   "role": "choose between an opinionated formatter and a configurable linter for code style enforcement",
+   "kind": "in-domain",
+   "top_score": 22.586,
+   "candidates": [
+    {
+     "engineer_id": "anthony-fu",
+     "best": 22.586,
+     "n_hits": 4,
+     "scores": [
+      22.586,
+      22.586,
+      22.586
+     ],
+     "records": [
+      "anthony-fu-dec-0003",
+      "anthony-fu-dec-0004",
+      "anthony-fu-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 22.586,
+     "n_hits": 2,
+     "scores": [
+      22.586,
+      12.973
+     ],
+     "records": [
+      "dhh-dec-0005",
+      "dhh-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 22.586,
+     "n_hits": 3,
+     "scores": [
+      22.586,
+      4.828,
+      4.828
+     ],
+     "records": [
+      "theo-meth-0012",
+      "theo-dec-0018",
+      "theo-evo-0013"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 9.402,
+     "n_hits": 2,
+     "scores": [
+      9.402,
+      4.627
+     ],
+     "records": [
+      "poteto-dec-0003",
+      "poteto-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 9.201,
+     "n_hits": 1,
+     "scores": [
+      9.201
+     ],
+     "records": [
+      "evan-you-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.801,
+     "n_hits": 3,
+     "scores": [
+      5.801,
+      4.828,
+      4.627
+     ],
+     "records": [
+      "peter-steinberger-dec-0015",
+      "peter-steinberger-dec-0005",
+      "peter-steinberger-meth-0007"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 5.339,
+     "n_hits": 5,
+     "scores": [
+      5.339,
+      5.339,
+      5.339
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0002",
+      "anders-hejlsberg-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 4.828,
+     "n_hits": 1,
+     "scores": [
+      4.828
+     ],
+     "records": [
+      "tanner-linsley-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 4.627,
+     "n_hits": 1,
+     "scores": [
+      4.627
+     ],
+     "records": [
+      "antirez-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 4.627,
+     "n_hits": 1,
+     "scores": [
+      4.627
+     ],
+     "records": [
+      "jarred-sumner-dec-0008"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r20",
+   "task": "Publish and maintain an open-source TypeScript utility library",
+   "role": "write a contribution policy for drive-by and AI-generated pull requests",
+   "kind": "in-domain",
+   "top_score": 21.286,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 21.286,
+     "n_hits": 5,
+     "scores": [
+      21.286,
+      16.173,
+      16.173
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0005",
+      "mitchell-hashimoto-dec-0006",
+      "mitchell-hashimoto-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 16.173,
+     "n_hits": 1,
+     "scores": [
+      16.173
+     ],
+     "records": [
+      "anthony-fu-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 16.173,
+     "n_hits": 1,
+     "scores": [
+      16.173
+     ],
+     "records": [
+      "dhh-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 16.173,
+     "n_hits": 3,
+     "scores": [
+      16.173,
+      16.173,
+      6.026
+     ],
+     "records": [
+      "mario-zechner-dec-0006",
+      "mario-zechner-dec-0007",
+      "mario-zechner-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 7.1,
+     "n_hits": 1,
+     "scores": [
+      7.1
+     ],
+     "records": [
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 6.782,
+     "n_hits": 1,
+     "scores": [
+      6.782
+     ],
+     "records": [
+      "theo-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 6.026,
+     "n_hits": 1,
+     "scores": [
+      6.026
+     ],
+     "records": [
+      "peter-steinberger-meth-0014"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r21",
+   "task": "Design the public API of a client library for a Redis-compatible database",
+   "role": "name new client methods: reuse the server's command terminology or invent clearer names",
+   "kind": "in-domain",
+   "top_score": 20.544,
+   "candidates": [
+    {
+     "engineer_id": "simon-willison",
+     "best": 20.544,
+     "n_hits": 5,
+     "scores": [
+      20.544,
+      20.544,
+      20.544
+     ],
+     "records": [
+      "simon-willison-dec-0001",
+      "simon-willison-dec-0002",
+      "simon-willison-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 20.544,
+     "n_hits": 12,
+     "scores": [
+      20.544,
+      9.848,
+      7.595
+     ],
+     "records": [
+      "tanner-linsley-dec-0003",
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 11.069,
+     "n_hits": 4,
+     "scores": [
+      11.069,
+      6.849,
+      4.437
+     ],
+     "records": [
+      "peter-steinberger-meth-0009",
+      "peter-steinberger-meth-0013",
+      "peter-steinberger-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 10.19,
+     "n_hits": 2,
+     "scores": [
+      10.19,
+      6.849
+     ],
+     "records": [
+      "jarred-sumner-dec-0006",
+      "jarred-sumner-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 9.469,
+     "n_hits": 3,
+     "scores": [
+      9.469,
+      9.469,
+      4.991
+     ],
+     "records": [
+      "antirez-dec-0001",
+      "antirez-dec-0002",
+      "antirez-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 9.143,
+     "n_hits": 5,
+     "scores": [
+      9.143,
+      7.554,
+      4.991
+     ],
+     "records": [
+      "primeagen-dec-0004",
+      "primeagen-meth-0001",
+      "primeagen-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 9.102,
+     "n_hits": 4,
+     "scores": [
+      9.102,
+      5.97,
+      4.437
+     ],
+     "records": [
+      "dhh-meth-0003",
+      "dhh-dec-0004",
+      "dhh-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 8.506,
+     "n_hits": 3,
+     "scores": [
+      8.506,
+      5.389,
+      3.732
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0003",
+      "mitchell-hashimoto-meth-0002",
+      "mitchell-hashimoto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 6.849,
+     "n_hits": 5,
+     "scores": [
+      6.849,
+      4.975,
+      4.975
+     ],
+     "records": [
+      "anders-hejlsberg-meth-0002",
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 6.849,
+     "n_hits": 4,
+     "scores": [
+      6.849,
+      6.079,
+      4.991
+     ],
+     "records": [
+      "mario-zechner-meth-0003",
+      "mario-zechner-dec-0002",
+      "mario-zechner-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 6.689,
+     "n_hits": 8,
+     "scores": [
+      6.689,
+      5.736,
+      5.736
+     ],
+     "records": [
+      "theo-dec-0003",
+      "theo-dec-0002",
+      "theo-dec-0020"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 5.047,
+     "n_hits": 7,
+     "scores": [
+      5.047,
+      5.031,
+      3.732
+     ],
+     "records": [
+      "linus-torvalds-meth-0002",
+      "linus-torvalds-dec-0005",
+      "linus-torvalds-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 3.732,
+     "n_hits": 1,
+     "scores": [
+      3.732
+     ],
+     "records": [
+      "poteto-meth-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r22",
+   "task": "Design the public API of a client library for a Redis-compatible database",
+   "role": "add retry and backoff behaviour when the server throttles or rejects requests",
+   "kind": "in-domain",
+   "top_score": 23.722,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 23.722,
+     "n_hits": 5,
+     "scores": [
+      23.722,
+      18.497,
+      5.7
+     ],
+     "records": [
+      "theo-dec-0002",
+      "theo-meth-0002",
+      "theo-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 8.575,
+     "n_hits": 3,
+     "scores": [
+      8.575,
+      5.7,
+      5.308
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0006",
+      "anders-hejlsberg-meth-0003",
+      "anders-hejlsberg-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 8.345,
+     "n_hits": 3,
+     "scores": [
+      8.345,
+      5.537,
+      5.226
+     ],
+     "records": [
+      "mario-zechner-dec-0001",
+      "mario-zechner-dec-0004",
+      "mario-zechner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 8.083,
+     "n_hits": 3,
+     "scores": [
+      8.083,
+      8.083,
+      5.438
+     ],
+     "records": [
+      "antirez-dec-0001",
+      "antirez-dec-0002",
+      "antirez-evo-0001"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.262,
+     "n_hits": 1,
+     "scores": [
+      7.262
+     ],
+     "records": [
+      "peter-steinberger-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.601,
+     "n_hits": 1,
+     "scores": [
+      5.601
+     ],
+     "records": [
+      "primeagen-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 5.601,
+     "n_hits": 3,
+     "scores": [
+      5.601,
+      5.52,
+      5.52
+     ],
+     "records": [
+      "simon-willison-dec-0007",
+      "simon-willison-dec-0002",
+      "simon-willison-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.601,
+     "n_hits": 7,
+     "scores": [
+      5.601,
+      5.52,
+      5.52
+     ],
+     "records": [
+      "tanner-linsley-dec-0009",
+      "tanner-linsley-dec-0003",
+      "tanner-linsley-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 5.52,
+     "n_hits": 3,
+     "scores": [
+      5.52,
+      5.52,
+      5.52
+     ],
+     "records": [
+      "linus-torvalds-dec-0001",
+      "linus-torvalds-dec-0002",
+      "linus-torvalds-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 5.438,
+     "n_hits": 2,
+     "scores": [
+      5.438,
+      5.226
+     ],
+     "records": [
+      "jarred-sumner-dec-0008",
+      "jarred-sumner-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 5.208,
+     "n_hits": 1,
+     "scores": [
+      5.208
+     ],
+     "records": [
+      "dhh-dec-0006"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r23",
+   "task": "Build a new fast server-side JavaScript runtime",
+   "role": "choose which JavaScript engine and TLS library to embed in the runtime",
+   "kind": "in-domain",
+   "top_score": 18.962,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 18.962,
+     "n_hits": 3,
+     "scores": [
+      18.962,
+      11.849,
+      8.506
+     ],
+     "records": [
+      "jarred-sumner-dec-0004",
+      "jarred-sumner-dec-0001",
+      "jarred-sumner-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 18.962,
+     "n_hits": 2,
+     "scores": [
+      18.962,
+      18.962
+     ],
+     "records": [
+      "peter-steinberger-dec-0011",
+      "peter-steinberger-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 8.506,
+     "n_hits": 2,
+     "scores": [
+      8.506,
+      7.153
+     ],
+     "records": [
+      "evan-you-dec-0004",
+      "evan-you-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 8.506,
+     "n_hits": 2,
+     "scores": [
+      8.506,
+      6.49
+     ],
+     "records": [
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0014"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 7.938,
+     "n_hits": 4,
+     "scores": [
+      7.938,
+      7.938,
+      5.142
+     ],
+     "records": [
+      "dhh-dec-0001",
+      "dhh-dec-0003",
+      "dhh-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 7.153,
+     "n_hits": 1,
+     "scores": [
+      7.153
+     ],
+     "records": [
+      "linus-torvalds-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 5.943,
+     "n_hits": 1,
+     "scores": [
+      5.943
+     ],
+     "records": [
+      "anthony-fu-dec-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r24",
+   "task": "Build a new fast server-side JavaScript runtime",
+   "role": "stay compatible with CommonJS packages and node_modules resolution used by the existing ecosystem",
+   "kind": "in-domain",
+   "top_score": 22.918,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 22.918,
+     "n_hits": 4,
+     "scores": [
+      22.918,
+      22.918,
+      10.052
+     ],
+     "records": [
+      "jarred-sumner-dec-0003",
+      "jarred-sumner-dec-0005",
+      "jarred-sumner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 20.339,
+     "n_hits": 4,
+     "scores": [
+      20.339,
+      11.13,
+      7.338
+     ],
+     "records": [
+      "evan-you-dec-0003",
+      "evan-you-dec-0004",
+      "evan-you-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 16.399,
+     "n_hits": 5,
+     "scores": [
+      16.399,
+      14.839,
+      13.148
+     ],
+     "records": [
+      "anthony-fu-dec-0001",
+      "anthony-fu-dec-0002",
+      "anthony-fu-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 11.527,
+     "n_hits": 6,
+     "scores": [
+      11.527,
+      5.049,
+      5.049
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0002",
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 11.527,
+     "n_hits": 1,
+     "scores": [
+      11.527
+     ],
+     "records": [
+      "simon-willison-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 7.628,
+     "n_hits": 5,
+     "scores": [
+      7.628,
+      5.049,
+      5.049
+     ],
+     "records": [
+      "theo-dec-0018",
+      "theo-dec-0003",
+      "theo-dec-0013"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 6.2,
+     "n_hits": 2,
+     "scores": [
+      6.2,
+      5.277
+     ],
+     "records": [
+      "peter-steinberger-dec-0015",
+      "peter-steinberger-meth-0008"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 5.049,
+     "n_hits": 4,
+     "scores": [
+      5.049,
+      4.93,
+      4.93
+     ],
+     "records": [
+      "dhh-dec-0003",
+      "dhh-dec-0004",
+      "dhh-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 5.049,
+     "n_hits": 2,
+     "scores": [
+      5.049,
+      4.64
+     ],
+     "records": [
+      "mario-zechner-evo-0002",
+      "mario-zechner-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 4.93,
+     "n_hits": 2,
+     "scores": [
+      4.93,
+      4.64
+     ],
+     "records": [
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0014"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 4.64,
+     "n_hits": 1,
+     "scores": [
+      4.64
+     ],
+     "records": [
+      "antirez-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 4.64,
+     "n_hits": 2,
+     "scores": [
+      4.64,
+      4.64
+     ],
+     "records": [
+      "linus-torvalds-dec-0012",
+      "linus-torvalds-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 4.64,
+     "n_hits": 1,
+     "scores": [
+      4.64
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r25",
+   "task": "Start a new GPU-accelerated terminal emulator project",
+   "role": "choose the implementation language for a performance-critical terminal emulator",
+   "kind": "in-domain",
+   "top_score": 10.124,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 10.124,
+     "n_hits": 3,
+     "scores": [
+      10.124,
+      5.55,
+      5.55
+     ],
+     "records": [
+      "jarred-sumner-dec-0001",
+      "jarred-sumner-dec-0008",
+      "jarred-sumner-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.747,
+     "n_hits": 2,
+     "scores": [
+      7.747,
+      5.55
+     ],
+     "records": [
+      "peter-steinberger-dec-0015",
+      "peter-steinberger-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 6.951,
+     "n_hits": 1,
+     "scores": [
+      6.951
+     ],
+     "records": [
+      "evan-you-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 5.55,
+     "n_hits": 1,
+     "scores": [
+      5.55
+     ],
+     "records": [
+      "dhh-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.55,
+     "n_hits": 2,
+     "scores": [
+      5.55,
+      5.55
+     ],
+     "records": [
+      "primeagen-dec-0005",
+      "primeagen-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 5.55,
+     "n_hits": 1,
+     "scores": [
+      5.55
+     ],
+     "records": [
+      "theo-dec-0014"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r26",
+   "task": "Start a new GPU-accelerated terminal emulator project",
+   "role": "prevent use-after-free and leak bugs in the renderer through tooling or the type system",
+   "kind": "in-domain",
+   "top_score": 22.275,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 22.275,
+     "n_hits": 4,
+     "scores": [
+      22.275,
+      8.413,
+      4.56
+     ],
+     "records": [
+      "jarred-sumner-dec-0008",
+      "jarred-sumner-evo-0002",
+      "jarred-sumner-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 12.181,
+     "n_hits": 1,
+     "scores": [
+      12.181
+     ],
+     "records": [
+      "tanner-linsley-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 9.019,
+     "n_hits": 6,
+     "scores": [
+      9.019,
+      9.019,
+      6.57
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0003",
+      "mitchell-hashimoto-dec-0004",
+      "mitchell-hashimoto-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 7.541,
+     "n_hits": 3,
+     "scores": [
+      7.541,
+      5.223,
+      4.339
+     ],
+     "records": [
+      "primeagen-dec-0007",
+      "primeagen-dec-0006",
+      "primeagen-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 7.171,
+     "n_hits": 6,
+     "scores": [
+      7.171,
+      7.171,
+      7.171
+     ],
+     "records": [
+      "anthony-fu-dec-0001",
+      "anthony-fu-dec-0003",
+      "anthony-fu-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 7.171,
+     "n_hits": 3,
+     "scores": [
+      7.171,
+      4.339,
+      4.339
+     ],
+     "records": [
+      "dhh-dec-0004",
+      "dhh-dec-0005",
+      "dhh-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 7.171,
+     "n_hits": 4,
+     "scores": [
+      7.171,
+      4.56,
+      4.339
+     ],
+     "records": [
+      "theo-dec-0014",
+      "theo-dec-0018",
+      "theo-dec-0011"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 6.95,
+     "n_hits": 3,
+     "scores": [
+      6.95,
+      5.814,
+      4.56
+     ],
+     "records": [
+      "antirez-dec-0008",
+      "antirez-dec-0004",
+      "antirez-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 6.408,
+     "n_hits": 5,
+     "scores": [
+      6.408,
+      5.814,
+      5.524
+     ],
+     "records": [
+      "evan-you-dec-0007",
+      "evan-you-dec-0010",
+      "evan-you-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 5.814,
+     "n_hits": 5,
+     "scores": [
+      5.814,
+      5.223,
+      5.223
+     ],
+     "records": [
+      "simon-willison-meth-0003",
+      "simon-willison-dec-0003",
+      "simon-willison-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 5.444,
+     "n_hits": 6,
+     "scores": [
+      5.444,
+      5.223,
+      5.223
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0002",
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.223,
+     "n_hits": 8,
+     "scores": [
+      5.223,
+      4.56,
+      4.56
+     ],
+     "records": [
+      "peter-steinberger-dec-0015",
+      "peter-steinberger-dec-0001",
+      "peter-steinberger-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 4.93,
+     "n_hits": 1,
+     "scores": [
+      4.93
+     ],
+     "records": [
+      "linus-torvalds-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 4.56,
+     "n_hits": 5,
+     "scores": [
+      4.56,
+      4.56,
+      4.339
+     ],
+     "records": [
+      "mario-zechner-dec-0002",
+      "mario-zechner-meth-0001",
+      "mario-zechner-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 4.56,
+     "n_hits": 2,
+     "scores": [
+      4.56,
+      4.339
+     ],
+     "records": [
+      "poteto-dec-0006",
+      "poteto-dec-0005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r27",
+   "task": "Set up the development and agent working environment for a small engineering team",
+   "role": "decide where long-running coding agents run: laptops, self-hosted machines or cloud",
+   "kind": "in-domain",
+   "top_score": 29.174,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 29.174,
+     "n_hits": 11,
+     "scores": [
+      29.174,
+      12.651,
+      10.777
+     ],
+     "records": [
+      "theo-dec-0012",
+      "theo-dec-0011",
+      "theo-evo-0008"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 13.484,
+     "n_hits": 8,
+     "scores": [
+      13.484,
+      9.021,
+      6.409
+     ],
+     "records": [
+      "antirez-dec-0005",
+      "antirez-dec-0003",
+      "antirez-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 10.967,
+     "n_hits": 15,
+     "scores": [
+      10.967,
+      9.021,
+      6.409
+     ],
+     "records": [
+      "peter-steinberger-meth-0009",
+      "peter-steinberger-dec-0006",
+      "peter-steinberger-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 10.539,
+     "n_hits": 4,
+     "scores": [
+      10.539,
+      6.814,
+      6.67
+     ],
+     "records": [
+      "dhh-dec-0007",
+      "dhh-dec-0010",
+      "dhh-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 10.467,
+     "n_hits": 4,
+     "scores": [
+      10.467,
+      5.768,
+      5.768
+     ],
+     "records": [
+      "poteto-dec-0001",
+      "poteto-meth-0002",
+      "poteto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 9.021,
+     "n_hits": 1,
+     "scores": [
+      9.021
+     ],
+     "records": [
+      "simon-willison-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 6.814,
+     "n_hits": 7,
+     "scores": [
+      6.814,
+      6.67,
+      6.409
+     ],
+     "records": [
+      "mario-zechner-dec-0010",
+      "mario-zechner-dec-0009",
+      "mario-zechner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 6.67,
+     "n_hits": 4,
+     "scores": [
+      6.67,
+      6.623,
+      4.058
+     ],
+     "records": [
+      "linus-torvalds-meth-0004",
+      "linus-torvalds-dec-0005",
+      "linus-torvalds-dec-0013"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 6.67,
+     "n_hits": 6,
+     "scores": [
+      6.67,
+      4.058,
+      4.058
+     ],
+     "records": [
+      "primeagen-meth-0004",
+      "primeagen-dec-0003",
+      "primeagen-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 6.409,
+     "n_hits": 4,
+     "scores": [
+      6.409,
+      4.058,
+      4.058
+     ],
+     "records": [
+      "tanner-linsley-meth-0002",
+      "tanner-linsley-dec-0002",
+      "tanner-linsley-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 6.267,
+     "n_hits": 3,
+     "scores": [
+      6.267,
+      4.058,
+      3.656
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0003",
+      "mitchell-hashimoto-meth-0005",
+      "mitchell-hashimoto-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 4.963,
+     "n_hits": 1,
+     "scores": [
+      4.963
+     ],
+     "records": [
+      "anders-hejlsberg-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 4.058,
+     "n_hits": 2,
+     "scores": [
+      4.058,
+      3.656
+     ],
+     "records": [
+      "jarred-sumner-meth-0004",
+      "jarred-sumner-meth-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r28",
+   "task": "Set up the development and agent working environment for a small engineering team",
+   "role": "configure editor navigation for fast switching between a handful of frequently used files",
+   "kind": "in-domain",
+   "top_score": 19.571,
+   "candidates": [
+    {
+     "engineer_id": "primeagen",
+     "best": 19.571,
+     "n_hits": 5,
+     "scores": [
+      19.571,
+      13.262,
+      7.878
+     ],
+     "records": [
+      "primeagen-dec-0001",
+      "primeagen-dec-0002",
+      "primeagen-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 9.544,
+     "n_hits": 4,
+     "scores": [
+      9.544,
+      7.473,
+      5.805
+     ],
+     "records": [
+      "peter-steinberger-dec-0010",
+      "peter-steinberger-dec-0015",
+      "peter-steinberger-meth-0014"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 8.699,
+     "n_hits": 3,
+     "scores": [
+      8.699,
+      8.318,
+      7.811
+     ],
+     "records": [
+      "jarred-sumner-dec-0007",
+      "jarred-sumner-dec-0004",
+      "jarred-sumner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 8.61,
+     "n_hits": 2,
+     "scores": [
+      8.61,
+      4.918
+     ],
+     "records": [
+      "tanner-linsley-dec-0002",
+      "tanner-linsley-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 8.012,
+     "n_hits": 4,
+     "scores": [
+      8.012,
+      6.144,
+      4.073
+     ],
+     "records": [
+      "antirez-dec-0007",
+      "antirez-dec-0003",
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 7.581,
+     "n_hits": 2,
+     "scores": [
+      7.581,
+      5.689
+     ],
+     "records": [
+      "dhh-dec-0005",
+      "dhh-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 6.701,
+     "n_hits": 3,
+     "scores": [
+      6.701,
+      4.411,
+      4.411
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0002",
+      "anders-hejlsberg-evo-0002",
+      "anders-hejlsberg-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 5.805,
+     "n_hits": 2,
+     "scores": [
+      5.805,
+      5.299
+     ],
+     "records": [
+      "theo-dec-0011",
+      "theo-meth-0012"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 5.384,
+     "n_hits": 1,
+     "scores": [
+      5.384
+     ],
+     "records": [
+      "poteto-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.918,
+     "n_hits": 1,
+     "scores": [
+      4.918
+     ],
+     "records": [
+      "simon-willison-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 4.411,
+     "n_hits": 1,
+     "scores": [
+      4.411
+     ],
+     "records": [
+      "mario-zechner-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 4.073,
+     "n_hits": 1,
+     "scores": [
+      4.073
+     ],
+     "records": [
+      "anthony-fu-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 4.073,
+     "n_hits": 1,
+     "scores": [
+      4.073
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r29",
+   "task": "Create a starter template for full-stack TypeScript web apps",
+   "role": "decide what the starter includes by default, such as auth, ORM and styling",
+   "kind": "in-domain",
+   "top_score": 9.763,
+   "candidates": [
+    {
+     "engineer_id": "dhh",
+     "best": 9.763,
+     "n_hits": 5,
+     "scores": [
+      9.763,
+      6.53,
+      6.53
+     ],
+     "records": [
+      "dhh-dec-0004",
+      "dhh-dec-0001",
+      "dhh-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 8.665,
+     "n_hits": 1,
+     "scores": [
+      8.665
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 7.166,
+     "n_hits": 5,
+     "scores": [
+      7.166,
+      6.53,
+      6.53
+     ],
+     "records": [
+      "theo-meth-0004",
+      "theo-dec-0005",
+      "theo-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 5.432,
+     "n_hits": 1,
+     "scores": [
+      5.432
+     ],
+     "records": [
+      "jarred-sumner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.432,
+     "n_hits": 1,
+     "scores": [
+      5.432
+     ],
+     "records": [
+      "tanner-linsley-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 5.189,
+     "n_hits": 1,
+     "scores": [
+      5.189
+     ],
+     "records": [
+      "primeagen-meth-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r30",
+   "task": "Create a starter template for full-stack TypeScript web apps",
+   "role": "choose how the client calls its own server: REST, GraphQL or end-to-end typed RPC",
+   "kind": "in-domain",
+   "top_score": 37.27,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 37.27,
+     "n_hits": 7,
+     "scores": [
+      37.27,
+      6.748,
+      6.1
+     ],
+     "records": [
+      "theo-dec-0020",
+      "theo-dec-0002",
+      "theo-dec-0014"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 9.662,
+     "n_hits": 7,
+     "scores": [
+      9.662,
+      7.33,
+      5.087
+     ],
+     "records": [
+      "linus-torvalds-meth-0002",
+      "linus-torvalds-dec-0007",
+      "linus-torvalds-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 7.979,
+     "n_hits": 5,
+     "scores": [
+      7.979,
+      5.736,
+      5.2
+     ],
+     "records": [
+      "antirez-dec-0001",
+      "antirez-dec-0002",
+      "antirez-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.732,
+     "n_hits": 6,
+     "scores": [
+      7.732,
+      6.72,
+      6.488
+     ],
+     "records": [
+      "peter-steinberger-dec-0002",
+      "peter-steinberger-dec-0001",
+      "peter-steinberger-dec-0015"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 7.526,
+     "n_hits": 2,
+     "scores": [
+      7.526,
+      2.926
+     ],
+     "records": [
+      "primeagen-dec-0001",
+      "primeagen-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 7.137,
+     "n_hits": 1,
+     "scores": [
+      7.137
+     ],
+     "records": [
+      "jarred-sumner-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 6.748,
+     "n_hits": 10,
+     "scores": [
+      6.748,
+      6.1,
+      5.736
+     ],
+     "records": [
+      "tanner-linsley-dec-0011",
+      "tanner-linsley-dec-0013",
+      "tanner-linsley-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 6.488,
+     "n_hits": 3,
+     "scores": [
+      6.488,
+      2.926,
+      2.926
+     ],
+     "records": [
+      "evan-you-dec-0002",
+      "evan-you-dec-0008",
+      "evan-you-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 6.488,
+     "n_hits": 3,
+     "scores": [
+      6.488,
+      4.157,
+      2.926
+     ],
+     "records": [
+      "poteto-dec-0003",
+      "poteto-dec-0006",
+      "poteto-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 5.2,
+     "n_hits": 8,
+     "scores": [
+      5.2,
+      5.2,
+      3.575
+     ],
+     "records": [
+      "mario-zechner-dec-0009",
+      "mario-zechner-meth-0004",
+      "mario-zechner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 5.169,
+     "n_hits": 1,
+     "scores": [
+      5.169
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.806,
+     "n_hits": 2,
+     "scores": [
+      4.806,
+      2.926
+     ],
+     "records": [
+      "simon-willison-dec-0006",
+      "simon-willison-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 4.477,
+     "n_hits": 4,
+     "scores": [
+      4.477,
+      4.477,
+      2.926
+     ],
+     "records": [
+      "dhh-dec-0010",
+      "dhh-evo-0006",
+      "dhh-dec-0005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r31",
+   "task": "Replace the ledger module of a legacy payments service",
+   "role": "stage a rewrite of a working subsystem alongside the old one until parity is proven",
+   "kind": "in-domain",
+   "top_score": 17.82,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 17.82,
+     "n_hits": 5,
+     "scores": [
+      17.82,
+      8.245,
+      5.293
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0004",
+      "mitchell-hashimoto-evo-0002",
+      "mitchell-hashimoto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 17.818,
+     "n_hits": 5,
+     "scores": [
+      17.818,
+      12.356,
+      12.356
+     ],
+     "records": [
+      "evan-you-meth-0003",
+      "evan-you-dec-0007",
+      "evan-you-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 14.024,
+     "n_hits": 5,
+     "scores": [
+      14.024,
+      8.173,
+      6.96
+     ],
+     "records": [
+      "theo-dec-0014",
+      "theo-dec-0011",
+      "theo-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 12.356,
+     "n_hits": 6,
+     "scores": [
+      12.356,
+      12.356,
+      4.564
+     ],
+     "records": [
+      "jarred-sumner-dec-0008",
+      "jarred-sumner-meth-0002",
+      "jarred-sumner-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 12.356,
+     "n_hits": 7,
+     "scores": [
+      12.356,
+      12.356,
+      6.86
+     ],
+     "records": [
+      "linus-torvalds-dec-0008",
+      "linus-torvalds-dec-0015",
+      "linus-torvalds-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 12.356,
+     "n_hits": 5,
+     "scores": [
+      12.356,
+      6.96,
+      4.393
+     ],
+     "records": [
+      "primeagen-dec-0006",
+      "primeagen-meth-0004",
+      "primeagen-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 8.173,
+     "n_hits": 4,
+     "scores": [
+      8.173,
+      6.061,
+      3.164
+     ],
+     "records": [
+      "poteto-dec-0007",
+      "poteto-dec-0002",
+      "poteto-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 5.464,
+     "n_hits": 2,
+     "scores": [
+      5.464,
+      4.564
+     ],
+     "records": [
+      "anthony-fu-dec-0004",
+      "anthony-fu-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.348,
+     "n_hits": 8,
+     "scores": [
+      5.348,
+      4.56,
+      4.393
+     ],
+     "records": [
+      "peter-steinberger-dec-0011",
+      "peter-steinberger-dec-0009",
+      "peter-steinberger-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.731,
+     "n_hits": 4,
+     "scores": [
+      4.731,
+      3.164,
+      3.164
+     ],
+     "records": [
+      "simon-willison-dec-0002",
+      "simon-willison-dec-0007",
+      "simon-willison-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 4.56,
+     "n_hits": 2,
+     "scores": [
+      4.56,
+      3.164
+     ],
+     "records": [
+      "tanner-linsley-meth-0003",
+      "tanner-linsley-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 3.164,
+     "n_hits": 2,
+     "scores": [
+      3.164,
+      3.164
+     ],
+     "records": [
+      "dhh-dec-0010",
+      "dhh-meth-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r32",
+   "task": "Replace the ledger module of a legacy payments service",
+   "role": "implement PCI-DSS compliant card data tokenization and key rotation",
+   "kind": "near-domain",
+   "top_score": 7.021,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 7.021,
+     "n_hits": 1,
+     "scores": [
+      7.021
+     ],
+     "records": [
+      "theo-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 6.197,
+     "n_hits": 1,
+     "scores": [
+      6.197
+     ],
+     "records": [
+      "antirez-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 6.197,
+     "n_hits": 1,
+     "scores": [
+      6.197
+     ],
+     "records": [
+      "jarred-sumner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 6.197,
+     "n_hits": 1,
+     "scores": [
+      6.197
+     ],
+     "records": [
+      "mario-zechner-dec-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r33",
+   "task": "Release a cross-platform command-line developer tool to end users",
+   "role": "decide between shipping via a language package manager or self-contained installers",
+   "kind": "in-domain",
+   "top_score": 21.266,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 21.266,
+     "n_hits": 2,
+     "scores": [
+      21.266,
+      21.266
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0001",
+      "mitchell-hashimoto-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 10.896,
+     "n_hits": 1,
+     "scores": [
+      10.896
+     ],
+     "records": [
+      "antirez-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 10.626,
+     "n_hits": 2,
+     "scores": [
+      10.626,
+      6.263
+     ],
+     "records": [
+      "jarred-sumner-dec-0001",
+      "jarred-sumner-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 9.096,
+     "n_hits": 4,
+     "scores": [
+      9.096,
+      7.453,
+      6.433
+     ],
+     "records": [
+      "evan-you-dec-0004",
+      "evan-you-dec-0009",
+      "evan-you-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 9.096,
+     "n_hits": 2,
+     "scores": [
+      9.096,
+      4.977
+     ],
+     "records": [
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0013"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 7.636,
+     "n_hits": 1,
+     "scores": [
+      7.636
+     ],
+     "records": [
+      "primeagen-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 6.263,
+     "n_hits": 2,
+     "scores": [
+      6.263,
+      6.263
+     ],
+     "records": [
+      "dhh-dec-0004",
+      "dhh-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 6.006,
+     "n_hits": 1,
+     "scores": [
+      6.006
+     ],
+     "records": [
+      "simon-willison-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 5.922,
+     "n_hits": 2,
+     "scores": [
+      5.922,
+      5.234
+     ],
+     "records": [
+      "anthony-fu-dec-0002",
+      "anthony-fu-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.745,
+     "n_hits": 1,
+     "scores": [
+      5.745
+     ],
+     "records": [
+      "peter-steinberger-evo-0006"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 5.745,
+     "n_hits": 1,
+     "scores": [
+      5.745
+     ],
+     "records": [
+      "poteto-dec-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r34",
+   "task": "Release a cross-platform command-line developer tool to end users",
+   "role": "set up macOS notarization and Windows code signing for release binaries",
+   "kind": "near-domain",
+   "top_score": 10.505,
+   "candidates": [
+    {
+     "engineer_id": "evan-you",
+     "best": 10.505,
+     "n_hits": 1,
+     "scores": [
+      10.505
+     ],
+     "records": [
+      "evan-you-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 10.237,
+     "n_hits": 4,
+     "scores": [
+      10.237,
+      6.261,
+      4.524
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0002",
+      "mitchell-hashimoto-meth-0004",
+      "mitchell-hashimoto-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 10.005,
+     "n_hits": 1,
+     "scores": [
+      10.005
+     ],
+     "records": [
+      "poteto-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 9.723,
+     "n_hits": 2,
+     "scores": [
+      9.723,
+      4.192
+     ],
+     "records": [
+      "dhh-dec-0007",
+      "dhh-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 7.999,
+     "n_hits": 3,
+     "scores": [
+      7.999,
+      6.772,
+      4.703
+     ],
+     "records": [
+      "theo-dec-0012",
+      "theo-dec-0011",
+      "theo-meth-0012"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 6.772,
+     "n_hits": 2,
+     "scores": [
+      6.772,
+      4.703
+     ],
+     "records": [
+      "jarred-sumner-dec-0006",
+      "jarred-sumner-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 5.024,
+     "n_hits": 2,
+     "scores": [
+      5.024,
+      4.192
+     ],
+     "records": [
+      "antirez-evo-0002",
+      "antirez-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 4.971,
+     "n_hits": 1,
+     "scores": [
+      4.971
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 4.524,
+     "n_hits": 1,
+     "scores": [
+      4.524
+     ],
+     "records": [
+      "peter-steinberger-dec-0015"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.192,
+     "n_hits": 1,
+     "scores": [
+      4.192
+     ],
+     "records": [
+      "simon-willison-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 4.192,
+     "n_hits": 2,
+     "scores": [
+      4.192,
+      4.192
+     ],
+     "records": [
+      "tanner-linsley-dec-0013",
+      "tanner-linsley-meth-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r35",
+   "task": "Build an LLM-powered data exploration tool that works offline in the browser",
+   "role": "run the server-side Python web app entirely in the browser via WebAssembly",
+   "kind": "in-domain",
+   "top_score": 30.446,
+   "candidates": [
+    {
+     "engineer_id": "simon-willison",
+     "best": 30.446,
+     "n_hits": 4,
+     "scores": [
+      30.446,
+      30.446,
+      8.283
+     ],
+     "records": [
+      "simon-willison-dec-0006",
+      "simon-willison-dec-0007",
+      "simon-willison-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 9.905,
+     "n_hits": 2,
+     "scores": [
+      9.905,
+      5.364
+     ],
+     "records": [
+      "theo-dec-0020",
+      "theo-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 9.728,
+     "n_hits": 7,
+     "scores": [
+      9.728,
+      8.283,
+      6.715
+     ],
+     "records": [
+      "dhh-dec-0002",
+      "dhh-dec-0008",
+      "dhh-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 7.414,
+     "n_hits": 2,
+     "scores": [
+      7.414,
+      5.27
+     ],
+     "records": [
+      "antirez-dec-0003",
+      "antirez-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 5.932,
+     "n_hits": 1,
+     "scores": [
+      5.932
+     ],
+     "records": [
+      "linus-torvalds-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 5.27,
+     "n_hits": 3,
+     "scores": [
+      5.27,
+      5.27,
+      5.063
+     ],
+     "records": [
+      "peter-steinberger-dec-0002",
+      "peter-steinberger-meth-0009",
+      "peter-steinberger-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 4.496,
+     "n_hits": 1,
+     "scores": [
+      4.496
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 4.496,
+     "n_hits": 1,
+     "scores": [
+      4.496
+     ],
+     "records": [
+      "tanner-linsley-dec-0013"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r36",
+   "task": "Build an LLM-powered data exploration tool that works offline in the browser",
+   "role": "negotiate data-processing agreements and liability clauses with enterprise customers",
+   "kind": "off-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r37",
+   "task": "Add a lockfile and local cache to a new JavaScript package manager",
+   "role": "choose a binary or text format for a lockfile that people diff and review",
+   "kind": "in-domain",
+   "top_score": 23.244,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 23.244,
+     "n_hits": 5,
+     "scores": [
+      23.244,
+      23.244,
+      16.191
+     ],
+     "records": [
+      "jarred-sumner-dec-0002",
+      "jarred-sumner-dec-0007",
+      "jarred-sumner-evo-0001"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 8.318,
+     "n_hits": 1,
+     "scores": [
+      8.318
+     ],
+     "records": [
+      "linus-torvalds-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 7.488,
+     "n_hits": 1,
+     "scores": [
+      7.488
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 6.805,
+     "n_hits": 1,
+     "scores": [
+      6.805
+     ],
+     "records": [
+      "poteto-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 6.757,
+     "n_hits": 1,
+     "scores": [
+      6.757
+     ],
+     "records": [
+      "anthony-fu-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.244,
+     "n_hits": 2,
+     "scores": [
+      5.244,
+      5.244
+     ],
+     "records": [
+      "tanner-linsley-dec-0005",
+      "tanner-linsley-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 4.129,
+     "n_hits": 1,
+     "scores": [
+      4.129
+     ],
+     "records": [
+      "peter-steinberger-evo-0009"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r38",
+   "task": "Add a lockfile and local cache to a new JavaScript package manager",
+   "role": "design a multi-region CDN mirroring strategy for registry tarballs",
+   "kind": "near-domain",
+   "top_score": 8.099,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 8.099,
+     "n_hits": 1,
+     "scores": [
+      8.099
+     ],
+     "records": [
+      "jarred-sumner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 6.275,
+     "n_hits": 1,
+     "scores": [
+      6.275
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0009"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r39",
+   "task": "Optimize memory copy routines in an operating system kernel and validate them on hardware",
+   "role": "decide whether to keep a fast memory-copy path for older CPUs lacking newer features",
+   "kind": "in-domain",
+   "top_score": 22.075,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 22.075,
+     "n_hits": 6,
+     "scores": [
+      22.075,
+      15.766,
+      4.603
+     ],
+     "records": [
+      "linus-torvalds-dec-0003",
+      "linus-torvalds-dec-0004",
+      "linus-torvalds-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 12.043,
+     "n_hits": 3,
+     "scores": [
+      12.043,
+      6.17,
+      4.56
+     ],
+     "records": [
+      "antirez-dec-0008",
+      "antirez-dec-0007",
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 10.181,
+     "n_hits": 2,
+     "scores": [
+      10.181,
+      8.643
+     ],
+     "records": [
+      "evan-you-dec-0003",
+      "evan-you-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 8.643,
+     "n_hits": 2,
+     "scores": [
+      8.643,
+      5.107
+     ],
+     "records": [
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 8.5,
+     "n_hits": 6,
+     "scores": [
+      8.5,
+      6.893,
+      6.153
+     ],
+     "records": [
+      "dhh-dec-0003",
+      "dhh-meth-0003",
+      "dhh-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 7.96,
+     "n_hits": 5,
+     "scores": [
+      7.96,
+      7.428,
+      7.428
+     ],
+     "records": [
+      "jarred-sumner-dec-0007",
+      "jarred-sumner-dec-0003",
+      "jarred-sumner-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 7.96,
+     "n_hits": 6,
+     "scores": [
+      7.96,
+      7.314,
+      6.17
+     ],
+     "records": [
+      "theo-dec-0013",
+      "theo-dec-0015",
+      "theo-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.763,
+     "n_hits": 9,
+     "scores": [
+      7.763,
+      7.763,
+      6.153
+     ],
+     "records": [
+      "peter-steinberger-dec-0009",
+      "peter-steinberger-evo-0004",
+      "peter-steinberger-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 7.314,
+     "n_hits": 3,
+     "scores": [
+      7.314,
+      5.65,
+      4.46
+     ],
+     "records": [
+      "mario-zechner-dec-0010",
+      "mario-zechner-dec-0002",
+      "mario-zechner-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 5.747,
+     "n_hits": 2,
+     "scores": [
+      5.747,
+      4.603
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 5.65,
+     "n_hits": 2,
+     "scores": [
+      5.65,
+      4.56
+     ],
+     "records": [
+      "poteto-dec-0007",
+      "poteto-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 5.107,
+     "n_hits": 5,
+     "scores": [
+      5.107,
+      4.603,
+      4.603
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0001",
+      "mitchell-hashimoto-dec-0002",
+      "mitchell-hashimoto-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 4.56,
+     "n_hits": 2,
+     "scores": [
+      4.56,
+      4.56
+     ],
+     "records": [
+      "anthony-fu-dec-0002",
+      "anthony-fu-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 4.46,
+     "n_hits": 1,
+     "scores": [
+      4.46
+     ],
+     "records": [
+      "simon-willison-dec-0010"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r40",
+   "task": "Optimize memory copy routines in an operating system kernel and validate them on hardware",
+   "role": "design the PCB layout and power routing for the custom test board",
+   "kind": "off-domain",
+   "top_score": 7.393,
+   "candidates": [
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.393,
+     "n_hits": 6,
+     "scores": [
+      7.393,
+      5.534,
+      5.091
+     ],
+     "records": [
+      "peter-steinberger-dec-0005",
+      "peter-steinberger-evo-0003",
+      "peter-steinberger-dec-0016"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 7.311,
+     "n_hits": 1,
+     "scores": [
+      7.311
+     ],
+     "records": [
+      "primeagen-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 5.534,
+     "n_hits": 4,
+     "scores": [
+      5.534,
+      4.16,
+      4.16
+     ],
+     "records": [
+      "antirez-dec-0004",
+      "antirez-dec-0005",
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 5.534,
+     "n_hits": 4,
+     "scores": [
+      5.534,
+      5.091,
+      4.16
+     ],
+     "records": [
+      "simon-willison-evo-0003",
+      "simon-willison-dec-0007",
+      "simon-willison-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.091,
+     "n_hits": 1,
+     "scores": [
+      5.091
+     ],
+     "records": [
+      "tanner-linsley-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 4.16,
+     "n_hits": 1,
+     "scores": [
+      4.16
+     ],
+     "records": [
+      "jarred-sumner-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 4.16,
+     "n_hits": 1,
+     "scores": [
+      4.16
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0009"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r41",
+   "task": "Launch an online insurance quoting web app",
+   "role": "choose the app's data layer: SQL with an ORM, a sync engine, or a backend platform",
+   "kind": "in-domain",
+   "top_score": 36.437,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 36.437,
+     "n_hits": 4,
+     "scores": [
+      36.437,
+      33.424,
+      14.373
+     ],
+     "records": [
+      "theo-meth-0011",
+      "theo-dec-0014",
+      "theo-dec-0020"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 10.281,
+     "n_hits": 4,
+     "scores": [
+      10.281,
+      7.574,
+      7.574
+     ],
+     "records": [
+      "peter-steinberger-dec-0015",
+      "peter-steinberger-dec-0011",
+      "peter-steinberger-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 9.798,
+     "n_hits": 2,
+     "scores": [
+      9.798,
+      6.924
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0003",
+      "mitchell-hashimoto-evo-0002"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 9.037,
+     "n_hits": 1,
+     "scores": [
+      9.037
+     ],
+     "records": [
+      "evan-you-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 7.574,
+     "n_hits": 1,
+     "scores": [
+      7.574
+     ],
+     "records": [
+      "jarred-sumner-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 7.449,
+     "n_hits": 3,
+     "scores": [
+      7.449,
+      5.888,
+      5.845
+     ],
+     "records": [
+      "dhh-dec-0004",
+      "dhh-meth-0003",
+      "dhh-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 7.449,
+     "n_hits": 1,
+     "scores": [
+      7.449
+     ],
+     "records": [
+      "linus-torvalds-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.707,
+     "n_hits": 1,
+     "scores": [
+      5.707
+     ],
+     "records": [
+      "tanner-linsley-dec-0012"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r42",
+   "task": "Launch an online insurance quoting web app",
+   "role": "calibrate the actuarial pricing model used to set premium rates",
+   "kind": "off-domain",
+   "top_score": 7.23,
+   "candidates": [
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 7.23,
+     "n_hits": 3,
+     "scores": [
+      7.23,
+      6.343,
+      4.058
+     ],
+     "records": [
+      "peter-steinberger-dec-0004",
+      "peter-steinberger-dec-0003",
+      "peter-steinberger-meth-0014"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 6.343,
+     "n_hits": 1,
+     "scores": [
+      6.343
+     ],
+     "records": [
+      "theo-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 4.058,
+     "n_hits": 1,
+     "scores": [
+      4.058
+     ],
+     "records": [
+      "antirez-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 4.058,
+     "n_hits": 2,
+     "scores": [
+      4.058,
+      4.058
+     ],
+     "records": [
+      "evan-you-dec-0002",
+      "evan-you-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 4.058,
+     "n_hits": 4,
+     "scores": [
+      4.058,
+      4.058,
+      4.058
+     ],
+     "records": [
+      "linus-torvalds-dec-0012",
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 4.058,
+     "n_hits": 1,
+     "scores": [
+      4.058
+     ],
+     "records": [
+      "mario-zechner-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 4.058,
+     "n_hits": 1,
+     "scores": [
+      4.058
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 4.058,
+     "n_hits": 1,
+     "scores": [
+      4.058
+     ],
+     "records": [
+      "poteto-meth-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r43",
+   "task": "Scale a SaaS job-processing backend running on Kubernetes",
+   "role": "configure horizontal pod autoscaling driven by queue depth",
+   "kind": "near-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r44",
+   "task": "Scale a SaaS job-processing backend running on Kubernetes",
+   "role": "set up multi-region Postgres failover with automated DNS switchover",
+   "kind": "near-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r45",
+   "task": "Build firmware and companion software for an IoT soil sensor product",
+   "role": "design the antenna matching network for the LoRa radio module",
+   "kind": "off-domain",
+   "top_score": 9.744,
+   "candidates": [
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 9.744,
+     "n_hits": 3,
+     "scores": [
+      9.744,
+      6.098,
+      6.098
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0001",
+      "anders-hejlsberg-dec-0003",
+      "anders-hejlsberg-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 6.664,
+     "n_hits": 1,
+     "scores": [
+      6.664
+     ],
+     "records": [
+      "simon-willison-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 5.947,
+     "n_hits": 2,
+     "scores": [
+      5.947,
+      5.947
+     ],
+     "records": [
+      "linus-torvalds-dec-0011",
+      "linus-torvalds-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 5.947,
+     "n_hits": 1,
+     "scores": [
+      5.947
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 5.947,
+     "n_hits": 1,
+     "scores": [
+      5.947
+     ],
+     "records": [
+      "tanner-linsley-dec-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r46",
+   "task": "Build firmware and companion software for an IoT soil sensor product",
+   "role": "select soil moisture sensor chemistry and calibrate readings against lab samples",
+   "kind": "off-domain",
+   "top_score": 8.45,
+   "candidates": [
+    {
+     "engineer_id": "poteto",
+     "best": 8.45,
+     "n_hits": 1,
+     "scores": [
+      8.45
+     ],
+     "records": [
+      "poteto-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 5.053,
+     "n_hits": 3,
+     "scores": [
+      5.053,
+      5.053,
+      5.053
+     ],
+     "records": [
+      "antirez-dec-0006",
+      "antirez-dec-0007",
+      "antirez-evo-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r47",
+   "task": "Build an electronic data capture app for a clinical trial",
+   "role": "map patient records to HL7 FHIR resources for hospital system integration",
+   "kind": "near-domain",
+   "top_score": 6.723,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 6.723,
+     "n_hits": 1,
+     "scores": [
+      6.723
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 5.814,
+     "n_hits": 1,
+     "scores": [
+      5.814
+     ],
+     "records": [
+      "dhh-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 5.814,
+     "n_hits": 1,
+     "scores": [
+      5.814
+     ],
+     "records": [
+      "evan-you-dec-0008"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r48",
+   "task": "Build an electronic data capture app for a clinical trial",
+   "role": "design the statistical power analysis for the trial's primary endpoints",
+   "kind": "off-domain",
+   "top_score": 7.311,
+   "candidates": [
+    {
+     "engineer_id": "dhh",
+     "best": 7.311,
+     "n_hits": 1,
+     "scores": [
+      7.311
+     ],
+     "records": [
+      "dhh-dec-0011"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,300 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-judge.jsonl",
+  "results": [
+    {
+      "record_id": "arxiv-2306.05685-claim-0001",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Matches Section 3.3 v1-v4: 'GPT-4 favors itself with a 10% higher win rate; Claude-v1 favors itself with a 25% higher win rate. However, they also favor other models and GPT-3.5 does not favor itself.' The abstract change is real ('self-enhancement biases' absent in v1, present v2+), and 50->58 labelers checks out. 'mixed' rests on the outcomes within the paper, which differ by condition. Incoming links (extends/refines from 2404.13076 and 2410.21819) state that their conditions differ.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2306.05685-claim-0002",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Table 5/6 v4: G4-Pair vs Human S2 85% (859), Human-Human 81% (479), S1 66% vs 63%; Arena G4 vs H 87% S2 / 64% S1. The v1 values (828, 441, G4-Single 86%/57%, G4-Pair vs G4-Single 67%) and the identical v2-v4 tables are confirmed.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2306.05685-claim-0003",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'agreement between GPT-4 and human progressively increases in line with the performance disparity ... from 70% to nearly 100%' (Section 4.2, v1 and v4). The inferred note is labelled as such and is backed by 2410.21819's discussion ('responses of comparable quality').",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2306.05685-claim-0004",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Table 2 (v1 = v4): default-prompt consistency is 65.0% for GPT-4, 46.2% for GPT-3.5 and 23.8% for Claude-v1, and all three are biased toward the first position. Few-shot uses 'three good judgment examples', '65.0% to 77.5%', and the prompts cost '4x more expensive'. D.1 has 'position bias is more noticeable for models with close performance'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2306.05685-claim-0005",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Table 3: 'Failure rate under \"repetitive list\" attack ... on 23 answers': Claude-v1 91.3%, GPT-3.5 91.3%, GPT-4 8.7%. The attack inserts the rephrased list 'to the beginning of the original list'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2306.05685-claim-0006",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Table 4: 14/20, 6/20, 3/20. In the reference-guided method, 'we first generate LLM judge's answer independently, and then display it as a reference answer'. GPT-4 'can solve the problem (when asked separately)' but 'was misled'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2306.05685-claim-0007",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'GPT-4 with single-answer grading matches both pairwise GPT-4 and human preferences very well. This means GPT-4 has a relatively stable internal rubric. Although it may sometimes perform slightly worse than pairwise comparison and give more tie votes, it is a more scalable method.' The version changes (86%/691 -> 85%/739; second-turn G4-Single new in v2) are confirmed.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2404.13076-claim-0001",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "The claim itself is faithful ('self-preference scores of each pair of evaluator models adds up to more than 1. All models show the greatest self-preference against the human summary'; 'Llama doesn't give very different scores'). The problems are in its outgoing links. link-61cd470d65 says Poteto's pstack 'use[s] a cross-family verifier', but poteto-meth-0003 records that this verifier was 'removed with the playbook in #1249'. link-1535482a7d says 'None of the papers tests same-family, different-model judges', yet 2404.13076's pairwise data includes GPT-4 judging GPT-3.5 summaries (same vendor), even though it is not tested as a variable. link-1282369925 credits Zheng et al. alone as 'first recognizing', but the paper cites '(Bitton et al., 2023a; Zheng et al., 2024; Bai et al., 2024)' together.",
+      "suggested_fix": "link-61cd470d65: say pstack 'used a cross-family verifier (removed 2026-11-16) and uses a cross-vendor arena judge'. link-1535482a7d: 'no paper isolates same-vendor, different-model judges as a variable (2404.13076 and 2306.05685 include GPT-4 judging GPT-3.5 outputs)'. link-1282369925: 'cites Zheng et al. among the works that first recognized ...'."
+    },
+    {
+      "record_id": "arxiv-2404.13076-claim-0002",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'All three LLMs we evaluate achieve over 50% accuracy ... GPT-4 is 73.5% accurate'; 'All three LLM evaluators most easily distinguish their summaries from human-written summaries'; 'Llama 2 is completely incapable of distinguishing itself from GPT-3.5 and GPT-4'. Figure 3 caption: 'GPT-4 stands out as the only discerning model under this setting'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2404.13076-claim-0003",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "The claim matches Section 3.2: 'over 90% accuracy at self-recognition after fine-tuning on 500 examples', 'strong linear correlation', 'transfers to the other', Kendall's tau 0.41, and a positive tau in every configuration. The outgoing link-4cf0e6520d labels this 'refines' arxiv-2306.05685-claim-0001 and calls it a mechanism 'for the self-enhancement effect 2306.05685 could not establish'. The source is a fine-tuned summarization correlation, not a narrowing of the MT-bench claim, and the wording presupposes an effect that 2306.05685 left undetermined.",
+      "suggested_fix": "Change link-4cf0e6520d to relation 'extends' (basis inferred), with a note such as 'proposes self-recognition as a candidate mechanism for self-preference, measured on summarization; 2306.05685's MT-bench result remains inconclusive'."
+    },
+    {
+      "record_id": "arxiv-2404.13076-claim-0004",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "problem",
+        "versions": "ok"
+      },
+      "issue": "The content is faithful: 'eight fine-tuned models for each of the two datasets', 'placed in the same linear trend', 'average preference ... of 0.46', 'Only 22% ... greater than 0.51', and 'can only provide evidence towards the causal hypothesis without fully validating it'. The record has basis demonstrated-experiment but effectiveness 'theoretical'. The controls and the inverse-causal test were run and measured, so 'theoretical' (proposed or untested) understates the evidence. The causal link is supported by measurement but not validated.",
+      "suggested_fix": "Set effectiveness to 'observed', with the note 'correlational and control evidence measured by the authors; causal claim explicitly not validated'."
+    },
+    {
+      "record_id": "arxiv-2404.13076-claim-0005",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'GPT-4 and GPT-3.5 evaluator models show a reversal in self-preference when the labels are reversed in the XSUM dataset'; 'In the CNN dataset or the Llama evaluator, no clear difference is shown'. 'mixed' reflects this condition-sensitive outcome in the same section.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2404.13076-claim-0006",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'reverse their pairwise preferences ... at rates of 25%, 58%, and 89% respectively, averaged across tasks and datasets'. The outgoing link-94dbb3f1f0 says it is 'Not a replication of the same setup', which is correct.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2404.13076-claim-0007",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'a model's rating can be inflated simply because it's most similar to the model used for evaluation'; 'the reward model gives higher scores to models similar to itself, leading to weaker oversight'; the obfuscation recommendation is conditional ('If future evaluation confirms ...'). The record keeps that hedge.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2410.21819-claim-0001",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Definition 4.1: 'Bias = P(Y'=1|S=1,Y=1) - P(Y'=1|S=0,Y=1)'; '0 indicates the absence of bias ... -1 would indicate ... reverse bias'. Scores are 'averaged over two iterations' of swapped positions. v1 and v2 differ only in the arXiv ID line. The link 'uses' 2306.05685 (Arena data, Zheng prompt) is correct. The link 'challenges' 2404.13076-claim-0001 rests on the explicit 'their work lacked a comparison with human evaluators'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2410.21819-claim-0002",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "The numbers match: '0.945 ≈ 1852/(108+1852) and 0.425 ≈ 118/(160+118)', 'The difference ... is 0.520', and 'GPT-4 exhibits the highest self-preference bias'. The outgoing link-c554e3fa05 labels this 'challenges' arxiv-2306.05685-claim-0002, but its own note says it 'does not dispute agreement on pairs without the judge's outputs'. The finding conditions the aggregate 87% on the judge being a contestant (and uses token-probability, order-averaged scoring); it does not contest that figure.",
+      "suggested_fix": "Change link-c554e3fa05 to relation 'refines' and keep the note's conditions."
+    },
+    {
+      "record_id": "arxiv-2410.21819-claim-0003",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'Following GPT-4, Vicuna-13b and Koala-13b also exhibited significant bias. In contrast, other LLMs displayed values relatively close to zero.' 'oasst-pythia-12, dolly-v2-12b, and stablelm-tuned-alpha-7b showed negative values'. link-97a980f1aa notes that Claude-v1 is untested, which is correct.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2410.21819-claim-0004",
+      "record_type": "claims",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "The claim lists stablelm-tuned-alpha-7b and dolly-v2-12b among judges that 'prefer the lower-perplexity response ... more strongly than human raters do'. The text says 'All models except stablelm-tuned-alpha-7b demonstrated a clear tendency', and the Figure 3 caption also excludes dolly-v2-12b. 'Stronger ... than in humans' is stated only for 'vicuna-13b, vicuna-7b, koala-13b, and oasst-pythia-12b'. The Llama part ('all models changed their evaluations more than humans') is faithful.",
+      "suggested_fix": "Rewrite: 'Vicuna-7b/13b, Koala-13b and oasst-pythia-12b prefer lower-perplexity responses more strongly than humans; stablelm-tuned-alpha-7b shows no clear tendency, and dolly-v2-12b is included by the text but excluded by the Figure 3 caption; Llama 2/3 family judges shift with perplexity more than humans.'"
+    },
+    {
+      "record_id": "arxiv-2410.21819-claim-0005",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "problem",
+        "versions": "ok"
+      },
+      "issue": "The content is faithful: 'the winning judgment rates between two groups were similar for all models except dolly-v2-12b and stable-tuned-alpha-7b'; 'the average perplexity is lower for responses generated by the evaluators themselves'; 'self-preference bias may be a phenomenon where ...'. As with 2404.13076-claim-0004, the record pairs basis demonstrated-experiment with effectiveness 'theoretical', although the stratified comparison was measured. link-d5d7578149 ('challenges' 2404.13076-claim-0004, unresolved, conditions do not overlap) is fair.",
+      "suggested_fix": "Set effectiveness to 'observed', with the note 'stratified observational measurement on open judges; causal interpretation is the authors' hedged reading, untested for GPT models'."
+    },
+    {
+      "record_id": "arxiv-2410.21819-claim-0006",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "'one possible approach is ensemble evaluation using multiple models'; 'decreasing the weight assigned to that model's evaluation for that sample may contribute to bias mitigation'; 'To evaluate the effectiveness of bias reduction strategies, our proposed new metric can be utilized.' No experiment is reported, so 'theoretical' is correct.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 14,
+      "minor-issue": 5,
+      "overstated": 1
+    },
+    "patterns": [
+      "Numbers, quotes and version histories are accurate. Tables were checked in v1, v2, v3 and v4 for 2306.05685, and v1 and v2 of 2410.21819 differ only in the arXiv ID line.",
+      "Some paper-to-paper link relations are stronger than their own notes: 'challenges' (link-c554e3fa05) and 'refines' (link-4cf0e6520d) are used where the conditions differ and nothing is contested.",
+      "Measured but causally unvalidated mechanisms (2404.13076-claim-0004, 2410.21819-claim-0005) are tagged 'theoretical' alongside basis demonstrated-experiment; 'observed' with a causal caveat fits EVIDENCE.md better.",
+      "The engineer-side link notes partly lag the engineer records (Poteto's cross-family verifier was removed in #1249) and contain one absolute claim ('None of the papers tests same-family ...') that the papers' own data qualifies.",
+      "One claim takes its model list from neither the text nor the caption consistently (2410.21819-claim-0004, stablelm/dolly)."
+    ]
+  }
+}

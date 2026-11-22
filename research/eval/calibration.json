@@ -237,5 +237,101 @@
   "computed_on": "2026-11-22",
   "timeout_s": 30,
   "index_timeout_s": 1800
+ },
+ "match_adjacent": {
+  "computed_on": "2026-11-22",
+  "source": "research/EXPERIMENTS.md E15; research/eval/match-v1-analysis.json and match-v1-lex-analysis.json (48 roles from 24 tasks by a separate agent; 581 engineer-role pairs labelled blind by 6 separate agents; rule chosen by F0.5 on 12 dev tasks, reported on the other 12)",
+  "rule": "'adjacent' needs the engineer's best retrieved record for the role >= min_best and, when set, >= min_fraction_of_top x the best score of any engineer for that role; engineers retrieved but failing it are 'weak_matches'",
+  "dense": {
+   "model": "BAAI/bge-m3",
+   "chosen_rule": "best >= 0.6",
+   "min_best": 0.6,
+   "test_roles": {
+    "kept": 19,
+    "of": 77,
+    "precision_relevant": 0.947,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.643,
+    "not_relevant_kept": 0
+   },
+   "all_roles": {
+    "kept": 39,
+    "of": 155,
+    "precision_relevant": 0.949,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.685,
+    "not_relevant_kept": 0
+   },
+   "before": {
+    "kept": 155,
+    "of": 155,
+    "precision_relevant": 0.348,
+    "precision_useful": 0.568,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 67
+   },
+   "weak_relevant_share": 0.147
+  },
+  "lexical": {
+   "scoring": "idf+stem",
+   "note": "IDF sums depend on the corpus; re-measure after large collection changes",
+   "chosen_rule": "best >= 15.22 and >= 0.8 x role top",
+   "min_best": 15.22,
+   "min_fraction_of_top": 0.8,
+   "test_roles": {
+    "kept": 22,
+    "of": 203,
+    "precision_relevant": 0.818,
+    "precision_useful": 0.955,
+    "recall_relevant": 0.667,
+    "not_relevant_kept": 1
+   },
+   "all_roles": {
+    "kept": 41,
+    "of": 426,
+    "precision_relevant": 0.854,
+    "precision_useful": 0.976,
+    "recall_relevant": 0.614,
+    "not_relevant_kept": 1
+   },
+   "before": {
+    "kept": 426,
+    "of": 426,
+    "precision_relevant": 0.134,
+    "precision_useful": 0.246,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 321
+   },
+   "weak_relevant_share": 0.057
+  }
+ },
+ "paper_claims": {
+  "computed_on": "2026-11-22",
+  "source": "research/EXPERIMENTS.md E16; research/eval/claims-v1-analysis.json (40 queries by a separate agent, 765 query-claim pairs labelled blind by 3 separate agents; chosen on odd queries, reported on even)",
+  "model": "BAAI/bge-m3",
+  "ranking": "reciprocal-rank fusion (k=60) of lexical hits and dense hits >= dense_floor",
+  "dense_floor": 0.5,
+  "rrf_k": 60,
+  "coverage_gate": 0.53,
+  "measured": {
+   "ndcg3_answerable": {
+    "dev": 0.754,
+    "test": 0.749
+   },
+   "lexical_ndcg3_answerable": {
+    "dev": 0.677,
+    "test": 0.688
+   },
+   "coverage_flag_rates": {
+    "dev": {
+     "unanswerable_flagged": "4/4",
+     "answerable_flagged": "2/16"
+    },
+    "test": {
+     "unanswerable_flagged": "4/5",
+     "answerable_flagged": "1/15"
+    }
+   }
+  }
  }
 }

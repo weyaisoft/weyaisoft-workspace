@@ -1,0 +1,187 @@
+{
+  "ok": true,
+  "data": {
+    "query": "Decide whether and at what corpus size exact vector search over bge-m3 1024-d embeddings should be replaced by an approximate nearest neighbour index such as HNSW, which parameters, and how to check recall",
+    "as_of": null,
+    "result": "matches",
+    "claims": [
+      {
+        "score": 10.002,
+        "id": "arxiv-2412.01940-claim-0001",
+        "claim": "On high-dimensional real embedding benchmarks (13 datasets, 1M-100M vectors, incl. four 100M BigANN sets), searching hnswlib's extracted base layer as a flat NSW graph (flatnav) gives median and p99 latency vs recall essentially identical to full hierarchical hnswlib HNSW; the hierarchy gives no consistent, discernible benefit.",
+        "conditions": {
+          "datasets": [
+            "four 100M BigANN Benchmarks datasets (e.g. BigANN, Microsoft SpaceV, Yandex DEEP, Yandex Text-to-Image)",
+            "ANN Benchmarks datasets (~1M), incl. GIST, GloVe"
+          ],
+          "metric": "p50 and p99 query latency vs recall (k=100 by default)",
+          "baseline": "hnswlib HNSW (full hierarchy)",
+          "hardware_software": "AWS c6i.8xlarge (Ice Lake, 64 GB) for <100M; AMD EPYC 9J14 96-core, 1 TB RAM for 100M; hnswlib build, flatnav search",
+          "scale": "1M-100M; billion-scale not tested"
+        },
+        "basis": "demonstrated-experiment",
+        "effectiveness": "observed",
+        "replication": "code-available",
+        "version_changes": "Core finding unchanged. Abstract wording v1 'a flat graph' -> v2/v3 'a flat navigable small world graph'. v3 adds Appendix E (flat graph built from scratch, see claim-0003).",
+        "paper": {
+          "id": "arxiv-2412.01940",
+          "source_status": "peer-reviewed",
+          "venue": "Lecture notes in computer science"
+        },
+        "related": {
+          "challenges": [
+            "arxiv-1603.09320-claim-0005",
+            "arxiv-1603.09320-claim-0012"
+          ]
+        },
+        "urls": [
+          "https://arxiv.org/abs/2412.01940v1",
+          "https://arxiv.org/abs/2412.01940v3"
+        ]
+      },
+      {
+        "score": 9.789,
+        "id": "arxiv-1603.09320-claim-0007",
+        "claim": "On ann-benchmarks (10-NN, single thread, 4X Xeon E5-4650 v2, best parameters per recall range), HNSW outperforms NSW, FLANN 1.8.4, Annoy (02.02.2016), VP-tree and FALCONN 1.2 by a large margin on SIFT 1M, GloVe 1.2M, DEEP 1M and CoPhIR 2M, and is slightly faster than Annoy at high recall on 30M random d=4 vectors.",
+        "conditions": {
+          "datasets": [
+            "SIFT 1M (L2)",
+            "GloVe 1.2M (cosine)",
+            "DEEP 1M (L2)",
+            "CoPhIR 2M (L2)",
+            "30M random d=4",
+            "MNIST 60k"
+          ],
+          "metric": "recall vs query time, 10-NN, 1000 queries from the dataset",
+          "baseline": "NSW, FLANN 1.8.4, Annoy, VP-tree, FALCONN 1.2",
+          "hardware_software": "4X Xeon E5-4650 v2, 128 GB, Debian, GCC 5.3 -Ofast, single thread",
+          "scale": "60k-30M"
+        },
+        "basis": "demonstrated-experiment",
+        "effectiveness": "observed",
+        "replication": "code-available",
+        "version_changes": "DEEP was added in v3/v4 (absent from v1/v2); v1 abstract named the rivals 'FLANN, FALCONN and Annoy', v4 abstract says 'previous opensource state-of-the-art vector-only approaches'.",
+        "paper": {
+          "id": "arxiv-1603.09320",
+          "source_status": "peer-reviewed",
+          "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+        },
+        "related": {
+          "implements_by": [
+            "antirez-dec-0009"
+          ],
+          "evaluates_by": [
+            "antirez-meth-0005"
+          ]
+        },
+        "urls": [
+          "https://arxiv.org/abs/1603.09320v1",
+          "https://arxiv.org/abs/1603.09320v4"
+        ]
+      },
+      {
+        "score": 9.589,
+        "id": "arxiv-2310.19126-claim-0004",
+        "claim": "On scaled variants of the hard instances, the average approximation ratio returned by DiskANN (fast preprocessing), NSG and HNSW remains very high unless L >= 0.1n; DiskANN with fast preprocessing (R=70, L=125, alpha=2) can take at least 0.1n steps before reaching any of the 5 nearest neighbours.",
+        "conditions": {
+          "datasets": [
+            "constructed 2D hard instances (Figures 2 and 4), scaled"
+          ],
+          "metric": "average approximation ratio; Recall@5",
+          "baseline": "DiskANN slow preprocessing (exact NN in 2 steps)",
+          "hardware_software": "authors' public implementations",
+          "scale": "n = 10^5 to 2*10^6"
+        },
+        "basis": "demonstrated-experiment",
+        "effectiveness": "observed",
+        "replication": "code-available",
+        "paper": {
+          "id": "arxiv-2310.19126",
+          "source_status": "peer-reviewed",
+          "venue": "neural information processing systems"
+        },
+        "urls": [
+          "https://arxiv.org/abs/2310.19126v1"
+        ]
+      },
+      {
+        "score": 8.49,
+        "id": "arxiv-1603.09320-claim-0002",
+        "claim": "On low-dimensional uniform random vectors (d=4 and d=8 hypercube, M=6, 10-NN), HNSW needs far fewer distance computations than NSW (nmslib 1.1 sw-graph), especially at high recall, and at fixed recall 0.95 on d=8 its distance-computation count scales no worse than logarithmically and beats NSW at every dataset size from 10^2 to 10^8.",
+        "conditions": {
+          "datasets": [
+            "10M random d=4 hypercube",
+            "random d=8 hypercube, 10^2-10^8 points"
+          ],
+          "metric": "distance computations per query vs recall; query time",
+          "baseline": "NSW (nmslib 1.1 sw-graph)",
+          "hardware_software": "Core i5 2400 CPU; nmslib-based HNSW implementation",
+          "scale": "up to 10^8 points"
+        },
+        "basis": "demonstrated-experiment",
+        "effectiveness": "observed",
+        "replication": "code-available",
+        "version_changes": "Same finding in v1 and v4; v4 adds that the absolute-time advantage (Fig. 12c) is larger owing to the improved implementation.",
+        "paper": {
+          "id": "arxiv-1603.09320",
+          "source_status": "peer-reviewed",
+          "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+        },
+        "related": {
+          "implements_by": [
+            "antirez-dec-0009"
+          ],
+          "evaluates_by": [
+            "antirez-meth-0005"
+          ]
+        },
+        "urls": [
+          "https://arxiv.org/abs/1603.09320v1",
+          "https://arxiv.org/abs/1603.09320v4"
+        ]
+      },
+      {
+        "score": 5.566,
+        "id": "arxiv-2310.19126-claim-0002",
+        "claim": "No analogous worst-case guarantee can be proved for HNSW or NSG with this technique because their neighbour selection corresponds to alpha=1.",
+        "conditions": {
+          "datasets": [],
+          "metric": "",
+          "baseline": "",
+          "hardware_software": "",
+          "scale": ""
+        },
+        "basis": "author-assertion",
+        "effectiveness": "theoretical",
+        "replication": "unknown",
+        "paper": {
+          "id": "arxiv-2310.19126",
+          "source_status": "peer-reviewed",
+          "venue": "neural information processing systems"
+        },
+        "related": {
+          "refines": [
+            "arxiv-1603.09320-claim-0003"
+          ]
+        },
+        "urls": [
+          "https://arxiv.org/abs/2310.19126v1"
+        ]
+      }
+    ],
+    "omitted": 18,
+    "budget": {
+      "max_chars": 6000,
+      "used_chars": 5962,
+      "approx_tokens": 1490
+    },
+    "retrieval": "lexical-claims",
+    "warning": "Paper claims are the authors' claims under the stated conditions, not facts about your workload. source_status (peer review) is not effectiveness; 'observed' is the authors' own measurement; only 'validated' has independent replication. Adverse links (challenges/contradicts/supersedes) are shown first. Engineer links show attributable work, never endorsement of your task. Use trace <id> for provenance."
+  },
+  "meta": {
+    "source": "local_git_records",
+    "retrieval": "lexical_bootstrap",
+    "retrieval_note": "not queried yet",
+    "engineers_seeded": 15
+  }
+}

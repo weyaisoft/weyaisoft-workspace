@@ -1,0 +1,28 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-final-recheck-3.jsonl",
+  "results": [
+    {
+      "record_id": "link-711e2243a9",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "ok"
+      },
+      "issue": "The note calls 2609.17857's rule 'equivalent' to 2306.05685's, but the two rules differ outside reversed pairs. 2609.17857 codes each order as w in {0,0.5,1} and averages them ('after which AB and BA are aligned to the same focal orientation and averaged'), so a win in one order and a tie in the other scores 0.75. 2306.05685 says to 'only declare a win when an answer is preferred in both orders' and to call inconsistent results a tie, so the same case is a tie. The rules agree only where the two orders name different winners (s=0.5 vs tie), which is the case the link is about. The relation (refines), the inferred basis, the citation scoping (Zheng et al. cited for biases and the MT-Bench prompts) and all numbers (55.4%, Gemma 78.8%, 0.211, quantized GGUF judges) match the texts.",
+      "suggested_fix": "Replace 'is equivalent to 2306.05685's swap-and-tie rule' with 'coincides with 2306.05685's swap-and-tie rule on reversed pairs (pairs where the two orders name different winners are scored as a tie / s=0.5; the rules differ on win-tie mixes, which 2609.17857 averages to 0.75)'."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "minor-issue": 1
+    },
+    "patterns": [
+      "The note overstates equivalence between two mitigation rules: they coincide only on the reversed-pair case that the link concerns."
+    ]
+  }
+}

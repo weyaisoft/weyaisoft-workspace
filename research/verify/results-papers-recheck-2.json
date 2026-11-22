@@ -1,0 +1,87 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-recheck-2.jsonl",
+  "results": [
+    {
+      "record_id": "arxiv-1603.09320-claim-0004",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "problem"
+      },
+      "issue": "Core version history checks out (v1/v2 'An obvious choice for the optimal levelMult is setting it to 1/log(M): this makes the generated level a dimensionless quantity' + 'very large speedup', i5 2400; v3 'corresponds to the skip list parameter p=1/M' + 'massive speedup', still levelMult and i5 2400; v4 mL, i7 5930K). Two omissions: v4 Fig. 3 newly adds 'Simple neighbors'/'Heuristic' curves and the sentence 'and the effect of using the heuristic for selection of the graph connections', and conditions label the i5 2400 as '(v1)' although v1-v3 all used it.",
+      "suggested_fix": "version_changes: append 'v4 also adds simple-vs-heuristic neighbour selection curves to Fig. 3.' conditions.hardware_software: 'Intel Core i7 5930K (v4); Core i5 2400 (v1-v3)'."
+    },
+    {
+      "record_id": "arxiv-1603.09320-claim-0007",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "problem"
+      },
+      "issue": "Corrected points hold: v1/v2 rival lists have no NSW and v1/v2 say 'For SIFT, GloVE and CoPhIR dataset'; v3 adds 'Baseline NSW algorithm from nmslib 1.1 (\"sw-graph\")' and DEEP. But the 120 GB RAM is in both v1 and v2 ('4-CPU Intel Xeon E5-4650 v2 system with 120 Gb of RAM'), and several listed conditions are absent from v1 and first appear in v2: 'FLANN 1.8.4', 'one thousand queries (randomly extracted from the initial dataset)' and 'All tests were done in a single thread regime'. v2/v3 abstracts already drop the named baselines ('many previous state-of-art vector-only approaches'); v4 also drops 'many'.",
+      "suggested_fix": "version_changes: 'v1/v2 state 120 GB RAM and have no NSW baseline; v1 does not state single-thread, FLANN version or query source (added in v2); v3 adds DEEP and nmslib 1.1 sw-graph NSW, so outperforms NSW holds from v3. v1 abstract names FLANN, FALCONN and Annoy; v2/v3 say many previous vector-only approaches; v4 previous opensource state-of-the-art vector-only approaches.'"
+    },
+    {
+      "record_id": "arxiv-1603.09320-claim-0009",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "All versions contain the general-space results ('is a leader for any of the tested datasets', 'almost by 3 orders of magnitude', wiki-8 'distance computations number instead of the CPU time') and the robustness conclusion; v1/v2 'performs best on any of the datasets', v3/v4 'performing the best', v4 swaps clusters-in-a-line for 'points lying on a curve that randomly fills a high dimensional cube'. Only nit: the effectiveness_note's 'exact neighbour in 2 steps' for slow-preprocessing DiskANN is shown on DiskANN's own hard instance (Fig. 3), not the NSG/HNSW instance, though the cited paper says greedy search is 'highly efficient after slow preprocessing' on 'the hard instances proposed in this paper'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-48073f1bfe",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "problem"
+      },
+      "issue": "Relation 'challenges' with basis inferred is fair, and arxiv-2412.01940 indeed only reports the lead author saying high-dimensional performance 'remained less clear'. But v4 says only 'the performance improvement by increasing the mL is higher, but less prominent at current settings compared to improvement from the heuristic'; 'higher than on d=1024' is E-Profiles' reading of an unstated comparator, and the '1-NN' parenthetical does not cover v1-v3, whose SIFT result is '10-NN search performance'. The target endpoint claim-0005 lists versions v1, v2, v4, yet v3 contains both sentences ('m easu rable increase in speed ... d =1024', 'is m od erate').",
+      "suggested_fix": "Note: 'an improvement that v4 calls \"higher\" (comparator unstated, likely the d=1024 case) but less prominent than the heuristic gain (v1-v3: \"moderate\", 10-NN; v4: 1-NN)'. Add v3 to arxiv-1603.09320-claim-0005 versions."
+    },
+    {
+      "record_id": "link-63600a0703",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "ok"
+      },
+      "issue": "Confirmed: v1-v3 'performs worse on high dimensional data compared to (the) unmodified NSW', v4 'compared to Hierarchical NSW', with no data shown ('Simulations show' v1/v2, 'Tests show' v3/v4). arxiv-2412.01940 describes the flat index as 'we extract the bottom layer from hnswlib ... and reimplement HNSW's greedy search heuristic over the flat graph via flatnav' and never describes a hub-start entry; 'informs' with an explicit 'indirect conflict only' note implies no endorsement.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "minor-issue": 3,
+      "supported": 2
+    },
+    "patterns": [
+      "The corrected version_changes are right on the substantive points but still list only the change being tracked and miss smaller adjacent changes (v4 Fig. 3 heuristic curves; v2 adding single-thread, FLANN 1.8.4 and query source; v2 also stating 120 GB).",
+      "Version lists attribute a condition to v1 only when v1-v3 share it, or skip a middle version (claim-0005 omits v3, which has the pdftotext-spaced text).",
+      "Link notes are appropriately hedged; one note turns an ambiguous author comparative ('higher') into a specific comparison."
+    ]
+  }
+}

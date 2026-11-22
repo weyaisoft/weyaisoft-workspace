@@ -9,9 +9,10 @@ Runs on the Ubuntu PC (heavy compute and servers live there). Stdlib HTTP + sent
          or HTTP 409 {"need_docs": true} when the corpus is not cached yet.
   GET  /health  -> {"model", "revision", "corpora_cached": n}
 
-Document embeddings are cached per corpus_id in memory and under ~/.cache/eprofiles-embed/, so a
-corpus is embedded once (about 9 minutes for ~730 records on 16 CPU cores) and each query costs one
-query embedding plus a matrix product. Requests must carry `Authorization: Bearer <token>` when a
+Document embeddings are cached per document text (sha256) under ~/.cache/eprofiles-embed/, so a
+changed corpus re-embeds only new or edited documents (a full build took 9-13 minutes for ~730-820
+records on 16 CPU cores). Each corpus is also cached as a matrix; a query costs one query embedding
+plus a matrix product. Requests must carry `Authorization: Bearer <token>` when a
 token file is configured. Bind to the Tailscale address, never a public interface.
 
   python embed_server.py --host 100.64.0.26 --port 8865 --token-file ~/.config/eprofiles/embed.token
@@ -37,6 +38,8 @@ class Index:
         self.model = SentenceTransformer(MODEL_ID, revision=REVISION, device="cpu")
         self.model.max_seq_length = 1024
         self.corpora = {}
+        self.docs = None
+        self.last_build = None
         self.lock = threading.Lock()
 
     def _path(self, corpus_id):
@@ -52,14 +55,38 @@ class Index:
             return self.corpora[corpus_id]
         return None
 
+    def _doc_cache(self):
+        """Embeddings keyed by sha256(text), so a changed corpus re-embeds only changed docs."""
+        if self.docs is None:
+            self.docs = {}
+            path = CACHE / f"docs-{REVISION[:12]}.npz"
+            if path.exists():
+                data = np.load(path, allow_pickle=False)
+                self.docs = dict(zip(data["keys"].tolist(), data["emb"]))
+        return self.docs
+
+    def _save_doc_cache(self):
+        CACHE.mkdir(parents=True, exist_ok=True)
+        keys = list(self.docs)
+        np.savez(CACHE / f"docs-{REVISION[:12]}.npz", keys=np.array(keys),
+                 emb=np.stack([self.docs[k] for k in keys]).astype(np.float32))
+
     def build(self, corpus_id, docs):
         text = "\n".join(d["id"] + "\t" + d["text"] for d in docs)
         if hashlib.sha256(text.encode("utf-8")).hexdigest() != corpus_id:
             raise ValueError("corpus_id does not match the documents sent")
         with self.lock:
             if self.get(corpus_id) is None:
-                emb = self.model.encode([d["text"] for d in docs], batch_size=16,
-                                        normalize_embeddings=True, convert_to_numpy=True)
+                cache = self._doc_cache()
+                keys = [hashlib.sha256(d["text"].encode("utf-8")).hexdigest() for d in docs]
+                todo = sorted({k: d["text"] for k, d in zip(keys, docs) if k not in cache}.items())
+                if todo:
+                    new = self.model.encode([t for _, t in todo], batch_size=16,
+                                            normalize_embeddings=True, convert_to_numpy=True)
+                    cache.update({k: v.astype(np.float32) for (k, _), v in zip(todo, new)})
+                    self._save_doc_cache()
+                self.last_build = {"docs": len(docs), "embedded": len(todo)}
+                emb = np.stack([cache[k] for k in keys])
                 ids = [d["id"] for d in docs]
                 CACHE.mkdir(parents=True, exist_ok=True)
                 np.savez(self._path(corpus_id), ids=np.array(ids), emb=emb.astype(np.float32))
@@ -91,7 +118,9 @@ def make_handler(index, token):
                 return self._send(401, {"error": "unauthorised"})
             if self.path == "/health":
                 return self._send(200, {"model": MODEL_ID, "revision": REVISION,
-                                        "corpora_cached": len(index.corpora)})
+                                        "corpora_cached": len(index.corpora),
+                                        "docs_cached": len(index.docs or {}),
+                                        "last_build": index.last_build})
             self._send(404, {"error": "not found"})
 
         def do_POST(self):

@@ -158,6 +158,34 @@
    "file": "results-x-posts-fable-last.json",
    "date": "2026-11-22",
    "note": "Claude Fable 5.2 check of meth-0009 after the name fix."
+  },
+  {
+   "kind": "results",
+   "file": "results-antirez-new.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 (separate agent) check of antirez-dec-0009 and antirez-meth-0005, added for the paper pilot."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-antirez-new.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-antirez-new-recheck.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of the two antirez records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-antirez-new-recheck.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-antirez-new-recheck-2.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of antirez-dec-0009."
   }
  ]
 }

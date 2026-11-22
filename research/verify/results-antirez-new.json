@@ -1,0 +1,56 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/antirez-new.jsonl",
+  "results": [
+    {
+      "record_id": "antirez-dec-0009",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Attribution checked on GitHub: all 21 commits to hnsw.c up to c6db0a7 are by antirez, and the blog says 'I wrote my own implementation of HNSWs'. The choice, the reciprocal-link rationale and the rejected re-insert alternative ('like, 100 times slower') match the sources. The date is wrong: event_at 2025-04-01 is the author date of the cited snapshot commit ('Don't use cross-thread unlocking.'), but hnsw.c history starts at 33d653e24f 'First internal release.' (2025-01-27), and the header says 'Copyright(C) 2024-Present', so the decision was made earlier. Small additions: 'or Redis needs it' and the constraint 'Elements must be deletable' are the extractor's framing. The header lists true deletion as a feature, not a requirement.",
+      "suggested_fix": "Set event_at to no later than 2025-01-27 (first hnsw.c commit, 33d653e24f) and note that the exact decision date is unknown. Change 'deviating where the paper is silent or Redis needs it' to 'deviating where the paper is silent', and give the RDB-serialisation reason only from antirez-ev-0026. Reword the deletability constraint as a design goal shown in the header ('implements true elements deletion')."
+    },
+    {
+      "record_id": "antirez-meth-0005",
+      "engineer_id": "antirez",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Checked on GitHub: PR #14408 was opened by antirez on 2025-10-06T09:06:31Z and merged by sundb on 2026-01-12, and the body matches the quote and the example output. Two parts are not in the source. 'rather than trusted from defaults' is added; the source only says 'allowing users to verify what is the best EF value to use'. The condition 'so it is a test tool, not a serving path' is inferred; the source only says 'ground truth performing an O(N) scan'. The example output also reports 'Max recall: 100.46%', which is above 100% and goes unmentioned in the limitations.",
+      "suggested_fix": "Remove 'rather than trusted from defaults' from the description. Mark 'not a serving path' as inference, or change it to 'ground truth uses an O(N) scan per query'. Add a limitation that the example run reports a max recall above 100%, so the metric's exact definition is unclear from the PR."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 0,
+      "minor-issue": 2,
+      "overstated": 0,
+      "unsupported": 0,
+      "misattributed": 0,
+      "insufficient-excerpt": 0
+    },
+    "by_engineer": {
+      "antirez": {
+        "minor-issue": 2
+      }
+    },
+    "patterns": [
+      "event_at was taken from the date of the cited code snapshot, not from when the decision was made (the file's history starts earlier).",
+      "Small framing words were added that the source does not say ('or Redis needs it', 'rather than trusted from defaults', 'not a serving path').",
+      "Attribution and dates were confirmed on GitHub for both records (commit history for hnsw.c, author and merge dates for PR #14408)."
+    ]
+  }
+}

@@ -50,7 +50,7 @@ TOOLS = [
          "engineers": ENGINEERS_PROP, "as_of": AS_OF_PROP,
          "limit": {"type": "integer", "minimum": 1,
                    "description": "Optional maximum number of records; default none"},
-         "max_chars": {"type": "integer", "default": 6000, "minimum": 0,
+         "max_chars": {"type": "integer", "default": 0, "minimum": 0,
                        "description": "Pack size budget in characters; 0 = no budget"}}}},
     {"name": "eprofiles_search",
      "description": "Lexical search across evidence, decisions, methods and evolution records.",
@@ -61,7 +61,8 @@ TOOLS = [
     {"name": "eprofiles_trace",
      "description": "Full provenance for one record id: the record, its evidence with URLs, "
                     "quotes and collection envelopes (content hashes, revisions), and related "
-                    "records (supersession, evolution).",
+                    "records (supersession, evolution). Also takes paper, claim, paper evidence "
+                    "and link ids.",
      "inputSchema": {"type": "object", "required": ["record_id"], "properties": {
          "record_id": {"type": "string"}}}},
     {"name": "eprofiles_timeline",
@@ -83,7 +84,10 @@ TOOLS = [
      "description": "Engineering buckets and decision questions, showing which engineers have "
                     "records for each question, coverage (compared / needs-comparison / single / "
                     "empty), gaps and comparison ids.",
-     "inputSchema": {"type": "object", "properties": {"engineers": ENGINEERS_PROP}}},
+     "inputSchema": {"type": "object", "properties": {
+         "engineers": ENGINEERS_PROP, "bucket": {"type": "string"},
+         "compact": {"type": "boolean", "default": False,
+                     "description": "record ids only, without summaries or gaps"}}}},
     {"name": "eprofiles_compare",
      "description": "Side-by-side positions of engineers on one decision question (from "
                     "eprofiles_buckets), with comparison records: where they align, the exact "
@@ -98,14 +102,19 @@ TOOLS = [
                     "volatility), the comparison (shared ground, differing variables, test "
                     "design) and a rule-based suggestion labelled 'inferred' with confidence and "
                     "reasons. It suggests; you decide, judge fit to your constraints, and test. "
-                    "Unmatched decisions return no suggestion.",
+                    "Unmatched decisions return no suggestion. Each question has "
+                    "match_strength strong/weak (weak: only reached through records below the "
+                    "measured relevance cut-off; check fit).",
      "inputSchema": {"type": "object", "required": ["decision"], "properties": {
          "decision": {"type": "string", "description": "The decision to make, in plain words"},
          "constraints": {"type": "array", "items": {"type": "string"},
                          "description": "Your constraints, e.g. 'only Anthropic and OpenAI models'"},
          "engineers": ENGINEERS_PROP, "as_of": AS_OF_PROP,
          "max_questions": {"type": "integer", "minimum": 1,
-                           "description": "Optional; default: every relevant question"}}}},
+                           "description": "Optional; default: every relevant question"},
+         "max_chars": {"type": "integer", "default": 0, "minimum": 0,
+                       "description": "Optional size budget; whole questions in rank order, the "
+                                      "first compacted if needed (0 = none)"}}}},
     {"name": "eprofiles_wwtd",
      "description": "What would they do: for a decision you face, returns per decision question "
                     "the consensus to follow, a pick (strongest-supported option after removing "
@@ -122,7 +131,10 @@ TOOLS = [
                                     "constraints"},
          "engineers": ENGINEERS_PROP, "as_of": AS_OF_PROP,
          "max_questions": {"type": "integer", "minimum": 1,
-                           "description": "Optional; default: every relevant question"}}}},
+                           "description": "Optional; default: every relevant question"},
+         "max_chars": {"type": "integer", "default": 0, "minimum": 0,
+                       "description": "Optional size budget; whole questions in rank order, the "
+                                      "first compacted if needed (0 = none)"}}}},
     {"name": "eprofiles_record_decision",
      "description": "Log the decision you made (decision, chosen, considered, question_ids, "
                     "influenced_by record ids, rationale, agent) or, with decision_id from the "
@@ -140,6 +152,33 @@ TOOLS = [
          "decision_id": {"type": "string", "description": "Set to report an outcome later"},
          "outcome": {"type": "string"},
          "metrics": {"type": "object"}}}},
+    {"name": "eprofiles_papers",
+     "description": "Research-paper claims for a method or question: each claim's conditions, "
+                    "source status (preprint/peer-reviewed/retracted), basis, effectiveness "
+                    "(observed = authors' own measurement; validated = independently replicated), "
+                    "version changes, and challenges from other papers (shown first). "
+                    "result 'low-coverage' when the collected papers probably do not address "
+                    "the question, 'insufficient-evidence' when nothing matches. Pass id instead of query for "
+                    "full provenance of a paper or claim.",
+     "inputSchema": {"type": "object", "properties": {
+         "query": {"type": "string"}, "id": {"type": "string",
+                                             "description": "paper or claim id to trace"},
+         "as_of": AS_OF_PROP,
+         "max_chars": {"type": "integer", "default": 0, "minimum": 0, "description": "Optional size budget in characters; 0 = none"}}}},
+    {"name": "eprofiles_match",
+     "description": "Which researched engineers' attributable work fits each implementation role "
+                    "of a task or paper: tier direct (linked to the paper), adjacent (similar "
+                    "recorded work above a measured cut-off), weak_matches (below it, mostly "
+                    "unrelated) or no evidence, with record ids. Pass one role per capability. "
+                    "Suggests profiles to consult, never participation or endorsement; no fame "
+                    "ranking.",
+     "inputSchema": {"type": "object", "required": ["task"], "properties": {
+         "task": {"type": "string"},
+         "roles": {"type": "array", "items": {"type": "string"},
+                   "description": "Implementation roles you decomposed the task into"},
+         "papers": {"type": "array", "items": {"type": "string"},
+                    "description": "Paper ids in scope (see eprofiles_papers)"},
+         "engineers": ENGINEERS_PROP, "as_of": AS_OF_PROP}}},
     {"name": "eprofiles_request_gap",
      "description": "Ask E-Profiles researchers to cover a question it could not answer (local "
                     "log).",
@@ -153,13 +192,14 @@ for _tool in TOOLS:
 
 
 def call_tool(name, args):
+    ep.reset_backend()
     all_ids = [e["id"] for e in ep.index()]
     ids = args.get("engineers") or all_ids
     for eid in ids:
         ep.known(eid)
     if name == "eprofiles_context":
         return ep.context(args["task"], ids, args.get("limit"), args.get("as_of"),
-                          int(args.get("max_chars", 6000)))
+                          int(args.get("max_chars") or 0))
     if name == "eprofiles_search":
         return ep.ranked(args["query"], ids, ("decisions", "methods", "evolution", "evidence"),
                          args.get("limit"), args.get("as_of"))
@@ -180,19 +220,30 @@ def call_tool(name, args):
         researched = args.get("engineers") or [
             e for e in all_ids if ep.records(e, "decisions") or ep.records(e, "methods")]
         if name == "eprofiles_buckets":
-            return ep.buckets(researched)
+            return ep.buckets(researched, args.get("bucket"), not args.get("compact"))
         return ep.compare(args["question_id"], researched)
     if name == "eprofiles_decide":
         researched = args.get("engineers") or [
             e for e in all_ids if ep.records(e, "decisions") or ep.records(e, "methods")]
         return advisor.decide(args["decision"], researched, args.get("constraints") or [],
-                              args.get("as_of"), args.get("max_questions"))
+                              args.get("as_of"), args.get("max_questions"),
+                              int(args.get("max_chars") or 0))
     if name == "eprofiles_wwtd":
         researched = args.get("engineers") or [
             e for e in all_ids if ep.records(e, "decisions") or ep.records(e, "methods")]
         return advisor.wwtd(args["decision"], researched, args.get("constraints") or [],
                             args.get("exclude") or [], args.get("as_of"),
-                            args.get("max_questions"))
+                            args.get("max_questions"), int(args.get("max_chars") or 0))
+    if name in ("eprofiles_papers", "eprofiles_match"):
+        import research_papers as rp
+        if name == "eprofiles_match":
+            return rp.match(args["task"], args.get("roles"), args.get("papers"),
+                            args.get("engineers"), args.get("as_of"))
+        if args.get("id"):
+            return rp.trace(args["id"])
+        if not args.get("query"):
+            raise ValueError("give query or id")
+        return rp.search(args["query"], args.get("as_of"), int(args.get("max_chars") or 0))
     if name == "eprofiles_record_decision":
         return advisor.record_decision(args)
     if name == "eprofiles_request_gap":
@@ -219,8 +270,8 @@ def _tool_result(params):
         body = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
         return {"content": [{"type": "text", "text": json.dumps(body)}],
                 "structuredContent": body, "isError": True}, None
-    body = {"ok": True, "data": data, "meta": {"retrieval": ep.LAST_BACKEND["retrieval"],
-                                               "retrieval_note": ep.LAST_BACKEND["reason"],
+    retrieval, note = ep.response_retrieval(data)
+    body = {"ok": True, "data": data, "meta": {"retrieval": retrieval, "retrieval_note": note,
                                                "server_version": SERVER_VERSION}}
     return {"content": [{"type": "text", "text": json.dumps(body, ensure_ascii=False)}],
             "structuredContent": body, "isError": False}, None

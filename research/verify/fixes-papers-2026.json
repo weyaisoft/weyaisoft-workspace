@@ -1,0 +1,71 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "arxiv-2502.01534-claim-0006",
+   "action": "fixed",
+   "change": "narrowed to 'generally', Table 14 numbers, non-monotonic Qwen",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2502.01534-claim-0009",
+   "action": "fixed",
+   "change": "wording removal does lower GPT & Gemini (17.5 -> 11.2); no repeats reported",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2502.01534-claim-0010",
+   "action": "fixed",
+   "change": "GPT-4 is the target model; judge not named",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-1bb19c0ab6",
+   "action": "fixed",
+   "change": "note narrowed: mediation untested",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-a2b1168432",
+   "action": "fixed",
+   "change": "refines -> informs",
+   "added_evidence": [],
+   "new_ids": [
+    "link-6cc6f6cd6a"
+   ]
+  },
+  {
+   "record_id": "arxiv-2609.17857-claim-0003",
+   "action": "fixed",
+   "change": "coefficient range 0.260-0.301",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-1da40dcb0e",
+   "action": "fixed",
+   "change": "note marked as inference; prior family-bias work credited; basis inferred",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-943e8242a4",
+   "action": "fixed",
+   "change": "basis inferred; no shared family",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-711e2243a9",
+   "action": "fixed",
+   "change": "judges named",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-790b5162d4",
+   "action": "fixed",
+   "change": "refines -> informs; composition dependence only",
+   "added_evidence": [],
+   "new_ids": [
+    "link-7d3a36a874"
+   ]
+  }
+ ]
+}

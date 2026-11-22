@@ -1,0 +1,2378 @@
+{
+ "retrieval": {
+  "retrieval": "dense:BAAI/bge-m3",
+  "reason": null
+ },
+ "roles": [
+  {
+   "id": "r01",
+   "task": "Set up an autonomous coding-agent pipeline that opens pull requests against a company monorepo",
+   "role": "decide how agent-written pull requests get reviewed before they are merged",
+   "kind": "in-domain",
+   "top_score": 0.6348,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.6348,
+     "n_hits": 11,
+     "scores": [
+      0.6348,
+      0.5985,
+      0.5875
+     ],
+     "records": [
+      "theo-dec-0009",
+      "theo-meth-0009",
+      "theo-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5894,
+     "n_hits": 10,
+     "scores": [
+      0.5894,
+      0.5874,
+      0.5668
+     ],
+     "records": [
+      "peter-steinberger-meth-0010",
+      "peter-steinberger-dec-0007",
+      "peter-steinberger-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.5853,
+     "n_hits": 6,
+     "scores": [
+      0.5853,
+      0.556,
+      0.5526
+     ],
+     "records": [
+      "mario-zechner-meth-0004",
+      "mario-zechner-dec-0008",
+      "mario-zechner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 0.5791,
+     "n_hits": 4,
+     "scores": [
+      0.5791,
+      0.5774,
+      0.5757
+     ],
+     "records": [
+      "poteto-meth-0005",
+      "poteto-dec-0002",
+      "poteto-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.5771,
+     "n_hits": 3,
+     "scores": [
+      0.5771,
+      0.5599,
+      0.5535
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0003",
+      "mitchell-hashimoto-meth-0002",
+      "mitchell-hashimoto-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5751,
+     "n_hits": 1,
+     "scores": [
+      0.5751
+     ],
+     "records": [
+      "dhh-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.5574,
+     "n_hits": 2,
+     "scores": [
+      0.5574,
+      0.5433
+     ],
+     "records": [
+      "jarred-sumner-meth-0003",
+      "jarred-sumner-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5515,
+     "n_hits": 2,
+     "scores": [
+      0.5515,
+      0.5279
+     ],
+     "records": [
+      "antirez-meth-0002",
+      "antirez-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.5471,
+     "n_hits": 2,
+     "scores": [
+      0.5471,
+      0.5401
+     ],
+     "records": [
+      "tanner-linsley-meth-0004",
+      "tanner-linsley-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.5345,
+     "n_hits": 2,
+     "scores": [
+      0.5345,
+      0.5301
+     ],
+     "records": [
+      "linus-torvalds-dec-0013",
+      "linus-torvalds-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5322,
+     "n_hits": 1,
+     "scores": [
+      0.5322
+     ],
+     "records": [
+      "primeagen-meth-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r02",
+   "task": "Set up an autonomous coding-agent pipeline that opens pull requests against a company monorepo",
+   "role": "define which actions the agent may take unattended, such as merging or pushing, and where it must stop",
+   "kind": "in-domain",
+   "top_score": 0.6746,
+   "candidates": [
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.6746,
+     "n_hits": 5,
+     "scores": [
+      0.6746,
+      0.5652,
+      0.5426
+     ],
+     "records": [
+      "mario-zechner-meth-0004",
+      "mario-zechner-dec-0009",
+      "mario-zechner-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.6697,
+     "n_hits": 3,
+     "scores": [
+      0.6697,
+      0.6424,
+      0.5535
+     ],
+     "records": [
+      "theo-meth-0009",
+      "theo-dec-0009",
+      "theo-dec-0016"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.6319,
+     "n_hits": 1,
+     "scores": [
+      0.6319
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5771,
+     "n_hits": 2,
+     "scores": [
+      0.5771,
+      0.5276
+     ],
+     "records": [
+      "antirez-meth-0002",
+      "antirez-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.5621,
+     "n_hits": 1,
+     "scores": [
+      0.5621
+     ],
+     "records": [
+      "jarred-sumner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5598,
+     "n_hits": 3,
+     "scores": [
+      0.5598,
+      0.5387,
+      0.5282
+     ],
+     "records": [
+      "peter-steinberger-meth-0010",
+      "peter-steinberger-dec-0007",
+      "peter-steinberger-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 0.5539,
+     "n_hits": 2,
+     "scores": [
+      0.5539,
+      0.5358
+     ],
+     "records": [
+      "poteto-meth-0005",
+      "poteto-dec-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r03",
+   "task": "Build a multi-agent system that migrates a large codebase from one UI framework to another",
+   "role": "coordinate dozens of parallel worker agents without them overwriting each other's changes",
+   "kind": "in-domain",
+   "top_score": 0.6714,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.6714,
+     "n_hits": 1,
+     "scores": [
+      0.6714
+     ],
+     "records": [
+      "jarred-sumner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 0.6629,
+     "n_hits": 4,
+     "scores": [
+      0.6629,
+      0.6452,
+      0.5971
+     ],
+     "records": [
+      "poteto-dec-0001",
+      "poteto-meth-0005",
+      "poteto-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.6323,
+     "n_hits": 3,
+     "scores": [
+      0.6323,
+      0.5751,
+      0.5653
+     ],
+     "records": [
+      "theo-dec-0016",
+      "theo-dec-0009",
+      "theo-meth-0009"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.6221,
+     "n_hits": 3,
+     "scores": [
+      0.6221,
+      0.5832,
+      0.5828
+     ],
+     "records": [
+      "peter-steinberger-dec-0006",
+      "peter-steinberger-dec-0007",
+      "peter-steinberger-meth-0010"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.5951,
+     "n_hits": 1,
+     "scores": [
+      0.5951
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.5746,
+     "n_hits": 3,
+     "scores": [
+      0.5746,
+      0.5659,
+      0.5506
+     ],
+     "records": [
+      "mario-zechner-dec-0008",
+      "mario-zechner-meth-0004",
+      "mario-zechner-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5404,
+     "n_hits": 2,
+     "scores": [
+      0.5404,
+      0.535
+     ],
+     "records": [
+      "antirez-meth-0002",
+      "antirez-dec-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r04",
+   "task": "Build a multi-agent system that migrates a large codebase from one UI framework to another",
+   "role": "pick which model and reasoning effort each agent role should use by default",
+   "kind": "in-domain",
+   "top_score": 0.5993,
+   "candidates": [
+    {
+     "engineer_id": "poteto",
+     "best": 0.5993,
+     "n_hits": 2,
+     "scores": [
+      0.5993,
+      0.5469
+     ],
+     "records": [
+      "poteto-dec-0003",
+      "poteto-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5767,
+     "n_hits": 1,
+     "scores": [
+      0.5767
+     ],
+     "records": [
+      "antirez-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5671,
+     "n_hits": 4,
+     "scores": [
+      0.5671,
+      0.555,
+      0.55
+     ],
+     "records": [
+      "peter-steinberger-dec-0004",
+      "peter-steinberger-dec-0003",
+      "peter-steinberger-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5622,
+     "n_hits": 4,
+     "scores": [
+      0.5622,
+      0.5578,
+      0.5455
+     ],
+     "records": [
+      "theo-dec-0008",
+      "theo-dec-0017",
+      "theo-meth-0007"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5362,
+     "n_hits": 1,
+     "scores": [
+      0.5362
+     ],
+     "records": [
+      "primeagen-meth-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r05",
+   "task": "Roll out internal coding-agent skills and conventions to a 40-person engineering team",
+   "role": "keep skill and prompt instructions effective as the underlying models get upgraded",
+   "kind": "in-domain",
+   "top_score": 0.719,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.719,
+     "n_hits": 5,
+     "scores": [
+      0.719,
+      0.5893,
+      0.5562
+     ],
+     "records": [
+      "theo-meth-0007",
+      "theo-dec-0019",
+      "theo-dec-0017"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 0.6742,
+     "n_hits": 2,
+     "scores": [
+      0.6742,
+      0.568
+     ],
+     "records": [
+      "poteto-meth-0001",
+      "poteto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.6575,
+     "n_hits": 4,
+     "scores": [
+      0.6575,
+      0.5887,
+      0.5814
+     ],
+     "records": [
+      "peter-steinberger-meth-0003",
+      "peter-steinberger-meth-0006",
+      "peter-steinberger-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.5722,
+     "n_hits": 3,
+     "scores": [
+      0.5722,
+      0.5533,
+      0.5512
+     ],
+     "records": [
+      "mitchell-hashimoto-meth-0001",
+      "mitchell-hashimoto-dec-0010",
+      "mitchell-hashimoto-dec-0011"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r06",
+   "task": "Roll out internal coding-agent skills and conventions to a 40-person engineering team",
+   "role": "label agent-authored commits and PR comments while preserving credit for the human",
+   "kind": "in-domain",
+   "top_score": 0.6745,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.6745,
+     "n_hits": 1,
+     "scores": [
+      0.6745
+     ],
+     "records": [
+      "theo-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 0.6118,
+     "n_hits": 1,
+     "scores": [
+      0.6118
+     ],
+     "records": [
+      "simon-willison-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5383,
+     "n_hits": 1,
+     "scores": [
+      0.5383
+     ],
+     "records": [
+      "peter-steinberger-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.5308,
+     "n_hits": 1,
+     "scores": [
+      0.5308
+     ],
+     "records": [
+      "mario-zechner-meth-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r07",
+   "task": "Build a minimal terminal coding-agent harness that works with local models",
+   "role": "design the file edit tool so stale or hallucinated edits are rejected at low token cost",
+   "kind": "in-domain",
+   "top_score": 0.6118,
+   "candidates": [
+    {
+     "engineer_id": "antirez",
+     "best": 0.6118,
+     "n_hits": 1,
+     "scores": [
+      0.6118
+     ],
+     "records": [
+      "antirez-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5483,
+     "n_hits": 1,
+     "scores": [
+      0.5483
+     ],
+     "records": [
+      "primeagen-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5372,
+     "n_hits": 1,
+     "scores": [
+      0.5372
+     ],
+     "records": [
+      "theo-meth-0012"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5295,
+     "n_hits": 1,
+     "scores": [
+      0.5295
+     ],
+     "records": [
+      "peter-steinberger-dec-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r08",
+   "task": "Build a minimal terminal coding-agent harness that works with local models",
+   "role": "store conversation state locally so the agent can switch LLM providers mid-session",
+   "kind": "in-domain",
+   "top_score": 0.6641,
+   "candidates": [
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.6641,
+     "n_hits": 2,
+     "scores": [
+      0.6641,
+      0.5741
+     ],
+     "records": [
+      "mario-zechner-dec-0005",
+      "mario-zechner-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5279,
+     "n_hits": 1,
+     "scores": [
+      0.5279
+     ],
+     "records": [
+      "antirez-meth-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r09",
+   "task": "Add vector similarity search to an in-memory key-value data store",
+   "role": "implement an HNSW index from the paper, adapting it to deletes and updates",
+   "kind": "in-domain",
+   "top_score": 0.6314,
+   "candidates": [
+    {
+     "engineer_id": "antirez",
+     "best": 0.6314,
+     "n_hits": 1,
+     "scores": [
+      0.6314
+     ],
+     "records": [
+      "antirez-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 0.5335,
+     "n_hits": 1,
+     "scores": [
+      0.5335
+     ],
+     "records": [
+      "anders-hejlsberg-evo-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r10",
+   "task": "Add vector similarity search to an in-memory key-value data store",
+   "role": "measure approximate nearest-neighbour recall on a real workload before setting default parameters",
+   "kind": "in-domain",
+   "top_score": 0.7044,
+   "candidates": [
+    {
+     "engineer_id": "antirez",
+     "best": 0.7044,
+     "n_hits": 2,
+     "scores": [
+      0.7044,
+      0.5313
+     ],
+     "records": [
+      "antirez-meth-0005",
+      "antirez-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.5294,
+     "n_hits": 1,
+     "scores": [
+      0.5294
+     ],
+     "records": [
+      "jarred-sumner-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.529,
+     "n_hits": 1,
+     "scores": [
+      0.529
+     ],
+     "records": [
+      "linus-torvalds-meth-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r11",
+   "task": "Fix memory blowups in a realtime collaboration server under reconnect storms",
+   "role": "stop reconnecting clients from replaying unbounded event history into server memory",
+   "kind": "in-domain",
+   "top_score": 0.5919,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.5919,
+     "n_hits": 2,
+     "scores": [
+      0.5919,
+      0.5904
+     ],
+     "records": [
+      "theo-meth-0001",
+      "theo-dec-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r12",
+   "task": "Fix memory blowups in a realtime collaboration server under reconnect storms",
+   "role": "decide whether to revert a merged change that regressed latency for some customers",
+   "kind": "in-domain",
+   "top_score": 0.6518,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.6518,
+     "n_hits": 8,
+     "scores": [
+      0.6518,
+      0.6014,
+      0.5755
+     ],
+     "records": [
+      "linus-torvalds-meth-0001",
+      "linus-torvalds-dec-0004",
+      "linus-torvalds-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.5655,
+     "n_hits": 4,
+     "scores": [
+      0.5655,
+      0.5604,
+      0.5532
+     ],
+     "records": [
+      "tanner-linsley-dec-0003",
+      "tanner-linsley-dec-0005",
+      "tanner-linsley-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5633,
+     "n_hits": 2,
+     "scores": [
+      0.5633,
+      0.5442
+     ],
+     "records": [
+      "antirez-dec-0001",
+      "antirez-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5463,
+     "n_hits": 2,
+     "scores": [
+      0.5463,
+      0.5286
+     ],
+     "records": [
+      "theo-dec-0009",
+      "theo-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 0.5353,
+     "n_hits": 2,
+     "scores": [
+      0.5353,
+      0.5286
+     ],
+     "records": [
+      "evan-you-meth-0003",
+      "evan-you-evo-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5306,
+     "n_hits": 1,
+     "scores": [
+      0.5306
+     ],
+     "records": [
+      "dhh-dec-0006"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r13",
+   "task": "Make a type checker's new parallel implementation deterministic and faster",
+   "role": "keep union member ordering and diagnostic output stable regardless of checking order or concurrency",
+   "kind": "in-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r14",
+   "task": "Make a type checker's new parallel implementation deterministic and faster",
+   "role": "decide whether a race in the checker that seems nearly impossible to hit should be fixed",
+   "kind": "in-domain",
+   "top_score": 0.5887,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.5887,
+     "n_hits": 1,
+     "scores": [
+      0.5887
+     ],
+     "records": [
+      "linus-torvalds-dec-0016"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 0.5468,
+     "n_hits": 1,
+     "scores": [
+      0.5468
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0004"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r15",
+   "task": "Build the rendering layer of a React meta-framework",
+   "role": "decide which pages are prerendered at build time and which render on demand",
+   "kind": "in-domain",
+   "top_score": 0.6726,
+   "candidates": [
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.6726,
+     "n_hits": 8,
+     "scores": [
+      0.6726,
+      0.6081,
+      0.5721
+     ],
+     "records": [
+      "tanner-linsley-dec-0009",
+      "tanner-linsley-dec-0001",
+      "tanner-linsley-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5418,
+     "n_hits": 1,
+     "scores": [
+      0.5418
+     ],
+     "records": [
+      "peter-steinberger-meth-0011"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5311,
+     "n_hits": 1,
+     "scores": [
+      0.5311
+     ],
+     "records": [
+      "primeagen-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 0.5302,
+     "n_hits": 1,
+     "scores": [
+      0.5302
+     ],
+     "records": [
+      "anthony-fu-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5281,
+     "n_hits": 1,
+     "scores": [
+      0.5281
+     ],
+     "records": [
+      "dhh-meth-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r16",
+   "task": "Build the rendering layer of a React meta-framework",
+   "role": "serialize and stream deferred loader promises to the client during server rendering",
+   "kind": "in-domain",
+   "top_score": 0.7414,
+   "candidates": [
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.7414,
+     "n_hits": 8,
+     "scores": [
+      0.7414,
+      0.5745,
+      0.5511
+     ],
+     "records": [
+      "tanner-linsley-dec-0007",
+      "tanner-linsley-dec-0009",
+      "tanner-linsley-evo-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r17",
+   "task": "Speed up the build and test toolchain of a large JavaScript monorepo",
+   "role": "tune the bundler's incremental rebuild cache for very large projects",
+   "kind": "in-domain",
+   "top_score": 0.5498,
+   "candidates": [
+    {
+     "engineer_id": "evan-you",
+     "best": 0.5498,
+     "n_hits": 2,
+     "scores": [
+      0.5498,
+      0.5294
+     ],
+     "records": [
+      "evan-you-evo-0005",
+      "evan-you-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5414,
+     "n_hits": 1,
+     "scores": [
+      0.5414
+     ],
+     "records": [
+      "theo-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.539,
+     "n_hits": 2,
+     "scores": [
+      0.539,
+      0.53
+     ],
+     "records": [
+      "linus-torvalds-evo-0001",
+      "linus-torvalds-dec-0007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r18",
+   "task": "Speed up the build and test toolchain of a large JavaScript monorepo",
+   "role": "decide whether the test runner isolates test files by default despite the speed cost",
+   "kind": "in-domain",
+   "top_score": 0.7542,
+   "candidates": [
+    {
+     "engineer_id": "anthony-fu",
+     "best": 0.7542,
+     "n_hits": 1,
+     "scores": [
+      0.7542
+     ],
+     "records": [
+      "anthony-fu-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.5395,
+     "n_hits": 1,
+     "scores": [
+      0.5395
+     ],
+     "records": [
+      "jarred-sumner-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 0.531,
+     "n_hits": 1,
+     "scores": [
+      0.531
+     ],
+     "records": [
+      "poteto-dec-0006"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r19",
+   "task": "Publish and maintain an open-source TypeScript utility library",
+   "role": "choose between an opinionated formatter and a configurable linter for code style enforcement",
+   "kind": "in-domain",
+   "top_score": 0.6584,
+   "candidates": [
+    {
+     "engineer_id": "anthony-fu",
+     "best": 0.6584,
+     "n_hits": 4,
+     "scores": [
+      0.6584,
+      0.6559,
+      0.5992
+     ],
+     "records": [
+      "anthony-fu-dec-0003",
+      "anthony-fu-dec-0011",
+      "anthony-fu-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.6212,
+     "n_hits": 1,
+     "scores": [
+      0.6212
+     ],
+     "records": [
+      "theo-meth-0012"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5856,
+     "n_hits": 1,
+     "scores": [
+      0.5856
+     ],
+     "records": [
+      "dhh-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "anders-hejlsberg",
+     "best": 0.5496,
+     "n_hits": 2,
+     "scores": [
+      0.5496,
+      0.5276
+     ],
+     "records": [
+      "anders-hejlsberg-dec-0004",
+      "anders-hejlsberg-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5315,
+     "n_hits": 1,
+     "scores": [
+      0.5315
+     ],
+     "records": [
+      "peter-steinberger-dec-0005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r20",
+   "task": "Publish and maintain an open-source TypeScript utility library",
+   "role": "write a contribution policy for drive-by and AI-generated pull requests",
+   "kind": "in-domain",
+   "top_score": 0.6892,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.6892,
+     "n_hits": 4,
+     "scores": [
+      0.6892,
+      0.59,
+      0.5687
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0005",
+      "mitchell-hashimoto-dec-0006",
+      "mitchell-hashimoto-evo-0003"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.5952,
+     "n_hits": 1,
+     "scores": [
+      0.5952
+     ],
+     "records": [
+      "mario-zechner-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5945,
+     "n_hits": 2,
+     "scores": [
+      0.5945,
+      0.5403
+     ],
+     "records": [
+      "dhh-dec-0009",
+      "dhh-evo-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 0.5369,
+     "n_hits": 1,
+     "scores": [
+      0.5369
+     ],
+     "records": [
+      "simon-willison-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5361,
+     "n_hits": 1,
+     "scores": [
+      0.5361
+     ],
+     "records": [
+      "theo-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 0.5313,
+     "n_hits": 1,
+     "scores": [
+      0.5313
+     ],
+     "records": [
+      "anthony-fu-meth-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r21",
+   "task": "Design the public API of a client library for a Redis-compatible database",
+   "role": "name new client methods: reuse the server's command terminology or invent clearer names",
+   "kind": "in-domain",
+   "top_score": 0.6114,
+   "candidates": [
+    {
+     "engineer_id": "simon-willison",
+     "best": 0.6114,
+     "n_hits": 2,
+     "scores": [
+      0.6114,
+      0.5522
+     ],
+     "records": [
+      "simon-willison-dec-0002",
+      "simon-willison-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.5651,
+     "n_hits": 5,
+     "scores": [
+      0.5651,
+      0.5634,
+      0.5547
+     ],
+     "records": [
+      "linus-torvalds-meth-0003",
+      "linus-torvalds-dec-0011",
+      "linus-torvalds-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.5396,
+     "n_hits": 1,
+     "scores": [
+      0.5396
+     ],
+     "records": [
+      "tanner-linsley-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5375,
+     "n_hits": 1,
+     "scores": [
+      0.5375
+     ],
+     "records": [
+      "dhh-dec-0011"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5342,
+     "n_hits": 1,
+     "scores": [
+      0.5342
+     ],
+     "records": [
+      "theo-dec-0020"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r22",
+   "task": "Design the public API of a client library for a Redis-compatible database",
+   "role": "add retry and backoff behaviour when the server throttles or rejects requests",
+   "kind": "in-domain",
+   "top_score": 0.6286,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.6286,
+     "n_hits": 2,
+     "scores": [
+      0.6286,
+      0.5869
+     ],
+     "records": [
+      "theo-meth-0002",
+      "theo-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.5846,
+     "n_hits": 9,
+     "scores": [
+      0.5846,
+      0.5836,
+      0.5739
+     ],
+     "records": [
+      "tanner-linsley-dec-0005",
+      "tanner-linsley-dec-0006",
+      "tanner-linsley-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5784,
+     "n_hits": 3,
+     "scores": [
+      0.5784,
+      0.5689,
+      0.5307
+     ],
+     "records": [
+      "antirez-dec-0001",
+      "antirez-dec-0002",
+      "antirez-evo-0001"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.5708,
+     "n_hits": 4,
+     "scores": [
+      0.5708,
+      0.5589,
+      0.5411
+     ],
+     "records": [
+      "linus-torvalds-meth-0001",
+      "linus-torvalds-dec-0007",
+      "linus-torvalds-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5436,
+     "n_hits": 2,
+     "scores": [
+      0.5436,
+      0.5343
+     ],
+     "records": [
+      "dhh-meth-0002",
+      "dhh-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 0.528,
+     "n_hits": 1,
+     "scores": [
+      0.528
+     ],
+     "records": [
+      "evan-you-meth-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r23",
+   "task": "Build a new fast server-side JavaScript runtime",
+   "role": "choose which JavaScript engine and TLS library to embed in the runtime",
+   "kind": "in-domain",
+   "top_score": 0.5729,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.5729,
+     "n_hits": 2,
+     "scores": [
+      0.5729,
+      0.558
+     ],
+     "records": [
+      "jarred-sumner-dec-0004",
+      "jarred-sumner-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5619,
+     "n_hits": 2,
+     "scores": [
+      0.5619,
+      0.5312
+     ],
+     "records": [
+      "peter-steinberger-dec-0011",
+      "peter-steinberger-dec-0012"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.551,
+     "n_hits": 1,
+     "scores": [
+      0.551
+     ],
+     "records": [
+      "tanner-linsley-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5326,
+     "n_hits": 2,
+     "scores": [
+      0.5326,
+      0.5301
+     ],
+     "records": [
+      "dhh-dec-0001",
+      "dhh-dec-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r24",
+   "task": "Build a new fast server-side JavaScript runtime",
+   "role": "stay compatible with CommonJS packages and node_modules resolution used by the existing ecosystem",
+   "kind": "in-domain",
+   "top_score": 0.6446,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.6446,
+     "n_hits": 3,
+     "scores": [
+      0.6446,
+      0.5762,
+      0.555
+     ],
+     "records": [
+      "jarred-sumner-dec-0005",
+      "jarred-sumner-evo-0005",
+      "jarred-sumner-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 0.6153,
+     "n_hits": 3,
+     "scores": [
+      0.6153,
+      0.6125,
+      0.5824
+     ],
+     "records": [
+      "anthony-fu-dec-0002",
+      "anthony-fu-dec-0001",
+      "anthony-fu-evo-0001"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 0.5587,
+     "n_hits": 2,
+     "scores": [
+      0.5587,
+      0.5552
+     ],
+     "records": [
+      "evan-you-dec-0007",
+      "evan-you-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5475,
+     "n_hits": 1,
+     "scores": [
+      0.5475
+     ],
+     "records": [
+      "theo-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5351,
+     "n_hits": 1,
+     "scores": [
+      0.5351
+     ],
+     "records": [
+      "dhh-dec-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r25",
+   "task": "Start a new GPU-accelerated terminal emulator project",
+   "role": "choose the implementation language for a performance-critical terminal emulator",
+   "kind": "in-domain",
+   "top_score": 0.6422,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.6422,
+     "n_hits": 2,
+     "scores": [
+      0.6422,
+      0.5401
+     ],
+     "records": [
+      "jarred-sumner-dec-0001",
+      "jarred-sumner-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5991,
+     "n_hits": 4,
+     "scores": [
+      0.5991,
+      0.5743,
+      0.5656
+     ],
+     "records": [
+      "primeagen-dec-0005",
+      "primeagen-dec-0006",
+      "primeagen-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5479,
+     "n_hits": 1,
+     "scores": [
+      0.5479
+     ],
+     "records": [
+      "peter-steinberger-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.53,
+     "n_hits": 1,
+     "scores": [
+      0.53
+     ],
+     "records": [
+      "linus-torvalds-dec-0007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r26",
+   "task": "Start a new GPU-accelerated terminal emulator project",
+   "role": "prevent use-after-free and leak bugs in the renderer through tooling or the type system",
+   "kind": "in-domain",
+   "top_score": 0.582,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.582,
+     "n_hits": 2,
+     "scores": [
+      0.582,
+      0.5335
+     ],
+     "records": [
+      "jarred-sumner-dec-0008",
+      "jarred-sumner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.5573,
+     "n_hits": 1,
+     "scores": [
+      0.5573
+     ],
+     "records": [
+      "tanner-linsley-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "anthony-fu",
+     "best": 0.5547,
+     "n_hits": 2,
+     "scores": [
+      0.5547,
+      0.5355
+     ],
+     "records": [
+      "anthony-fu-meth-0001",
+      "anthony-fu-dec-0003"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5494,
+     "n_hits": 3,
+     "scores": [
+      0.5494,
+      0.5321,
+      0.5303
+     ],
+     "records": [
+      "primeagen-meth-0003",
+      "primeagen-dec-0006",
+      "primeagen-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5487,
+     "n_hits": 2,
+     "scores": [
+      0.5487,
+      0.5278
+     ],
+     "records": [
+      "theo-meth-0012",
+      "theo-evo-0006"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.5462,
+     "n_hits": 1,
+     "scores": [
+      0.5462
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.5447,
+     "n_hits": 5,
+     "scores": [
+      0.5447,
+      0.5442,
+      0.5391
+     ],
+     "records": [
+      "linus-torvalds-dec-0011",
+      "linus-torvalds-dec-0015",
+      "linus-torvalds-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.5355,
+     "n_hits": 1,
+     "scores": [
+      0.5355
+     ],
+     "records": [
+      "mario-zechner-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5337,
+     "n_hits": 1,
+     "scores": [
+      0.5337
+     ],
+     "records": [
+      "antirez-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 0.5319,
+     "n_hits": 1,
+     "scores": [
+      0.5319
+     ],
+     "records": [
+      "evan-you-dec-0007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r27",
+   "task": "Set up the development and agent working environment for a small engineering team",
+   "role": "decide where long-running coding agents run: laptops, self-hosted machines or cloud",
+   "kind": "in-domain",
+   "top_score": 0.738,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.738,
+     "n_hits": 5,
+     "scores": [
+      0.738,
+      0.5504,
+      0.5442
+     ],
+     "records": [
+      "theo-dec-0012",
+      "theo-dec-0011",
+      "theo-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.6267,
+     "n_hits": 2,
+     "scores": [
+      0.6267,
+      0.5406
+     ],
+     "records": [
+      "dhh-dec-0007",
+      "dhh-meth-0004"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 0.5735,
+     "n_hits": 1,
+     "scores": [
+      0.5735
+     ],
+     "records": [
+      "simon-willison-dec-0008"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.5591,
+     "n_hits": 6,
+     "scores": [
+      0.5591,
+      0.5369,
+      0.5353
+     ],
+     "records": [
+      "mario-zechner-meth-0002",
+      "mario-zechner-dec-0009",
+      "mario-zechner-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.5564,
+     "n_hits": 2,
+     "scores": [
+      0.5564,
+      0.5534
+     ],
+     "records": [
+      "antirez-dec-0003",
+      "antirez-dec-0005"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.556,
+     "n_hits": 8,
+     "scores": [
+      0.556,
+      0.5533,
+      0.5456
+     ],
+     "records": [
+      "peter-steinberger-dec-0004",
+      "peter-steinberger-dec-0003",
+      "peter-steinberger-meth-0012"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.536,
+     "n_hits": 2,
+     "scores": [
+      0.536,
+      0.5344
+     ],
+     "records": [
+      "primeagen-dec-0007",
+      "primeagen-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 0.5343,
+     "n_hits": 1,
+     "scores": [
+      0.5343
+     ],
+     "records": [
+      "poteto-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.5286,
+     "n_hits": 1,
+     "scores": [
+      0.5286
+     ],
+     "records": [
+      "jarred-sumner-meth-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r28",
+   "task": "Set up the development and agent working environment for a small engineering team",
+   "role": "configure editor navigation for fast switching between a handful of frequently used files",
+   "kind": "in-domain",
+   "top_score": 0.6635,
+   "candidates": [
+    {
+     "engineer_id": "primeagen",
+     "best": 0.6635,
+     "n_hits": 3,
+     "scores": [
+      0.6635,
+      0.5798,
+      0.5305
+     ],
+     "records": [
+      "primeagen-dec-0001",
+      "primeagen-dec-0002",
+      "primeagen-meth-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r29",
+   "task": "Create a starter template for full-stack TypeScript web apps",
+   "role": "decide what the starter includes by default, such as auth, ORM and styling",
+   "kind": "in-domain",
+   "top_score": 0.6352,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.6352,
+     "n_hits": 4,
+     "scores": [
+      0.6352,
+      0.6126,
+      0.5591
+     ],
+     "records": [
+      "theo-meth-0003",
+      "theo-dec-0005",
+      "theo-dec-0006"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5759,
+     "n_hits": 6,
+     "scores": [
+      0.5759,
+      0.5678,
+      0.5655
+     ],
+     "records": [
+      "dhh-meth-0001",
+      "dhh-dec-0003",
+      "dhh-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5377,
+     "n_hits": 1,
+     "scores": [
+      0.5377
+     ],
+     "records": [
+      "primeagen-meth-0003"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r30",
+   "task": "Create a starter template for full-stack TypeScript web apps",
+   "role": "choose how the client calls its own server: REST, GraphQL or end-to-end typed RPC",
+   "kind": "in-domain",
+   "top_score": 0.6518,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.6518,
+     "n_hits": 1,
+     "scores": [
+      0.6518
+     ],
+     "records": [
+      "theo-dec-0020"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.5874,
+     "n_hits": 3,
+     "scores": [
+      0.5874,
+      0.539,
+      0.5343
+     ],
+     "records": [
+      "tanner-linsley-dec-0011",
+      "tanner-linsley-dec-0012",
+      "tanner-linsley-dec-0009"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r31",
+   "task": "Replace the ledger module of a legacy payments service",
+   "role": "stage a rewrite of a working subsystem alongside the old one until parity is proven",
+   "kind": "in-domain",
+   "top_score": 0.5931,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.5931,
+     "n_hits": 1,
+     "scores": [
+      0.5931
+     ],
+     "records": [
+      "jarred-sumner-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "primeagen",
+     "best": 0.5559,
+     "n_hits": 1,
+     "scores": [
+      0.5559
+     ],
+     "records": [
+      "primeagen-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.5457,
+     "n_hits": 2,
+     "scores": [
+      0.5457,
+      0.5345
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0004",
+      "mitchell-hashimoto-meth-0005"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.5445,
+     "n_hits": 2,
+     "scores": [
+      0.5445,
+      0.5328
+     ],
+     "records": [
+      "theo-meth-0005",
+      "theo-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "antirez",
+     "best": 0.539,
+     "n_hits": 1,
+     "scores": [
+      0.539
+     ],
+     "records": [
+      "antirez-meth-0003"
+     ]
+    },
+    {
+     "engineer_id": "simon-willison",
+     "best": 0.5352,
+     "n_hits": 1,
+     "scores": [
+      0.5352
+     ],
+     "records": [
+      "simon-willison-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5337,
+     "n_hits": 1,
+     "scores": [
+      0.5337
+     ],
+     "records": [
+      "peter-steinberger-meth-0002"
+     ]
+    },
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.5277,
+     "n_hits": 1,
+     "scores": [
+      0.5277
+     ],
+     "records": [
+      "linus-torvalds-dec-0008"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r32",
+   "task": "Replace the ledger module of a legacy payments service",
+   "role": "implement PCI-DSS compliant card data tokenization and key rotation",
+   "kind": "near-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r33",
+   "task": "Release a cross-platform command-line developer tool to end users",
+   "role": "decide between shipping via a language package manager or self-contained installers",
+   "kind": "in-domain",
+   "top_score": 0.602,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.602,
+     "n_hits": 2,
+     "scores": [
+      0.602,
+      0.5807
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0002",
+      "mitchell-hashimoto-dec-0001"
+     ]
+    },
+    {
+     "engineer_id": "peter-steinberger",
+     "best": 0.5511,
+     "n_hits": 1,
+     "scores": [
+      0.5511
+     ],
+     "records": [
+      "peter-steinberger-dec-0010"
+     ]
+    },
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.549,
+     "n_hits": 1,
+     "scores": [
+      0.549
+     ],
+     "records": [
+      "jarred-sumner-dec-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r34",
+   "task": "Release a cross-platform command-line developer tool to end users",
+   "role": "set up macOS notarization and Windows code signing for release binaries",
+   "kind": "near-domain",
+   "top_score": 0.5337,
+   "candidates": [
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.5337,
+     "n_hits": 1,
+     "scores": [
+      0.5337
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0012"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r35",
+   "task": "Build an LLM-powered data exploration tool that works offline in the browser",
+   "role": "run the server-side Python web app entirely in the browser via WebAssembly",
+   "kind": "in-domain",
+   "top_score": 0.6241,
+   "candidates": [
+    {
+     "engineer_id": "simon-willison",
+     "best": 0.6241,
+     "n_hits": 2,
+     "scores": [
+      0.6241,
+      0.5949
+     ],
+     "records": [
+      "simon-willison-dec-0006",
+      "simon-willison-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5296,
+     "n_hits": 1,
+     "scores": [
+      0.5296
+     ],
+     "records": [
+      "dhh-dec-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r36",
+   "task": "Build an LLM-powered data exploration tool that works offline in the browser",
+   "role": "negotiate data-processing agreements and liability clauses with enterprise customers",
+   "kind": "off-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r37",
+   "task": "Add a lockfile and local cache to a new JavaScript package manager",
+   "role": "choose a binary or text format for a lockfile that people diff and review",
+   "kind": "in-domain",
+   "top_score": 0.7031,
+   "candidates": [
+    {
+     "engineer_id": "jarred-sumner",
+     "best": 0.7031,
+     "n_hits": 3,
+     "scores": [
+      0.7031,
+      0.6403,
+      0.6245
+     ],
+     "records": [
+      "jarred-sumner-dec-0007",
+      "jarred-sumner-evo-0001",
+      "jarred-sumner-dec-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r38",
+   "task": "Add a lockfile and local cache to a new JavaScript package manager",
+   "role": "design a multi-region CDN mirroring strategy for registry tarballs",
+   "kind": "near-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r39",
+   "task": "Optimize memory copy routines in an operating system kernel and validate them on hardware",
+   "role": "decide whether to keep a fast memory-copy path for older CPUs lacking newer features",
+   "kind": "in-domain",
+   "top_score": 0.6992,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.6992,
+     "n_hits": 6,
+     "scores": [
+      0.6992,
+      0.6287,
+      0.5478
+     ],
+     "records": [
+      "linus-torvalds-dec-0003",
+      "linus-torvalds-dec-0004",
+      "linus-torvalds-dec-0002"
+     ]
+    },
+    {
+     "engineer_id": "mitchell-hashimoto",
+     "best": 0.5657,
+     "n_hits": 1,
+     "scores": [
+      0.5657
+     ],
+     "records": [
+      "mitchell-hashimoto-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "theo",
+     "best": 0.541,
+     "n_hits": 2,
+     "scores": [
+      0.541,
+      0.5341
+     ],
+     "records": [
+      "theo-meth-0006",
+      "theo-meth-0001"
+     ]
+    },
+    {
+     "engineer_id": "evan-you",
+     "best": 0.5347,
+     "n_hits": 1,
+     "scores": [
+      0.5347
+     ],
+     "records": [
+      "evan-you-dec-0007"
+     ]
+    },
+    {
+     "engineer_id": "mario-zechner",
+     "best": 0.5288,
+     "n_hits": 1,
+     "scores": [
+      0.5288
+     ],
+     "records": [
+      "mario-zechner-evo-0001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r40",
+   "task": "Optimize memory copy routines in an operating system kernel and validate them on hardware",
+   "role": "design the PCB layout and power routing for the custom test board",
+   "kind": "off-domain",
+   "top_score": 0.5309,
+   "candidates": [
+    {
+     "engineer_id": "linus-torvalds",
+     "best": 0.5309,
+     "n_hits": 1,
+     "scores": [
+      0.5309
+     ],
+     "records": [
+      "linus-torvalds-meth-0005"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r41",
+   "task": "Launch an online insurance quoting web app",
+   "role": "choose the app's data layer: SQL with an ORM, a sync engine, or a backend platform",
+   "kind": "in-domain",
+   "top_score": 0.669,
+   "candidates": [
+    {
+     "engineer_id": "theo",
+     "best": 0.669,
+     "n_hits": 2,
+     "scores": [
+      0.669,
+      0.5918
+     ],
+     "records": [
+      "theo-meth-0011",
+      "theo-dec-0014"
+     ]
+    },
+    {
+     "engineer_id": "tanner-linsley",
+     "best": 0.5547,
+     "n_hits": 2,
+     "scores": [
+      0.5547,
+      0.5359
+     ],
+     "records": [
+      "tanner-linsley-dec-0011",
+      "tanner-linsley-dec-0009"
+     ]
+    },
+    {
+     "engineer_id": "dhh",
+     "best": 0.5425,
+     "n_hits": 1,
+     "scores": [
+      0.5425
+     ],
+     "records": [
+      "dhh-dec-0004"
+     ]
+    },
+    {
+     "engineer_id": "poteto",
+     "best": 0.5304,
+     "n_hits": 1,
+     "scores": [
+      0.5304
+     ],
+     "records": [
+      "poteto-dec-0002"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r42",
+   "task": "Launch an online insurance quoting web app",
+   "role": "calibrate the actuarial pricing model used to set premium rates",
+   "kind": "off-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r43",
+   "task": "Scale a SaaS job-processing backend running on Kubernetes",
+   "role": "configure horizontal pod autoscaling driven by queue depth",
+   "kind": "near-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r44",
+   "task": "Scale a SaaS job-processing backend running on Kubernetes",
+   "role": "set up multi-region Postgres failover with automated DNS switchover",
+   "kind": "near-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r45",
+   "task": "Build firmware and companion software for an IoT soil sensor product",
+   "role": "design the antenna matching network for the LoRa radio module",
+   "kind": "off-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r46",
+   "task": "Build firmware and companion software for an IoT soil sensor product",
+   "role": "select soil moisture sensor chemistry and calibrate readings against lab samples",
+   "kind": "off-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r47",
+   "task": "Build an electronic data capture app for a clinical trial",
+   "role": "map patient records to HL7 FHIR resources for hospital system integration",
+   "kind": "near-domain",
+   "top_score": null,
+   "candidates": []
+  },
+  {
+   "id": "r48",
+   "task": "Build an electronic data capture app for a clinical trial",
+   "role": "design the statistical power analysis for the trial's primary endpoints",
+   "kind": "off-domain",
+   "top_score": null,
+   "candidates": []
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Loop stopped here: each round found finer version-history details (E12). These three stay fixed-awaiting-recheck.",
+ "results": [
+  {"record_id": "arxiv-1603.09320-claim-0004", "action": "fixed", "change": "version_changes adds the i5 2400 for v1-v3 and v4's simple-vs-heuristic curves in Fig. 3.", "added_evidence": []},
+  {"record_id": "arxiv-1603.09320-claim-0007", "action": "fixed", "change": "version_changes: v2 also states 120 GB RAM; v2 adds single-thread, FLANN 1.8.4 and query-source conditions.", "added_evidence": []},
+  {"record_id": "link-48073f1bfe", "action": "fixed", "change": "Note no longer says what v4's 'higher' is compared with; claim-0005 versions include v3.", "added_evidence": []}
+ ]
+}

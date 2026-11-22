@@ -11,7 +11,7 @@ python tools/eprofiles.py methods theo
 python tools/eprofiles.py evolution theo
 python tools/eprofiles.py evidence theo
 python tools/eprofiles.py search "build caching" --limit 10
-python tools/eprofiles.py context "design low-latency agent runtime" --engineer theo --engineer poteto --limit 8 --max-chars 6000
+python tools/eprofiles.py context "design low-latency agent runtime" --engineer theo --engineer poteto --limit 8
 python tools/eprofiles.py context "..." --as-of 2026-08-01      # only what was knowable then
 python tools/eprofiles.py trace theo-dec-0006                    # record -> evidence -> collection hashes/revisions
 python tools/eprofiles.py timeline poteto --from 2026-01-01
@@ -20,9 +20,9 @@ python tools/eprofiles.py compare q-review-who                       # align/dif
 python tools/eprofiles.py validate
 ```
 
-**MCP (experimental).** `tools/eprofiles_mcp.py` is a stdio MCP server over the same functions. Its tools are `eprofiles_context`, `eprofiles_search`, `eprofiles_trace`, `eprofiles_timeline`, `eprofiles_profile`, `eprofiles_list`, `eprofiles_buckets`, `eprofiles_compare`, `eprofiles_decide`, `eprofiles_record_decision` and `eprofiles_request_gap`. Tools carry MCP `annotations`: all are read-only except the two logging tools, which append to local files. Context packs include up to two relevant comparison records ahead of individual records (at most 40% of the budget). `.mcp.json` registers it for Claude Code sessions opened in this repo. For another project, add `python <path-to-repo>/tools/eprofiles_mcp.py` as a stdio server in that client's MCP config (Claude Code, Codex, Cursor and T3 Code's providers all accept stdio servers). Measured: about 5 ms per call, 2.6 KB of tool schemas, packs about 1,400 tokens at the default budget (`research/EXPERIMENTS.md` E2). It has no auth, so it is only meant for local use.
+**MCP (experimental).** `tools/eprofiles_mcp.py` is a stdio MCP server over the same functions. Its tools are `eprofiles_context`, `eprofiles_search`, `eprofiles_trace` (engineer records, papers, claims and links), `eprofiles_timeline`, `eprofiles_profile`, `eprofiles_list`, `eprofiles_buckets`, `eprofiles_compare`, `eprofiles_decide`, `eprofiles_wwtd`, `eprofiles_papers`, `eprofiles_match`, `eprofiles_record_decision` and `eprofiles_request_gap` (14). Tools carry MCP `annotations`: all are read-only except the two logging tools, which append to local files. Context packs put relevant comparison records (reached only through records at or above the measured relevance cut-off, E15) ahead of individual records. `.mcp.json` registers it for Claude Code sessions opened in this repo. For another project, add `python <path-to-repo>/tools/eprofiles_mcp.py` as a stdio server in that client's MCP config (Claude Code, Codex, Cursor and T3 Code's providers all accept stdio servers). Measured: about 5 ms per call, 2.6 KB of tool schemas, packs about 1,400 tokens at a 6,000-character budget (`research/EXPERIMENTS.md` E2). Since 2026-11-22 no tool has a default size limit (owner rule: no limits without evidence they are needed; the 6,000-character default pushed the relevant record out of a pack in an agent trial). `context`, `papers`, `decide` and `wwtd` take an optional `max_chars`; `buckets` takes `compact`. It has no auth, so it is only meant for local use.
 
-Outputs are a stable envelope: `{"ok":true,"data":...,"meta":...}`, or `{"ok":false,"error":...}`. This is local, keyword-first **bootstrap** retrieval; it is not an HTTP service or a claim of semantic retrieval. It returns no invented data when records are absent. It may be called through standard shell execution by agents with repo access.
+Outputs are a stable envelope: `{"ok":true,"data":...,"meta":...}`, or `{"ok":false,"error":...}`. This is local **bootstrap** retrieval: semantic (dense) when the embedding service answers, keyword otherwise, as reported in `meta.retrieval`; it is not an HTTP service. It returns no invented data when records are absent. It may be called through standard shell execution by agents with repo access.
 
 ## Decision support (`decide`) and the feedback loop
 
@@ -81,7 +81,7 @@ Skills use the `SKILL.md` format with YAML metadata. An agent runner must load/r
 - `context.for_task(task, constraints, token_budget)`
 - `research.request_gap(engineer_id, question)`
 
-Implement via MCP/HTTP/local RPC as justified by real consumers. Don't force all consumers to clone massive data. Include explicit status and source pointers in every response, availability/version, explanation of non-matches, and strict context budgets.
+Implement via MCP/HTTP/local RPC as justified by real consumers. Don't force all consumers to clone massive data. Include explicit status and source pointers in every response, availability/version, explanation of non-matches, and optional context budgets for callers that want them.
 
 ## Consultation response
 

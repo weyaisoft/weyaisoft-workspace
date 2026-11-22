@@ -1,0 +1,51 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Fixes after results-papers-final.json (separate verifier agent).",
+ "results": [
+  {
+   "record_id": "arxiv-2502.01534-claim-0010",
+   "action": "fixed",
+   "change": "'preliminary' kept in the claim; ev-0022 no longer names GPT-4 as judge",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-1282369925",
+   "action": "fixed",
+   "change": "basis explicit -> inferred; citation framing noted",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-280f5813d8",
+   "action": "fixed",
+   "change": "extends -> informs; models, task and correlational status in the note",
+   "added_evidence": [],
+   "new_ids": [
+    "link-d75ee753d9"
+   ]
+  },
+  {
+   "record_id": "link-9ad9f6835a",
+   "action": "fixed",
+   "change": "swap-and-average described as a variant, not 2306.05685's rule",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-48073f1bfe",
+   "action": "fixed",
+   "change": "k-NN per setup and version corrected",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-8ecf7a48e4",
+   "action": "fixed",
+   "change": "note separates N-scaling from the dimensionality rule",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-711e2243a9",
+   "action": "fixed",
+   "change": "'shows ... understates' -> 'argues ... can understate'",
+   "added_evidence": []
+  }
+ ]
+}

@@ -7,6 +7,12 @@ import re
 import sys
 from pathlib import Path
 
+if __name__ == "__main__":
+    # advisor.py and research_papers.py `import eprofiles`; without this alias the CLI would hold
+    # a second copy of the module, and retrieval metadata (LAST_BACKEND) set by one copy would not
+    # reach the response envelope built by the other.
+    sys.modules.setdefault("eprofiles", sys.modules[__name__])
+
 ROOT = Path(__file__).resolve().parents[1]
 ENGINEERS = ROOT / "engineers"
 COLLECTION = ROOT / "research" / "collection"
@@ -127,17 +133,21 @@ def comparisons():
 
 VERIFY_ROUNDS = ROOT / "research" / "verify" / "rounds.json"
 _VERIFICATION = {}
+_VERIFICATION_OTHER = {}
 
 
-def verification():
-    """{record_id: status} from research/verify/rounds.json, latest event wins. A status is the
-    cross-family verifier's verdict ("supported", "minor-issue", "overstated", ...) with its issue,
-    or "fixed-awaiting-recheck" when a fix came after the last verdict. Records never checked are
-    absent (callers report them as "unverified")."""
-    if _VERIFICATION or not VERIFY_ROUNDS.exists():
-        return _VERIFICATION
-    for rnd in json_file(VERIFY_ROUNDS)["rounds"]:
-        data = json_file(VERIFY_ROUNDS.parent / rnd["file"])
+def verification(rounds_path=None):
+    """{record_id: status} from research/verify/rounds.json (or another rounds file, e.g.
+    paper-rounds.json), latest event wins. A status is the verifier's verdict ("supported",
+    "minor-issue", "overstated", ...) with its issue, or "fixed-awaiting-recheck" when a fix came
+    after the last verdict ("replaced" when the fix gave the record a new id). Records never checked are absent (callers report "unverified")."""
+    rounds_path = rounds_path or VERIFY_ROUNDS
+    cache = _VERIFICATION if rounds_path == VERIFY_ROUNDS else _VERIFICATION_OTHER.setdefault(
+        str(rounds_path), {})
+    if cache or not rounds_path.exists():
+        return cache
+    for rnd in json_file(rounds_path)["rounds"]:
+        data = json_file(rounds_path.parent / rnd["file"])
         for r in data["results"]:
             if rnd["kind"] == "results":
                 status = {"verdict": r["verdict"], "verifier": data.get("verifier"),
@@ -153,8 +163,16 @@ def verification():
             else:
                 status = {"verdict": "fixed-awaiting-recheck", "round": rnd["file"],
                           "change": r.get("change")}
-            _VERIFICATION[r["record_id"]] = status
-    return _VERIFICATION
+                # A fix that changed a link's relation or endpoints gives it a new id: the new
+                # record awaits its re-check and the old id points to it.
+                new = [i for i in [r.get("new_id"), *(r.get("new_ids") or [])]
+                       if i and i != r["record_id"]]
+                for nid in new:
+                    cache[nid] = dict(status)
+                if new:
+                    status = {"verdict": "replaced", "round": rnd["file"], "by": new}
+            cache[r["record_id"]] = status
+    return cache
 
 
 def verification_of(record_id):
@@ -252,7 +270,38 @@ def lexical_ranked(query, engineer_ids, kinds, limit=None, as_of=None):
 
 
 DENSE_KINDS = ("decisions", "methods", "evolution", "evidence")
-LAST_BACKEND = {"retrieval": "lexical_bootstrap", "reason": "not queried yet"}
+LAST_BACKEND = {"retrieval": "none", "reason": "no retrieval in this call"}
+
+
+def reset_backend():
+    LAST_BACKEND.update(retrieval="none", reason="no retrieval in this call")
+
+
+def response_retrieval(data):
+    """(retrieval, note) for a response envelope: the backend the result itself reports (paper
+    claims, match), else the last record retrieval in this call, else 'none'."""
+    r = data.get("retrieval") if isinstance(data, dict) else None
+    if isinstance(r, dict) and r.get("retrieval"):
+        return r["retrieval"], r.get("reason")
+    if isinstance(r, str):
+        return r, data.get("retrieval_reason")
+    return LAST_BACKEND["retrieval"], LAST_BACKEND["reason"]
+
+
+def strong_cut(hits):
+    """Measured record-relevance cut (E15) for the backend that answered last, or None.
+    Dense: the absolute similarity cut. Lexical: only the scale-free part of the measured rule
+    (fraction of the top score); the absolute lexical cut is an IDF sum measured on role-length
+    queries and is unreachable for short ones."""
+    import research_papers as rp
+    cut = rp._cutoff_for(rp.adjacent_cutoffs(), LAST_BACKEND["retrieval"])
+    if not cut:
+        return None
+    if LAST_BACKEND["retrieval"].startswith("dense:"):
+        return cut["min_best_similarity"]
+    top = max((h["score"] for h in hits), default=0)
+    frac = cut.get("min_fraction_of_top")
+    return round(frac * top, 4) if frac and top else None
 
 
 def _dense_config():
@@ -294,16 +343,27 @@ def _dense_corpus():
                 docs.append({"id": rec["id"], "text": json.dumps(rec, ensure_ascii=False) + " " +
                              question_text(rec, qindex)})
                 meta[rec["id"]] = (e["id"], kind, rec)
-    cid = hashlib.sha256("\n".join(d["id"] + "\t" + d["text"] for d in docs)
-                         .encode("utf-8")).hexdigest()
+    cid = corpus_id(docs)
     _DENSE_CORPUS.update(docs=docs, id=cid, meta=meta)
     return docs, cid, meta
 
 
 def _dense_scores(cfg, query):
+    docs, cid, meta = _dense_corpus()
+    return dense_search(cfg, docs, cid, query), meta
+
+
+def corpus_id(docs):
+    import hashlib
+    return hashlib.sha256("\n".join(d["id"] + "\t" + d["text"] for d in docs)
+                          .encode("utf-8")).hexdigest()
+
+
+def dense_search(cfg, docs, cid, query):
+    """{doc_id: cosine} from the embedding service for any corpus (engineer records, paper
+    claims). The service caches each corpus by id and each document's embedding by text."""
     import urllib.error
     import urllib.request
-    docs, cid, meta = _dense_corpus()
 
     def post(body, timeout):
         req = urllib.request.Request(cfg["url"] + "/search", data=json.dumps(body).encode("utf-8"),
@@ -324,7 +384,7 @@ def _dense_scores(cfg, query):
     if out.get("revision") != cfg.get("revision"):
         raise RuntimeError(f"embedding model revision {out.get('revision')} is not the "
                            f"calibrated {cfg.get('revision')}")
-    return out["scores"], meta
+    return out["scores"]
 
 
 def ranked(query, engineer_ids, kinds, limit=None, as_of=None):
@@ -385,9 +445,10 @@ def rank_questions(task, hits, relative=0.5):
             if qscore[k] >= relative * best]
 
 
-def context(task, engineer_ids, limit=None, as_of=None, max_chars=6000):
-    """Compact context pack within a size budget (docs/AGENT-INTERFACE.md requires strict
-    context budgets; max_chars=0 means no budget). Comparisons first, then decisions, methods,
+def context(task, engineer_ids, limit=None, as_of=None, max_chars=0):
+    """Compact context pack. No size budget by default (owner rule: no limits without evidence
+    they are needed; a 6000-char default pushed the relevant record out in the 2026-11-22 agent
+    trial). max_chars > 0 applies a caller-chosen budget. Comparisons first, then decisions, methods,
     evolution and evidence by relevance. Full records stay behind `trace`."""
     hits = ranked(task, engineer_ids, ("decisions", "methods", "evolution", "evidence"),
                   None, as_of)
@@ -403,26 +464,40 @@ def context(task, engineer_ids, limit=None, as_of=None, max_chars=6000):
     pack = {"task": task, "as_of": as_of, "engineers": engineers, "comparisons": [],
             "matches": []}
     used = len(json.dumps(pack, ensure_ascii=False))
+    # With a caller budget, the fields added after the records count too.
+    tail = {"budget": {"max_chars": max_chars, "used_chars": 10 ** 9, "omitted_matches": 10 ** 6,
+                       "omitted_comparisons": [], "approx_tokens": 10 ** 9},
+            "retrieval": {"retrieval": "x" * 40, "reason": "x" * 160},
+            "strong_match_min_score": 0.123456, "next": CONTEXT_NEXT_BUDGET.format(n=10 ** 6),
+            "warning": CONTEXT_WARNING}
+    used += len(json.dumps(tail, ensure_ascii=False))
+    minimum = used
     truncated = 0
     # Comparisons first, from the questions of the top-ranked decisions/methods: they are the
-    # densest summary of where engineers align or differ. Capped at 40% of the budget.
-    qids = [qid for qid, _ in rank_questions(task, hits)]
+    # densest summary of where engineers align or differ. Only reached through records at or
+    # above the measured relevance cut (E15: below it most records were not relevant, and one
+    # such record attached two unrelated 2 KB comparisons).
+    cut = strong_cut(hits)
+    strong = [h for h in hits if cut is None or h["score"] >= cut]
+    qids = [qid for qid, _ in rank_questions(task, strong)]
     unlimited = not max_chars
-    header = used
     by_q = {}
     for c in comparisons():
         if (as_of and as_of < c["as_of"]) or not (
                 {p["engineer_id"] for p in c["positions"]} & set(engineer_ids)):
             continue
         by_q.setdefault(c["question_id"], []).append(c)
+    omitted_cmp = []
     for qid in qids:
         for c in by_q.get(qid, []):
             item = {k: c.get(k) for k in ("id", "question_id", "relation", "shared",
                                           "differences", "hypothesis", "status")}
             item["positions"] = {p["engineer_id"]: p["record_ids"] for p in c["positions"]}
             size = len(json.dumps(item, ensure_ascii=False))
-            if not unlimited and used + size > max_chars:
-                truncated += 1
+            # With a caller budget, relevance order is kept: once one does not fit, smaller less
+            # relevant ones are not slipped in after it.
+            if not unlimited and (omitted_cmp or used + size > max_chars):
+                omitted_cmp.append(c["id"])
                 continue
             pack["comparisons"].append(item)
             used += size
@@ -440,19 +515,35 @@ def context(task, engineer_ids, limit=None, as_of=None, max_chars=6000):
             v = verification_of(rec.get("id"))
             item["verification"] = {k: v[k] for k in ("verdict", "issue", "change") if k in v}
         size = len(json.dumps(item, ensure_ascii=False))
-        if not unlimited and used + size > max_chars:
-            truncated += 1
+        if not unlimited and (truncated or used + size > max_chars):
+            truncated += 1  # relevance order kept: nothing after the first that does not fit
             continue
         pack["matches"].append(item)
         used += size
     pack["budget"] = {"max_chars": max_chars, "used_chars": used, "omitted_matches": truncated,
-                      "approx_tokens": used // 4}
+                      "omitted_comparisons": omitted_cmp, "approx_tokens": used // 4}
+    if max_chars and minimum > max_chars:  # header and notes alone exceed the caller's budget
+        pack["budget"].update(exceeded=True, minimum_chars=minimum)
     pack["retrieval"] = dict(LAST_BACKEND)
-    pack["warning"] = ("Records are attributable observations, not "
-                       "endorsements; comparisons are E-Profiles inferences and hypotheses, not verdicts; "
-                       "'inferred' is not 'explicit'; effectiveness 'observed' is not "
-                       "'validated'. Use trace <id> for full provenance. The caller decides.")
+    if cut is not None:
+        pack["strong_match_min_score"] = cut
+    if not hits:
+        pack["next"] = CONTEXT_NEXT_EMPTY
+    elif not pack["matches"] and not pack["comparisons"]:
+        pack["next"] = CONTEXT_NEXT_BUDGET.format(n=len(hits))
+    pack["warning"] = CONTEXT_WARNING
     return pack
+
+
+CONTEXT_WARNING = ("Records are attributable observations, not endorsements; comparisons are "
+                   "E-Profiles inferences and hypotheses, not verdicts; 'inferred' is not "
+                   "'explicit'; effectiveness 'observed' is not 'validated'. Use trace <id> for "
+                   "full provenance. The caller decides.")
+CONTEXT_NEXT_EMPTY = ("No record matched. Retrieval is semantic: describe the problem in words "
+                      "(bare acronyms or product names may not match). For research results use "
+                      "eprofiles_papers; for missing coverage eprofiles_request_gap.")
+CONTEXT_NEXT_BUDGET = ("{n} records matched but none fit max_chars; raise it or omit it (no "
+                       "default budget).")
 
 
 def find_record(record_id):
@@ -477,7 +568,13 @@ def envelopes_for(eid, url):
 
 def trace(record_id):
     """Full provenance for one record: the record, its evidence, collection envelopes (all
-    revisions), supersession links and evolution events that mention it."""
+    revisions), supersession links and evolution events that mention it. Paper, claim, paper
+    evidence and link ids go to the paper trace."""
+    import research_papers as rp
+    data = rp.load()
+    if (record_id in data["papers"] or record_id in data["claims"] or
+            record_id in data["evidence"] or any(ln["id"] == record_id for ln in data["links"])):
+        return rp.trace(record_id)
     eid, kind, rec = find_record(record_id)
     ev_ids = [rec["id"]] if kind == "evidence" else rec.get("evidence_ids", [])
     ev_by_id = {r["id"]: r for r in records(eid, "evidence")}
@@ -496,8 +593,10 @@ def trace(record_id):
             "verification": None if kind == "evidence" else verification_of(record_id)}
 
 
-def buckets(engineer_ids):
-    """Bucket -> question -> each engineer's decisions/methods and comparisons, with coverage."""
+def buckets(engineer_ids, bucket=None, detail=True):
+    """Bucket -> question -> each engineer's decision/method ids and comparisons, with coverage.
+    detail=False (optional) gives record ids only, without summaries or gaps. bucket limits
+    to one bucket."""
     qindex = questions_index()
     by_q = {qid: {} for qid in qindex}
     for eid in engineer_ids:
@@ -506,13 +605,19 @@ def buckets(engineer_ids):
                 for qid in rec.get("questions", []):
                     by_q.setdefault(qid, {}).setdefault(eid, []).append(
                         {"id": rec["id"], "lifecycle": rec.get("lifecycle"),
-                         "summary": rec.get("choice") or rec.get("name") or ""})
+                         "summary": rec.get("choice") or rec.get("name") or ""}
+                        if detail else rec["id"])
     cmps = {}
     for c in comparisons():
         cmps.setdefault(c["question_id"], []).append({"id": c["id"], "relation": c["relation"],
                                                       "status": c["status"]})
     out = []
+    known_buckets = [b["id"] for b in load_buckets()]
+    if bucket and bucket not in known_buckets:
+        raise ValueError("Unknown bucket: " + bucket)
     for b in load_buckets():
+        if bucket and b["id"] != bucket:
+            continue
         qs = []
         for q in b["questions"]:
             positions = by_q.get(q["id"], {})
@@ -523,9 +628,11 @@ def buckets(engineer_ids):
                 coverage = "single:" + next(iter(positions))
             else:
                 coverage = "empty"
-            qs.append({"id": q["id"], "question": q["question"], "coverage": coverage,
-                       "gaps": [e for e in engineer_ids if e not in positions],
-                       "positions": positions, "comparisons": cmps.get(q["id"], [])})
+            item = {"id": q["id"], "question": q["question"], "coverage": coverage,
+                    "positions": positions, "comparisons": cmps.get(q["id"], [])}
+            if detail:
+                item["gaps"] = [e for e in engineer_ids if e not in positions]
+            qs.append(item)
         out.append({"id": b["id"], "name": b["name"], "questions": qs})
     return out
 
@@ -647,6 +754,12 @@ def validate(engineer_ids):
         elif any(all_records.values()):
             problems.append(eid + ": has records but profile status is 'unresearched'")
     problems += validate_comparisons(qindex)
+    import research_papers  # papers, claims and links (docs/PAPER-INTELLIGENCE.md)
+    research_papers.reset_cache()
+    problems += research_papers.validate(find_record)
+    for qid in {q for c in research_papers.load()["claims"].values()
+                for q in c.get("questions", [])} - set(qindex):
+        problems.append("papers: unknown question " + qid)
     summary = {}
     if VERIFY_ROUNDS.exists():
         for rnd in json_file(VERIFY_ROUNDS)["rounds"]:
@@ -656,7 +769,7 @@ def validate(engineer_ids):
             live = {r["id"] for e in index() for k in ("decisions", "methods", "evolution")
                     for r in records(e["id"], k)}
             for rid, v in verification().items():
-                if rid not in live and v["verdict"] != "removed":
+                if rid not in live and v["verdict"] not in ("removed", "replaced"):
                     problems.append("verification: unknown record " + rid)
             for eid in engineer_ids:
                 for k in ("decisions", "methods", "evolution"):
@@ -701,9 +814,9 @@ def validate_comparisons(qindex):
 
 
 def envelope(data, all_ids, ok=True):
+    retrieval, note = response_retrieval(data)
     return {"ok": ok, "data": data, "meta": {
-        "source": "local_git_records", "retrieval": LAST_BACKEND["retrieval"],
-        "retrieval_note": LAST_BACKEND["reason"],
+        "source": "local_git_records", "retrieval": retrieval, "retrieval_note": note,
         "engineers_seeded": len(all_ids)}}
 
 
@@ -712,33 +825,41 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
-    sub.add_parser("list")
+    sub.add_parser("list", help="researched engineers (ids, names, domains, stage)")
+    helps = {"sources": "an engineer's source register", "profile": "an engineer's profile",
+             "evidence": "an engineer's evidence records", "decisions": "an engineer's decisions",
+             "methods": "an engineer's methods", "evolution": "an engineer's recorded changes"}
     for cmd in ("sources", "profile", *RECORD_TYPES):
-        sp = sub.add_parser(cmd)
+        sp = sub.add_parser(cmd, help=helps[cmd])
         sp.add_argument("engineer")
         if cmd in RECORD_TYPES:
             sp.add_argument("--limit", type=int, default=None)
-    search = sub.add_parser("search")
+    search = sub.add_parser("search", help="records matching a query (semantic; describe the "
+                                           "problem in words)")
     search.add_argument("query")
     search.add_argument("--engineer", action="append")
     search.add_argument("--limit", type=int, default=None)
     search.add_argument("--as-of", help="YYYY-MM-DD: hide records dated after this")
-    ctx = sub.add_parser("context")
+    ctx = sub.add_parser("context", help="size-budgeted evidence pack for an engineering task")
     ctx.add_argument("task")
     ctx.add_argument("--engineer", action="append")
     ctx.add_argument("--limit", type=int, default=None)
     ctx.add_argument("--as-of", help="YYYY-MM-DD: hide records dated after this")
-    ctx.add_argument("--max-chars", type=int, default=6000,
-                     help="context pack size budget (0 = none)")
-    tr = sub.add_parser("trace")
+    ctx.add_argument("--max-chars", type=int, default=0,
+                     help="optional size budget in characters (default 0 = none)")
+    tr = sub.add_parser("trace", help="full provenance of one record")
     tr.add_argument("record_id")
-    tl = sub.add_parser("timeline")
+    tl = sub.add_parser("timeline", help="an engineer's dated records and changes")
     tl.add_argument("engineer")
     tl.add_argument("--from", dest="start")
     tl.add_argument("--to", dest="end")
-    bk = sub.add_parser("buckets")
+    bk = sub.add_parser("buckets", help="buckets and decision questions with coverage and "
+                                        "record ids")
     bk.add_argument("--engineer", action="append")
-    cp = sub.add_parser("compare")
+    bk.add_argument("--bucket", help="only this bucket id")
+    bk.add_argument("--compact", action="store_true",
+                    help="record ids only, without summaries or gaps")
+    cp = sub.add_parser("compare", help="engineers' positions on one decision question")
     cp.add_argument("question_id")
     cp.add_argument("--engineer", action="append")
     dc = sub.add_parser("decide", help="options + labelled suggestion for a decision")
@@ -747,6 +868,8 @@ def main():
     dc.add_argument("--engineer", action="append")
     dc.add_argument("--as-of")
     dc.add_argument("--max-questions", type=int, default=None)
+    dc.add_argument("--max-chars", type=int, default=0,
+                    help="optional size budget, whole questions in rank order (default 0 = none)")
     ww = sub.add_parser("wwtd", help="what would they do: pick + alternative per question")
     ww.add_argument("decision")
     ww.add_argument("--constraint", action="append", default=[])
@@ -755,13 +878,33 @@ def main():
     ww.add_argument("--engineer", action="append")
     ww.add_argument("--as-of")
     ww.add_argument("--max-questions", type=int, default=None)
+    ww.add_argument("--max-chars", type=int, default=0,
+                    help="optional size budget, whole plans in rank order (default 0 = none)")
     rd = sub.add_parser("record-decision", help="log a decision or outcome (JSON object)")
     rd.add_argument("json", help="JSON object, or - to read stdin")
     rg = sub.add_parser("request-gap", help="log a research gap (JSON object)")
     rg.add_argument("json", help="JSON object, or - to read stdin")
     sub.add_parser("feedback", help="summary of logged decisions, outcomes and gaps")
-    check = sub.add_parser("validate")
+    check = sub.add_parser("validate", help="check records, links, claims and verification")
     check.add_argument("--engineer", action="append")
+    pp = sub.add_parser("papers", help="paper claims for a query, with status, conditions and "
+                                       "challenges; 'insufficient-evidence' when none match")
+    pp.add_argument("query", nargs="?", help="question or method (or use --id)")
+    pp.add_argument("--id", help="paper, claim or link id: full provenance instead of a search")
+    pp.add_argument("--as-of")
+    pp.add_argument("--max-chars", type=int, default=0,
+                    help="optional size budget in characters (default 0 = none)")
+    pp.add_argument("--limit", type=int, default=None)
+    pt = sub.add_parser("paper-trace", help="full provenance of a paper or claim")
+    pt.add_argument("id")
+    mt = sub.add_parser("match", help="engineer profiles per implementation role, by evidence "
+                                      "tier (direct / adjacent / no evidence)")
+    mt.add_argument("task")
+    mt.add_argument("--role", action="append", help="implementation role; repeatable")
+    mt.add_argument("--paper", action="append", help="paper id in scope; repeatable")
+    mt.add_argument("--engineer", action="append")
+    mt.add_argument("--as-of")
+    mt.add_argument("--per-role", type=int, default=None)
     a = p.parse_args()
     try:
         all_ids = [e["id"] for e in index()]
@@ -788,7 +931,8 @@ def main():
         elif a.command in ("buckets", "compare"):
             ids = a.engineer or [e for e in all_ids
                                  if records(e, "decisions") or records(e, "methods")]
-            data = buckets(ids) if a.command == "buckets" else compare(a.question_id, ids)
+            data = (buckets(ids, a.bucket, not a.compact) if a.command == "buckets"
+                    else compare(a.question_id, ids))
         elif a.command in ("decide", "wwtd", "record-decision", "request-gap", "feedback"):
             import advisor
             if a.command in ("decide", "wwtd"):
@@ -798,10 +942,10 @@ def main():
                     known(eid)
                 if a.command == "decide":
                     data = advisor.decide(a.decision, ids, a.constraint, a.as_of,
-                                          a.max_questions)
+                                          a.max_questions, a.max_chars)
                 else:
                     data = advisor.wwtd(a.decision, ids, a.constraint, a.exclude, a.as_of,
-                                        a.max_questions)
+                                        a.max_questions, a.max_chars)
             elif a.command == "feedback":
                 data = advisor.feedback_summary()
             else:
@@ -813,6 +957,20 @@ def main():
                 data = fn(payload)
         elif a.command == "validate":
             data = validate(a.engineer or all_ids)
+        elif a.command in ("papers", "paper-trace", "match"):
+            import research_papers as rp
+            if a.command == "papers" and a.id:
+                data = rp.trace(a.id)
+            elif a.command == "papers":
+                if not a.query:
+                    raise ValueError("give a query or --id")
+                data = rp.search(a.query, a.as_of, a.max_chars, a.limit)
+            elif a.command == "paper-trace":
+                data = rp.trace(a.id)
+            else:
+                for eid in a.engineer or []:
+                    known(eid)
+                data = rp.match(a.task, a.role, a.paper, a.engineer, a.as_of, a.per_role)
         else:
             raise ValueError("Unrecognised command")
         out = envelope(data, all_ids, not (a.command == "validate" and data["problems"]))

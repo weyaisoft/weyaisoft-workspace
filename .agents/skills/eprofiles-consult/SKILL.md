@@ -7,7 +7,7 @@ description: Consult verified engineer profiles, historical decisions, evidence,
 
 Use when choosing a stack, architecture, data model, algorithms, tools, workflow or code review criteria.
 
-1. Facing a choice, call `eprofiles_decide` (or `python tools/eprofiles.py decide "..." --constraint ...`) with your real constraints. Judge each option's `requires` against them yourself. Afterwards log what you chose with `eprofiles_record_decision`, and later its outcome with the returned `decision_id`.
+1. Facing a choice, call `eprofiles_decide` (or `python tools/eprofiles.py decide "..." --constraint ...`) with your real constraints. Judge each option's `requires` against them yourself. Each matched question has `match_strength`: `weak` means it was reached only through records below the measured relevance cut-off, so check that it really is your question. A comparison may carry `recorded_result` (a test that ran but did not settle it): read it and its limitations before choosing. Afterwards log what you chose with `eprofiles_record_decision`, and later its outcome with the returned `decision_id`.
    For background, if the `eprofiles` MCP server is connected, call `eprofiles_context`; otherwise, with the repo local, run
    `python tools/eprofiles.py context "specific task and constraints" --engineer theo --engineer poteto --limit 8`.
    Drill into any record with `eprofiles_trace` / `python tools/eprofiles.py trace <id>` before relying on it.

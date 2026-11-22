@@ -1,0 +1,42 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Wording fixes after the third re-check; loop stopped here.",
+ "results": [
+  {
+   "record_id": "arxiv-2502.01534-claim-0010",
+   "action": "fixed",
+   "change": "conditions no longer name a GPT-4 judge",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-7d3a36a874",
+   "action": "fixed",
+   "change": "18.5% keeps its same-family condition",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-711e2243a9",
+   "action": "fixed",
+   "change": "understatement limited to family preference",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-1da40dcb0e",
+   "action": "fixed",
+   "change": "Goel 2025 cited for similarity, not family bias",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-943e8242a4",
+   "action": "fixed",
+   "change": "note says what is extended",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-48073f1bfe",
+   "action": "fixed",
+   "change": "SIFT test is 10-NN",
+   "added_evidence": []
+  }
+ ]
+}

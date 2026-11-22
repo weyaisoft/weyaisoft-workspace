@@ -1,0 +1,39 @@
+{
+  "paper_id": "arxiv-2609.17857",
+  "title": "Who Judges Matters: Measuring Family-Conditioned Preference in LLM-as-Judge Panels",
+  "authors": "David Ababio Awuni, Luke E. K. Achenie, Benjamin Tei Partey, Elvis Gyasi Owusu, and Nii-Nai Derrick Sowah",
+  "ids": {
+    "arxiv": "2609.17857",
+    "doi": "10.48550/arxiv.2609.17857",
+    "openalex": "W7213509746"
+  },
+  "versions": [
+    {
+      "date": "2026-09-15T21:30:01Z",
+      "size": "67kb",
+      "version": "v1"
+    }
+  ],
+  "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "venue": "arXiv (Cornell University)",
+  "published_version_date": null,
+  "source_status": "preprint",
+  "source_status_basis": [
+    "arXiv preprint"
+  ],
+  "updates": [],
+  "texts": [
+    {
+      "version": "v1",
+      "from": "arxiv-html",
+      "content_hash": "sha256:4e92d5400c1dfaa81362f40cdda37cee6aae21c5039362cf884291ec025788cd",
+      "collected_at": "2026-11-22T12:29:43Z"
+    }
+  ],
+  "built_from": [
+    "sha256:870efbba5409c285c68152f2a9264b089ed9b3513897ed09bc3c570e68d1bb2f",
+    "sha256:950b50f2e3343df78c5406477c20035bf2699c6507ad211fc6724d9537d8ada9"
+  ],
+  "built_at": "2026-11-22T12:51:59Z",
+  "note": "Derived from collected envelopes by tools/papers.py build; do not hand-edit. source_status says nothing about whether the paper's claims hold."
+}

@@ -309,6 +309,60 @@
       "limitations": [
         "Self-reported single experiment; the ZOT repo was not collected."
       ]
+    },
+    {
+      "id": "antirez-ev-0023",
+      "url": "https://github.com/redis/redis/blob/c6db0a7c20ff5638f3a0c9ce9c106303daeb2f67/hnsw.c",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez): hnsw.c in the Redis vector-sets subtree at commit c6db0a7c20ff (2025-04-01); all 21 commits touching hnsw.c in that history are his (GitHub API, checked 2026-11-22). File header: 'Originally authored by: Salvatore Sanfilippo.'",
+      "locator": "hnsw.c lines 1-7 (file header)",
+      "event_at": "2025-04-01",
+      "published_at": "2025-04-01",
+      "summary": "His HNSW implementation is based on the Malkov and Yashunin paper; details the paper does not cover came from simulating workloads and checking the graph's connection quality.",
+      "quote": "Many details of this implementation, not covered in the paper, were * obtained simulating different workloads and checking the connection * quality of the graph.",
+      "limitations": [
+        "Source code comment; quote keeps the C comment markers ('*') between lines.",
+        "Copyright Redis Ltd. (LICENSE at this commit: All Rights Reserved); written while at Redis."
+      ]
+    },
+    {
+      "id": "antirez-ev-0024",
+      "url": "https://github.com/redis/redis/blob/c6db0a7c20ff5638f3a0c9ce9c106303daeb2f67/hnsw.c",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez): hnsw.c in the Redis vector-sets subtree at commit c6db0a7c20ff (2025-04-01); all 21 commits touching hnsw.c in that history are his (GitHub API, checked 2026-11-22). File header: 'Originally authored by: Salvatore Sanfilippo.'",
+      "locator": "hnsw.c lines 9-26 (file header, list of deviations)",
+      "event_at": "2025-04-01",
+      "published_at": "2025-04-01",
+      "summary": "Deviations listed in the header: only bidirectional links, normalisation on insert (cosine = dot product, no Euclidean), per-vector int8 quantisation, and true deletion with relinking of orphaned nodes, possible because links are bidirectional.",
+      "quote": "This library implements true elements deletion, not just marking the * element as deleted, but removing it (we can do it since our links are * bidirectional)",
+      "limitations": [
+        "Source code comment; quote keeps the C comment markers ('*') between lines.",
+        "Copyright Redis Ltd. (LICENSE at this commit: All Rights Reserved); written while at Redis."
+      ]
+    },
+    {
+      "id": "antirez-ev-0025",
+      "url": "https://github.com/redis/redis/pull/14408",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), author of redis/redis PR #14408 (opened 2025-10-06, merged 2026-01-12)",
+      "locator": "PR description",
+      "summary": "Adds a redis-cli recall test that compares vector-set HNSW results with an exact O(N) scan, so users can choose EF and see how HNSW performs on their own data; he notes that clustering changes behaviour significantly. The example run shows 98.95% average recall at EF=500 on a 300-dimension fastText set, with a minimum of 41.91%.",
+      "quote": "This allows to perform a recall test against any key holding a vector set, allowing users to verify what is the best EF value to use and how HNSW performs depending on the data set on a given key",
+      "limitations": [
+        "One example run in the PR description, not a benchmark study."
+      ]
+    },
+    {
+      "id": "antirez-ev-0026",
+      "url": "https://antirez.com/news/153",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog post (2025-05-29)",
+      "locator": "paragraph on RDB loading of vector sets",
+      "summary": "He serialises the HNSW graph (links as integers resolved to pointers) instead of re-inserting elements on load, which he estimates would be about 100 times slower, and says he wrote his own HNSW implementation with reciprocal links.",
+      "quote": "I wrote my own implementation of HNSWs with many useful features, but reciprocal links are needed to enable many of them",
+      "limitations": [
+        "The 100x figure is his estimate, not a published measurement."
+      ]
     }
   ],
   "decisions": [
@@ -543,6 +597,35 @@
       "questions": [
         "q-build-toolchain"
       ]
+    },
+    {
+      "id": "antirez-dec-0009",
+      "problem": "How to implement approximate nearest-neighbour search for Redis vector sets.",
+      "constraints": [
+        "Paper leaves many implementation details open",
+        "True element deletion, listed as a feature in the hnsw.c header (antirez-ev-0024)",
+        "The graph saved to and loaded from RDB without re-insertion (blog post, antirez-ev-0026)"
+      ],
+      "alternatives": [
+        "Re-inserting element-vector pairs into the HNSW on load (rejected as about 100x slower, his estimate)"
+      ],
+      "choice": "Write his own HNSW in C based on Malkov and Yashunin, deviating where the paper is silent: bidirectional (reciprocal) links only, normalisation on insert (cosine/dot product only), per-vector int8 quantisation, true deletion with relinking, and serialising the graph links instead of re-inserting on load.",
+      "rationale": "Details not covered in the paper were settled by simulating workloads and checking graph connection quality (antirez-ev-0023); reciprocal links enable true deletion and other features (antirez-ev-0024, antirez-ev-0026); graph serialisation avoids slow re-insertion (antirez-ev-0026). Decision date unknown: hnsw.c history starts with 'First internal release.' (2025-01-27) and its header says 'Copyright(C) 2024-Present'; event_at is that first commit.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0023",
+        "antirez-ev-0024",
+        "antirez-ev-0026"
+      ],
+      "event_at": "2025-01-27",
+      "published_at": "2025-04-01",
+      "collected_at": "2026-11-22",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Shipped as the Redis vector-sets module (imported into redis/redis 2025-04-02). No published recall or latency comparison against the paper's implementation.",
+      "questions": [
+        "q-paper-to-production"
+      ]
     }
   ],
   "methods": [
@@ -626,6 +709,29 @@
       "supersedes": null,
       "questions": [
         "q-ai-code-provenance"
+      ]
+    },
+    {
+      "id": "antirez-meth-0005",
+      "name": "Measure approximate-search recall on the user's own data against an exact scan",
+      "description": "Give users a recall test (redis-cli --vset-recall) that runs HNSW queries on a stored vector set and compares them with an exact O(N) scan, reporting average, median, minimum and per-threshold recall, allowing users to verify the best EF value to use on their data. He notes that the level of clustering changes HNSW behaviour significantly.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "antirez-ev-0025"
+      ],
+      "conditions": [
+        "Redis vector sets (HNSW), redis-cli, merged 2026-01-12",
+        "Ground truth is an O(N) exact scan per query"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-approximate-quality"
+      ],
+      "limitations": [
+        "The PR's example run reports 'Max recall: 100.46%', above 100%, so the metric's exact definition is unclear from the PR."
       ]
     }
   ],

@@ -118,11 +118,18 @@ def _suggest(question, options, comparison, constraints):
                         ". Agreement is not proof of effectiveness.", "why": why}
     shared = "; ".join(comparison.get("shared", [])) if comparison else ""
     variables = [d["variable"] for d in (comparison or {}).get("differences", [])]
+    recorded = (comparison or {}).get("result")
     text = ("This is a fork. " + (f"Shared ground: {shared}. " if shared else "") +
             (f"Decide on: {', '.join(variables)}. " if variables else "") +
+            ("A recorded test did not settle it; read recorded_result (what it showed and its "
+             "limits) before choosing. " if recorded else "") +
             "Pick the option whose context and requirements match yours; if the choice is costly "
             "to reverse, run a scaled-down version of the test design first.")
+    if recorded:
+        why.append(f"{comparison['id']} has a recorded test result but status "
+                   f"{comparison.get('status')}")
     return {"kind": "fork", "confidence": "medium" if validated else "low", "text": text,
+            "recorded_result": recorded,
             "constraint_check": ("Compare each option's 'requires' and context with your "
                                  "constraints yourself; E-Profiles does not judge fit.")
             if constraints else None,
@@ -130,12 +137,63 @@ def _suggest(question, options, comparison, constraints):
             "hypothesis": (comparison or {}).get("hypothesis"), "why": why}
 
 
-def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=None):
-    """Options and a labelled suggestion for a decision, per matching decision question."""
+def _compact_question(q):
+    """Smaller form of one matched question: options keep what each engineer chose, its
+    requirements and evidence links; rationale and outcome stay behind trace."""
+    q = dict(q, compacted=True)
+    opts = []
+    for o in q["options"]:
+        o = dict(o)
+        o["approach"] = [{k: a.get(k) for k in ("id", "type", "what", "basis", "effectiveness",
+                                                  "date")} for a in o["approach"]]
+        opts.append(o)
+    q["options"] = opts
+    return q
+
+
+def _fit(items, max_chars, base, compact=None):
+    """Whole items in rank order within an optional max_chars (0 = all). Relevance order is
+    kept: after the first item that does not fit, the rest are omitted. The first item is always
+    returned (compacted if that helps) so a match is never hidden; if it still exceeds the budget
+    the response says so. Returns (kept, omitted ids, exceeded)."""
+    if not max_chars:
+        return items, [], False
+    kept, omitted, used = [], [], base
+    for item in items:
+        size = len(json.dumps(item, ensure_ascii=False))
+        if not omitted and used + size <= max_chars:
+            kept.append(item)
+            used += size
+        elif not kept:
+            small = compact(item) if compact else item
+            kept.append(small)
+            used += len(json.dumps(small, ensure_ascii=False))
+        else:
+            omitted.append(item.get("question_id"))
+    return kept, omitted, used > max_chars
+
+
+def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=None,
+           max_chars=0):
+    """Options and a labelled suggestion for a decision, per matching decision question.
+
+    match_strength per question: 'strong' when a record tagged with it scores at or above the
+    measured relevance cut-off (E15), 'weak' below it, 'unmeasured' when no cut-off was measured
+    for the backend that answered; weak questions come last. Optional
+    max_chars (default 0 = none) bounds the response by whole questions; omitted question ids
+    are listed."""
     constraints = [c for c in constraints if c and c.strip()]
     query = decision + " " + " ".join(constraints)
     hits = ep.ranked(query, engineer_ids, ("decisions", "methods"), None, as_of)
+    cut = ep.strong_cut(hits)
+    best = {}
+    for h in hits:
+        for qid in h["record"].get("questions", []):
+            best[qid] = max(best.get(qid, 0), h["score"])
     ranked_q = ep.rank_questions(query, hits)
+    strength = {qid: "unmeasured" if cut is None else
+                "strong" if best.get(qid, 0) >= cut else "weak" for qid, _ in ranked_q}
+    ranked_q.sort(key=lambda qs: strength[qs[0]] == "weak")  # stable: keeps score order
     if max_questions:
         ranked_q = ranked_q[:max_questions]
     rank = {h["record"]["id"]: i for i, h in enumerate(hits)}
@@ -163,6 +221,7 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
         results.append({
             "question_id": qid, "question": qindex[qid]["question"],
             "bucket": qindex[qid]["bucket_name"], "match_score": score,
+            "match_strength": strength[qid], "best_record_similarity": round(best.get(qid, 0), 4),
             "options": options, "no_records": gaps,
             "comparison": {k: comparison.get(k) for k in ("id", "relation", "shared",
                            "differences", "hypothesis", "test_design", "status", "result")}
@@ -170,9 +229,10 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
             "suggestion": {**_suggest(qindex[qid], options, comparison, constraints),
                            "basis": "inferred"},
         })
-    return {
-        "decision": decision, "constraints": constraints, "as_of": as_of,
-        "matched_questions": results,
+    out = {"decision": decision, "constraints": constraints, "as_of": as_of,
+           "matched_questions": [], "omitted_questions": [r["question_id"] for r in results],
+           "budget": {"max_chars": max_chars, "exceeded": False},
+        "strong_match_min_similarity": cut,
         "unmatched": not results,
         "next_steps": [
             "Read each option's 'requires' against your constraints; drill in with "
@@ -186,8 +246,15 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
             "If this is a recurring decision, file eprofiles_request_gap."],
         "warning": "Suggestions are rule-based E-Profiles inferences (basis 'inferred'). "
                    "Confidence is never 'high'; 'medium' needs a validated method or a resolved "
-                   "comparison.",
+                   "comparison. match_strength 'weak' means the best record tagged with the "
+                   "question scored below the measured relevance cut-off: the question may still "
+                   "be yours (compare its wording with your decision), but the evidence is a "
+                   "looser match.",
     }
+    base = len(json.dumps(out, ensure_ascii=False)) - len(json.dumps(out["omitted_questions"]))
+    out["matched_questions"], out["omitted_questions"], out["budget"]["exceeded"] = _fit(
+        results, max_chars, base, _compact_question)
+    return out
 
 
 def evidence_rank(option):
@@ -198,7 +265,8 @@ def evidence_rank(option):
     return (st["tiers"]["effectiveness"], st["tiers"]["basis"], st["evidence_items"])
 
 
-def wwtd(decision, engineer_ids, constraints=(), exclude=(), as_of=None, max_questions=None):
+def wwtd(decision, engineer_ids, constraints=(), exclude=(), as_of=None, max_questions=None,
+         max_chars=0):
     """'What would they do': pick the most aligned course of action per decision question and
     name an alternative when there is no clear choice.
 
@@ -209,7 +277,7 @@ def wwtd(decision, engineer_ids, constraints=(), exclude=(), as_of=None, max_que
     no clear choice and the runner-up is carried as the alternative with the test that would
     settle it. Single-engineer questions are picked but flagged as uncompared."""
     exclude = {x for x in exclude if x}
-    base = decide(decision, engineer_ids, constraints, as_of, max_questions)
+    base = decide(decision, engineer_ids, constraints, as_of, max_questions, 0)
     plans = []
     for q in base["matched_questions"]:
         cmp_ = q["comparison"] or {}
@@ -254,18 +322,29 @@ def wwtd(decision, engineer_ids, constraints=(), exclude=(), as_of=None, max_que
             "alternative": alt,
             "excluded": excluded,
             "settle_with": cmp_.get("test_design"),
+            "recorded_result": cmp_.get("result"),
+            "match_strength": q["match_strength"],
             "no_records": q["no_records"],
             "basis": "inferred",
         })
-    return {
+    out = {
         "decision": decision, "constraints": list(constraints), "excluded": sorted(exclude),
-        "as_of": as_of, "plans": plans, "unmatched": not plans,
+        "as_of": as_of, "plans": [], "omitted_questions": [p["question_id"] for p in plans],
+        "budget": {"max_chars": max_chars, "exceeded": False}, "unmatched": not plans,
+        "next_steps": [] if plans else [
+            "No decision question matched. Decide with normal engineering assessment.",
+            "If this is a recurring decision, file eprofiles_request_gap."],
+        "rank_key": "per option: (effectiveness tier, basis tier, evidence items) from "
+                    "docs/EVIDENCE.md; higher sorts first; only the first two decide 'clear-choice'",
         "rule": "consensus first; then exclude options that break your constraints; then order "
                 "by evidence tier (docs/EVIDENCE.md: effectiveness, then basis). Clear choice only "
                 "when the pick is in a higher tier; same tier = no clear choice, carry the "
                 "alternative and the test that settles it. Tiers measure support, not quality.",
         "warning": base["warning"],
     }
+    head = len(json.dumps(out, ensure_ascii=False)) - len(json.dumps(out["omitted_questions"]))
+    out["plans"], out["omitted_questions"], out["budget"]["exceeded"] = _fit(plans, max_chars, head)
+    return out
 
 
 def _clean(value, field):
@@ -290,10 +369,18 @@ def _append(name, entry):
 
 
 def _known_record_ids():
+    """Ids a decision can cite as influences: engineer records, comparisons, papers, paper
+    claims and evidence, paper links and their code artifacts."""
+    import research_papers as rp
     ids = set()
     for e in ep.index():
         for kind in ep.RECORD_TYPES:
             ids |= {r["id"] for r in ep.records(e["id"], kind)}
+    data = rp.load()
+    ids |= set(data["papers"]) | set(data["claims"]) | set(data["evidence"])
+    for ln in data["links"]:
+        ids.add(ln["id"])
+        ids |= {x for x in (ln["source"], ln["target"]) if x.startswith("artifact:")}
     return ids | {c["id"] for c in ep.comparisons()}
 
 

@@ -1,0 +1,201 @@
+{
+ "fixer": "claude-opus-5-5",
+ "results": [
+  {
+   "record_id": "arxiv-1603.09320-claim-0001",
+   "action": "fixed",
+   "change": "Claim now scopes O(N log N) construction to 'at least for relatively low-dimensional data'; versions v1-v4; version_changes says the construction bound and its low-dimensional scope are already in v1/v2, v3 introduces the exact-Delaunay derivation with a hedged 'can scale', and v4 adds the high-dimension caveat.",
+   "added_evidence": [
+    "arxiv-1603.09320-ev-0033",
+    "arxiv-1603.09320-ev-0034"
+   ]
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0002",
+   "action": "fixed",
+   "change": "version_changes now says the implementation-driven absolute-time remark is in v1-v3 for d=4 (>2 orders of magnitude at high recall) and in v4 for d=8 (Fig. 12c); versions v1-v4.",
+   "added_evidence": [
+    "arxiv-1603.09320-ev-0035",
+    "arxiv-1603.09320-ev-0036"
+   ]
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0003",
+   "action": "fixed",
+   "change": "Claim restores the v1/v2 'transition to logarithmic' at larger sizes for d=24/d=32; version_changes notes the d=24/32 result, the sub-linear sentence, the 200M deviation and the resilience caveat are all absent from v3.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0004",
+   "action": "fixed",
+   "change": "Lowered from validated/independently-replicated to observed/code-available: arxiv-2412.01940 replicates HNSW vs flat NSW (claim-0002), not this mL ablation; versions v1-v4 and the levelMult rename corrected (v1-v3 use levelMult).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0007",
+   "action": "fixed",
+   "change": "FALCONN 1.2 scoped to GloVe only (the only Fig. 13 panel that includes it), in the claim, the baseline and the ev-0017 summary.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0008",
+   "action": "fixed",
+   "change": "Verdict was supported; applied its suggested fix and dropped ev-0008 (the scaling deviation, which belongs to claim-0003) from evidence_ids.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0009",
+   "action": "fixed",
+   "change": "Claim now says 'almost 3 orders of magnitude fewer distance computations on Wiki-8' (reported as distance computations, not CPU time); effectiveness_note says per-dataset results are observed and uncontested, and 'mixed' applies only to the no-need-to-select generalisation challenged by arxiv-2310.19126's 2D instances.",
+   "added_evidence": [
+    "arxiv-1603.09320-ev-0038",
+    "arxiv-1603.09320-ev-0039"
+   ]
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0011",
+   "action": "fixed",
+   "change": "Versions now [v1, v2]; 'v1 only' removed; version_changes says the abstract mention is dropped in v2, the removal-complexity argument is kept in v2, and v3/v4 list removal as future work.",
+   "added_evidence": [
+    "arxiv-1603.09320-ev-0037"
+   ]
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0012",
+   "action": "fixed",
+   "change": "Effectiveness lowered from mixed to unknown (assertion with no data shown); the note says arxiv-2412.01940's flat graph is hnswlib's base layer, not hub-start NSW, so it is related evidence only; versions v1-v4, with the comparator change placed between v3 and v4.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0002",
+   "action": "fixed",
+   "change": "Reworded from 'no guarantee can be proved' to 'the authors' technique does not give an analogous guarantee' (they 'cannot prove' it, not an impossibility result).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0003",
+   "action": "fixed",
+   "change": "'the authors' own HNSW implementation' changed to 'the HNSW authors' public implementation (hnswlib, cited as [29])', in the claim and in hardware_software.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0001",
+   "action": "fixed",
+   "change": "Scale changed to 60K-100M per Table 4 (the authors' summary says 1M-100M), and the BigANN and ANN Benchmarks datasets are named.",
+   "added_evidence": [
+    "arxiv-2412.01940-ev-0028"
+   ]
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0002",
+   "action": "fixed",
+   "change": "Scale now says the dataset size is not stated; its replicates link is moved from HNSW claim-0004 to claim-0002 (see link-d1a2658b5c).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0003",
+   "action": "fixed",
+   "change": "Scale and datasets set to the non-GloVe ANN Benchmarks datasets (60K-10M) instead of '~1M'.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0004",
+   "action": "fixed",
+   "change": "Scale now '100M (BigANN in v1; BigANN, Microsoft SpaceV, Yandex DEEP in v2/v3)', replacing 'BigANN subset'.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0005",
+   "action": "fixed",
+   "change": "version_changes: v1 has the top-5% test only plus the Yandex-DEEP exception; v2 adds the top-1% test and keeps the exception; v3 drops the exception sentence.",
+   "added_evidence": [
+    "arxiv-2412.01940-ev-0026"
+   ]
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0007",
+   "action": "fixed",
+   "change": "'Driven mainly by metric-space hubness' replaced by the measured R^2 ranges (synthetic L2, synthetic angular, five real datasets) plus the authors' hedged belief that dimensionality strongly contributes (not directly tested); real datasets added and the 'synthetic only' limitation removed.",
+   "added_evidence": [
+    "arxiv-2412.01940-ev-0027"
+   ]
+  },
+  {
+   "record_id": "link-d1a2658b5c",
+   "action": "fixed",
+   "change": "Retargeted from HNSW claim-0004 (mL ablation) to claim-0002 (HNSW vs NSW, d=4/d=8), noting k=1, median latency, unstated size, hnswlib vs flatnav, and no re-measurement of distance computations or scaling; new id link-7e4f97af10.",
+   "added_evidence": [
+    "arxiv-2412.01940-ev-0025"
+   ],
+   "new_ids": [
+    "link-7e4f97af10"
+   ]
+  },
+  {
+   "record_id": "link-48073f1bfe",
+   "action": "fixed",
+   "change": "Basis changed from explicit to inferred; the note says the paper never discusses HNSW's d=1024/SIFT mL experiments; the scale is corrected to 60K-100M.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-766b54077e",
+   "action": "fixed",
+   "change": "Basis changed from explicit to inferred; 'mL=0 equivalent' replaced by 'flat graph built by flatnav without hierarchy', with the note that it is not shown to equal HNSW's mL=0; scale 60K-10M.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-e6a0fadf97",
+   "action": "fixed",
+   "change": "Dropped the 'entry handled by flatnav's search, hubs reached early' assertion; the note says the compared graph is hnswlib's base layer, not hub-start NSW, so the conflict is indirect.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-f8da7c475a",
+   "action": "fixed",
+   "change": "Changed from refines/explicit to informs/inferred; the note says the paper only quotes HNSW's open question as motivation and does not resolve high-dimensional behaviour; new id link-98737f8cac.",
+   "added_evidence": [],
+   "new_ids": [
+    "link-98737f8cac"
+   ]
+  },
+  {
+   "record_id": "link-2e97ad880d",
+   "action": "fixed",
+   "change": "Changed from challenges to informs (inferred), because the paper never compares the heuristic with simple selection and only notes that HNSW's selection is alpha=1; new id link-6fc67cec8c.",
+   "added_evidence": [],
+   "new_ids": [
+    "link-6fc67cec8c"
+   ]
+  },
+  {
+   "record_id": "link-2650b32380",
+   "action": "fixed",
+   "change": "Note now says deletion is in the v1 abstract and the v1/v2 removal-complexity section, and that v3/v4 list removal as future work.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-1201baf445",
+   "action": "fixed",
+   "change": "Target moved from the paper to antirez-dec-0009 (Redis's own HNSW); the note says the tool does not evaluate the paper and adds 'queries mixed from 3 random element vectors, top-100, EF=500'; new id link-e0c2288d24.",
+   "added_evidence": [],
+   "new_ids": [
+    "link-e0c2288d24"
+   ]
+  },
+  {
+   "record_id": "link-1819266f55",
+   "action": "removed",
+   "change": "Removed: its only evidence (arxiv-2412.01940-ev-0001, flat graph retains HNSW's benefits) says nothing about insertion order or hubness, and link-536078bec9 already carries the per-dataset validation point.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-61cd470d65",
+   "action": "fixed",
+   "change": "Note now says the cross-family per-PR verifier was removed on 2026-11-16, the cross-vendor arena judge remains and default panels include two Anthropic seats; poteto-ev-0013 and poteto-ev-0015 added as evidence.",
+   "added_evidence": [
+    "poteto-ev-0013",
+    "poteto-ev-0015"
+   ]
+  }
+ ]
+}

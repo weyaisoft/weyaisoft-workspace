@@ -1,0 +1,182 @@
+{
+  "ok": true,
+  "data": {
+    "task": "Decide whether and at what corpus size exact vector search over bge-m3 1024-d embeddings should be replaced by an approximate nearest neighbour index such as HNSW, which parameters, and how to check recall",
+    "as_of": null,
+    "engineers": [
+      {
+        "id": "poteto",
+        "status": "researching",
+        "as_of": "2026-11-22",
+        "research_gap_count": 6
+      },
+      {
+        "id": "theo",
+        "status": "researching",
+        "as_of": "2026-11-22",
+        "research_gap_count": 13
+      },
+      {
+        "id": "primeagen",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 8
+      },
+      {
+        "id": "jarred-sumner",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 8
+      },
+      {
+        "id": "tanner-linsley",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 9
+      },
+      {
+        "id": "anthony-fu",
+        "status": "researching",
+        "as_of": "2026-11-22",
+        "research_gap_count": 9
+      },
+      {
+        "id": "evan-you",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 8
+      },
+      {
+        "id": "mario-zechner",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 9
+      },
+      {
+        "id": "simon-willison",
+        "status": "researching",
+        "as_of": "2026-11-22",
+        "research_gap_count": 8
+      },
+      {
+        "id": "peter-steinberger",
+        "status": "researching",
+        "as_of": "2026-11-22",
+        "research_gap_count": 7
+      },
+      {
+        "id": "mitchell-hashimoto",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 8
+      },
+      {
+        "id": "linus-torvalds",
+        "status": "researching",
+        "as_of": "2026-11-22",
+        "research_gap_count": 11
+      },
+      {
+        "id": "antirez",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 8
+      },
+      {
+        "id": "dhh",
+        "status": "researching",
+        "as_of": "2026-11-22",
+        "research_gap_count": 9
+      },
+      {
+        "id": "anders-hejlsberg",
+        "status": "researching",
+        "as_of": "2026-11-21",
+        "research_gap_count": 6
+      }
+    ],
+    "comparisons": [],
+    "matches": [
+      {
+        "engineer_id": "antirez",
+        "type": "methods",
+        "score": 0.6788,
+        "id": "antirez-meth-0005",
+        "name": "Measure approximate-search recall on the user's own data against an exact scan",
+        "description": "Give users a recall test (redis-cli --vset-recall) that runs HNSW queries on a stored vector set and compares them with an exact O(N) scan, reporting average, median, minimum and per-threshold recall, so the EF parameter is chosen per dataset rather than trusted from defaults. He notes that the level of clustering changes HNSW behaviour significantly.",
+        "basis": "explicit",
+        "effectiveness": "observed",
+        "conditions": [
+          "Redis vector sets (HNSW), redis-cli, merged 2026-01-12",
+          "Exact scan is O(N) per query, so it is a test tool, not a serving path"
+        ],
+        "lifecycle": "current",
+        "questions": [
+          "q-approximate-quality"
+        ],
+        "evidence": [
+          {
+            "id": "antirez-ev-0025",
+            "url": "https://github.com/redis/redis/pull/14408"
+          }
+        ],
+        "verification": {
+          "verdict": "unverified"
+        }
+      },
+      {
+        "engineer_id": "antirez",
+        "type": "decisions",
+        "score": 0.6129,
+        "id": "antirez-dec-0009",
+        "problem": "How to implement approximate nearest-neighbour search for Redis vector sets.",
+        "choice": "Write his own HNSW in C based on Malkov and Yashunin, deviating where the paper is silent or Redis needs it: bidirectional (reciprocal) links only, normalisation on insert (cosine/dot product only), per-vector int8 quantisation, true deletion with relinking, and serialising the graph links instead of re-inserting on load.",
+        "alternatives": [
+          "Re-inserting element-vector pairs into the HNSW on load (rejected as about 100x slower, his estimate)"
+        ],
+        "rationale": "Details not covered in the paper were settled by simulating workloads and checking graph connection quality (antirez-ev-0023); reciprocal links enable true deletion and other features (antirez-ev-0024, antirez-ev-0026); graph serialisation avoids slow re-insertion (antirez-ev-0026).",
+        "basis": "explicit",
+        "lifecycle": "current",
+        "event_at": "2025-04-01",
+        "outcome": "Shipped as the Redis vector-sets module (imported into redis/redis 2025-04-02). No published recall or latency comparison against the paper's implementation.",
+        "questions": [
+          "q-paper-to-production"
+        ],
+        "evidence": [
+          {
+            "id": "antirez-ev-0023",
+            "url": "https://github.com/redis/redis/blob/c6db0a7c20ff5638f3a0c9ce9c106303daeb2f67/hnsw.c"
+          },
+          {
+            "id": "antirez-ev-0024",
+            "url": "https://github.com/redis/redis/blob/c6db0a7c20ff5638f3a0c9ce9c106303daeb2f67/hnsw.c"
+          },
+          {
+            "id": "antirez-ev-0026",
+            "url": "https://antirez.com/news/153"
+          }
+        ],
+        "verification": {
+          "verdict": "unverified"
+        }
+      }
+    ],
+    "budget": {
+      "max_chars": 6000,
+      "used_chars": 4262,
+      "omitted_matches": 0,
+      "approx_tokens": 1065
+    },
+    "retrieval": {
+      "retrieval": "dense:BAAI/bge-m3",
+      "reason": null
+    },
+    "warning": "Records are attributable observations, not endorsements; comparisons are E-Profiles inferences and hypotheses, not verdicts; 'inferred' is not 'explicit'; effectiveness 'observed' is not 'validated'. Use trace <id> for full provenance. The caller decides."
+  },
+  "meta": {
+    "source": "local_git_records",
+    "retrieval": "dense:BAAI/bge-m3",
+    "retrieval_note": null,
+    "engineers_seeded": 15
+  }
+}
