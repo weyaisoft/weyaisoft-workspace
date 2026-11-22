@@ -567,12 +567,12 @@
     },
     {
       "id": "simon-willison-dec-0009",
-      "problem": "Label agent-written PR descriptions in his own repos (observed formatting).",
+      "problem": "How agent-written content is marked in PRs he opens (observed formatting; not shown to be a convention he chose).",
       "constraints": [
         "PRs opened under his own account"
       ],
       "alternatives": [],
-      "choice": "Observed on datasette-lite PRs: #94-#97 (2026-11-01 to 2026-11-14) put a short summary (an image in #95) on top and agent-written detail in a collapsed <details> block titled with the model or harness; #98 and #99 (2026-11-16 and 2026-11-18) end the body with a Co-Authored-By: Claude Fable 5.2 trailer instead.",
+      "choice": "Observed in datasette-lite PRs he opened (whether the layout is his choice or the agent tool's output is not stated): #94-#97 (2026-11-01 to 2026-11-14) put a short summary (an image in #95) on top and agent-written detail in a collapsed <details> block titled with the model or harness; #98 and #99 (2026-11-16 and 2026-11-18) end the body with a Co-Authored-By: Claude Fable 5.2 trailer instead. His attributable act is opening these PRs under his account.",
       "rationale": "Not stated.",
       "basis": "observed",
       "evidence_ids": [

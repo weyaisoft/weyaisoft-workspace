@@ -117,6 +117,24 @@ verifier on a sample would measure verifier agreement). Minor issues are mostly 
 precision; they are disclosed, not fixed. The verifier sometimes consulted linked primary sources
 beyond the collected payloads (recheck-3), which is stricter than the collection, not looser.
 
+**Second-verifier agreement (2026-11-22).** Claude Sonnet 5.5 verified, blind, a seeded sample of
+45 records (3 per engineer) that Codex had passed (`agreement-sample-11.json`,
+`results-agree-11-sonnet.json`):
+
+| Codex \ Sonnet | supported | minor-issue | overstated |
+|---|---|---|---|
+| supported (37) | 20 | 17 | 0 |
+| minor-issue (8) | 2 | 5 | 1 |
+
+Identical verdicts 25/45; supported-vs-any-issue kappa ≈ 0.17. Both verifiers find no material
+error in 44/45 records; Sonnet found one (simon-willison-dec-0009: tool output framed as his
+labelling decision; fixed). So the post-fix material error rate is about 2% on this sample, while
+"minor issue" depends heavily on the verifier: treat it as a caveat, not a defect count. One
+Sonnet pattern was an artifact of the package format: it flagged `superseded` records as lacking a
+later source, but every superseded record links its successor (checked by script); packages show
+one record at a time. Caveat: Sonnet is the extractor's family; Gemini and Grok were disabled in
+the orchestrator, so no third family was available.
+
 **Verdict.** Keep cross-family verification as a required step after extraction: it found real
 over-reading in 17% of records that the verbatim-quote check cannot catch, and two fix rounds
 removed nearly all of it without human review.

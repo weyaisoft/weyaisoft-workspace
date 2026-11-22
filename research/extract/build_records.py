@@ -30,7 +30,32 @@ def norm(text):
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+QUOTED = re.compile(r"^\s*(>|&gt;)")
+
+
+def email_author_text(raw_bytes):
+    """Text/plain body of one RFC822 message minus quoted ('>') lines, which are other people's
+    words; a quote spanning a quoted block therefore cannot match. Headers are excluded."""
+    import email
+    import email.policy
+    msg = email.message_from_bytes(raw_bytes, policy=email.policy.default)
+    parts = [p for p in msg.walk() if p.get_content_type() == "text/plain"
+             and p.get_content_disposition() != "attachment"] or [msg]
+    lines = []
+    for part in parts:
+        try:
+            body = part.get_content()
+        except (LookupError, KeyError, ValueError):
+            body = part.get_payload(decode=True) or b""
+        if isinstance(body, bytes):
+            body = body.decode("utf-8", errors="replace")
+        lines += [ln for ln in str(body).splitlines() if not QUOTED.match(ln)]
+    return "\n".join(lines)
+
+
 def payload_text(env):
+    if env["payload_pointer"].endswith(".eml"):  # mailing-list message (lore adapter)
+        return email_author_text((ROOT / env["payload_pointer"]).read_bytes())
     raw = (ROOT / env["payload_pointer"]).read_text("utf-8", errors="replace")
     if env["payload_pointer"].endswith(".json"):
         obj = json.loads(raw)

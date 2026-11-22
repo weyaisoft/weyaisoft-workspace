@@ -175,6 +175,11 @@
    "id": "q-fix-scope",
    "bucket": "decision-practice",
    "reason": "mitchell-hashimoto-dec-0009 (simple leak fix; adaptive strategy deferred until data) lost its only tag when curators removed the over-broad q-alternative-evaluation; no existing question matched."
+  },
+  {
+   "id": "q-unlikely-bug-fix",
+   "bucket": "decision-practice",
+   "reason": "Proposed by the Linus NNTP extraction (linus-torvalds-dec-0016) on 2026-11-22; no existing question covered treating a practically-unhittable race as a real bug."
   }
  ],
  "curator_retags": {

@@ -10,7 +10,8 @@ Input: the package file you are given (`data/verify/<name>.jsonl`). Each line ha
 summary, limitations, `source_excerpt` (text around the quote) and `source_text_path` (the full
 normalised source text). Start from the excerpt; when a claim is not in it, search the full text
 at `source_text_path` before judging. Use `insufficient-excerpt` only when the full text cannot
-settle the claim.
+settle the claim. `linked_records` lists the record's predecessor, successors and
+evolution events: a `superseded` record is supported by its linked successor's evidence.
 
 For EACH record judge against the source text, not against the extractor's summary:
 1. attribution: the source shows this engineer said or did it (not a co-author, quoted

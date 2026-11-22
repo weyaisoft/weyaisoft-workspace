@@ -1,0 +1,753 @@
+{
+ "verifier": "claude-sonnet-5-5",
+ "package": "data/verify/agree-11.jsonl",
+ "results": [
+  {
+   "record_id": "poteto-meth-0001",
+   "engineer_id": "poteto",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "A/B-gated cuts in #419 are supported (\"Each cut held up in A/B runs on tasks that exercise it, with and without the text\"). But ev-0009 (#1249, model routing) does not concern this method, and the PRs admit costs the record omits (\"interrogate reviewers report more nits and a little more noise\"; noise +0.83 per review on Opus 5.5). \"Most repeat a rule that stays in the same skill\" means many cuts were duplicates, not only text the model already follows.",
+   "suggested_fix": "Drop poteto-ev-0009 from evidence_ids; add the noise/nit trade-off to the description or limitations; say many cuts were redundant duplicates."
+  },
+  {
+   "record_id": "poteto-meth-0002",
+   "engineer_id": "poteto",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "PR #122 states the rule: classify the fork, prototype empirically decidable ones, reserve questions for product/preference calls. No effect claimed; 'unknown' is right.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "poteto-evo-0003",
+   "engineer_id": "poteto",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "#1236 (2026-11-15) sets 'hardest tasks' to Fable 5.2 max; #1249 (2026-11-16) routes Opus-first with no role above xhigh and retires the 'hardest tasks' role. Reason is correctly limited to the PR's stated problem.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "theo-meth-0011",
+   "engineer_id": "theo",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Quotes support \"Your application database is for your application\", a separate analytics store, and 'it should probably be convex'. The source also says Convex is a channel sponsor (\"I'm very lucky to call them a sponsor of the channel\"; Convex not sponsoring this video). The record omits this conflict of interest and folds a product recommendation into a general method.",
+   "suggested_fix": "Add the sponsorship disclosure to limitations; consider splitting the Convex recommendation from the 'keep app DB private' method."
+  },
+  {
+   "record_id": "theo-meth-0012",
+   "engineer_id": "theo",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Source supports defaults over configuration, no Prettier config (\"I don't use a prettier config\"), minimising change at once, and 'not making a decision is more powerful'. Scoped to his own setup.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "theo-evo-0003",
+   "engineer_id": "theo",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Two separate PRs (#3825 closed unmerged, #5147 merged) are presented as an evolution, but neither text links them; #5147 cites #996/#1686/#4597/#2761 and reuses the #4177 gap cap, not #3825. 'Narrower follow-up' is the extractor's reading. Dates are correct (22 and 16 days).",
+   "suggested_fix": "Mark as an inferred sequence (or drop the evolution framing); state that no source links #5147 to #3825."
+  },
+  {
+   "record_id": "primeagen-dec-0006",
+   "engineer_id": "primeagen",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Choice, Odin/Raylib/JSON rationale, Jai co-development idea and 20-30 hours are in the transcript. Constraint 'no deadline' is not stated.",
+   "suggested_fix": "Remove 'no deadline' from constraints."
+  },
+  {
+   "record_id": "primeagen-dec-0007",
+   "engineer_id": "primeagen",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Decision (never let Copilot write functions; use for boilerplate) is faithful. Lifecycle 'superseded' is not shown: the cited later sources (no AI in Neovim in 2025, 'hand coding is still very important', axing fill_in_function with no reason) agree with or do not revise the stance, and supersedes is null.",
+   "suggested_fix": "Set lifecycle to historical (or current) unless a later source shows he changed his mind about letting AI write code."
+  },
+  {
+   "record_id": "primeagen-evo-0006",
+   "engineer_id": "primeagen",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Quote and surrounding text support: he used to alias commands, long since stopped, uses tools as their creators intended because custom scripts break; 'Every line of configuration you add is liability.'",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "jarred-sumner-meth-0003",
+   "engineer_id": "jarred-sumner",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Blog text supports loops over files, compiler errors, stack traces by subcommand and tests; PORTING.md and LIFETIMES.tsv; 3-file trial; editing the workflow after git collisions; 4 worktree shards; paragraph-comment reviewer rule. 'Observed' is right.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "jarred-sumner-evo-0004",
+   "engineer_id": "jarred-sumner",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "He wrote \"I kind of think that was a mistake and it should've been JSON with Trailing Commas\" with the TOML tooling reason, but no reversal occurred (bunfig.toml unchanged, as the record notes). 'Self-assessed reversal' and an evolution with empty before_ids overstate a regret.",
+   "suggested_fix": "Relabel as a self-assessed regret/opinion, not an evolution."
+  },
+  {
+   "record_id": "jarred-sumner-evo-0005",
+   "engineer_id": "jarred-sumner",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "problem",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Post says the runtime natively implements CommonJS as of v0.6.5, previously transpiling to 'synchronous ESM'. That is a Bun change; he reports it but nothing shows he made it or changed his own view. The record admits the implementer is unknown, and event_at is null although a version date exists.",
+   "suggested_fix": "Reframe as a project change reported by him, or drop it from his evolution records; add the v0.6.5 date if known."
+  },
+  {
+   "record_id": "tanner-linsley-dec-0004",
+   "engineer_id": "tanner-linsley",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "PR #585 states enabled replaces falsy/throwing keys, a new idle state, and 'Optional variables have been removed. They were not used by many and also were unnecessary...'.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "tanner-linsley-dec-0006",
+   "engineer_id": "tanner-linsley",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Restoring force (fourth-argument form) and asking for use cases are supported. Outcome 'Merged as part of v2' is not in the cited texts (they show only the PR body and comments).",
+   "suggested_fix": "Cite a merge source or remove the merged claim."
+  },
+  {
+   "record_id": "tanner-linsley-evo-0002",
+   "engineer_id": "tanner-linsley",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Removal quoted by 2020-06-17 and restoration on 2020-06-18 are supported. 'After a user described use cases' is not in the cited texts: the commenter's quoted proposal is shown, but a follow-up reply with use cases was not collected.",
+   "suggested_fix": "Say he asked for use cases and restored force a day later; drop the claim that the user supplied them unless the reply is cited."
+  },
+  {
+   "record_id": "anthony-fu-dec-0003",
+   "engineer_id": "anthony-fu",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Rationale, alternatives and Prettier kept for docs/playgrounds all match the post. Date 2022-10-01 is the post date; the post embeds July 2020 tweets stating the same position and the live page was edited later (flat config).",
+   "suggested_fix": "Set event_at to null or 2020-07-03 and note the post was edited."
+  },
+  {
+   "record_id": "anthony-fu-dec-0010",
+   "engineer_id": "anthony-fu",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Proposal, alternatives, 'not a strict rule' and 'low-level libraries might never need to bump EPOCH' match. The 1000 multiplier came from a later edit (post says changed from 100 after feedback) yet event_at is 2025-01-07. The problem field says 'Same as anthony-fu-dec-0009', so it is not standalone.",
+   "suggested_fix": "Note the 100->1000 edit; make problem self-contained."
+  },
+  {
+   "record_id": "anthony-fu-evo-0002",
+   "engineer_id": "anthony-fu",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Sequence #343 -> #346 -> #349 is supported by the PR texts, but the #346 date and 'citing the #612 discussion' appear only in the extractor summary, not the cited text. He said 'Prettier might not be the formatter I am looking for'; the record narrows that to 'Prettier-first was not the integration he wanted'.",
+   "suggested_fix": "Quote his comment as given; cite #346 itself for its date and reason."
+  },
+  {
+   "record_id": "evan-you-dec-0002",
+   "engineer_id": "evan-you",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Comment on his own RFC #17 states the drop and reasons (stage-2 decorators, double declaration, internals complexity, no logic-composition gain, three ways of doing the same thing) and promises a separate RFC. 'We' voice is noted.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "evan-you-dec-0003",
+   "engineer_id": "evan-you",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "RFC text supports Proxy/ES5 inconsistency, dev/prod hybrid risk, whole-major commitment, library-author leak, <1% usage, recommend Vue 2, and a backport list marked 'tentative/non-exhaustive'. Opened by him; merge date matches.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "evan-you-evo-0005",
+   "engineer_id": "evan-you",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "#4371 (CSS, ~6x faster for ~1% larger) and #5041 (JS, 20-40x faster, 1-2% worse compression) are PRs he opened; reason and dates match.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "mario-zechner-dec-0006",
+   "engineer_id": "mario-zechner",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Gate mechanics and 'AI makes it trivial to generate plausible-looking but low-quality contributions' are supported. 'Small maintainer capacity' and 'rising volume' are not stated. 'Superseded' cites no later source in this record, and 'tightened in April' reads as a refinement.",
+   "suggested_fix": "Drop unstated constraints; cite the April source or set lifecycle historical/current."
+  },
+  {
+   "record_id": "mario-zechner-meth-0003",
+   "engineer_id": "mario-zechner",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Both evaluations are documented (10 runs per task/tool, Claude first-pass judge then manual reading; Terminal-Bench 2.0 five trials). Umbrella is marked inferred and he says he did not aim for a 'fully scientific evaluation'.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "mario-zechner-evo-0001",
+   "engineer_id": "mario-zechner",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "August post: 'MCP vs CLI truly is a wash', 'it depends on the MCP', 'just make a good CLI'; November post: 'pi does not and will not support MCP' with context cost and composability reasons. Record correctly calls it a hardening.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "simon-willison-dec-0001",
+   "engineer_id": "simon-willison",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "His later post says 'I incorrectly assumed that upsert was an alias for INSERT OR REPLACE'; 2.0 replaced it. Lifecycle backed by cited later sources.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "simon-willison-dec-0009",
+   "engineer_id": "simon-willison",
+   "record_type": "decisions",
+   "verdict": "overstated",
+   "checks": {
+    "attribution": "problem",
+    "fidelity": "problem",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Observed PR layout (collapsed details block, Co-Authored-By trailer) is real, but both are agent/tool output in bodies he opened; sources do not say he chose a labelling convention. Presenting it as his decision to 'label agent-written PR descriptions' overstates it; the record itself says convention vs tool output is unknown.",
+   "suggested_fix": "Recast as an observation (basis unknown/inferred) or drop; do not frame as his decision."
+  },
+  {
+   "record_id": "simon-willison-evo-0001",
+   "engineer_id": "simon-willison",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Issue #66 and the 2019-12-30 post support the change from INSERT OR REPLACE to update-or-insert, shipped as 2.0, with the stated reasons.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-dec-0002",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Each quoted statement is supported (Peekaboo 2.0 CLI-first, last MCP removed, 'Almost all MCPs really should be clis', bslog/inngest, chrome-devtools-mcp kept, 'it starts as CLI'). But one record bundles statements from 2025-07 to 2025-12 under event_at 2025-07-03, and problem says 'Same:' (not standalone).",
+   "suggested_fix": "Split by date or give a date range; make problem self-contained."
+  },
+  {
+   "record_id": "peter-steinberger-dec-0003",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Claude Code/GPT-5 workflow, alternatives and the rate-limit date are supported. Lifecycle 'superseded' relies on ev-0007, which appears only in a limitation, not in evidence_ids.",
+   "suggested_fix": "Add the later source to evidence_ids or set lifecycle historical."
+  },
+  {
+   "record_id": "peter-steinberger-dec-0007",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Commits support removal of the committer helper (2026-08-06) and the worktree permission (2026-08-30). Problem text 'as of late 2026 (agent rules also covering OpenClaw PR work)' is not supported by the cited commits; 'Same' is not standalone; wording may be agent-drafted.",
+   "suggested_fix": "State the problem from the commits and remove the OpenClaw claim."
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0001",
+   "engineer_id": "mitchell-hashimoto",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "2013 post: released as RubyGem, comfortable with gems, 'natural distribution mechanism', no regret, helped adoption; initial release in 2010; Vagrant 1.1 dropped RubyGems.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0008",
+   "engineer_id": "mitchell-hashimoto",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Post supports daily outages, journal, ~2h Actions outage, incremental move, read-only mirror, providers under discussion, personal projects staying. 'We plan' is his project announcement.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "mitchell-hashimoto-evo-0003",
+   "engineer_id": "mitchell-hashimoto",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "#8289 (disclosure) and #10412 (AI only for accepted issues/maintainers, bans; 'bad count by 10x if not more') are his PRs and support the change and reason.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "linus-torvalds-dec-0011",
+   "engineer_id": "linus-torvalds",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Commit message supports the out-of-line __put_user() call, shared asm body and 64-bit calling-convention change. Lifecycle 'superseded' (dec-0012, 2026) cites no later source in this record.",
+   "suggested_fix": "Cite the later source or set lifecycle historical."
+  },
+  {
+   "record_id": "linus-torvalds-dec-0015",
+   "engineer_id": "linus-torvalds",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Commit message supports the packetized/paced redesign, RTS/CTS removal, Zephyr driver reasoning and 'special MIDI packets for internal bookkeeping'. Possible LLM assistance is already noted.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "linus-torvalds-evo-0005",
+   "engineer_id": "linus-torvalds",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Fair lock to controlled unfairness and the performance-regression reason are supported by the 2020-09 commit. The 'before' date 2020-07-23 is not in the cited text (ev-0008 shows 2020-08-03 and no dates), and 'entirely fair' comes only from the later commit.",
+   "suggested_fix": "Use the cited commit date for the fair rewrite or cite the source of 07-23."
+  },
+  {
+   "record_id": "antirez-dec-0004",
+   "engineer_id": "antirez",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Gemini first, Opus second, 'at least two LLMs' and the rationale are supported. Constraint 'C system code' is not stated (source says only that C code results are better), and the post's core condition (no agents; show full code, no RAG) is omitted.",
+   "suggested_fix": "Drop 'C system code'; add the no-agents/full-context condition."
+  },
+  {
+   "record_id": "antirez-dec-0008",
+   "engineer_id": "antirez",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "PR #14661 text and replies support the pure-C Clinger fast path with strtod fallback, no C++ dependency, the reviewer's fast_float objection, and the hand-off; merge noted from metadata.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "antirez-meth-0002",
+   "engineer_id": "antirez",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Post supports the spec-file rules, separate documentation session then fresh session, supervising for no internet, zero steering for Z80 and extensive for TAP loading. Single self-reported run; 'observed' is right.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "dhh-dec-0008",
+   "engineer_id": "dhh",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "problem",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Post supports the Basecamp agent launch and his view that agents are the killer app, but it is a 37signals 'we' launch and his share is unestablished (the record says so). Listing his February experiment as a considered 'alternative' is the extractor's reading; the post does not present it that way.",
+   "suggested_fix": "Mark alternatives as inferred; state it as a company decision, attributing only the view and the announcement to him."
+  },
+  {
+   "record_id": "dhh-dec-0010",
+   "engineer_id": "dhh",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "problem",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Content matches the posts (ONCE did not work beyond recouping Campfire, open release 'worked', O'Saasy). But it bundles separate company decisions from 2025-12-16 and 2026-03-16 under event_at 2026-03-16, all in 37signals 'we' voice.",
+   "suggested_fix": "Split into separate records with their own dates; keep the company-'we' caveat."
+  },
+  {
+   "record_id": "dhh-evo-0003",
+   "engineer_id": "dhh",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Issue: 'I've finally relented on Rubocop, granted that the style enforcement is kept incredibly light', with the starting-point reason. The earlier stance is only implied by 'relented', as noted.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0001",
+   "engineer_id": "anders-hejlsberg",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "PR #3823 text supports fresh object literals, error on excess/misspelled properties, freshness lost on assertion/widening, index-signature opt-out, and the quoted rationale.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0002",
+   "engineer_id": "anders-hejlsberg",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "PR #7140 supports --strictNullChecks, new syntax accepted in regular mode for declaration-file compatibility, and the struck-through pragma idea.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anders-hejlsberg-meth-0003",
+   "engineer_id": "anders-hejlsberg",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Individual acts are supported (<0.5% field cost on VS Code; 5-10% local gain; VS Code expression confirmed and rule narrowed). But the name overgeneralises: ev-0015 is a reviewer finding the hit, and ev-0016/0023 concern the Go codebase and a top800 request. Condition '2024-2026' is unsupported (earliest evidence 2025-01-08).",
+   "suggested_fix": "Narrow the name/description to the two measurements he reported; fix the date range."
+  }
+ ],
+ "summary": {
+  "by_verdict": {
+   "minor-issue": 22,
+   "supported": 22,
+   "overstated": 1
+  },
+  "by_engineer": {
+   "poteto": {
+    "minor-issue": 1,
+    "supported": 2
+   },
+   "theo": {
+    "minor-issue": 2,
+    "supported": 1
+   },
+   "primeagen": {
+    "minor-issue": 2,
+    "supported": 1
+   },
+   "jarred-sumner": {
+    "supported": 1,
+    "minor-issue": 2
+   },
+   "tanner-linsley": {
+    "supported": 1,
+    "minor-issue": 2
+   },
+   "anthony-fu": {
+    "minor-issue": 3
+   },
+   "evan-you": {
+    "supported": 3
+   },
+   "mario-zechner": {
+    "minor-issue": 1,
+    "supported": 2
+   },
+   "simon-willison": {
+    "supported": 2,
+    "overstated": 1
+   },
+   "peter-steinberger": {
+    "minor-issue": 3
+   },
+   "mitchell-hashimoto": {
+    "supported": 3
+   },
+   "linus-torvalds": {
+    "minor-issue": 2,
+    "supported": 1
+   },
+   "antirez": {
+    "minor-issue": 1,
+    "supported": 2
+   },
+   "dhh": {
+    "minor-issue": 2,
+    "supported": 1
+   },
+   "anders-hejlsberg": {
+    "supported": 2,
+    "minor-issue": 1
+   }
+  },
+  "patterns": [
+   "Lifecycle 'superseded' without a cited later source in the record (primeagen-dec-0007, mario-zechner-dec-0006, peter-steinberger-dec-0003, linus-torvalds-dec-0011).",
+   "Composite records bundling several dated acts or company 'we' decisions under one event_at/attribution (peter-steinberger-dec-0002, dhh-dec-0010, dhh-dec-0008).",
+   "Evolutions or decisions linking separate artifacts without a source that links them, or tool/agent output framed as a choice (theo-evo-0003, jarred-sumner-evo-0004/0005, simon-willison-dec-0009).",
+   "Small unstated details added to constraints or outcomes (primeagen-dec-0006, mario-zechner-dec-0006, antirez-dec-0004, tanner-linsley-dec-0006 'Merged').",
+   "Dates taken from publication or merge rather than the act (anthony-fu-dec-0003/0010, linus-torvalds-evo-0005). No unsupported or misattributed records; none needed insufficient-excerpt."
+  ]
+ }
+}

@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -317,6 +318,156 @@ class CollectorStoreTest(unittest.TestCase):
                 self.assertEqual(again.cursor("q1"), "2026-01-01")
                 with self.assertRaises(ValueError):
                     collect.Store("theo", "not-a-source")
+            finally:
+                collect.COLLECTION, collect.RAW = old
+
+
+class XPostsTest(unittest.TestCase):
+    def test_spend_cap_cursor_and_attribution(self):
+        class FakeHttp:
+            x_token = "t"
+
+            def __init__(self):
+                self.urls = []
+
+            def json(self, url):
+                self.urls.append(url)
+                if "/users/by/username/" in url:
+                    return {"data": {"id": "42", "username": "dev"}}, {}
+                q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+                start = 1000 - 100 * len(self.urls)
+                page = [{"id": str(start - i), "text": f"post {i}",
+                         "created_at": "2026-11-01T00:00:00Z"}
+                        for i in range(int(q["max_results"]))]
+                return {"data": page, "meta": {"next_token": "more"}}, {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old = collect.COLLECTION, collect.RAW
+            collect.COLLECTION, collect.RAW = Path(tmp) / "c", Path(tmp) / "r"
+            try:
+                store = collect.Store("theo", "theo-source-02")
+                http = FakeHttp()
+                args = type("A", (), {"username": "dev", "max_posts": 153, "exclude": None})()
+                out = collect.x_posts(args, http, store)
+                # Hard spend cap: 100 + 53, never a further page although the API offers one.
+                self.assertEqual(out["posts_read"], 153)
+                self.assertEqual(len(http.urls), 3)  # user lookup + 2 pages
+                newest = max(store.latest, key=lambda k: int(k.split(":")[-1]))
+                self.assertEqual(store.latest[newest]["actor_id"], "x:dev:42")
+                self.assertEqual(store.cursor("x-posts|42|"), newest.split(":")[-1])
+                with self.assertRaises(ValueError):
+                    collect.x_posts(type("A", (), {"username": "dev", "max_posts": 4,
+                                                   "exclude": None})(), http, store)
+                self.assertAlmostEqual(out["estimated_cost_usd"],
+                                       out["posts_read"] * collect.X_PRICE_PER_POST_READ)
+            finally:
+                collect.COLLECTION, collect.RAW = old
+
+
+LORE_ATOM = b"""<?xml version="1.0" encoding="us-ascii"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:thr="http://purl.org/syndication/thread/1.0">
+<title>f:a@example.org - search results</title>
+<entry><author><name>A Dev</name><email>A@Example.org</email></author><title>Re: x</title>
+<updated>2024-03-01T10:00:00Z</updated>
+<link href="https://lore.example.org/all/abc@mail.example.org/"/><id>urn:uuid:1</id></entry>
+<entry><title>no link</title></entry>
+</feed>"""
+
+LORE_RAW = (b"From: A Dev <A@Example.org>\r\nTo: list@example.org\r\n"
+            b"Date: Fri, 1 Mar 2024 11:00:00 +0100\r\nMessage-ID: <abc@mail.example.org>\r\n"
+            b"In-Reply-To: <parent@example.org>\r\nSubject: Re: x\r\n"
+            b"Content-Type: text/plain; charset=utf-8\r\n\r\n"
+            b"On Fri, B wrote:\r\n> We should revert it.\r\n>> Older words.\r\n"
+            b"No, I'd rather fix it in place.\r\n")
+
+
+class LoreAdapterTest(unittest.TestCase):
+    def test_atom_and_rfc822_parsing(self):
+        entries = collect.lore_entries(LORE_ATOM)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["url"], "https://lore.example.org/all/abc@mail.example.org/")
+        self.assertEqual(entries[0]["author_email"], "a@example.org")
+        h = collect.parse_rfc822(LORE_RAW)
+        self.assertEqual((h["from_addr"], h["message_id"], h["in_reply_to"], h["date"]),
+                         ("a@example.org", "abc@mail.example.org", "parent@example.org",
+                          "2024-03-01T10:00:00Z"))
+
+    def test_quoted_lines_are_not_the_authors_text(self):
+        sys.path.insert(0, str(ROOT / "research" / "extract"))
+        import build_records
+        text = build_records.email_author_text(LORE_RAW)
+        self.assertIn("I'd rather fix it in place.", text)
+        self.assertNotIn("We should revert it", text)
+        self.assertNotIn("Older words", text)
+        self.assertNotIn("Message-ID", text)
+
+    def test_robots_disallow_stops_the_adapter(self):
+        http = collect.Http()
+        rp = collect.urllib.robotparser.RobotFileParser()
+        rp.parse(["User-agent: *", "Disallow: /"])
+        http.robots["https://lore.example.org"] = rp
+        with self.assertRaises(PermissionError):
+            http.get("https://lore.example.org/all/?q=f:a&x=A")
+        self.assertEqual(http.used, 0)
+
+
+NNTP_PARENT = (b"From: B Dev <b@example.org>\r\nDate: Fri, 1 Mar 2024 09:00:00 +0000\r\n"
+               b"Message-ID: <parent@example.org>\r\nSubject: x\r\n\r\nWe should revert it.\r\n")
+
+
+class NntpMessageTest(unittest.TestCase):
+    def test_article_parsing_filter_and_one_hop_context(self):
+        import io
+        canned = (b"220 0 <abc@mail.example.org> article\r\n"
+                  + LORE_RAW.replace(b"No, I'd", b"..No, I'd") + b".\r\n")
+        client = collect.NntpClient(io.BytesIO(canned), io.BytesIO(), "nntps://news.example:563")
+        raw = client.article("abc@mail.example.org")
+        self.assertEqual(client.writer.getvalue(), b"ARTICLE <abc@mail.example.org>\r\n")
+        self.assertIn(b"\n.No, I'd rather fix it in place.\n", raw)  # dot-stuffing undone
+        self.assertEqual(collect.parse_rfc822(raw)["message_id"], "abc@mail.example.org")
+        bad = collect.NntpClient(io.BytesIO(b"430 no such article\r\n"), io.BytesIO(), "n")
+        with self.assertRaises(RuntimeError):
+            bad.article("missing@example.org")
+        self.assertEqual(collect.normalize_msgid(
+            "https://lore.kernel.org/lkml/ZG%2Fa+nrt4%2FAAUi5z@bombadil.infradead.org/"),
+            "ZG/a+nrt4/AAUi5z@bombadil.infradead.org")
+        self.assertEqual(collect.normalize_msgid("https://patch.msgid.link/<x@y>"), "x@y")
+
+        class FakeClient:
+            label = "nntps://news.example:563"
+            asked = []
+            msgs = {"abc@mail.example.org": LORE_RAW, "parent@example.org": NNTP_PARENT,
+                    "other@example.org": NNTP_PARENT.replace(b"<parent@", b"<other@")}
+
+            def article(self, msgid):
+                self.asked.append(msgid)
+                return self.msgs[msgid]
+
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old = collect.COLLECTION, collect.RAW
+            collect.COLLECTION, collect.RAW = Path(tmp) / "c", Path(tmp) / "r"
+            try:
+                store = collect.Store("theo", "theo-source-02")
+                args = type("A", (), {"message_id": ["<abc@mail.example.org>", "other@example.org"],
+                                      "host": "news.example", "from_addr": ["a@example.org"],
+                                      "parents": True})()
+                out = collect.nntp_message(args, collect.Http(), store,
+                                           connect=lambda host: FakeClient())
+                self.assertEqual(FakeClient.asked, ["abc@mail.example.org", "other@example.org",
+                                                    "parent@example.org"])
+                self.assertEqual(out["skipped_other_sender"],
+                                 [{"message_id": "other@example.org", "from": "b@example.org"}])
+                env = store.latest["email:abc@mail.example.org"]
+                self.assertEqual(env["actor_id"], "email:a@example.org")
+                self.assertEqual(env["canonical_url"],
+                                 "https://lore.kernel.org/all/abc@mail.example.org/")
+                self.assertTrue(env["payload_pointer"].endswith(".eml"))
+                ctx = store.latest["email:parent@example.org"]
+                self.assertEqual(ctx["context_for"], "abc@mail.example.org")
+                self.assertNotIn("email:other@example.org", store.latest)
             finally:
                 collect.COLLECTION, collect.RAW = old
 

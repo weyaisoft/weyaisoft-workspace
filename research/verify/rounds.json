@@ -75,6 +75,22 @@
    "kind": "fixes",
    "file": "fixes-recheck-4.json",
    "date": "2026-11-21"
+  },
+  {
+   "kind": "results",
+   "file": "results-agree-11-sonnet.json",
+   "date": "2026-11-22",
+   "note": "second verifier (Claude Sonnet 5.5) on 45 records Codex passed; agreement study"
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-agree-11.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-final-5.json",
+   "date": "2026-11-22"
   }
  ]
 }

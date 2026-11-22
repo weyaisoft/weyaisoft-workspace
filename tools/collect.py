@@ -7,7 +7,9 @@ and stores raw payloads under data/raw/ (gitignored). Cursors live in
 research/collection/<engineer>/cursors.json so runs are incremental and idempotent.
 
 Adapters: github-items (search PRs/issues by author), github-actions (one PR/issue's comments,
-reviews and inline review comments by one actor), feed (RSS/Atom), page (single HTML page).
+reviews and inline review comments by one actor), feed (RSS/Atom), page (single HTML page),
+lore (public-inbox Atom search plus each hit's raw RFC822 message), nntp-message (single
+messages by Message-ID over NNTP; no group listing or scans).
 Every run has a request budget; HTTP 403/429/5xx back off and retry. Collected content is untrusted
 research data: nothing here interprets or follows it.
 """
@@ -31,6 +33,9 @@ ROOT = Path(__file__).resolve().parents[1]
 COLLECTION = ROOT / "research" / "collection"
 RAW = ROOT / "data" / "raw"
 USER_AGENT = "eprofiles-research-collector/0.1 (+https://github.com/weyaisoft/E-Profiles)"
+API_HOSTS = {"api.github.com", "api.x.com"}
+X_RIGHTS = ("X Developer Agreement; text is the account holder's own. Store references, hashes "
+            "and short quotes; raw payloads stay local (data/raw is gitignored).")
 GITHUB_RIGHTS = ("GitHub ToS; text is the actor's own. Store references, hashes and short quotes "
                  "only; repository licence does not cover discussion text.")
 
@@ -52,16 +57,17 @@ class Budget(Exception):
 class Http:
     """Bounded HTTP client: request budget, backoff, robots.txt for non-API web hosts."""
 
-    def __init__(self, max_requests=None, token=None):
+    def __init__(self, max_requests=None, token=None, x_token=None):
         self.max_requests = max_requests
         self.used = 0
         self.token = token
+        self.x_token = x_token
         self.robots = {}
         self.log = []
 
     def allowed(self, url):
         parts = urllib.parse.urlsplit(url)
-        if parts.netloc == "api.github.com":
+        if parts.netloc in API_HOSTS:  # authenticated APIs, not crawled web pages
             return True
         base = f"{parts.scheme}://{parts.netloc}"
         if base not in self.robots:
@@ -82,9 +88,12 @@ class Http:
         headers = {"User-Agent": USER_AGENT}
         if accept:
             headers["Accept"] = accept
-        if self.token and urllib.parse.urlsplit(url).netloc == "api.github.com":
+        host = urllib.parse.urlsplit(url).netloc
+        if self.token and host == "api.github.com":
             headers["Authorization"] = "Bearer " + self.token
             headers["X-GitHub-Api-Version"] = "2022-11-28"
+        elif self.x_token and host == "api.x.com":
+            headers["Authorization"] = "Bearer " + self.x_token
         delay = 2.0
         for attempt in range(4):
             self.used += 1
@@ -449,6 +458,299 @@ def page(a, http, store):
     return {"bytes": len(body)}
 
 
+ATOM = "{http://www.w3.org/2005/Atom}"
+LORE_RIGHTS = ("Public mailing-list archive (public-inbox); text is each sender's own. Store "
+               "references, hashes and short quotes only; quoted ('>') lines are other people's.")
+
+
+def lore_entries(atom_bytes):
+    """Parse a public-inbox Atom search page into [{url, updated, title, author_email}]."""
+    root = ET.fromstring(atom_bytes)
+    out = []
+    for el in root.findall(f"{ATOM}entry"):
+        link = el.find(f"{ATOM}link")
+        author = el.find(f"{ATOM}author/{ATOM}email")
+        out.append({"url": link.get("href") if link is not None else None,
+                    "updated": text_of(el, f"{ATOM}updated"),
+                    "title": text_of(el, f"{ATOM}title"),
+                    "author_email": (author.text or "").strip().lower() if author is not None
+                    else None})
+    return [e for e in out if e["url"]]
+
+
+def parse_rfc822(raw_bytes):
+    """Headers needed for the envelope from one raw message (public-inbox /raw)."""
+    import email
+    import email.policy
+    import email.utils
+    msg = email.message_from_bytes(raw_bytes, policy=email.policy.default)
+    name, addr = email.utils.parseaddr(str(msg.get("From", "")))
+    date = None
+    if msg.get("Date"):
+        try:
+            dt = email.utils.parsedate_to_datetime(str(msg["Date"]))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            date = dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except (TypeError, ValueError):
+            pass
+    return {"from_name": name or None, "from_addr": addr.lower() or None, "date": date,
+            "message_id": str(msg.get("Message-ID", "")).strip().strip("<>") or None,
+            "in_reply_to": str(msg.get("In-Reply-To", "")).strip().strip("<>") or None,
+            "subject": str(msg.get("Subject", "")).strip() or None}
+
+
+def lore(a, http, store):
+    """public-inbox search (Atom, x=A) on lore.kernel.org; stores each hit's /raw message.
+    Sequential, robots.txt honoured (Http.get), honest USER_AGENT, 429/Retry-After via Http.
+    An Anubis or other non-200 answer stops the run: it is never solved or worked around."""
+    base = f"https://{a.host}/{a.list}/"
+    key = f"lore|{a.host}|{a.list}|{a.query}"
+    since = a.since or store.cursor(key)
+    q = a.query + (f" d:{since[:10]}.." if since else "")
+    newest, offset, pages, seen, skipped = since or "", 0, 0, 0, []
+    while a.max_items is None or seen < a.max_items:
+        url = base + "?" + urllib.parse.urlencode({"q": q, "x": "A", "o": offset})
+        status, body, headers = http.get(url, "application/atom+xml")
+        ctype = (headers.get("Content-Type") or "").lower()
+        if status != 200 or "atom" not in ctype:
+            raise RuntimeError(f"HTTP {status} ({ctype or 'no type'}) for {url}; not worked "
+                               "around (see docs/COLLECTORS.md)")
+        entries = lore_entries(body)
+        pages += 1
+        if not entries:
+            break
+        for e in entries:
+            if a.max_items is not None and seen >= a.max_items:
+                break
+            msg_url = e["url"] if e["url"].endswith("/") else e["url"] + "/"
+            status, raw, _ = http.get(msg_url + "raw", "text/plain")
+            if status != 200:
+                raise RuntimeError(f"HTTP {status} for {msg_url}raw; not worked around")
+            h = parse_rfc822(raw)
+            seen += 1
+            if a.from_addr and h["from_addr"] != a.from_addr.lower():
+                skipped.append(msg_url)  # search hit whose From is someone else: not stored
+                continue
+            store.put(upstream_id="email:" + (h["message_id"] or msg_url), canonical_url=msg_url,
+                      actor_id="email:" + (h["from_addr"] or "unknown"),
+                      kind="mailing_list_message", title=h["subject"], event_at=h["date"],
+                      published_at=h["date"], updated_at=e["updated"], rights=LORE_RIGHTS,
+                      raw_bytes=raw, raw_ext=".eml",
+                      extra={"from_name": h["from_name"], "in_reply_to": h["in_reply_to"],
+                             "list": a.list})
+            newest = max(newest, e["updated"] or "")
+        offset += len(entries)
+    if not a.since and newest:
+        store.set_cursor(key, newest)
+    return {"query": q, "pages": pages, "messages_seen": seen,
+            "skipped_other_sender": skipped, "cursor_now": newest}
+
+
+NNTP_RIGHTS = ("Public mailing-list archive (public-inbox over NNTP); text is each sender's own. "
+               "Store references, hashes and short quotes only; quoted ('>') lines are other "
+               "people's.")
+MSGID_URL = re.compile(r"^https?://(?:lore\.kernel\.org/(?:[^/]+/)?|lkml\.kernel\.org/r/|"
+                       r"patch\.msgid\.link/)([^/?#]+)/?(?:raw)?/?$")
+
+
+def normalize_msgid(value):
+    """A Message-ID from '<id>', 'id', or a lore / lkml.kernel.org/r / patch.msgid.link URL."""
+    value = value.strip()
+    m = MSGID_URL.match(value)
+    if m:
+        value = urllib.parse.unquote(m.group(1))
+    value = value.strip("<>")
+    if not value or "@" not in value or any(c in value for c in " \t\r\n<>"):
+        raise ValueError(f"not a Message-ID: {value!r}")
+    return value
+
+
+def lore_msgid_url(msgid):
+    """Human-readable reference only; lore's robots.txt bars automated HTTP fetches of it."""
+    return "https://lore.kernel.org/all/" + urllib.parse.quote(msgid, safe="@+=-._~!$&'()*,;:") + "/"
+
+
+class NntpClient:
+    """Minimal RFC 3977 reader for ARTICLE <message-id> only (nntplib left the stdlib in 3.13).
+    No GROUP, LIST, XOVER, XHDR or NEWNEWS: this client cannot enumerate an archive."""
+
+    def __init__(self, reader, writer, label):
+        self.reader, self.writer, self.label = reader, writer, label
+
+    @classmethod
+    def connect(cls, host, timeout=30):
+        import socket
+        import ssl
+        try:  # NNTPS first; plain NNTP only if the TLS port cannot be reached at all
+            raw = socket.create_connection((host, 563), timeout=timeout)
+            sock = ssl.create_default_context().wrap_socket(raw, server_hostname=host)
+            label = f"nntps://{host}:563"
+        except ssl.SSLError:
+            raise  # a certificate problem is not a reason to drop to plaintext
+        except OSError:
+            sock = socket.create_connection((host, 119), timeout=timeout)
+            label = f"nntp://{host}:119"
+        client = cls(sock.makefile("rb"), sock.makefile("wb"), label)
+        client.sock = sock
+        code, line = client._status()
+        if code not in (200, 201):
+            raise RuntimeError(f"{label} greeting: {line}")
+        return client
+
+    def _status(self):
+        line = self.reader.readline()
+        if not line:
+            raise RuntimeError(f"{self.label}: connection closed")
+        line = line.decode("utf-8", "replace").rstrip("\r\n")
+        try:
+            return int(line[:3]), line
+        except ValueError:
+            raise RuntimeError(f"{self.label}: bad status line {line!r}") from None
+
+    def article(self, msgid):
+        self.writer.write(f"ARTICLE <{msgid}>\r\n".encode("utf-8"))
+        self.writer.flush()
+        code, line = self._status()
+        if code != 220:
+            raise RuntimeError(f"{self.label} ARTICLE <{msgid}>: {line}")
+        lines = []
+        while True:
+            ln = self.reader.readline()
+            if not ln:
+                raise RuntimeError(f"{self.label}: connection closed inside an article")
+            ln = ln.rstrip(b"\r\n")
+            if ln == b".":
+                break
+            lines.append(ln[1:] if ln.startswith(b"..") else ln)  # undo dot-stuffing
+        return b"\n".join(lines) + b"\n"
+
+    def close(self):
+        try:
+            self.writer.write(b"QUIT\r\n")
+            self.writer.flush()
+            self._status()
+        except (OSError, RuntimeError):
+            pass
+        if getattr(self, "sock", None):
+            self.sock.close()
+
+
+def nntp_message(a, http, store, connect=NntpClient.connect):
+    """Fetch individual messages by Message-ID over NNTP (owner decision 2026-11-22: only messages
+    an existing record or collected payload already links). Sequential, one connection; any error
+    stops the run. --from-addr keeps only those senders; --parents also fetches the one message a
+    kept message replies to (In-Reply-To, else the last References id), never further hops."""
+    import email
+    import email.policy
+    keep = {x.lower() for x in (a.from_addr or [])}
+    queue = [(normalize_msgid(m), None) for m in a.message_id]
+    done, stored, skipped, client = set(), [], [], None
+    try:
+        while queue:
+            msgid, context_for = queue.pop(0)
+            if msgid in done:
+                continue
+            done.add(msgid)
+            if http.max_requests is not None and http.used >= http.max_requests:
+                raise Budget(f"request budget of {http.max_requests} exhausted")
+            if client is None:
+                client = connect(a.host)
+            http.used += 1
+            started = time.monotonic()
+            try:
+                raw = client.article(msgid)
+            except RuntimeError as exc:
+                http.log.append({"url": f"{client.label}/<{msgid}>", "error": str(exc)})
+                raise
+            http.log.append({"url": f"{client.label}/<{msgid}>", "status": 220,
+                             "ms": round((time.monotonic() - started) * 1000)})
+            h = parse_rfc822(raw)
+            if h["message_id"] != msgid:
+                raise RuntimeError(f"asked for <{msgid}>, got <{h['message_id']}>")
+            if context_for is None and keep and h["from_addr"] not in keep:
+                skipped.append({"message_id": msgid, "from": h["from_addr"]})
+                continue
+            msg = email.message_from_bytes(raw, policy=email.policy.default)
+            refs = str(msg.get("References", "")).split()
+            refs = [r.strip("<>") for r in refs if r.strip("<>")]
+            store.put(upstream_id="email:" + msgid, canonical_url=lore_msgid_url(msgid),
+                      actor_id="email:" + (h["from_addr"] or "unknown"),
+                      kind="mailing_list_message", title=h["subject"], event_at=h["date"],
+                      published_at=h["date"], updated_at=None, rights=NNTP_RIGHTS,
+                      raw_bytes=raw, raw_ext=".eml",
+                      extra={"from_name": h["from_name"], "in_reply_to": h["in_reply_to"],
+                             "references": refs or None, "via": client.label,
+                             "newsgroups": str(msg.get("Newsgroups", "")).strip() or None,
+                             "context_for": context_for})
+            stored.append({"message_id": msgid, "from": h["from_addr"],
+                           "context_for": context_for})
+            parent = h["in_reply_to"] or (refs[-1] if refs else None)
+            if a.parents and context_for is None and parent:
+                queue.append((parent, msgid))
+    finally:
+        if client is not None:
+            client.close()
+    return {"host": a.host, "stored": stored, "skipped_other_sender": skipped}
+
+
+X_PRICE_PER_POST_READ = 0.005  # USD, pay-per-use since 2026-02-06 (no free tier; checked 2026-11-22)
+
+
+def x_posts(a, http, store):
+    """A user's own posts via the official X API v2 (GET /2/users/{id}/tweets), newest first,
+    continuing from the stored since_id. Every post read is billed to the owner's X developer
+    account, so --max-posts is required: that cap protects money, it is not a guess about need.
+    The API serves at most the 3,200 most recent posts per user (docs.x.com timelines)."""
+    if not http.x_token:
+        raise ValueError("X_BEARER_TOKEN is not set (X API pay-per-use bearer token)")
+    user, _ = http.json(f"https://api.x.com/2/users/by/username/{urllib.parse.quote(a.username)}")
+    if "data" not in user:
+        raise RuntimeError(f"X user lookup failed: {user.get('errors')}")
+    uid, handle = user["data"]["id"], user["data"]["username"]
+    key = f"x-posts|{uid}|{a.exclude or ''}"
+    since_id = store.cursor(key)
+    params = {"max_results": min(100, a.max_posts),
+              "tweet.fields": "created_at,conversation_id,referenced_tweets,lang,note_tweet"}
+    if a.exclude:
+        params["exclude"] = a.exclude
+    if since_id:
+        params["since_id"] = since_id
+    read, newest, token = 0, since_id, None
+    if a.max_posts < 5:
+        raise ValueError("--max-posts must be at least 5 (the API's minimum page size)")
+    while True:
+        remaining = a.max_posts - read
+        if remaining < 5:  # a page of 5 would be billed beyond the cap
+            break
+        params["max_results"] = min(100, remaining)
+        if token:
+            params["pagination_token"] = token
+        data, _ = http.json(f"https://api.x.com/2/users/{uid}/tweets?" +
+                            urllib.parse.urlencode(params))
+        posts = data.get("data", [])
+        for t in posts:
+            read += 1
+            raw = json.dumps(t, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            store.put(upstream_id=f"x:post:{t['id']}",
+                      canonical_url=f"https://x.com/{handle}/status/{t['id']}",
+                      actor_id=f"x:{handle}:{uid}", kind="x_post", title=None,
+                      event_at=t.get("created_at"), published_at=t.get("created_at"),
+                      updated_at=t.get("created_at"), rights=X_RIGHTS, raw_bytes=raw,
+                      raw_ext=".json",
+                      extra={"conversation_id": t.get("conversation_id"),
+                             "referenced_tweets": t.get("referenced_tweets")})
+            if newest is None or int(t["id"]) > int(newest):
+                newest = t["id"]
+        token = data.get("meta", {}).get("next_token")
+        if not posts or not token:
+            break
+    if newest:
+        store.set_cursor(key, newest)
+    return {"user_id": uid, "username": handle, "posts_read": read, "cursor_now": newest,
+            "estimated_cost_usd": round(read * X_PRICE_PER_POST_READ, 3)}
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -488,6 +790,29 @@ def main():
     yt.add_argument("--video", action="append", required=True, help="YouTube video id")
     yt.add_argument("--channel-id", required=True,
                     help="verified channel id; videos from any other channel are skipped")
+    lo = sub.add_parser("lore", parents=[common],
+                        help="public-inbox search (lore.kernel.org); robots.txt honoured")
+    lo.add_argument("--query", required=True,
+                    help='public-inbox search, e.g. f:torvalds@linux-foundation.org s:"..." d:2024-01-01..')
+    lo.add_argument("--list", default="all", help="inbox name (default: all)")
+    lo.add_argument("--host", default="lore.kernel.org", help="public-inbox host")
+    lo.add_argument("--from-addr", help="store only messages whose From address matches")
+    lo.add_argument("--since", help="override cursor (ISO date)")
+    nm = sub.add_parser("nntp-message", parents=[common],
+                        help="single messages by Message-ID over NNTP (no group scans)")
+    nm.add_argument("--message-id", action="append", required=True,
+                    help="Message-ID, <id>, or a lore / patch.msgid.link URL; repeatable")
+    nm.add_argument("--host", default="nntp.lore.kernel.org", help="NNTP host (563, then 119)")
+    nm.add_argument("--from-addr", action="append",
+                    help="store only messages from this address (repeatable); others are listed")
+    nm.add_argument("--parents", action="store_true",
+                    help="also store the one message each kept message replies to (one hop)")
+    xp = sub.add_parser("x-posts", parents=[common],
+                        help="a user's posts via the paid X API v2; needs X_BEARER_TOKEN")
+    xp.add_argument("--username", required=True, help="X handle without @")
+    xp.add_argument("--max-posts", type=int, required=True,
+                    help=f"required spend cap: each post read costs ${X_PRICE_PER_POST_READ}")
+    xp.add_argument("--exclude", choices=("replies", "retweets", "replies,retweets"))
     for name in ("feed", "page"):
         sp = sub.add_parser(name, parents=[common])
         sp.add_argument("--url", required=True)
@@ -500,10 +825,12 @@ def main():
     try:
         store = Store(a.engineer, a.source)
         token = github_token() if a.adapter.startswith("github") else None
-        http = Http(a.max_requests, token)
+        http = Http(a.max_requests, token,
+                    os.environ.get("X_BEARER_TOKEN") if a.adapter == "x-posts" else None)
         fn = {"github-items": github_items, "github-actions": github_actions,
               "github-commits": github_commits, "github-files": github_files,
-              "youtube-transcript": youtube_transcript,
+              "youtube-transcript": youtube_transcript, "lore": lore,
+              "nntp-message": nntp_message, "x-posts": x_posts,
               "feed": feed, "page": page}[a.adapter]
         try:
             detail = fn(a, http, store)

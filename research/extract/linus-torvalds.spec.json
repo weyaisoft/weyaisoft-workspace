@@ -198,6 +198,78 @@
       "summary": "Effects live outside the firmware because three things are built from them (firmware, test bench, web app controls), and the test bench compiles the same DSP files as the pedal so that measurements are of the pedal's own arithmetic. Build scripts include checks that refuse a firmware image doing something the audio core should not.",
       "quote": "The bench compiles the same files, so what gets measured is the pedal's own arithmetic.",
       "limitations": ["When this README text was written is not established (several README commits in 2026-08..10).", "Some GuitarPedal commit text appears LLM-assisted (see linus-torvalds-ev-0016); README wording may be too."]
+    },
+    {
+      "id": "linus-torvalds-ev-0018",
+      "url": "https://lore.kernel.org/all/CAHk-=wjJA2Z3kUFb-5s=6+n0qbTs8ELqKFt9B3pH85a8fGD73w@mail.gmail.com/",
+      "basis": "explicit",
+      "attribution": "linux-kernel message From 'Linus Torvalds <torvalds@linux-foundation.org>' (the author address of his collected torvalds/linux commits), signed 'Linus'; it is the first Link: trailer of his own commit 2a9127fcf229 (linus-torvalds-ev-0022). Fetched over NNTP by Message-ID.",
+      "locator": "Message-ID <CAHk-=wjJA2Z3kUFb-5s=6+n0qbTs8ELqKFt9B3pH85a8fGD73w@mail.gmail.com>, 'Re: wait_on_page_bit_common(TASK_KILLABLE, EXCLUSIVE) can miss wakeup?', his unquoted text",
+      "event_at": "2020-06-24",
+      "published_at": "2020-06-24",
+      "summary": "Replying to Oleg Nesterov's withdrawal of his own report (linus-torvalds-ev-0021), he says he still thinks the missed-wakeup bug exists, and lists the required sequence step by step: the waiter skips io_schedule() while still TASK_KILLABLE, someone else takes and quickly releases the lock and wakes it, a SIGKILL arrives, it exits on signal_pending_state() without waking anybody else, so other waiters may never see the wakeup.",
+      "quote": "But I think the bug still exists.",
+      "limitations": ["He also writes 'Maybe I'm missing something. This code is subtle.': the bug analysis is offered as his belief, not a demonstration.", "His reply's opening refers to an earlier acknowledgement of the bug that was not fetched (only this message and the one it replies to were fetched)."]
+    },
+    {
+      "id": "linus-torvalds-ev-0019",
+      "url": "https://lore.kernel.org/all/CAHk-=wjJA2Z3kUFb-5s=6+n0qbTs8ELqKFt9B3pH85a8fGD73w@mail.gmail.com/",
+      "basis": "explicit",
+      "attribution": "Same message as linus-torvalds-ev-0018 (Linus Torvalds, linux-kernel, 2020-06-24)",
+      "locator": "Same message, paragraph after the step list",
+      "event_at": "2020-06-24",
+      "published_at": "2020-06-24",
+      "summary": "He judges the race basically impossible to hit in practice but still a real bug.",
+      "quote": "I think this is basically impossible to hit in practice, but it does look like a real bug.",
+      "limitations": ["No measurement or reproduction of the race is given; 'impossible to hit in practice' is his estimate."]
+    },
+    {
+      "id": "linus-torvalds-ev-0020",
+      "url": "https://lore.kernel.org/all/CAHk-=wjJA2Z3kUFb-5s=6+n0qbTs8ELqKFt9B3pH85a8fGD73w@mail.gmail.com/",
+      "basis": "explicit",
+      "attribution": "Same message as linus-torvalds-ev-0018 (Linus Torvalds, linux-kernel, 2020-06-24)",
+      "locator": "Same message, last two paragraphs",
+      "event_at": "2020-06-24",
+      "published_at": "2020-06-24",
+      "summary": "He tentatively locates the cause in the \"don't do io_schedule()\" optimization, which is what lets the wakeup be missed, and sketches that a single test_and_set_bit_lock() attempt (get the lock, or schedule and retry) would avoid the race between testing signals and bits while wakeable (quoted in linus-torvalds-ev-0023).",
+      "quote": "I _think_ the real problem is that \"don't do io_schedule()\" optimization, because that's the thing that means that we can miss the wakeup.",
+      "limitations": ["Tentative ('I _think_'); a diagnosis and a sketch in a discussion, not a decision made."]
+    },
+    {
+      "id": "linus-torvalds-ev-0023",
+      "url": "https://lore.kernel.org/all/CAHk-=wjJA2Z3kUFb-5s=6+n0qbTs8ELqKFt9B3pH85a8fGD73w@mail.gmail.com/",
+      "basis": "explicit",
+      "attribution": "Same message as linus-torvalds-ev-0018 (Linus Torvalds, linux-kernel, 2020-06-24)",
+      "locator": "Same message, last paragraph",
+      "event_at": "2020-06-24",
+      "published_at": "2020-06-24",
+      "summary": "His sketch of a fix direction: with only a single test_and_set_bit_lock() (either the lock is taken, or the task schedules and retries), the race would not exist.",
+      "quote": "If we only had a single \"test_and_set_bit_lock()\" thing, we'd be ok.",
+      "limitations": ["A conditional sketch, not a proposal or patch. The later commit 2a9127fcf229 used a different mechanism (taking the bit lock in the wakeup path, linus-torvalds-ev-0008); no collected source says why."]
+    },
+    {
+      "id": "linus-torvalds-ev-0021",
+      "url": "https://lore.kernel.org/all/20200624162042.GA12238@redhat.com/",
+      "basis": "explicit",
+      "attribution": "linux-kernel message From Oleg Nesterov <oleg@redhat.com>; context only (the message linus-torvalds-ev-0018 replies to). Not Linus Torvalds' words.",
+      "locator": "Message-ID <20200624162042.GA12238@redhat.com>, unquoted text",
+      "event_at": "2020-06-24",
+      "published_at": "2020-06-24",
+      "summary": "Oleg Nesterov withdraws his own report of a possible missed wakeup in wait_on_page_bit_common() for killable exclusive waiters, reasoning that a killed task is TASK_RUNNING so try_to_wake_up() should return 0.",
+      "quote": "Ah, please ignore me, sorry for noise.",
+      "limitations": ["Context for linus-torvalds-ev-0018; fetched one hop up from his reply. Oleg's original report (named in References) was not fetched."]
+    },
+    {
+      "id": "linus-torvalds-ev-0022",
+      "url": "https://github.com/torvalds/linux/commit/2a9127fcf2296674d58024f83981f40b128fffea",
+      "basis": "explicit",
+      "attribution": "Commit authored by Linus Torvalds (login torvalds) in torvalds/linux; Reported-by Oleg Nesterov and Hugh Dickins, Reviewed-by Oleg Nesterov",
+      "locator": "commit message trailers, 2a9127fcf229 'mm: rewrite wait_on_page_bit_common() logic'",
+      "event_at": "2020-07-23",
+      "published_at": "2020-08-03",
+      "summary": "The page-wait rewrite (linus-torvalds-ev-0008) links his 2020-06-24 analysis message (linus-torvalds-ev-0018) as its first Link: trailer, and credits Oleg Nesterov and Hugh Dickins as reporters.",
+      "quote": "Link: https://lore.kernel.org/lkml/CAHk-=wjJA2Z3kUFb-5s=6+n0qbTs8ELqKFt9B3pH85a8fGD73w@mail.gmail.com/",
+      "limitations": ["Collected as a rendered GitHub commit page (page collector).", "The second Link: (Hugh Dickins' message) was fetched but not stored: its sender is not Linus Torvalds and it is not a message he replies to."]
     }
   ],
   "decisions": [
@@ -455,6 +527,23 @@
       "supersedes": null,
       "outcome": null,
       "questions": ["q-rewrite-strategy"]
+    },
+    {
+      "id": "linus-torvalds-dec-0016",
+      "problem": "Oleg Nesterov reported a possible missed wakeup in wait_on_page_bit_common() for TASK_KILLABLE exclusive page-lock waiters, then withdrew the report as noise.",
+      "constraints": ["He judges the race basically impossible to hit in practice (linus-torvalds-ev-0019)"],
+      "alternatives": ["Accept the reporter's withdrawal, i.e. treat it as not a bug (Oleg Nesterov's position in linus-torvalds-ev-0021)"],
+      "choice": "Keep treating it as a real bug, and (tentatively) locate its cause in the \"don't do io_schedule()\" optimization.",
+      "rationale": "His written-out sequence shows a waiter can be woken while still TASK_KILLABLE, exit on a SIGKILL without waking anyone else, and leave other waiters that never see the wakeup (linus-torvalds-ev-0018); skipping io_schedule() is what makes the missed wakeup possible, and a single test_and_set_bit_lock() attempt would avoid it (linus-torvalds-ev-0020, linus-torvalds-ev-0023). Rarity did not make it not a bug: 'basically impossible to hit in practice, but it does look like a real bug' (linus-torvalds-ev-0019).",
+      "basis": "explicit",
+      "evidence_ids": ["linus-torvalds-ev-0018", "linus-torvalds-ev-0019", "linus-torvalds-ev-0020", "linus-torvalds-ev-0023", "linus-torvalds-ev-0021", "linus-torvalds-ev-0022"],
+      "event_at": "2020-06-24",
+      "published_at": "2020-06-24",
+      "collected_at": "2026-11-22",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "His commit 2a9127fcf229 (authored 2020-07-23) links this message and fixes the missed-wakeup bug by taking the bit lock in the wakeup path (linus-torvalds-ev-0022, linus-torvalds-ev-0008, linus-torvalds-dec-0008), a different mechanism from the email's sketch; why is not established. In the email he hedges: 'Maybe I'm missing something.'",
+      "questions": ["q-unlikely-bug-fix"]
     }
   ],
   "methods": [

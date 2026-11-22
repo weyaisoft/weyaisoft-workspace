@@ -67,7 +67,24 @@ def package(eid, kind, rec, evidence):
                                            "quote", "summary", "limitations")}
                    | {"source_excerpt": text, "source_text_path": full,
                       "excerpt_problem": problem})
-    return {"engineer_id": eid, "record_type": kind, "record": rec, "evidence": evs}
+    # Linked records (predecessor, successors, evolution events): without them a verifier cannot
+    # see that a `superseded` record cites its successor (agree-11 flagged 4 records for this).
+    rid = rec["id"]
+    linked = []
+    for k in KINDS:
+        for other in ep.records(eid, k):
+            if other["id"] == rid:
+                continue
+            if (other.get("supersedes") == rid or rec.get("supersedes") == other["id"]
+                    or rid in other.get("before_ids", []) + other.get("after_ids", [])
+                    or other["id"] in rec.get("before_ids", []) + rec.get("after_ids", [])):
+                linked.append({"id": other["id"], "record_type": k,
+                               "summary": other.get("choice") or other.get("change")
+                               or other.get("description"),
+                               "event_at": other.get("event_at"),
+                               "lifecycle": other.get("lifecycle")})
+    return {"engineer_id": eid, "record_type": kind, "record": rec, "evidence": evs,
+            "linked_records": linked}
 
 
 def write(name, rows):

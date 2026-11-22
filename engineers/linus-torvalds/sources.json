@@ -53,11 +53,11 @@
       "title": "Linux kernel mailing list",
       "url": "https://lore.kernel.org/linux-kernel/",
       "kind": "mailing_list",
-      "proposed_collector": "public_archive",
+      "proposed_collector": "lore",
       "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": "2026-11-21",
-      "notes": "Checked 2026-11-21: lore.kernel.org returns HTTP 403 to automated HTTP clients. Not worked around (no browser user-agent spoofing). The documented public-inbox git mirror answered a single 'git ls-remote https://lore.kernel.org/lkml/0' (refs/heads/master, refs/meta/origins), so git access is not blocked, but nothing was cloned: tools/collect.py has no public-inbox adapter (records need collector envelopes), epoch archives are multi-GB, and heavy work belongs on the Ubuntu PC. Mailing-list replies, which hold most of his reasoning, are therefore not in this sample."
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "Re-checked 2026-11-22. With the collector's honest User-Agent (not curl's default, not a browser UA) lore answers HTTP 200 to public-inbox Atom search (one manual probe; its content was not stored or used). But https://lore.kernel.org/robots.txt ends with 'User-agent: *' / 'Disallow: /' (after a list of named AI and crawler agents), so it disallows every HTTP route for generic agents: search (x=A), /<msgid>/raw, t.mbox.gz and new.atom. tools/collect.py now has a 'lore' adapter (public-inbox Atom search plus /raw, robots.txt honoured); a live run refused before the first request: 'PermissionError: robots.txt disallows https://lore.kernel.org/all/?q=...'. Status stays blocked; not worked around. kernel.org's own docs (korg.docs.kernel.org/lore.html) list NNTP (nntp.lore.kernel.org), git clone and lei/Korgalore as access methods. Whether those count as sanctioned routes given the HTTP robots.txt is an owner decision; none was used. Update 2026-11-22: the owner delegated a decision allowing NNTP for single messages already linked from collected records; see linus-torvalds-source-15. This HTTP source stays blocked. Earlier note (2026-11-21): curl-like clients got HTTP 403; 'git ls-remote https://lore.kernel.org/lkml/0' answered; nothing was cloned."
     },
     {
       "id": "linus-torvalds-source-05",
@@ -168,6 +168,17 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 593 stars, pushed 2022-12-22; Brother PES file converter"
+    },
+    {
+      "id": "linus-torvalds-source-15",
+      "title": "lore.kernel.org over NNTP (single messages by Message-ID)",
+      "url": "https://lore.kernel.org/all/",
+      "kind": "mailing_list",
+      "proposed_collector": "nntp-message",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "Access route: nntp://nntp.lore.kernel.org/ (kernel.org documents NNTP as a lore access interface; owner-delegated decision 2026-11-22, docs/COLLECTORS.md). The url field is the HTTP archive root for reference only; nothing is fetched over HTTP (lore robots.txt disallows it). Checked 2026-11-22: NNTPS on port 563 answered '201 nntp.lore.kernel.org ready - post via email' with a valid TLS certificate; port 119 answers the same greeting (unused). Scope: only ARTICLE <message-id> for the 23 distinct Message-IDs in Link: trailers of the commits already collected in research/collection/linus-torvalds (13 in source-02 API commit payloads, 10 in source-02 commit pages; one Travis CI Link was not a message), plus one hop to the message a kept message replies to (In-Reply-To). No GROUP, LIST, XOVER/XHDR or NEWNEWS. One sequential TLS connection, 24 ARTICLE commands, no errors. All 23 returned the requested Message-ID; 1 was From 'Linus Torvalds <torvalds@linux-foundation.org>' (the address on his collected commits; it is the first Link of his commit 2a9127fcf229) and was stored, with its parent from Oleg Nesterov as context; the other 22 (patch postings and reports by their authors) were read for the From check and not stored. Rights: public mailing-list archive; text is each sender's own; store references, hashes and short quotes only; quoted ('>') lines are other people's and build_records.py excludes them."
     }
   ]
 }
