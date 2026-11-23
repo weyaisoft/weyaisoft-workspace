@@ -2051,6 +2051,89 @@ fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value, 
 /// set, reset, state, state_reset, lasting and lasting_reset are optional in a change set.
 fn list(v: &Value) -> &[Value] { v.as_array().map(Vec::as_slice).unwrap_or(&[]) }
 /// Check first, then write one prepared transaction. No compiler rules are reimplemented here.
+/// Every capsule a source document holds: the document itself, or a package's or core catalogue's capsules.
+fn capsules_in(doc: &mut Value) -> Vec<&mut Value> {
+    if doc["schema"] == "capsuleer/capsule@1" { return vec![doc]; }
+    doc.get_mut("capsules").and_then(Value::as_array_mut).map(|all| all.iter_mut().collect()).unwrap_or_default()
+}
+/// ARC-0007 point 11, the orchestrator's ruling of 23 Nov 2026: a system setting catalogue step whose new defaults widen
+/// a limit-named output past the ports joined to it widens those copies as a core adoption does (adopt_shipped_core).
+/// The world as the step would leave it (its catalogue, ledger and carried migration, and the held values the migration
+/// moves) is widened with capsule_compiler::widen_documents, the raises are written on the world as it stands, and the
+/// session for checking the set again is built from that. Each widened capsule keeps its revision; its body as the step
+/// leaves it is returned. None when the set isn't a system catalogue step, nothing is raised, or the raises can't bring
+/// the world to acceptance (a side the catalogue or a capsule type fixes isn't raised): the set's own refusal stands.
+fn catalogue_step_widening(store: &impl Backend, session: &Session, name: &str, text: &str, revision: u64) -> Option<(Session, Vec<(String, Value)>)> {
+    let change: Value = serde_json::from_str(text).ok()?;
+    if change["made_by"]["kind"] != "system" || list(&change["catalogues"]).is_empty() { return None; }
+    let current = materialize_values(store.rows()).ok()?;
+    let mut stepped = current.clone();
+    for (index, entry) in list(&change["catalogues"]).iter().enumerate() {
+        let step = session.catalogue_revision(entry).ok()?;
+        for (source, template) in [Some(step.catalogue), step.ledger].into_iter().flatten() {
+            let (_, doc) = stepped.iter_mut().find(|(n, _)| *n == source)?;
+            *doc = template;
+        }
+        if let Some(migration) = step.carried { stepped.push((format!("{name}.catalogues[{index}].migration"), migration)); }
+        stepped.retain_mut(|(_, doc)| {
+            if doc["schema"] == "capsuleer/setting-value@1" {
+                let setting = doc["setting"].as_str().unwrap_or_default().to_string();
+                return match capsule_compiler::migrated_value(&step.migration, &setting, &doc["value"]) {
+                    Some(Some(to)) => { doc["value"] = to; true }
+                    Some(None) => false,
+                    None => true,
+                };
+            }
+            for capsule in capsules_in(doc) {
+                if let Some(values) = capsule.get_mut("values").and_then(Value::as_object_mut) { capsule_compiler::migrate_own_values(&step.migration, values); }
+            }
+            true
+        });
+    }
+    let widening = capsule_compiler::widen_documents(stepped, revision, |docs| Session::from_documents(embedded::SCHEMAS, embedded::INDEX, docs));
+    if widening.widened.is_empty() || !widening.report.accepted() { return None; }
+    // A raise moves a type's bound, never a value, so each widened capsule keeps the own values it holds now.
+    let mut raised = current;
+    for (id, widened_body) in &widening.widened {
+        let held = raised.iter_mut().flat_map(|(_, doc)| capsules_in(doc)).find(|c| c["id"] == json!(id))?;
+        let values = held.get("values").cloned();
+        *held = widened_body.clone();
+        match values { Some(values) => held["values"] = values, None => { held.as_object_mut()?.remove("values"); } }
+    }
+    let texts: Vec<(String, String)> = raised.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
+    let mut checking = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&texts));
+    if !checking.check_documents(&[], revision).accepted() { return None; }
+    seed_held(&mut checking, store, revision).ok()?;
+    Some((checking, widening.widened))
+}
+/// Each held value a setting catalogue step's migration moves, as prepare moves it (REQ-0010 point 4: a value a step maps
+/// or retires is listed, never cut silently): capsules' own values as {capsule, setting, from, to}, stored values with
+/// their scope too; `to` is null for a value retired. The set's own puts, deletes, sets and resets stay as written.
+fn migration_moves(store: &impl Backend, session: &Session, change: &Value) -> Vec<Value> {
+    let own_capsules: Vec<&str> = list(&change["put"]).iter().map(|e| &e["capsule"]).chain(list(&change["delete"])).filter_map(|e| e["id"].as_str()).collect();
+    let own_values: Vec<String> = list(&change["set"]).iter().map(|e| setting_id(&e["value"])).chain(list(&change["reset"]).iter().map(setting_id)).collect();
+    let mut moves = vec![];
+    for entry in list(&change["catalogues"]) {
+        let Ok(step) = session.catalogue_revision(entry) else { continue };
+        if list(&step.migration["steps"]).is_empty() { continue; }
+        for row in store.settings().into_iter().filter(|row| !own_values.contains(&row.id)) {
+            let Ok(body) = serde_json::from_str::<Value>(&row.body) else { continue };
+            if let Some(to) = capsule_compiler::migrated_value(&step.migration, &row.setting, &body["value"]) {
+                moves.push(json!({"capsule": row.capsule, "setting": row.setting, "scope": row.scope, "from": body["value"], "to": to}));
+            }
+        }
+        for row in store.rows().capsules.into_iter().filter(|row| !own_capsules.contains(&row.id.as_str())) {
+            let Ok(body) = serde_json::from_str::<Value>(&row.body) else { continue };
+            let Some(values) = body["values"].as_object() else { continue };
+            for (setting, value) in values {
+                if let Some(to) = capsule_compiler::migrated_value(&step.migration, setting, value) {
+                    moves.push(json!({"capsule": row.id, "setting": setting, "from": value, "to": to}));
+                }
+            }
+        }
+    }
+    moves
+}
 pub fn apply_change_set(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter) -> Result<String,String> {
     let mut cache = store.take_cache();
     let result = apply_cached(store, name, text, meter, &mut cache, vec![]);
@@ -2245,16 +2328,40 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     requests: Vec<EffectRequest>) -> Result<String,String> {
     let world = ensure_cached(store, meter, cache)?;
     meter.start("check");
-    let (mut result, accepted) = cache.0.as_mut().unwrap().1.check_change_set(name, text, world.revision);
+    let (mut result, mut accepted) = cache.0.as_mut().unwrap().1.check_change_set(name, text, world.revision);
+    // ARC-0007 point 11 (the orchestrator's ruling of 23 Nov 2026): a system setting catalogue step that widens a
+    // limit-named output past the copies joined to it widens them, as a core adoption does, and is checked again.
+    let mut widened: Vec<(String, Value)> = vec![];
+    if !result.accepted() {
+        if let Some((mut session, raised)) = catalogue_step_widening(store, &cache.0.as_ref().unwrap().1, name, text, world.revision) {
+            let (again, token) = session.check_change_set(name, text, world.revision);
+            if again.accepted() { cache.0 = Some((world.revision, session)); result = again; accepted = token; widened = raised; }
+        }
+    }
     // The compiler's incremental report retains its original baseline count after advance. The store owns
     // the current source-document count, including new locale documents and deletions.
     result.documents = world.documents as usize + usize::from(!result.refusals.iter().any(|d| d.phase == capsule_compiler::Phase::Parse));
-    let payload = report(&result);
+    let mut payload = report(&result);
     meter.end();
     if !result.accepted() { return Err(payload); }
     // The compiler may accept other document kinds, but this reducer's write vocabulary is exactly a change set.
     let change: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
     if change["schema"] != "capsuleer/change-set@1" { return Err("apply_change_set requires capsuleer/change-set@1".into()); }
+    // A catalogue step's outcome lists the capsules it widened and every held value its migration moved (REQ-0010 point
+    // 4: none is cut silently); the log entry keeps each widened body, as a core adoption's does.
+    let moved = migration_moves(store, &cache.0.as_ref().unwrap().1, &change);
+    let mut logged = text.to_string();
+    if !widened.is_empty() || !moved.is_empty() {
+        let mut outcome: Value = serde_json::from_str(&payload).map_err(|e| e.to_string())?;
+        if !widened.is_empty() {
+            outcome["widened"] = json!(widened.iter().map(|(id, _)| id).collect::<Vec<_>>());
+            let mut body = change.clone();
+            body["widened"] = json!(widened.iter().map(|(_, b)| json!({"capsule": b})).collect::<Vec<_>>());
+            logged = body.to_string();
+        }
+        if !moved.is_empty() { outcome["migrated"] = json!(moved); }
+        payload = outcome.to_string();
+    }
     // Ticket 2649 (Q3): images emitted after a save are refused by R_CATALOGUE unless built against the setting catalogue
     // version this build ships, so the store saves no other, and a dry run gives the same verdict. File mode checks any.
     // A store more than one version behind is stepped by the build's refresh through each version this build released
@@ -2264,6 +2371,17 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
     let mut patch = match prepare(store,&cache.0.as_ref().unwrap().1,name,&change,accepted.as_ref()) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
+    // Each widened capsule's row takes its widened body (its migrated own values included), at its own revision: in
+    // this set's rows when the step's migration already rewrites it, else the store's row.
+    for (id, widened_body) in &widened {
+        match patch.rows.capsules.iter_mut().find(|c| &c.id == id) {
+            Some(row) => row.body = widened_body.to_string(),
+            None => match store.capsule(id) {
+                Some(row) => patch.rows.capsules.push(Capsule { body: widened_body.to_string(), ..row }),
+                None => { meter.end(); return Err(format!("widened capsule {id} has no row")); }
+            },
+        }
+    }
     // Restore the unchanged session on an advance refusal. Discard an advanced session if the database
     // commit fails, so the next call restores the old committed checkpoint.
     let (_, mut session) = cache.0.take().unwrap();
@@ -2288,7 +2406,7 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
         patch.notification = revision_update(store, patch.world.revision, image_revision);
         // Ticket 2759: the set is kept whole, with its maker, at the revision it makes, in the same transaction.
         patch.log = Some(ChangeSetLog { revision:patch.world.revision, name:name.into(), made_by:change["made_by"].to_string(),
-            saved_ms:store.now_ms(), change_set:text.into() });
+            saved_ms:store.now_ms(), change_set:logged.clone() });
         // Goal 25c: a command's effects wait for approval, tied to the revision its change set makes.
         let revision_made = patch.world.revision;
         patch.requests = requests.into_iter().map(|row| EffectRequest { revision:revision_made, ..row }).collect();

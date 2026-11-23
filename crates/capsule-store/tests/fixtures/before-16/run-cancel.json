@@ -1,0 +1,291 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "runcancel",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runcancel.job",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runcancel"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runcancel"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runcancel.job.title",
+        "intent": "Start a job and wait for a press to finish it.",
+        "description": "Cancelled while it waits, its start notice is undone and it ends cancelled; its catch takes only a timeout."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 2
+        }
+      },
+      "values": {
+        "logic.time_budget_ms": 30000
+      },
+      "flow": [
+        {
+          "from": "runcancel.job.go",
+          "exit": "next",
+          "to": "runcancel.job.begin"
+        },
+        {
+          "from": "runcancel.job.begin",
+          "exit": "next",
+          "to": "runcancel.job.hold"
+        },
+        {
+          "from": "runcancel.job.hold",
+          "exit": "next",
+          "to": "runcancel.job.end"
+        },
+        {
+          "from": "runcancel.job.hold",
+          "exit": "catch",
+          "to": "runcancel.job.end",
+          "codes": [
+            "timeout"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runcancel.job.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runcancel"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runcancel"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runcancel.job.go.title",
+        "intent": "Start on a call.",
+        "description": "The script's call trigger. One of the members of runcancel.job."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "runcancel.job",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runcancel.job.begin",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runcancel"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runcancel"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runcancel.job.begin.title",
+        "intent": "Say the job started.",
+        "description": "notify, undone by undo. One of the members of runcancel.job."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false,
+          "compensate": "runcancel.job.undo"
+        }
+      },
+      "home": {
+        "capsule": "runcancel.job",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "runcancel.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "runcancel.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runcancel.job.undo",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runcancel"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runcancel"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runcancel.job.undo.title",
+        "intent": "Say the job was undone.",
+        "description": "notify. One of the members of runcancel.job."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "runcancel.job",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "runcancel.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "runcancel.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runcancel.job.hold",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runcancel"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runcancel"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runcancel.job.hold.title",
+        "intent": "Wait for a press.",
+        "description": "Times out after twenty seconds. One of the members of runcancel.job."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "event": "gesture.press",
+          "timeout_ms": 20000
+        }
+      },
+      "home": {
+        "capsule": "runcancel.job",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runcancel.job.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runcancel"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runcancel"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runcancel.job.end.title",
+        "intent": "End the run.",
+        "description": "Returns. One of the members of runcancel.job."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "runcancel.job",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.runcancel.job.title": "job",
+    "capsule.runcancel.job.go.title": "job go",
+    "capsule.runcancel.job.begin.title": "job begin",
+    "capsule.runcancel.job.undo.title": "job undo",
+    "capsule.runcancel.job.hold.title": "job hold",
+    "capsule.runcancel.job.end.title": "job end"
+  }
+}
