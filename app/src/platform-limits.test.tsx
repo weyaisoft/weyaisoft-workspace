@@ -154,6 +154,30 @@ test('an accepted change is one set_setting by the person, with a line saying so
   await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'undo', {}, undefined, 'en-GB'))
 })
 
+test('a refused value in another row keeps the line of the change accepted before it, with its Undo', async () => {
+  run.mockImplementation(async (_address, action, args, _image, _locale, heard) => {
+    if (args?.setting !== LIST) return { content: [{ type: 'text', text: '{"revision": 15}' }] }
+    const refusal = { code: 'T_VALUE', capsule: PLATFORM, message: `platform.settings: ${LIST} ${args.value} is outside 1..249999` }
+    heard?.(new StoreRefused(JSON.stringify({ refusals: [refusal] }), refusal.message))
+    return { isError: true, content: [{ type: 'text', text: `The store refused this change: ${refusal.message}` }] }
+  })
+  render(<ImageView image={image()} pageId={SETTINGS} store={store} />)
+  const commit = (setting: string, value: string) => {
+    fireEvent.click(within(row(setting)).getByRole('button', { expanded: false }))
+    const input = within(row(setting)).getByRole('textbox', { name: say('cas.limit.new_value') })
+    fireEvent.change(input, { target: { value } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+  }
+  commit('logic.step_budget', '20000')
+  const label = say(LIMITS.find(limit => limit.id === 'logic.step_budget')!.label_key)
+  await waitFor(() => expect(within(row('logic.step_budget')).getByRole('status')).toHaveTextContent(say('cas.limit.saved', { label, value: '20,000' })))
+  commit(LIST, '250000')
+  await waitFor(() => expect(within(row(LIST)).getByRole('alert')).toBeInTheDocument())
+  const notice = within(row('logic.step_budget')).getByRole('status')
+  expect(notice).toHaveTextContent(say('cas.limit.saved', { label, value: '20,000' }))
+  expect(within(notice).getByRole('button', { name: say('cas.limit.undo') })).toBeInTheDocument()
+})
+
 test('the Map lists platform.settings beside the apps; its card counts the evidence and Open in Settings shows the section', () => {
   const drawn = image()
   render(<ImageView image={drawn} pageId={MAP} />)
