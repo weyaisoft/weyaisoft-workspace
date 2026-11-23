@@ -385,8 +385,10 @@ fn the_figures_are_the_budgets_own_thresholds() {
     let longer = items(COMPILED + 1, 74);
     assert!(run(&Image::load(compiled(Op::Map)).unwrap(), Op::Map, &longer, Budgets::None).refused.is_some());
     assert_eq!(run(&Image::load_past_ceilings(&widened(Op::Map, 4096)).unwrap(), Op::Map, &longer, Budgets::None).refused, None);
-    // The shipped loader refuses the widened image; the measurement loader still checks the rest of the schema.
-    assert!(Image::load(&widened(Op::Map, 4096)).map_or(true, |image| !image.left_out().is_empty()));
+    // Since core 35 (PR 984) the app-image schema no longer caps a declared list at 1,024 items: capc checks a declared
+    // count against the world's data.list_items (4,963 by default in catalogue 16). So the shipped loader loads the
+    // widened image whole too; the measurement loader still checks the rest of the schema.
+    assert!(Image::load(&widened(Op::Map, 4096)).is_ok_and(|image| image.left_out().is_empty()));
     let mut broken: Json = serde_json::from_slice(&widened(Op::Map, 4096)).unwrap();
     broken["capsules"]["qa.p.map.each"]["declaration"]["logic"]["op"]["component"] = json!(7);
     assert!(Image::load_past_ceilings(&serde_json::to_vec(&broken).unwrap()).is_err());
