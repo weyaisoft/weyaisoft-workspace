@@ -288,7 +288,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       let report: string | undefined
       const result = await runOperation(snapshot.address, 'set_setting', { capsule: field.capsule, setting: field.setting, value },
         undefined, field.locale ?? 'en-GB', error => { report = error.reason })
-      if (result.isError) { setNotice(undefined); throw Error(explain(report, result.content[0]?.text ?? '')) }
+      if (result.isError) throw Error(explain(report, result.content[0]?.text ?? ''))
       setAccepted(previous => new Map(previous).set(field.field, value))
       setOpened(open => open === field.field ? undefined : open)
       setNotice({ field: field.field, text: accepted, value })
