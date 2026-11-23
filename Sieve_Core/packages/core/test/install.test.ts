@@ -52,6 +52,15 @@ describe("installing Sieve's hooks", () => {
     expect(install().changed).toBe(false);
   });
 
+  it("adds a hook the session waits for, for an async event's foreground parts (--foreground, not async)", () => {
+    install();
+    const stop = (read().hooks.Stop as { hooks: { command: string; async?: boolean }[] }[]).flatMap((g) => g.hooks);
+    expect(stop).toContainEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, async: true });
+    expect(stop).toContainEqual({ type: "command", command: DEFAULT_HOOK_COMMAND.replace(` ${SIEVE_MARK}`, ` --foreground ${SIEVE_MARK}`) });
+    repoFile("hooks.json", { foreground: { Stop: ["nosuchpart"] } });
+    expect(() => install()).toThrow(/nosuchpart/);
+  });
+
   it("refuses background parts Sieve doesn't have", () => {
     repoFile("hooks.json", { background: { SessionStart: ["nosuchpart"] } });
     expect(() => install()).toThrow(/nosuchpart/);
@@ -66,7 +75,8 @@ describe("installing Sieve's hooks", () => {
     expect(settings.permissions).toEqual({ allow: ["Bash(ls)"] });
     expect(settings.hooks.SubagentStop).toEqual([other]);
     expect(settings.hooks.Stop).toContainEqual(other);
-    expect(sieveCommands("Stop")).toHaveLength(1);
+    // Stop has two of Sieve's: its async parts, and the done check the session waits for (--foreground, 2026-11-23).
+    expect(sieveCommands("Stop")).toHaveLength(2);
     expect(settings.hooks.PreToolUse).toContainEqual(other);
     expect(sieveCommands("PreToolUse")).toHaveLength(1);
   });

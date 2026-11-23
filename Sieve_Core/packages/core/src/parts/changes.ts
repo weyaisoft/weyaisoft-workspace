@@ -14,14 +14,17 @@
  *    the item the agent's words before the call name last, else "unnamed".
  * 3. Commits carry the links: when the agent runs git commit, each new commit is recorded in the state folder's
  *    links.jsonl with the items its changes were for. Recorded only: the command isn't rewritten, no git hook is
- *    installed.
+ *    installed. A commit's changes that had no item take what the commit names (its command, or the agent's words
+ *    before it): an approved item's number, or an open commitment's id (owner, 2026-11-23: most of a day's changes
+ *    had been tied to nothing, as a change was tied only when the agent named its item before each edit). The tie is
+ *    kept in the commit's line (`tied`) and in SemAtlas's links, and readChanges gives the change it.
  * A call working in another checkout of the repository (a git worktree holding the project's folder: checkout.ts) is
  * snapshotted there, with that checkout's own index and SemAtlas map, and its commits are linked the same way; its line
  * names the checkout.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { afterCommit, atlasOn, recordChange, type ChangeUnit } from "../atlas/map.js";
+import { addLinks, afterCommit, atlasOn, recordChange, type ChangeUnit } from "../atlas/map.js";
 import { checkoutFor, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
@@ -40,17 +43,26 @@ export interface FileChange {
 }
 
 export interface ItemRef {
-  /** The item's lasting id (readback.itemId), on records made from 2026-11-23. */
+  /** The item's lasting id (readback.itemId), on records made from 2026-11-23; a commitment's own id (c-...). */
   id?: string;
+  /** An approved item's number; 0 for an open commitment. */
   number: number;
   text: string;
+  /** "commitment": an open commitment from the Commitments & Tasks bucket, not a read-back's item. */
+  kind?: "commitment";
 }
+
+/** How a change's reason is named to a reader: "item 2", or "commitment c-0a1b2c3d". */
+export const itemLabel = (i: { number: number; id?: string; kind?: string }) => (i.kind === "commitment" ? `commitment ${i.id}` : `item ${i.number}`);
 
 /** Which approved item(s) a change was for. */
 export interface ChangeFor {
-  /** When the read-back was confirmed: it identifies the read-back in the session's readback.json. */
+  /** When the read-back was confirmed: it identifies the read-back in the session's readback.json ("" for a commitment alone). */
   readback_at: string;
-  /** "only item", "description" (the call named it), "reply" (the agent's words before it), "unnamed", "unnumbered". */
+  /**
+   * "only item", "description" (the call named it), "reply" (the agent's words before it), "commit" (the commit that
+   * carried it named it), "unnamed", "unnumbered".
+   */
   how: string;
   items: ItemRef[];
   note?: string;
@@ -90,8 +102,10 @@ export interface CommitLink {
   items: (ItemRef & { readback_at: string })[];
   /** The recorded changes (by tool call id) the commit carries. */
   changes: string[];
-  /** Of those, how many had no approved item. */
+  /** Of those, how many had no approved item (after the ties below). */
   without_item?: number;
+  /** Changes that had no item and took what the commit named. */
+  tied?: { change: string; readback_at: string; items: ItemRef[] }[];
 }
 
 interface Pending {
@@ -285,7 +299,8 @@ export function afterTool(
       append(join(folder, "changes.jsonl"), line);
     }
     if (pending.head !== undefined) {
-      linkCommits(config, here, root, folder, pending.head, now);
+      const said = `${String(args.command ?? "")}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
+      linkCommits(config, here, root, folder, pending.head, now, said, started + deadlineMs);
       // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
       if (atlasOn(config)) afterCommit(config, here, root, repo, after, started + deadlineMs, now, checkout.key);
     }
@@ -350,30 +365,74 @@ function itemFor(config: Config, folder: string, description: string, transcript
 
 // ------------------------------------------------------------------------------------------------ commits
 
-function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string): void {
+/**
+ * The reasons a text names: the numbers of the session's open read-back's approved items it mentions
+ * (changes.item_ref), and the ids of open commitments it mentions (records.commitment_ref). A read-back the owner has
+ * moved on from, a number it doesn't approve and a commitment that isn't outstanding name nothing.
+ */
+export function namedReasons(config: Config, root: string, folder: string, text: string): { readback_at: string; items: ItemRef[] } {
+  const items: ItemRef[] = [];
+  let at = "";
+  const state = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
+  const last = state.confirmed.at(-1);
+  if (config.settings.readback.enabled && last && !last.ended) {
+    const named = new Set(mentions(config, text).flat());
+    const session = basename(folder);
+    for (const i of approvedList(config, last.readback)) {
+      if (named.has(i.number)) items.push({ id: itemId(session, last.at, i.number), ...i });
+    }
+    if (items.length) at = last.at;
+  }
+  const ref = pattern(config, "records.commitment_ref");
+  const ids = new Set([...text.matchAll(new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`))].map((m) => m[0].toLowerCase()));
+  if (ids.size) {
+    const open = load<{ items?: { id: string; text: string; status: string }[] }>(join(root, "buckets", "commitments_tasks.json"), {}).items ?? [];
+    for (const c of open) if (c.status === "outstanding" && ids.has(c.id.toLowerCase())) items.push({ kind: "commitment", id: c.id, number: 0, text: c.text });
+  }
+  return { readback_at: at, items };
+}
+
+function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity): void {
   const after = head(project);
   if (!after || after === before) return;
   const shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
   const session = folder.split(/[\\/]/).pop() ?? "";
   const done = new Set(readLinks(root).filter((l) => l.session === session).flatMap((l) => l.changes));
   const mine = sessionChanges(folder, session).filter((c) => !c.note && c.id);
+  const named = said ? namedReasons(config, root, folder, said) : { readback_at: "", items: [] };
+  const sameItem = (a: { readback_at: string } & ItemRef, b: { readback_at: string } & ItemRef) =>
+    a.kind === "commitment" || b.kind === "commitment" ? a.id === b.id : a.readback_at === b.readback_at && a.number === b.number;
   for (const commit of shas) {
     const committed = run(project, ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative", commit]).split("\0").filter(Boolean);
     const set = new Set(committed);
     const picked = mine.filter((c) => !done.has(c.id) && (c.files ?? []).some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from))));
     for (const c of picked) done.add(c.id);
+    // Changes with no item take what the commit names.
+    const tied: NonNullable<CommitLink["tied"]> = named.items.length
+      ? picked.filter((c) => !c.for?.items.length).map((c) => ({ change: c.id, readback_at: named.readback_at, items: named.items }))
+      : [];
     const items: CommitLink["items"] = [];
-    for (const c of picked) {
-      for (const i of c.for?.items ?? []) {
-        const at = c.for?.readback_at ?? "";
-        if (!items.some((x) => x.readback_at === at && x.number === i.number)) items.push({ readback_at: at, number: i.number, text: i.text });
-      }
-    }
-    const without = picked.filter((c) => !c.for?.items.length).length;
+    const add = (at: string, i: ItemRef) => {
+      const entry = { readback_at: at, number: i.number, text: i.text, ...(i.kind ? { kind: i.kind, id: i.id } : {}) };
+      if (!items.some((x) => sameItem(x, entry))) items.push(entry);
+    };
+    for (const c of picked) for (const i of c.for?.items ?? []) add(c.for?.readback_at ?? "", i);
+    for (const t of tied) for (const i of t.items) add(t.readback_at, i);
+    const without = picked.filter((c) => !c.for?.items.length).length - tied.length;
     const subject = plainText(redact(config, run(project, ["show", "-s", "--format=%s", commit]).trim()));
     const link: CommitLink = { at: now, session, commit, subject, files: committed, items, changes: picked.map((c) => c.id) };
     if (without) link.without_item = without;
+    if (tied.length) link.tied = tied;
     append(join(root, "links.jsonl"), link);
+    // SemAtlas's links for the changes just tied, by the code ids each change touched when it was made.
+    if (tied.length && atlasOn(config)) {
+      const refs = tied.flatMap((t) => {
+        const c = picked.find((p) => p.id === t.change);
+        const ids = [...new Set((c?.units ?? []).map((u) => u.id))];
+        return c && ids.length ? [{ ids, link: { session, change: c.id, tool: c.tool, at: c.at, readback_at: t.readback_at, how: "commit", items: t.items } }] : [];
+      });
+      if (refs.length) addLinks(root, refs, until);
+    }
   }
 }
 
@@ -472,8 +531,18 @@ export function readChanges(root: string): Change[] {
     return [];
   }
   const all = sessions.flatMap((s) => sessionChanges(join(root, s), s));
+  // A change with no item that a commit tied (CommitLink.tied) is read with that tie.
+  const ties = new Map<string, { readback_at: string; items: ItemRef[] }>();
+  for (const l of readLinks(root)) for (const t of l.tied ?? []) ties.set(t.change, t);
+  for (const c of all) {
+    const t = ties.get(c.id);
+    if (t && !c.for?.items.length) c.for = { readback_at: t.readback_at, how: "commit", items: t.items };
+  }
   return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }
+
+/** Whether two folders are the same place (case aside on Windows). */
+export { samePlace };
 
 /** Every commit linked to its changes' items, oldest first. */
 export function readLinks(root: string): CommitLink[] {
@@ -487,6 +556,6 @@ export function findChanges(root: string, query: string): { changes: Change[]; l
   const matches = (i: ItemRef) => (number !== null ? i.number === number : i.text.toLowerCase().includes(q.toLowerCase()));
   return {
     changes: readChanges(root).filter((c) => c.for?.items.some(matches)),
-    links: readLinks(root).filter((l) => l.items.some(matches)),
+    links: readLinks(root).filter((l) => l.items.some((i) => i.kind !== "commitment" && matches(i))),
   };
 }

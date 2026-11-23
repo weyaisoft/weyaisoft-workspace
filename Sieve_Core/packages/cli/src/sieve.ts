@@ -10,7 +10,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import {
+  addCommitment,
   answer,
+  baseline,
+  changesScope,
+  checkRecords,
+  commitScope,
+  itemLabel,
+  prCommits,
+  reportLines,
+  type Scope,
   startedDirectly,
   checkConfig,
   codeFor,
@@ -56,6 +65,8 @@ const USAGE = [
   "  sieve test      run every pattern's and list's examples, in every layer",
   "  sieve install   write Claude Code's hooks for this project from hooks.json, and the skills Sieve ships into .claude/skills",
   "  sieve check     validate every file in every layer",
+  "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted (exit 1 when not)",
+  "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
   "  sieve setup questions                  list the questions left",
@@ -135,6 +146,32 @@ function check(project: string, env: NodeJS.ProcessEnv, print: Print): number {
   return 1;
 }
 
+/**
+ * The records check (owner, 2026-11-23): of the changes since the rules went live (or --since), or of a pull
+ * request's commits (--pr), whether each committed change has a reason and SemAtlas's links, each commit its record,
+ * and nothing is left uncommitted or committed outside a recorded call. Exit 1 when it isn't clean.
+ */
+function recordsCheck(project: string, env: NodeJS.ProcessEnv, config: Config, args: string[], print: Print): number {
+  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const value = (flag: string) => (args.indexOf(flag) >= 0 ? (args[args.indexOf(flag) + 1] ?? "") : undefined);
+  const pr = value("--pr");
+  let scope: Scope;
+  if (pr !== undefined) {
+    const shas = pr ? prCommits(project, pr.replace(/^#/, "")) : null;
+    if (!shas) {
+      print(`sieve check --records: couldn't read pull request ${pr || "(no number)"}'s commits (gh pr view, then this checkout's own).`);
+      return 1;
+    }
+    scope = commitScope(config, root, shas, project, `pull request ${pr}`);
+  } else {
+    const since = value("--since") || baseline(root);
+    scope = changesScope(root, project, readChanges(root).filter((c) => c.at > since), `the changes since ${since}`);
+  }
+  const report = checkRecords(config, root, scope);
+  for (const line of reportLines(report)) print(line);
+  return report.clean ? 0 : 1;
+}
+
 function explain(config: Config, prefix: string, print: Print): number {
   const lines = explainConfig(config, prefix).filter((line) => prefix || line.layer !== "core");
   for (const line of lines) print(`${line.path} = ${line.value} (${line.layer})`);
@@ -198,7 +235,7 @@ function changeLine(change: Change): string {
   if (change.for) {
     const at = `read-back ${change.for.readback_at}`;
     item = change.for.items.length
-      ? `${change.for.items.map((i) => `item ${i.number}: ${i.text}`).join("; ")} (${at})`
+      ? `${change.for.items.map((i) => `${itemLabel(i)}: ${i.text}`).join("; ")} (${change.for.readback_at ? at : change.for.how})`
       : `${change.for.how === "unnumbered" ? "an unnumbered read-back" : "approved items, none named"} (${at})`;
     if (change.for.note) item += ` [${change.for.note}]`;
   }
@@ -295,7 +332,7 @@ function unitsCommand(project: string, env: NodeJS.ProcessEnv, config: Config, f
 }
 
 function linkLine(link: CommitLink): string {
-  const items = link.items.map((i) => `item ${i.number}: ${i.text}`).join("; ") || "no approved item";
+  const items = link.items.map((i) => `${itemLabel(i)}: ${i.text}`).join("; ") || "no approved item";
   return `commit ${link.commit} ${link.subject}\n    files: ${link.files.join(", ")}\n    -> ${items}`;
 }
 
@@ -509,13 +546,13 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "commitment"].includes(command ?? "")) {
     if (!command) return (print(USAGE), 2);
     // An extension's command gets everything after its word, its own flags included; only --project is Sieve's.
     const own = args.filter((a, i) => a !== "--project" && args[i - 1] !== "--project");
     return extensionWord(project, env, command, own.slice(own.indexOf(command) + 1), print);
   }
-  if (command === "check") return check(project, env, print);
+  if (command === "check" && !args.includes("--records")) return check(project, env, print);
   if (command === "extensions") return extensions(project, env, words.slice(1), print);
   let config: Config;
   try {
@@ -523,6 +560,14 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   } catch (error) {
     print(`sieve: ${(error as Error).message}`);
     return 1;
+  }
+  if (command === "check") return recordsCheck(project, env, config, args, print);
+  if (command === "commitment") {
+    const text = words.slice(2).join(" ").trim();
+    if (words[1] !== "add" || !text) return (print(USAGE), 2);
+    const id = addCommitment(env.SIEVE_STATE || resolve(project, config.settings.state_dir), text);
+    print(`sieve commitment: filed ${id} as an open commitment (Commitments & Tasks): ${text}`);
+    return 0;
   }
   if (command === "explain") return explain(config, prefix, print);
   if (command === "rules") return rules(project, env, config, print);

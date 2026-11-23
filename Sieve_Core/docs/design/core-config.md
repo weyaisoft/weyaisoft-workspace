@@ -195,7 +195,14 @@ matching words or meaning. The core should record the link when the change is ma
    is for (in the call's description), and Sieve checks that the item exists and is approved.
 3. **The commit carries them.** Sieve adds the item ids to the commit message, so the link survives in Git and anyone
    can see it. (Built 2026-11-21 as a record only: each commit and its items go into `.sieve/state/links.jsonl`; the
-   brief for the work said not to rewrite the agent's command or install git hooks.)
+   brief for the work said not to rewrite the agent's command or install git hooks.) Since 2026-11-23 (owner: "there
+   needs to be new rules and enforcement to prevent these failings", after most of a day's changes were found tied to
+   nothing), a commit's changes with no item take what the commit names (its command, or the agent's words before it):
+   an approved item's number, or an open commitment's id, filed with `sieve commitment add` for a fault found along the
+   way. The core rule `reason_per_commit` stops a commit whose changes would stay without a reason; `merge_when_clean`
+   stops `gh pr merge` until the pull request's records are clean; `done_means_checked` sends a reply that says work is
+   done back (once) while the session's records aren't clean. The check itself is `sieve check --records`
+   (`parts/records.ts`).
 4. **SemAtlas carries them forward.** The change's code id follows the code through renames and moves, so "where is
    decision X now" is a lookup, not a search.
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.

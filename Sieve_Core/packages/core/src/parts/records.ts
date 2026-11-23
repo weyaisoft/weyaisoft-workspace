@@ -1,0 +1,348 @@
+/**
+ * The records check and the rules that enforce it (owner, 2026-11-23: "there needs to be new rules and enforcement to
+ * prevent these failings", after most of a day's changes were found tied to no approved item and work was called done
+ * once its tests passed, without its records being looked at).
+ *
+ * The check: of the changes in scope, each committed one has a reason (an approved item or an open commitment) and,
+ * where it touched code SemAtlas knows, SemAtlas's links; each commit in scope has its record (links.jsonl); no work is
+ * left uncommitted; no change was committed outside a recorded commit. Changes recorded before the rules went live
+ * (records-baseline.json, written the first time they run in a repo) are left out; so are undos in a worktree, work
+ * put back since (its files are as they were, with no commit since), and work in a worktree that is gone without a
+ * commit (thrown away).
+ *
+ * The rules, each switched off by its id in a layer's rules.json:
+ * - reason_per_commit (before a git commit): stopped while the session's uncommitted changes it would carry have no
+ *   reason and the commit (its command, or the agent's words before it) names none (changes.ts ties what it names).
+ * - merge_when_clean (before gh pr merge): stopped until the pull request's commits are clean.
+ * - done_means_checked (a foreground Stop hook): a reply saying work is done is sent back while the session's records
+ *   since the last clean check aren't clean; when Claude Code says the turn already went back once
+ *   (stop_hook_active), it is reported instead, so a turn is never sent back twice.
+ */
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { basename, join } from "node:path";
+import { atlasOn, loadLinks } from "../atlas/map.js";
+import { checkoutFor } from "../checkout.js";
+import { pattern, type Config } from "../config.js";
+import { run } from "../repo.js";
+import { load, save } from "../state.js";
+import { lastAgentText, lastReply } from "../transcript.js";
+import { namedReasons, readChanges, readLinks, samePlace, undoes, type Change } from "./changes.js";
+import { commandDir } from "./rulecheck.js";
+
+export interface Scope {
+  /** What the scope is, for the report: "pull request 447", "this session since 2026-11-23T18:00". */
+  label: string;
+  /** Committed changes: each needs a reason and, for code, SemAtlas's links. */
+  committed: Change[];
+  /** Commits in scope with no record. */
+  unrecorded: { commit: string; subject: string }[];
+  /** Work left uncommitted, by checkout: the files. */
+  uncommitted: { checkout: string; files: string[] }[];
+  /** Changes committed outside any recorded commit. */
+  outside: { change: Change; commit: string }[];
+}
+
+export interface Report {
+  label: string;
+  clean: boolean;
+  counts: { committed: number; with_reason: number; with_code: number; code_linked: number; unrecorded: number; uncommitted: number; outside: number };
+  problems: string[];
+}
+
+const short = (sha: string) => sha.slice(0, 8);
+const filesOf = (c: Change) => (c.files ?? []).map((f) => f.path).join(", ") || "no files";
+
+/** Whether a rule is on in this repo: present in the merged rules and not switched off. */
+export const ruleOn = (config: Config, id: string) => {
+  const rule = (config.rules.rules ?? []).find((r) => r.id === id);
+  return !!rule && rule.enabled !== false;
+};
+
+/** When the rules went live in this repo: written the first time they run, so earlier work isn't judged. */
+export function baseline(root: string, now = new Date().toISOString()): string {
+  const file = join(root, "records-baseline.json");
+  const known = load<{ at?: string }>(file, {});
+  if (known.at) return known.at;
+  save(file, { at: now });
+  return now;
+}
+
+/** Files of `files` that differ from HEAD in a checkout's project folder (changed, staged, or new), or null outside git. */
+function differing(dir: string, files: string[]): Set<string> | null {
+  if (!files.length) return new Set();
+  try {
+    const out = run(dir, ["-c", "core.quotepath=false", "status", "--porcelain", "-z", "--untracked-files=all", "--", ...files]);
+    const words = out.split("\0").filter(Boolean);
+    const top = run(dir, ["rev-parse", "--show-prefix"]).trim();
+    const got = new Set<string>();
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i] as string;
+      const path = w.slice(3);
+      if (w[0] === "R" || w[0] === "C") i++; // a rename's old path follows
+      got.add(top && path.startsWith(top) ? path.slice(top.length) : path);
+    }
+    return got;
+  } catch {
+    return null;
+  }
+}
+
+/** Commits since a time that touched any of the files, in a checkout's project folder. */
+function commitsSince(dir: string, at: string, files: string[]): string[] {
+  if (!files.length) return [];
+  try {
+    return run(dir, ["log", "--format=%H", `--since=${at}`, "--", ...files]).split(/\r?\n/).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The scope of some recorded changes: which were committed in a recorded commit, which are still uncommitted in their
+ * checkout, and which went into a commit outside any recorded call. `project` is the main checkout's project folder.
+ */
+export function changesScope(root: string, project: string, changes: Change[], label: string): Scope {
+  const links = readLinks(root);
+  const linked = new Set(links.flatMap((l) => l.changes));
+  const recorded = new Set(links.map((l) => l.commit));
+  const undone = undoes(readChanges(root));
+  const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [] };
+  const left = new Map<string, Set<string>>();
+  for (const c of changes) {
+    if (c.note || !c.id || undone.has(c.id)) continue;
+    if (linked.has(c.id)) {
+      scope.committed.push(c);
+      continue;
+    }
+    const dir = c.checkout ?? project;
+    if (!existsSync(dir)) continue; // a worktree gone without a commit: the work was thrown away
+    const files = (c.files ?? []).map((f) => f.path);
+    const now = differing(dir, files);
+    if (now === null) continue;
+    const still = files.filter((f) => now.has(f));
+    if (still.length) {
+      const key = c.checkout ? dir : project;
+      const set = left.get(key) ?? new Set<string>();
+      for (const f of still) set.add(f);
+      left.set(key, set);
+      continue;
+    }
+    // Its files are as HEAD has them: put back since (no commit since), or committed outside a recorded call.
+    const since = commitsSince(dir, c.at, files).filter((sha) => !recorded.has(sha));
+    if (since.length) scope.outside.push({ change: c, commit: since.at(-1) as string });
+  }
+  for (const [checkout, files] of left) scope.uncommitted.push({ checkout, files: [...files] });
+  return scope;
+}
+
+/** The scope of a session's changes since a time. */
+export function sessionScope(root: string, folder: string, project: string, since: string): Scope {
+  const session = basename(folder);
+  const changes = readChanges(root).filter((c) => c.session === session && c.at > since);
+  return changesScope(root, project, changes, `this session's changes since ${since}`);
+}
+
+/** The scope of some commits: each needs its record, and the changes their records carry are checked. */
+export function commitScope(_config: Config, root: string, shas: string[], project: string, label = "these commits"): Scope {
+  const links = readLinks(root);
+  const all = readChanges(root);
+  const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [] };
+  const seen = new Set<string>();
+  for (const sha of shas) {
+    const link = links.find((l) => l.commit === sha);
+    if (!link) {
+      let subject = "";
+      try {
+        subject = run(project, ["show", "-s", "--format=%s", sha]).trim();
+      } catch {
+        // the commit isn't here: it is named by its id alone
+      }
+      scope.unrecorded.push({ commit: sha, subject });
+      continue;
+    }
+    for (const c of all) if (link.changes.includes(c.id) && !seen.has(c.id)) (seen.add(c.id), scope.committed.push(c));
+  }
+  return scope;
+}
+
+/** The records check of a scope. */
+export function checkRecords(config: Config, root: string, scope: Scope): Report {
+  const problems: string[] = [];
+  const refs = atlasOn(config) ? new Set(Object.values(loadLinks(root)).flatMap((rs) => rs.map((r) => r.change))) : null;
+  let withReason = 0;
+  let withCode = 0;
+  let linkedCode = 0;
+  for (const u of scope.unrecorded) {
+    problems.push(`commit ${short(u.commit)}${u.subject ? ` (${u.subject})` : ""} has no record: it was made outside a recorded call, so its changes have no reason`);
+  }
+  for (const c of scope.committed) {
+    if (!c.diff) problems.push(`change ${c.id} (${filesOf(c)}) has no diff`);
+    const reasoned = !!c.for?.items.length;
+    if (reasoned) withReason++;
+    else problems.push(`change ${c.id} (${c.tool}: ${filesOf(c)}) has no reason: its commit named no approved item or open commitment`);
+    if (refs && c.units?.length) {
+      withCode++;
+      if (refs.has(c.id)) linkedCode++;
+      else if (reasoned) problems.push(`change ${c.id} (${filesOf(c)}) touched code, but SemAtlas has no link for it`);
+    } else if (refs && c.units_note && reasoned) {
+      problems.push(`change ${c.id} (${filesOf(c)}) has no code ids, so SemAtlas couldn't link it: ${c.units_note}`);
+    }
+  }
+  for (const u of scope.uncommitted) problems.push(`work left uncommitted in ${u.checkout}: ${u.files.join(", ")}`);
+  for (const o of scope.outside) {
+    problems.push(`change ${o.change.id} (${filesOf(o.change)}) was committed in ${short(o.commit)} outside a recorded commit, so it has no reason`);
+  }
+  return {
+    label: scope.label,
+    clean: problems.length === 0,
+    counts: {
+      committed: scope.committed.length,
+      with_reason: withReason,
+      with_code: withCode,
+      code_linked: linkedCode,
+      unrecorded: scope.unrecorded.length,
+      uncommitted: scope.uncommitted.reduce((n, u) => n + u.files.length, 0),
+      outside: scope.outside.length,
+    },
+    problems,
+  };
+}
+
+/** The report as lines for the owner or the agent. */
+export function reportLines(report: Report): string[] {
+  const n = report.counts;
+  const head = `Records of ${report.label}: ${report.clean ? "clean" : `${report.problems.length} problem${report.problems.length === 1 ? "" : "s"}`}. ${n.committed} committed change${n.committed === 1 ? "" : "s"}, ${n.with_reason} with a reason; ${n.with_code} touched code, ${n.code_linked} linked in SemAtlas; ${n.unrecorded} commit${n.unrecorded === 1 ? "" : "s"} with no record; ${n.uncommitted} file${n.uncommitted === 1 ? "" : "s"} uncommitted; ${n.outside} committed outside a recorded commit.`;
+  return [head, ...report.problems.map((p) => `- ${p}`)];
+}
+
+/**
+ * The commits a pull request carries: with its number, GitHub's answer (gh pr view); else, or when gh can't answer,
+ * the commits the command's checkout has that its default branch doesn't. Null when neither is known.
+ */
+export function prCommits(dir: string, number: string | null): string[] | null {
+  if (number) {
+    try {
+      const out = execFileSync("gh", ["pr", "view", number, "--json", "commits", "-q", ".commits[].oid"], {
+        cwd: dir,
+        encoding: "utf8",
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+      const shas = out.split(/\r?\n/).filter(Boolean);
+      if (shas.length) return shas;
+    } catch {
+      // gh isn't there, isn't signed in, or this isn't a GitHub repository: the checkout's own commits instead
+    }
+  }
+  for (const ref of ["origin/HEAD", "origin/main", "origin/master", "@{upstream}"]) {
+    try {
+      const base = run(dir, ["merge-base", "HEAD", ref]).trim();
+      const shas = run(dir, ["rev-list", "--reverse", `${base}..HEAD`]).split(/\r?\n/).filter(Boolean);
+      return shas.length ? shas : null;
+    } catch {
+      // not there: the next one
+    }
+  }
+  return null;
+}
+
+/** The session's uncommitted changes in a checkout that have no reason (since the rules went live). */
+function untiedHere(root: string, folder: string, project: string, checkout: string, since: string): Change[] {
+  const session = basename(folder);
+  const mine = readChanges(root).filter((c) => c.session === session && c.at > since && samePlace(c.checkout ?? project, checkout));
+  const scope = changesScope(root, project, mine, "");
+  const left = new Set(scope.uncommitted.flatMap((u) => u.files));
+  return mine.filter((c) => !c.for?.items.length && !scope.committed.includes(c) && (c.files ?? []).some((f) => left.has(f.path)));
+}
+
+/** PreToolUse: the reason to stop a commit or a merge, or null. */
+export function beforeTool(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, now = new Date().toISOString()): string | null {
+  // Written before the first call the rules see, whatever its tool, so that call's change is judged.
+  const since = baseline(root, now);
+  const tool = String(input.tool_name ?? "");
+  if (tool !== "Bash" && tool !== "PowerShell") return null;
+  const command = String(((input.tool_input ?? {}) as Record<string, unknown>).command ?? "");
+  const commits = ruleOn(config, "reason_per_commit") && pattern(config, "changes.git_commit").test(command);
+  const merges = ruleOn(config, "merge_when_clean") && pattern(config, "records.pr_merge").test(command);
+  if (!commits && !merges) return null;
+  const dir = commandDir(command, String(input.cwd ?? project));
+  const checkout = checkoutFor(project, dir);
+  if (commits) {
+    const untied = untiedHere(root, folder, project, checkout.project, since);
+    if (untied.length) {
+      const said = `${command}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
+      if (!namedReasons(config, root, folder, said).items.length) {
+        const lines = untied.map((c) => `- change ${c.id} (${c.tool}: ${filesOf(c)})`);
+        return [
+          "Sieve stopped this commit (reason_per_commit: every change has a reason). These uncommitted changes of this session are tied to no approved item and no open commitment:",
+          ...lines,
+          "Name what they are for in the commit message: the approved item (\"item 2\") of the read-back the owner confirmed, or an open commitment's id (c-...). For a fault found along the way, file it first with `sieve commitment add \"<what it fixes>\"` and name the id it prints. If the rule is wrong here, ask the owner.",
+        ].join("\n");
+      }
+    }
+  }
+  if (merges) {
+    const number = /\bgh\s+pr\s+merge\s+(?:[^\n;&|]*?\s)?#?(\d+)\b/.exec(command)?.[1] ?? null;
+    const shas = prCommits(dir, number);
+    if (!shas) {
+      return "Sieve stopped this merge (merge_when_clean): it couldn't tell which commits the pull request carries (gh couldn't say, and the checkout has none its default branch lacks). Run the merge from the pull request's checkout, or name the pull request's number. If the rule is wrong here, ask the owner.";
+    }
+    const report = checkRecords(config, root, commitScope(config, root, shas, checkout.project, number ? `pull request ${number}` : "the branch's commits"));
+    if (!report.clean) {
+      return [
+        "Sieve stopped this merge (merge_when_clean: no merge until the records are clean).",
+        ...reportLines(report),
+        "Fix them first: a commit with no record or a change with no reason is committed again naming its item or open commitment. If the rule is wrong here, ask the owner.",
+      ].join("\n");
+    }
+  }
+  return null;
+}
+
+/** The sentences of a reply that claim work is done (records.claims_done); questions and quoted words aren't claims. */
+export function doneClaims(config: Config, reply: string): string[] {
+  const claim = pattern(config, "records.claims_done");
+  return reply
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`[^`\n]*`/g, "…")
+    .replace(/[*_]/g, "")
+    .replace(/"[^"\n]*"|“[^”\n]*”/g, "…")
+    .split(/\r?\n|(?<=[.!?])\s+/)
+    .map((s) => s.replace(/^\s*(?:[-•]|\d+\.)\s+/, "").trim())
+    .filter((s) => s && !s.endsWith("?") && claim.test(s));
+}
+
+/** Stop (foreground): the reply's done claim against the session's records; { block } sends the turn back. */
+export function onStop(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, now = new Date().toISOString()): string | { block: string } | undefined {
+  if (!ruleOn(config, "done_means_checked")) return undefined;
+  const reply = typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner"));
+  const claims = doneClaims(config, reply);
+  if (!claims.length) return undefined;
+  const file = join(folder, "records.json");
+  const state = load<{ clean_at?: string }>(file, {});
+  const start = baseline(root, now);
+  const since = state.clean_at && state.clean_at > start ? state.clean_at : start;
+  const report = checkRecords(config, root, sessionScope(root, folder, project, since));
+  if (report.clean) {
+    save(file, { clean_at: now });
+    return undefined;
+  }
+  const text = [
+    `Sieve (done_means_checked: nothing is done until it's checked on real use): your reply says "${claims[0]}", but the records of this work aren't clean.`,
+    ...reportLines(report),
+    "Fix them (commit the work naming its approved item or open commitment; `sieve check --records` shows the whole report), then say what is done and what isn't.",
+  ].join("\n");
+  return input.stop_hook_active === true ? text : { block: text };
+}
+
+/** Files an open commitment of the agent's (Commitments & Tasks), and returns its id. */
+export function addCommitment(root: string, text: string, now = new Date().toISOString(), session = "sieve-cli"): string {
+  const path = join(root, "buckets", "commitments_tasks.json");
+  const items = load<{ items?: unknown[] }>(path, {}).items ?? [];
+  const id = `c-${createHash("sha1").update(`${text}\n${now}`).digest("hex").slice(0, 8)}`;
+  const item = { id, text, status: "outstanding", who: "agent", source: { session, role: "agent", at: now }, history: [{ at: now, status: "outstanding", session }] };
+  save(path, { items: [...items, item] });
+  return id;
+}

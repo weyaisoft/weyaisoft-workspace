@@ -104,7 +104,8 @@ export interface LinkRef {
   at: string;
   readback_at: string;
   how: string;
-  items: { id?: string; number: number; text: string }[];
+  /** Approved items, and open commitments (kind "commitment", number 0, id c-...) a commit tied the change to. */
+  items: { id?: string; number: number; text: string; kind?: "commitment" }[];
 }
 
 export const atlasOn = (config: Config) => config.settings.atlas?.enabled === true;
@@ -859,23 +860,31 @@ export function recordChange(
     markTests(config, map);
     saveMap(root, map, checkout);
     if (link && got.units.length) {
-      // Links are shared by every checkout's map, so they have a lock of their own.
-      const done = lock(root, until, "lock-links");
-      if (done) {
-        try {
-          const all = loadLinks(root);
-          for (const id of new Set(got.units.map((u) => u.id))) all[id] = [...(all[id] ?? []), link];
-          save(linksFile(root), { schema: SCHEMA, ids: all });
-        } finally {
-          done();
-        }
-      } else got.note = [got.note, "the links were busy for the hook's whole time limit, so this change's link to its item wasn't kept"].filter(Boolean).join("; ");
+      const busy = addLinks(root, [{ ids: [...new Set(got.units.map((u) => u.id))], link }], until);
+      if (busy) got.note = [got.note, busy].filter(Boolean).join("; ");
     }
     log(root, { at: now, event: "change", ...(checkout ? { checkout } : {}), from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
     const notes = [note, got.note].filter(Boolean).join("; ");
     return { units: got.units, ...(notes ? { note: notes } : {}) };
   } finally {
     release();
+  }
+}
+
+/**
+ * Links added under the code ids given (a change tied to its items as it is made, or later by the commit that carried
+ * it). Links are shared by every checkout's map, so they have a lock of their own; a note when it stayed busy.
+ */
+export function addLinks(root: string, refs: { ids: string[]; link: LinkRef }[], until: number): string | undefined {
+  const done = lock(root, until, "lock-links");
+  if (!done) return "the links were busy for the hook's whole time limit, so this change's link to its item wasn't kept";
+  try {
+    const all = loadLinks(root);
+    for (const { ids, link } of refs) for (const id of ids) all[id] = [...(all[id] ?? []), link];
+    save(linksFile(root), { schema: SCHEMA, ids: all });
+    return undefined;
+  } finally {
+    done();
   }
 }
 

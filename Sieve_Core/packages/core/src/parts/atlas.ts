@@ -17,7 +17,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Config } from "../config.js";
 import { load, save } from "../state.js";
 import { findRepo } from "../repo.js";
-import { readChanges, snapshot, undoes, workIsHere } from "./changes.js";
+import { itemLabel, readChanges, snapshot, undoes, workIsHere } from "./changes.js";
 import { checkoutFor } from "../checkout.js";
 import {
   adoptFromCheckouts,
@@ -159,6 +159,7 @@ const HOW: Record<string, string> = {
   "only item": "the read-back's only approved item",
   description: "named in the call's description",
   reply: "named in the agent's words before the call",
+  commit: "named by the commit that carried it",
 };
 
 const label = (e: { kind: string; name: string }) => (e.kind === "file" ? `the file ${e.name}` : `${e.kind} ${e.name}`);
@@ -257,11 +258,11 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
     const byItem = new Map<string, { item: string; readback: string; refs: LinkRef[] }>();
     for (const ref of refs) {
       for (const item of ref.items) {
-        const k = `${ref.readback_at}\0${item.number}`;
+        const k = item.kind === "commitment" ? `${item.id}` : `${ref.readback_at}\0${item.number}`;
         const seenKey = `${id}\0${k}`;
         if (shown.has(seenKey)) continue;
         if (!fresh.includes(seenKey)) fresh.push(seenKey);
-        const seen = byItem.get(k) ?? { item: `item ${item.number}: "${item.text}"`, readback: ref.readback_at, refs: [] };
+        const seen = byItem.get(k) ?? { item: `${itemLabel(item)}: "${item.text}"`, readback: ref.readback_at, refs: [] };
         if (!seen.refs.some((r) => r.change === ref.change && r.session === ref.session)) seen.refs.push(ref);
         byItem.set(k, seen);
       }
@@ -271,7 +272,8 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
       : `${label(what)} [id ${id}]`;
     for (const { item, readback, refs: rs } of byItem.values()) {
       const sources = rs.map((r) => `change ${r.change} (${r.tool}, ${r.at}, session ${r.session}; ${HOW[r.how] ?? r.how})`).join("; ");
-      lines.push(`- ${who}: ${item}, from the read-back confirmed ${readback}; linked by ${sources}`);
+      const from = readback ? `, from the read-back confirmed ${readback}` : ", an open commitment";
+      lines.push(`- ${who}: ${item}${from}; linked by ${sources}`);
     }
   }
   if (!lines.length) return "";

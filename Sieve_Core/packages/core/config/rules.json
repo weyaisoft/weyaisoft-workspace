@@ -108,6 +108,45 @@
       ]
     },
     {
+      "id": "reason_per_commit",
+      "what": "Every change has a reason: a git commit is stopped while the session's uncommitted changes it would carry are tied to neither an approved item nor an open commitment and the commit (its command, or the agent's words before it) names neither. What it names ties those changes, in the change record and in SemAtlas's links. A fault found mid-work is filed as an open commitment first (sieve commitment add).",
+      "source": "owner, 2026-11-23 (read-back item 3, after most of a day's changes were found tied to nothing: \"there needs to be new rules and enforcement to prevent these failings\")",
+      "moments": [
+        "before_tool",
+        "after_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "changes.git_commit",
+        "changes.item_ref",
+        "records.commitment_ref"
+      ]
+    },
+    {
+      "id": "merge_when_clean",
+      "what": "No merge until the records are clean: gh pr merge is stopped until every commit of the pull request has its record, and each of their changes has a reason and, for code, SemAtlas's links.",
+      "source": "owner, 2026-11-23 (read-back item 3)",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "records.pr_merge"
+      ]
+    },
+    {
+      "id": "done_means_checked",
+      "what": "Nothing is done until it is checked on real use: a reply that says work is done, fixed, merged or working is sent back while the records of the session's work since the last clean check aren't clean (a change with no reason, code with no SemAtlas link, a commit with no record, work left uncommitted). Passing tests alone don't make it done. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead.",
+      "source": "owner, 2026-11-23 (read-back item 3, after work called done kept turning out partly done)",
+      "moments": [
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "records.claims_done"
+      ]
+    },
+    {
       "id": "skill_for_pptx",
       "what": "Work on PowerPoint (.pptx) files uses the pptx skill: a file tool writing a .pptx is stopped, and a shell command naming one is warned about, until the pptx skill (or a plugin's pptx skill) has been used in the session. Off unless the owner switches it on (the app's Rules page, or \"enabled\": true for this id in a layer's rules.json).",
       "source": "owner, 2026-11-21 (skills read-back, item 1: \"a rule can require an allowed skill for certain work (e.g. edits to .pptx need the pptx skill), using rules.json checks; off unless the owner switches it on\")",
@@ -507,6 +546,56 @@
         "git show HEAD",
         "echo commit",
         "git status"
+      ]
+    },
+    "records.commitment_ref": {
+      "what": "An open commitment named by its id (the Commitments & Tasks bucket's c- ids), in a commit or the agent's words before it.",
+      "regex": "\\bc-[0-9a-f]{8}\\b",
+      "flags": "i",
+      "must_match": [
+        "git commit -m 'fix the stale link (c-43017ec2)'",
+        "For c-0a1b2c3d: done"
+      ],
+      "must_not_match": [
+        "abc-43017ec2x",
+        "c-123",
+        "docs-current"
+      ]
+    },
+    "records.pr_merge": {
+      "what": "A shell command that merges a pull request with GitHub's CLI.",
+      "regex": "\\bgh\\s+pr\\s+merge\\b",
+      "flags": "",
+      "must_match": [
+        "gh pr merge 447 --merge",
+        "cd x && gh pr merge --squash"
+      ],
+      "must_not_match": [
+        "gh pr view 447",
+        "gh pr create --title merge",
+        "git merge main"
+      ]
+    },
+    "records.claims_done": {
+      "what": "A sentence of the agent's reply saying work is done, fixed, merged, built or working. Not a claim: what is still to come, conditions, negations (\"isn't merged\"), and questions (left out before the pattern).",
+      "regex": "(?<!\\b(?:whether|if|once|until|unless|when|after|before|should|will|would|could|not|can't say|confirm|verify|check|see)\\b[^.!?\\n]{0,40})(?:\\b(?:I|we)(?:'ve| have)? (?:now |just |also )?(?:fixed|finished|completed|built|merged|shipped|implemented)\\b|(?:\\b(?:is|are|was|were)|'s|'re)(?: now| all| both| also)? (?:done|fixed|working|finished|complete|merged|built|in place|live)\\b|\\b(?:now works|works now|all working)\\b|^(?:done|fixed|all done|merged)\\b[.!:]?)",
+      "flags": "i",
+      "must_match": [
+        "Both fixes you approved are merged, and so are the two faults.",
+        "I've fixed the stale link.",
+        "The judge is now working.",
+        "It's done.",
+        "Done.",
+        "Search by meaning works now on both question sets."
+      ],
+      "must_not_match": [
+        "The fix isn't merged yet.",
+        "It is not done.",
+        "Once the tests pass, it will be merged.",
+        "I'll check whether it is working.",
+        "When it's done I'll report back.",
+        "Main passes all 732 tests.",
+        "Still to do: the merge."
       ]
     },
     "readback.mark": {

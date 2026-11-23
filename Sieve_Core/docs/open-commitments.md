@@ -584,6 +584,29 @@
             rule with `rulecheck.ts::covered` among its code: the right unit is printed for 23/24 (was 22) and 30/30.
             Not measured: how often an agent picks through a config entry. Not done: the chain filled for past work; descriptions of units in other checkouts (git
             worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
+- [x] Rules and enforcement against work called done that wasn't (owner, 2026-11-23: "there needs to be new rules and
+      enforcement to prevent these failings"; confirmed read-back items 1-3). Found that day: of 329 changes since noon,
+      about 250 were tied to no approved item (a change was tied only when the agent named its item before each edit,
+      and it mostly didn't; faults fixed without asking had nothing to tie to), and work was reported done once its
+      tests passed, without its records being checked. Built (`parts/records.ts`, test first, `records.test.ts` 14):
+      1. A commit's changes with no item take what the commit names (its command or the agent's words before it): an
+         approved item's number or an open commitment's id (`changes.ts::namedReasons`), kept in its line of
+         links.jsonl (`tied`), given to the change by readChanges, and added to SemAtlas's links. `sieve commitment
+         add "<what>"` files an open commitment for a fault found along the way.
+      2. `sieve check --records [--since <time> | --pr <number>]`: of committed changes, each has a reason and, where
+         SemAtlas took code ids, its links; each commit in scope has its record; nothing is left uncommitted or committed
+         outside a recorded commit. Work before the rules went live (`records-baseline.json`), undos, work put back and
+         worktrees thrown away are left out. On the real records: pull request #447, 28 of its 29 changes have no reason;
+         the changes since noon, 241 problems. Both are the failing the rules now stop.
+      3. Core rules: `reason_per_commit` stops a commit whose session changes would stay without a reason;
+         `merge_when_clean` stops `gh pr merge` until the pull request's commits are clean (gh pr view for the commits,
+         else the checkout's own); `done_means_checked` sends back a reply that says work is done while the session's
+         records since the last clean check aren't clean, from a new foreground Stop hook (`hooks.json` "foreground",
+         installed with `--foreground`; the rest of Stop stays in the background), once per reply (Claude Code's
+         stop_hook_active), then reported. CLAUDE.md gains "done means checked on real use" and "no mechanism may rely
+         on the agent remembering". Each rule is switched off by its id in a layer's rules.json.
+      This pull request's own changes were recorded before the rules went live here, so they carry no reasons; the
+      next piece of work is the live check of all three on the agent's own session.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
