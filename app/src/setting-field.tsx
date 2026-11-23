@@ -158,7 +158,7 @@ export interface SettingEdits {
   // leaves at the foot of the page, with Undo and History. Both live here, so a live update's redraw keeps them.
   opened?: string
   open: (field?: string) => void
-  notice?: { field: string; text: string }
+  notice?: { field: string; text: string; value: number }
   // Each limit's accepted value, shown until the store's next image carries it (an own value of platform.settings comes
   // with the image the store emits after the change), then let go.
   accepted: ReadonlyMap<string, number>
@@ -280,7 +280,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
   }
   return {
     store, pending, errors, spoken, drafts, saving, holding, opened, notice, accepted,
-    open: field => { setOpened(field); setNotice(undefined) },
+    open: field => setOpened(field),
     release: field => setAccepted(previous => without(previous, field)),
     // One change set through the same set_setting the agent's tool makes, made by the person; the store's report of a
     // refusal is kept from the call (heard) so the field can say which app keeps more.
@@ -291,7 +291,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       if (result.isError) { setNotice(undefined); throw Error(explain(report, result.content[0]?.text ?? '')) }
       setAccepted(previous => new Map(previous).set(field.field, value))
       setOpened(open => open === field.field ? undefined : open)
-      setNotice({ field: field.field, text: accepted })
+      setNotice({ field: field.field, text: accepted, value })
     }),
     undoLast: field => write(field, undefined, '', async snapshot => {
       setNotice(undefined)
@@ -520,7 +520,8 @@ function LimitRow({ v, field }: { v: RendererView; field: BoundSetting }) {
     edits.setLimit(field, next, explain(next), say('cas.limit.saved', { label: field.label, value: written(next) }))
   }
   const draft = edits.drafts.get(field.field)
-  const notice = edits.notice?.field === field.field ? edits.notice.text : undefined
+  // The line an accepted change left, while the field still shows the value it reports (an undo elsewhere ends it).
+  const notice = edits.notice?.field === field.field && (held !== undefined || field.value === edits.notice.value) ? edits.notice.text : undefined
   const history = useMemo(() => v.world && Object.keys(v.world.image.capsules).sort().find(each => v.world!.image.capsules[each].renderer === 'history'), [v.world])
   const note = kind === 'unproven' ? limit.evidence.measure_key : limit.evidence.note_key
   const checked = dateWords(limit.evidence.checked, locale)

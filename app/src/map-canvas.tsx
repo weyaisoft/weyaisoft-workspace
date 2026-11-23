@@ -134,10 +134,11 @@ export function canvasLevel(image: AppImage, id: string | undefined, locale: str
       ...note !== undefined && { note }, ...point(saved) && { saved: { x: saved.x, y: saved.y } } }
   }
   if (id === undefined) {
-    // The store's apps, and beside them the world's Platform settings (REQ-0010 step 5), listed as the agent's group is:
-    // a group kept off every page, whose box says how many limits it holds and how many of each kind of evidence.
-    const apps = Object.keys(image.capsules).sort(compare).filter(each => home(image, each) === undefined
-      && (image.capsules[each].renderer === 'app' || each === PLATFORM))
+    // The store's apps, and after them the world's Platform settings (REQ-0010 step 5), listed as the agent's group is:
+    // a group kept off every page, whose box says how many limits it holds and how many of each kind of evidence. It
+    // comes last, so the apps keep the places the canvas lays them out in.
+    const apps = [...Object.keys(image.capsules).sort(compare).filter(each => home(image, each) === undefined && image.capsules[each].renderer === 'app'),
+      ...Object.hasOwn(image.capsules, PLATFORM) && home(image, PLATFORM) === undefined ? [PLATFORM] : []]
     return { path: [], boxes: apps.map(each => {
       const drawn = box(each, { in: [], out: [] }, new Set(), [], false)
       if (each !== PLATFORM) return drawn
@@ -229,20 +230,29 @@ export const boxHeight = (box: CanvasBox) => 2 + SIZE.head + (rows(box) > 0 ? 2 
   : box.note === undefined ? 0 : box.type === 'text' || box.chips ? SIZE.text : SIZE.note) + (box.chips ? SIZE.row : 0)
 
 // Where each box goes when it has no saved position: the zoom diagram's columns, top to bottom in each, a column wrapping
-// into the next when it passes SIZE.wrap.
+// into the next when it passes SIZE.wrap. A box that would cover a box drawn at its saved position goes on below it, so no
+// box is laid out over one the person or a world placed (REQ-0010 step 5: the Platform settings box joins the top level).
 export function autoPlaces(level: CanvasLevel): Map<string, { x: number; y: number }> {
   const byId = new Map(level.boxes.map(box => [box.id, box]))
   const { columns } = diagramColumns(level.boxes.map(box => box.id), level.lines.filter(line => byId.has(line.from) && byId.has(line.to)))
   const places = new Map<string, { x: number; y: number }>()
   // A level with links leaves room between its boxes for the links' curves and their labels.
   const gapX = level.links.length ? SIZE.linkGapX : SIZE.gapX, gapY = level.links.length ? SIZE.linkGapY : SIZE.gapY
+  const kept = level.boxes.filter(box => box.saved).map(box => ({ ...box.saved!, width: boxWidth(box), height: boxHeight(box) }))
+  const covers = (box: CanvasBox, x: number, y: number) => kept.find(at => x < at.x + at.width && at.x < x + boxWidth(box)
+    && y < at.y + at.height && at.y < y + boxHeight(box))
   let column = 0
   for (const slots of columns) {
     let y = SIZE.top
     for (const slot of slots) {
       const box = slot.id === undefined ? undefined : byId.get(slot.id)
       if (!box) continue
-      if (y > SIZE.top && y + boxHeight(box) > SIZE.wrap) { column++; y = SIZE.top }
+      for (let tries = 0; ; tries++) {
+        if (y > SIZE.top && y + boxHeight(box) > SIZE.wrap) { column++; y = SIZE.top }
+        const under = box.saved || tries > kept.length ? undefined : covers(box, SIZE.left + column * (SIZE.width + gapX), y)
+        if (!under) break
+        y = under.y + under.height + gapY
+      }
       places.set(box.id, { x: SIZE.left + column * (SIZE.width + gapX), y })
       y += boxHeight(box) + gapY
     }

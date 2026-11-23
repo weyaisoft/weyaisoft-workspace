@@ -78,7 +78,9 @@ test('the switch sits in the map\'s heading; Canvas draws the store\'s apps as b
   const apps = [...tree().querySelectorAll('[data-map-canvas-box]')].map(each => each.getAttribute('data-map-canvas-box')!)
   expect(apps).toContain(TEA)
   expect(apps).toContain('cas.app')
-  expect(apps.every(id => (cas as unknown as AppImage).capsules[id].renderer === 'app')).toBe(true)
+  // Beside the apps, only the world's Platform settings (REQ-0010 step 5).
+  expect(apps.every(id => (cas as unknown as AppImage).capsules[id].renderer === 'app' || id === 'platform.settings')).toBe(true)
+  expect(apps.filter(id => (cas as unknown as AppImage).capsules[id].renderer !== 'app')).toEqual(['platform.settings'])
   expect(box(TEA)).toHaveTextContent(say('cas.map.canvas.inside.many', { count: 4 }))
   fireEvent.click(within(switcher).getByRole('button', { name: say('cas.map.views.structure') }))
   expect(tree().querySelector('[role="tree"]')).not.toBeNull()
