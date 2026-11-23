@@ -380,15 +380,25 @@ fn words_since_15() -> Vec<String> {
     keys
 }
 /// A document as a store from before core 37 (REQ-0013) held it, or None when it came with core 37: the outside call
-/// example, the agent's add_secret and add_call tools (and their words), and error-handling.json's call_failed rule all
-/// name what core 37 added, so an older core refuses them.
+/// example, the agent's add_secret and add_call tools (with their words and agent-tools.json's harness for them),
+/// error-handling.json's call_failed rule and the cas.web_call dialog all name what core 37 (or, for the dialog's
+/// data.text_bytes ports, a later setting catalogue) added, so an older store refuses them.
 fn before_37(path: &str, text: &str) -> Option<String> {
     let tool = |p: &str| p.contains("agent.claude.tools.add_secret") || p.contains("agent.claude.tools.add_call");
-    if path.ends_with("examples/valid/outside-call.json") || tool(path) { return None }
+    let dialog = path.rsplit('/').next().is_some_and(|f| f.starts_with("web_call")) && path.contains("platform/");
+    if path.ends_with("examples/valid/outside-call.json") || tool(path) || dialog { return None }
     if path.ends_with("examples/valid/error-handling.json") {
         let mut doc: Value = serde_json::from_str(text).unwrap();
         doc["capsules"].as_array_mut().unwrap().retain(|c| c["id"] != "errorcases.failure.call_failed");
         doc["text"].as_object_mut().unwrap().retain(|k, _| !k.contains("call_failed"));
+        return Some(doc.to_string());
+    }
+    if path.ends_with("examples/valid/agent-tools.json") {
+        let harness = |id: &str| id.starts_with("harness.add_secret") || id.starts_with("harness.add_call")
+            || id.starts_with("capsule.harness.add_secret") || id.starts_with("capsule.harness.add_call");
+        let mut doc: Value = serde_json::from_str(text).unwrap();
+        doc["capsules"].as_array_mut().unwrap().retain(|c| !harness(c["id"].as_str().unwrap_or_default()));
+        doc["text"].as_object_mut().unwrap().retain(|k, _| !harness(k));
         return Some(doc.to_string());
     }
     if path.ends_with("packages/agent/text.en-GB.json") {

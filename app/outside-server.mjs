@@ -80,9 +80,17 @@ export function fromEnvironment(env = process.env) {
   }
 }
 
+// A request names a profile and a request, or a secret and its value: far less than this, so a larger body is refused
+// before it is all read.
+const MOST_BODY = 64 * 1024
 async function bodyOf(request) {
   const chunks = []
-  for await (const chunk of request) chunks.push(chunk)
+  let size = 0
+  for await (const chunk of request) {
+    size += chunk.length
+    if (size > MOST_BODY) throw new Refused('The request is larger than any this handler takes.', 413)
+    chunks.push(chunk)
+  }
   const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Refused('The request is a JSON object.', 400)
   return parsed
