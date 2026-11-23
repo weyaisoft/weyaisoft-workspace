@@ -8,8 +8,7 @@
     "enabled": true
   },
   "atlas": {
-    "enabled": true,
-    "search_by_meaning": false
+    "enabled": true
   },
   "readback": {
     "enabled": true,

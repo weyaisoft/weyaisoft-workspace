@@ -37,7 +37,11 @@ What it does, at Claude Code's hook moments:
   marked done with no passing run behind it; and `guards`, which stops a force-push, a history rewrite, a write
   outside the repository (temp, Claude Code's memory and listed paths allowed), more than three sub-agents or
   delegates at once, and a detached run, before the tool runs. The owner's yes to a read-back naming a stopped call
-  lets that one call through.
+  lets that one call through. And `meaning`, search by meaning: the batch model describes each unit of code in plain
+  words (in the background), and word search over those descriptions, the code, the buckets, the changes and the
+  commits gives ranked guesses: `sieve find "<question>"`, the decisions and tasks that may be related to code about
+  to be edited where no recorded link exists, and the earlier items a newly filed one may be the same as. Every result
+  is marked as a guess, never an answer or a link.
 
 Configuration is in three layers (the core's files in `config/`, the user's `~/.sieve/config/`, the repository's
 `.sieve/config/`), with a switched-on extension's settings and rules as a layer after the core's. Models are called only through a cliproxy on the same machine, never with a provider API key.

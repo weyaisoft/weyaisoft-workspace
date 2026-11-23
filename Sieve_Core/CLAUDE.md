@@ -36,7 +36,8 @@ changes.
    first being the documents check (`docs_current` with the `keep-docs-current` skill Sieve ships, a warning at
    commit, pull request and publish, and at the end of a turn); the change record (`sieve changes`, `sieve
    where`, `sieve units`); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
-   stopped call goes through once only after the owner confirms a read-back naming its `guard-` id). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   stopped call goes through once only after the owner confirms a read-back naming its `guard-` id), and `meaning`
+   (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.

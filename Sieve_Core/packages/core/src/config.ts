@@ -95,8 +95,8 @@ export interface Config {
     record: { enabled: boolean };
     /** Change memory: the exact change of each call (parts/changes.ts). */
     changes?: { enabled: boolean };
-    /** SemAtlas: lasting code ids (atlas/, parts/atlas.ts). Search by meaning is not built; it must stay false. */
-    atlas?: { enabled: boolean; search_by_meaning?: boolean };
+    /** SemAtlas: lasting code ids (atlas/, parts/atlas.ts). Search by meaning is the meaning extension's work. */
+    atlas?: { enabled: boolean };
     readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean };
     /** Which skills may run in this repo (skills.ts): every one except those listed, or only those listed; suggest: the judge names fitting ones. */
     skills?: { enabled: boolean; mode: "all_except" | "only"; list: string[]; suggest: boolean };

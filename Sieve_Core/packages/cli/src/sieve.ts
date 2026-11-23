@@ -510,7 +510,10 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     });
   }
   if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units"].includes(command ?? "")) {
-    return command ? extensionWord(project, env, command, words.slice(1), print) : (print(USAGE), 2);
+    if (!command) return (print(USAGE), 2);
+    // An extension's command gets everything after its word, its own flags included; only --project is Sieve's.
+    const own = args.filter((a, i) => a !== "--project" && args[i - 1] !== "--project");
+    return extensionWord(project, env, command, own.slice(own.indexOf(command) + 1), print);
   }
   if (command === "check") return check(project, env, print);
   if (command === "extensions") return extensions(project, env, words.slice(1), print);

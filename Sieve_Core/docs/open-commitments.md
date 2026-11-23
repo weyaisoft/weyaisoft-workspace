@@ -246,7 +246,8 @@
       installed. `sieve changes` lists the changes with their items and the linked commits; `sieve changes --item
       <number or words>` shows the diffs and commits for one item.
       Not yet: step 3's item ids in the commit message itself (the owner's brief said record only); step 5 (meaning
-      search as a labelled fallback; step 4 is SemAtlas, below); `--item 2` matches item 2 of every read-back (each
+      search as a labelled fallback) is built as the extension `meaning` (Extensions, item 6), its value on real
+      questions not yet measured (step 4 is SemAtlas, below); `--item 2` matches item 2 of every read-back (each
       line says which read-back); commits made by a script that doesn't say `git commit` aren't linked.
 - [x] SemAtlas in the core, in TypeScript (owner approved, 2026-11-21; `docs/design/core-config.md`, "SemAtlas as an
       extension" and "Making decision-to-code robust", step 4). No Python. Switched by `settings.json`
@@ -277,7 +278,8 @@
         (pattern `atlas.test_path`, with examples) carry `test: true` in the map, set at the first build and at
         every change and commit; `sieve where` says "(test code)". The reference's C10 (Q14) named a test class as
         where the work lives, because nothing told tests from working code.
-      - Search by meaning: **not built.** `atlas.search_by_meaning` stays false; `sieve check` refuses it when on.
+      - Search by meaning: not in the core (its switch `atlas.search_by_meaning` is gone, 2026-11-23); it is the
+        extension `meaning` (Extensions, item 6).
       - Tests (55 new, 421 in all): units of each language; the rule on its own (the one-jump EM loss, RP2, D2, splits,
         twins, methods under a renamed class); through the hooks in a real git repository with the project one folder
         down: rename, move to another file, file renamed by a shell command, class rename with its methods, edit then
@@ -471,6 +473,32 @@
             answer saying which earlier items one may be the same as is kept on it as `related`, labelled with the
             extension (a guess, never a replacement; only between items that exist). One that fails changes nothing.
             Tests: extensions (3), reading (1), CLI (1).
+      - [x] 6. Extension `meaning` (owner approved, 2026-11-23, item 4 of the meaning-search plan;
+            `packages/core/extensions/meaning/`, `src/extensions/meaning/`; design in core-config.md, "4. Extending
+            it"). SemAtlas's search by meaning on Sieve's ids, with the reference's lessons: word search (BM25) over
+            model-written per-unit descriptions, no embeddings (exp 04); every result a pointer marked as a guess, never
+            an answer or a link (SemAtlas: right unit first 3/11, top five 9/11); tests rank lower (C10); an empty
+            result is unknown, never "nothing governs". Built: descriptions by the batch model, one call per file, by
+            code id with the file's blob (re-described when the file changes; a garbled or missing unit waits; a failed
+            call stops the build and that file goes last next time; one build at a time), in the background at
+            SessionStart and Stop; one BM25 index over units, bucket items (with their recorded code), changes (added and
+            removed lines) and commits; `sieve find "<question>" [--all]`; before an edit, for a touched unit SemAtlas's
+            exact links give nothing for (a link on the file alone doesn't count: 38 of 93 files holding units here carry
+            one, often from unrelated work), bucket items the unit's words cover, offered once per unit per session as
+            "possibly related (a guess by word match, not a recorded link)"; answers `meaning.search` and `reading.filed`; four
+            numbers. Every number that is a choice is a setting with its `what` (k1, b, test_weight 0.5, related_ratio
+            0.6, show 10, the buckets offered before an edit, the stop words). The core lost `atlas.search_by_meaning`
+            (setting, type, the check's refusal); its before-edit unit finding is exported (`touchedBy`) and reused; a
+            SessionStart part may now be async (a background one calls a model); an extension's command now receives its
+            own flags. Switched on here (`sieve install` added its background Stop hook to `.claude/settings.json`).
+            Tests: `meaning.test.ts` (24, in real git repositories with a fake cliproxy),
+            atlas (1 changed), CLI (1 line). Tried on a copy of this repo's records with no descriptions yet (scratch
+            `try-find.mjs`, `try-before-edit.mjs`): 155-360 ms per search; questions about guards, the read-back hold and
+            skills found the matching decisions, tasks and code first; the before-edit part took 2-8 ms per edit (median
+            4) and was quiet on the 43 units tried (without descriptions, a unit's words are only its name).
+            Not done: the first real build of descriptions and its measurement (left to the parent session: real model
+            calls); whether descriptions improve ranking on real questions; descriptions of units in other checkouts
+            (git worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

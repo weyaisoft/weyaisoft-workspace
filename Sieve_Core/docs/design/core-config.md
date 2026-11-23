@@ -130,6 +130,31 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     with SendMessage or started by the Workflow tool, and two parallel calls whose hooks run at the same moment. Stopped
     though harmless: a `Start-Process` the command ends with `Stop-Process` rather than waits for, and opening a file or
     URL with `Start-Process`; the owner's read-back lets such a call through.
+  - **meaning** (owner approved, 2026-11-23, item 4 of the meaning-search plan; SemAtlas's search by meaning, which
+    the core no longer has a switch for): in the background at SessionStart and at Stop, the batch model describes
+    each unit SemAtlas's map has an id for (`config/instructions/meaning-describe.md`: what it does, inputs, outputs,
+    side effects, other names, two or three questions it answers), one call per file holding the units that need it,
+    the answer JSON keyed by unit and each entry checked; kept in `meaning/descriptions.json` by code id with the blob
+    of the file it was written from, so a file that changed is described again. A unit left out or garbled waits; a
+    failed call stops the build, and its file comes after the others next time; one build at a time (`meaning/lock`).
+    Search is BM25 (`meaning.k1`, `meaning.b`) over one index: units (name, path, description, the identifiers in
+    the code as the file is now), every bucket item the reading pass fills (text, quote, reason; carrying the code its
+    recorded links tie it to), recorded changes (action, input, files, identifiers on added and removed lines;
+    carrying their units) and linked commits (subject, files). Words are split by identifier and case, lowercased,
+    common words dropped (`meaning.stopwords`) and lightly stemmed. Test code's score is multiplied by
+    `meaning.test_weight` (0.5: the reference's C10 named a test as the work). Every result says `guess: true`.
+    `sieve find "<question>" [--all]` prints them (`meaning.show` of them unless `--all`), each with the words that
+    matched; finding nothing is said to be no evidence that nothing exists. Before an Edit, MultiEdit, Write or
+    NotebookEdit, only for a touched unit SemAtlas's exact links give nothing for (on the unit, its parents, or an
+    ambiguous id it may be; a link on the file alone doesn't count, since on this repo's records 38 of 93 files holding
+    units carry one, often from unrelated work), the items of
+    `meaning.before_edit_buckets` (decisions, tasks, goals) whose words the touched unit's name and description cover
+    (scoring at least `meaning.related_ratio` of the item's own score) are offered as "possibly related (a guess by
+    word match, not a recorded link)", once per unit per session. It answers `meaning.search` (the results) and the
+    core's `reading.filed` (earlier items scoring at least `meaning.related_ratio` of the new item's own score for its
+    words; never the item itself). Its numbers: units described, units waiting, searches run, guesses offered before
+    edits. Each setting's `what` says why. Not shown yet: whether descriptions improve ranking on real questions
+    (the first real build and its measurement are still to do).
 
 ### 5. Testing it
 
@@ -165,6 +190,7 @@ matching words or meaning. The core should record the link when the change is ma
 4. **SemAtlas carries them forward.** The change's code id follows the code through renames and moves, so "where is
    decision X now" is a lookup, not a search.
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.
+   (Built 2026-11-23 as the extension `meaning`; see "4. Extending it".)
 
 Built as the part `changes` (before and after each tool call, named in `hooks.json`), writing `changes.jsonl` and
 switched by `settings.changes.enabled`; it covers the project's whole tree and has no limits of its own. A call that
@@ -191,7 +217,8 @@ extension in the sense of "4. Extending it", which came later, on 2026-11-22.)
 | Before tool (PreToolUse) | When the agent is about to edit a unit, Sieve brings in the decisions and tasks tied to that unit's id. This is the payoff for the core aim: the right decisions in context when they matter. |
 | When asked "where is X now" | SemAtlas locates the id: the current place, or "ambiguous"/"lost", said plainly. |
 
-Search by meaning is a second switch, off by default, because its map costs model calls to build and update.
+Search by meaning is not a switch in the core: it is the extension `meaning` (below, and in "4. Extending it"),
+off in a new repo, because its descriptions cost model calls to write and keep current.
 
 **What is proven and what isn't:** the identity contract passed its own test (M3); per-change ids agreed with Sieve's
 link on every labelled link (C10 design work). But the last full trial (C10) was inconclusive, and its "where is it
@@ -204,8 +231,17 @@ git repositories, not by a trial on real work: rename, move, file rename, class 
 one jump loses it, as M4 found), copy, two copies and split (ambiguous), delete and rename-with-rewrite (lost),
 same-named units, D1, a file mid-edit; and the before-edit context bringing in the approved item tied to a unit,
 also after the unit moved. Still untested: a live session receiving that context, and whether it helps (the C10
-question). Search by meaning is not built (`atlas.search_by_meaning` stays false). Measurements are in
-`docs/open-commitments.md`.
+question). Measurements are in `docs/open-commitments.md`.
+
+**Search by meaning, as the extension `meaning` (owner approved, 2026-11-23, item 4 of the meaning-search plan).**
+SemAtlas's method on Sieve's ids: the batch model describes each unit in plain words (what it does, inputs, outputs,
+side effects, other names, questions it answers), one call per file, kept by code id with the file's blob, written in
+the background at SessionStart and refreshed at Stop; BM25 (no embeddings: they lost in SemAtlas's exp 04) searches one
+index of units (name, path, description, code), bucket items (with the code their recorded links tie them to), recorded
+changes (the identifiers on added and removed lines) and linked commits; test code ranks lower. A result is a pointer
+marked as a guess, never an answer or a link (SemAtlas put the right unit first for only 3 of 11 questions), and
+finding nothing is said to be unknown, never "nothing governs". It is used by `sieve find`, before an edit where
+SemAtlas's exact links give nothing, and to say which earlier items a newly filed one may be the same as.
 
 ## Order of work, each step tested before the next
 

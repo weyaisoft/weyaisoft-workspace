@@ -9,8 +9,8 @@
  * The per-change ids and the map's steps after changes and commits are taken by the change memory, which has the
  * trees (parts/changes.ts calls atlas/map.ts).
  *
- * Search by meaning (the design's second switch, off by default) is not built: settings atlas.search_by_meaning must
- * stay false, and `sieve check` says so if a layer turns it on.
+ * Search by meaning is not here: it is the meaning extension's (extensions/meaning), which uses `touchedBy` below to
+ * offer its guesses only where these exact links give nothing.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
@@ -98,7 +98,7 @@ export function projectPath(project: string, file: string): string | null {
   return rel.replace(/\\/g, "/");
 }
 
-interface Here {
+export interface Here {
   ids: string[];
   name: string;
   kind: string;
@@ -163,28 +163,41 @@ const HOW: Record<string, string> = {
 
 const label = (e: { kind: string; name: string }) => (e.kind === "file" ? `the file ${e.name}` : `${e.kind} ${e.name}`);
 
-/** PreToolUse: the approved items tied to the code an edit is about to touch, as context for the agent; "" when none. */
-export function beforeTool(config: Config, project: string, root: string, tool: string, args: Record<string, unknown>, folder?: string): string {
-  if (!atlasOn(config) || !EDITS.has(tool)) return "";
+/** Whether a tool edits a file (the before-edit context runs for these). */
+export const isEdit = (tool: string) => EDITS.has(tool);
+
+/** What an edit is about to touch: the file's units now, those it touches, and the ids whose links apply to them. */
+export interface Touched {
+  path: string;
+  map: AtlasMap;
+  matched: "map" | "name";
+  units: Here[];
+  touched: Here[];
+  /** The touched units' ids, their parents' (an item tied to a class covers its methods), the file's, and an ambiguous id one of them may be. */
+  chosen: Map<string, { kind: string; name: string; maybe?: Entry & { id: string } }>;
+}
+
+/**
+ * The code an Edit, MultiEdit, Write or NotebookEdit of a project file is about to touch, by SemAtlas's map; null when
+ * the file is outside the project, missing, or unmapped. A file in another checkout (a git worktree) is read against
+ * that checkout's map, or the main checkout's until it has one (it starts as a copy of it).
+ */
+export function touchedBy(project: string, root: string, tool: string, args: Record<string, unknown>): Touched | null {
+  if (!EDITS.has(tool)) return null;
   const target = String(args.file_path ?? args.notebook_path ?? "");
-  if (!target) return "";
-  // A file in another checkout (a git worktree) is read against that checkout's map, or the main checkout's until it
-  // has one (it starts as a copy of it).
+  if (!target) return null;
   const checkout = checkoutFor(project, target);
   const path = projectPath(checkout.project, target);
-  if (!path) return "";
-  const links = loadLinks(root);
-  if (!Object.keys(links).length) return "";
+  if (!path) return null;
   const map = (checkout.key ? loadMap(root, checkout.key) : null) ?? loadMap(root);
-  if (!map) return "";
+  if (!map) return null;
   const file = resolve(checkout.project, path);
-  if (!existsSync(file)) return "";
+  if (!existsSync(file)) return null;
   const text = readFileSync(file, "utf8");
   const { units, matched } = unitsHere(map, path, text);
   const ranges = region(tool, args, text);
   const touched = ranges ? units.filter((u) => ranges.some(([a, b]) => u.span[0] <= b && u.span[1] >= a)) : units;
-  // The units touched, their parents (an item tied to a class covers its methods), and the file itself.
-  const chosen = new Map<string, { kind: string; name: string; maybe?: Entry & { id: string } }>();
+  const chosen: Touched["chosen"] = new Map();
   const take = (u: Here) => u.ids.forEach((id) => chosen.set(id, { kind: u.kind, name: u.name }));
   for (const u of touched) {
     take(u);
@@ -201,6 +214,17 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
     const via = (entry.candidates ?? []).find((c) => chosen.has(c));
     if (via) chosen.set(id, { kind: entry.kind, name: entry.name, maybe: { id: via, ...entry } });
   }
+  return { path, map, matched, units, touched, chosen };
+}
+
+/** PreToolUse: the approved items tied to the code an edit is about to touch, as context for the agent; "" when none. */
+export function beforeTool(config: Config, project: string, root: string, tool: string, args: Record<string, unknown>, folder?: string): string {
+  if (!atlasOn(config) || !EDITS.has(tool)) return "";
+  const links = loadLinks(root);
+  if (!Object.keys(links).length) return "";
+  const found = touchedBy(project, root, tool, args);
+  if (!found) return "";
+  const { path, matched, chosen } = found;
   // Each link is brought in once per session (found live, 2026-11-23: the same links came again at every edit of a
   // file, burying the work in reminders).
   const shownFile = folder ? join(folder, "atlas-shown.json") : null;

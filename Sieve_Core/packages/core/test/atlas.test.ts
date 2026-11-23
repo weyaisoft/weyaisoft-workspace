@@ -460,13 +460,15 @@ describe("the parts named in hooks.json", () => {
     expect(hooks.parts.PreToolUse).toContain("atlas");
     expect(hooks.parts.PreToolUse.at(-1)).toBe("changes");
     const settings = JSON.parse(readFileSync(new URL("../config/settings.json", import.meta.url), "utf8"));
-    expect(settings.atlas).toEqual({ enabled: true, search_by_meaning: false });
+    expect(settings.atlas).toEqual({ enabled: true });
   });
 
-  it("can't switch on search by meaning, which isn't built: sieve check says so", () => {
+  // Search by meaning left the core for the meaning extension (2026-11-23, item 4 of the approved plan): the core has no
+  // switch for it any more, so a layer still naming one is told it isn't a setting.
+  it("know no search-by-meaning switch: that is the meaning extension's work", () => {
     expect(checkConfig(project, env).problems).toEqual([]);
     writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ atlas: { search_by_meaning: true } }));
-    expect(checkConfig(project, env).problems.join("\n")).toMatch(/search_by_meaning \(repo\): search by meaning isn't built yet/);
+    expect(checkConfig(project, env).problems.join("\n")).toMatch(/settings\.atlas\.search_by_meaning \(repo\): not a setting Sieve knows/);
   });
 
   it("rebuild a map they can't read at the next change, and say so in that change, without holding anything", async () => {
