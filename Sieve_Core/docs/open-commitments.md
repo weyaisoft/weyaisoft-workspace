@@ -505,9 +505,19 @@
             CLI word whose few words all match (`SkillRow`, `COUNTED`, `USAGE`, `BUCKET_WORD`), ranked over the function
             that does the work; all seven questions about decisions and past changes missed, since the records they
             need are mostly from before the exact chain (items carry no ties yet, and most past work came as merge
-            lumps); and the extension's own code now competes in the index. Not done: ranking functions over types and
-            constants; the chain filled for past work; descriptions of units in other checkouts (git worktrees) than
-            the main one; a unit new since the map last moved waits until the map gives it an id.
+            lumps); and the extension's own code now competes in the index.
+            Ranking fixed (owner approved, 2026-11-23, item 1 of the follow-up; test first): a definition (a type, an
+            interface, a constant: `definition_kinds`) scores `definition_weight` 0.5 of a unit that does work, chosen
+            as test_weight and not tuned to the questions; and a change or an item found by the question's words now
+            lists the code it links to best first for the question (then the other units, then the whole file or gone
+            code), so a past change points at the code it is about rather than whatever it touched first. Re-measured
+            on the same 24 questions and pass rule (`--dist` scores a worktree's build): right first 9/24 (was 7),
+            wrong first 15 (was 17), right in the top five 17/24 (was 9); questions about decisions and past changes in
+            the top five 5/7 (was 0/7), still none first. Still wrong first: CLI command handlers that call into the
+            core (`sieve.ts::install`, `sieve.ts::test`) outrank the core function that does the work, because a
+            handler's code holds the callee's name and words; the fix for that needs the calls between units, not a
+            weight. Not done: that; the chain filled for past work; descriptions of units in other checkouts (git
+            worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

@@ -1,14 +1,16 @@
 // Scores search arms on tools/meaning-questions.json (rules in that file). Arms:
 //   words   - BM25 over the code alone: each unit's name split into words, its path, and the words in its body.
 //   meaning - the meaning extension's search (loaded from the built core), with --meaning.
-// Usage: node tools/score-meaning.mjs <Sieve_Core folder> [--meaning] [--show]
+// Usage: node tools/score-meaning.mjs <Sieve_Core folder> [--meaning] [--show] [--dist <another Sieve_Core folder>]
+//   --dist scores another checkout's build (a worktree's) on this folder's code, records and descriptions.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const [project, ...flags] = process.argv.slice(2);
 const show = flags.includes("--show");
-const dist = join(project, "packages", "core", "dist");
+const distAt = flags.indexOf("--dist");
+const dist = join(distAt >= 0 ? flags[distAt + 1] : project, "packages", "core", "dist");
 const { unitsOf, languageOf } = await import(pathToFileURL(join(dist, "atlas", "units.js")).href);
 const q = JSON.parse(readFileSync(join(project, "tools", "meaning-questions.json"), "utf8"));
 

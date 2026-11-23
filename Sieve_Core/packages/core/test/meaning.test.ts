@@ -285,6 +285,53 @@ describe("search", () => {
     expect(order().slice(0, 2)).toEqual(["src/tax.ts::totalInvoiceTax", "src/tax.test.ts::checkTotalInvoiceTax (test)"]);
   });
 
+  // Measured, 2026-11-23 (24 questions, tools/meaning-questions.json): short type definitions and constants ranked first
+  // because their few words all matched, above the function that does the work.
+  it("ranks a type definition or constant below a function for the same words, by the setting definition_weight", async () => {
+    write(
+      "src/tax.ts",
+      [
+        "export interface InvoiceTaxTotal {",
+        "  invoice: number;",
+        "  tax: number;",
+        "  total: number;",
+        "}",
+        "",
+        "export const INVOICE_TAX_TOTAL = {",
+        "  invoice: 0,",
+        "  tax: 0,",
+        "};",
+        "",
+        "export function totalInvoiceTax(lines: number[], rate: number): number {",
+        "  const net = lines.reduce((a, b) => a + b, 0);",
+        "  const gross = net + net * rate;",
+        "  return gross - net;",
+        "}",
+        "",
+      ].join("\n"),
+    );
+    git("add", "-A");
+    git("commit", "-q", "-m", "tax");
+    rmSync(join(root(), "atlas"), { recursive: true, force: true });
+    answers["src/tax.ts"] = (keys) => Object.fromEntries(keys.map((k) => [k, { does: "Works out an amount.", names: [], questions: [] }]));
+    await startBg();
+    const order = () => find("invoice tax total").filter((r) => r.kind === "unit").map((r) => r.where.split(" ")[0]);
+    settings({ meaning: { definition_weight: 1 } });
+    expect(order()[0]).not.toBe("src/tax.ts::totalInvoiceTax");
+    settings();
+    expect(order()[0]).toBe("src/tax.ts::totalInvoiceTax");
+  });
+
+  // Measured, 2026-11-23: a past change found by the question's words listed every unit it touched in file order, so the
+  // first code it pointed at was often one the question has nothing to do with.
+  it("lists the units a change touched best first for the question, so a past change points at the code it is about", async () => {
+    await edit("e3", "src/store.ts", () => write("src/store.ts", STORE.replaceAll("shelf", "rack")));
+    const found = find("shelf expire").find((r) => r.id === "e3");
+    expect(found).toMatchObject({ kind: "change", guess: true });
+    // the unit the question's words reach first, then the other units, then the file as a whole
+    expect(found!.links?.map((l) => l.where)).toEqual(["src/store.ts::dropOld", "src/store.ts::keepFor", "src/store.ts"]);
+  });
+
   it("marks every result as a guess", () => {
     bucket("decisions", [item("d-cccc3333", "Expire old entries")]);
     const all = find("expire old entries lookups");
