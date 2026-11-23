@@ -108,7 +108,13 @@ const KIND_WORD = (r: Result) => (r.kind === "item" ? (BUCKET_WORD[r.bucket ?? "
 /** One result as `sieve find` prints it: a line marked as a guess, then where it points. */
 function printed(r: Result): string[] {
   const head = (what: string) => `[guess] ${what} - matched: ${r.matched.join(", ")}; score ${r.score.toFixed(2)}`;
-  if (r.kind === "unit") return [head(`unit ${r.where}${r.test ? " (test code)" : ""}`), ...(r.text ? [`        does: ${r.text}`] : ["        (not described yet)"])];
+  if (r.kind === "unit")
+    return [
+      head(`unit ${r.where}${r.test ? " (test code)" : ""}`),
+      ...(r.head ? [`        ${r.head}`] : []),
+      ...(r.text ? [`        does: ${r.text}`] : ["        (not described yet)"]),
+      ...(r.names?.length ? [`        also called: ${r.names.join("; ")}`] : []),
+    ];
   if (r.kind === "item") return [head(`${KIND_WORD(r)} ${r.id} [${r.status ?? ""}]: "${r.text ?? ""}"`), `        ${r.where}`];
   if (r.kind === "change") {
     const units = (r.links ?? []).map((l) => `${l.where}${l.note ? ` (${l.note})` : ""}`);
@@ -139,9 +145,20 @@ function find(args: string[], ctx: CommandContext): number {
     return 0;
   }
   ctx.print(`Sieve (meaning): guesses by word match for "${question}". Each is a pointer to look at, not an answer and not a recorded link.`);
-  const shown = all ? results : results.slice(0, s.show);
-  for (const r of shown) for (const l of printed(r)) ctx.print(l);
-  if (shown.length < results.length) ctx.print(`Showing ${shown.length} of ${results.length}; --all shows every one.`);
+  const code = results.filter((r) => r.kind === "unit");
+  const background = results.filter((r) => r.kind !== "unit");
+  const codeShown = all ? code : code.slice(0, s.candidates);
+  const backgroundShown = all ? background : background.slice(0, s.show);
+  if (codeShown.length) {
+    ctx.print(`Code, best word match first: read each description and pick the one that does the work the question asks about (not a caller that only hands it on, a type or a test). Word match alone ranks it first only some of the time.`);
+    for (const r of codeShown) for (const l of printed(r)) ctx.print(l);
+  }
+  if (backgroundShown.length) {
+    ctx.print(`Background: past changes, decisions and commits with the same words.`);
+    for (const r of backgroundShown) for (const l of printed(r)) ctx.print(l);
+  }
+  const shown = codeShown.length + backgroundShown.length;
+  if (shown < results.length) ctx.print(`Showing ${shown} of ${results.length}; --all shows every one.`);
   for (const l of undescribed) ctx.print(l);
   return 0;
 }

@@ -541,7 +541,26 @@
             matched, half is easy to hold), and a handler calling several core functions lifted the wrong one. (b)
             A call's name left out of the caller's words: 9, 15, 16, no better. The handlers still win on their own
             names and help text ("install", "test"), and for one question (q08) the handler doesn't call the right
-            function at all. So calls between units don't fix it on this data. Not done: the handlers' rank; the chain filled for past work; descriptions of units in other checkouts (git
+            function at all. So calls between units don't fix it on this data.
+            Why it missed, question by question (scratch `why-meaning.mjs`, 2026-11-23): (1) a merge recorded as one
+            change, with a pull request's whole text and 13-57 units, outranked the right unit and pointed at another
+            (2 misses where the right unit was first among units); (2) the question's words weren't in the right
+            unit ("password or token" against "secret"; 6); (3) nearby code held more of the words without doing the
+            work (handlers saying "Sieve" and "Claude Code", comments in a type; 5); (4) questions about past fixes
+            use words that live in records, not code. Word counting can't tell "does the work" from "mentions the
+            words", so weights couldn't fix it; but the words did find the right unit: among the first 15 units for
+            21 of 24, and 30 of 30 on a second set written blind to the method (`tools/meaning-heldout.json`, 30
+            questions over 27 files). The agent running `sieve find` is itself a model, so the pick needs no extra
+            model call. Built (owner approved, 2026-11-23; test first): results list code first
+            (`meaning.candidates` 15 units), then the changes, decisions and commits, then the rest; `sieve find`
+            prints each unit with its first line, description and other names, asks the agent to pick the one that
+            does the work, and puts the records under "Background" (`meaning.show` of them). Measured: right first
+            11/24 (was 9), wrong first 13 (was 15), top five 16 (was 17); second set 23/30 first (as before), top
+            five 29 (was 27); the right unit in the printed code for 22/24 and 30/30; a fresh agent given only those
+            lists picked it first for 22/24 and 30/30 (the batch model rewriting and picking, tried in scratch, gave
+            the same 22 and 30 with two extra calls per search, so it wasn't built). Its misses: q21's answer is a
+            rule in `rules.json`, which search doesn't read, and q24 needs "ids" to match "id" (the stemmer leaves
+            three-letter plurals) and "approved" to match "confirmed". Not done: the chain filled for past work; descriptions of units in other checkouts (git
             worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a

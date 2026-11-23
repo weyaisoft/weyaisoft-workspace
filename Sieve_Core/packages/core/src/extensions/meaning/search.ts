@@ -40,6 +40,10 @@ export interface Result {
   where: string;
   /** An item's text, a change's action, a commit's subject; a unit's description. */
   text?: string;
+  /** A unit's first line, as the file is now. */
+  head?: string;
+  /** A unit's other names, from its description. */
+  names?: string[];
   bucket?: string;
   status?: string;
   links?: Link[];
@@ -77,7 +81,14 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
         stems: [...tokens(c, u.name), ...tokens(c, file.path), ...tokens(c, describedText(d)), ...tokens(c, code)],
         weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1),
         ids: u.ids,
-        result: { kind: "unit", id: u.ids[0]!, where: unitWhere(file.path, u.name, u.span), ...(d ? { text: d.does } : {}), ...(u.test ? { test: true as const } : {}) },
+        result: {
+          kind: "unit",
+          id: u.ids[0]!,
+          where: unitWhere(file.path, u.name, u.span),
+          head: (lines[u.span[0] - 1] ?? "").trim(),
+          ...(d ? { text: d.does, ...(d.names.length ? { names: d.names } : {}) } : {}),
+          ...(u.test ? { test: true as const } : {}),
+        },
       });
     }
   }
@@ -196,8 +207,14 @@ export function search(c: Config, root: string, project: string, question: strin
     results.push({ ...d.result, ...links, score: scores[i]!, matched: index.shared(i, asked.keys()).map((t) => asked.get(t)!), guess: true });
   });
   results.sort((a, b) => b.score - a.score);
-  log(root, { at: new Date().toISOString(), type: "search", question, results: results.length });
-  return results;
+  // Code first (`meaning.candidates` units), then the changes, decisions and commits, then the rest of the code: a merge
+  // recorded as one change carries a pull request's whole text and dozens of units, and outranked the unit doing the
+  // work (measured, 2026-11-23).
+  const code = results.filter((r) => r.kind === "unit");
+  const records = results.filter((r) => r.kind !== "unit");
+  const ordered = [...code.slice(0, s.candidates), ...records, ...code.slice(s.candidates)];
+  log(root, { at: new Date().toISOString(), type: "search", question, results: ordered.length });
+  return ordered;
 }
 
 /**
