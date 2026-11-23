@@ -1502,7 +1502,8 @@ fn schema_owned_shapes_go_through_the_shared_checker() {
         (token.clone(), json!("ready"), json!("Ready")),
         (token.clone(), json!("a".repeat(64)), json!(long)),
         (key.clone(), json!("app.title"), json!("app..title")),
-        (key.clone(), json!(format!("a.{}", "b".repeat(126))), json!(dotted_long)),
+        // A dotted id has no length cap (REQ-0010 step 7): a long one is accepted, a malformed one still refused.
+        (key.clone(), json!(dotted_long), json!(format!("a.{}B", "b".repeat(126)))),
         (ref_capsule.clone(), json!("rooms.main"), json!("Rooms.main")),
         (ref_part.clone(), json!("frame"), json!("frame.head")),
     ];

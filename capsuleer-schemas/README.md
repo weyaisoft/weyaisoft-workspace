@@ -1191,6 +1191,18 @@ Core 35 also drops a family's `max_members`, which nothing read, and the ceiling
 with each's `max_items`, a plain wait's `duration_ms` and a cache's `max_age_ms` (the run budgets bound the first three;
 the last bounded no resource).
 
+REQ-0010 step 7 sorted the document-shape caps by what each protects
+([caps-reasons.md](../evidence/BRN-0161/caps-reasons.md)). The caps that keep one capsule inside one Convex document,
+bound a machine's checking cost or a document's nesting, or keep a catalogue inside one store call stay at their
+values. The rest, which protected nothing, are gone from the schemas: a record's 64 fields (and `record_with`'s copy),
+a choice's 64 values, an int's 8 special values, every identifier's length (capsule, dotted, setting, type and maker
+ids, and each field that copies one), every renderer-contract prop's own size (each now names `data.text_bytes` or
+`data.list_items`, as a value type must state one), a menu's 48 items, a submenu's 32 and capc's six-level
+`A_MENU_DEPTH`, a keymap's 128 bindings, 3 chord steps, 3 held keys and 3,000 ms long press, a named layout's 80-character
+name, and a theme's 512 tokens with the theme and Design maxima (px, font size, letter spacing, blur, animation).
+Minimums, format rules, the 4 modifiers and opacity's percentage stay. No schema carries a revision of its own, so,
+as core 35's removals were, the files changed in place; this paragraph is their history entry.
+
 #### Adding a setting catalogue release
 
 A store more than one version behind is stepped by the build's refresh (`scripts/dev_store.py`, run by
