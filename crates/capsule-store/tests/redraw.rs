@@ -18,12 +18,12 @@ fn body(store: &MemoryStore, id: &str) -> Option<Value> { store.capsules.get(id)
 fn plain(v: &Value) -> bool { ["logic", "ports", "wires", "bindings", "flow", "machine", "verdict"].iter().all(|f| v.get(*f).is_none()) }
 /// Whether a capsule of this type takes a value of layout.width, which the capture case sets on the room: its type's
 /// policy for the setting, else for its group, else for every setting, is on (the compiler's order, resolve.rs). The
-/// shared shell's rail and bars (PR 673) are bars, whose type turns it off.
+/// shared shell's rail and bars (PR 673) are bars, whose type turns it off. A package's own type is passed over.
 fn takes_width(type_id: &Value) -> bool {
     let core = embedded::WITH_EXAMPLES.iter().filter_map(|(_, text)| serde_json::from_str::<Value>(text).ok())
         .find(|doc| doc["schema"] == "capsuleer/core@1").expect("the world holds the core");
-    let kind = core["types"].as_array().unwrap().iter().find(|t| t["id"] == *type_id).expect("a core type");
-    ["layout.width", "group:layout", "*"].iter().find_map(|key| kind["policy"][*key].as_str()) == Some("on")
+    core["types"].as_array().unwrap().iter().find(|t| t["id"] == *type_id).is_some_and(|kind|
+        ["layout.width", "group:layout", "*"].iter().find_map(|key| kind["policy"][*key].as_str()) == Some("on"))
 }
 /// A baseline capsule homed in another that takes layout.width, cloned as spec.room and spec.child homed in it.
 fn pair(store: &MemoryStore) -> (Value, Value) {
