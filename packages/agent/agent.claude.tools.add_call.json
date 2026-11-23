@@ -1,0 +1,278 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_call",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_call.title",
+    "intent": "Add an outside call to a script: a web address called once a person approves it.",
+    "description": "Adds an outside call step to a script, last or before a step, as one checked change made by the agent. When the script runs, the call waits as a request until the person approves what it sends; then it is made outside the page and its outputs status, reply_headers and reply_body give the answer (set_value with from takes one on). A refusal or failed call leaves by the step's catch exit, which order joins to a step (error_code and error_reason say why). With secret (a secret of the same script, add_secret) the header secret_header carries its value, which is never shown. Inputs: script; name, the step's title; method (get, post, put, patch or delete); address, an http or https address; headers, an object of name to value; body; secret; secret_header; timeout_ms, how long it waits for approval and the answer (at most 300000; absent, logic.effect_timeout_ms); before, the step it goes before."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "script",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "method",
+      "direction": "in",
+      "value_type": {
+        "kind": "choice",
+        "values": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ]
+      },
+      "required": true
+    },
+    {
+      "name": "address",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "logic.value_bytes"
+        },
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "headers",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": {
+            "limit": "logic.value_bytes"
+          },
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "body",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": {
+            "limit": "logic.value_bytes"
+          },
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "secret",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "secret_header",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 8000,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "timeout_ms",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "int",
+          "min": 1,
+          "max": 300000,
+          "unit": "ms"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "before",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_call.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_call.do"
+    },
+    {
+      "from": "agent.claude.tools.add_call.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_call.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "script"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "script"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "method"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "method"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "address"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "address"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "headers"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "headers"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "body"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "body"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "secret"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "secret"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "secret_header"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "secret_header"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "timeout_ms"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "timeout_ms"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_call",
+        "port": "before"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_call.do",
+        "port": "before"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

@@ -52,7 +52,7 @@ const WORLDS: Record<string, { folders: string[]; own?: string; app: string }> =
   demo: { folders: [], own: 'packages/demo', app: 'blank.app' },
 }
 const AGENT = 'packages/agent'
-// The 26 operations of the agent tool, each a script capc passes in capsuleer-schemas/examples/valid/agent-tools.json.
+// The 28 operations of the agent tool, each a script capc passes in capsuleer-schemas/examples/valid/agent-tools.json.
 const OPERATIONS = (JSON.parse(FILES['capsuleer-schemas/examples/valid/agent-tools.json']).capsules as { id: string; type: { id: string } }[])
   .filter(c => c.type.id === 'script').map(c => c.id.replace(/^harness\./, '')).sort()
 
