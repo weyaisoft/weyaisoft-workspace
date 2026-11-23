@@ -142,7 +142,10 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     recorded links tie it to), recorded changes (action, input, files, identifiers on added and removed lines;
     carrying their units) and linked commits (subject, files). Words are split by identifier and case, lowercased,
     common words dropped (`meaning.stopwords`) and lightly stemmed. Test code's score is multiplied by
-    `meaning.test_weight` (0.5: the reference's C10 named a test as the work). Every result says `guess: true`.
+    `meaning.test_weight` (0.5: the reference's C10 named a test as the work), and a definition's (a unit of
+    `meaning.definition_kinds`: a type, an interface, a constant) by `meaning.definition_weight` (0.5), so the function
+    that does the work ranks first. A change or an item lists the code it links to best first for the question (then
+    the other units, then a whole file or gone code). Every result says `guess: true`.
     `sieve find "<question>" [--all]` prints them (`meaning.show` of them unless `--all`), each with the words that
     matched; finding nothing is said to be no evidence that nothing exists. Before an Edit, MultiEdit, Write or
     NotebookEdit, only for a touched unit SemAtlas's exact links give nothing for (on the unit, its parents, or an

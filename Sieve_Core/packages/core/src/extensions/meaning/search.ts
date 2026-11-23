@@ -50,7 +50,10 @@ export interface Result {
 
 interface Doc {
   stems: string[];
-  test: boolean;
+  /** What the document's score is multiplied by: test_weight for test code, definition_weight for a definition. */
+  weight: number;
+  /** A unit's ids, old and new: how a change's or an item's links find the unit's own score. */
+  ids?: string[];
   result: Omit<Result, "score" | "matched" | "guess">;
 }
 
@@ -62,6 +65,8 @@ export const describedText = (d: Description | undefined) => (d ? [d.does, d.inp
 
 function unitDocs(c: Config, root: string, project: string): Doc[] {
   const store = loadStore(root);
+  const s = settings(c);
+  const defines = new Set(s.definition_kinds);
   const docs: Doc[] = [];
   for (const file of currentUnits(c, project, root).files) {
     const lines = file.text.replace(/\r\n?/g, "\n").split("\n");
@@ -70,7 +75,8 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
       const code = lines.slice(u.span[0] - 1, u.span[1]).join("\n");
       docs.push({
         stems: [...tokens(c, u.name), ...tokens(c, file.path), ...tokens(c, describedText(d)), ...tokens(c, code)],
-        test: u.test,
+        weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1),
+        ids: u.ids,
         result: { kind: "unit", id: u.ids[0]!, where: unitWhere(file.path, u.name, u.span), ...(d ? { text: d.does } : {}), ...(u.test ? { test: true as const } : {}) },
       });
     }
@@ -100,7 +106,7 @@ export function itemDocs(c: Config, root: string, buckets: string[] = READ_BUCKE
     docs.push({
       item,
       stems: tokens(c, itemText(item)),
-      test: false,
+      weight: 1,
       result: {
         kind: "item",
         id: item.id,
@@ -131,7 +137,7 @@ function changeDocs(c: Config, root: string): Doc[] {
       const links = (ch.units ?? []).map((u) => ({ id: u.id, where: u.kind === "file" ? u.path : `${u.path}::${u.name}`, ...(u.gone ? { note: "gone after this change" } : {}) }));
       return {
         stems: tokens(c, [ch.action ?? "", ch.input ?? "", files.join("\n"), diffLines(ch.diff ?? "")].join("\n")),
-        test: false,
+        weight: 1,
         result: {
           kind: "change" as const,
           id: ch.id,
@@ -146,7 +152,7 @@ function changeDocs(c: Config, root: string): Doc[] {
 function commitDocs(c: Config, root: string): Doc[] {
   return readLinks(root).map((l) => ({
     stems: tokens(c, [l.subject, ...l.files].join("\n")),
-    test: false,
+    weight: 1,
     result: { kind: "commit" as const, id: l.commit, text: l.subject, where: l.files.join(", ") },
   }));
 }
@@ -173,11 +179,21 @@ export function search(c: Config, root: string, project: string, question: strin
   const docs = [...unitDocs(c, root, project), ...itemDocs(c, root), ...changeDocs(c, root), ...commitDocs(c, root)];
   const index = new Bm25(s.k1, s.b);
   for (const d of docs) index.add(d.stems);
+  const scores = docs.map((d, i) => index.score(i, asked.keys()) * d.weight);
+  // Each unit's own score for the question, by every id it has had: a change or an item lists the units it links to best
+  // first by it, then the units the question's words don't reach, then what is no unit now (a whole file, gone code).
+  const unitScore = new Map<string, number>();
+  docs.forEach((d, i) => d.ids?.forEach((id) => unitScore.set(id, Math.max(unitScore.get(id) ?? 0, scores[i]!))));
+  const bestFirst = (links: Link[]) =>
+    links
+      .map((l, n) => ({ l, n, s: unitScore.get(l.id) ?? -1 }))
+      .sort((a, b) => b.s - a.s || a.n - b.n)
+      .map(({ l }) => l);
   const results: Result[] = [];
   docs.forEach((d, i) => {
-    const raw = index.score(i, asked.keys());
-    if (raw <= 0) return;
-    results.push({ ...d.result, score: raw * (d.test ? s.test_weight : 1), matched: index.shared(i, asked.keys()).map((t) => asked.get(t)!), guess: true });
+    if (scores[i]! <= 0) return;
+    const links = d.result.links && d.result.kind !== "unit" ? { links: bestFirst(d.result.links) } : {};
+    results.push({ ...d.result, ...links, score: scores[i]!, matched: index.shared(i, asked.keys()).map((t) => asked.get(t)!), guess: true });
   });
   results.sort((a, b) => b.score - a.score);
   log(root, { at: new Date().toISOString(), type: "search", question, results: results.length });
