@@ -184,3 +184,12 @@ LIST_MEASURE_OUT=/tmp/claude-1000/lm-out cargo test --offline --release -p capsu
 
 Then `crates/capsule-runtime-wasm/measure.mjs` runs the same cases in the browser's runtime
 (that crate's README, Measurement).
+
+The same test file holds the run budgets' and sizes' cases (REQ-0010 point 6 step 6,
+`evidence/BRN-0161/budget-measurements.md`): steps by kind and value size, runs in a chain, queued
+triggers, a waiting run's events, program nodes, depth and fan, a starting text, a CSV read and a
+folder listing. `the_budget_cases_measure_what_they_say` proves each on a known pass and fail. With
+`LIST_MEASURE_SET=budgets` the `table` test runs them instead of the list cases, writing
+`budgets.json` and each case's plan; `LIST_MEASURE_CASES` picks groups and sizes
+(`a1=1024 c=64,1024`). Beside the byte budget's count, each case records the heap the call took,
+from a counting allocator in this test binary only.
