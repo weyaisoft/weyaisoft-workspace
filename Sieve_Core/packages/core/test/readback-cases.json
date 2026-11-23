@@ -4,6 +4,7 @@
     "questions": "Three things need your call:\n1. Use Redis for the cache?\n2. Add a CACHE_TTL setting?\n3. Rename reports.py?",
     "one_question": "Built and tested. Should I start on the core's files?",
     "proposal": "I'd recommend Redis here. The design is open until you say go.",
+    "readback_plan": "Read-back:\n1. Take search by meaning out of the core and write the design. Approving this will: change core-config.md and settings.json.\n2. Let an extension add its own CLI command. Approving this will: change the extension slot.\n3. Build the meaning extension and measure it. Approving this will: add the extension and its tests.\nConfirm and I'll build all three in order.",
     "readback_open": "Read-back:\n1. Should I start on the core's files? Still open.\nNothing to confirm.",
     "readback_answered": "Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\n2. still open\n3. still open\nConfirm?",
     "done": "I've added the cache module and the tests pass.",
@@ -254,6 +255,19 @@
       ["questions", "yes go ahead"],
       ["one_question", "yes"],
       ["proposal", "go"]
+    ],
+    "aside_what": "The owner sets the waiting proposal or read-back aside and asks only for work that changes nothing (analysis, research, a review, a look). Found live, 2026-11-23: 'take a step back ... analyse the repo thoroughly' was read as an answer, so a read-back was asked for and the researchers' reads were held.",
+    "aside": [
+      ["readback_plan", "i think we need to take a step back and look at Sieve and SemAtlas and how it integrates. analyse the repo thoroughly for what we need, what we could have and what is in the reference, then compare them so we can figure out the best approach"],
+      ["readback_plan", "hold on, before any of that, research how other tools do this and report back"],
+      ["readback_plan", "wait. review the existing design first and tell me its weaknesses"],
+      ["proposal", "not yet, look into what the reference repo did about this first"]
+    ],
+    "not_aside": [
+      ["readback_plan", "step back, drop item 2 and research the rest first"],
+      ["readback_plan", "hold on, do 1 now and look into 3 later"],
+      ["readback_plan", "yes"],
+      ["readback_plan", "before that, delete the old extension folder"]
     ]
   }
 }

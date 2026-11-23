@@ -822,6 +822,9 @@ export function recordChange(
     if (map.tree !== change.before) advance(git, map, change.before, now, adopt);
     const step = advance(git, map, change.after, now, adopt);
     const got = changeUnits(map, step, change.patch);
+    // A change that brings the tree to HEAD's (a pull or merge, with no git commit command) names HEAD's commit.
+    const head = git.head();
+    if (head && head.tree === map.tree) map.commit = head.commit;
     saveMap(root, map, checkout);
     if (link && got.units.length) {
       // Links are shared by every checkout's map, so they have a lock of their own.
@@ -829,7 +832,7 @@ export function recordChange(
       if (done) {
         try {
           const all = loadLinks(root);
-          for (const u of got.units) all[u.id] = [...(all[u.id] ?? []), link];
+          for (const id of new Set(got.units.map((u) => u.id))) all[id] = [...(all[id] ?? []), link];
           save(linksFile(root), { schema: SCHEMA, ids: all });
         } finally {
           done();

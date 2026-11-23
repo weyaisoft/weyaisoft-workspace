@@ -71,6 +71,21 @@
             the live check: after a long brief the instruction fell past Claude Code's 10,000 characters and was only
             in the saved file, so the readback part now runs first at SessionStart. Not yet measured: how often the
             agent writes its proposals this way in practice.
+      - [x] Faults found by the meaning-search analysis (2026-11-23, owner approved item 1). (a) Asking only for
+            analysis after a proposal was read as an answer, so a read-back was asked for and, while it waited, the
+            researchers' `ssh` reads of the reference and their notes in the temp folder were held. The judge now has a
+            fifth word, `aside` (the proposal set aside for work that changes nothing: no read-back, nothing held);
+            `ssh` runs pass when the command they run on the other machine is read-only by the same rules (a login,
+            background, forwarding or control stays held), as do `sed` without -i or a write command, `git ls-tree` and
+            `git cat-file`, and file tools writing into the temp folder outside the project. Live judge, 5 runs:
+            20/20 aside, 20/20 look-alikes not aside, 100/100 on the earlier judge groups; 59/60 on the labelled cases
+            (the known "only 2?"). (b) Approvals were tied to the wrong work: a reply holding two read-backs gave every
+            numbered line as an item (only the last read-back counts now); a read-back confirmed in the morning kept
+            binding unrelated work in the afternoon (now any owner message but a yes or go-ahead ends it: a wrong link
+            is worse than none, the reference's C8 lesson); a go-ahead filed the agent's report as the read-back (now
+            the read-back it carries on). The before-edit context now names each change once and brings each link
+            once per session (it came again at every edit of a file). (c) The code map named a stale commit after a
+            pull; a change that brings the tree to HEAD's now names HEAD.
       - [x] A sub-agent's or background task's notice is not the owner speaking (2026-11-21, 2026-11-22). It asks for no
             read-back and confirms none (`readback.not_owner`), and it no longer ends the agent's reply in the
             transcript, so the owner's next answer is judged against the whole reply, including what came before the

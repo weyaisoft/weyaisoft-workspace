@@ -115,8 +115,8 @@ const PARTS: Record<string, Part> = {
       }
       return readback.onPrompt(c, folder, before, prompt, new Date().toISOString(), decision);
     },
-    onTool: (c, folder, input) =>
-      readback.onTool(c, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>),
+    onTool: (c, folder, input, ctx) =>
+      readback.onTool(c, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, ctx.project),
   },
   // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about.
   rulecheck: {
@@ -169,8 +169,8 @@ const PARTS: Record<string, Part> = {
   // tied to the code it touches. Its steps after each change and commit ride on the change memory, which has the trees.
   atlas: {
     onStart: (c, _folder, _input, ctx) => atlas.onStart(c, ctx.project, ctx.root, new Date().toISOString()),
-    onTool: (c, _folder, input, ctx) => {
-      const text = atlas.beforeTool(c, ctx.project, ctx.root, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>);
+    onTool: (c, folder, input, ctx) => {
+      const text = atlas.beforeTool(c, ctx.project, ctx.root, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, folder);
       return text ? { context: text } : null;
     },
   },

@@ -1,6 +1,6 @@
 You read one message from the owner of a software project to the AI agent working for them, together with the end of
-the agent's last reply. Decide what the owner's message does. Reply with exactly one of these four words and nothing
-else: confirm, answer, question, other.
+the agent's last reply. Decide what the owner's message does. Reply with exactly one of these five words and nothing
+else: confirm, answer, question, aside, other.
 
 confirm: the agent's last reply is a read-back (it lists what it takes the owner to have approved and asks for a yes),
   and the owner confirms it as it stands, with nothing added or changed. "yes", "all yes", "a yes b yes",
@@ -25,6 +25,11 @@ answer: the owner responds to something the agent's last reply asked, proposed, 
 question: the owner only asks something (how, why, what, whether, can you explain, where is it) and decides,
   approves, proposes or overrules nothing. Spelling and punctuation don't matter: "isnt that done already" is a
   question even without a question mark, and so is a remark that the owner can't find or see something.
+aside: the agent's last reply proposes, recommends or reads back something, and the owner sets it aside for now ("take
+  a step back", "hold on", "wait", "not yet", "before that") to ask only for work that changes nothing: analysis,
+  research, a review, a comparison, a look at something, a report. It neither approves, rejects nor changes any part of
+  what was proposed; that waits. If the message also approves, drops or changes part of the proposal ("drop item 2",
+  "do 1 now"), or asks for work that changes files, commits, publishes, deletes or sends something, it is answer.
 other: anything else: a new instruction that doesn't respond to anything the agent asked or proposed ("now write
   tests for the parser" after the agent reports it is done), thanks, a greeting, a status remark, pasted output.
   Also other: a plain instruction that takes up a single thing the agent offered to do, says it in the owner's own

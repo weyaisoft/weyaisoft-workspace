@@ -27,7 +27,7 @@ import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText } from "../transcript.js";
-import { changesFiles, type ReadbackState } from "./readback.js";
+import { changesFiles, lastReadback, type ReadbackState } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
 import { commandDir } from "./rulecheck.js";
 
@@ -298,7 +298,8 @@ export function afterTool(
 export function approvedList(config: Config, readback: string): ItemRef[] {
   const item = pattern(config, "readback.item");
   const open = pattern(config, "readback.item_open");
-  return readback
+  // Only the reply's last read-back: a reply may hold an earlier one, or numbered lists, above the one confirmed.
+  return lastReadback(config, readback)
     .split("\n")
     .filter((line) => item.test(line) && !open.test(line))
     .map((line) => ({
@@ -321,7 +322,9 @@ function itemFor(config: Config, folder: string, description: string, transcript
   if (!config.settings.readback.enabled) return undefined;
   const state = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
   const last = state.confirmed.at(-1);
-  if (!last) return undefined;
+  // A read-back the owner has moved on from binds nothing: a wrong link is worse than none (the reference's C8 trial
+  // failed on edits given to whatever was open, not to what governed them).
+  if (!last || last.ended) return undefined;
   const approved = approvedList(config, last.readback);
   const at = last.at;
   if (approved.length === 1) return { readback_at: at, how: "only item", items: approved };
