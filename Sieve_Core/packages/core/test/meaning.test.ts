@@ -389,6 +389,24 @@ describe("search", () => {
     expect(first()).toBe("src/pass.ts::fileTurn");
   });
 
+  // Measured, 2026-11-23 (q21): "where is it checked, at a commit or pull request, that the documents were kept up to
+  // date" is answered by a rule in rules.json, applied by code that names none of those words. The config's rules,
+  // patterns and settings are now searched by their descriptions, each carrying the code that names its compound names
+  // (a check's fields like requires_skill, its patterns like skills.commit_or_pr, a setting like test_weight).
+  it("finds a rule in the config by its description, with the code that applies it", async () => {
+    write("src/gate.ts", ["export function hint(check: { requires_skill?: string }): string {", '  return check.requires_skill ? `use ${check.requires_skill}` : "";', "}", ""].join("\n"));
+    git("add", "-A");
+    git("commit", "-q", "-m", "gate");
+    rmSync(join(root(), "atlas"), { recursive: true, force: true });
+    await startBg();
+    const found = find("checked at a commit or pull request that the documents were kept up to date").find((r) => r.kind === "config" && r.id === "rule docs_current");
+    expect(found).toMatchObject({ guess: true });
+    expect(found!.where).toMatch(/rules\.json/);
+    expect(found!.links?.map((l) => l.where)).toContain("src/gate.ts::hint");
+    const pattern = find("a command that commits or opens a pull request").find((r) => r.kind === "config" && r.id === "pattern skills.commit_or_pr");
+    expect(pattern).toBeDefined();
+  });
+
   it("marks every result as a guess", () => {
     bucket("decisions", [item("d-cccc3333", "Expire old entries")]);
     const all = find("expire old entries lookups");
@@ -444,6 +462,21 @@ describe("sieve find", () => {
     const background = lines.findIndex((l) => /^Background/.test(l));
     expect(background).toBeGreaterThan(unit);
     expect(lines.findIndex((l) => l.includes("d-gggg7777"))).toBeGreaterThan(background);
+  });
+
+  it("prints the config's rules, patterns and settings in their own part, after the code, each with its code", async () => {
+    write("src/gate.ts", ["export function hint(check: { requires_skill?: string }): string {", '  return check.requires_skill ? `use ${check.requires_skill}` : "";', "}", ""].join("\n"));
+    git("add", "-A");
+    git("commit", "-q", "-m", "gate");
+    rmSync(join(root(), "atlas"), { recursive: true, force: true });
+    await startBg();
+    const { out } = await sieveFind("checked", "at", "a", "commit", "that", "the", "documents", "were", "kept", "up", "to", "date");
+    const lines = out.split("\n");
+    const config = lines.findIndex((l) => /^Config/.test(l));
+    expect(config).toBeGreaterThan(-1);
+    const rule = lines.findIndex((l) => l.includes("rule docs_current"));
+    expect(rule).toBeGreaterThan(config);
+    expect(lines.slice(rule, rule + 4).join("\n")).toMatch(/src\/gate\.ts::hint/);
   });
 
   it("says it found nothing, and that this is not evidence that nothing exists", async () => {

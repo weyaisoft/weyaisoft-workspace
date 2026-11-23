@@ -121,17 +121,25 @@ if (flags.includes("--meaning")) {
   console.log(`pass rule (more right at top 1, no more wrong): ${pass ? "PASS" : "FAIL"}`);
   // The code `sieve find` lists first (meaning.candidates units): is the right unit in it?
   const { settings } = await import(pathToFileURL(join(dist, "extensions", "meaning", "words.js")).href);
-  const k = settings(config).candidates;
+  const { candidates: k, show } = settings(config);
   let inList = 0;
+  let inPrinted = 0;
   const md = [];
   for (const x of q.questions) {
     const right = [...x.code, ...x.also_right];
-    const code = mod.search(config, root, project, x.question).filter((r) => r.kind === "unit").slice(0, k);
-    if (code.some((r) => right.some((w) => same(unitOf(r.where), w)))) inList++;
+    const results = mod.search(config, root, project, x.question);
+    const code = results.filter((r) => r.kind === "unit").slice(0, k);
+    const rules = results.filter((r) => r.kind === "config").slice(0, show);
+    const hit = (key) => right.some((w) => same(key, w));
+    if (code.some((r) => hit(unitOf(r.where)))) inList++;
+    if (code.some((r) => hit(unitOf(r.where))) || rules.some((r) => (r.links ?? []).some((l) => hit(unitOf(l.where))))) inPrinted++;
     md.push(`## ${x.id}: ${x.question}\n`);
     code.forEach((r, n) => md.push(`${n + 1}. ${unitOf(r.where)} \`${r.head ?? ""}\`\n   ${r.text ?? "(not described yet)"}${r.names?.length ? ` Also called: ${r.names.join("; ")}.` : ""}`));
+    if (rules.length) md.push(`\nConfig entries with the same words, each with the code that names it:`);
+    for (const r of rules) md.push(`- ${r.id} (${r.where}): ${r.text ?? ""}\n  code that names it: ${(r.links ?? []).map((l) => unitOf(l.where)).join(", ") || "none"}`);
     md.push("");
   }
   console.log(`code listed first (${k} units): the right unit is in it for ${inList}/${q.questions.length}`);
+  console.log(`printed code, with the code the first ${show} config entries name: the right unit is in it for ${inPrinted}/${q.questions.length}`);
   if (flag("--lists")) writeFileSync(flag("--lists"), md.join("\n"));
 }
