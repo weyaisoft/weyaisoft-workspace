@@ -88,10 +88,11 @@ describe("sieve test", () => {
 });
 
 describe("the command line", () => {
-  it("shows how to use it for an unknown command", () => {
-    const { code, out } = sieve("frobnicate");
+  it("shows how to use it for an unknown command (after asking the switched-on extensions, so it answers later)", async () => {
+    const lines: string[] = [];
+    const code = await run(["frobnicate", "--project", project], env, (line) => lines.push(line));
     expect(code).toBe(2);
-    expect(out).toContain("sieve test");
+    expect(lines.join("\n")).toContain("sieve test");
   });
 });
 

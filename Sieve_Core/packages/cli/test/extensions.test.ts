@@ -56,3 +56,19 @@ it("refuses a name no extension has, and changes nothing", async () => {
   expect(readFileSync(join(project, ".sieve", "config", "settings.json"), "utf8")).toBe(before);
   expect(existsSync(join(project, ".claude", "settings.json"))).toBe(false);
 });
+
+// An extension's own CLI commands (2026-11-23, item 3 of the approved plan).
+it("runs a switched-on extension's command, says which extension adds it, and none while it is off", async () => {
+  writeFileSync(
+    join(ext, "extension.json"),
+    JSON.stringify({ name: "demo", what: "A demo extension.", main: "index.mjs", parts: { SubagentStop: ["demo.sub"] }, commands: { hello: "demo.hello" } }),
+  );
+  writeFileSync(join(ext, "index.mjs"), "export const parts = { 'demo.sub': {} };\nexport const commands = { 'demo.hello': (args, ctx) => { ctx.print(`hello ${args.join(' ')}`); return 0; } };\n");
+  const off = await sieve("hello", "there");
+  expect(off.code).toBe(2);
+  writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ extensions: { demo: { enabled: true, path: ext } } }));
+  const on = await sieve("hello", "there");
+  expect(on.code).toBe(0);
+  expect(on.out).toBe("hello there");
+  expect((await sieve("extensions")).out).toMatch(/commands: hello/);
+});

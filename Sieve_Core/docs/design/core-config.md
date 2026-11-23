@@ -86,7 +86,11 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   (and installs the hooks at once, since an extension can add events); the app has an Extensions page. An extension
   can count numbers of its own (owner, 2026-11-22): `extension.json` `metrics` names a function in its code's `metrics`
   export, called with the config and the state folder, returning `[{ name, value, what }]`; the Extensions page shows
-  them for each switched-on extension, with no app change, and a failure as a problem beside the rest.
+  them for each switched-on extension, with no app change, and a failure as a problem beside the rest. Since
+  2026-11-23 (owner approved) an extension can also add CLI commands (`commands`: word -> function in its code's
+  `commands`, called with the arguments and `{ project, root, config, print }`), and answer questions by name
+  (`answers`: its own, which other parts ask with `askExtensions`, or the core's `CORE_QUESTIONS`; the reading pass asks
+  `reading.filed` with the items it just filed, and keeps each answer's "may be the same as" as `related` on the item).
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
     command in command position that runs tests, lints or builds (quoted text taken out first) is judged by the
     runner's own summary line before its exit status, which a pipe, a `;` or a `||` can hide; with no summary line the

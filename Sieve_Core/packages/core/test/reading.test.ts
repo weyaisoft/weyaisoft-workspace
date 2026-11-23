@@ -124,6 +124,27 @@ describe("the reading pass", () => {
     expect(bucket("knowledge_facts")[0].readback_items).toBeUndefined();
   });
 
+  // The reading pass's hook for extensions (2026-11-23, item 3): a switched-on extension answering "reading.filed" may
+  // say which earlier items a new one may be the same as; that is kept on the item as a guess, labelled with who said it.
+  it("keeps what an extension says a new item may be the same as, as a labelled guess, and only for items that exist", async () => {
+    const ext = join(project, "ext-rel");
+    mkdirSync(ext, { recursive: true });
+    writeFileSync(join(ext, "extension.json"), JSON.stringify({ name: "rel", what: "Says which items may be the same.", main: "index.mjs", answers: ["reading.filed"] }));
+    writeFileSync(
+      join(ext, "index.mjs"),
+      "export const parts = {};\nexport const answers = { 'reading.filed': (c, root, input) => input.items.map((i) => ({ id: i.id, related: [{ id: 'd-0ld00000', why: 'same words: redis, cache' }, { id: 'd-n0ne0000', why: 'not there' }] })) };\n",
+    );
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ extensions: { rel: { enabled: true, path: ext } } }));
+    mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+    const old = { id: "d-0ld00000", text: "Cache in Redis", status: "current", source: { session: "S0", role: "owner", at: "t" }, history: [] };
+    writeFileSync(join(project, ".sieve", "state", "buckets", "decisions.json"), JSON.stringify({ items: [old] }));
+    said(["owner", "ok use redis for the cache"], ["agent", "I'll add the cache module and its tests. Should I rename reports.py?"]);
+    await stop(proxy(JSON.stringify(ITEMS)));
+    const added = bucket("decisions").find((i: { id: string }) => i.id !== "d-0ld00000");
+    expect(added.related).toEqual([{ id: "d-0ld00000", why: "same words: redis, cache", by: "rel" }]);
+  });
+
   it("keeps whose task a commitment is apart from who said it", async () => {
     said(["agent", "Published. You can revoke the npm token whenever you like. I'll update the README next."]);
     const answer = {

@@ -18,6 +18,7 @@ import {
   READ_BUCKETS,
   defaultProbe,
   detect,
+  extensionCommand,
   explainConfig,
   findChanges,
   findExtensions,
@@ -437,6 +438,8 @@ function extensions(project: string, env: NodeJS.ProcessEnv, words: string[], pr
   for (const e of found) {
     const how = e.source === "shipped" ? "ships with Sieve" : e.source === "path" ? e.dir : "not found";
     print(`${e.enabled ? "on " : "off"}  ${e.name}  ${e.what}  (${how}${e.switchedBy ? `; switched in ${e.switchedBy}` : ""})`);
+    const words = Object.keys(e.manifest?.commands ?? {});
+    if (words.length) print(`       commands: ${words.join(", ")}${e.enabled ? "" : " (while on)"}`);
     for (const problem of e.problems) print(`       ✗ ${problem}`);
   }
   const on = found.filter((e) => e.enabled).length;
@@ -467,6 +470,29 @@ async function app(project: string, env: NodeJS.ProcessEnv, portText: string | u
   }
 }
 
+/** A word Sieve doesn't know: a switched-on extension's own command (extension.json `commands`), else the usage. */
+async function extensionWord(project: string, env: NodeJS.ProcessEnv, word: string, args: string[], print: Print): Promise<number> {
+  let config: Config;
+  try {
+    config = loadConfig(project, env);
+  } catch {
+    print(USAGE);
+    return 2;
+  }
+  try {
+    const found = await extensionCommand(config, word);
+    if (!found) {
+      print(USAGE);
+      return 2;
+    }
+    const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+    return await found.run(args, { project, root, config, print });
+  } catch (error) {
+    print(`sieve ${word}: ${(error as Error).message}`);
+    return 1;
+  }
+}
+
 export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?: Probe): number | Promise<number> {
   const at = args.indexOf("--project");
   const project = at >= 0 && args[at + 1] ? (args[at + 1] as string) : env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || process.cwd();
@@ -484,8 +510,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     });
   }
   if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units"].includes(command ?? "")) {
-    print(USAGE);
-    return 2;
+    return command ? extensionWord(project, env, command, words.slice(1), print) : (print(USAGE), 2);
   }
   if (command === "check") return check(project, env, print);
   if (command === "extensions") return extensions(project, env, words.slice(1), print);

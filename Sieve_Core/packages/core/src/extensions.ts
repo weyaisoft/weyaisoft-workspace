@@ -39,7 +39,28 @@ export interface Manifest {
   background?: Record<string, string[]>;
   /** The function in its code's `metrics` that counts its numbers. */
   metrics?: string;
+  /** CLI words it adds (`sieve <word> ...`), each naming the function in its code's `commands`. */
+  commands?: Record<string, string>;
+  /** The questions it answers, each a function in its code's `answers`: its own (named after it) or the core's. */
+  answers?: string[];
 }
+
+/**
+ * The questions the core asks extensions. "reading.filed": after the reading pass files new items, with
+ * `{ session, items }`; an answer is a list of `{ id, related: [{ id, why }] }`, kept on each item as `related`, labelled
+ * with the extension that said so (a guess, never a replacement).
+ */
+export const CORE_QUESTIONS = ["reading.filed"];
+
+/** What a command gets: the project, the state folder, the config and a printer. */
+export interface CommandContext {
+  project: string;
+  root: string;
+  config: Config;
+  print: (line: string) => void;
+}
+export type CommandPart = (args: string[], ctx: CommandContext) => number | Promise<number>;
+export type AnswerPart = (config: Config, root: string, input: unknown) => unknown;
 
 /** One number an extension counts, with what it counts (shown on hover in the app). The first is its most telling. */
 export interface Metric {
@@ -124,6 +145,24 @@ function readManifest(dir: string, key: string, problems: string[]): Manifest | 
     if (typeof metrics !== "string" || !metrics) problems.push("its extension.json metrics must name the function in its code that counts its numbers");
     else if (!metrics.startsWith(`${key}.`)) problems.push(`its metrics "${metrics}" must start with "${key}." (its parts are named after it)`);
   }
+  const commands: Record<string, string> = {};
+  if (raw.commands !== undefined) {
+    if (!isObject(raw.commands)) problems.push("its extension.json commands must map CLI words to functions in its code");
+    else
+      for (const [word, fn] of Object.entries(raw.commands)) {
+        if (typeof fn !== "string" || !fn.startsWith(`${key}.`)) problems.push(`its command "${word}" -> ${JSON.stringify(fn)} must start with "${key}." (its parts are named after it)`);
+        else commands[word] = fn;
+      }
+  }
+  const answers: string[] = [];
+  if (raw.answers !== undefined) {
+    if (!Array.isArray(raw.answers)) problems.push("its extension.json answers must be a list of question names");
+    else
+      for (const q of raw.answers) {
+        if (typeof q === "string" && (q.startsWith(`${key}.`) || CORE_QUESTIONS.includes(q))) answers.push(q);
+        else problems.push(`its answer ${JSON.stringify(q)} must start with "${key}." or be one of the core's questions (${CORE_QUESTIONS.join(", ")})`);
+      }
+  }
   return {
     name: key,
     what: typeof raw.what === "string" ? raw.what : "",
@@ -132,6 +171,8 @@ function readManifest(dir: string, key: string, problems: string[]): Manifest | 
     parts: raw.parts as Manifest["parts"],
     background: raw.background as Manifest["background"],
     ...(typeof metrics === "string" && metrics.startsWith(`${key}.`) ? { metrics } : {}),
+    ...(Object.keys(commands).length ? { commands } : {}),
+    ...(answers.length ? { answers } : {}),
   };
 }
 
@@ -203,7 +244,7 @@ export function extensionDeclares(config: Config, name: string): boolean {
   return on(config).some((e) => Object.values(e.manifest!.parts ?? {}).some((l) => l.includes(name)) || Object.values(e.manifest!.background ?? {}).some((l) => l.includes(name)));
 }
 
-type Module = { parts?: Record<string, unknown>; metrics?: Record<string, unknown> };
+type Module = { parts?: Record<string, unknown>; metrics?: Record<string, unknown>; commands?: Record<string, unknown>; answers?: Record<string, unknown> };
 const modules = new Map<string, Promise<Module>>();
 
 /** An extension's code, loaded once per file. */
@@ -250,6 +291,42 @@ export async function extensionMetrics(config: Config, root: string): Promise<Re
       };
     } catch (error) {
       out[ext.name] = { metrics: [], problem: `its numbers failed: ${(error as Error).message}` };
+    }
+  }
+  return out;
+}
+
+/** A switched-on extension's CLI command for `word`, or null when none adds it. */
+export async function extensionCommand(config: Config, word: string): Promise<{ extension: string; run: CommandPart } | null> {
+  for (const ext of on(config)) {
+    const name = ext.manifest!.commands?.[word];
+    if (!name) continue;
+    const fn = (await codeOf(ext)).commands?.[name];
+    if (typeof fn !== "function") throw new Error(`the command "${word}" is named in extension ${ext.name}'s extension.json as "${name}", but its code's commands doesn't have it`);
+    return { extension: ext.name, run: fn as CommandPart };
+  }
+  return null;
+}
+
+/** The CLI words the switched-on extensions add, with the extension adding each. */
+export function extensionCommands(config: Config): { word: string; extension: string }[] {
+  return on(config).flatMap((e) => Object.keys(e.manifest!.commands ?? {}).map((word) => ({ word, extension: e.name })));
+}
+
+/**
+ * Asks every switched-on extension that answers `question` (its extension.json `answers`), with `input`. One that
+ * fails is a problem beside the others' answers; it never stops them.
+ */
+export async function askExtensions(config: Config, root: string, question: string, input: unknown): Promise<{ extension: string; answer?: unknown; problem?: string }[]> {
+  const out: { extension: string; answer?: unknown; problem?: string }[] = [];
+  for (const ext of on(config)) {
+    if (!ext.manifest!.answers?.includes(question)) continue;
+    try {
+      const fn = (await codeOf(ext)).answers?.[question];
+      if (typeof fn !== "function") throw new Error(`"${question}" is named in its extension.json answers, but its code's answers doesn't have it`);
+      out.push({ extension: ext.name, answer: await (fn as AnswerPart)(config, root, input) });
+    } catch (error) {
+      out.push({ extension: ext.name, problem: (error as Error).message });
     }
   }
   return out;
