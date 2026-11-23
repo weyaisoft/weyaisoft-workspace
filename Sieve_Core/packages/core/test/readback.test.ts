@@ -431,6 +431,24 @@ describe("what a read-back waits on and binds", () => {
     onPrompt(config(), join(project, ".sieve", "state", "A"), "Item 1 is half done; the tests come next.", "carry on", "2026-11-23T11:00:00.000Z", "confirm");
     expect(state().confirmed.at(-1)?.readback).toBe("Read-back:\n1. Build the chain.\nConfirm?");
   });
+
+  // Found live, 2026-11-23: "confirmed. Also has all this been pushed to the monorepo?" was read as an answer, so the
+  // owner's yes asked for a fresh read-back and every change stayed held.
+  it("takes a yes with a separate question added as the yes, and tells the agent to answer the question too", () => {
+    const folder = join(project, ".sieve", "state", "A");
+    mkdirSync(folder, { recursive: true });
+    const readback = "Read-back:\n1. Fix the ranking.\n2. Fix the judge.\nConfirm both?";
+    const told = onPrompt(config(), folder, readback, "confirmed. Also has all this been pushed?", "2026-11-23T12:00:00.000Z", "confirm");
+    expect(told).toContain("confirmed your read-back");
+    expect(told).toMatch(/also asks something.*answer/i);
+    expect(isPending(folder)).toBe(false);
+  });
+
+  it("has judge instructions that say a separate question doesn't stop a yes confirming, but a question about an item does", () => {
+    const text = config().instructions("judge-readback");
+    expect(text).toMatch(/separate question/i);
+    expect(text).toMatch(/about one of the items/i);
+  });
 });
 
 describe("which project the hook works for", () => {

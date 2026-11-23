@@ -143,7 +143,7 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
     save(file(folder), { ...state, pending: null });
     if (goAhead) return "The owner gave the go-ahead on work they already confirmed. Do that work now, exactly as it was confirmed; ask for no further read-back.";
     const several = approvedItems(config, before) > 1 ? " Several items are approved: when you report, say which item (by its number) each change is for." : "";
-    return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several}`;
+    return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several} If their message also asks something, answer that as well.`;
   }
   // Anything else moves on from the read-back last confirmed: it binds no later change.
   const last = state.confirmed.at(-1);
