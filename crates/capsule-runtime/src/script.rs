@@ -327,6 +327,17 @@ pub(crate) fn completion(payload: &serde_json::Value) -> Result<&serde_json::Val
     }
 }
 
+/// A failed completion's shape (REQ-0013): {error_code, error_reason}, the code a core catalogue error, the reason text.
+pub(crate) fn failed_completion(payload: &serde_json::Value) -> Result<(), Refusal> {
+    let object = payload.as_object().ok_or_else(|| Refusal::new("R_RECORDING", "a completion is an object of output ports"))?;
+    let known = object.get("error_code").and_then(serde_json::Value::as_str).is_some_and(crate::core_error);
+    let reason = object.get("error_reason").is_none_or(serde_json::Value::is_string);
+    if !known || !reason || object.keys().any(|k| k != "error_code" && k != "error_reason") {
+        return Err(Refusal::new("R_RECORDING", "a failed completion is {error_code, error_reason}: a core catalogue error and its reason as text"));
+    }
+    Ok(())
+}
+
 pub(crate) fn recorded_payload<'a>(ports: impl Iterator<Item = (&'a str, &'a serde_json::Value)>, payload: &serde_json::Value) -> Result<Outs, Refusal> {
     let object = payload.as_object().ok_or_else(|| Refusal::new("R_RECORDING", "recorded payload must be an object of ports"))?;
     let mut values = Outs::new();
@@ -521,6 +532,8 @@ impl<'a> Session<'a> {
         for (step, _, payload) in &inputs.completions {
             let capsule = image.capsules.get(step).filter(|c| c.op["name"] == "effect")
                 .ok_or_else(|| Refusal::new("R_RECORDING", format!("{step} is not an effect step")))?;
+            // REQ-0013: a failed completion names a core catalogue error and its reason, and nothing else.
+            if payload.get("error_code").is_some() { failed_completion(payload)?; continue; }
             recorded_payload(capsule.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)?;
         }
         Ok(())

@@ -29,7 +29,8 @@ fn probe(docs: &[(String, Json)], ty: &str, id: &str, op: Json) -> Json {
 fn image() -> Image {
     let mut docs = compiler_support::base();
     let mut script = compiler_support::probe_capsule(&docs, "script", SCRIPT, Some(json!({"name":"script","max_effects":1})), None);
-    let text = json!({"kind":"text","max_bytes":4096,"format":"plain"});
+    let text = json!({"kind":"text","max_bytes":{"limit":"data.text_bytes"},"format":"plain"});
+    let token = json!({"kind":"text","max_bytes":64,"format":"token"});
     let mut call = probe(&docs, "step", CALL, json!({"name":"effect","action":"call_web","moves_money":false,"needs_approval":true,"timeout_ms":5000}));
     call["bindings"] = json!(["method", "address", "headers", "body"].map(|p| json!({"port":p,"source":{"kind":"context","ref":format!("qa.{p}")}})));
     let caps = vec![
@@ -39,7 +40,7 @@ fn image() -> Image {
         probe(&docs, "step", OOPS, json!({"name":"set","variable":ERROR})),
         probe(&docs, "step", END, json!({"name":"return"})),
         probe(&docs, "variable", ANSWER, json!({"name":"variable","value_type":text,"value":"","lifetime":"session","audience":"shared"})),
-        probe(&docs, "variable", ERROR, json!({"name":"variable","value_type":text,"value":"","lifetime":"session","audience":"shared"})),
+        probe(&docs, "variable", ERROR, json!({"name":"variable","value_type":token,"value":"none","lifetime":"session","audience":"shared"})),
     ];
     script["flow"] = json!([edge(GO, "next", CALL), edge(CALL, "next", KEEP), edge(KEEP, "next", END), edge(CALL, "catch", OOPS), edge(OOPS, "next", END)]);
     script["wires"] = json!([
@@ -75,7 +76,7 @@ fn a_live_run_waits_at_an_outside_call_and_goes_on_with_its_answer() {
     let id = first[0].id;
     // Nothing else hands it over again, and nothing is set while it waits.
     assert!(session.live_time(AT + 1000).unwrap().is_empty());
-    assert_eq!(shared(&session, ANSWER), Some(""));
+    assert_eq!(shared(&session, ANSWER), None);
     let done = session.live_complete(id, CALL, AT + 2000, &answer()).unwrap();
     assert_eq!(done.len(), 1);
     assert_eq!(done[0].state, LiveState::Finished);
@@ -97,11 +98,11 @@ fn a_refused_or_failed_call_comes_back_as_an_error_its_catch_exit_takes() {
         let mut session = Session::new(&image, "en-GB");
         let id = start(&mut session)[0].id;
         let done = session.live_complete(id, CALL, AT + 10, &json!({"error_code":code,"error_reason":reason})).unwrap();
-        let run = done[0].run.as_ref().unwrap();
+        let run = done[0].run.as_ref().unwrap_or_else(|| panic!("{:?}", done[0]));
         assert_eq!(run.failure, None, "the catch exit took it: {run:?}");
         assert_eq!(run.steps, [GO, CALL, OOPS, END].map(String::from));
         assert_eq!(shared(&session, ERROR), Some(code));
-        assert_eq!(shared(&session, ANSWER), Some(""));
+        assert_eq!(shared(&session, ANSWER), None);
     }
 }
 
@@ -130,9 +131,10 @@ fn a_completion_must_name_the_step_a_run_waits_at_and_a_catalogue_error() {
     assert_eq!(session.live_runs().len(), 1);
     let done = session.live_complete(id, CALL, AT + 2, &answer()).unwrap();
     assert_eq!(done[0].state, LiveState::Finished);
-    // An answer that isn't of the call's answer types fails the step, which its catch exit takes.
+    // An answer that isn't exactly the call's answer ports, each of its type, is refused and leaves the run waiting.
     let mut session = Session::new(&image, "en-GB");
     let id = start(&mut session)[0].id;
-    let done = session.live_complete(id, CALL, AT + 1, &json!({"status":42,"reply_headers":[],"reply_body":"x"})).unwrap();
-    assert_eq!(done[0].run.as_ref().unwrap().steps, [GO, CALL, OOPS, END].map(String::from));
+    assert_eq!(refused(session.live_complete(id, CALL, AT + 1, &json!({"status":42,"reply_headers":[],"reply_body":"x"}))), "R_RECORDING");
+    assert_eq!(refused(session.live_complete(id, CALL, AT + 1, &json!({"status":200,"reply_headers":[]}))), "R_RECORDING");
+    assert_eq!(session.live_runs().len(), 1);
 }

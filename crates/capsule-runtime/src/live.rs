@@ -356,17 +356,12 @@ impl Session<'_> {
         if p.waiting.as_ref().is_none_or(|(at_step, _)| at_step != step) {
             return Err(Refusal::new("R_LIVE", format!("live run {id} isn't waiting at {step}")));
         }
-        let object = outputs.as_object().ok_or_else(|| Refusal::new("R_RECORDING", "a completion is an object of output ports"))?;
-        match object.get("error_code") {
-            Some(code) => {
-                let known = code.as_str().is_some_and(crate::core_error);
-                let reason = object.get("error_reason").is_none_or(Json::is_string);
-                if !known || !reason || object.keys().any(|k| k != "error_code" && k != "error_reason") {
-                    return Err(Refusal::new("R_RECORDING", "a failed completion is {error_code, error_reason}: a core catalogue error and its reason as text"));
-                }
-            }
-            None if object.contains_key("error_reason") => return Err(Refusal::new("R_RECORDING", "error_reason comes only with error_code")),
-            None => {}
+        // An answer is exactly the step's outputs, each of its type; a failure names a core catalogue error. Either is
+        // checked before the run is taken again, so a refused one leaves it waiting.
+        if outputs.get("error_code").is_some() { crate::script::failed_completion(outputs)?; } else {
+            let c = &self.image.capsules[step];
+            crate::script::recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason"))
+                .map(|p| (p.name.as_str(), &p.value_type)), outputs)?;
         }
         let mut p = self.live.runs.remove(&id).expect("found above");
         p.until = p.until.max(at);

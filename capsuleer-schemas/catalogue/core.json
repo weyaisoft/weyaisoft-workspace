@@ -8460,7 +8460,7 @@
   },
   {
    "id": "call_web",
-   "purpose": "Calls an outside web address with a method, headers and a body, and gives its answer (status, headers and body as text) back to the step. It waits as a request until a person has seen what it will send and approved it; the local handler beside the store then makes the call outside the page, so any address works, and the step gives the answer. A refusal fails the step with not_approved, an unanswered request with approval_expired and a call that couldn't be made or answered with call_failed, each of which its catch exit can take.",
+   "purpose": "Calls an outside web address (method, address, headers, body) and gives its answer (status, headers, body as text) to the step. It waits as a request until a person approves what it sends; the local handler beside the store makes the call outside the page. A refusal fails the step with not_approved, a call that couldn't be made with call_failed; a catch exit takes either.",
    "handler": "request",
    "ports": [
     {
@@ -8601,7 +8601,7 @@
   },
   {
    "id": "call_web_with_secret",
-   "purpose": "Calls an outside web address as call_web does, with one header more whose value is a secret's: the handler unwraps it from the operating system's key store only as it makes the call, and it is never shown, recorded or given back (any copy of it in the answer is withheld). Each use is recorded with who approved it and the call it was for. It waits as a request until a person has seen what it will send and approved it; the local handler beside the store then makes the call outside the page, so any address works, and the step gives the answer. A refusal fails the step with not_approved, an unanswered request with approval_expired and a call that couldn't be made or answered with call_failed, each of which its catch exit can take.",
+   "purpose": "Calls an outside web address as call_web does, with one header more carrying a secret's value, which the handler unwraps from the operating system's key store only as it calls; it is never shown, recorded or given back (a copy in the answer is withheld). Each use is recorded with who approved it and for what call. Waits for approval and fails as call_web does.",
    "handler": "request",
    "ports": [
     {
@@ -9961,7 +9961,7 @@
   },
   {
    "id": "add_secret",
-   "purpose": "Adds a secret to a script: a secret capsule in its steps that holds a handle on a value kept in the operating system's key store, never the value, which only call_web_with_secret may consume. A person gives it its value in the call's approval, never through a change set, in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "purpose": "Adds a secret to a script: a secret capsule in its steps holding a handle on a value in the operating system's key store, never the value, for call_web_with_secret. A person gives the value in a call's approval, never in a change set. One checked change set made by the agent through the store's apply_change_set; a refused change writes nothing and fails the step.",
    "handler": "change",
    "ports": [
     {
@@ -10000,7 +10000,7 @@
   },
   {
    "id": "add_call",
-   "purpose": "Adds an outside call to a script, last or before one of its steps: an effect step taking call_web, or call_web_with_secret when secret names a secret in the script, with its method, address, headers and body as constants; its outputs status, reply_headers and reply_body give the answer, and a refusal or failure leaves by its catch exit, in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "purpose": "Adds an outside call to a script, last or before a step: a call_web step (call_web_with_secret with secret) with its inputs as constants; status, reply_headers and reply_body give the answer, and a refusal or failure leaves by its catch exit. One checked change set made by the agent through the store's apply_change_set; a refused change writes nothing and fails the step.",
    "handler": "change",
    "ports": [
     {
