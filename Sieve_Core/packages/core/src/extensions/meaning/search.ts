@@ -54,6 +54,8 @@ export interface Result {
 
 interface Doc {
   stems: string[];
+  /** A unit's words in fields (name, path and description; code), scored apart (`meaning.fields`). */
+  fields?: string[][];
   /** What the document's score is multiplied by: test_weight for test code, definition_weight for a definition. */
   weight: number;
   /** A unit's ids, old and new: how a change's or an item's links find the unit's own score. */
@@ -77,8 +79,11 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
     for (const u of file.units) {
       const d = u.ids.map((id) => store.ids[id]).find(Boolean);
       const code = lines.slice(u.span[0] - 1, u.span[1]).join("\n");
+      const said = [...tokens(c, u.name), ...tokens(c, file.path), ...tokens(c, describedText(d))];
+      const body = tokens(c, code);
       docs.push({
-        stems: [...tokens(c, u.name), ...tokens(c, file.path), ...tokens(c, describedText(d)), ...tokens(c, code)],
+        stems: [...said, ...body],
+        ...(s.fields ? { fields: [said, body] } : {}),
         weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1),
         ids: u.ids,
         result: {
@@ -189,7 +194,7 @@ export function search(c: Config, root: string, project: string, question: strin
   const asked = terms(c, question);
   const docs = [...unitDocs(c, root, project), ...itemDocs(c, root), ...changeDocs(c, root), ...commitDocs(c, root)];
   const index = new Bm25(s.k1, s.b);
-  for (const d of docs) index.add(d.stems);
+  for (const d of docs) (d.fields ? index.addFields(d.fields) : index.add(d.stems));
   const scores = docs.map((d, i) => index.score(i, asked.keys()) * d.weight);
   // Each unit's own score for the question, by every id it has had: a change or an item lists the units it links to best
   // first by it, then the units the question's words don't reach, then what is no unit now (a whole file, gone code).

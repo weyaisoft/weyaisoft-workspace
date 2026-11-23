@@ -20,6 +20,7 @@ export interface Settings {
   definition_weight: number;
   definition_kinds: string[];
   candidates: number;
+  fields: boolean;
   related_ratio: number;
   show: number;
   stopwords: string[];
@@ -38,6 +39,7 @@ export function settings(c: Config): Settings {
     definition_weight: 0.5,
     definition_kinds: ["interface", "type", "enum", "variable", "namespace"],
     candidates: 15,
+    fields: true,
     related_ratio: 0.6,
     show: 10,
     stopwords: [],
@@ -98,9 +100,30 @@ export function terms(c: Config, text: string): Map<string, string> {
  * relative to the average (b). Both are settings.
  */
 export class Bm25 {
-  private docs: { tf: Map<string, number>; length: number }[] = [];
+  private docs: { tf: Map<string, number>; length: number; fields?: { tf: Map<string, number>; length: number }[] }[] = [];
   private df = new Map<string, number>();
   private total = 0;
+  /** Over the documents added with fields: each field's total length, and how many such documents. */
+  private fieldTotals: number[] = [];
+  private fielded = 0;
+
+  /**
+   * Adds a document in fields (BM25F: Robertson, Zaragoza and Taylor): a term's count in each field is normalised by
+   * that field's length against its own average, then summed and saturated once, so a long field (a function's code)
+   * doesn't dilute a short one (its description). Its number.
+   */
+  addFields(fields: string[][]): number {
+    const n = this.add(fields.flat());
+    const doc = this.docs[n]!;
+    doc.fields = fields.map((stems) => {
+      const tf = new Map<string, number>();
+      for (const t of stems) tf.set(t, (tf.get(t) ?? 0) + 1);
+      return { tf, length: stems.length };
+    });
+    fields.forEach((stems, f) => (this.fieldTotals[f] = (this.fieldTotals[f] ?? 0) + stems.length));
+    this.fielded++;
+    return n;
+  }
 
   constructor(
     private readonly k1: number,
@@ -130,9 +153,20 @@ export class Bm25 {
     const average = this.total / this.docs.length || 1;
     let sum = 0;
     for (const t of new Set(question)) {
-      const tf = doc.tf.get(t);
-      if (!tf) continue;
-      sum += (this.idf(t) * tf * (this.k1 + 1)) / (tf + this.k1 * (1 - this.b + (this.b * doc.length) / average));
+      if (!doc.tf.get(t)) continue;
+      if (doc.fields) {
+        let tf = 0;
+        doc.fields.forEach((field, f) => {
+          const n = field.tf.get(t);
+          if (!n) return;
+          const avg = (this.fieldTotals[f] ?? 0) / this.fielded || 1;
+          tf += n / (1 - this.b + (this.b * field.length) / avg);
+        });
+        sum += (this.idf(t) * tf * (this.k1 + 1)) / (tf + this.k1);
+      } else {
+        const tf = doc.tf.get(t)!;
+        sum += (this.idf(t) * tf * (this.k1 + 1)) / (tf + this.k1 * (1 - this.b + (this.b * doc.length) / average));
+      }
     }
     return sum;
   }
