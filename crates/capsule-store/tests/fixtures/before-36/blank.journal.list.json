@@ -1,0 +1,138 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.journal.list",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708225120
+ },
+ "text": {
+  "title_key": "blank.journal.list.title",
+  "intent": "Show the saved notes, newest first.",
+  "description": "A table of the journal: when each note was written and what it says, the newest at the top."
+ },
+ "home": {
+  "capsule": "blank.journal",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "when",
+   "note"
+  ],
+  "content.table.page_size": 10,
+  "content.table.sort": [
+   {
+    "column": "id",
+    "desc": true
+   }
+  ],
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      22,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 13,
+     "font_weight": 500
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "label_keys": {
+    "id": "blank.journal.list.label.id",
+    "when": "blank.journal.list.label.when",
+    "note": "blank.journal.list.label.note"
+   },
+   "key": "id"
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "when": {
+       "kind": "timestamp"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "when",
+      "note"
+     ]
+    },
+    "max_items": 500
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.notes"
+   }
+  }
+ ]
+}

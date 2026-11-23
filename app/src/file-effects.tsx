@@ -30,15 +30,12 @@ type Word = (key: string) => string
 
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('')
 export const contentHash = async (text: string) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
-// The most characters a failed save's reason keeps: the run-time error reason's maxLength in value-types.schema.json,
-// which an effect request's reason copies (survey D12; naming data.text_bytes there is issue 985).
-const REASON_CHARS = 200
-// A reason within REASON_CHARS: one longer is cut and says so (REQ-0010 point 4).
-export function reasonOf(reason: string) {
-  const chars = [...reason]
-  if (chars.length <= REASON_CHARS) return reason
-  const note = ` … (cut at ${REASON_CHARS} characters)`
-  return chars.slice(0, REASON_CHARS - note.length).join('') + note
+// A failed save's reason within `most` UTF-8 bytes, the world's data.text_bytes, which the run-time error reason names
+// (survey D12, issue 985): one longer is cut at a character's edge and says so (REQ-0010 point 4).
+export function reasonOf(reason: string, most: number) {
+  if (new TextEncoder().encode(reason).length <= most) return reason
+  const note = ` … (cut at ${most} bytes)`
+  return bytesOf(reason, Math.max(0, most - new TextEncoder().encode(note).length)) + note
 }
 // Text cut to a number of UTF-8 bytes at a character's edge.
 function bytesOf(text: string, max: number) {
@@ -207,7 +204,7 @@ export interface FileEffects {
 }
 // changed is told once a save has settled, so another list of the profile's requests (the command line's) reads again.
 // limit gives the world's value of a platform limit (image.ts worldLimit): data.file_bytes bounds a file opened,
-// data.folder_files a folder's listing (REQ-0010 step 4).
+// data.folder_files a folder's listing (REQ-0010 step 4), data.text_bytes a failed save's reason (issue 985).
 export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAddress | undefined, word: Word,
   notice: (text: string) => void, changed?: () => void, limit: (id: string) => number = () => Infinity): FileEffects {
   const [pending, setPending] = useState<Pending[]>([])
@@ -335,7 +332,7 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     void (async () => {
       const { word, notice } = now.current
       const failed = async (reason: string) => { try { await settle(item.request, 'failed', reason, item.address) } catch { /* the notice says it wasn't saved */ } }
-      const why = (error: unknown) => reasonOf((error as Error).message) || said('cas.files.reason.unwritten')
+      const why = (error: unknown) => reasonOf((error as Error).message, now.current.limit('data.text_bytes')) || said('cas.files.reason.unwritten')
       try {
         let target: SaveTarget | undefined
         try { target = await picked } catch (error) { notSaved(error); await failed(why(error)); return }
@@ -362,7 +359,7 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     void (async () => {
       const { word, notice, address } = now.current
       const failed = async (reason: string) => { try { await settle(requestId, 'failed', reason, address) } catch { /* the notice says it wasn't saved */ } }
-      const why = (error: unknown) => reasonOf((error as Error).message) || said('cas.files.reason.unwritten')
+      const why = (error: unknown) => reasonOf((error as Error).message, now.current.limit('data.text_bytes')) || said('cas.files.reason.unwritten')
       try {
         if (!granted || !asked) {
           const reason = said(granted ? 'cas.files.reason.not_a_name' : 'cas.files.reason.not_granted')

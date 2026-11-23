@@ -496,7 +496,7 @@ fn a_store_from_before_core_35_adopts_it_after_its_catalogue_step() {
     assert_eq!((store.settings.clone(), store.states.clone()), (settings, states), "saved values and person state are kept");
     emit_app_image(&mut store).unwrap();
     let image: Value = serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap();
-    assert_eq!((image["built_against"]["core"].clone(), image["built_against"]["setting_catalogue"].clone()), (json!(35), json!(15)));
+    assert_eq!((image["built_against"]["core"].clone(), image["built_against"]["setting_catalogue"].clone()), (shipped_core()["version"].clone(), json!(15)));
 }
 
 /// REQ-0010 step 4: a CAS store made before core 35 holds the schema examples main shipped, among them
@@ -514,4 +514,130 @@ fn a_store_from_before_core_35_holding_a_world_limit_row_steps_and_moves_it() {
     let settings: Value = serde_json::from_str(&store.capsules["platform.settings"].body).unwrap();
     assert_eq!(settings["values"]["logic.max_nodes"], json!(800));
     assert!(!store.settings.values().any(|row| row.setting == "logic.max_nodes"));
+}
+
+/// Main's documents as REQ-0010 step 4 left them (0eb416bb, core 35), where core 36 widens them: the three schema
+/// examples and the four demo documents joined to a named output (tests/fixtures/before-36/).
+const BEFORE_36: &[(&str, &str)] = &[
+    ("capsuleer-schemas/examples/valid/content-display.json", include_str!("fixtures/before-36/content-display.json")),
+    ("capsuleer-schemas/examples/valid/files.json", include_str!("fixtures/before-36/files.json")),
+    ("capsuleer-schemas/examples/valid/spatial-layout-box.json", include_str!("fixtures/before-36/spatial-layout-box.json")),
+    ("packages/demo/blank.journal.list.json", include_str!("fixtures/before-36/blank.journal.list.json")),
+    ("packages/demo/blank.notes.json", include_str!("fixtures/before-36/blank.notes.json")),
+    ("packages/demo/blank.save-note.note.json", include_str!("fixtures/before-36/blank.save-note.note.json")),
+    ("packages/demo/blank.save-note.notes.json", include_str!("fixtures/before-36/blank.save-note.notes.json")),
+];
+/// A demo store as main left it: core 35 (tests/fixtures/core-35.json, main's core.json), setting catalogue 15, the
+/// schema examples, then packages/demo, packages/agent and packages/platform (so it holds platform.settings), each
+/// document as main shipped it.
+fn demo_at_35() -> MemoryStore {
+    let main = |name: &str| BEFORE_36.iter().find(|(n, _)| name.ends_with(n)).map(|(_, t)| t.to_string());
+    let mut sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| {
+        let path = n.replace('\\', "/");
+        let text = if path.ends_with("catalogue/core.json") { include_str!("fixtures/core-35.json").to_string() }
+            else { main(&path).unwrap_or_else(|| t.to_string()) };
+        (n.to_string(), text)
+    }).collect();
+    for folder in ["packages/demo", "packages/agent", "packages/platform"] {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(folder);
+        let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+        names.sort();
+        for p in names {
+            let name = format!("{folder}/{}", p.file_name().unwrap().to_string_lossy());
+            let text = main(&name).unwrap_or_else(|| std::fs::read_to_string(&p).unwrap());
+            sources.push((name, text));
+        }
+    }
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    store
+}
+/// A person's own value of the demo's journal notes (blank.notes), one note `bytes` long, replacing `replaces`.
+fn notes(store: &mut MemoryStore, bytes: usize, replaces: Option<u64>) -> Result<String, String> {
+    let value = json!([{"id":1,"when":1794385200000_u64,"note":"x".repeat(bytes)}]);
+    let change = json!({"schema":"capsuleer/change-set@1","id":"spec.notes","made_by":{"kind":"person","id":"ann"},
+        "intent":"Keep a journal note.","base_world_revision":store.metadata.revision,"check_only":false,"put":[],"delete":[],"text":{},
+        "lasting":[{"variable":"blank.notes","profile":"ann","value":value,"replaces_revision":replaces}],"lasting_reset":[]});
+    apply_change_set(store, "spec", &change.to_string(), &mut NoMeter)
+}
+/// Every capsule's starting value (a variable's value), by id.
+fn starting_values(store: &MemoryStore) -> std::collections::BTreeMap<String, Value> {
+    store.capsules.values().filter_map(|c| {
+        let body: Value = serde_json::from_str(&c.body).unwrap();
+        body["logic"]["op"].get("value").map(|v| (c.id.clone(), v.clone()))
+    }).collect()
+}
+
+/// Issue 985 (ARC-0007 revision 5): a store at main's state (core 35, platform.settings held) adopts core 36, whose
+/// output ports name the limits they copied, in one system revision that also widens the documents its world holds
+/// joined to them: a typed note's 1,024 bytes become data.text_bytes on the record it is wired into, the list that
+/// keeps the records and the person variable that holds them. Nothing kept changes, and the widened world takes what the
+/// narrower one refused.
+#[test]
+fn a_store_at_core_35_adopts_core_36_widening_its_joined_documents_and_keeping_its_values() {
+    let mut store = demo_at_35();
+    assert_eq!(held_core(&store)["version"], json!(35));
+    assert!(store.capsules.contains_key("platform.settings"), "main's store holds platform.settings");
+    notes(&mut store, 1024, None).unwrap();
+    let held = lasting_values(&store, Some("ann")).into_iter().find(|r| r.variable == "blank.notes").unwrap().revision;
+    assert!(notes(&mut store, 1025, Some(held)).is_err(), "main's note is 1,024 bytes at most");
+    let note_type = |store: &MemoryStore| {
+        let body: Value = serde_json::from_str(&store.capsules["blank.notes"].body).unwrap();
+        (body["logic"]["op"]["value_type"]["item"]["fields"]["note"]["max_bytes"].clone(), body["revision"].clone())
+    };
+    let (before_type, before_revision) = note_type(&store);
+    assert_eq!(before_type, json!(1024));
+    let kept = (store.settings.clone(), store.states.clone(), lasting_values(&store, Some("ann")), starting_values(&store));
+    let revision = store.metadata.revision;
+
+    let outcome: Value = serde_json::from_str(&adopt_shipped_core(&mut store).unwrap()).unwrap();
+    assert_eq!((outcome["adopted"].clone(), outcome["core"].clone(), outcome["replaced"].clone()), (json!(true), shipped_core()["version"].clone(), json!(35)), "{outcome}");
+    let widened: Vec<&str> = outcome["widened"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+    for id in ["blank.notes", "blank.save-note.note", "blank.save-note.notes", "blank.journal.list", "spatialbox.s.start"] {
+        assert!(widened.contains(&id), "{id} is widened: {widened:?}");
+    }
+    assert_eq!(store.metadata.revision, revision + 1, "one system revision adopts the core and widens");
+    assert_eq!(held_core(&store)["version"], shipped_core()["version"]);
+    assert_eq!(note_type(&store), (json!({"limit": "data.text_bytes"}), before_revision), "the note names the limit, at its own revision");
+    let after = (store.settings.clone(), store.states.clone(), lasting_values(&store, Some("ann")), starting_values(&store));
+    assert!(after == kept, "saved values, person state, lasting values and starting values are kept");
+
+    // The widened world takes a note the narrower one refused, and emits against the new core.
+    let held = lasting_values(&store, Some("ann")).into_iter().find(|r| r.variable == "blank.notes").unwrap().revision;
+    notes(&mut store, 2000, Some(held)).unwrap();
+    emit_app_image(&mut store).unwrap();
+    let image: Value = serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap();
+    assert_eq!(image["built_against"]["core"], shipped_core()["version"]);
+    // Once is enough.
+    assert_eq!(serde_json::from_str::<Value>(&adopt_shipped_core(&mut store).unwrap()).unwrap()["adopted"], json!(false));
+}
+
+/// An agent's change to `id` that rewords its intent: the revision it makes.
+fn reword(store: &mut MemoryStore, id: &str, intent: &str) -> u64 {
+    let mut body: Value = serde_json::from_str(&store.capsules[id].body).unwrap();
+    let held = body["revision"].as_u64().unwrap();
+    body["revision"] = json!(held + 1);
+    body["text"]["intent"] = json!(intent);
+    let change = json!({"schema":"capsuleer/change-set@1","id":"spec.reword","made_by":{"kind":"agent","id":"claude"},
+        "intent":"Reword a capsule.","base_world_revision":store.metadata.revision,"check_only":false,
+        "put":[{"capsule":body,"replaces_revision":held}],"delete":[],"text":{}});
+    apply_change_set(store, "spec", &change.to_string(), &mut NoMeter).unwrap_or_else(|e| panic!("{e}"));
+    store.metadata.revision
+}
+
+/// PR 991 review: the adoption logs each body it widens, so undoing a later change to a widened capsule puts back the
+/// widened body, not the narrower one a change set before the adoption logged (which core 36 refuses).
+#[test]
+fn an_undo_after_core_36_puts_back_the_widened_capsule() {
+    let mut store = demo_at_35();
+    reword(&mut store, "blank.notes", "Keep the journal's notes (core 35).");
+    adopt_shipped_core(&mut store).unwrap();
+    let max_bytes = |store: &MemoryStore| {
+        let body: Value = serde_json::from_str(&store.capsules["blank.notes"].body).unwrap();
+        (body["logic"]["op"]["value_type"]["item"]["fields"]["note"]["max_bytes"].clone(), body["text"]["intent"].clone())
+    };
+    assert_eq!(max_bytes(&store), (json!({"limit": "data.text_bytes"}), json!("Keep the journal's notes (core 35).")));
+    let revision = reword(&mut store, "blank.notes", "Keep the journal's notes (core 36).");
+    undo_change_set(&mut store, revision, &Maker::person("ann"), &mut NoMeter).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(max_bytes(&store), (json!({"limit": "data.text_bytes"}), json!("Keep the journal's notes (core 35).")));
 }

@@ -267,7 +267,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             let (code, key) = (param(node, "code"), param(node, "reason_key"));
             let reason = cx.image.text(cx.locale, key).unwrap_or(key).to_string();
             fx.failure = Some((code.into(), reason.clone()));
-            Ok(BTreeMap::from([("error_code".into(), Runtime::Known(Value::Text(code.into()))), ("error_reason".into(), Runtime::Known(Value::Text(reason)))]))
+            Ok(BTreeMap::from([("error_code".into(), Runtime::Known(Value::Text(code.into()))), ("error_reason".into(), Runtime::Known(Value::Text(crate::value::reason_on(node.ports, reason))))]))
         }
         "not" => match get(ins, "in")? {
             Value::Bool(b) => known("out", Value::Bool(!b)),

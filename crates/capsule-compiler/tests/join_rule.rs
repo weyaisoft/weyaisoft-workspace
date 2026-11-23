@@ -13,10 +13,18 @@ fn refused_with<'a>(report: &'a Report, code: &str, capsule: &str) -> &'a capsul
     report.refusals.iter().find(|d| d.code == code && d.capsule == capsule)
         .unwrap_or_else(|| panic!("no {code} on {capsule}: {:?}", reasons(report)))
 }
+/// platform.settings holding `text_bytes` as the world's data.text_bytes.
+fn platform(text_bytes: u64) -> (String, Value) {
+    ("platform.settings.json".into(), json!({"schema":"capsuleer/capsule@1","id":"platform.settings","type":{"id":"group","version":1},"revision":1,
+        "owner":{"kind":"system","id":"capsuleer"},"text":{"title_key":"capsule.rooms.main.title","intent":"The world's platform limits in this test.",
+            "description":"platform.settings holds the world's value of each platform limit; this test lowers one."},
+        "origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000_i64},"values":{"placement.shown":false,"data.text_bytes":text_bytes}}))
+}
 /// The sales example with its selected-order variable (the source) and the summary text's selected input (the target)
-/// at these text bounds: the variable feeds the input, one way. sales.on_select writes a 256-byte text into the
-/// variable, so the variable is never narrower than that.
-fn sales(variable: Value, input: Value) -> Report {
+/// at these text bounds, in a world whose data.text_bytes is `text_bytes` when given: the variable feeds the input, one
+/// way. sales.on_select writes table.row_selected's key, which names data.text_bytes (core 36), into the variable, so the
+/// variable is never narrower than the world's data.text_bytes.
+fn sales(variable: Value, input: Value, text_bytes: Option<u64>) -> Report {
     let mut world = world(&["logic-variables-select", "content-display", "text.en-GB"]);
     let (_, doc) = world.iter_mut().find(|(n, _)| n.ends_with("content-display.json")).unwrap();
     for c in doc["capsules"].as_array_mut().unwrap() {
@@ -27,43 +35,39 @@ fn sales(variable: Value, input: Value) -> Report {
             c["ports"][0]["value_type"]["max_bytes"] = input.clone();
         }
     }
+    world.extend(text_bytes.map(platform));
     check(&world, &[])
 }
 
 #[test]
-fn a_narrower_source_joins_a_wider_target_and_a_wider_one_is_refused() {
-    // Passes: as shipped (256 into 256), and 256 bytes into 1,000.
-    for (variable, input) in [(json!(256), json!(256)), (json!(256), json!(1000))] {
-        let report = sales(variable.clone(), input.clone());
-        assert!(report.accepted(), "{variable} into {input}: {:?}", reasons(&report));
-    }
-    // Refused: 300 bytes into 256, with today's code.
-    let report = sales(json!(300), json!(256));
+fn a_wider_source_into_a_narrower_target_is_refused_and_one_that_fits_joins() {
+    // As shipped: the key, data.text_bytes, into the variable naming it, into the summary's input naming it.
+    let named = json!({"limit": "data.text_bytes"});
+    let report = sales(named.clone(), named.clone(), None);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    // The key into a variable of 1,000 bytes is wider, refused on the wire with today's code.
+    refused_with(&sales(json!(1000), named.clone(), None), "L_WIRE_TYPE", "sales.on_select");
+    // In a world whose data.text_bytes is 256, 256 bytes into 256 passes; into a 200-byte input it is refused.
+    let report = sales(json!(256), json!(256), Some(256));
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    let report = sales(json!(256), json!(200), Some(256));
     let refusal = refused_with(&report, "T_BINDING_TYPE", "sales.summary");
     assert!(refusal.message.contains("variable binding type differs from port"), "{}", refusal.message);
 }
 
 #[test]
 fn a_named_limit_joins_by_its_world_value_on_either_side() {
-    // Target named: 300 bytes into data.text_bytes (16,384 in this world) passes.
-    let report = sales(json!(300), json!({"limit": "data.text_bytes"}));
+    // Target named: 16,384 bytes into data.text_bytes (16,384 in this world) passes.
+    let report = sales(json!(16384), json!({"limit": "data.text_bytes"}), None);
     assert!(report.accepted(), "{:?}", reasons(&report));
     // Source named: data.text_bytes into 256 is wider, so refused; into 16,384 or the same name it passes.
-    refused_with(&sales(json!({"limit": "data.text_bytes"}), json!(256)), "T_BINDING_TYPE", "sales.summary");
+    refused_with(&sales(json!({"limit": "data.text_bytes"}), json!(256), None), "T_BINDING_TYPE", "sales.summary");
     for input in [json!(16384), json!({"limit": "data.text_bytes"})] {
-        let report = sales(json!({"limit": "data.text_bytes"}), input.clone());
+        let report = sales(json!({"limit": "data.text_bytes"}), input.clone(), None);
         assert!(report.accepted(), "into {input}: {:?}", reasons(&report));
     }
     // A world that lowers data.text_bytes to 256 makes the same named source fit 256, refused above.
-    let mut world = world(&["logic-variables-select", "content-display", "text.en-GB"]);
-    world.push(("platform.settings.json".into(), json!({"schema":"capsuleer/capsule@1","id":"platform.settings","type":{"id":"group","version":1},"revision":1,
-        "owner":{"kind":"system","id":"capsuleer"},"text":{"title_key":"capsule.rooms.main.title","intent":"The world's platform limits in this test.",
-            "description":"platform.settings holds the world's value of each platform limit; this test lowers one."},
-        "origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000_i64},"values":{"placement.shown":false,"data.text_bytes":256}})));
-    let (_, doc) = world.iter_mut().find(|(n, _)| n.ends_with("content-display.json")).unwrap();
-    let selected = doc["capsules"].as_array_mut().unwrap().iter_mut().find(|c| c["id"] == "sales.selected").unwrap();
-    selected["logic"]["op"]["value_type"]["max_bytes"] = json!({"limit": "data.text_bytes"});
-    let report = check(&world, &[]);
+    let report = sales(json!({"limit": "data.text_bytes"}), json!(256), Some(256));
     assert!(report.accepted(), "{:?}", reasons(&report));
 }
 

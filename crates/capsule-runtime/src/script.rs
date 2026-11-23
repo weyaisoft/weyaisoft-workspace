@@ -632,7 +632,7 @@ impl<'a> Session<'a> {
                         .filter(|(port, _)| !port.is_empty() && port.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
                         .map_or(reason.clone(), |(_, why)| why.to_string());
                     let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
-                        ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
+                        ("error_reason".into(),Runtime::Known(Value::Text(crate::value::reason_on(&image.capsules[&step].ports, reason))))]);
                     // Dispatch is control flow, even when the diagnostic text exceeds the value budget.
                     // source() charges these fields if the handler reads them as data.
                     if let Some(budget) = &mut self.bytes {

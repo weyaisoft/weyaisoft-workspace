@@ -34,7 +34,9 @@
           },
           "item": {
             "kind": "text",
-            "max_bytes": 1024,
+            "max_bytes": {
+              "limit": "data.text_bytes"
+            },
             "format": "plain"
           },
           "qty": {

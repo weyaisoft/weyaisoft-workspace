@@ -35,13 +35,17 @@
      "left": {
       "kind": "int",
       "min": 0,
-      "max": 1024,
+      "max": {
+       "limit": "data.list_items"
+      },
       "unit": "count"
      },
      "waiting": {
       "kind": "int",
       "min": 0,
-      "max": 1024,
+      "max": {
+       "limit": "data.list_items"
+      },
       "unit": "count"
      }
     },

@@ -10,7 +10,10 @@
     "kind": "system",
     "id": "capsuleer"
   },
-  "home": { "capsule": "shop.app", "host": "logic" },
+  "home": {
+    "capsule": "shop.app",
+    "host": "logic"
+  },
   "text": {
     "title_key": "cas.pages.shop.items.title",
     "help_key": "cas.pages.shop.items.help",
@@ -33,7 +36,9 @@
             },
             "item": {
               "kind": "text",
-              "max_bytes": 1024,
+              "max_bytes": {
+                "limit": "data.text_bytes"
+              },
               "format": "plain"
             },
             "qty": {
@@ -79,7 +84,9 @@
             },
             "item": {
               "kind": "text",
-              "max_bytes": 1024,
+              "max_bytes": {
+                "limit": "data.text_bytes"
+              },
               "format": "plain"
             },
             "qty": {

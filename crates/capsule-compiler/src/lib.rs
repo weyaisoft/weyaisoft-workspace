@@ -508,6 +508,38 @@ pub fn matrix(options: &Options) -> Result<Matrix, Report> {
     Session::new(options).matrix(sources)
 }
 
+/// The documents every world holds, in the order a session reads them: the catalogue files with the shipped migrations,
+/// the themes, the platform's own capsules, then the valid examples (or all but the corpus entry, which comes last).
+pub fn baseline_paths(options: &Options) -> Vec<PathBuf> {
+    let mut paths = vec![
+        options.root.join("catalogue/settings.json"),
+        options.root.join("catalogue/setting-ledger.json"),
+        options.root.join("catalogue/text.en-GB.json"),
+        options.root.join("catalogue/core.json"),
+    ];
+    paths.extend(setting_migrations(&options.root));
+    paths.extend(json_files(&options.root.join("themes")));
+    // The platform's own capsules (the About and Help dialogs, BRN-0124), which every world holds, as the store's
+    // embedded baseline does (crates/capsule-store/build.rs).
+    paths.extend(json_files(&options.root.join("platform")));
+    let valid = json_files(&options.root.join("examples/valid"));
+    let selected = options
+        .corpus_entry
+        .as_ref()
+        .and_then(|p| p.canonicalize().ok());
+    for p in valid {
+        if selected
+            .as_ref()
+            .is_none_or(|x| Some(x) != p.canonicalize().ok().as_ref())
+        {
+            paths.push(p)
+        }
+    }
+    if let Some(p) = &options.corpus_entry {
+        paths.push(p.clone())
+    }
+    paths
+}
 /// Check independent worlds against one immutable, parsed and schema-checked baseline.
 /// Files and schemas are a snapshot for this batch; trial worlds never share mutations.
 pub struct Session {
@@ -592,37 +624,12 @@ impl Session {
     fn baseline(options: &Options, hold_inputs: bool) -> Self {
         let mut errors = vec![];
         let schemas = schema::Schemas::load(&options.root, &mut errors);
-        let mut paths = vec![
-            options.root.join("catalogue/settings.json"),
-            options.root.join("catalogue/setting-ledger.json"),
-            options.root.join("catalogue/text.en-GB.json"),
-            options.root.join("catalogue/core.json"),
-        ];
-        paths.extend(setting_migrations(&options.root));
-        paths.extend(json_files(&options.root.join("themes")));
-        // The platform's own capsules (the About and Help dialogs, BRN-0124), which every world holds, as the store's
-        // embedded baseline does (crates/capsule-store/build.rs).
-        paths.extend(json_files(&options.root.join("platform")));
-        let valid = json_files(&options.root.join("examples/valid"));
-        let selected = options
-            .corpus_entry
-            .as_ref()
-            .and_then(|p| p.canonicalize().ok());
-        for p in valid {
-            if selected
-                .as_ref()
-                .is_none_or(|x| Some(x) != p.canonicalize().ok().as_ref())
-            {
-                paths.push(p)
-            }
-        }
-        if let Some(p) = &options.corpus_entry {
-            paths.push(p.clone())
-        }
+        let mut paths = baseline_paths(options);
         if hold_inputs { paths.extend(options.inputs.iter().cloned()); }
         let index = read_json(&options.root.join("schemas/index.json"));
         Self::assemble(schemas, read_all(&paths), index, errors)
     }
+
     /// The shared start of new and from_documents: the baseline documents and the index, read, then checked.
     fn assemble(schemas: schema::Schemas, read: Vec<Parsed>, index: Result<Value, Diagnostic>, mut errors: Vec<Diagnostic>) -> Self {
         if let Err(error) = check_document_names(read.iter().map(|document| match document {
@@ -734,6 +741,127 @@ impl Session {
         // of them refuses is accepted.
         let last = errors.iter().map(|d| d.phase).filter(|p| *p > Phase::Schema).max();
         stop_after(errors, count, last)
+    }
+}
+/// Issue 985 (ARC-0007 revision 5): a world whose core names a limit on an output port, wider than the ports already
+/// joined to it, with each joined document widened. The widened documents, each capsule widened with its widened body,
+/// the checks made, and the last check: the widened world accepted, or the refusals nothing more could answer, with the
+/// session that made it.
+pub struct Widening {
+    pub documents: Vec<(String, Value)>,
+    pub widened: Vec<(String, Value)>,
+    pub checks: usize,
+    pub report: Report,
+    pub session: Session,
+}
+/// How many times widen_documents checks and widens before it gives up: a raise moves one join, and a chain of joins
+/// in the shipped worlds is a few long.
+const WIDEN_ROUNDS: usize = 64;
+/// Checks `documents` as a world (each in `session`, built from them every round) and, while it refuses a join that a
+/// raise can answer (widen.rs plan), raises the narrower side's written type in place and checks again: the fixed point
+/// of the compiler's own join check. A raise only moves a maximum up or a minimum down, so every value a widened type held
+/// still fits it. A capsule keeps its revision, as a core adoption keeps the core capsules' (an exact pin on a revision
+/// raised here would be refused).
+pub fn widen_documents(mut documents: Vec<(String, Value)>, revision: u64, session: impl Fn(&[(&str, &str)]) -> Session) -> Widening {
+    let mut widened = BTreeSet::new();
+    let mut rounds = 0;
+    loop {
+        let texts: Vec<(String, String)> = documents.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
+        let borrowed: Vec<(&str, &str)> = texts.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect();
+        let mut checking = session(&borrowed);
+        checking.checks_cache.widen = Some(vec![]);
+        let report = checking.check_documents(&[], revision);
+        let raises = checking.checks_cache.widen.take().unwrap_or_default();
+        rounds += 1;
+        let mut moved = false;
+        if !report.accepted() && rounds <= WIDEN_ROUNDS {
+            for r in raises {
+                let Some(slot) = capsule_mut(&mut documents, &r.capsule).and_then(|c| c.pointer_mut(&r.pointer)) else { continue };
+                if *slot != r.value {
+                    *slot = r.value;
+                    moved = true;
+                    widened.insert(r.capsule);
+                }
+            }
+        }
+        if !moved {
+            let widened = widened.into_iter().filter_map(|id| capsule_mut(&mut documents, &id).map(|c| c.clone()).map(|c| (id, c))).collect();
+            return Widening { documents, widened, checks: rounds, report, session: checking };
+        }
+    }
+}
+/// Issue 985: the world the baseline and `options.inputs` make, widened (widen_documents), as `capc widen` runs it on the
+/// shipped worlds; with `write`, each file holding a widened capsule is written again in its own layout. The capsules
+/// widened and the files written, or the refusals nothing more could answer.
+pub fn widen_files(options: &Options, write: bool) -> Result<(Vec<String>, Vec<PathBuf>, usize), Report> {
+    let mut errors = vec![];
+    let mut schemas = vec![];
+    for path in json_files(&options.root.join("schemas")) {
+        match fs::read_to_string(&path) {
+            Ok(text) => schemas.push((path.file_name().unwrap_or_default().to_string_lossy().to_string(), text)),
+            Err(e) => errors.push(Diagnostic::new(Phase::Parse, "P_JSON", "", &path.display().to_string(), e.to_string())),
+        }
+    }
+    let index = fs::read_to_string(options.root.join("schemas/index.json")).unwrap_or_default();
+    let mut documents = vec![];
+    for path in baseline_paths(options).into_iter().chain(options.inputs.iter().cloned()) {
+        match read_json(&path) {
+            Ok(v) => documents.push((path.display().to_string(), v)),
+            Err(e) => errors.push(e),
+        }
+    }
+    if !errors.is_empty() {
+        return Err(stop(errors, documents.len()));
+    }
+    let schemas: Vec<(&str, &str)> = schemas.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect();
+    let widening = widen_documents(documents.clone(), options.world_revision, |docs| Session::from_documents(&schemas, &index, docs));
+    if !widening.report.accepted() {
+        return Err(widening.report);
+    }
+    let mut written = vec![];
+    if write {
+        for ((name, before), (_, after)) in documents.iter().zip(&widening.documents) {
+            if before == after {
+                continue;
+            }
+            let path = PathBuf::from(name);
+            let original = fs::read_to_string(&path).unwrap_or_default();
+            if let Err(e) = fs::write(&path, laid_out(&original, after)) {
+                return Err(stop(vec![Diagnostic::new(Phase::Parse, "P_JSON", "", name, e.to_string())], documents.len()));
+            }
+            written.push(path);
+        }
+    }
+    Ok((widening.widened.into_iter().map(|(id, _)| id).collect(), written, widening.checks))
+}
+/// `value` as JSON text in the layout of `original`: its indent (the second line's), its line ends and its final newline.
+fn laid_out(original: &str, value: &Value) -> String {
+    let indent = original.lines().nth(1).map(|l| l.len() - l.trim_start_matches(' ').len()).filter(|n| *n > 0).unwrap_or(2);
+    let pretty = serde_json::to_string_pretty(value).unwrap_or_default();
+    let mut text: String = pretty.lines().map(|line| {
+        let depth = (line.len() - line.trim_start_matches(' ').len()) / 2;
+        format!("{}{}", " ".repeat(depth * indent), line.trim_start_matches(' '))
+    }).collect::<Vec<_>>().join("\n");
+    if original.ends_with('\n') {
+        text.push('\n');
+    }
+    if original.contains("\r\n") {
+        text = text.replace('\n', "\r\n");
+    }
+    text
+}
+/// A capsule in a world's documents: a capsule document of its own, or one in a package's or catalogue's capsules.
+fn capsule_mut<'a>(documents: &'a mut [(String, Value)], id: &str) -> Option<&'a mut Value> {
+    let (at, slot) = documents.iter().enumerate().find_map(|(at, (_, doc))| {
+        if doc["schema"] == "capsuleer/capsule@1" && doc["id"] == id {
+            return Some((at, None));
+        }
+        list(&doc["capsules"]).iter().position(|c| c["id"] == id).map(|slot| (at, Some(slot)))
+    })?;
+    let doc = &mut documents[at].1;
+    match slot {
+        None => Some(doc),
+        Some(slot) => doc["capsules"].get_mut(slot),
     }
 }
 /// The op names the loaded core catalogues sign.

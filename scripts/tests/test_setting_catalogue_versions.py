@@ -151,6 +151,9 @@ class ShippedCatalogueTests(unittest.TestCase):
 # Version 35 turns the platform limits on for the group type, so platform.settings can hold them (REQ-0010, ARC-0007),
 # names the limit its ports copied (the change effects' value inputs logic.value_bytes, record keys data.text_bytes,
 # file sizes data.file_bytes, csv_read rows data.list_items, folder.listed data.folder_files), and drops family max_members.
+# Version 36 names the limit on the output ports that still copied a number (issue 985): the count and list length
+# outputs, layout.box's relations and csv_read's refused rows data.list_items; the error reasons, csv_read's refused
+# reason, table.row_selected's key and input.text's value data.text_bytes.
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -184,7 +187,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  32: "bdd947b2ba9f44c6add95d27dd1ec439a0769310c3a06fa84a58e43ddb01d6c9",
                  33: "bb461475683d8d186123e590f28d56471afff622e2dbb129e27a835a8cd87429",
                  34: "099541fff2f99c6860b5694dc54c228bc9c1ad2bd9fc5a9160df92117a646379",
-                 35: "85d77399270e3d95fadfae818c6720d97bcae70e107b8ae4a0f09603810f9967"}
+                 35: "85d77399270e3d95fadfae818c6720d97bcae70e107b8ae4a0f09603810f9967",
+                 36: "2e28abc89fea74816f3bbe12c0f9292ee7c0b318046569a63dc155ce27d54ca3"}
 
 
 class ShippedCoreTests(unittest.TestCase):

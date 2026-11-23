@@ -1147,10 +1147,20 @@ int's `min` and `max` inside). A narrower source joins a wider target; a wider o
 `T_BINDING_TYPE`, as before. A named limit compares by its world value. A control's or input's value bound to a
 variable reads it and writes it back, so both ways must fit there.
 [join_rule.rs](../crates/capsule-compiler/tests/join_rule.rs) proves each case. So an input that names a wider limit
-still takes every document wired to it. An output port is the source of its wires, so one naming a wider limit would
-refuse the narrower ports already joined to it: the count and list length outputs, `csv_read`'s refused rows,
-`table.row_selected`'s key, `layout.box`'s relations, `input.text`'s value and the error reason keep their numbers until
-those documents move with them.
+still takes every document wired to it.
+
+Core 36 (issue 985) names the limit on the output ports that still copied a number: the count and list length outputs,
+`layout.box`'s relations and `csv_read`'s refused rows `data.list_items`; the error reasons, `csv_read`'s refused reason,
+`table.row_selected`'s key and `input.text`'s value `data.text_bytes`. A list declared up to `data.list_items` items is
+then counted in full ([list_counts.rs](../crates/capsule-runtime/tests/list_counts.rs)), and a run-time value's reason
+no longer has value-types' 200 (the runtime holds one within `data.text_bytes`, the app's save reason too). An output is
+the source of its wires, so each document joined to one moved with it (ARC-0007 point 11): `capc widen` checks a world
+and, while a join is refused, raises the narrower side's type where it is written (a declared port, an op's
+`value_type` or `result_type`, a variable's type) to what the wider side carries, copying a named limit as named, until
+the world is accepted. It only raises a maximum or lowers a minimum, so every kept value still fits. `capc widen --write
+FILE ...` rewrote the shipped worlds' documents this way, and a store's core adoption widens its own copies in the same
+system revision, listing them (`widened`) in its outcome and log
+([core_adoption.rs](../crates/capsule-store/tests/core_adoption.rs), from a store at main's core 35).
 
 A store holding an older catalogue adopts core 35 after its catalogue step, since core 35's group policy names catalogue
 15's settings: the dev store's refresh tries the core first and, refused while a step is due, steps the catalogue and

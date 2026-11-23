@@ -1532,12 +1532,11 @@ fn schema_owned_shapes_go_through_the_shared_checker() {
 
 #[test]
 fn every_host_value_crosses_one_boundary() {
-    // Unknown and error wrappers a host gives are value-types' Runtime: the reviewer's three malformed ones are
+    // Unknown and error wrappers a host gives are value-types' Runtime: a malformed code and an empty error reason are
     // parse_failed at the port, and well-formed ones still travel as REQ-0009 says.
     let ports = [input("a", dec()), input("b", dec()), output("out", dec())];
     let add = |r: Runtime| rule_with(json!({"name": "math", "fn": "add"}), &ports, |i| i.value("t.r", "a", r.clone()).json("t.r", "b", json!("1")))["out"].clone();
     for bad in [
-        Runtime::Unknown("x".repeat(201)),
         Runtime::Error { code: "Not a token".into(), reason: "slow".into() },
         Runtime::Error { code: "timeout".into(), reason: String::new() },
     ] {
@@ -1545,7 +1544,13 @@ fn every_host_value_crosses_one_boundary() {
         assert_eq!(code(&out), "parse_failed", "{bad:?}");
         assert!(out["reason"].as_str().unwrap().contains("not a run-time value"), "{out}");
     }
-    assert_eq!(add(Runtime::Unknown("x".repeat(200))), json!({"state": "unknown", "reason": "x".repeat(200)}));
+    // Issue 985: a reason's own 200 is gone. A longer one travels whole; one past data.text_bytes's ceiling (16,384
+    // bytes) is cut there and says so.
+    assert_eq!(add(Runtime::Unknown("x".repeat(201))), json!({"state": "unknown", "reason": "x".repeat(201)}));
+    let long = add(Runtime::Unknown("x".repeat(20_000)));
+    let reason = long["reason"].as_str().unwrap();
+    assert_eq!(long["state"], "unknown");
+    assert!(reason.len() <= 16_384 && reason.ends_with(" … (cut at 16384 bytes)"), "{} bytes", reason.len());
     assert_eq!(add(Runtime::error("timeout", "slow")), json!({"state": "error", "code": "timeout", "reason": "slow"}));
     let fallback = [input("value", dec()), input("otherwise", dec()), output("out", dec())];
     let chosen = rule_with(json!({"name": "fallback"}), &fallback, |i| i.value("t.r", "value", Runtime::error("timeout", "slow")).json("t.r", "otherwise", json!("9")));

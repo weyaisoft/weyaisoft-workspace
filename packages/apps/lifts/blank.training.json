@@ -46,7 +46,9 @@
       },
       "lift": {
        "kind": "text",
-       "max_bytes": 256,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "name": {
@@ -194,7 +196,9 @@
       },
       "lift": {
        "kind": "text",
-       "max_bytes": 256,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "name": {
@@ -257,7 +261,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -350,7 +356,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -414,7 +422,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -446,7 +456,9 @@
       },
       "last_lift": {
        "kind": "text",
-       "max_bytes": 256,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },
@@ -489,7 +501,9 @@
       },
       "last_lift": {
        "kind": "text",
-       "max_bytes": 256,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },
@@ -532,7 +546,9 @@
       },
       "last_lift": {
        "kind": "text",
-       "max_bytes": 256,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },
@@ -553,7 +569,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -607,7 +625,9 @@
       },
       "lift": {
        "kind": "text",
-       "max_bytes": 256,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "name": {
@@ -715,7 +735,9 @@
       },
       "last_lift": {
        "kind": "text",
-       "max_bytes": 256,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },

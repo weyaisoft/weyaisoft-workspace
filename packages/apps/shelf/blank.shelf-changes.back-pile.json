@@ -55,12 +55,16 @@
       },
       "title": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "author": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "pages": {
@@ -95,7 +99,9 @@
       },
       "note": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },
@@ -132,12 +138,16 @@
       },
       "title": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "author": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "pages": {
@@ -172,7 +182,9 @@
       },
       "note": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },
@@ -209,12 +221,16 @@
       },
       "title": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "author": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "pages": {
@@ -249,7 +265,9 @@
       },
       "note": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },

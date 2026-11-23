@@ -1129,3 +1129,11 @@ failures:
     status: closed
     fix: 'PR 984: core 35 names data.text_bytes on records_find''s and records_remove''s key inputs, and T_LIMIT keeps a declared key field within data.text_bytes, so every key a record can hold can be matched'
     test: {file: crates/capsule-runtime/tests/records.rs, name: a_record_with_a_key_longer_than_256_bytes_is_found_and_removed}
+  - id: FAIL-0142
+    date: '2026-11-23'
+    kind: schema_gap
+    what_failed: 'A list could be declared with up to data.list_items items (2,499 by default), but its count stopped at 1,024 (issue #985): the count and list length outputs (catalogue/core.json) kept a copied int max of 1,024, so a longer list''s length was refused ("1025 is outside the declared bounds"). Five more output groups kept copied numbers the same way (layout.box''s relations 1,024, csv_read''s refused rows 1,000 and reason 200, table.row_selected''s key 256, input.text''s value 1,024 and the error reasons 200), and naming their limits made each output wider than the documents already wired to it, which the join rule refuses.'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 991: core 36 names data.list_items and data.text_bytes on those outputs; capc widen and the store''s core adoption raise each joined document''s narrower bound to its source''s from the compiler''s own join check, in the shipped worlds and in each store''s copies in the adopting revision'
+    test: {file: crates/capsule-runtime/tests/list_counts.rs, name: a_list_past_1024_items_is_counted_in_full}

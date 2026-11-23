@@ -304,6 +304,18 @@ re-resolves and re-types its whole trial world (34 and 38 ms in a debug build),
 together about 15 of the corpus's 35 native seconds. The lead's PC measures the
 budget.
 
+## Widening joined documents
+
+`capc widen [--write] [--schemas DIR] [FILE ...]` (issue 985, ARC-0007 point 11) checks the world the baseline and the
+files make and, while a join is refused, raises the narrower side to the wider (`src/widen.rs`): it reads every join
+the check reads (wires, bindings, declared ports against their op's signature, ports sharing a type variable, a list op
+and its per-item program) in a copy of the world with the catalogue as written, raises the type where it is written to
+what the other side carries, copying a named limit as named, repeats until nothing moves, and checks again
+(`widen_documents` in `src/lib.rs`). A raise only moves a maximum up or a minimum down, and a capsule keeps its revision.
+It prints each capsule widened; `--write` rewrites each changed file in its own layout. A side the catalogue or a capsule
+type fixes isn't widened, so its refusal is printed and nothing is written. The store's core adoption runs the same
+widening on its own copies.
+
 ## App image and source map
 
 `capc emit --output target/app-image.json [--schemas DIR] [FILE ...]` checks the same

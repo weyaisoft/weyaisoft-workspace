@@ -6798,6 +6798,7 @@ pub mod value_types {
     pub struct RuntimeUnknown {
         #[serde(rename = "state")]
         pub state: RuntimeUnknownState,
+        /// Why it is unknown: at most the world's data.text_bytes in bytes, which an error_reason port names (core 36, issue 985); the runtime cuts a longer one and says so.
         #[serde(rename = "reason")]
         pub reason: String,
     }
@@ -6814,6 +6815,7 @@ pub mod value_types {
         /// An id from the errors catalogue; the reason explains this particular failure.
         #[serde(rename = "code")]
         pub code: Token,
+        /// Why it failed: at most the world's data.text_bytes in bytes, which an error_reason port names (core 36, issue 985); the runtime cuts a longer one and says so.
         #[serde(rename = "reason")]
         pub reason: String,
     }

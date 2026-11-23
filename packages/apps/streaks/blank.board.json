@@ -463,7 +463,9 @@
       },
       "name": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "when": {
@@ -492,7 +494,9 @@
       "total": {
        "kind": "int",
        "min": 0,
-       "max": 1024,
+       "max": {
+        "limit": "data.list_items"
+       },
        "unit": "count"
       },
       "started": {
@@ -520,7 +524,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -530,7 +536,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -540,7 +548,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -550,7 +560,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -559,7 +571,9 @@
    "direction": "out",
    "value_type": {
     "kind": "text",
-    "max_bytes": 1024,
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
     "format": "plain"
    }
   },

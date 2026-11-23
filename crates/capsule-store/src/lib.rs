@@ -974,7 +974,10 @@ fn moved_from(migration: &Value, setting: &str, now: &Value) -> Option<Value> {
 pub enum Definition { Body(Value), Absent, Unknown(String) }
 /// The put body or the delete (None) a logged change set holds for capsule `id`, if it touches it.
 fn touches(change: &Value, id: &str) -> Option<Option<Value>> {
-    if let Some(entry) = list(&change["put"]).iter().find(|e| e["capsule"]["id"] == id) { return Some(Some(entry["capsule"].clone())); }
+    // A core adoption's widened bodies (issue 985) are written as its puts are.
+    if let Some(entry) = list(&change["put"]).iter().chain(list(&change["widened"])).find(|e| e["capsule"]["id"] == id) {
+        return Some(Some(entry["capsule"].clone()));
+    }
     list(&change["delete"]).iter().any(|e| e["id"] == id).then_some(None)
 }
 /// Capsule `id`'s definition right after `revision`, from the log (sorted by revision) and its body now: now's, when no
@@ -2409,7 +2412,21 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     let documents = materialize(adopted)?;
     let revision = world.revision + 1;
     let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
-    let checked = session.check_documents(&[], revision);
+    let mut checked = session.check_documents(&[], revision);
+    // Issue 985 (ARC-0007 revision 5): a new core whose output ports name wider limits than the ports already joined to
+    // them widens those documents in this same revision, each narrower bound raised to what its source carries
+    // (capsule_compiler::widen_documents), so the world's own copies move with the core. A raise never lowers a maximum,
+    // so every kept value still fits. A world the widening can't bring to acceptance is refused as before.
+    let mut widened: Vec<(String, Value)> = vec![];
+    if !checked.accepted() && core_due {
+        let parsed = documents.iter().map(|(name, text)| serde_json::from_str(text).map(|v| (name.clone(), v)))
+            .collect::<Result<Vec<(String, Value)>, _>>().map_err(|e| e.to_string())?;
+        let widening = capsule_compiler::widen_documents(parsed, revision,
+            |docs| Session::from_documents(embedded::SCHEMAS, embedded::INDEX, docs));
+        checked = widening.report;
+        session = widening.session;
+        widened = widening.widened;
+    }
     if !checked.accepted() { return Err(report(&checked)); }
     seed_held(&mut session, store, revision)?;
     world.revision = revision;
@@ -2454,6 +2471,24 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     documents.extend(moves.rows.documents.iter().cloned());
     let mut capsules = core.capsules;
     capsules.extend(moves.capsules.iter().cloned());
+    // Each widened capsule's row takes its widened body, at its own revision: in this set's rows when the core or a moved
+    // limit value already rewrites it, else the store's row.
+    // The log keeps each widened body, as a put's, so a definition read from the log after this revision (an undo, a
+    // rollback, touches) is the widened one, not the narrower one an earlier change set logged.
+    let ids: Vec<&str> = widened.iter().map(|(id, _)| id.as_str()).collect();
+    if !ids.is_empty() {
+        outcome["widened"] = json!(ids);
+        body["widened"] = json!(widened.iter().map(|(_, b)| json!({"capsule": b})).collect::<Vec<_>>());
+    }
+    for (id, widened_body) in &widened {
+        match capsules.iter_mut().find(|c| &c.id == id) {
+            Some(row) => row.body = widened_body.to_string(),
+            None => {
+                let row = store.capsule(id).ok_or_else(|| format!("widened capsule {id} has no row"))?;
+                capsules.push(Capsule { body: widened_body.to_string(), ..row });
+            }
+        }
+    }
     let mut text = text;
     text.extend(moves.rows.text.iter().cloned());
     let patch = Patch {

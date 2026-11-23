@@ -44,7 +44,9 @@
    "direction": "in",
    "value_type": {
     "kind": "text",
-    "max_bytes": 256,
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
     "format": "plain"
    }
   },
@@ -53,7 +55,9 @@
    "direction": "in",
    "value_type": {
     "kind": "text",
-    "max_bytes": 256,
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
     "format": "plain"
    }
   },
@@ -62,7 +66,9 @@
    "direction": "out",
    "value_type": {
     "kind": "text",
-    "max_bytes": 256,
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
     "format": "plain"
    }
   }
