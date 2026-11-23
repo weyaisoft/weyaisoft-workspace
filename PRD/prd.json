@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 21,
+  "revision": 27,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -414,6 +414,294 @@
           "note": "owner: approved (PR 976: the redrawn mockup on the Workbench shell, the design and its four defaults: a group capsule, anyone who can change the world changes it, look and layout ranges and notify and approval rules left out). The first draft was rejected for its duplicated navigation and redrawn before this approval."
         }
       }
+    },
+    {
+      "id": "REQ-0011",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Agents build a world of capsules while people watch or join in",
+      "description": "The final goal (BRN-0118, BRN-0121): an agent made of capsules lives inside the world and builds what a person asks for around it, live; it works on its own branch of the world, whose changes are reviewed as a diff and promoted into the shared world; people watch the world change live or take part from their own machine. Only the model call sits outside the world. Built in five stages (BRN-0162), REQ-0012 to REQ-0016.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The staged plan."
+        },
+        {
+          "id": "BRN-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The vision."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0012",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 0: main passes its tests",
+      "description": "The tests that fail on main today pass, fixed at their cause, so later stages build on a main without known failures: issues 1012, 1013, 1008, 1001, 996, 992, 980, 973, 971 and 970. A test that turns out to assert something no longer true is changed to what is true, saying why. No other work.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Stage 0."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0013",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 1: outside calls and secrets",
+      "description": "1. An effect calls an outside address (method, address, headers, body) and hands its answer (status, headers, body as text) back to the script that raised it. 2. It waits as pending until a person approves it, as BRN-0135 says outside effects do; a refusal or failure comes back to the script as an error it can catch. 3. Secret capsules hold a handle; the value is stored encrypted by the operating system's own key store (DPAPI on Windows, the system keyring on Linux), never in the store or an image, and is unwrapped only by the call's handler at the moment of the call (BRN-0138). Each use is recorded with who used it and for what. 4. The value never appears in the tree, History, a trace, a log or an agent reply. 5. The agent tool can make such a call and a secret, through the same checked changes as the rest.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Stage 1."
+        },
+        {
+          "id": "BRN-0138",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Secrets as handles, encrypted at rest."
+        },
+        {
+          "id": "BRN-0135",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Outside effects wait for approval."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0014",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 2: the agent harness inside CAS",
+      "description": "1. A chat capsule in the world where a person types to the agent and reads its replies; the agent's loop, memory and log are capsules of existing types (BRN-0151, BRN-0152), in the Agent group beside its Skills and Tools. 2. The model call is the only thing outside the world: it is a stage 1 outside call to the owner's CLIProxyAPI on his subscription, never a provider API key; the model is confirmed with the owner before this stage starts (suggested Opus 5.5). 3. The agent acts by running its own tool scripts in the runtime, the same 26 the agent tool offers Claude Code today, so each action is a checked change listed in History and undoable. 4. The agent sees what it built with the same sight operations. 5. It can read and change its own skills and tools (REQ-0007), and a change to them reaches its next turn. 6. Nothing here needs Claude Code or the MCP server, which keep working as they do.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Stage 2."
+        },
+        {
+          "id": "BRN-0121",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The harness made of capsules."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "The model call is an outside call."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0015",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 3: branches of the world",
+      "description": "1. An agent's work goes on a branch of the world of its own; the shared world is unchanged until a person promotes it. 2. A person sees the branch drawn as it would look and as a diff of what changed (capsules made, changed and deleted, settings and words). 3. Promote applies the branch to the shared world as checked changes listed in History, each still undoable; a branch whose base moved is checked again against the shared world, and a conflict is refused naming the capsules. 4. Discard drops the branch and leaves the shared world as it was. 5. A person can also work on a branch.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Stage 3."
+        },
+        {
+          "id": "BRN-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Worldlines reviewed as a diff and promoted."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "The agent that builds on a branch."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0016",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 4: people watch and join",
+      "description": "1. One world is served from the Ubuntu PC to other machines on the owner's Tailscale network, not the public internet. 2. Everyone with it open sees changes from anyone, a person or the agent, live, without reloading. 3. Each person is known by name, and each change records who made it; History shows it. 4. A person on another machine can make changes, talk to the agent and promote or discard branches. 5. Two changes to the same capsule at once: the second is checked against the first and refused with the reason if it no longer applies.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Stage 4."
+        },
+        {
+          "id": "BRN-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "People watch or join in."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Branches people promote."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
