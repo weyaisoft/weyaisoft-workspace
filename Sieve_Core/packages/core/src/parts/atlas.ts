@@ -17,7 +17,9 @@ import { isAbsolute, relative, resolve } from "node:path";
 import type { Config } from "../config.js";
 import { findRepo } from "../repo.js";
 import { snapshot } from "./changes.js";
+import { checkoutFor } from "../checkout.js";
 import {
+  adoptFromCheckouts,
   advance,
   AtlasGit,
   atlasOn,
@@ -53,7 +55,7 @@ export function mapFor(project: string, root: string, now: string): { map: Atlas
   try {
     const git = new AtlasGit(project, root, repo);
     const got = ensureMap(git, root, now);
-    advance(git, got.map, snapshot(project, root, repo, "atlas"), now);
+    advance(git, got.map, snapshot(project, root, repo, "atlas"), now, adoptFromCheckouts(git, root));
     saveMap(root, got.map);
     return { map: got.map, ...(got.built ? { built: got.map.built } : {}) };
   } finally {
@@ -163,13 +165,16 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
   if (!atlasOn(config) || !EDITS.has(tool)) return "";
   const target = String(args.file_path ?? args.notebook_path ?? "");
   if (!target) return "";
-  const path = projectPath(project, target);
+  // A file in another checkout (a git worktree) is read against that checkout's map, or the main checkout's until it
+  // has one (it starts as a copy of it).
+  const checkout = checkoutFor(project, target);
+  const path = projectPath(checkout.project, target);
   if (!path) return "";
   const links = loadLinks(root);
   if (!Object.keys(links).length) return "";
-  const map = loadMap(root);
+  const map = (checkout.key ? loadMap(root, checkout.key) : null) ?? loadMap(root);
   if (!map) return "";
-  const file = resolve(project, path);
+  const file = resolve(checkout.project, path);
   if (!existsSync(file)) return "";
   const text = readFileSync(file, "utf8");
   const { units, matched } = unitsHere(map, path, text);
