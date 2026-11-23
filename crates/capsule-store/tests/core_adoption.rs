@@ -611,3 +611,33 @@ fn a_store_at_core_35_adopts_core_36_widening_its_joined_documents_and_keeping_i
     // Once is enough.
     assert_eq!(serde_json::from_str::<Value>(&adopt_shipped_core(&mut store).unwrap()).unwrap()["adopted"], json!(false));
 }
+
+/// An agent's change to `id` that rewords its intent: the revision it makes.
+fn reword(store: &mut MemoryStore, id: &str, intent: &str) -> u64 {
+    let mut body: Value = serde_json::from_str(&store.capsules[id].body).unwrap();
+    let held = body["revision"].as_u64().unwrap();
+    body["revision"] = json!(held + 1);
+    body["text"]["intent"] = json!(intent);
+    let change = json!({"schema":"capsuleer/change-set@1","id":"spec.reword","made_by":{"kind":"agent","id":"claude"},
+        "intent":"Reword a capsule.","base_world_revision":store.metadata.revision,"check_only":false,
+        "put":[{"capsule":body,"replaces_revision":held}],"delete":[],"text":{}});
+    apply_change_set(store, "spec", &change.to_string(), &mut NoMeter).unwrap_or_else(|e| panic!("{e}"));
+    store.metadata.revision
+}
+
+/// PR 991 review: the adoption logs each body it widens, so undoing a later change to a widened capsule puts back the
+/// widened body, not the narrower one a change set before the adoption logged (which core 36 refuses).
+#[test]
+fn an_undo_after_core_36_puts_back_the_widened_capsule() {
+    let mut store = demo_at_35();
+    reword(&mut store, "blank.notes", "Keep the journal's notes (core 35).");
+    adopt_shipped_core(&mut store).unwrap();
+    let max_bytes = |store: &MemoryStore| {
+        let body: Value = serde_json::from_str(&store.capsules["blank.notes"].body).unwrap();
+        (body["logic"]["op"]["value_type"]["item"]["fields"]["note"]["max_bytes"].clone(), body["text"]["intent"].clone())
+    };
+    assert_eq!(max_bytes(&store), (json!({"limit": "data.text_bytes"}), json!("Keep the journal's notes (core 35).")));
+    let revision = reword(&mut store, "blank.notes", "Keep the journal's notes (core 36).");
+    undo_change_set(&mut store, revision, &Maker::person("ann"), &mut NoMeter).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(max_bytes(&store), (json!({"limit": "data.text_bytes"}), json!("Keep the journal's notes (core 35).")));
+}

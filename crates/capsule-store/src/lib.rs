@@ -974,7 +974,10 @@ fn moved_from(migration: &Value, setting: &str, now: &Value) -> Option<Value> {
 pub enum Definition { Body(Value), Absent, Unknown(String) }
 /// The put body or the delete (None) a logged change set holds for capsule `id`, if it touches it.
 fn touches(change: &Value, id: &str) -> Option<Option<Value>> {
-    if let Some(entry) = list(&change["put"]).iter().find(|e| e["capsule"]["id"] == id) { return Some(Some(entry["capsule"].clone())); }
+    // A core adoption's widened bodies (issue 985) are written as its puts are.
+    if let Some(entry) = list(&change["put"]).iter().chain(list(&change["widened"])).find(|e| e["capsule"]["id"] == id) {
+        return Some(Some(entry["capsule"].clone()));
+    }
     list(&change["delete"]).iter().any(|e| e["id"] == id).then_some(None)
 }
 /// Capsule `id`'s definition right after `revision`, from the log (sorted by revision) and its body now: now's, when no
@@ -2470,10 +2473,12 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     capsules.extend(moves.capsules.iter().cloned());
     // Each widened capsule's row takes its widened body, at its own revision: in this set's rows when the core or a moved
     // limit value already rewrites it, else the store's row.
+    // The log keeps each widened body, as a put's, so a definition read from the log after this revision (an undo, a
+    // rollback, touches) is the widened one, not the narrower one an earlier change set logged.
     let ids: Vec<&str> = widened.iter().map(|(id, _)| id.as_str()).collect();
     if !ids.is_empty() {
         outcome["widened"] = json!(ids);
-        body["widened"] = json!(ids);
+        body["widened"] = json!(widened.iter().map(|(_, b)| json!({"capsule": b})).collect::<Vec<_>>());
     }
     for (id, widened_body) in &widened {
         match capsules.iter_mut().find(|c| &c.id == id) {
