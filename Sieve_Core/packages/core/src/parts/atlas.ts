@@ -33,6 +33,7 @@ import {
   loadMap,
   locate,
   lock,
+  markTests,
   saveMap,
   type AtlasMap,
   type Entry,
@@ -48,7 +49,7 @@ const EDITS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
  * when there is none), moved forward to a snapshot of the working tree, so edits made since it last moved are folded
  * in (as the next recorded change would fold them).
  */
-export function mapFor(project: string, root: string, now: string): { map: AtlasMap | null; built?: AtlasMap["built"]; problem?: string } {
+export function mapFor(project: string, root: string, now: string, config?: Config): { map: AtlasMap | null; built?: AtlasMap["built"]; problem?: string } {
   const repo = findRepo(project, root);
   if (!repo) return { map: loadMap(root), problem: `${project} is not in a git repository, so SemAtlas can't map it or follow its code` };
   const release = lock(root, Infinity);
@@ -57,6 +58,7 @@ export function mapFor(project: string, root: string, now: string): { map: Atlas
     const git = new AtlasGit(project, root, repo);
     const got = ensureMap(git, root, now);
     advance(git, got.map, snapshot(project, root, repo, "atlas"), now, adoptFromCheckouts(git, root));
+    if (config) markTests(config, got.map);
     saveMap(root, got.map);
     return { map: got.map, ...(got.built ? { built: got.map.built } : {}) };
   } finally {

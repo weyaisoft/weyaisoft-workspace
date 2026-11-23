@@ -444,6 +444,29 @@
         "It took 2 minutes."
       ]
     },
+    "atlas.test_path": {
+      "what": "A project path holding test code (a test folder, or a file named as a test), so SemAtlas marks its units as tests: the reference's C10 Q14 named a test class as where the work lives, because nothing told tests from working code.",
+      "source": "reference-2026-11-20: stages/link-plan.md, C10 (Q14)",
+      "regex": "(?:^|/)(?:tests?|__tests__|spec|specs)/|(?:^|/)[^/]*[._-](?:test|spec)s?\\.[A-Za-z0-9]+$|(?:^|/)test_[^/]*\\.py$|(?:^|/)[^/]*_test\\.(?:py|go)$",
+      "flags": "i",
+      "must_match": [
+        "packages/core/test/atlas.test.ts",
+        "test/a.test.ts",
+        "src/__tests__/box.ts",
+        "app/cache.spec.js",
+        "tests/test_cache.py",
+        "pkg/cache_test.go",
+        "src/widget.test.tsx"
+      ],
+      "must_not_match": [
+        "src/a.ts",
+        "packages/core/src/testing.ts",
+        "src/latest.ts",
+        "docs/test-plan.md.bak/x.ts",
+        "src/contest/entry.py",
+        "attestation.py"
+      ]
+    },
     "changes.item_ref": {
       "what": "A tool call's description (or the agent's words before it) naming the approved item(s) the change is for: \"for 2\", \"item 1\", \"items 1 and 2\", \"#3\". A number followed by a unit (\"for 2 minutes\") is not an item.",
       "regex": "(?:\\b(?:items?|for|re:?)\\s*#?|#)\\d+(?:\\s*(?:,|and|&|\\+|or)\\s*#?\\d+)*(?![\\d.]|\\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|ms|s\\b|times?|files?|lines?|tests?|%))",
