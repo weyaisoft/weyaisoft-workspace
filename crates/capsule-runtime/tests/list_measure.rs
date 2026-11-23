@@ -12,8 +12,14 @@
 //! Each case is compiled by capc at 1,024 items, as an app's would be, then its declared list sizes are widened to the
 //! count measured and it is loaded with Image::load_past_ceilings. The items are Lifts' set (docs/apps/lifts.md:
 //! id, day, lift, weight and reps), each exactly 74 bytes as Lifts measured, or the same set padded to 1 KB.
+//!
+//! REQ-0010 point 6 step 6 adds the run budgets and sizes (evidence/BRN-0161/budget-measurements.md), below `Budgets:`:
+//! what a step, a run in a chain, a queued trigger, a waiting run's events, a program's size and a text, file or
+//! folder listing cost. `LIST_MEASURE_SET=budgets` makes the `table` test run those instead of the list cases, writing
+//! budgets.json and each case's calls for measure.mjs. Beside the byte budget's own count, each case records the real
+//! heap a call took, from this test binary's counting allocator (switched on for one untimed run only).
 #![cfg(feature = "measure")]
-use capsule_runtime::{measure, Image, Inputs, Runtime, Session};
+use capsule_runtime::{measure, Image, Inputs, LiveReport, LiveState, Runtime, Session};
 use serde_json::{json, Value as Json};
 use std::{collections::BTreeMap, sync::OnceLock, time::Instant};
 #[path = "../../capsule-compiler/tests/support/mod.rs"]
@@ -251,7 +257,7 @@ pub fn widened(op: Op, n: usize) -> Vec<u8> {
 pub fn item(i: usize, bytes: usize) -> Json {
     let mut set = json!({"id": i + 1, "day": "2026-10-06", "lift": "", "weight": format!("{}", 40 + i % 100), "reps": format!("{}", 3 + (i % 4) * 2)});
     let bare = serde_json::to_string(&set).unwrap().len();
-    let names = "squat bench press deadlift overhead press ".repeat(32);
+    let names = "squat bench press deadlift overhead press ".repeat(bytes / 42 + 1);
     set["lift"] = json!(&names[..bytes - bare]);
     debug_assert_eq!(serde_json::to_string(&set).unwrap().len(), bytes);
     set
@@ -396,6 +402,9 @@ fn median(mut v: Vec<u128>) -> u128 {
 #[ignore]
 fn table() {
     let out = std::path::PathBuf::from(std::env::var("LIST_MEASURE_OUT").expect("LIST_MEASURE_OUT names the folder to write"));
+    if std::env::var("LIST_MEASURE_SET").as_deref() == Ok("budgets") {
+        return budget_table(&out);
+    }
     let repeats: usize = std::env::var("LIST_MEASURE_REPEATS").map(|r| r.parse().unwrap()).unwrap_or(3);
     std::fs::create_dir_all(out.join("images")).unwrap();
     std::fs::create_dir_all(out.join("items")).unwrap();
@@ -434,4 +443,765 @@ fn table() {
         }
     }
     std::fs::write(out.join("native.json"), serde_json::to_vec_pretty(&rows).unwrap()).unwrap();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Budgets: REQ-0010 point 6 step 6 (evidence/BRN-0161/budget-measurements.md). What a step, a run in a chain, a queued
+// trigger, a waiting run's events, a program's size, a text, a file and a folder listing cost, so the run budgets' and
+// sizes' ranges can be set from measurement.
+
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
+
+/// The heap each thread allocates, counted only inside [`heap_peak`]: the real memory beside the byte budget's own count.
+/// Outside it an allocation pays one thread-local read.
+struct Counting;
+thread_local! {
+    /// (counting, bytes allocated less bytes freed since counting began, the most that reached)
+    static HEAP: Cell<(bool, i64, i64)> = const { Cell::new((false, 0, 0)) };
+}
+fn note(delta: i64) {
+    let _ = HEAP.try_with(|h| {
+        let (on, live, peak) = h.get();
+        if on { h.set((true, live + delta, peak.max(live + delta))); }
+    });
+}
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let p = unsafe { System.alloc(layout) };
+        if !p.is_null() { note(layout.size() as i64); }
+        p
+    }
+    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+        let p = unsafe { System.alloc_zeroed(layout) };
+        if !p.is_null() { note(layout.size() as i64); }
+        p
+    }
+    unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
+        unsafe { System.dealloc(p, layout) };
+        note(-(layout.size() as i64));
+    }
+    unsafe fn realloc(&self, p: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+        let q = unsafe { System.realloc(p, layout, size) };
+        if !q.is_null() { note(size as i64 - layout.size() as i64); }
+        q
+    }
+}
+#[global_allocator]
+static COUNTING: Counting = Counting;
+
+/// What `f` returns, and the most heap its thread held at once while it ran, above what was live when it began. Bytes
+/// it freed that were allocated before it began count against it, so this is never more than it really took.
+pub fn heap_peak<T>(f: impl FnOnce() -> T) -> (T, u64) {
+    HEAP.with(|h| h.set((true, 0, 0)));
+    let out = f();
+    let (_, _, peak) = HEAP.with(|h| h.replace((false, 0, 0)));
+    (out, peak.max(0) as u64)
+}
+
+/// A measurement world: the catalogue with each `raised` setting's range raised to at least its number (measurement
+/// only, for sizes past a shipped ceiling) and, when `limits` names any, packages/platform's platform.settings holding
+/// them as the world's values (their ranges raised the same way).
+fn measure_world(raised: &[(&str, u64)], limits: &[(&str, u64)]) -> Vec<(String, Json)> {
+    let mut docs = compiler_support::base();
+    let mut edited = None;
+    for (name, doc) in docs.iter_mut() {
+        if name != "catalogue/settings.json" { continue }
+        let version = doc["version"].as_u64();
+        for setting in doc["settings"].as_array_mut().unwrap() {
+            for (id, value) in raised.iter().chain(limits) {
+                if setting["id"] == *id && setting["value_type"]["max"].as_u64().is_some_and(|max| max < *value) {
+                    setting["value_type"]["max"] = json!(value);
+                    edited = version;
+                }
+            }
+        }
+    }
+    // The ledger records each catalogue version's hash, so an edited catalogue's version loses its record here: this
+    // world's catalogue is the measurement's, not a release.
+    if let Some(version) = edited {
+        let ledger = &mut docs.iter_mut().find(|(name, _)| name == "catalogue/setting-ledger.json").unwrap().1;
+        ledger["versions"].as_array_mut().unwrap().retain(|r| r["version"].as_u64() != Some(version));
+    }
+    if !limits.is_empty() {
+        let platform = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/platform");
+        for name in ["platform.settings.json", "text.en-GB.json"] {
+            let mut doc: Json = serde_json::from_str(&std::fs::read_to_string(platform.join(name)).unwrap()).unwrap();
+            if name == "platform.settings.json" {
+                for (id, value) in limits { doc["values"][*id] = json!(value); }
+            }
+            docs.push((format!("packages/platform/{name}"), doc));
+        }
+    }
+    docs
+}
+
+/// capc's check and emit of a world, as the store's save runs it: the image or the reasons it was refused, the time and
+/// the most heap it took.
+fn compile(docs: &[(String, Json)]) -> (Result<Vec<u8>, Vec<String>>, f64, u64) {
+    let started = Instant::now();
+    let (image, heap) = heap_peak(|| compiler_support::emit(docs).map_err(|r| compiler_support::reasons(&r)));
+    (image, started.elapsed().as_secs_f64() * 1e3, heap)
+}
+
+/// Every bound `key` the image's qa. entries declare at `from`, set to `to`.
+fn widen_bounds(image: &[u8], bounds: &[(&str, u64, u64)]) -> Vec<u8> {
+    fn widen(v: &mut Json, bounds: &[(&str, u64, u64)]) {
+        match v {
+            Json::Object(map) => for (k, v) in map.iter_mut() {
+                match bounds.iter().find(|(key, from, _)| k == key && v.as_u64() == Some(*from)) {
+                    Some((_, _, to)) => *v = json!(to),
+                    None => widen(v, bounds),
+                }
+            },
+            Json::Array(items) => items.iter_mut().for_each(|v| widen(v, bounds)),
+            _ => {}
+        }
+    }
+    let mut image: Json = serde_json::from_slice(image).unwrap();
+    for table in ["capsules", "programs", "scripts"] {
+        for (id, entry) in image[table].as_object_mut().unwrap() {
+            if id.starts_with("qa.") { widen(entry, bounds); }
+        }
+    }
+    serde_json::to_vec(&image).unwrap()
+}
+
+fn emitted(docs: &[(String, Json)], what: &str) -> Vec<u8> {
+    compiler_support::emit(docs).unwrap_or_else(|r| panic!("{what}: {:?}", compiler_support::reasons(&r)))
+}
+fn failure_code(r: &Option<Runtime>) -> Option<String> {
+    match r { Some(Runtime::Error { code, .. }) => Some(code.clone()), Some(other) => Some(format!("{other:?}")), None => None }
+}
+fn bool_type() -> Json { json!({"kind":"bool"}) }
+
+/// B: a script of three steps (trigger, set a shared variable, return), so each run commits and gives its chain back.
+fn chain_docs() -> Vec<(String, Json)> {
+    let mut d = Docs(compiler_support::base());
+    let home = Some(("qa.chain", "steps"));
+    let text = json!({"kind":"text","max_bytes":16,"format":"plain"});
+    d.add("step", "qa.chain.go", json!({"name":"trigger","on":"call"}), home, |_| {})
+        .add("step", "qa.chain.keep", json!({"name":"set","variable":"qa.chain.done"}), home, |_| {})
+        .add("step", "qa.chain.end", json!({"name":"return"}), home, |_| {})
+        .add("variable", "qa.chain.seen", json!({"name":"variable","value_type":text,"value":"one","lifetime":"session","audience":"shared"}), home, |_| {})
+        .add("variable", "qa.chain.done", json!({"name":"variable","value_type":text,"value":"","lifetime":"session","audience":"shared"}), home, |_| {})
+        .add("script", "qa.chain", json!({"name":"script","max_effects":0}), None, |c| {
+            c["flow"] = json!([edge("qa.chain.go","qa.chain.keep"), edge("qa.chain.keep","qa.chain.end")]);
+            c["wires"] = json!([wire("qa.chain.seen","value","qa.chain.keep","value")]);
+        });
+    d.0
+}
+/// n runs of the chain script, each handed the chain the last gave back, as the app's host does, with
+/// logic.chain_length at `length`. What they ended with: how many finished, and the last one's failure.
+pub fn chain_runs(image: &Image, n: usize, length: u64) -> Json {
+    let inputs = Inputs::new().at(AT).stored("override", "qa.chain", "logic.chain_length", json!(length));
+    let mut session = Session::new(image, "en-GB");
+    let (mut chain, mut finished, mut last) = (None, 0, None);
+    for _ in 0..n {
+        let (run, spent) = session.run_in_chain("qa.chain", "qa.chain.go", &inputs, chain.take(), false).unwrap();
+        last = failure_code(&run.failure);
+        if last.is_none() { finished += 1; }
+        chain = spent;
+    }
+    json!({"finished": finished, "last": last})
+}
+
+/// C: a script that waits 1 ms, then keeps the 1 KB note its trigger carried; triggers that come while it runs queue.
+fn queue_docs() -> Vec<(String, Json)> {
+    let mut d = Docs(compiler_support::base());
+    let home = Some(("qa.queue", "steps"));
+    let text = json!({"kind":"text","max_bytes":1024,"format":"plain"});
+    d.add("step", "qa.queue.go", json!({"name":"trigger","on":"call"}), home, |_| {})
+        .add("step", "qa.queue.hold", json!({"name":"wait","duration_ms":1}), home, |_| {})
+        .add("step", "qa.queue.keep", json!({"name":"set","variable":"qa.queue.note"}), home, |c| {
+            c["bindings"] = json!([{"port":"value","source":{"kind":"context","ref":"qa.note"}}]);
+        })
+        .add("step", "qa.queue.end", json!({"name":"return"}), home, |_| {})
+        .add("variable", "qa.queue.note", json!({"name":"variable","value_type":text,"value":"","lifetime":"session","audience":"shared"}), home, |_| {})
+        .add("script", "qa.queue", json!({"name":"script","max_effects":0}), None, |c| {
+            c["flow"] = json!([edge("qa.queue.go","qa.queue.hold"), edge("qa.queue.hold","qa.queue.keep"),
+                json!({"from":"qa.queue.hold","exit":"catch","to":"qa.queue.end"}), edge("qa.queue.keep","qa.queue.end")]);
+        });
+    d.0
+}
+/// The note every queued trigger carries: 1 KB.
+pub fn queue_note() -> Json { json!("q".repeat(1024)) }
+/// A trigger of the queue script, carrying the note, with logic.queue_length at `capacity`.
+pub fn queue_trigger(capacity: u64) -> Inputs {
+    Inputs::new().at(AT).json("qa.queue.keep", "value", queue_note()).stored("override", "qa.queue", "logic.queue_length", json!(capacity))
+}
+fn count(reports: &[LiveReport], state: LiveState) -> usize {
+    reports.iter().filter(|r| r.state == state).count()
+}
+/// The first trigger starts a run that waits; n more come while it waits. Then the host's clock moves on 1 ms at a time
+/// until every run has ended. Gives what happened, the time queuing took, the time the queue took to run out, and (when
+/// `heap`) the most heap the queued triggers took.
+pub fn queue_runs(image: &Image, n: usize, capacity: u64, heap: bool) -> (Json, f64, f64, u64) {
+    let mut session = Session::new(image, "en-GB");
+    let trigger = queue_trigger(capacity);
+    let first = session.live_run("qa.queue", "qa.queue.go", &trigger, "qa.button", None, false).unwrap();
+    let started = Instant::now();
+    let queue = |session: &mut Session| {
+        let mut reports = vec![];
+        for _ in 0..n { reports.extend(session.live_run("qa.queue", "qa.queue.go", &trigger, "qa.button", None, false).unwrap()); }
+        reports
+    };
+    let (reports, held) = if heap { heap_peak(|| queue(&mut session)) } else { (queue(&mut session), 0) };
+    let queue_ms = started.elapsed().as_secs_f64() * 1e3;
+    let started = Instant::now();
+    let mut finished = 0;
+    for k in 1..=(n as i64 + 1) {
+        finished += count(&session.live_time(AT + k).unwrap(), LiveState::Finished);
+    }
+    let drain_ms = started.elapsed().as_secs_f64() * 1e3;
+    let check = json!({"first": count(&first, LiveState::Waiting), "queued": count(&reports, LiveState::Queued),
+        "dropped": count(&reports, LiveState::Dropped), "finished": finished, "left": session.live_runs().len()});
+    (check, queue_ms, drain_ms, held)
+}
+
+/// D: a script that waits at a debounce on presses (each press restarts its quiet period), up to 300 s, in a world whose
+/// data.list_items is `list_items` when given.
+fn wait_docs(list_items: Option<u64>) -> Vec<(String, Json)> {
+    let limits: Vec<(&str, u64)> = list_items.map(|n| ("data.list_items", n)).into_iter().collect();
+    let mut d = Docs(measure_world(&[], &limits));
+    let home = Some(("qa.wait", "steps"));
+    d.add("step", "qa.wait.go", json!({"name":"trigger","on":"call"}), home, |_| {})
+        .add("step", "qa.wait.hold", json!({"name":"debounce","event":"gesture.press","duration_ms":50,"timeout_ms":300000}), home, |_| {})
+        .add("step", "qa.wait.end", json!({"name":"return"}), home, |_| {})
+        .add("script", "qa.wait", json!({"name":"script","max_effects":0}), None, |c| {
+            c["values"] = json!({"logic.wait_timeout_ms": 300000});
+            c["flow"] = json!([edge("qa.wait.go","qa.wait.hold"), edge("qa.wait.hold","qa.wait.end"),
+                json!({"from":"qa.wait.hold","exit":"catch","to":"qa.wait.end"})]);
+        });
+    d.0
+}
+pub const PRESS: &str = "gesture.press";
+pub fn press() -> Json { json!({"capsule":"qa.elsewhere"}) }
+/// The live run's state as the ABI names it.
+fn state_name(state: &LiveState) -> String {
+    format!("{state:?}").to_lowercase()
+}
+/// The run starts and waits; then `events` presses come 10 ms apart, each inside the 50 ms quiet period, so the run
+/// records each and waits on. Gives the run's state after the last, the time all the events took, the last one's time,
+/// and (when `heap`) the most heap the waiting run took while it recorded them.
+pub fn wait_runs(image: &Image, events: usize, heap: bool) -> (Json, f64, f64, u64) {
+    let mut session = Session::new(image, "en-GB");
+    let mut state = session.live_run("qa.wait", "qa.wait.go", &Inputs::new().at(AT), "qa.button", None, false).unwrap();
+    let started = Instant::now();
+    let mut last_ms = 0.0;
+    let mut record = |session: &mut Session, state: &mut Vec<LiveReport>| {
+        for k in 1..=events as i64 {
+            let one = Instant::now();
+            *state = session.live_event(PRESS, AT + 10 * k, &press()).unwrap();
+            last_ms = one.elapsed().as_secs_f64() * 1e3;
+        }
+    };
+    let held = if heap { heap_peak(|| record(&mut session, &mut state)).1 } else { record(&mut session, &mut state); 0 };
+    let total_ms = started.elapsed().as_secs_f64() * 1e3;
+    let report = state.last().expect("each event reports the waiting run");
+    let check = json!({"state": state_name(&report.state), "failure": report.run.as_ref().and_then(|r| failure_code(&r.failure)),
+        "events": events});
+    (check, total_ms, last_ms, held)
+}
+
+/// The most not rules one program of E1 holds in a chain.
+const PART: usize = 4000;
+/// What logic.max_nodes counts in E1's program of `n` not rules: the rules, and the programs they are cut into.
+fn node_count(n: usize) -> u64 {
+    (n + if n > PART { n.div_ceil(PART) } else { 0 }) as u64
+}
+/// E1: a program of `n` not rules in a chain, its own logic.max_nodes at `max_nodes`. Only a program holds wires, and it
+/// lists at most 4,096 (capsule.schema.json), so past 4,000 nodes the chain is cut into programs of at most 4,000 nested
+/// in it, which logic.max_nodes counts as its own nodes, wired one into the next.
+fn nodes_docs(n: usize, max_nodes: u64) -> Vec<(String, Json)> {
+    let mut d = Docs(measure_world(&[("logic.max_nodes", max_nodes)], &[]));
+    fn chain(d: &mut Docs, program: &str, from: usize, to: usize, home: Option<(&str, &str)>, max_nodes: u64) {
+        let mut wires = vec![wire(program, "in", &format!("qa.nodes.n{from}"), "in")];
+        for i in from..to {
+            d.rule(&format!("qa.nodes.n{i}"), json!({"name":"not"}), (program, "nodes"), None);
+            if i > from { wires.push(wire(&format!("qa.nodes.n{}", i - 1), "out", &format!("qa.nodes.n{i}"), "in")); }
+        }
+        wires.push(wire(&format!("qa.nodes.n{}", to - 1), "out", program, "out"));
+        d.add("program", program, json!({"name":"program","max_effects":0}), home, |c| {
+            c["ports"] = json!([port("in","in",bool_type()),port("out","out",bool_type())]);
+            c["wires"] = json!(wires);
+            c["values"] = json!({"logic.max_nodes": max_nodes});
+        });
+    }
+    if n <= PART {
+        chain(&mut d, "qa.nodes", 0, n, None, max_nodes);
+        return d.0;
+    }
+    let parts: Vec<String> = (0..n.div_ceil(PART)).map(|j| format!("qa.nodes.p{j}")).collect();
+    for (j, part) in parts.iter().enumerate() {
+        chain(&mut d, part, j * PART, ((j + 1) * PART).min(n), Some(("qa.nodes", "nodes")), max_nodes);
+    }
+    let mut wires = vec![wire("qa.nodes", "in", &parts[0], "in")];
+    wires.extend(parts.windows(2).map(|w| wire(&w[0], "out", &w[1], "in")));
+    wires.push(wire(parts.last().unwrap(), "out", "qa.nodes", "out"));
+    d.add("program", "qa.nodes", json!({"name":"program","max_effects":0}), None, |c| {
+        c["ports"] = json!([port("in","in",bool_type()),port("out","out",bool_type())]);
+        c["wires"] = json!(wires);
+        c["values"] = json!({"logic.max_nodes": max_nodes});
+    });
+    d.0
+}
+/// E2: programs nested `depth` uses deep: qa.d0 is one not rule, and each qa.dK uses qa.d(K-1). Each program's own
+/// logic.max_depth is `max_depth`.
+fn depth_docs(depth: usize, max_depth: u64) -> Vec<(String, Json)> {
+    let mut d = Docs(measure_world(&[("logic.max_depth", max_depth)], &[]));
+    fn program(d: &mut Docs, id: &str, wires: Vec<Json>, max_depth: u64) {
+        d.add("program", id, json!({"name":"program","max_effects":0}), None, |c| {
+            c["ports"] = json!([port("in","in",bool_type()),port("out","out",bool_type())]);
+            c["wires"] = json!(wires);
+            c["values"] = json!({"logic.max_depth": max_depth});
+        });
+    }
+    d.rule("qa.d0.not", json!({"name":"not"}), ("qa.d0", "nodes"), None);
+    program(&mut d, "qa.d0", vec![wire("qa.d0","in","qa.d0.not","in"), wire("qa.d0.not","out","qa.d0","out")], max_depth);
+    for k in 1..=depth {
+        let (id, inner, call) = (format!("qa.d{k}"), format!("qa.d{}", k - 1), format!("qa.d{k}.use"));
+        d.add("use", &call, json!({"name":"use","component":inner,"revision":1}), Some((id.as_str(), "nodes")), |_| {});
+        program(&mut d, &id, vec![wire(&id,"in",&call,"in"), wire(&call,"out",&id,"out")], max_depth);
+    }
+    d.0
+}
+/// E3: the program's input wired to `k` not rules and each of those into one all rule: `k` wires out of the input and
+/// `k` into the all, its own logic.max_fan_in and logic.max_fan_out at `fan` (and logic.max_nodes at least k + 1).
+fn fan_docs(k: usize, fan: u64) -> Vec<(String, Json)> {
+    let nodes = (k as u64 + 1).max(500);
+    let mut d = Docs(measure_world(&[("logic.max_fan_in", fan), ("logic.max_fan_out", fan), ("logic.max_nodes", nodes)], &[]));
+    let home = ("qa.fan", "nodes");
+    d.rule("qa.fan.all", json!({"name":"all"}), home, None);
+    let mut wires = vec![];
+    for i in 0..k {
+        let not = format!("qa.fan.n{i}");
+        d.rule(&not, json!({"name":"not"}), home, None);
+        wires.extend([wire("qa.fan", "in", &not, "in"), wire(&not, "out", "qa.fan.all", "in")]);
+    }
+    wires.push(wire("qa.fan.all", "out", "qa.fan", "out"));
+    d.add("program", "qa.fan", json!({"name":"program","max_effects":0}), None, |c| {
+        c["ports"] = json!([port("in","in",bool_type()),port("out","out",bool_type())]);
+        c["wires"] = json!(wires);
+        c["values"] = json!({"logic.max_fan_in": fan, "logic.max_fan_out": fan, "logic.max_nodes": nodes});
+    });
+    d.0
+}
+
+/// F1: a variable whose starting value is a text of `bytes` bytes, in a world whose data.text_bytes is `text_bytes`.
+fn text_docs(bytes: usize, text_bytes: u64) -> Vec<(String, Json)> {
+    let mut d = Docs(measure_world(&[], &[("data.text_bytes", text_bytes)]));
+    d.add("variable", "qa.text", json!({"name":"variable","value_type":{"kind":"text","max_bytes":bytes,"format":"plain"},
+        "value":"t".repeat(bytes),"lifetime":"session","audience":"shared"}), None, |_| {});
+    d.0
+}
+
+fn handle_type() -> Json {
+    json!({"kind":"object","fields":{"name":{"kind":"text","max_bytes":255,"format":"plain"},
+        "type":{"kind":"text","max_bytes":255,"format":"plain"},"size":{"kind":"int","min":0,"max":{"limit":"data.file_bytes"},"unit":"count"},
+        "hash":{"kind":"text","max_bytes":64,"format":"plain"}},"required":["name","type","size","hash"]})
+}
+/// F2: a script that reads the CSV file the person picked into records of an id and a body and keeps them, as an app
+/// reads one (csv_read reads only from its script's file.opened trigger), in a world whose data.file_bytes is
+/// `file_bytes`.
+fn csv_docs(file_bytes: u64) -> Vec<(String, Json)> {
+    let mut d = Docs(measure_world(&[], &[("data.file_bytes", file_bytes)]));
+    let row = json!({"kind":"object","fields":{"id":{"kind":"int","min":1,"max":1000000,"unit":"count"},
+        "body":{"kind":"text","max_bytes":1024,"format":"plain"}},"required":["id","body"]});
+    let rows = json!({"kind":"list","item":row,"max_items":COMPILED});
+    let home = Some(("qa.csv", "steps"));
+    d.add("step", "qa.csv.opened", json!({"name":"trigger","on":"event","ref":"file.opened","from":["qa.csv"]}), home, |_| {})
+        .add("rule", "qa.csv.read", json!({"name":"csv_read","value_type":rows}), home, |_| {})
+        .add("step", "qa.csv.keep", json!({"name":"set","variable":"qa.csv.rows"}), home, |_| {})
+        .add("step", "qa.csv.end", json!({"name":"return"}), home, |_| {})
+        .add("variable", "qa.csv.rows", json!({"name":"variable","value_type":rows,"value":[],"lifetime":"session","audience":"shared"}), home, |_| {})
+        .add("script", "qa.csv", json!({"name":"script","max_effects":0,"files":["read"]}), None, |c| {
+            c["flow"] = json!([edge("qa.csv.opened","qa.csv.keep"), edge("qa.csv.keep","qa.csv.end")]);
+            c["wires"] = json!([wire("qa.csv.opened","file","qa.csv.read","file"), wire("qa.csv.read","records","qa.csv.keep","value")]);
+        });
+    d.0
+}
+/// The file.opened trigger for a CSV, with its content given as the person's pick.
+pub fn csv_opened(text: &str) -> Inputs {
+    Inputs::new().at(AT).json("qa.csv.opened", "capsule", json!("qa.csv")).json("qa.csv.opened", "file", file_handle(text)).file(text)
+}
+/// One read of a CSV with no budget, run in a chain as the app runs a script: its figures, and how many rows it kept.
+pub fn csv_run(image: &Image, text: &str) -> (Outcome, usize) {
+    let mut session = Session::new(image, "en-GB");
+    let inputs = csv_opened(text).unbudgeted();
+    let started = Instant::now();
+    let run = match session.run_in_chain("qa.csv", "qa.csv.opened", &inputs, None, false) {
+        Ok((run, _)) => run,
+        // A file past data.file_bytes is refused at the trigger, before the run starts.
+        Err(r) => return (Outcome { refused: Some(r.code.to_string()), steps: 0, peak_bytes: 0, largest_value: 0, nanos: 0, out: None }, 0),
+    };
+    let nanos = started.elapsed().as_nanos();
+    let m = measure::last();
+    let rows = session.shared("qa.csv.rows").and_then(|v| v.known()).and_then(|v| v.to_json().as_array().map(Vec::len)).unwrap_or(0);
+    (Outcome { refused: failure_code(&run.failure), steps: run.steps.len() as u64, peak_bytes: m.peak_bytes, largest_value: m.largest_value, nanos, out: None }, rows)
+}
+/// A CSV of at most `bytes` bytes: a header, then rows of an id and a body padding each row to 1 KB. Gives the text and
+/// its row count.
+pub fn csv(bytes: usize) -> (String, usize) {
+    let mut text = String::from("id,body\n");
+    let mut rows = 0;
+    while text.len() + 1024 <= bytes {
+        rows += 1;
+        let head = format!("{rows},");
+        text.push_str(&head);
+        text.push_str(&"b".repeat(1023 - head.len()));
+        text.push('\n');
+    }
+    (text, rows)
+}
+pub fn file_handle(text: &str) -> Json {
+    json!({"name":"rows.csv","type":"text/csv","size":text.len(),"hash":capsule_compiler::content_hash(text.as_bytes())})
+}
+
+/// F3: a program mapping a folder's listing (file handles, as folder.listed gives them) to their names, in a world whose
+/// data.list_items is `list_items`.
+fn folder_docs(list_items: u64) -> Vec<(String, Json)> {
+    let mut d = Docs(measure_world(&[], &[("data.list_items", list_items)]));
+    let name = json!({"kind":"text","max_bytes":255,"format":"plain"});
+    let handles = json!({"kind":"list","item":handle_type(),"max_items":{"limit":"data.list_items"}});
+    let names = json!({"kind":"list","item":name,"max_items":{"limit":"data.list_items"}});
+    d.rule("qa.name.get", json!({"name":"record_get","value_type":handle_type(),"field":"name"}), ("qa.name", "nodes"), None)
+        .add("program", "qa.name", json!({"name":"program","max_effects":0}), None, |c| {
+            c["ports"] = json!([port("item","in",handle_type()),port("out","out",name)]);
+            c["wires"] = json!([wire("qa.name","item","qa.name.get","record"), wire("qa.name.get","out","qa.name","out")]);
+        });
+    d.rule("qa.folder.names", json!({"name":"map","value_type":handles,"component":"qa.name","revision":1}), ("qa.folder", "nodes"), None)
+        .add("program", "qa.folder", json!({"name":"program","max_effects":0}), None, |c| {
+            c["ports"] = json!([port("files","in",handles),port("out","out",names)]);
+            c["wires"] = json!([wire("qa.folder","files","qa.folder.names","items"), wire("qa.folder.names","out","qa.folder","out")]);
+        });
+    d.0
+}
+/// A folder's listing of `n` files, each handle as folder.listed gives it (a name, a type, a size and a 64-character hash).
+pub fn listing(n: usize) -> Json {
+    Json::Array((0..n).map(|i| json!({"name": format!("statement-{i:06}.csv"), "type": "text/csv", "size": 1000 + i,
+        "hash": format!("{i:064x}")})).collect())
+}
+
+/// One evaluation of a program with no budget: its figures, as `run` gives them for the list cases.
+pub fn evaluate(image: &Image, program: &str, inputs: &Inputs) -> Outcome {
+    let mut session = Session::new(image, "en-GB");
+    let inputs = inputs.clone().unbudgeted();
+    let started = Instant::now();
+    let e = match session.evaluate(program, &inputs) {
+        Ok(e) => e,
+        Err(r) => return Outcome { refused: Some(r.code.to_string()), steps: 0, peak_bytes: 0, largest_value: 0, nanos: started.elapsed().as_nanos(), out: None },
+    };
+    let nanos = started.elapsed().as_nanos();
+    let m = measure::last();
+    let refused = failure_code(&e.failure).or_else(|| match e.outputs.get("out") { Some(Runtime::Error { code, .. }) => Some(code.clone()), _ => None });
+    Outcome { refused, steps: e.nodes as u64, peak_bytes: m.peak_bytes, largest_value: m.largest_value, nanos, out: e.outputs.get("out").cloned() }
+}
+
+/// The harness's budget cases measure what they say, each on a known pass and a known fail.
+#[test]
+fn the_budget_cases_measure_what_they_say() {
+    // The counting allocator: 1 MiB allocated reads at least 1 MiB; nothing allocated reads under 4 KiB.
+    let (_, big) = heap_peak(|| std::hint::black_box(vec![1u8; 1 << 20]));
+    assert!(big >= 1 << 20, "{big}");
+    let (_, none) = heap_peak(|| std::hint::black_box(7));
+    assert!(none < 4096, "{none}");
+
+    // A2: map over items of 4 KiB, its lift text widened past 1 KB: the steps of the 74-byte case, each figure the
+    // shipped runtime's own threshold.
+    let image = Image::load_past_ceilings(&widen_bounds(compiled(Op::Map), &[("max_bytes", 1024, 4096)])).unwrap();
+    let list = items(8, 4096);
+    let measured = run(&image, Op::Map, &list, Budgets::None);
+    assert_eq!((measured.refused.clone(), measured.steps), (None, Op::Map.steps(8)));
+    assert!(measured.largest_value >= serde_json::to_string(&list).unwrap().len() as u64);
+    assert_eq!(run(&image, Op::Map, &list, Budgets::One(VALUE, measured.largest_value)).refused, None);
+    let under = run(&image, Op::Map, &list, Budgets::One(VALUE, measured.largest_value - 1));
+    assert_eq!(under.refused.as_deref(), Some("value_size"));
+
+    // B: 8 runs fit a chain of 8; with logic.chain_length 7 the eighth is refused chain_budget.
+    let image = Image::load(&emitted(&chain_docs(), "chain")).unwrap();
+    assert_eq!(chain_runs(&image, 8, 8), json!({"finished": 8, "last": null}));
+    assert_eq!(chain_runs(&image, 8, 7), json!({"finished": 7, "last": "chain_budget"}));
+
+    // C: 8 triggers queue behind a waiting run with logic.queue_length 8, and all 9 runs end; with 7, one is dropped.
+    let image = Image::load(&emitted(&queue_docs(), "queue")).unwrap();
+    let (check, ..) = queue_runs(&image, 8, 8, false);
+    assert_eq!(check, json!({"first": 1, "queued": 8, "dropped": 0, "finished": 9, "left": 0}));
+    let (check, ..) = queue_runs(&image, 8, 7, false);
+    assert_eq!(check["dropped"], 1, "{check}");
+    // Each queued trigger's 1 KB note is held: 8 hold at least 8 KiB.
+    let (.., held) = queue_runs(&image, 8, 8, true);
+    assert!(held >= 8 * 1024, "{held}");
+
+    // D: 8 presses are recorded and the run waits on; a ninth past data.list_items 8 ends it.
+    let image = Image::load(&emitted(&wait_docs(Some(8)), "wait")).unwrap();
+    let (check, ..) = wait_runs(&image, 8, false);
+    assert_eq!(check, json!({"state": "waiting", "failure": null, "events": 8}));
+    let (check, ..) = wait_runs(&image, 9, false);
+    assert_ne!(check["state"], "waiting", "{check}");
+
+    // E1: 40 nodes compile at logic.max_nodes 40 and are refused at 39; the run works out each node once.
+    let image = Image::load(&compile(&nodes_docs(40, 40)).0.unwrap()).unwrap();
+    let e = evaluate(&image, "qa.nodes", &Inputs::new().at(AT).json("qa.nodes", "in", json!(true)));
+    assert_eq!((e.refused.clone(), e.steps), (None, 40));
+    assert_eq!(known(&e.out), json!(true), "an even number of nots gives back the input");
+    let refused = compile(&nodes_docs(40, 39)).0.unwrap_err();
+    assert!(refused.iter().any(|r| r.contains("logic.max_nodes")), "{refused:?}");
+    // Past the shipped ceiling, in a measurement world that raises it.
+    if let Err(r) = compile(&nodes_docs(5001, node_count(5001))).0 { panic!("5,001 nodes: {:?}", &r[..r.len().min(5)]); }
+
+    // E2: 6 uses deep compile at logic.max_depth 6 and are refused at 5.
+    let image = Image::load(&compile(&depth_docs(6, 6)).0.unwrap()).unwrap();
+    let e = evaluate(&image, "qa.d6", &Inputs::new().at(AT).json("qa.d6", "in", json!(true)));
+    assert_eq!((e.refused.clone(), known(&e.out)), (None, json!(false)));
+    let refused = compile(&depth_docs(6, 5)).0.unwrap_err();
+    assert!(refused.iter().any(|r| r.contains("logic.max_depth")), "{refused:?}");
+
+    // E3: 40 wires out of the input and into the all compile at fan 40 and are refused at 39.
+    let image = Image::load(&compile(&fan_docs(40, 40)).0.unwrap()).unwrap();
+    let e = evaluate(&image, "qa.fan", &Inputs::new().at(AT).json("qa.fan", "in", json!(true)));
+    assert_eq!((e.refused.clone(), known(&e.out)), (None, json!(false)));
+    let refused = compile(&fan_docs(40, 39)).0.unwrap_err();
+    assert!(refused.iter().any(|r| r.contains("logic.max_fan_in")) && refused.iter().any(|r| r.contains("logic.max_fan_out")), "{refused:?}");
+
+    // F1: a 20,000-byte starting text compiles in a world whose data.text_bytes is 20,000 and is refused at 19,999.
+    assert!(compile(&text_docs(20_000, 20_000)).0.is_ok());
+    let refused = compile(&text_docs(20_000, 19_999)).0.unwrap_err();
+    assert!(refused.iter().any(|r| r.contains("data.text_bytes")), "{refused:?}");
+
+    // F2: every row of a CSV becomes a record; a file one byte over data.file_bytes is refused.
+    let (text, rows) = csv(8 * 1024);
+    let image = Image::load(&emitted(&csv_docs(text.len() as u64), "csv")).unwrap();
+    let (read, kept) = csv_run(&image, &text);
+    assert_eq!((read.refused, kept), (None, rows));
+    let image = Image::load(&emitted(&csv_docs(text.len() as u64 - 1), "csv")).unwrap();
+    let (read, kept) = csv_run(&image, &text);
+    assert!(read.refused.is_some() && kept == 0, "{:?}", read.refused);
+
+    // F3: a listing of 40 files maps to their 40 names, each file costing the same nodes.
+    let image = Image::load(&emitted(&folder_docs(2499), "folder")).unwrap();
+    let e = evaluate(&image, "qa.folder", &Inputs::new().at(AT).json("qa.folder", "files", listing(40)));
+    assert_eq!(e.refused, None);
+    assert_eq!(known(&e.out)[39], json!("statement-000039.csv"));
+    let longer = evaluate(&image, "qa.folder", &Inputs::new().at(AT).json("qa.folder", "files", listing(41)));
+    assert_eq!(longer.steps - e.steps, (e.steps - 1) / 40, "{} then {}", e.steps, longer.steps);
+}
+
+/// The 1-minute load average when a case starts (Linux; none elsewhere), recorded beside it.
+fn load() -> Option<f64> {
+    std::fs::read_to_string("/proc/loadavg").ok().and_then(|l| l.split_whitespace().next()?.parse().ok())
+}
+fn ms(nanos: u128) -> f64 { nanos as f64 / 1e6 }
+fn median_f(mut v: Vec<f64>) -> f64 {
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    v[v.len() / 2]
+}
+
+/// The budget cases' table (LIST_MEASURE_SET=budgets): each case's timed runs (the median of LIST_MEASURE_REPEATS, 3),
+/// one untimed run counting its heap, and the 1-minute load when it started. LIST_MEASURE_CASES picks cases and sizes,
+/// for example `a1=1024 c=64,1024` (every case at its plan's sizes when unset). Writes budgets.json and, for each case
+/// the browser's runtime runs, its plan in plans/ with the images and inputs it reads.
+fn budget_table(out: &std::path::Path) {
+    let repeats: usize = std::env::var("LIST_MEASURE_REPEATS").map(|r| r.parse().unwrap()).unwrap_or(3);
+    for dir in ["images", "items", "plans"] { std::fs::create_dir_all(out.join(dir)).unwrap(); }
+    let chosen: Option<BTreeMap<String, Vec<usize>>> = std::env::var("LIST_MEASURE_CASES").ok().map(|cases| cases.split_whitespace().map(|case| {
+        let (name, sizes) = case.split_once('=').unwrap_or((case, ""));
+        (name.to_string(), sizes.split(',').filter(|s| !s.is_empty()).map(|s| s.parse().unwrap()).collect())
+    }).collect());
+    let sizes = |case: &str, plan: &[usize]| -> Vec<usize> {
+        match &chosen {
+            None => plan.to_vec(),
+            Some(cases) => match cases.get(case) { Some(s) if !s.is_empty() => s.clone(), Some(_) => plan.to_vec(), None => vec![] },
+        }
+    };
+    let write = |path: &str, bytes: &[u8]| std::fs::write(out.join(path), bytes).unwrap();
+    let mut rows: Vec<Json> = vec![];
+    let mut push = |row: Json| { println!("{row}"); rows.push(row); };
+
+    // A1: PR 982's list cases.
+    for n in sizes("a1", &[1024, 4096, 16_384]) {
+        for op in OPS {
+            let image_path = format!("images/{}-{n}.json", op.name());
+            let bytes = widened(op, n);
+            write(&image_path, &bytes);
+            let image = Image::load_past_ceilings(&bytes).unwrap();
+            for (shape, item_bytes) in SHAPES {
+                let items_path = format!("items/{shape}-{n}.json");
+                let list = items(n, item_bytes);
+                write(&items_path, &serde_json::to_vec(&list).unwrap());
+                push(list_row(out, "a1", op, &image, &image_path, &list, &items_path, shape, n, repeats));
+            }
+        }
+    }
+    // A2: map over 64 items of growing size, its lift text widened to each.
+    for size in sizes("a2", &[16_384, 65_536, 262_144]) {
+        let image_path = format!("images/map-text-{size}.json");
+        let bytes = widen_bounds(compiled(Op::Map), &[("max_bytes", 1024, size as u64)]);
+        write(&image_path, &bytes);
+        let image = Image::load_past_ceilings(&bytes).unwrap();
+        let items_path = format!("items/text-{size}-64.json");
+        let list = items(64, size);
+        write(&items_path, &serde_json::to_vec(&list).unwrap());
+        push(list_row(out, "a2", Op::Map, &image, &image_path, &list, &items_path, &format!("text{size}"), 64, repeats));
+    }
+    // B: runs in one chain.
+    let chain_image = emitted(&chain_docs(), "chain");
+    for n in sizes("b", &[64, 1024]) {
+        let image = Image::load(&chain_image).unwrap();
+        let at = load();
+        let times: Vec<f64> = (0..repeats).map(|_| { let t = Instant::now(); chain_runs(&image, n, n as u64); t.elapsed().as_secs_f64() * 1e3 }).collect();
+        let (check, heap) = heap_peak(|| chain_runs(&image, n, n as u64));
+        write("images/chain.json", &chain_image);
+        let plan = json!({"kind": "chain", "image": "images/chain.json", "script": "qa.chain", "trigger": "qa.chain.go", "n": n,
+            "inputs": {"at": AT, "stored": [["override", "qa.chain", "logic.chain_length", n]]}, "check": check});
+        write(&format!("plans/b-{n}.json"), &serde_json::to_vec(&plan).unwrap());
+        push(json!({"case": "b", "size": n, "load": at, "check": check, "ms": median_f(times.clone()), "ms_runs": times,
+            "per_ms": median_f(times) / n as f64, "heap_bytes": heap, "plan": format!("plans/b-{n}.json")}));
+    }
+    // C: queued triggers.
+    let queue_image = emitted(&queue_docs(), "queue");
+    for n in sizes("c", &[64, 1024, 4096]) {
+        let image = Image::load(&queue_image).unwrap();
+        let at = load();
+        let runs: Vec<(Json, f64, f64, u64)> = (0..repeats).map(|_| queue_runs(&image, n, n as u64, false)).collect();
+        let (check, .., held) = queue_runs(&image, n, n as u64, true);
+        write("images/queue.json", &queue_image);
+        let plan = json!({"kind": "queue", "image": "images/queue.json", "script": "qa.queue", "trigger": "qa.queue.go", "n": n,
+            "inputs": {"at": AT, "ports": [["qa.queue.keep", "value", queue_note()]], "stored": [["override", "qa.queue", "logic.queue_length", n]]},
+            "check": check});
+        write(&format!("plans/c-{n}.json"), &serde_json::to_vec(&plan).unwrap());
+        push(json!({"case": "c", "size": n, "load": at, "check": check,
+            "queue_ms": median_f(runs.iter().map(|r| r.1).collect()), "drain_ms": median_f(runs.iter().map(|r| r.2).collect()),
+            "queue_runs": runs.iter().map(|r| r.1).collect::<Vec<_>>(), "drain_runs": runs.iter().map(|r| r.2).collect::<Vec<_>>(),
+            "heap_bytes": held, "plan": format!("plans/c-{n}.json")}));
+    }
+    // D: a waiting run's events.
+    let wait_image = emitted(&wait_docs(None), "wait");
+    for n in sizes("d", &[64, 1024, 2499]) {
+        let image = Image::load(&wait_image).unwrap();
+        let at = load();
+        let runs: Vec<(Json, f64, f64, u64)> = (0..repeats).map(|_| wait_runs(&image, n, false)).collect();
+        let (check, .., held) = wait_runs(&image, n, true);
+        write("images/wait.json", &wait_image);
+        let plan = json!({"kind": "wait", "image": "images/wait.json", "script": "qa.wait", "trigger": "qa.wait.go", "n": n,
+            "event": PRESS, "payload": press(), "inputs": {"at": AT}, "check": check});
+        write(&format!("plans/d-{n}.json"), &serde_json::to_vec(&plan).unwrap());
+        push(json!({"case": "d", "size": n, "load": at, "check": check,
+            "ms": median_f(runs.iter().map(|r| r.1).collect()), "last_ms": median_f(runs.iter().map(|r| r.2).collect()),
+            "ms_runs": runs.iter().map(|r| r.1).collect::<Vec<_>>(), "heap_bytes": held, "plan": format!("plans/d-{n}.json")}));
+    }
+    // E0: the measurement world alone, compiled: what every compile below pays before its own capsules.
+    for _ in sizes("e0", &[0]) {
+        let docs = compiler_support::base();
+        let at = load();
+        let compiles: Vec<(Result<Vec<u8>, Vec<String>>, f64, u64)> = (0..repeats).map(|_| compile(&docs)).collect();
+        let bytes = compiles[0].0.clone().unwrap_or_else(|r| panic!("e0: {r:?}"));
+        push(json!({"case": "e0", "size": 0, "load": at, "image_bytes": bytes.len(),
+            "compile_ms": median_f(compiles.iter().map(|c| c.1).collect()), "compile_runs": compiles.iter().map(|c| c.1).collect::<Vec<_>>(),
+            "compile_heap_bytes": compiles[0].2}));
+    }
+    // E: program sizes, compiled and run.
+    let program_cases: [(&str, &[usize], &dyn Fn(usize) -> Vec<(String, Json)>, &dyn Fn(usize) -> String); 3] = [
+        ("e1", &[500, 2000, 5000, 8000], &|n| nodes_docs(n, node_count(n)), &|_| "qa.nodes".to_string()),
+        ("e2", &[4, 16, 64], &|n| depth_docs(n, n as u64), &|n| format!("qa.d{n}")),
+        ("e3", &[32, 128, 256, 512], &|n| fan_docs(n, n as u64), &|_| "qa.fan".to_string()),
+    ];
+    for (case, plan_sizes, docs_of, program_of) in program_cases {
+        for n in sizes(case, plan_sizes) {
+            let docs = docs_of(n);
+            let program = program_of(n);
+            let at = load();
+            let compiles: Vec<(Result<Vec<u8>, Vec<String>>, f64, u64)> = (0..repeats).map(|_| compile(&docs)).collect();
+            let bytes = compiles[0].0.clone().unwrap_or_else(|r| panic!("{case} {n}: {r:?}"));
+            let image_path = format!("images/{case}-{n}.json");
+            write(&image_path, &bytes);
+            let image = Image::load(&bytes).unwrap();
+            let inputs = Inputs::new().at(AT).json(&program, "in", json!(true));
+            let evals: Vec<Outcome> = (0..repeats).map(|_| evaluate(&image, &program, &inputs)).collect();
+            let (_, eval_heap) = heap_peak(|| evaluate(&image, &program, &inputs));
+            let first = &evals[0];
+            let check = json!({"refused": first.refused, "steps": first.steps, "peak_bytes": first.peak_bytes, "largest_value": first.largest_value});
+            let plan = json!({"kind": "evaluate", "image": image_path, "program": program, "inputs": {"at": AT, "ports": [[program, "in", true]]}, "check": check});
+            write(&format!("plans/{case}-{n}.json"), &serde_json::to_vec(&plan).unwrap());
+            push(json!({"case": case, "size": n, "load": at, "check": check, "image_bytes": bytes.len(),
+                "compile_ms": median_f(compiles.iter().map(|c| c.1).collect()), "compile_runs": compiles.iter().map(|c| c.1).collect::<Vec<_>>(),
+                "compile_heap_bytes": compiles[0].2, "ms": median_f(evals.iter().map(|e| ms(e.nanos)).collect()),
+                "ms_runs": evals.iter().map(|e| ms(e.nanos)).collect::<Vec<_>>(), "heap_bytes": eval_heap, "plan": format!("plans/{case}-{n}.json")}));
+        }
+    }
+    // F1: a starting text, compiled.
+    for size in sizes("f1", &[16_384, 65_536, 262_144]) {
+        let docs = text_docs(size, size as u64);
+        let at = load();
+        let compiles: Vec<(Result<Vec<u8>, Vec<String>>, f64, u64)> = (0..repeats).map(|_| compile(&docs)).collect();
+        let bytes = compiles[0].0.clone().unwrap_or_else(|r| panic!("f1 {size}: {r:?}"));
+        push(json!({"case": "f1", "size": size, "load": at, "image_bytes": bytes.len(),
+            "compile_ms": median_f(compiles.iter().map(|c| c.1).collect()), "compile_runs": compiles.iter().map(|c| c.1).collect::<Vec<_>>(),
+            "compile_heap_bytes": compiles[0].2}));
+    }
+    // F2: a CSV read.
+    for size in sizes("f2", &[1 << 20, 4 << 20, 16 << 20]) {
+        let (text, rows) = csv(size);
+        let bytes = widen_bounds(&emitted(&csv_docs(size as u64), "csv"), &[("max_items", COMPILED as u64, rows as u64)]);
+        let image_path = format!("images/csv-{size}.json");
+        write(&image_path, &bytes);
+        let file_path = format!("items/csv-{size}.csv");
+        write(&file_path, text.as_bytes());
+        let image = Image::load_past_ceilings(&bytes).unwrap();
+        let at = load();
+        let reads: Vec<(Outcome, usize)> = (0..repeats).map(|_| csv_run(&image, &text)).collect();
+        let (_, heap) = heap_peak(|| csv_run(&image, &text));
+        let (first, kept) = &reads[0];
+        assert_eq!((first.refused.clone(), *kept), (None, rows), "f2 {size}");
+        let check = json!({"refused": first.refused, "steps": first.steps, "peak_bytes": first.peak_bytes, "largest_value": first.largest_value});
+        let plan = json!({"kind": "run", "image": image_path, "script": "qa.csv", "trigger": "qa.csv.opened",
+            "inputs": {"at": AT, "ports": [["qa.csv.opened", "capsule", "qa.csv"], ["qa.csv.opened", "file", file_handle(&text)]],
+                "files": [{"$text": file_path}]}, "check": check});
+        write(&format!("plans/f2-{size}.json"), &serde_json::to_vec(&plan).unwrap());
+        push(json!({"case": "f2", "size": size, "file_bytes": text.len(), "rows": rows, "load": at, "check": check,
+            "ms": median_f(reads.iter().map(|r| ms(r.0.nanos)).collect()), "ms_runs": reads.iter().map(|r| ms(r.0.nanos)).collect::<Vec<_>>(),
+            "heap_bytes": heap, "plan": format!("plans/f2-{size}.json")}));
+    }
+    // F3: a folder's listing.
+    let folder_image = emitted(&folder_docs(16_000), "folder");
+    for n in sizes("f3", &[1000, 4000, 16_000]) {
+        write("images/folder.json", &folder_image);
+        let image = Image::load(&folder_image).unwrap();
+        let items_path = format!("items/listing-{n}.json");
+        let files = listing(n);
+        write(&items_path, &serde_json::to_vec(&files).unwrap());
+        let inputs = Inputs::new().at(AT).json("qa.folder", "files", files);
+        let at = load();
+        let evals: Vec<Outcome> = (0..repeats).map(|_| evaluate(&image, "qa.folder", &inputs)).collect();
+        let (_, heap) = heap_peak(|| evaluate(&image, "qa.folder", &inputs));
+        let first = &evals[0];
+        let check = json!({"refused": first.refused, "steps": first.steps, "peak_bytes": first.peak_bytes, "largest_value": first.largest_value});
+        let plan = json!({"kind": "evaluate", "image": "images/folder.json", "program": "qa.folder",
+            "inputs": {"at": AT, "ports": [["qa.folder", "files", {"$file": items_path}]]}, "check": check});
+        write(&format!("plans/f3-{n}.json"), &serde_json::to_vec(&plan).unwrap());
+        push(json!({"case": "f3", "size": n, "load": at, "check": check,
+            "ms": median_f(evals.iter().map(|e| ms(e.nanos)).collect()), "ms_runs": evals.iter().map(|e| ms(e.nanos)).collect::<Vec<_>>(),
+            "heap_bytes": heap, "plan": format!("plans/f3-{n}.json")}));
+    }
+    std::fs::write(out.join("budgets.json"), serde_json::to_vec_pretty(&rows).unwrap()).unwrap();
+}
+
+/// One list case's row (A1, A2): its true cost timed, its heap counted, and the plan the browser's runtime runs.
+#[allow(clippy::too_many_arguments)]
+fn list_row(out: &std::path::Path, case: &str, op: Op, image: &Image, image_path: &str, list: &Json, items_path: &str, shape: &str, n: usize, repeats: usize) -> Json {
+    let at = load();
+    let runs: Vec<Outcome> = (0..repeats).map(|_| run(image, op, list, Budgets::None)).collect();
+    let (_, heap) = heap_peak(|| run(image, op, list, Budgets::None));
+    let first = &runs[0];
+    assert!(runs.iter().all(|r| (r.steps, r.peak_bytes, r.largest_value) == (first.steps, first.peak_bytes, first.largest_value)));
+    let check = json!({"refused": first.refused, "steps": first.steps, "peak_bytes": first.peak_bytes, "largest_value": first.largest_value});
+    let owner = op.owner();
+    let (kind, port) = if op == Op::UseEach { ("run", json!(["qa.outer.call", "item", {"$file": items_path}])) } else { ("evaluate", json!([owner, "items", {"$file": items_path}])) };
+    let mut plan = json!({"kind": kind, "image": image_path, "inputs": {"at": AT, "ports": [port]}, "check": check});
+    if op == Op::UseEach { plan["script"] = json!(owner); plan["trigger"] = json!("qa.outer.go"); } else { plan["program"] = json!(owner); }
+    let plan_path = format!("plans/{case}-{}-{shape}-{n}.json", op.name());
+    std::fs::write(out.join(&plan_path), serde_json::to_vec(&plan).unwrap()).unwrap();
+    json!({"case": case, "op": op.name(), "shape": shape, "size": n, "load": at, "check": check,
+        "ms": median_f(runs.iter().map(|r| ms(r.nanos)).collect()), "ms_runs": runs.iter().map(|r| ms(r.nanos)).collect::<Vec<_>>(),
+        "heap_bytes": heap, "plan": plan_path})
 }
