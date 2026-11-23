@@ -60,7 +60,7 @@ type Image = { capsules: Record<string, { declaration?: Record<string, any> }> }
 
 for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
   test(`the ${world} world takes packages/agent in: the Agent hidden in ${app}, its skill and its ${OPERATIONS.length} tools`, async () => {
-    expect(OPERATIONS).toHaveLength(26)
+    expect(OPERATIONS).toHaveLength(28)
     const t = convexTest(schema, modules)
     await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: documents(folders) }), finish: true })
     if (own) await t.mutation(api.store.apply_change_set, { key: KEY, name: `${own}/seed`, change_set: JSON.stringify(seed(own, 0)) })
