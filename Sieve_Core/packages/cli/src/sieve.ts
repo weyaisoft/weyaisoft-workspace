@@ -566,7 +566,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   if (command === "check") return recordsCheck(project, env, config, args, print);
   if (command === "tie-old") {
     const got = tieOld(config, env.SIEVE_STATE || resolve(project, config.settings.state_dir), project);
-    print(`sieve tie-old: tied ${got.changes} change${got.changes === 1 ? "" : "s"} of ${got.commits} old commit${got.commits === 1 ? "" : "s"} to what their messages name. What no message names stays untied: sieve check --records lists it.`);
+    print(`sieve tie-old: tied ${got.changes} change${got.changes === 1 ? "" : "s"} of ${got.commits} old commit${got.commits === 1 ? "" : "s"} to what their messages name, and took ${got.untied} old silent tie${got.untied === 1 ? "" : "s"} to a read-back's only item off changes no commit carried. What no message names stays untied: sieve check --records lists it.`);
     return 0;
   }
   if (command === "commitment") {

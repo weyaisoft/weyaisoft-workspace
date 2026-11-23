@@ -888,6 +888,20 @@ export function addLinks(root: string, refs: { ids: string[]; link: LinkRef }[],
   }
 }
 
+/** Takes out the links made by the given changes in the given way (how); a note when the links stayed busy. */
+export function removeLinks(root: string, changes: Set<string>, how: string, until: number): string | undefined {
+  const done = lock(root, until, "lock-links");
+  if (!done) return "the links were busy for the hook's whole time limit, so these links weren't taken out";
+  try {
+    const all = loadLinks(root);
+    for (const [id, refs] of Object.entries(all)) all[id] = refs.filter((r) => !(changes.has(r.change) && r.how === how));
+    save(linksFile(root), { schema: SCHEMA, ids: all });
+    return undefined;
+  } finally {
+    done();
+  }
+}
+
 /** After a git commit: the map moves forward to the working tree after it, and notes the commit. */
 export function afterCommit(config: Config, project: string, root: string, repo: Repo, tree: string, until: number, now: string, checkout: string | null = null): void {
   if (!atlasOn(config)) return;

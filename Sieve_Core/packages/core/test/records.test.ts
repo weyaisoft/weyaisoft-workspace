@@ -232,11 +232,11 @@ describe("commits recorded before the rules tie by their messages", () => {
     await oldCommit("o1", "a.ts", "export function a(n: number): number {\n  return n + 21;\n}\n", "The setting (item 2)");
     expect(changes()[0]?.for?.items ?? []).toEqual([]);
     const config = loadConfig(project, env);
-    expect(tieOld(config, root(), project)).toEqual({ commits: 1, changes: 1 });
+    expect(tieOld(config, root(), project)).toEqual({ commits: 1, changes: 1, untied: 0 });
     expect(changes()[0]?.for).toMatchObject({ how: "commit message, tied later", items: [{ number: 2, text: "The setting: yes." }] });
     expect(Object.values(loadLinks(root())).flat().some((r) => r.change === "e-o1" && r.how === "commit message, tied later")).toBe(true);
     // Run again: nothing more to tie.
-    expect(tieOld(config, root(), project)).toEqual({ commits: 0, changes: 0 });
+    expect(tieOld(config, root(), project)).toEqual({ commits: 0, changes: 0, untied: 0 });
   });
 
   it("leaves untied what the message doesn't name, or names but the read-back open then doesn't approve", async () => {
@@ -247,8 +247,42 @@ describe("commits recorded before the rules tie by their messages", () => {
     state.confirmed[0].ended = new Date().toISOString();
     writeFileSync(join(session(), "readback.json"), JSON.stringify(state));
     await oldCommit("o3", "b.ts", "export function b(n: number): number {\n  return n * 23;\n}\n", "The setting (item 2)");
-    expect(tieOld(loadConfig(project, env), root(), project)).toEqual({ commits: 0, changes: 0 });
+    expect(tieOld(loadConfig(project, env), root(), project)).toEqual({ commits: 0, changes: 0, untied: 0 });
     expect(changes().every((c) => !c.for?.items.length)).toBe(true);
+  });
+});
+
+describe("old silent ties to a read-back's only item", () => {
+  /** A change recorded the way it was before 2026-11-23: tied to the read-back's only item, and linked in SemAtlas. */
+  function oldTie(id: string, file: string): void {
+    mkdirSync(session(), { recursive: true });
+    const items = [{ number: 1, text: "Create the .env for the npm token." }];
+    const units = [{ id: `u-${id}`, kind: "file", name: file, path: file }];
+    const line = { at: new Date().toISOString(), id, tool: "Bash", ok: true, input: "git pull", before: "x", after: "y", files: [{ path: file, status: "M" }], diff: "+x", for: { readback_at: "2026-11-21T22:04:13.135Z", how: "only item", items }, units };
+    writeFileSync(join(session(), "changes.jsonl"), `${JSON.stringify(line)}\n`, { flag: "a" });
+    const path = join(root(), "atlas", "links.json");
+    mkdirSync(join(root(), "atlas"), { recursive: true });
+    let all: { ids: Record<string, unknown[]> } = { ids: {} };
+    try {
+      all = JSON.parse(readFileSync(path, "utf8"));
+    } catch {
+      // first link
+    }
+    all.ids[`u-${id}`] = [{ session: "R", change: id, tool: "Bash", at: line.at, readback_at: line.for.readback_at, how: "only item", items }];
+    writeFileSync(path, JSON.stringify({ schema: "sieve-atlas/1", ...all }));
+  }
+
+  it("drops those on changes no commit carried, from the record and SemAtlas, and keeps a carried one's", async () => {
+    oldTie("pull1", "a.ts");
+    oldTie("kept1", "b.ts");
+    writeFileSync(join(root(), "links.jsonl"), `${JSON.stringify({ at: new Date().toISOString(), session: "R", commit: "abc", subject: "kept", files: ["b.ts"], items: [], changes: ["kept1"] })}\n`);
+    tieOld(loadConfig(project, env), root(), project);
+    const byId = new Map(changes().map((c) => [c.id, c]));
+    expect(byId.get("pull1")?.for).toMatchObject({ how: "untied: a read-back's only item, carried by no commit", items: [] });
+    expect(byId.get("kept1")?.for?.items.map((i) => i.number)).toEqual([1]);
+    const refs = Object.values(loadLinks(root())).flat();
+    expect(refs.some((r) => r.change === "pull1")).toBe(false);
+    expect(refs.some((r) => r.change === "kept1")).toBe(true);
   });
 });
 
