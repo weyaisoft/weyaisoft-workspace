@@ -34,9 +34,13 @@ fn notify(docs: &[(String, Json)], id: &str, undo: Option<&str>) -> Json {
 /// go, tell (a notice whose undo is another), hold (the wait under test, whose catch-all exit ends the run), then,
 /// for a script that writes, keep (sets done to what seen held), then end. `op` is the script op.
 fn image(op: Json, hold: Json, writes: bool) -> Image {
+    image_timed(op, hold, writes, 60_000)
+}
+/// The same, with the script's logic.time_budget_ms at `time_budget`.
+fn image_timed(op: Json, hold: Json, writes: bool, time_budget: u64) -> Image {
     let mut docs = compiler_support::base();
     let mut script = compiler_support::probe_capsule(&docs, "script", SCRIPT, Some(op), None);
-    script["values"] = json!({"logic.time_budget_ms":60000});
+    script["values"] = json!({"logic.time_budget_ms":time_budget});
     let mut flow = vec![edge(GO, "next", TELL), edge(TELL, "next", HOLD), edge(HOLD, "catch", END)];
     let mut caps = vec![
         probe(&docs, "step", GO, json!({"name":"trigger","on":"call"}), "steps", SCRIPT),
@@ -107,6 +111,31 @@ fn a_live_duration_wait_waits_until_the_host_clock_reaches_it_and_hands_its_effe
     assert!(run.effects.is_empty(), "the notice was handed over when the run began to wait: {run:?}");
     assert_eq!(shared(&session, DONE), Some("one"));
     assert!(session.live_runs().is_empty());
+}
+
+/// The owner's ruling of 23 Nov 2026 (REQ-0010): logic.time_budget_ms counts a run's working time. The recorded clock's
+/// advance while a run waits (here a 5 s wait) doesn't count; logic.wait_timeout_ms bounds the wait.
+#[test]
+fn a_time_budget_counts_a_runs_working_time_not_its_waits() {
+    let image = image_timed(script(None, None), pause(5000), true, 100);
+    let mut session = Session::new(&image, "en-GB");
+    // A run with a 100 ms budget that waits 5 s and works for none of it finishes, recorded ...
+    let run = session.run(SCRIPT, GO, &trigger(AT).recorded_until(AT + 5000)).unwrap();
+    assert_eq!(run.failure, None, "{run:?}");
+    assert_eq!(run.steps, [GO, TELL, HOLD, KEEP, END].map(String::from));
+    // ... and live, woken when the host's clock reaches the wait's end.
+    let mut live = Session::new(&image, "en-GB");
+    start(&mut live, AT);
+    let done = live.live_time(AT + 5000).unwrap();
+    assert_eq!(states(&done), [(1, LiveState::Finished)]);
+    assert_eq!(done[0].run.as_ref().unwrap().failure, None);
+    // Work still counts: the step after the wait reads 100 ms of working time and goes on; at 101 ms the run ends with
+    // time_budget there, before that step.
+    let at = |worked: i64| trigger(AT).clock([AT, AT, AT, AT + 5000 + worked]);
+    assert_eq!(session.run(SCRIPT, GO, &at(100)).unwrap().failure, None);
+    let over = session.run(SCRIPT, GO, &at(101)).unwrap();
+    assert_eq!(code(&over.failure), Some("time_budget"));
+    assert_eq!(over.steps, [GO, TELL, HOLD].map(String::from));
 }
 
 #[test]

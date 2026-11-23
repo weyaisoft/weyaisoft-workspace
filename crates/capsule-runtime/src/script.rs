@@ -275,6 +275,10 @@ pub(crate) struct Walk<'i> {
     stack: Vec<String>,
     stats: Stats,
     now: Option<i64>,
+    /// How far the recorded clock moved while the run waited (a wait, debounce or throttle, an effect's completion), which
+    /// logic.time_budget_ms doesn't count: the time budget is the run's working time (the owner's ruling of 23 Nov 2026,
+    /// REQ-0010); logic.wait_timeout_ms, effect_timeout_ms and call_timeout_ms bound the waiting.
+    waited: i64,
     deadlines: Vec<(String, i64)>,
     events_used: BTreeSet<usize>,
     completions_used: BTreeSet<usize>,
@@ -288,6 +292,12 @@ impl Walk<'_> {
     }
     fn advance(&mut self, at: Option<i64>) {
         self.now = self.now.into_iter().chain(at).max();
+    }
+    /// The recorded clock moves on while the run waits: the advance is waiting, not working, time.
+    fn wait_until(&mut self, at: Option<i64>) {
+        let before = self.now;
+        self.advance(at);
+        if let (Some(before), Some(now)) = (before, self.now) { self.waited += now - before; }
     }
     fn horizon(&self) -> Option<i64> {
         self.now.into_iter().chain(self.inputs.clock.last().copied()).chain(self.inputs.until)
@@ -473,7 +483,7 @@ impl<'a> Session<'a> {
             };
             crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{owner} {id} is not a whole number")))
         };
-        Ok(Walk { inputs, taken: vec![], traced: inputs.trace.then(Vec::new), step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats { meter: Some(crate::live::Meter::new(self, owner, inputs, false)?), ..Stats::default() }, now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
+        Ok(Walk { inputs, taken: vec![], traced: inputs.trace.then(Vec::new), step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats { meter: Some(crate::live::Meter::new(self, owner, inputs, false)?), ..Stats::default() }, now: inputs.at, waited: 0, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
     }
 
     /// Validates the recorded clock and every recording before a run can change session state, even an unused or
@@ -805,9 +815,9 @@ impl<'a> Session<'a> {
             return Err(fail(STEP_BUDGET, format!("the run took more than its step budget of {}", w.step_budget)));
         }
         if let Some(start) = w.inputs.at {
-            let now = w.now.unwrap_or(start);
-            if now - start > w.time_budget {
-                return Err(fail(TIME_BUDGET, format!("the run was at {} ms on its recorded clock, past its time budget of {} ms", now - start, w.time_budget)));
+            let worked = w.now.unwrap_or(start) - start - w.waited;
+            if worked > w.time_budget {
+                return Err(fail(TIME_BUDGET, format!("the run had worked {worked} ms on its recorded clock, waits not counted, past its time budget of {} ms", w.time_budget)));
             }
         }
         self.queue_clock(w.now);
@@ -1119,10 +1129,10 @@ impl<'a> Session<'a> {
                 .ok_or_else(|| fail(REFUSED, format!("{id}: a wait names an event or a duration_ms")))?;
             let until = start.saturating_add(duration);
             if w.horizon().is_some_and(|at| at >= until) {
-                w.advance(Some(until));
+                w.wait_until(Some(until));
                 return w.expired();
             }
-            w.advance(w.horizon());
+            w.wait_until(w.horizon());
             w.expired()?;
             return Err(self.undecided(id, until, format!("{id}: recording ends before its {duration} ms have passed")));
         }
@@ -1154,7 +1164,7 @@ impl<'a> Session<'a> {
             let (_, at, payload) = &w.inputs.events[i];
             let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)
                 .map_err(|e| fail(REFUSED, e.message))?;
-            w.advance(Some(end.unwrap_or(*at)));
+            w.wait_until(Some(end.unwrap_or(*at)));
             w.expired()?;
             self.byte_values(&f.path,id,&values).map_err(|(code,reason)| Stop::Fail(code,reason))?;
             f.put(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
@@ -1163,7 +1173,7 @@ impl<'a> Session<'a> {
             }
             return Ok(());
         }
-        w.advance(Some(horizon.min(deadline + 1)));
+        w.wait_until(Some(horizon.min(deadline + 1)));
         w.expired()?;
         if horizon > deadline {
             Err(fail("timeout", format!("{id}: no matching event by its recorded deadline")))
@@ -1246,7 +1256,7 @@ impl<'a> Session<'a> {
                             w.completions_used.insert(i);
                             self.timed_effect(f,id,reply.result(),*at,limit,w)
                         } else if w.horizon().is_some_and(|at| at > start + limit) {
-                            w.advance(Some(start + limit + 1));
+                            w.wait_until(Some(start + limit + 1));
                             w.expired().and_then(|_| Err(fail("timeout", format!("{id}: effect has no completion by its recorded deadline"))))
                         } else {
                             let reason = format!("{id}: recording ends before an eligible effect completion");
@@ -1274,7 +1284,7 @@ impl<'a> Session<'a> {
                 w.completions_used.insert(i);
                 self.timed_effect(f,id,Ok(payload),*at,limit,w)?;
             } else if w.horizon().is_some_and(|at| at > deadline) {
-                w.advance(Some(deadline + 1));
+                w.wait_until(Some(deadline + 1));
                 w.expired()?;
                 return Err(fail("timeout", format!("{id}: effect has no completion by its recorded deadline")));
             }
@@ -1285,7 +1295,7 @@ impl<'a> Session<'a> {
     /// Recorded host completions and timed stubs obey the same effect and caller deadlines.
     fn timed_effect(&mut self, f: &mut Frame, id: &str, reply: Result<&serde_json::Value,(&str,&str)>, at: i64, limit: i64, w: &mut Walk) -> Result<(),Stop> {
         let deadline = w.now.expect("a timed effect has a start") + limit;
-        w.advance(Some(at.min(deadline + 1)));
+        w.wait_until(Some(at.min(deadline + 1)));
         if at <= deadline { self.complete_effect(f,id,reply,w)?; }
         w.expired()?;
         if at > deadline { return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline"))); }

@@ -17,7 +17,9 @@
 //! it commits nothing. A queued run is cancelled before it starts.
 //!
 //! The program meter: a program's evaluation is refused with step_budget past logic.step_budget nodes, its components
-//! and list items included, and with time_budget past logic.time_budget_ms on its recorded clock.
+//! and list items included, and with time_budget past logic.time_budget_ms on its recorded clock. The time budget is a
+//! run's working time (the owner's ruling of 23 Nov 2026, REQ-0010); a program never waits, so all of its recorded time
+//! is working time. A script's waits are taken out where it checks the budget (src/script.rs, take).
 use crate::queue::{Chain, Policy};
 use crate::script::{fail, Stop};
 use crate::{natural, Effect, Emit, Image, Inputs, Refusal, Resolved, Runtime, ScriptRun, Session};
