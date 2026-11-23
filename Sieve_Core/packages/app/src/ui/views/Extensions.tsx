@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ExtensionsResponse, WriteResult } from "../../server/types";
 import { postJson, useApi } from "../api";
+import { LayerStack } from "../LayerStack";
 import { WriteNotice } from "./WriteNotice";
 
 /** Every extension Sieve knows here, with a switch for this repo. */
@@ -20,9 +21,9 @@ export function ExtensionsView({ data, onToggle }: { data: ExtensionsResponse; o
               <input type="checkbox" checked={e.enabled} onChange={() => onToggle(e.name, !e.enabled)} aria-label={`${e.name} ${e.enabled ? "on" : "off"}`} /> {e.name}
             </label>{" "}
             <span className="muted small-text">
-              {e.enabled ? "on" : "off"} · {e.source === "shipped" ? "ships with Sieve" : e.source === "path" ? e.dir : "not found"}
-              {e.switchedBy ? ` · switched in ${e.switchedBy}` : ""}
-            </span>
+              {e.enabled ? "on" : "off"}, {e.source === "shipped" ? "ships with Sieve" : e.source === "path" ? e.dir : "not found"}
+            </span>{" "}
+            {e.switchedBy && <LayerStack from={[e.switchedBy]} />}
           </h3>
           {e.what && <p>{e.what}</p>}
           {e.problems.map((p) => (
@@ -32,7 +33,7 @@ export function ExtensionsView({ data, onToggle }: { data: ExtensionsResponse; o
           ))}
           {e.metrics && e.metrics.length > 0 && (
             <div className="table-wrap">
-              <table aria-label={`${e.name} numbers`}>
+              <table className="numbers" aria-label={`${e.name} numbers`}>
                 <tbody>
                   {e.metrics.map((m) => (
                     <tr key={m.name} title={m.what}>

@@ -58,6 +58,17 @@ describe("the Skills API", () => {
     setSkillAllowed(project, env, "pptx", true);
     expect(saved()).toEqual({ suggest: false, mode: "all_except", list: [] });
   });
+
+  // The redesign (owner, 2026-11-23): each skill shows the layer that decides whether it runs here.
+  it("names the layer that decides each skill: the list's for one it names, the mode's for the rest", () => {
+    expect(getSkills(project, env).skills.map((s) => s.decidedBy)).toEqual(["core", "core"]);
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ skills: { list: ["pptx"] } }));
+    expect(getSkills(project, env).skills.map((s) => [s.name, s.decidedBy])).toEqual([
+      ["pptx", "repo"],
+      ["release", "core"],
+    ]);
+  });
 });
 
 describe("the Skills view", () => {
@@ -67,8 +78,8 @@ describe("the Skills view", () => {
     list: ["release"],
     suggest: true,
     skills: [
-      { name: "pptx", description: "Make decks.", source: "user", plugin: null, model_invocable: true, allowed: true, counts: { suggested: 2, used: 1, ignored: 1, stopped: 0, turns_used: 1, problems_when_used: 0, turns_not: 3, problems_when_not: 1 } },
-      { name: "release", description: "Cut a release.", source: "project", plugin: null, model_invocable: true, allowed: false, counts: null },
+      { name: "pptx", description: "Make decks.", source: "user", plugin: null, model_invocable: true, allowed: true, decidedBy: "core", counts: { suggested: 2, used: 1, ignored: 1, stopped: 0, turns_used: 1, problems_when_used: 0, turns_not: 3, problems_when_not: 1 } },
+      { name: "release", description: "Cut a release.", source: "project", plugin: null, model_invocable: true, allowed: false, decidedBy: "repo", counts: null },
     ],
     turns: { all: 4, with_skill: 1, problems_with_skill: 0, without_skill: 3, problems_without_skill: 1, problems_unplaced: 0 },
     note: "A link, not proof.",

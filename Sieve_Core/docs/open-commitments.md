@@ -177,6 +177,17 @@
       Not done: editing systems.json (that is `sieve setup`), adding new rules or patterns from the app, a refusal
       while the config already fails the check (the owner fixes that by hand), and a look at the pages in a browser
       by the owner.
+      Redesigned (owner approved, 2026-11-23, with the frontend-design skill's method; desktop only, the owner's
+      choice: nothing runs on a phone): a sieve analysis rig. Stone, slate and brass colours with a dark mode; one
+      font, Recursive, bundled (no outside server), with its fixed-width axis for code and values; the pages in a
+      column on the left, grouped (what it keeps, what it enforces, how it runs), with the layers listed bottom to
+      top; a health strip at the top of every page (the check's result and each switched-on extension's first,
+      most telling number, each opening its page); and the layer stack beside every setting, rule, pattern, skill
+      and extension: a tray per layer, core at the bottom, the one the value counts from in brass. Each page has an
+      address (`#settings-hooks`), so a reload keeps it. Lists of folds are rows, not boxes; settings columns line
+      up across groups; long texts are held to a readable width. Tests: `design.test.tsx` (6) and a skills test for
+      the layer that decides each skill. Checked by headless Edge screenshots of five pages, light and dark, at
+      1440×1000 on this repo's real data (the preview pane wouldn't take screenshots while hidden).
 - [x] Change memory (owner approved, 2026-11-21; `docs/design/core-config.md`, "Change memory (DIFFMEM) as part of
       the core"): the part `changes`, switched on in the core's `hooks.json` (last before a tool, so a call another
       part stops takes no snapshot; after every tool, and after a failed one). Before and after each call that can
