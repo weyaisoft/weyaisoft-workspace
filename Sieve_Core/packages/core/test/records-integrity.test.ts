@@ -1,0 +1,540 @@
+// Capture and records integrity (docs/reference-faults.md, group 11): the cases around each fault test in
+// reference-faults/code-links-2.test.ts that weren't the one that failed: other tools and wordings, the project at the
+// repository's top as well as in a folder of it, worktrees, clones, sub-agents, and real hook processes at once.
+import { execFileSync, spawn } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { loadConfig } from "../src/config.js";
+import { otherCopies, register } from "../src/copies.js";
+import { handle, type HookOutput } from "../src/hook.js";
+import { cleanStore, readChanges, readLinks, storeSize, UNFINISHED_AFTER_MS, type Change } from "../src/parts/changes.js";
+import { changesScope, checkRecords, commitScope } from "../src/parts/records.js";
+import { stateRoot } from "../src/state.js";
+import { run as cli } from "../../cli/src/sieve.js";
+
+const HOOK_JS = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "hook.js");
+
+/** One repository with Sieve set up: the project at its top (`top`) or in its folder proj/. */
+interface Fixture {
+  repo: string;
+  project: string;
+  env: NodeJS.ProcessEnv;
+  transcript: string;
+  root: string;
+}
+
+let fx: Fixture;
+let made: string[] = [];
+
+const gitIn = (cwd: string, ...args: string[]) =>
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", ...args], { cwd, encoding: "utf8", windowsHide: true });
+
+async function fixture(top = false, ignore = "temp/\n"): Promise<Fixture> {
+  const repo = mkdtempSync(join(tmpdir(), "sieve-integrity-"));
+  made.push(repo);
+  const project = top ? repo : join(repo, "proj");
+  mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+  writeFileSync(
+    join(project, ".sieve", "config", "hooks.json"),
+    JSON.stringify({
+      parts: { SessionStart: [], PreToolUse: ["atlas", "changes"], PostToolUse: ["record", "changes"], PostToolUseFailure: ["record", "changes"], Stop: [], SessionEnd: [] },
+      background: { SessionStart: ["atlas"] },
+    }),
+  );
+  writeFileSync(join(project, ".sieve", "config", "settings.json"), "{}");
+  // The repository's own ignore file: Sieve's state, the transcripts, the test's homes, and `ignore` in the project.
+  const at = top ? "" : "proj/";
+  writeFileSync(join(repo, ".gitignore"), `${at}.sieve/state/\n*.jsonl\nsieve-home/\nhome/\n${ignore.split("\n").filter(Boolean).map((l) => at + l).join("\n")}\n`);
+  writeFileSync(join(project, "notes.txt"), "notes\n");
+  mkdirSync(join(project, "src"), { recursive: true });
+  writeFileSync(join(project, "src", "a.ts"), "export function a(n: number): number {\n  return n + 1;\n}\n");
+  gitIn(repo, "init", "-q", "-b", "main");
+  gitIn(repo, "add", "-A");
+  gitIn(repo, "commit", "-qm", "start");
+  const transcript = join(repo, "t.jsonl");
+  writeFileSync(transcript, "");
+  const env = { SIEVE_HOME: join(repo, "sieve-home"), HOME: join(repo, "home"), SIEVE_HOSTNAME: "BOX" };
+  const f = { repo, project, env, transcript, root: join(project, ".sieve", "state") };
+  await handle({ hook_event_name: "SessionStart", session_id: "A", cwd: project, transcript_path: transcript, source: "startup" }, env, undefined, { background: true });
+  return f;
+}
+
+const base = (f: Fixture, extra: object = {}) => ({ session_id: "A", cwd: f.project, transcript_path: f.transcript, ...extra });
+const pre = (f: Fixture, tool: string, id: string, input: object, extra: object = {}) =>
+  handle({ hook_event_name: "PreToolUse", ...base(f, extra), tool_name: tool, tool_use_id: id, tool_input: input }, f.env);
+const post = (f: Fixture, tool: string, id: string, input: object, extra: object = {}) =>
+  handle({ hook_event_name: "PostToolUse", ...base(f, extra), tool_name: tool, tool_use_id: id, tool_input: input, tool_response: {} }, f.env);
+async function call(f: Fixture, tool: string, id: string, input: object, act: () => void, extra: object = {}): Promise<HookOutput> {
+  await pre(f, tool, id, input, extra);
+  act();
+  return post(f, tool, id, input, extra);
+}
+const put = (dir: string, path: string, text: string | Buffer) => {
+  mkdirSync(dirname(join(dir, path)), { recursive: true });
+  writeFileSync(join(dir, path), text);
+};
+const lines = (f: Fixture, session = "A"): Record<string, unknown>[] => {
+  try {
+    return readFileSync(join(f.root, session, "changes.jsonl"), "utf8")
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+  } catch {
+    return [];
+  }
+};
+const changeOf = (f: Fixture, id: string): Change | undefined => readChanges(f.root).find((c) => c.id === id);
+const pendingLeft = (f: Fixture, session = "A") => (existsSync(join(f.root, session, "changes-pending")) ? readdirSync(join(f.root, session, "changes-pending")) : []);
+const said = (f: Fixture, ...entries: object[]) => appendFileSync(f.transcript, entries.map((e) => `${JSON.stringify(e)}\n`).join(""));
+const toolUse = (id: string, name = "Bash") => ({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id, name, input: {} }] } });
+const toolResult = (id: string) => ({ type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: "rejected" }] } });
+const output = async (args: string[], env: NodeJS.ProcessEnv) => {
+  const out: string[] = [];
+  const code = await cli(args, env, (l) => out.push(l));
+  return { code, text: out.join("\n") };
+};
+
+beforeEach(async () => {
+  made = [];
+  fx = await fixture();
+});
+afterEach(() => {
+  for (const d of made) rmSync(d, { recursive: true, force: true });
+});
+
+// ----------------------------------------------------------------------------------------------- worktrees
+
+describe("a commit is recorded however the command reaches its checkout (found live, 2026-11-23)", () => {
+  let tree: string;
+  let other: string;
+  beforeEach(() => {
+    tree = join(fx.project, "temp", "wt");
+    gitIn(fx.repo, "worktree", "add", "-q", "-b", "work", tree);
+    other = join(tree, "proj");
+  });
+  const editThere = (id: string) =>
+    call(fx, "Edit", id, { file_path: join(other, "src", "a.ts"), old_string: "x", new_string: "y" }, () => put(other, "src/a.ts", "export function a(n: number): number {\n  return n + 2;\n}\n"));
+  const commitThere = () => {
+    gitIn(tree, "add", "-A");
+    gitIn(tree, "commit", "-qm", "a adds two");
+  };
+
+  it("Bash: a cd through a shell variable", async () => {
+    await editThere("e1");
+    await call(fx, "Bash", "c1", { command: `W=${other.replace(/\\/g, "/")}; cd "$W" && git add -A && git commit -qm "a adds two"` }, commitThere);
+    const sha = gitIn(tree, "rev-parse", "HEAD").trim();
+    expect(readLinks(fx.root).find((l) => l.commit === sha)?.changes).toEqual(["e1"]);
+  });
+
+  it("and when the work itself was written into the worktree through a variable (unseen), the commit says it carries work with no record", async () => {
+    // As live (2026-11-23, commit f3e01484): a script wrote "$W/docs/...", then `cd "$W" && git commit`.
+    const w = other.replace(/\\/g, "/");
+    await call(fx, "Bash", "g1", { command: `W=${w}; node gen.mjs "$W/docs/faults.md"` }, () => put(other, "docs/faults.md", "faults\n"));
+    await call(fx, "Bash", "c1", { command: `W=${w}; cd "$W" && git add docs && git commit -qm "faults (c-0a1b2c3d)"` }, () => {
+      gitIn(other, "add", "docs");
+      gitIn(other, "commit", "-qm", "faults (c-0a1b2c3d)");
+    });
+    const sha = gitIn(tree, "rev-parse", "HEAD").trim();
+    const config = loadConfig(fx.project, fx.env);
+    const report = checkRecords(config, fx.root, commitScope(config, fx.root, [sha], fx.project));
+    expect(report.clean).toBe(false);
+    expect(report.problems.join("\n")).toContain("docs/faults.md");
+    expect(report.problems.join("\n")).toContain("carries work no recorded change holds");
+  });
+
+  it("PowerShell: Set-Location to a variable", async () => {
+    await editThere("e1");
+    await call(fx, "PowerShell", "c1", { command: `$w = "${other}"; Set-Location $w; git commit -am "a adds two"` }, commitThere);
+    const sha = gitIn(tree, "rev-parse", "HEAD").trim();
+    expect(readLinks(fx.root).find((l) => l.commit === sha)?.changes).toEqual(["e1"]);
+  });
+
+  it("a script that commits, with no git commit in the command's own words, when its commit carries the session's change", async () => {
+    await editThere("e1");
+    await call(fx, "Bash", "s1", { command: "node tools/ship.js" }, commitThere);
+    const sha = gitIn(tree, "rev-parse", "HEAD").trim();
+    expect(readLinks(fx.root).find((l) => l.commit === sha)?.changes).toEqual(["e1"]);
+  });
+
+  it("but not a commit the call didn't make: one carrying none of the session's changes, or one a pull brought (made before)", async () => {
+    put(other, "free.txt", "made outside any call\n");
+    await call(fx, "Bash", "s1", { command: "node tools/other.js" }, () => {
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-qm", "someone else's");
+    });
+    expect(readLinks(fx.root)).toEqual([]);
+    const sha = gitIn(tree, "rev-parse", "HEAD").trim();
+    const report = checkRecords(loadConfig(fx.project, fx.env), fx.root, commitScope(loadConfig(fx.project, fx.env), fx.root, [sha], fx.project));
+    expect(report.problems.join("\n")).toContain("has no record");
+  });
+});
+
+describe("the records are the project's, from any of its checkouts (found live, 2026-11-23)", () => {
+  let tree: string;
+  let other: string;
+  beforeEach(() => {
+    tree = join(fx.project, "temp", "wt");
+    gitIn(fx.repo, "worktree", "add", "-q", "-b", "work", tree);
+    other = join(tree, "proj");
+    mkdirSync(join(other, ".sieve", "config"), { recursive: true });
+    for (const f of ["hooks.json", "settings.json"]) writeFileSync(join(other, ".sieve", "config", f), readFileSync(join(fx.project, ".sieve", "config", f)));
+  });
+
+  it("the state folder of a worktree's project is the main checkout's", () => {
+    expect(stateRoot(other, ".sieve/state", {})).toBe(join(fx.project, ".sieve/state"));
+    expect(stateRoot(fx.project, ".sieve/state", {})).toBe(join(fx.project, ".sieve/state"));
+    expect(stateRoot(other, ".sieve/state", { SIEVE_STATE: "/somewhere" })).toBe("/somewhere");
+  });
+
+  it("a session opened in the worktree keeps its records with the main checkout's, naming the worktree", async () => {
+    const wt: Fixture = { ...fx, project: other, env: { ...fx.env, SIEVE_PROJECT: other } };
+    await call(wt, "Edit", "w1", { file_path: join(other, "notes.txt"), old_string: "x", new_string: "y" }, () => put(other, "notes.txt", "from the worktree\n"), { cwd: other });
+    expect(existsSync(join(other, ".sieve", "state"))).toBe(false);
+    const c = changeOf(fx, "w1");
+    expect(c?.files.map((f) => f.path)).toEqual(["notes.txt"]);
+    expect(c?.checkout?.toLowerCase()).toBe(other.replace(/\\/g, "/").toLowerCase());
+    // The CLI reads the same records from either checkout.
+    expect((await output(["changes", "--project", other], fx.env)).text).toContain("notes.txt");
+    const fromMain = await output(["check", "--records", "--since", "2000-01-01", "--project", fx.project], fx.env);
+    const fromWorktree = await output(["check", "--records", "--since", "2000-01-01", "--project", other], fx.env);
+    expect(fromWorktree).toEqual(fromMain);
+    expect(fromMain.text).toContain("notes.txt");
+  });
+
+  it("`sieve check --records --pr` run in the pull request's worktree finds the commits' records", async () => {
+    // An origin, so the branch's commits are known without GitHub (gh can't answer for this repository).
+    const bare = mkdtempSync(join(tmpdir(), "sieve-integrity-origin-"));
+    made.push(bare);
+    gitIn(bare, "init", "-q", "--bare");
+    gitIn(fx.repo, "remote", "add", "origin", bare);
+    gitIn(fx.repo, "push", "-q", "origin", "main");
+    gitIn(fx.repo, "fetch", "-q", "origin");
+    await call(fx, "Edit", "e1", { file_path: join(other, "notes.txt"), old_string: "x", new_string: "y" }, () => put(other, "notes.txt", "work for c-0a1b2c3d\n"));
+    await call(fx, "Bash", "c1", { command: `git -C ${other.replace(/\\/g, "/")} commit -qam "notes (c-0a1b2c3d)"` }, () => gitIn(tree, "commit", "-qam", "notes (c-0a1b2c3d)"));
+    const fromWorktree = await output(["check", "--records", "--pr", "999999", "--project", other], fx.env);
+    expect(fromWorktree.text).not.toContain("has no record");
+    expect(fromWorktree.text).toContain("1 committed change");
+  });
+});
+
+// ----------------------------------------------------------------------------------------------- same-size rewrites
+
+describe("a rewrite that keeps the size and an older time is still seen (B21, other shapes)", () => {
+  const old = () => new Date(Date.now() - 7200_000);
+  for (const top of [false, true]) {
+    it(`a file in a folder, put back by a script (the project ${top ? "at the repository's top" : "in a folder of it"})`, async () => {
+      const f = top ? await fixture(true) : fx;
+      put(f.project, "deep/er/conf.ini", "a=1\n");
+      utimesSync(join(f.project, "deep/er/conf.ini"), old(), old());
+      await call(f, "Edit", "e0", { file_path: join(f.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(f.project, "notes.txt", "n2\n"));
+      await call(f, "Bash", "b1", { command: "python restore.py" }, () => {
+        put(f.project, "deep/er/conf.ini", "a=2\n");
+        utimesSync(join(f.project, "deep/er/conf.ini"), old(), old());
+      });
+      expect(changeOf(f, "b1")?.diff).toContain("+a=2");
+    });
+  }
+
+  it("a Write tool that puts the same-size content back with its old time", async () => {
+    utimesSync(join(fx.project, "notes.txt"), old(), old());
+    await call(fx, "Edit", "e0", { file_path: join(fx.project, "src/a.ts"), old_string: "x", new_string: "y" }, () => put(fx.project, "src/a.ts", "export const z = 1;\n"));
+    await call(fx, "Write", "w1", { file_path: join(fx.project, "notes.txt"), content: "NOTES\n" }, () => {
+      put(fx.project, "notes.txt", "NOTES\n");
+      utimesSync(join(fx.project, "notes.txt"), old(), old());
+    });
+    expect(changeOf(fx, "w1")?.diff).toContain("+NOTES");
+  });
+});
+
+// ----------------------------------------------------------------------------------------------- the store
+
+describe("what the snapshot store keeps is recorded, binary content is left out, and the store can be cleaned (B17)", () => {
+  const binary = (n: number, seed: number) => Buffer.from(Array.from({ length: n }, (_, i) => (i * seed + 7) % 256));
+
+  it("a binary file already in the repository isn't left out while unchanged; changed, its new content is", async () => {
+    put(fx.project, "img/logo.png", binary(300_000, 31));
+    gitIn(fx.repo, "add", "-A");
+    gitIn(fx.repo, "commit", "-qm", "logo");
+    await call(fx, "Edit", "e0", { file_path: join(fx.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(fx.project, "notes.txt", "n2\n"));
+    const at = gitIn(fx.repo, "rev-parse", "HEAD:proj/img/logo.png").trim();
+    const after = String(changeOf(fx, "e0")?.after);
+    const env = { ...process.env, GIT_OBJECT_DIRECTORY: join(fx.root, "snapshots", "objects"), GIT_ALTERNATE_OBJECT_DIRECTORIES: join(fx.repo, ".git", "objects") };
+    expect(execFileSync("git", ["rev-parse", `${after}:img/logo.png`], { cwd: fx.repo, env, encoding: "utf8", windowsHide: true }).trim()).toBe(at);
+    const was = storeSize(fx.root).bytes;
+    await call(fx, "Bash", "b1", { command: "node draw.js" }, () => put(fx.project, "img/logo.png", binary(300_000, 37)));
+    const c = changeOf(fx, "b1");
+    expect(c?.left_out?.map((l) => [l.path, l.bytes])).toEqual([["img/logo.png", 300_000]]);
+    expect(c?.store_note).toContain("left out of Sieve's snapshot store");
+    expect(storeSize(fx.root).bytes - was).toBeLessThan(50_000);
+  });
+
+  it("new text content is stored whole (no cap) and the change says how much it put in the store", async () => {
+    const text = Array.from({ length: 40_000 }, (_, i) => `line ${i} of the generated report ${i * 7919}`).join("\n");
+    const was = storeSize(fx.root).bytes;
+    await call(fx, "Bash", "b1", { command: "node report.js > out/report.txt" }, () => put(fx.project, "out/report.txt", text));
+    const c = changeOf(fx, "b1");
+    expect(c?.diff).toContain("+line 39999 of the generated report");
+    const stored = c?.stored?.find((s) => s.path === "out/report.txt")?.bytes ?? 0;
+    expect(stored).toBeGreaterThan(10_000);
+    expect(storeSize(fx.root).bytes - was).toBeGreaterThanOrEqual(stored);
+  });
+
+  it("cleaning removes what nothing needs, and the next changes are still recorded exactly", async () => {
+    for (let i = 0; i < 4; i++) await call(fx, "Bash", `b${i}`, { command: `node step.js ${i}` }, () => put(fx.project, `gen/${i}.txt`, `step ${i}\n`.repeat(200)));
+    await call(fx, "Bash", "bin", { command: "node bin.js" }, () => put(fx.project, "gen/blob.bin", binary(100_000, 11)));
+    const before = storeSize(fx.root);
+    const got = cleanStore(fx.project, fx.root);
+    expect(got.objects).toBeGreaterThan(0);
+    expect(storeSize(fx.root).objects).toBe(before.objects - got.objects);
+    await call(fx, "Bash", "b9", { command: "node step.js 9" }, () => put(fx.project, "gen/0.txt", "step zero, again\n"));
+    expect(changeOf(fx, "b9")?.diff).toContain("+step zero, again");
+    await call(fx, "Bash", "bin2", { command: "node bin.js 2" }, () => put(fx.project, "gen/blob.bin", binary(100_000, 13)));
+    expect(changeOf(fx, "bin2")?.left_out?.[0]?.path).toBe("gen/blob.bin");
+    // And the CLI says what is there.
+    expect((await output(["store", "--project", fx.project], fx.env)).text).toMatch(/objects, \d+ bytes/);
+  });
+});
+
+// ----------------------------------------------------------------------------------------------- unfinished calls
+
+describe("a call that never got a result is closed as unfinished, not lost (L77, other cases)", () => {
+  it("as soon as its result is in the transcript without a record (refused at the permission prompt), with what it changed", async () => {
+    await pre(fx, "Bash", "b1", { command: "node migrate.js" });
+    put(fx.project, "db/schema.sql", "create table t (id int);\n");
+    said(fx, toolUse("b1"), toolResult("b1"));
+    await call(fx, "Edit", "e2", { file_path: join(fx.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(fx.project, "notes.txt", "n2\n"));
+    const b1 = lines(fx).find((l) => l.id === "b1");
+    expect(String(b1?.unfinished)).toContain("result is in the transcript");
+    expect((b1?.files as { path: string }[]).map((f) => f.path)).toEqual(["db/schema.sql"]);
+    expect(changeOf(fx, "e2")?.files.map((f) => f.path)).toEqual(["notes.txt"]);
+    expect(pendingLeft(fx)).toEqual([]);
+  });
+
+  it("never while the transcript shows its request without a result (still waiting or running), however old", async () => {
+    await pre(fx, "Bash", "b1", { command: "npm run long" });
+    const file = join(fx.root, "A", "changes-pending", "b1.json");
+    const at = new Date(Date.now() - 2 * UNFINISHED_AFTER_MS).toISOString();
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), at }));
+    said(fx, toolUse("b1"));
+    await call(fx, "Edit", "e2", { file_path: join(fx.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(fx.project, "notes.txt", "n2\n"));
+    expect(lines(fx).filter((l) => l.id === "b1")).toEqual([]);
+    expect(pendingLeft(fx)).toEqual(["b1.json"]);
+  });
+
+  it("a sub-agent's call, by the sub-agent's own transcript beside the session's", async () => {
+    await pre(fx, "Bash", "b1", { command: "node gen.js" }, { agent_id: "sub7" });
+    mkdirSync(join(fx.repo, "t", "subagents"), { recursive: true });
+    writeFileSync(join(fx.repo, "t", "subagents", "agent-sub7.jsonl"), `${JSON.stringify(toolUse("b1"))}\n${JSON.stringify(toolResult("b1"))}\n`);
+    await call(fx, "Edit", "e2", { file_path: join(fx.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(fx.project, "notes.txt", "n2\n"));
+    expect(lines(fx).find((l) => l.id === "b1")?.agent).toEqual({ id: "sub7", type: null });
+  });
+
+  it("a call whose after-snapshot fails (its worktree removed while it ran) keeps its pending file, and is closed later", async () => {
+    const tree = join(fx.project, "temp", "gone");
+    gitIn(fx.repo, "worktree", "add", "-q", "-b", "gone", tree);
+    const input = { file_path: join(tree, "proj", "notes.txt"), old_string: "x", new_string: "y" };
+    await pre(fx, "Edit", "e1", input);
+    gitIn(fx.repo, "worktree", "remove", "--force", tree);
+    const out = await post(fx, "Edit", "e1", input);
+    expect(String(out.systemMessage)).toContain("Sieve part failed");
+    expect(pendingLeft(fx)).toEqual(["e1.json"]);
+    said(fx, toolUse("e1", "Edit"), toolResult("e1"));
+    await call(fx, "Edit", "e2", { file_path: join(fx.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(fx.project, "notes.txt", "n2\n"));
+    expect(String(lines(fx).find((l) => l.id === "e1")?.unfinished)).toContain("checkout is gone");
+    expect(pendingLeft(fx)).toEqual([]);
+  });
+});
+
+// ----------------------------------------------------------------------------------------------- coverage
+
+describe("writes outside what Sieve records are marked as such (L78, other cases)", () => {
+  const outsideOf = (id: string) => lines(fx).find((l) => l.id === id)?.outside as { path: string; why: string }[] | undefined;
+
+  it("an Edit of a file outside the project's folder", async () => {
+    await call(fx, "Edit", "e1", { file_path: join(fx.repo, "elsewhere.md"), old_string: "x", new_string: "y" }, () => writeFileSync(join(fx.repo, "elsewhere.md"), "x\n"));
+    expect(outsideOf("e1")?.[0]?.why).toBe("outside the project");
+  });
+
+  it("PowerShell writing up the tree, and Bash writing into an ignored folder", async () => {
+    await call(fx, "PowerShell", "p1", { command: "Set-Content -Path ..\\logs\\run.txt -Value done" }, () => put(fx.repo, "logs/run.txt", "done\n"));
+    expect(outsideOf("p1")?.[0]?.why).toBe("outside the project");
+    await call(fx, "Bash", "b1", { command: "node build.js > temp/build.log" }, () => put(fx.project, "temp/build.log", "built\n"));
+    expect(outsideOf("b1")).toEqual([{ path: "temp/build.log", why: "ignored by git" }]);
+  });
+
+  it("a command that changed project files and also wrote outside: its change line names both", async () => {
+    await call(fx, "Bash", "b1", { command: "node fix.js && echo done >> ../fix.log" }, () => {
+      put(fx.project, "notes.txt", "fixed\n");
+      writeFileSync(join(fx.repo, "fix.log"), "done\n");
+    });
+    expect(changeOf(fx, "b1")?.files.map((f) => f.path)).toEqual(["notes.txt"]);
+    expect(outsideOf("b1")?.[0]?.path).toMatch(/fix\.log$/);
+  });
+
+  it("a command that may change files and changed nothing Sieve covers says so", async () => {
+    await call(fx, "Bash", "b1", { command: "npm test" }, () => undefined);
+    const line = lines(fx).find((l) => l.id === "b1");
+    expect(line?.coverage).toBe("unseen");
+    expect(String(line?.note)).toContain("isn't seen");
+    // and it isn't a change for the records check
+    const scope = changesScope(fx.root, fx.project, readChanges(fx.root), "x");
+    expect(checkRecords(loadConfig(fx.project, fx.env), fx.root, scope).clean).toBe(true);
+  });
+});
+
+// ----------------------------------------------------------------------------------------------- at once
+
+describe("hooks at the same moment, mixed tools (separate hook processes, the built dist)", () => {
+  const hook = (input: object): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const childEnv: NodeJS.ProcessEnv = { ...process.env, ...fx.env, SIEVE_PROJECT: fx.project };
+      delete childEnv.CLAUDE_PROJECT_DIR;
+      delete childEnv.SIEVE_STATE;
+      const p = spawn(process.execPath, [HOOK_JS], { cwd: fx.project, env: childEnv, windowsHide: true });
+      let out = "";
+      p.stdout.on("data", (d) => (out += String(d)));
+      p.on("error", reject);
+      p.on("close", () => resolve(out));
+      p.stdin.end(JSON.stringify(input));
+    });
+
+  it("shell commands and file tools at once, three rounds: one record each, nothing lost or left pending, no part failed", async () => {
+    const outs: string[] = [];
+    const all: { id: string; tool: string; file: string }[] = [];
+    for (let r = 0; r < 3; r++) {
+      const calls = Array.from({ length: 8 }, (_, i) => ({ id: `m${r}x${i}`, tool: i % 2 ? "Write" : "Bash", file: `mix/r${r}f${i}.txt` }));
+      all.push(...calls);
+      const event = (name: string, c: (typeof calls)[number]) => ({
+        hook_event_name: name,
+        session_id: "A",
+        cwd: fx.project,
+        transcript_path: fx.transcript,
+        tool_name: c.tool,
+        tool_use_id: c.id,
+        tool_input: c.tool === "Write" ? { file_path: join(fx.project, c.file), content: c.id } : { command: `node write.js ${c.file}` },
+        tool_response: {},
+      });
+      outs.push(...(await Promise.all(calls.map((c) => hook(event("PreToolUse", c))))));
+      for (const c of calls) put(fx.project, c.file, `${c.id}\n`);
+      outs.push(...(await Promise.all(calls.map((c) => hook(event("PostToolUse", c))))));
+    }
+    expect(outs.filter((o) => o.includes("part failed"))).toEqual([]);
+    const got = lines(fx);
+    for (const c of all) {
+      const mine = got.filter((l) => l.id === c.id && !l.note);
+      expect(mine, c.id).toHaveLength(1);
+      const paths = (mine[0]!.files as { path: string }[]).map((f) => f.path);
+      if (c.tool === "Write") expect(paths, c.id).toEqual([c.file]);
+      else expect(paths, c.id).toContain(c.file);
+    }
+    expect(pendingLeft(fx)).toEqual([]);
+    expect(existsSync(join(fx.root, "errors.log")) ? readFileSync(join(fx.root, "errors.log"), "utf8") : "").toBe("");
+  }, 300_000);
+});
+
+// ----------------------------------------------------------------------------------------------- damage
+
+describe("a damaged records file is reported, never read as clean (B61, other cases)", () => {
+  it("a line cut short in the commits' file is named; setting it aside moves it and the check stops naming it", async () => {
+    mkdirSync(fx.root, { recursive: true });
+    writeFileSync(join(fx.root, "links.jsonl"), `{"at":"2026-11-23T10:00:00Z","session":"A","commit":"abc","subject":"s","files":[],"items":[],"changes":[]}\n{"at":"2026-11-23T10:01:00Z","sess`);
+    const first = await output(["check", "--records", "--since", "2000-01-01", "--project", fx.project], fx.env);
+    expect(first.code).toBe(1);
+    expect(first.text).toMatch(/links\.jsonl has 1 unreadable line \(line 2\)/);
+    const second = await output(["check", "--records", "--set-aside-damage", "--since", "2000-01-01", "--project", fx.project], fx.env);
+    expect(second.text).toContain("set aside 1 unreadable line");
+    expect(second.text).not.toMatch(/unreadable line \(line/);
+    expect(readFileSync(join(fx.root, "links.jsonl.damaged"), "utf8")).toContain('"line":2');
+    expect(readLinks(fx.root).map((l) => l.commit)).toEqual(["abc"]);
+  });
+
+  it("one null-filled line among good ones in a session's changes is named by its number", async () => {
+    await call(fx, "Edit", "e1", { file_path: join(fx.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(fx.project, "notes.txt", "n2\n"));
+    appendFileSync(join(fx.root, "A", "changes.jsonl"), `${"\u0000".repeat(40)}\n`);
+    await call(fx, "Edit", "e2", { file_path: join(fx.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(fx.project, "notes.txt", "n3\n"));
+    const report = checkRecords(loadConfig(fx.project, fx.env), fx.root, changesScope(fx.root, fx.project, readChanges(fx.root), "x"));
+    expect(report.clean).toBe(false);
+    expect(report.problems.join("\n")).toMatch(/changes\.jsonl has 1 unreadable line \(line 2\)/);
+  });
+});
+
+// ----------------------------------------------------------------------------------------------- one cause
+
+describe("one cause is reported once, with its changes under it (S126, other cases)", () => {
+  const edit = (id: string, path: string) => call(fx, "Edit", id, { file_path: join(fx.project, path), old_string: "x", new_string: "y" }, () => put(fx.project, path, `${id}\n`));
+
+  it("a recorded commit that named no reason: one problem naming the commit and its three changes", async () => {
+    for (const [i, p] of ["a.md", "b.md", "c.md"].entries()) await edit(`e${i}`, `docs/${p}`);
+    await call(fx, "Bash", "c1", { command: 'git commit -qam "docs" && git add -A && git commit -qm "docs"' }, () => {
+      gitIn(fx.repo, "add", "-A");
+      gitIn(fx.repo, "commit", "-qm", "docs");
+    });
+    const sha = gitIn(fx.repo, "rev-parse", "HEAD").trim();
+    const report = checkRecords(loadConfig(fx.project, fx.env), fx.root, commitScope(loadConfig(fx.project, fx.env), fx.root, [sha], fx.project));
+    expect(report.problems).toHaveLength(1);
+    expect(report.problems[0]).toContain(sha.slice(0, 8));
+    for (const id of ["e0", "e1", "e2"]) expect(report.problems[0]).toContain(`change ${id} `);
+  });
+
+  it("two hand-made commits: two problems, each with its own changes", async () => {
+    await edit("e0", "docs/a.md");
+    await edit("e1", "docs/b.md");
+    gitIn(fx.repo, "add", "-A");
+    gitIn(fx.repo, "commit", "-qm", "first by hand");
+    await edit("e2", "docs/c.md");
+    await edit("e3", "docs/d.md");
+    gitIn(fx.repo, "add", "-A");
+    gitIn(fx.repo, "commit", "-qm", "second by hand");
+    const report = checkRecords(loadConfig(fx.project, fx.env), fx.root, changesScope(fx.root, fx.project, readChanges(fx.root), "x"));
+    const outside = report.problems.filter((p) => p.includes("outside a recorded commit"));
+    expect(outside).toHaveLength(2);
+    expect(outside.find((p) => p.includes("first by hand"))).toMatch(/change e0 .*change e1 /);
+    expect(outside.find((p) => p.includes("second by hand"))).toMatch(/change e2 .*change e3 /);
+  });
+});
+
+// ----------------------------------------------------------------------------------------------- copies
+
+describe("records in the project's other copies are searched, or the answer says they weren't (L65, L70, other cases)", () => {
+  it("a pull request's commit checked in a clone (the project at the repository's top) is found in the original's records", async () => {
+    const f = await fixture(true);
+    await call(f, "Edit", "e1", { file_path: join(f.project, "notes.txt"), old_string: "x", new_string: "y" }, () => put(f.project, "notes.txt", "for c-0a1b2c3d\n"));
+    await call(f, "Bash", "c1", { command: 'git commit -qam "notes (c-0a1b2c3d)"' }, () => gitIn(f.repo, "commit", "-qam", "notes (c-0a1b2c3d)"));
+    const sha = gitIn(f.repo, "rev-parse", "HEAD").trim();
+    const clone = `${f.repo}-clone`;
+    made.push(clone);
+    execFileSync("git", ["clone", "-q", f.repo, clone], { windowsHide: true });
+    mkdirSync(join(clone, ".sieve", "config"), { recursive: true });
+    for (const n of ["hooks.json", "settings.json"]) writeFileSync(join(clone, ".sieve", "config", n), readFileSync(join(f.project, ".sieve", "config", n)));
+    const cloneRoot = join(clone, ".sieve", "state");
+    const config = loadConfig(clone, f.env);
+    const alone = checkRecords(config, cloneRoot, commitScope(config, cloneRoot, [sha], clone, "x", []));
+    expect(alone.problems.join("\n")).toContain("has no record");
+    expect(alone.note).toMatch(/copies on other machines .* weren't searched/);
+    const copies = otherCopies(clone, cloneRoot, f.env);
+    expect(copies.map((c) => c.project.toLowerCase())).toEqual([f.project.toLowerCase()]);
+    const found = commitScope(config, cloneRoot, [sha], clone, "x", copies);
+    expect(found.unrecorded).toEqual([]);
+    expect(found.committed.map((c) => c.id)).toEqual(["e1"]);
+  });
+
+  it("another project (a different repository) registered in the same place is never taken for a copy", async () => {
+    // (Its first commit differs: two repositories made in the same second with the same files would share it, and be
+    // one project's copies by git's own account.)
+    const g = await fixture(false, "temp/\nbuild/\n");
+    register(g.project, g.root, fx.env);
+    expect(Object.keys(JSON.parse(readFileSync(join(String(fx.env.SIEVE_HOME), "projects.json"), "utf8")))).toHaveLength(2);
+    expect(otherCopies(fx.project, fx.root, fx.env)).toEqual([]);
+    expect(otherCopies(g.project, g.root, fx.env)).toEqual([]);
+  });
+
+  it("`sieve where` in a copy with no copies registered says that copies elsewhere weren't searched", async () => {
+    const out = await output(["where", "r-0a1b2c3d", "--project", fx.project], fx.env);
+    expect(out.text).toMatch(/No code is tied to it on record/);
+    expect(out.text).toMatch(/this copy only; copies on other machines/);
+    expect(statSync(fx.root).isDirectory()).toBe(true);
+  });
+});

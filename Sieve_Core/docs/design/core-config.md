@@ -217,6 +217,49 @@ command's folder after its cd or git -C) is snapshotted in that checkout, with i
 work comes back to the main checkout, the ids it gave new code are kept there (2026-11-23). It is also the
 base layer for SemAtlas: each recorded change gives the file and lines, and SemAtlas turns those into a code id.
 
+**Capture and records integrity (2026-11-23, the reference's faults, group 11 of `docs/reference-faults.md`).**
+- *One store of records per project.* A relative `state_dir` is under the project's folder in the repository's main
+  checkout, also when the project is opened in a linked worktree (`state.ts`, `checkout.homeProject`): `sieve check
+  --records --pr N` run from a pull request's worktree had read that worktree's own empty state and called every commit
+  unrecorded. A session opened in a worktree writes there too; its changes name the worktree as their checkout.
+- *Other copies.* Each hook registers its copy's state folder in the user's Sieve folder (`SIEVE_HOME`, else
+  `~/.sieve`, `projects.json`) under the project's identity: its repository's first commit(s) and its path in the
+  repository (`copies.ts`). `sieve where` searches the other copies on this machine before answering "unrecorded", and
+  `sieve check --records --pr` looks there for a commit this copy has no record of; both say that copies on other
+  machines weren't searched.
+- *Hooks at the same moment lose nothing.* Snapshots take one lock while they write (every snapshot writes into the
+  one object folder; two hooks writing the same object failed with git's "unable to write file ... Permission
+  denied"); a rename Windows refuses while another process holds the file is tried again for up to 1 s (`state.ts`;
+  measured: the longest a rename kept failing with 12 processes replacing one file was 47-61 ms). A file tool's
+  record holds its own file only; files that changed while it ran are named apart (`elsewhere`). A shell call's record
+  names the calls open at the same time (`overlap`) and leaves out the files those file tools wrote.
+- *A call with no result is closed, not lost.* A later call closes a call that got PreToolUse and never a result: at
+  once when the transcript holds its result without a record (refused at the permission prompt, its hook stopped),
+  or, when the transcript doesn't show its request, after 600 s (the longest a snapshotted call can run: Claude Code's
+  Bash and PowerShell timeout is at most 600000 ms); never while the transcript shows the request waiting. Its line
+  says it is unfinished, with what changed from its start until then. A call whose after-snapshot fails (its worktree
+  removed while it ran) keeps its pending file, so it is closed the same way.
+- *What Sieve can't see is marked.* A file tool's file outside the project's folder or ignored by git, and paths a
+  command names there, are listed in the line (`outside`); a command that changed nothing Sieve covers gets a note line
+  (`coverage: "unseen"`), which `sieve changes` counts rather than lists.
+- *A rewrite that keeps size and an older time is seen.* Git for Windows keeps a file's creation time as its ctime,
+  so the snapshot index trusted size and mtime alone and missed `cp -p`; files whose change time (Node's ctime) is
+  after the last snapshot are read again.
+- *The store.* Each change records the new content it put in Sieve's store (`stored`, bytes as stored). Binary
+  content that isn't already in the repository is left out (`left_out`): its diff would hold no lines, so a short
+  stand-in naming its size and git blob id takes its place. `sieve store` says what the store holds; `sieve store
+  --clean` removes what nothing needs (the trees of recorded changes, whose lines keep their files and whole diff),
+  keeping the snapshot indexes' blobs, SemAtlas's maps and the trees of calls still waiting. No size limit is set.
+- *A commit is linked however the command reaches its checkout.* A shell call that may change files notes every
+  checkout's HEAD; any that moved during the call has its commits linked: in the checkout where the command's own git
+  commit runs, all of them; in another (`W=...; cd "$W" && git commit`, a script that commits), those made during the
+  call (a pull's commits were made before, elsewhere), and without git commit in the command's words only those that
+  carry the session's changes.
+- *The check.* `sieve check --records` reports a records file with unreadable lines (null bytes, a cut line) as a
+  problem, never as clean (`--set-aside-damage` moves those lines to `<file>.damaged`); reports one commit's changes
+  without a reason as one problem naming the commit; and reports a recorded commit carrying files no recorded change
+  holds (work written where Sieve didn't look).
+
 ## SemAtlas as an extension: new repos addressed from the start
 
 SemAtlas gives every piece of code (a function, a class) a lasting id and can say where that id is now, or that it is

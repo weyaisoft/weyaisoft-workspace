@@ -23,13 +23,14 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { addLinks, atlasOn, loadLinks, removeLinks, type LinkRef } from "../atlas/map.js";
-import { checkoutFor } from "../checkout.js";
+import { checkoutFor, homeProject } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
+import { elsewhere, type Copy } from "../copies.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText, lastReply } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
-import { diffLines, itemLabel, namedReasons, readChanges, readLinks, samePlace, undoes, type Change, type ItemRef } from "./changes.js";
+import { damagedRecords, diffLines, itemLabel, namedReasons, readChanges, readLinks, samePlace, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -41,8 +42,14 @@ export interface Scope {
   unrecorded: { commit: string; subject: string }[];
   /** Work left uncommitted, by checkout: the files. */
   uncommitted: { checkout: string; files: string[] }[];
-  /** Changes committed outside any recorded commit. */
-  outside: { change: Change; commit: string }[];
+  /** Changes committed outside any recorded commit, with the commit's subject. */
+  outside: { change: Change; commit: string; subject?: string }[];
+  /** Recorded commits carrying files that none of their recorded changes touched (work made where Sieve didn't see). */
+  uncovered?: { commit: string; subject: string; files: string[] }[];
+  /** Records files with unreadable lines (null bytes, cut lines): the work they held is missing from this check. */
+  damaged?: { file: string; lines: number[] }[];
+  /** How many other copies of the project on this machine were searched for records (copies.ts). */
+  copies?: number;
 }
 
 export interface Report {
@@ -50,6 +57,8 @@ export interface Report {
   clean: boolean;
   counts: { committed: number; with_reason: number; with_code: number; code_linked: number; unrecorded: number; uncommitted: number; outside: number };
   problems: string[];
+  /** What the check couldn't search (other machines' copies), when a commit had no record. */
+  note?: string;
 }
 
 const short = (sha: string) => sha.slice(0, 8);
@@ -137,7 +146,7 @@ export function changesScope(root: string, project: string, changes: Change[], l
   const linked = new Set(links.flatMap((l) => l.changes));
   const recorded = new Set(links.map((l) => l.commit));
   const undone = undoes(readChanges(root));
-  const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [] };
+  const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [], damaged: damagedRecords(root) };
   const left = new Map<string, Set<string>>();
   for (const c of changes) {
     if (c.note || !c.id || undone.has(c.id)) continue;
@@ -162,7 +171,7 @@ export function changesScope(root: string, project: string, changes: Change[], l
     // own diff holds the change's lines (found live, 2026-11-23: a later merge touching the same file made every
     // earlier pull look committed outside).
     const carrying = commitsSince(dir, c.at, files).filter((sha) => !recorded.has(sha) && carries(dir, sha, files, c));
-    if (carrying.length) scope.outside.push({ change: c, commit: carrying.at(-1) as string });
+    if (carrying.length) scope.outside.push({ change: c, commit: carrying.at(-1) as string, subject: subjectOf(dir, carrying.at(-1) as string) });
   }
   for (const [checkout, files] of left) scope.uncommitted.push({ checkout, files: [...files] });
   return scope;
@@ -175,44 +184,92 @@ export function sessionScope(root: string, folder: string, project: string, sinc
   return changesScope(root, project, changes, `this session's changes since ${since}`);
 }
 
-/** The scope of some commits: each needs its record, and the changes their records carry are checked. */
-export function commitScope(_config: Config, root: string, shas: string[], project: string, label = "these commits"): Scope {
-  const links = readLinks(root);
-  const all = readChanges(root);
-  const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [] };
+function subjectOf(dir: string, sha: string): string {
+  try {
+    return run(dir, ["show", "-s", "--format=%s", sha]).trim();
+  } catch {
+    return ""; // the commit isn't here: it is named by its id alone
+  }
+}
+
+/**
+ * The scope of some commits: each needs its record, and the changes their records carry are checked. A commit with
+ * two records (two calls saw it made: changes.linkCommits) is read with both. A commit this copy has no record of is
+ * looked for in the records of the project's other copies on this machine (`copies`, copies.ts).
+ */
+export function commitScope(_config: Config, root: string, shas: string[], project: string, label = "these commits", copies: Copy[] = []): Scope {
+  const sources = [{ root, project, links: readLinks(root), changes: readChanges(root) }];
+  const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [], uncovered: [], damaged: damagedRecords(root), copies: copies.length };
   const seen = new Set<string>();
+  let read = false;
   for (const sha of shas) {
-    const link = links.find((l) => l.commit === sha);
-    if (!link) {
-      let subject = "";
-      try {
-        subject = run(project, ["show", "-s", "--format=%s", sha]).trim();
-      } catch {
-        // the commit isn't here: it is named by its id alone
+    let found = sources.flatMap((s) => s.links.filter((l) => l.commit === sha).map((l) => ({ l, s })));
+    if (!found.length && copies.length && !read) {
+      read = true;
+      for (const c of copies) {
+        // A copy's change with no checkout named was made in that copy's own project folder.
+        const own = (ch: Change) => (ch.checkout ? ch : { ...ch, checkout: c.project.replace(/\\/g, "/") });
+        sources.push({ root: c.root, project: c.project, links: readLinks(c.root), changes: readChanges(c.root).map(own) });
+        scope.damaged!.push(...damagedRecords(c.root));
       }
-      scope.unrecorded.push({ commit: sha, subject });
+      found = sources.flatMap((s) => s.links.filter((l) => l.commit === sha).map((l) => ({ l, s })));
+    }
+    if (!found.length) {
+      scope.unrecorded.push({ commit: sha, subject: subjectOf(project, sha) });
       continue;
     }
-    for (const c of all) if (link.changes.includes(c.id) && !seen.has(c.id)) (seen.add(c.id), scope.committed.push(c));
+    const covered = new Set<string>();
+    for (const { l, s } of found) {
+      for (const c of s.changes) {
+        if (!l.changes.includes(c.id)) continue;
+        for (const f of c.files ?? []) for (const p of [f.path, f.from]) if (p) covered.add(p);
+        if (!seen.has(c.id)) (seen.add(c.id), scope.committed.push(c));
+      }
+    }
+    // A commit seen made (its checkout's HEAD moved during a call) whose files no recorded change touched: the work was
+    // done where Sieve didn't look (a write into another checkout through a variable, or outside any call).
+    const files = [...new Set(found.flatMap(({ l }) => l.files))].filter((f) => !covered.has(f));
+    if (files.length) scope.uncovered!.push({ commit: sha, subject: found[0]?.l.subject ?? "", files });
   }
   return scope;
+}
+
+/** The commit that carried a recorded change (its first record). */
+function carrierOf(links: CommitLink[], id: string): CommitLink | undefined {
+  return links.find((l) => l.changes.includes(id));
 }
 
 /** The records check of a scope. */
 export function checkRecords(config: Config, root: string, scope: Scope): Report {
   const problems: string[] = [];
   const refs = atlasOn(config) ? new Set(Object.values(loadLinks(root)).flatMap((rs) => rs.map((r) => r.change))) : null;
+  const links = readLinks(root);
   let withReason = 0;
   let withCode = 0;
   let linkedCode = 0;
+  for (const d of scope.damaged ?? []) {
+    problems.push(
+      `records file ${d.file} has ${d.lines.length} unreadable line${d.lines.length === 1 ? "" : "s"} (line ${d.lines.join(", ")}): what ${d.lines.length === 1 ? "it" : "they"} held is missing from this check, so it can't be called clean. Look at the file, then \`sieve check --records --set-aside-damage\` moves them to ${basename(d.file)}.damaged`,
+    );
+  }
   for (const u of scope.unrecorded) {
     problems.push(`commit ${short(u.commit)}${u.subject ? ` (${u.subject})` : ""} has no record: it was made outside a recorded call, so its changes have no reason`);
   }
+  for (const u of scope.uncovered ?? []) {
+    problems.push(
+      `commit ${short(u.commit)}${u.subject ? ` (${u.subject})` : ""} carries work no recorded change holds, so it has no diff or reason on record: ${u.files.join(", ")} (written where Sieve didn't look: into another checkout through a variable, or outside any call)`,
+    );
+  }
+  // One cause, one problem: the changes a commit carried with no reason are listed under that commit.
+  const unreasoned = new Map<string, Change[]>();
   for (const c of scope.committed) {
     if (!c.diff) problems.push(`change ${c.id} (${filesOf(c)}) has no diff`);
     const reasoned = !!c.for?.items.length;
     if (reasoned) withReason++;
-    else problems.push(`change ${c.id} (${c.tool}: ${filesOf(c)}) has no reason: its commit named no approved item or open commitment`);
+    else {
+      const key = carrierOf(links, c.id)?.commit ?? `change ${c.id}`;
+      unreasoned.set(key, [...(unreasoned.get(key) ?? []), c]);
+    }
     if (refs && c.units?.length) {
       withCode++;
       if (refs.has(c.id)) linkedCode++;
@@ -221,9 +278,24 @@ export function checkRecords(config: Config, root: string, scope: Scope): Report
       problems.push(`change ${c.id} (${filesOf(c)}) has no code ids, so SemAtlas couldn't link it: ${c.units_note}`);
     }
   }
+  const listed = (cs: Change[]) => cs.map((c) => `change ${c.id} (${c.tool}: ${filesOf(c)})`).join("; ");
+  for (const [key, cs] of unreasoned) {
+    const link = links.find((l) => l.commit === key);
+    problems.push(
+      link
+        ? `commit ${short(key)}${link.subject ? ` (${link.subject})` : ""} named no approved item or open commitment, so ${cs.length === 1 ? "its change has" : `its ${cs.length} changes have`} no reason: ${listed(cs)}`
+        : `${listed(cs)} has no reason: its commit named no approved item or open commitment`,
+    );
+  }
   for (const u of scope.uncommitted) problems.push(`work left uncommitted in ${u.checkout}: ${u.files.join(", ")}`);
-  for (const o of scope.outside) {
-    problems.push(`change ${o.change.id} (${filesOf(o.change)}) was committed in ${short(o.commit)} outside a recorded commit, so it has no reason`);
+  const outside = new Map<string, Scope["outside"]>();
+  for (const o of scope.outside) outside.set(o.commit, [...(outside.get(o.commit) ?? []), o]);
+  for (const [commit, os] of outside) {
+    const subject = os[0]?.subject;
+    const cs = os.map((o) => o.change);
+    problems.push(
+      `commit ${short(commit)}${subject ? ` (${subject})` : ""} was made outside a recorded commit, so ${cs.length === 1 ? "the change it carries has" : `the ${cs.length} changes it carries have`} no reason: ${listed(cs)}`,
+    );
   }
   return {
     label: scope.label,
@@ -238,6 +310,7 @@ export function checkRecords(config: Config, root: string, scope: Scope): Report
       outside: scope.outside.length,
     },
     problems,
+    ...(scope.unrecorded.length && scope.copies !== undefined ? { note: elsewhere(scope.copies) } : {}),
   };
 }
 
@@ -246,7 +319,7 @@ export function reportLines(report: Report): string[] {
   const n = report.counts;
   // with_code counts changes SemAtlas took ids for: code units, or a whole file (a document has a file id too).
   const head = `Records of ${report.label}: ${report.clean ? "clean" : `${report.problems.length} problem${report.problems.length === 1 ? "" : "s"}`}. ${n.committed} committed change${n.committed === 1 ? "" : "s"}, ${n.with_reason} with a reason; ${n.with_code} with SemAtlas ids, ${n.code_linked} of them linked; ${n.unrecorded} commit${n.unrecorded === 1 ? "" : "s"} with no record; ${n.uncommitted} file${n.uncommitted === 1 ? "" : "s"} uncommitted; ${n.outside} committed outside a recorded commit.`;
-  return [head, ...report.problems.map((p) => `- ${p}`)];
+  return [head, ...report.problems.map((p) => `- ${p}`), ...(report.note ? [report.note] : [])];
 }
 
 /**
@@ -327,6 +400,8 @@ export async function beforeTool(
 ): Promise<string | { warn: string } | null> {
   // Written before the first call the rules see, whatever its tool, so that call's change is judged.
   const since = baseline(root, now);
+  // A session opened in a worktree: the records' own project is the main checkout's folder (state.ts).
+  project = homeProject(project);
   const tool = String(input.tool_name ?? "");
   if (tool !== "Bash" && tool !== "PowerShell") return null;
   const command = String(((input.tool_input ?? {}) as Record<string, unknown>).command ?? "");
@@ -406,6 +481,7 @@ export function onStop(config: Config, project: string, root: string, folder: st
   const reply = typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner"));
   const claims = doneClaims(config, reply);
   if (!claims.length) return undefined;
+  project = homeProject(project);
   const file = join(folder, "records.json");
   const state = load<{ clean_at?: string }>(file, {});
   const start = baseline(root, now);

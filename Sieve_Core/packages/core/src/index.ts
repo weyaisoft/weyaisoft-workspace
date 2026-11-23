@@ -47,7 +47,23 @@ export { startedDirectly } from "./entry.js";
 export { loadBucket, readSegments, type BucketItem, type Segment, type Segments } from "./reading.js";
 export { AUTHOR_LABEL, authorOf, type Author } from "./author.js";
 export { unrecognisedEntries } from "./check.js";
-export { findChanges, itemLabel, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";
+export {
+  cleanStore,
+  damagedRecords,
+  findChanges,
+  itemLabel,
+  readChanges,
+  readLinks,
+  setAsideDamage,
+  storeSize,
+  type Change,
+  type ChangeFor,
+  type CommitLink,
+  type FileChange,
+  type ItemRef,
+} from "./parts/changes.js";
+export { homeProject } from "./checkout.js";
+export { elsewhere, otherCopies, register, type Copy } from "./copies.js";
 export { addCommitment, baseline, changesScope, checkRecords, commitScope, prCommits, reportLines, ruleOn, tieOld, type Report, type Scope } from "./parts/records.js";
 export { codeFor, loadMap, locate, type AtlasMap, type ChangeUnit, type Entry as AtlasEntry, type Where } from "./atlas/map.js";
 export { itemId } from "./parts/readback.js";
