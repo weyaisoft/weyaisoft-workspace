@@ -1,0 +1,30 @@
+{
+  "meaning": {
+    "describe": true,
+    "before_edit": true,
+    "before_edit_buckets": ["decisions", "commitments_tasks", "goals_requirements"],
+    "k1": 1.2,
+    "b": 0.75,
+    "test_weight": 0.5,
+    "related_ratio": 0.6,
+    "show": 10,
+    "stopwords": [
+      "a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "by", "for", "with", "from", "into", "about", "as",
+      "is", "are", "was", "were", "be", "been", "being", "it", "its", "this", "that", "these", "those",
+      "what", "which", "who", "whom", "where", "when", "why", "how", "do", "does", "did", "done", "can", "could",
+      "should", "would", "will", "shall", "may", "might", "must", "there", "here", "we", "us", "our", "you", "your",
+      "my", "me", "any", "some", "than", "then", "so", "if"
+    ],
+    "what": {
+      "describe": "Whether the batch model describes the units of code (in the background, at the start of a session and after each turn). Off, search still reads names, code, buckets, changes and commits.",
+      "before_edit": "Whether, before an edit of code SemAtlas has no recorded link for, the bucket items that may be related are offered as a guess.",
+      "before_edit_buckets": "The buckets whose items may be offered before an edit: the decisions, tasks and goals that could govern the code.",
+      "k1": "BM25's term saturation: how much a second or third use of a question's word in a document still adds. 1.2 is the usual value (Robertson and Zaragoza).",
+      "b": "BM25's length normalisation: how much a long document is marked down against the average length. 0.75 is the usual value.",
+      "test_weight": "What test code's score is multiplied by, so it ranks below working code with the same words: the reference's C10 named a test as where the work lives.",
+      "related_ratio": "How close counts as possibly related. For a newly filed item: an earlier item must score at least this share of what the new item scores for its own words. Before an edit: the unit's words must score at least this share of what the item scores for its own words.",
+      "show": "How many results `sieve find` prints (a display default only: --all prints every one).",
+      "stopwords": "Words too common to tell documents apart, left out of questions and documents alike."
+    }
+  }
+}

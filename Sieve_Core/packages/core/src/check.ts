@@ -167,10 +167,6 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     if (skills.mode !== "all_except" && skills.mode !== "only") problems.push(`${at("mode")}: must be "all_except" or "only", not ${JSON.stringify(skills.mode)}`);
     if (!Array.isArray(skills.list) || skills.list.some((n) => typeof n !== "string" || !n)) problems.push(`${at("list")}: must be a list of skill names`);
   }
-  // SemAtlas's second switch (docs/design/core-config.md): search by meaning isn't built, so it can't be turned on.
-  if (config.settings.atlas?.search_by_meaning) {
-    problems.push(`settings.atlas.search_by_meaning (${config.origin["settings.atlas.search_by_meaning"] ?? "core"}): search by meaning isn't built yet, so it can't be switched on`);
-  }
   const sources = Object.keys(config.buckets.sources ?? {});
   for (const [key, bucket] of Object.entries(config.buckets.buckets ?? {})) {
     const where = `bucket ${key} (${label(config, `buckets.buckets.${key}`)})`;

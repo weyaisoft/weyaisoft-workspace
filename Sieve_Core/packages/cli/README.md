@@ -16,6 +16,9 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve changes [--item <number or words>]`: the recorded changes with the approved item each was for and the linked
   commits, or one item's code changes.
 - `sieve where <code id | name>`, `sieve units <file>`: where a unit of code is now, and a file's units with their ids.
+- A switched-on extension can add its own commands (`sieve extensions` lists them), getting every argument after its
+  word: the extension `meaning` adds `sieve find "<question>" [--all]`, ranked guesses by word match over the code's
+  descriptions, the buckets, the changes and the commits.
 
 The project is `--project`, else `SIEVE_PROJECT`, else `CLAUDE_PROJECT_DIR`, else the current folder. `sieve` with no
 command prints the full usage.

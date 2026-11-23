@@ -71,4 +71,6 @@ it("runs a switched-on extension's command, says which extension adds it, and no
   expect(on.code).toBe(0);
   expect(on.out).toBe("hello there");
   expect((await sieve("extensions")).out).toMatch(/commands: hello/);
+  // Its own flags reach it, in order (the meaning extension's `sieve find ... --all`); only --project is Sieve's.
+  expect((await sieve("hello", "there", "--all")).out).toBe("hello there --all");
 });

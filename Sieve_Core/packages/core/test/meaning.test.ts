@@ -1,0 +1,455 @@
+// The meaning extension (owner approved, 2026-11-23, item 4 of the meaning-search plan): SemAtlas's method on Sieve's
+// ids. The batch model describes each unit of code (what it does, its inputs, outputs and side effects, other names,
+// questions it answers), one call per file, kept by code id with the file's blob; BM25 searches those descriptions
+// with the units' names and code, the buckets' items, the recorded changes and the linked commits. The reference's
+// lessons shape it (reference-2026-11-20, SemAtlas exp 04 and C10): word search, no embeddings; tests rank lower; a
+// result is a pointer labelled as a guess, never an answer or a link; finding nothing is not evidence that nothing
+// exists. These tests use a real git repository with the project one folder down, as Sieve_Core sits in the
+// monorepo, and a fake cliproxy: no real model is called.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { blobId, loadMap } from "../src/atlas/map.js";
+import { checkConfig } from "../src/check.js";
+import { loadConfig } from "../src/config.js";
+import { askExtensions, extensionCommand, extensionMetrics } from "../src/extensions.js";
+import { search, stem, tokens } from "../src/extensions/meaning/index.js";
+import { handle, type HookOutput } from "../src/hook.js";
+import type { Post } from "../src/models.js";
+import { itemId } from "../src/parts/readback.js";
+
+let repo: string;
+let project: string;
+let env: NodeJS.ProcessEnv;
+let transcript: string;
+const root = () => join(project, ".sieve", "state");
+const session = () => join(root(), "A");
+
+const git = (...args: string[]) =>
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", ...args], {
+    cwd: repo,
+    encoding: "utf8",
+    windowsHide: true,
+  });
+
+const write = (path: string, text: string) => {
+  mkdirSync(join(project, path, ".."), { recursive: true });
+  writeFileSync(join(project, path), text);
+};
+const read = (path: string) => readFileSync(join(project, path), "utf8");
+const change = (path: string, from: string, to: string) => write(path, read(path).replace(from, to));
+
+function settings(extra: object = {}): void {
+  writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ extensions: { meaning: { enabled: true } }, ...extra }));
+}
+
+/** The fake cliproxy: each call's file and the unit keys it asks about, answered from `answers` by file (else `plain`). */
+type Answer = Record<string, unknown> | string | number;
+let calls: { path: string; keys: string[]; system: string }[];
+let answers: Record<string, (keys: string[]) => Answer>;
+const plain = (keys: string[]) =>
+  Object.fromEntries(keys.map((k) => [k, { does: `Does the work of ${k}.`, inputs: "", outputs: "", effects: "", names: [], questions: [`What does ${k} do?`] }]));
+const describer: Post = async (_url, _headers, body) => {
+  const b = body as { messages: { content: string }[] };
+  const user = b.messages[1]!.content;
+  const path = /^File: (.+)$/m.exec(user)?.[1] ?? "";
+  const keys = [...user.matchAll(/^- (\S+) \(/gm)].map((m) => m[1]!);
+  calls.push({ path, keys, system: b.messages[0]!.content });
+  const answer = (answers[path] ?? plain)(keys);
+  if (typeof answer === "number") return { status: answer, body: null };
+  return { status: 200, body: { choices: [{ message: { content: typeof answer === "string" ? answer : JSON.stringify(answer) } }] } };
+};
+
+const base = () => ({ session_id: "A", cwd: project, transcript_path: transcript });
+const startBg = () => handle({ hook_event_name: "SessionStart", ...base(), source: "startup" }, env, describer, { background: true });
+const stopBg = () => handle({ hook_event_name: "Stop", ...base() }, env, describer, { background: true });
+const pre = (tool: string, id: string, input: object) => handle({ hook_event_name: "PreToolUse", ...base(), tool_name: tool, tool_use_id: id, tool_input: input }, env, describer);
+const post = (tool: string, id: string, input: object) =>
+  handle({ hook_event_name: "PostToolUse", ...base(), tool_name: tool, tool_use_id: id, tool_input: input, tool_response: {} }, env, describer);
+async function edit(id: string, path: string, act: () => void): Promise<void> {
+  const input = { file_path: join(project, path), old_string: "x", new_string: "y" };
+  await pre("Edit", id, input);
+  act();
+  await post("Edit", id, input);
+}
+const context = (out: HookOutput) => String((out.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext ?? "");
+
+const descriptions = () =>
+  JSON.parse(readFileSync(join(root(), "meaning", "descriptions.json"), "utf8")) as { ids: Record<string, Record<string, unknown>> };
+function idOf(path: string, name: string): string {
+  const found = Object.entries(loadMap(root())!.ids).filter(([, e]) => e.status === "unit" && e.path === path && e.name === name);
+  if (found.length !== 1) throw new Error(`${found.length} units named ${name} in ${path}`);
+  return found[0]![0];
+}
+function bucket(key: string, items: object[]): void {
+  mkdirSync(join(root(), "buckets"), { recursive: true });
+  writeFileSync(join(root(), "buckets", `${key}.json`), JSON.stringify({ items }));
+}
+const item = (id: string, text: string, extra: object = {}) => ({ id, text, quote: text.toLowerCase(), status: "current", source: { session: "S0", role: "owner", at: "t" }, history: [], ...extra });
+
+const STORE = [
+  "const shelf = new Map<string, string>();",
+  "",
+  "export function keepFor(key: string, value: string): void {",
+  "  shelf.set(key, value);",
+  "  shelf.set(`${key}:at`, String(Date.now()));",
+  "}",
+  "",
+  "export function dropOld(limit: number): number {",
+  "  let gone = 0;",
+  "  for (const k of shelf.keys()) if (k.endsWith(':at') && Number(shelf.get(k)) < limit) gone++;",
+  "  return gone;",
+  "}",
+  "",
+].join("\n");
+const REPORT = [
+  'import { legacyChecksum } from "./old";',
+  "",
+  "export function renderTotals(rows: number[]): string {",
+  "  const sum = rows.reduce((a, b) => a + b, 0);",
+  "  const check = legacyChecksum(rows);",
+  "  return `total ${sum} ${check}`;",
+  "}",
+  "",
+].join("\n");
+const STORE_WORDS = (keys: string[]) => ({
+  ...plain(keys.filter((k) => k !== "keepFor" && k !== "dropOld")),
+  ...(keys.includes("keepFor")
+    ? { keepFor: { does: "Remembers a value so that repeated lookups are fast.", inputs: "a key and a value", outputs: "nothing", effects: "writes to the shelf", names: ["memoize", "cache put"], questions: ["Where are lookups memoized?"] } }
+    : {}),
+  ...(keys.includes("dropOld")
+    ? { dropOld: { does: "Forgets entries older than a time limit.", inputs: "the time limit", outputs: "how many were forgotten", effects: "none", names: ["evict", "expire"], questions: ["How are old entries expired?"] } }
+    : {}),
+});
+
+beforeEach(() => {
+  repo = mkdtempSync(join(tmpdir(), "sieve-meaning-"));
+  project = join(repo, "proj");
+  mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+  transcript = join(repo, "t.jsonl");
+  writeFileSync(transcript, "");
+  env = { SIEVE_HOME: join(repo, "sieve-home"), HOME: join(repo, "home"), SIEVE_HOSTNAME: "BOX" };
+  calls = [];
+  answers = {};
+  writeFileSync(
+    join(project, ".sieve", "config", "hooks.json"),
+    JSON.stringify({
+      parts: { SessionStart: [], UserPromptSubmit: [], PreToolUse: ["atlas", "changes"], PostToolUse: ["changes"], PostToolUseFailure: ["changes"], Stop: [], SessionEnd: [] },
+      background: { SessionStart: ["atlas"] },
+    }),
+  );
+  writeFileSync(
+    join(project, ".sieve", "config", "systems.json"),
+    JSON.stringify({
+      machines: { box: { hostname: "BOX" } },
+      proxies: { box: { machine: "box", url: "http://127.0.0.1:8317", key: null } },
+      providers: { anthropic: { models: { a: {}, b: {} } } },
+      roles: { batch: { model: "a", effort: null, fallbacks: [{ model: "b", effort: null }] } },
+    }),
+  );
+  settings();
+  git("init", "-q");
+  writeFileSync(join(repo, ".gitignore"), "proj/.sieve/state/\nt.jsonl\nsieve-home/\nhome/\n");
+  write("src/store.ts", STORE);
+  write("src/report.ts", REPORT);
+  write("notes.txt", "notes\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "start");
+});
+afterEach(() => rmSync(repo, { recursive: true, force: true }));
+
+describe("words", () => {
+  it("splits identifiers, lowercases, drops common words and strips common endings", () => {
+    const c = loadConfig(project, env);
+    expect(tokens(c, "keepFor shelf_map Box.addItem")).toEqual(["keep", "shelf", "map", "box", "add", "item"]);
+    expect(tokens(c, "Where are the lookups memoized?")).toEqual(["lookup", "memoiz"]);
+    expect(["memoize", "memoizes", "memoized", "memoizing"].map(stem)).toEqual(["memoiz", "memoiz", "memoiz", "memoiz"]);
+    expect(["cache", "caches", "cached", "caching"].map(stem)).toEqual(["cach", "cach", "cach", "cach"]);
+    expect(["entries", "entry", "running", "passed", "is", "status"].map(stem)).toEqual(["entry", "entry", "run", "pass", "is", "status"]);
+  });
+});
+
+describe("descriptions", () => {
+  it("are written by the batch model, one call per file holding its units, kept by code id with the file's blob", async () => {
+    await startBg();
+    expect(calls.map((c) => c.path).sort()).toEqual(["src/report.ts", "src/store.ts"]);
+    expect(calls.find((c) => c.path === "src/store.ts")!.keys.sort()).toEqual(["dropOld", "keepFor"]);
+    expect(calls[0]!.system).toMatch(/JSON/);
+    const d = descriptions();
+    expect(Object.keys(d.ids).sort()).toEqual([idOf("src/store.ts", "keepFor"), idOf("src/store.ts", "dropOld"), idOf("src/report.ts", "renderTotals")].sort());
+    expect(d.ids[idOf("src/store.ts", "keepFor")]).toMatchObject({ path: "src/store.ts", name: "keepFor", blob: blobId(read("src/store.ts")), does: "Does the work of keepFor." });
+  });
+
+  it("re-describes the units of a file that changed, and not the others", async () => {
+    await startBg();
+    calls = [];
+    change("src/report.ts", "total ${sum}", "sum of all ${sum}");
+    await stopBg();
+    expect(calls.map((c) => c.path)).toEqual(["src/report.ts"]);
+    expect(descriptions().ids[idOf("src/report.ts", "renderTotals")]!.blob).toBe(blobId(read("src/report.ts")));
+    calls = [];
+    await stopBg();
+    expect(calls).toEqual([]);
+  });
+
+  it("leave a file's units waiting after a failed call, stop the build, and try again next time after the others", async () => {
+    answers["src/report.ts"] = () => 500;
+    const out = await startBg();
+    expect([...new Set(calls.map((c) => c.path))]).toEqual(["src/report.ts"]); // both models tried, then the build stopped
+    expect(String(out.hookSpecificOutput ? context(out) : "") + String(out.systemMessage ?? "")).toMatch(/batch/);
+    expect(existsSync(join(root(), "meaning", "descriptions.json")) ? Object.keys(descriptions().ids) : []).toEqual([]);
+    calls = [];
+    answers = {};
+    await stopBg();
+    expect(calls.map((c) => c.path)).toEqual(["src/store.ts", "src/report.ts"]);
+    expect(Object.keys(descriptions().ids)).toHaveLength(3);
+  });
+
+  it("leave waiting only the units an answer garbles or leaves out, and ask about only those next time", async () => {
+    answers["src/store.ts"] = () => ({ keepFor: plain(["keepFor"]).keepFor, dropOld: { does: 42 } });
+    await startBg();
+    expect(descriptions().ids[idOf("src/store.ts", "keepFor")]).toBeTruthy();
+    expect(descriptions().ids[idOf("src/store.ts", "dropOld")]).toBeUndefined();
+    calls = [];
+    answers = {};
+    await stopBg();
+    expect(calls).toEqual([expect.objectContaining({ path: "src/store.ts", keys: ["dropOld"] })]);
+  });
+
+  it("are built by one process at a time: a live lock leaves the build to it; a dead one is taken over", async () => {
+    mkdirSync(join(root(), "meaning"), { recursive: true });
+    const lock = join(root(), "meaning", "lock");
+    writeFileSync(lock, String(process.pid));
+    await startBg();
+    expect(calls).toEqual([]);
+    writeFileSync(lock, "2147483646");
+    await stopBg();
+    expect(Object.keys(descriptions().ids)).toHaveLength(3);
+    expect(existsSync(lock)).toBe(false);
+  });
+});
+
+describe("search", () => {
+  beforeEach(async () => {
+    answers["src/store.ts"] = STORE_WORDS;
+    await startBg();
+  });
+  const find = (q: string) => search(loadConfig(project, env), root(), project, q);
+
+  it("finds a unit by its description when its name and code share no word with the question", () => {
+    expect(read("src/store.ts")).not.toMatch(/memoiz|lookup/i);
+    const [first] = find("where do we memoize lookups");
+    expect(first).toMatchObject({ kind: "unit", id: idOf("src/store.ts", "keepFor"), guess: true });
+    expect(first!.where).toBe("src/store.ts::keepFor (lines 3-6)");
+    expect(first!.matched.sort()).toEqual(["lookups", "memoize"]);
+  });
+
+  it("finds a decision by its words, carrying the code its recorded link ties it to", async () => {
+    const at = "2026-11-21T10:00:00.000Z";
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Drop old entries hourly\n\nShall I go ahead?", owner: "yes", at }] }));
+    await edit("e1", "src/store.ts", () => change("src/store.ts", "let gone = 0;", "let gone = 0; // hourly"));
+    bucket("decisions", [item("d-aaaa1111", "Run the hourly sweep", { readback_items: [{ id: itemId("A", at, 1), readback_at: at, number: 1 }] }), item("d-bbbb2222", "Sweep weekly")]);
+    const found = find("hourly sweep").find((r) => r.id === "d-aaaa1111");
+    expect(found).toMatchObject({ kind: "item", bucket: "decisions", guess: true });
+    expect(found!.links?.map((l) => l.where)).toEqual(["src/store.ts::dropOld (lines 8-12)"]);
+    expect(find("weekly sweep").find((r) => r.id === "d-bbbb2222")!.where).toMatch(/unrecorded/);
+  });
+
+  it("finds a change by an identifier only its removed lines hold, with the units it touched", async () => {
+    await edit("e2", "src/report.ts", () => write("src/report.ts", REPORT.replace('import { legacyChecksum } from "./old";\n', "").replace("  const check = legacyChecksum(rows);\n", "").replace(" ${check}", "")));
+    expect(read("src/report.ts")).not.toMatch(/legacy/);
+    const found = find("legacy checksum");
+    expect(found[0]).toMatchObject({ kind: "change", id: "e2", guess: true });
+    expect(found[0]!.links?.map((l) => l.where)).toContain("src/report.ts::renderTotals");
+  });
+
+  it("ranks test code below working code for the same words, by the setting test_weight", async () => {
+    write("src/tax.ts", ["export function totalInvoiceTax(lines: number[], rate: number): number {", "  const net = lines.reduce((a, b) => a + b, 0);", "  return net * rate;", "}", ""].join("\n"));
+    write(
+      "src/tax.test.ts",
+      ["export function checkTotalInvoiceTax(): boolean {", "  const tax = totalInvoiceTax([1], 0.2);", "  return tax === totalInvoiceTax([1], 0.2);", "}", ""].join("\n"),
+    );
+    git("add", "-A");
+    git("commit", "-q", "-m", "tax");
+    rmSync(join(root(), "atlas"), { recursive: true, force: true });
+    answers["src/tax.ts"] = (keys) => Object.fromEntries(keys.map((k) => [k, { does: "Works out an amount.", names: [], questions: [] }]));
+    answers["src/tax.test.ts"] = answers["src/tax.ts"];
+    await startBg();
+    const order = () => find("invoice tax total").filter((r) => r.kind === "unit").map((r) => `${r.where.split(" ")[0]}${r.test ? " (test)" : ""}`);
+    settings({ meaning: { test_weight: 1 } });
+    expect(order()[0]).toBe("src/tax.test.ts::checkTotalInvoiceTax (test)");
+    settings();
+    expect(order().slice(0, 2)).toEqual(["src/tax.ts::totalInvoiceTax", "src/tax.test.ts::checkTotalInvoiceTax (test)"]);
+  });
+
+  it("marks every result as a guess", () => {
+    bucket("decisions", [item("d-cccc3333", "Expire old entries")]);
+    const all = find("expire old entries lookups");
+    expect(all.length).toBeGreaterThan(1);
+    expect(all.every((r) => r.guess === true)).toBe(true);
+  });
+});
+
+describe("sieve find", () => {
+  beforeEach(async () => {
+    answers["src/store.ts"] = STORE_WORDS;
+    await startBg();
+  });
+  async function sieveFind(...args: string[]): Promise<{ code: number; out: string }> {
+    const config = loadConfig(project, env);
+    const cmd = await extensionCommand(config, "find");
+    expect(cmd?.extension).toBe("meaning");
+    const lines: string[] = [];
+    const code = await cmd!.run(args, { project, root: root(), config, print: (l) => lines.push(l) });
+    return { code, out: lines.join("\n") };
+  }
+
+  it("prints ranked results, each marked as a guess with its matched words", async () => {
+    const { code, out } = await sieveFind("memoize", "lookups");
+    expect(code).toBe(0);
+    expect(out).toMatch(/not an answer and not a recorded link/);
+    const first = out.split("\n").find((l) => l.startsWith("[guess]"));
+    expect(first).toMatch(/src\/store\.ts::keepFor \(lines 3-6\)/);
+    expect(first).toMatch(/matched: (memoize, lookups|lookups, memoize)/);
+  });
+
+  it("shows the number of results its setting says, and every one with --all", async () => {
+    settings({ meaning: { show: 1 } });
+    const some = await sieveFind("entries", "value", "shelf");
+    expect(some.out.split("\n").filter((l) => l.startsWith("[guess]"))).toHaveLength(1);
+    expect(some.out).toMatch(/--all shows every one/);
+    const all = await sieveFind("entries", "value", "shelf", "--all");
+    expect(all.out.split("\n").filter((l) => l.startsWith("[guess]")).length).toBeGreaterThan(1);
+    expect(all.out).not.toMatch(/--all shows/);
+  });
+
+  it("says it found nothing, and that this is not evidence that nothing exists", async () => {
+    const { code, out } = await sieveFind("zebra", "quantum");
+    expect(code).toBe(0);
+    expect(out).toMatch(/found nothing/i);
+    expect(out).toMatch(/not evidence that nothing exists/);
+    expect(out).not.toMatch(/\[guess\]/);
+  });
+});
+
+describe("answers", () => {
+  const input = { session: "S1", items: [{ id: "d-new00000", text: "Keep the lookup cache in Redis", quote: "keep the lookup cache in redis" }] };
+  beforeEach(() => {
+    bucket("decisions", [item("d-0ld00001", "Cache lookups in Redis"), item("d-0ld00002", "Use tabs for indentation"), item("d-new00000", "Keep the lookup cache in Redis")]);
+    bucket("goals_requirements", [item("g-0ld00003", "Lookups stay fast", { status: "active" })]);
+  });
+  const filed = async () => (await askExtensions(loadConfig(project, env), root(), "reading.filed", input))[0]!;
+
+  it("say which earlier items a new one may be the same as, with the shared words, never the item itself", async () => {
+    const said = await filed();
+    expect(said.extension).toBe("meaning");
+    const [answer] = said.answer as { id: string; related: { id: string; why: string }[] }[];
+    expect(answer!.id).toBe("d-new00000");
+    expect(answer!.related.map((r) => r.id)).toEqual(["d-0ld00001"]);
+    expect(answer!.related[0]!.why).toMatch(/lookup/);
+    expect(answer!.related[0]!.why).toMatch(/cache/);
+    expect(answer!.related[0]!.why).toMatch(/redis/i);
+  });
+
+  it("keep to the setting related_ratio", async () => {
+    settings({ meaning: { related_ratio: 0.99 } });
+    expect(await filed()).toMatchObject({ answer: [] });
+    settings({ meaning: { related_ratio: 0.1 } });
+    const [answer] = (await filed()).answer as { related: { id: string }[] }[];
+    expect(answer!.related.map((r) => r.id).sort()).toEqual(["d-0ld00001", "g-0ld00003"]);
+  });
+
+  it("answer meaning.search for other parts with the ranked results", async () => {
+    const [said] = await askExtensions(loadConfig(project, env), root(), "meaning.search", { question: "cache lookups", project });
+    expect((said!.answer as { id: string; guess: boolean }[])[0]).toMatchObject({ id: "d-0ld00001", guess: true });
+  });
+});
+
+describe("before an edit", () => {
+  beforeEach(async () => {
+    answers["src/store.ts"] = STORE_WORDS;
+    await startBg();
+  });
+  const inDropOld = { file_path: "", old_string: "let gone = 0;", new_string: "let gone = 1;" };
+  const at = (input: typeof inDropOld) => ({ ...input, file_path: join(project, "src/store.ts") });
+
+  it("offers bucket items that may be related, labelled as a guess, once per unit per session", async () => {
+    bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
+    const text = context(await pre("Edit", "e1", at(inDropOld)));
+    expect(text).toMatch(/possibly related \(a guess by word match, not a recorded link\)/);
+    expect(text).toContain("d-dddd4444");
+    expect(text).toContain("Drop expired entries");
+    expect(text).toContain("dropOld");
+    expect(await pre("Edit", "e2", at(inDropOld))).toEqual({});
+  });
+
+  it("stays quiet when no item passes the related_ratio rule", async () => {
+    bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
+    expect(await pre("Edit", "e1", at({ ...inDropOld, old_string: "shelf.set(key, value);", new_string: "shelf.set(key, value + '');" }))).toEqual({});
+  });
+
+  it("stays quiet where SemAtlas has an exact link for the code", async () => {
+    const when = "2026-11-21T10:00:00.000Z";
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Tidy dropOld\n\nShall I go ahead?", owner: "yes", at: when }] }));
+    await edit("e1", "src/store.ts", () => change("src/store.ts", "let gone = 0;", "let gone = 0; // tidy"));
+    bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
+    const first = context(await pre("Edit", "e2", at({ ...inDropOld, old_string: "return gone;", new_string: "return gone + 0;" })));
+    expect(first).toMatch(/carries approved work/);
+    expect(first).not.toMatch(/possibly related/);
+    expect(await pre("Edit", "e3", at({ ...inDropOld, old_string: "return gone;", new_string: "return gone + 0;" }))).toEqual({});
+  });
+
+  // On this repo's records, 38 of 93 files holding units carry a link on the file itself (a change outside any unit),
+  // often from unrelated work: such a link says the file changed under an item, not that this unit is governed by one.
+  it("still offers a guess for a unit with no link of its own when only the file carries one", async () => {
+    const when = "2026-11-21T10:00:00.000Z";
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Name the shelf\n\nShall I go ahead?", owner: "yes", at: when }] }));
+    await edit("e1", "src/store.ts", () => change("src/store.ts", "const shelf = new Map<string, string>();", "const shelf = new Map<string, string>(); // named"));
+    bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
+    const text = context(await pre("Edit", "e2", at(inDropOld)));
+    expect(text).toMatch(/carries approved work/); // SemAtlas brings the file's link
+    expect(text).toMatch(/possibly related[\s\S]*d-dddd4444/);
+  });
+});
+
+describe("its numbers", () => {
+  it("count units described and waiting, searches run, and guesses offered before edits", async () => {
+    answers["src/store.ts"] = (keys) => ({ ...STORE_WORDS(keys), keepFor: { does: "" } });
+    await startBg();
+    search(loadConfig(project, env), root(), project, "expire entries");
+    search(loadConfig(project, env), root(), project, "totals");
+    bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
+    await pre("Edit", "e1", { file_path: join(project, "src/store.ts"), old_string: "let gone = 0;", new_string: "let gone = 1;" });
+    const got = (await extensionMetrics(loadConfig(project, env), root())).meaning!;
+    expect(got.problem).toBeUndefined();
+    expect(Object.fromEntries(got.metrics.map((m) => [m.name, m.value]))).toEqual({
+      "units described": 2,
+      "units waiting for a description": 1,
+      "searches run": 2,
+      "guesses offered before edits": 1,
+    });
+    expect(got.metrics.every((m) => m.what)).toBe(true);
+  });
+});
+
+describe("the extension in Sieve's files", () => {
+  it("passes sieve check while on, and the core no longer knows a search-by-meaning switch", () => {
+    expect(checkConfig(project, env).problems).toEqual([]);
+    const core = JSON.parse(readFileSync(new URL("../config/settings.json", import.meta.url), "utf8"));
+    expect(core.atlas.search_by_meaning).toBeUndefined();
+    const own = JSON.parse(readFileSync(new URL("../extensions/meaning/config/settings.json", import.meta.url), "utf8"));
+    for (const key of Object.keys(own.meaning).filter((k) => k !== "what")) expect(own.meaning.what[key], key).toBeTruthy();
+  });
+
+  it("does nothing while switched off", async () => {
+    settings({ extensions: { meaning: { enabled: false } } });
+    await startBg();
+    expect(calls).toEqual([]);
+    expect(await extensionCommand(loadConfig(project, env), "find")).toBeNull();
+  });
+});

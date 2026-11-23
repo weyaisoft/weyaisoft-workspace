@@ -1,0 +1,212 @@
+/**
+ * Search by meaning (SemAtlas's method on Sieve's ids): BM25 over one index of four kinds of documents.
+ *
+ * - unit: its name, its path, its description (describe.ts) and the identifiers in its code as the file is now;
+ * - bucket item (every bucket the reading pass fills): its text, quote and reason, carrying the code its recorded links
+ *   tie it to (SemAtlas's exact chain: its read-back items -> changes -> code ids, codeFor);
+ * - recorded change: its action, its input, its files and the identifiers on its diff's added and removed lines,
+ *   carrying the units it touched;
+ * - linked commit: its subject and files.
+ *
+ * Test code ranks lower (`meaning.test_weight`): the reference's C10 named a test as where the work lives. Every result
+ * is a pointer marked as a guess (`guess: true`), never an answer or a link: SemAtlas's own ranking put the right unit
+ * first for only 3 of 11 questions (in the top five for 9), and word search can't reach every question. An empty
+ * result means unknown, never "nothing governs".
+ */
+import { appendFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import type { Config } from "../../config.js";
+import { codeFor, type Entry } from "../../atlas/map.js";
+import { readChanges, readLinks } from "../../parts/changes.js";
+import { itemId } from "../../parts/readback.js";
+import { loadBucket, READ_BUCKETS, type BucketItem } from "../../reading.js";
+import { currentUnits, loadStore, meaningDir, type Description } from "./describe.js";
+import { Bm25, settings, terms, tokens } from "./words.js";
+
+export interface Link {
+  id: string;
+  where: string;
+  /** The code is gone after that change, or is ambiguous or lost now. */
+  note?: string;
+}
+
+export interface Result {
+  kind: "unit" | "item" | "change" | "commit";
+  id: string;
+  score: number;
+  /** The question's words the document holds. */
+  matched: string[];
+  /** Where it points: path::name (lines) for a unit; its recorded code for an item; its files for a change or commit. */
+  where: string;
+  /** An item's text, a change's action, a commit's subject; a unit's description. */
+  text?: string;
+  bucket?: string;
+  status?: string;
+  links?: Link[];
+  test?: true;
+  /** Always: a pointer to look at, by word match, not an answer or a recorded link. */
+  guess: true;
+}
+
+interface Doc {
+  stems: string[];
+  test: boolean;
+  result: Omit<Result, "score" | "matched" | "guess">;
+}
+
+const unitWhere = (path: string, name: string, span: [number, number]) => `${path}::${name} (lines ${span[0]}-${span[1]})`;
+const entryWhere = (e: Entry) => (e.kind === "file" ? e.path : unitWhere(e.path, e.name, e.span));
+
+/** A description's words, for the index. */
+export const describedText = (d: Description | undefined) => (d ? [d.does, d.inputs, d.outputs, d.effects, ...d.names, ...d.questions].join("\n") : "");
+
+function unitDocs(c: Config, root: string, project: string): Doc[] {
+  const store = loadStore(root);
+  const docs: Doc[] = [];
+  for (const file of currentUnits(c, project, root).files) {
+    const lines = file.text.replace(/\r\n?/g, "\n").split("\n");
+    for (const u of file.units) {
+      const d = u.ids.map((id) => store.ids[id]).find(Boolean);
+      const code = lines.slice(u.span[0] - 1, u.span[1]).join("\n");
+      docs.push({
+        stems: [...tokens(c, u.name), ...tokens(c, file.path), ...tokens(c, describedText(d)), ...tokens(c, code)],
+        test: u.test,
+        result: { kind: "unit", id: u.ids[0]!, where: unitWhere(file.path, u.name, u.span), ...(d ? { text: d.does } : {}), ...(u.test ? { test: true as const } : {}) },
+      });
+    }
+  }
+  return docs;
+}
+
+/** A bucket item's words: its text, quote and reason. */
+export const itemText = (i: Pick<BucketItem, "text" | "quote" | "reason">) => [i.text, i.quote ?? "", i.reason ?? ""].join("\n");
+
+/**
+ * The bucket items as documents. With `withLinks`, each carries the code its recorded links tie it to, looked up once
+ * for all items (codeFor reads the whole map).
+ */
+export function itemDocs(c: Config, root: string, buckets: string[] = READ_BUCKETS, withLinks = true): (Doc & { item: BucketItem })[] {
+  const listed = buckets.flatMap((bucket) => loadBucket(root, bucket).map((item) => ({ bucket, item })));
+  const allTies = withLinks ? [...new Set(listed.flatMap(({ item }) => (item.readback_items ?? []).map((t) => t.id)))] : [];
+  const code = allTies.length ? codeFor(root, allTies) : [];
+  const docs: (Doc & { item: BucketItem })[] = [];
+  for (const { bucket, item } of listed) {
+    const ties = new Set((item.readback_items ?? []).map((t) => t.id));
+    const links = ties.size
+      ? code
+          .filter(({ refs }) => refs.some((r) => r.items.some((i) => ties.has(i.id ?? itemId(r.session, r.readback_at, i.number)))))
+          .map(({ id, entry }) => ({ id, where: entryWhere(entry), ...(entry.status !== "unit" ? { note: entry.status } : {}) }))
+      : [];
+    docs.push({
+      item,
+      stems: tokens(c, itemText(item)),
+      test: false,
+      result: {
+        kind: "item",
+        id: item.id,
+        bucket,
+        status: item.status,
+        text: item.text,
+        where: !withLinks ? "" : links.length ? `recorded link to ${links.map((l) => l.where).join("; ")}` : "no recorded link to code (unrecorded)",
+        ...(links.length ? { links } : {}),
+      },
+    });
+  }
+  return docs;
+}
+
+/** The added and removed lines of a diff (not its file headers). */
+const diffLines = (diff: string) =>
+  diff
+    .split("\n")
+    .filter((l) => /^[+-]/.test(l) && !/^(?:\+\+\+|---)(?: |$)/.test(l))
+    .map((l) => l.slice(1))
+    .join("\n");
+
+function changeDocs(c: Config, root: string): Doc[] {
+  return readChanges(root)
+    .filter((ch) => !ch.note && (ch.files?.length || ch.diff))
+    .map((ch) => {
+      const files = (ch.files ?? []).flatMap((f) => (f.from ? [f.from, f.path] : [f.path]));
+      const links = (ch.units ?? []).map((u) => ({ id: u.id, where: u.kind === "file" ? u.path : `${u.path}::${u.name}`, ...(u.gone ? { note: "gone after this change" } : {}) }));
+      return {
+        stems: tokens(c, [ch.action ?? "", ch.input ?? "", files.join("\n"), diffLines(ch.diff ?? "")].join("\n")),
+        test: false,
+        result: {
+          kind: "change" as const,
+          id: ch.id,
+          text: `${ch.tool} at ${ch.at}${ch.action ? `: ${ch.action}` : ""}`,
+          where: files.join(", "),
+          ...(links.length ? { links } : {}),
+        },
+      };
+    });
+}
+
+function commitDocs(c: Config, root: string): Doc[] {
+  return readLinks(root).map((l) => ({
+    stems: tokens(c, [l.subject, ...l.files].join("\n")),
+    test: false,
+    result: { kind: "commit" as const, id: l.commit, text: l.subject, where: l.files.join(", ") },
+  }));
+}
+
+function log(root: string, line: object): void {
+  try {
+    mkdirSync(meaningDir(root), { recursive: true });
+    appendFileSync(join(meaningDir(root), "log.jsonl"), `${JSON.stringify(line)}\n`);
+  } catch {
+    // the log is for the numbers; the search itself has its answer
+  }
+}
+
+/** Notes a guess offered before an edit, for the numbers. */
+export const logGuess = (root: string, line: object) => log(root, { at: new Date().toISOString(), type: "guess", ...line });
+
+/**
+ * Every document the question's words reach, best first, each a guess. `project` is where the units' files are read
+ * (without one, units aren't searched). Test code's score is multiplied by `meaning.test_weight`.
+ */
+export function search(c: Config, root: string, project: string, question: string): Result[] {
+  const s = settings(c);
+  const asked = terms(c, question);
+  const docs = [...unitDocs(c, root, project), ...itemDocs(c, root), ...changeDocs(c, root), ...commitDocs(c, root)];
+  const index = new Bm25(s.k1, s.b);
+  for (const d of docs) index.add(d.stems);
+  const results: Result[] = [];
+  docs.forEach((d, i) => {
+    const raw = index.score(i, asked.keys());
+    if (raw <= 0) return;
+    results.push({ ...d.result, score: raw * (d.test ? s.test_weight : 1), matched: index.shared(i, asked.keys()).map((t) => asked.get(t)!), guess: true });
+  });
+  results.sort((a, b) => b.score - a.score);
+  log(root, { at: new Date().toISOString(), type: "search", question, results: results.length });
+  return results;
+}
+
+/**
+ * For each new item, the earlier items (any bucket the reading pass fills) whose score for the new item's words is at
+ * least `meaning.related_ratio` of the new item's own score for them; never the item itself. `why` names the shared
+ * words.
+ */
+export function relatedItems(c: Config, root: string, fresh: { id: string; text: string; quote?: string }[]): { id: string; related: { id: string; why: string }[] }[] {
+  const s = settings(c);
+  const ids = new Set(fresh.map((f) => f.id));
+  const earlier = itemDocs(c, root, READ_BUCKETS, false).filter((d) => !ids.has(d.item.id));
+  const index = new Bm25(s.k1, s.b);
+  for (const d of earlier) index.add(d.stems);
+  const own = fresh.map((f) => index.add(tokens(c, itemText({ text: f.text, quote: f.quote }))));
+  const out: { id: string; related: { id: string; why: string }[] }[] = [];
+  fresh.forEach((f, n) => {
+    const asked = terms(c, itemText({ text: f.text, quote: f.quote }));
+    const self = index.score(own[n]!, asked.keys());
+    if (self <= 0) return;
+    const related = earlier
+      .map((d, i) => ({ d, score: index.score(i, asked.keys()), shared: index.shared(i, asked.keys()) }))
+      .filter((r) => r.score > 0 && r.score >= s.related_ratio * self)
+      .sort((a, b) => b.score - a.score)
+      .map((r) => ({ id: r.d.item.id, why: `shared words: ${r.shared.map((t) => asked.get(t)!).join(", ")}` }));
+    if (related.length) out.push({ id: f.id, related });
+  });
+  return out;
+}

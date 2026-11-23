@@ -8,6 +8,9 @@
     },
     "guards": {
       "enabled": true
+    },
+    "meaning": {
+      "enabled": true
     }
   },
   "guards": {

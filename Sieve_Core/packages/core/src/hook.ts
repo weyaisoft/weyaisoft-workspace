@@ -63,8 +63,8 @@ export interface Part {
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean, ctx: HookContext) => void;
   /** At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the agent. */
   onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<string | void>;
-  /** At SessionStart: text for the agent. */
-  onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
+  /** At SessionStart: text for the agent. A background part may call models (and so be async), as at Stop. */
+  onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
   /** At PreCompact: instructions for the compaction summary (written as plain text). */
   onPreCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
   /** At PostCompact, with the summary. */
@@ -310,7 +310,7 @@ export async function handle(
       } else if (event === "PostCompact" && part.onPostCompact) {
         part.onPostCompact(config, folder, input, ctx);
       } else if (event === "SessionStart" && part.onStart) {
-        const text = part.onStart(config, folder, input, ctx);
+        const text = await part.onStart(config, folder, input, ctx);
         if (text) texts.push(text);
       } else if (event === "Stop" && part.onStop) {
         const text = await part.onStop(config, folder, input, ctx);
