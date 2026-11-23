@@ -1121,7 +1121,10 @@ fn budget_table(out: &std::path::Path) {
             let (_, eval_heap) = heap_peak(|| evaluate(&image, &program, &inputs));
             let first = &evals[0];
             let check = json!({"refused": first.refused, "steps": first.steps, "peak_bytes": first.peak_bytes, "largest_value": first.largest_value});
-            let plan = json!({"kind": "evaluate", "image": image_path, "program": program, "inputs": {"at": AT, "ports": [[program, "in", true]]}, "check": check});
+            // These images need no measurement loader, so the browser's runtime opens them as the app does (Image::load),
+            // and its open is timed too: an image grows with its programs' size.
+            let plan = json!({"kind": "evaluate", "image": image_path, "past_ceilings": false, "program": program,
+                "inputs": {"at": AT, "ports": [[program, "in", true]]}, "check": check});
             write(&format!("plans/{case}-{n}.json"), &serde_json::to_vec(&plan).unwrap());
             push(json!({"case": case, "size": n, "load": at, "check": check, "image_bytes": bytes.len(),
                 "compile_ms": median_f(compiles.iter().map(|c| c.1).collect()), "compile_runs": compiles.iter().map(|c| c.1).collect::<Vec<_>>(),

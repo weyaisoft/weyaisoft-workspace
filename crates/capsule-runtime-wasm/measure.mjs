@@ -127,7 +127,10 @@ function budgets() {
   const count = (reports, state) => reports.filter(r => r.state === state).length
   function once(plan) {
     const call = instance(), image = load(plan.image), inputs = filled(plan.inputs)
-    const { session } = call({ op: 'open', image, locale: 'en-GB', past_ceilings: true }).reply
+    // A plan whose image needs no measurement loader says past_ceilings false, and is opened as the app opens it.
+    const opened = call({ op: 'open', image, locale: 'en-GB', past_ceilings: plan.past_ceilings !== false })
+    const { session } = opened.reply
+    const timed = result => ({ ...result, open_ms: opened.ms, open_grown: opened.grown })
     if (plan.kind === 'evaluate' || plan.kind === 'run') {
       inputs.unbudgeted = true
       const { reply, ms, grown } = plan.kind === 'run'
@@ -135,7 +138,7 @@ function budgets() {
         : call({ op: 'evaluate', session, program: plan.program, inputs })
       const refused = code(reply.failure) ?? (plan.kind === 'run' ? null : code(reply.outputs?.out))
       const steps = plan.kind === 'run' ? reply.steps.length : reply.nodes
-      return { check: { refused, steps, peak_bytes: reply.measured.peak_bytes, largest_value: reply.measured.largest_value }, ms, grown }
+      return timed({ check: { refused, steps, peak_bytes: reply.measured.peak_bytes, largest_value: reply.measured.largest_value }, ms, grown })
     }
     if (plan.kind === 'chain') {
       let chain = null, finished = 0, last = null, ms = 0, grown = 0
@@ -147,7 +150,7 @@ function budgets() {
         ms += r.ms
         grown += r.grown
       }
-      return { check: { finished, last }, ms, grown }
+      return timed({ check: { finished, last }, ms, grown })
     }
     if (plan.kind === 'queue') {
       const live = () => call({ op: 'live_run', session, script: plan.script, trigger: plan.trigger, inputs, tag: 'qa.button' })
@@ -168,7 +171,7 @@ function budgets() {
         left = r.reply.runs.length
       }
       const check = { first: count(first, 'waiting'), queued: count(reports, 'queued'), dropped: count(reports, 'dropped'), finished, left }
-      return { check, ms, drain_ms, grown }
+      return timed({ check, ms, drain_ms, grown })
     }
     if (plan.kind === 'wait') {
       call({ op: 'live_run', session, script: plan.script, trigger: plan.trigger, inputs, tag: 'qa.button' })
@@ -180,7 +183,7 @@ function budgets() {
         grown += r.grown
         report = r.reply.reports.at(-1)
       }
-      return { check: { state: report.state, failure: code(report.run?.failure), events: plan.n }, ms, last_ms, grown }
+      return timed({ check: { state: report.state, failure: code(report.run?.failure), events: plan.n }, ms, last_ms, grown })
     }
     throw new Error('no plan kind ' + plan.kind)
   }
@@ -193,7 +196,8 @@ function budgets() {
       return v.length ? v[Math.floor(v.length / 2)] : undefined
     }
     const result = { case: row.case, op: row.op, shape: row.shape, size: row.size, check: runs[0].check, ms: median('ms'),
-      ms_runs: runs.map(r => r.ms), drain_ms: median('drain_ms'), last_ms: median('last_ms'), grown_bytes: Math.max(...runs.map(r => r.grown)) }
+      ms_runs: runs.map(r => r.ms), drain_ms: median('drain_ms'), last_ms: median('last_ms'), grown_bytes: Math.max(...runs.map(r => r.grown)),
+      open_ms: median('open_ms'), open_grown_bytes: Math.max(...runs.map(r => r.open_grown)) }
     const want = JSON.stringify(sorted(plan.check))
     for (const r of runs) {
       const got = JSON.stringify(sorted(r.check))
