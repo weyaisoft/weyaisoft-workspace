@@ -95,10 +95,9 @@ pub(super) fn resolved(w: &World, v: &Value) -> Value {
 /// platform.settings resolves them again from what the catalogue names. A checked state carries it with the tables.
 pub(super) const NAMED: &str = "limit.named";
 
-/// The catalogue's signatures (ops, events and effects) with every named limit replaced by its world value, so the
-/// ports every capsule takes from them, and the image's, carry numbers. Each is resolved from the signature as written
-/// (NAMED), so it can run again whenever platform.settings changes.
-pub(super) fn resolve_catalogue(w: &mut World) {
+/// Puts back each catalogue signature as written (NAMED), so the named limits its ports carry are names again: how the
+/// widening of issue 985 reads a port's bound as it must be written (widen.rs).
+pub(super) fn as_written(w: &mut World) {
     let written: Vec<(String, super::Entry)> = w.tables.get(NAMED)
         .map(|t| t.iter().map(|(key, e)| (key.clone(), e.clone())).collect()).unwrap_or_default();
     for (key, e) in written {
@@ -107,6 +106,13 @@ pub(super) fn resolve_catalogue(w: &mut World) {
             table.insert(id.to_string(), e);
         }
     }
+}
+
+/// The catalogue's signatures (ops, events and effects) with every named limit replaced by its world value, so the
+/// ports every capsule takes from them, and the image's, carry numbers. Each is resolved from the signature as written
+/// (NAMED), so it can run again whenever platform.settings changes.
+pub(super) fn resolve_catalogue(w: &mut World) {
+    as_written(w);
     for kind in ["op", "event", "effect"] {
         if !w.tables.contains_key(kind) {
             continue;

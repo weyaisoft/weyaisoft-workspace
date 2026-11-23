@@ -45,6 +45,8 @@ mod matrix;
 mod incremental;
 #[path = "limits.rs"]
 mod limits;
+#[path = "widen.rs"]
+pub(crate) mod widen;
 pub(crate) use matrix::generate as matrix;
 #[derive(Default)]
 pub(crate) struct CheckCache {
@@ -75,6 +77,8 @@ pub(crate) struct CheckCache {
     dependency_literals: BTreeMap<String, BTreeSet<String>>,
     default_literals: BTreeSet<String>,
     type_literals: BTreeMap<String, BTreeSet<String>>,
+    /// Issue 985: while Some, a world check that refuses a join leaves here the raises that answer it (widen.rs).
+    pub(crate) widen: Option<Vec<widen::Raise>>,
 }
 pub(crate) struct Accepted {
     world: World,
@@ -2248,6 +2252,14 @@ pub fn check(
                     }
                 }
             }
+        }
+    }
+    // Issue 985: when a phase refuses, the raises that make every join in the world fit, for widen_documents.
+    if let (Some(raises), Some(_)) = (cache.widen.as_mut(), base_typed.as_ref()) {
+        let refused = [&type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors]
+            .iter().any(|e| !e.is_empty());
+        if refused && errors.is_empty() {
+            *raises = widen::plan(&w, schemas);
         }
     }
     let ready = shape_sound && unchanged && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());

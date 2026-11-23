@@ -1141,7 +1141,7 @@ fn value_inner(
     Ok(())
 }
 
-fn declared(w: &World, c: &Value) -> Vec<Value> {
+pub(super) fn declared(w: &World, c: &Value) -> Vec<Value> {
     w.get("type", s(&c["type"]["id"]))
         .into_iter()
         .flat_map(|t| list(&t["ports"]).iter())
@@ -1260,34 +1260,37 @@ pub(crate) fn scaled_unit(f: &str, a: Option<&str>, b: Option<&str>) -> Option<O
         _ => None,
     }
 }
-fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
+/// Whether a signature port applies to this capsule's op: each of its only_when params has the value it names, or one of
+/// the values it lists.
+pub(super) fn applies(o: &Value, p: &Value) -> bool {
+    entries(&p["only_when"]).all(|(k, v)| {
+        let mut at = o;
+        for key in k.split('.') {
+            at = &at[key];
+        }
+        if at.is_null() && o["name"] == "branch" && k == "kind" {
+            return v == "boolean";
+        }
+        let text = if let Some(s) = at.as_str() {
+            s.to_string()
+        } else {
+            at.to_string()
+        };
+        // One value, or any of a list of them (core 28: list's fn picks its ports).
+        match v.as_array() {
+            Some(any) => any.iter().any(|v| s(v) == text),
+            None => s(v) == text,
+        }
+    })
+}
+pub(super) fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
     let from = &e["ports_from"];
     if from["source"] == "interface" {
         return None;
     }
     let mut own: Vec<Value> = list(&e["ports"])
         .iter()
-        .filter(|p| {
-            entries(&p["only_when"]).all(|(k, v)| {
-                let mut at = o;
-                for key in k.split('.') {
-                    at = &at[key];
-                }
-                if at.is_null() && o["name"] == "branch" && k == "kind" {
-                    return v == "boolean";
-                }
-                let text = if let Some(s) = at.as_str() {
-                    s.to_string()
-                } else {
-                    at.to_string()
-                };
-                // One value, or any of a list of them (core 28: list's fn picks its ports).
-                match v.as_array() {
-                    Some(any) => any.iter().any(|v| s(v) == text),
-                    None => s(v) == text,
-                }
-            })
-        })
+        .filter(|p| applies(o, p))
         .map(|p| {
             let mut p = p.clone();
             if let Some(from) = p["type"]["from"].as_str() {
@@ -1312,7 +1315,7 @@ fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
     own.extend(extra);
     Some(own)
 }
-fn ports(
+pub(super) fn ports(
     w: &World,
     schemas: &Schemas,
     c: &Value,
@@ -1435,7 +1438,8 @@ fn ports(
             if let Some(previous) = bound.get(v) {
                 // Under scale_when (math's mul and div, V8) the ports share a kind; their units follow the scale rule,
                 // checked below once every port is seen.
-                let shared = if scaling(e, &o, v) { previous["kind"] == vt["kind"] } else { same_type(previous, vt) };
+                let resolved = |t: &Value| super::limits::resolved(w, t);
+                let shared = if scaling(e, &o, v) { previous["kind"] == vt["kind"] } else { same_type(&resolved(previous), &resolved(vt)) };
                 if !shared {
                     issue(
                         errors,
@@ -1472,7 +1476,8 @@ fn ports(
                     );
                 }
             }
-        } else if !t.is_null() && !same_type(t, &super::limits::resolved(w, &d["value_type"])) {
+        // Both sides by world value: a type an op's own value_type gives (a variable's, a record's) may name a limit too.
+        } else if !t.is_null() && !same_type(&super::limits::resolved(w, t), &super::limits::resolved(w, &d["value_type"])) {
             issue(
                 errors,
                 "T_PORT_TYPE",
@@ -1571,7 +1576,7 @@ fn ports(
     result
 }
 /// Whether a type variable's ports follow the scale rule on this capsule's op (its scale_when names the op's param value).
-fn scaling(e: &Value, o: &Value, v: &str) -> bool {
+pub(super) fn scaling(e: &Value, o: &Value, v: &str) -> bool {
     let when = &e["type_vars"][v]["scale_when"];
     when.is_object() && list(&when["values"]).contains(&o[s(&when["param"])])
 }
@@ -2258,7 +2263,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                             !iface.iter().any(|p| {
                                 s(&p["name"]) == *n
                                     && s(&p["direction"]) == *d
-                                    && same_type(&p["value_type"], t)
+                                    && same_type(&super::limits::resolved(w, &p["value_type"]), &super::limits::resolved(w, t))
                                     && p["many"] != true
                             })
                         })

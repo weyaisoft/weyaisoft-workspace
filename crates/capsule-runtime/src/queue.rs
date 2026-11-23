@@ -107,8 +107,8 @@ impl Queue {
             None => request,
         };
         let action = match self.policy { Policy::Refuse => "refused", _ => "dropped" };
-        // Runtime reasons are clipped to 200 characters. Put the trigger first so even a 160-character ID is
-        // retained in full; the separate request ID remains available if the rest of the reason is clipped.
+        // Runtime reasons are clipped to data.text_bytes's ceiling. Put the trigger first so even a long ID is retained
+        // in full; the separate request ID remains available if the rest of the reason is clipped.
         self.overflows.push((dropped.id, Runtime::error("queue_full",
             format!("trigger {} was {action} (request {})", dropped.trigger, dropped.id))));
     }

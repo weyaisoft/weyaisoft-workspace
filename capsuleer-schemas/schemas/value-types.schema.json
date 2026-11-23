@@ -582,8 +582,8 @@
               "const": "unknown"
             },
             "reason": {
-              "type": "string",
-              "maxLength": 200
+              "description": "Why it is unknown: at most the world's data.text_bytes in bytes, which an error_reason port names (core 36, issue 985); the runtime cuts a longer one and says so.",
+              "type": "string"
             }
           }
         },
@@ -604,9 +604,9 @@
               "$ref": "#/$defs/Token"
             },
             "reason": {
+              "description": "Why it failed: at most the world's data.text_bytes in bytes, which an error_reason port names (core 36, issue 985); the runtime cuts a longer one and says so.",
               "type": "string",
-              "minLength": 1,
-              "maxLength": 200
+              "minLength": 1
             }
           }
         }

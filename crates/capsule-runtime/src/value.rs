@@ -343,7 +343,6 @@ impl Runtime {
         }
     }
 }
-/// Reasons are at most 200 characters, as the Runtime value type allows.
 /// Why a value doesn't conform to its descriptor, with the catalogued code a run gives it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fault {
@@ -422,15 +421,23 @@ pub(crate) fn runtime_shape(r: &Runtime) -> Result<(), String> {
 pub(crate) fn owned_text(def: &str, what: &str, text: &str) -> Result<(), Fault> {
     owned(VALUE_TYPES, def, &Json::String(text.into())).map_err(|e| Fault::malformed(format!("{what} {text:?} is not a {def}: {e}")))
 }
-/// The most characters a run-time value's reason holds: value-types.schema.json's unknown and error reason maxLength,
-/// which an error_reason port copies (survey D12; naming data.text_bytes there is issue 985).
-const REASON_CHARS: usize = 200;
-/// A reason within REASON_CHARS: one longer is cut at a character and says so (REQ-0010 point 4), never cut silently.
+/// A run-time value's reason within the top of data.text_bytes's range in the shipped setting catalogue, which no
+/// world's value is above (survey D12, issue 985: the reason's own 200 is gone). One longer is cut at a character and
+/// says so (REQ-0010 point 4), never cut silently. An error_reason port then carries it within the world's value
+/// (reason_on).
 fn clip(text: String) -> String {
-    if text.chars().count() <= REASON_CHARS { return text; }
-    let note = format!(" … (cut at {REASON_CHARS} characters)");
-    let keep = REASON_CHARS - note.chars().count();
-    text.chars().take(keep).collect::<String>() + &note
+    match crate::ceiling("data.text_bytes") {
+        Some(most) => crate::files::reason_within(text, most as usize),
+        None => text,
+    }
+}
+/// A reason as an error_reason port carries it: within the port's max_bytes, which names data.text_bytes (core 36), so
+/// the world's value.
+pub(crate) fn reason_on(ports: &[crate::Port], reason: String) -> String {
+    match ports.iter().find(|p| p.name == "error_reason").and_then(|p| size_bound(&p.value_type, "max_bytes")) {
+        Some(most) => crate::files::reason_within(reason, most as usize),
+        None => reason,
+    }
 }
 
 fn kind(vt: &Json) -> &str {

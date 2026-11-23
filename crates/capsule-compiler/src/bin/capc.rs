@@ -30,16 +30,20 @@ fn main() {
     let manual = command.as_deref() == Some("manual");
     // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 IMP-0008 REQ-0025 REQ-0026
     let corpus = command.as_deref() == Some("corpus");
+    // trace: REQ-0010 ARC-0007
+    let widen = command.as_deref() == Some("widen");
+    let mut write = false;
     let mut matrix_check = false;
     let mut output = None;
-    if command.as_deref() != Some("check") && !batch && !emit && !matrix && !manual && !corpus {
-        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc manual [--check] --output FILE [--schemas DIR] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)\n       capc matrix [--check] [--schemas DIR] [--output DIR] (DIR defaults to the schemas' matrix folder)\n       capc corpus [--schemas DIR] (the valid examples pass; each refused one gives the refusal examples/expect-capc.json pins)");
+    if command.as_deref() != Some("check") && !batch && !emit && !matrix && !manual && !corpus && !widen {
+        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc manual [--check] --output FILE [--schemas DIR] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)\n       capc matrix [--check] [--schemas DIR] [--output DIR] (DIR defaults to the schemas' matrix folder)\n       capc corpus [--schemas DIR] (the valid examples pass; each refused one gives the refusal examples/expect-capc.json pins)\n       capc widen [--write] [--schemas DIR] [FILE ...] (widens the documents joined to a wider port, issue 985; --write rewrites their files)");
         std::process::exit(2)
     }
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--output" if emit || matrix || manual => output = Some(std::path::PathBuf::from(argument(&mut args, "--output"))),
             "--check" if matrix || manual => matrix_check = true,
+            "--write" if widen => write = true,
             "--schemas" => options.root = argument(&mut args, "--schemas").into(),
             "--world-revision" => {
                 let value = argument(&mut args, "--world-revision");
@@ -62,6 +66,27 @@ fn main() {
                 std::process::exit(2)
             }
             _ => options.inputs.push(arg.into()),
+        }
+    }
+    if widen {
+        match capsule_compiler::widen_files(&options, write) {
+            Ok((widened, written, checks)) => {
+                for id in &widened {
+                    println!("widened {id}");
+                }
+                for path in &written {
+                    println!("wrote {}", path.display());
+                }
+                println!("PASS widen: {} capsules widened in {checks} checks, {} files written", widened.len(), written.len());
+                return;
+            }
+            Err(report) => {
+                for refusal in &report.refusals {
+                    println!("{}", refusal.json());
+                }
+                eprintln!("unchecked phases: {}", report.skipped.join(", "));
+                std::process::exit(1)
+            }
         }
     }
     if manual {

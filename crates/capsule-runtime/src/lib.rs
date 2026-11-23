@@ -1078,10 +1078,14 @@ fn admit(vt: &Json, input: &Input) -> Runtime {
             Ok(()) => Runtime::Known(v.clone()),
             Err(f) => Runtime::error(f.code, format!("doesn't match the declared type: {}", f.reason)),
         },
-        // A host's unknown or error is value-types' Runtime: a reason of at most 200 characters, an error's code a
-        // Token and its reason not empty. One that isn't is malformed, not passed on.
+        // A host's unknown or error is value-types' Runtime: an error's code a Token and its reason not empty. One that
+        // isn't is malformed, not passed on. Its reason is held within data.text_bytes's ceiling, as the runtime's own are.
         Input::Value(other) => match value::runtime_shape(other) {
-            Ok(()) => other.clone(),
+            Ok(()) => match other {
+                Runtime::Unknown(reason) => Runtime::unknown(reason.clone()),
+                Runtime::Error { code, reason } => Runtime::error(code, reason.clone()),
+                known => known.clone(),
+            },
             Err(e) => Runtime::error(value::PARSE_FAILED, format!("not a run-time value: {e}")),
         },
     }
@@ -1244,7 +1248,7 @@ fn call_outputs(c: &Capsule, component: &Capsule, runs: Vec<Outs>, failure: Opti
     let mut outs = Outs::new();
     for (port, part) in [("error_code", 0), ("error_reason", 1)] {
         outs.insert(port.into(), failure.as_ref().map_or_else(|| Runtime::unknown("the component didn't fail"),
-            |f| Runtime::Known(Value::Text(if part == 0 { f.0.clone() } else { f.1.clone() }))));
+            |f| Runtime::Known(Value::Text(if part == 0 { f.0.clone() } else { value::reason_on(&c.ports, f.1.clone()) }))));
     }
     for p in component.ports.iter().filter(|p| !p.input) {
         let missing = || Runtime::unknown(format!("{} gave no {}", s(&c.op["component"]), p.name));

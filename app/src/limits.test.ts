@@ -22,10 +22,11 @@ test("a limit's world value is platform.settings's own, else the catalogue defau
 })
 
 test('the typed text and layout relations bounds are the core catalogue\'s, read from it', () => {
-  // core 35: input.text's value is at most 1,024 bytes and layout.box carries at most 1,024 relations, the numbers
-  // entries.ts and spatial.ts copied before.
-  expect(typedTextBytes(undefined)).toBe(1024)
-  expect(relationsBound(undefined)).toBe(1024)
+  // core 36 (issue 985): input.text's value names data.text_bytes and layout.box's relations data.list_items, so each
+  // is the world's value: the catalogue default (16,384 and 2,499) with no platform.settings value, else that value.
+  expect(typedTextBytes(undefined)).toBe(16384)
+  expect(relationsBound(undefined)).toBe(2499)
+  expect(relationsBound(image({ own: { value: 3000 } }))).toBe(3000)
   expect(refusal({ kind: 'text' }, 'abcd', 4)).toBeUndefined()
   expect(refusal({ kind: 'text' }, 'abcde', 4)).toBe('too_long')
 })
@@ -38,9 +39,12 @@ test('a folder holding more files than data.folder_files lists the first by name
   expect((await listFolder(folder as never, 3)).cut).toBe(false)
 })
 
-test("a save's reason past its bound is cut and says so", () => {
-  expect(reasonOf('short')).toBe('short')
-  const cut = reasonOf('x'.repeat(500))
-  expect([...cut].length).toBeLessThanOrEqual(200)
-  expect(cut).toMatch(/ … \(cut at 200 characters\)$/)
+test("a save's reason past the world's data.text_bytes is cut and says so", () => {
+  // issue 985: the reason's own 200 is gone; data.text_bytes bounds it, in bytes.
+  const most = worldLimit(undefined, 'data.text_bytes')
+  expect(reasonOf('short', most)).toBe('short')
+  expect(reasonOf('x'.repeat(500), most)).toBe('x'.repeat(500))
+  const cut = reasonOf('é'.repeat(300), 200)
+  expect(new TextEncoder().encode(cut).length).toBeLessThanOrEqual(200)
+  expect(cut).toMatch(/^é+ … \(cut at 200 bytes\)$/)
 })
