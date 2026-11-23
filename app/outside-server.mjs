@@ -17,19 +17,19 @@
 import { spawn } from 'node:child_process'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { call, Refused, secretState, setSecret, type Options, type Store, type Vault } from './outside-calls'
+import { call, Refused, secretState, setSecret } from './outside-calls.ts'
 
 const VAULT = fileURLToPath(new URL('../scripts/os_vault.py', import.meta.url))
 
 /** The store's functions over Convex's HTTP API with its access key, the key cut out of any reason it gives. */
-export function httpStore(server: string, key: string, fetcher: typeof fetch = fetch): Store {
-  const call = async (kind: string, name: string, args: Record<string, unknown>) => {
+/** @returns {import('./outside-calls.ts').Store} */
+export function httpStore(server, key, fetcher = fetch) {
+  const call = async (kind, name, args) => {
     const response = await fetcher(`${server}/api/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: `store:${name}`, args: [{ ...args, key }], format: 'json' }) })
-    const reply = await response.json() as { status: string; value?: unknown; errorData?: unknown; errorMessage?: string }
+    const reply = await response.json()
     if (reply.status === 'success') return reply.value
     throw new Error(JSON.stringify(reply.errorData ?? reply.errorMessage ?? `store:${name} answered HTTP ${response.status}`).replaceAll(key, '<access key>'))
   }
@@ -37,17 +37,18 @@ export function httpStore(server: string, key: string, fetcher: typeof fetch = f
 }
 
 /** scripts/os_vault.py, run hidden, the value only on its standard input and output. */
-export function osVault(python: string, folder: string): Vault {
-  const run = (args: string[], input = '') => new Promise<{ code: number; out: string; err: string }>((done, failed) => {
+/** @returns {import('./outside-calls.ts').Vault} */
+export function osVault(python, folder) {
+  const run = (args, input = '') => new Promise((done, failed) => {
     const child = spawn(python, ['-I', VAULT, ...args], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] })
-    const out: Buffer[] = [], err: Buffer[] = []
+    const out = [], err = []
     child.stdout.on('data', chunk => out.push(chunk))
     child.stderr.on('data', chunk => err.push(chunk))
     child.on('error', failed)
     child.on('close', code => done({ code: code ?? 1, out: Buffer.concat(out).toString('utf8'), err: Buffer.concat(err).toString('utf8').trim() }))
     child.stdin.end(input, 'utf8')
   })
-  const failed = (what: string, err: string) => new Error(`${what}: ${err || 'the key store refused it'}`)
+  const failed = (what, err) => new Error(`${what}: ${err || 'the key store refused it'}`)
   return {
     async set(handle, revision, value) {
       const ran = await run(['set', folder, handle, String(revision)], value)
@@ -62,13 +63,14 @@ export function osVault(python: string, folder: string): Vault {
     async has(handle) {
       const ran = await run(['has', folder, handle])
       if (ran.code !== 0) throw failed('The key store couldn\'t be read', ran.err)
-      return (JSON.parse(ran.out) as { revision: number | null }).revision
+      return JSON.parse(ran.out).revision
     },
   }
 }
 
 /** The handler's options from the environment scripts/cas.py starts Vite with, or undefined when it didn't. */
-export function fromEnvironment(env: NodeJS.ProcessEnv = process.env): Options | undefined {
+/** @returns {import('./outside-calls.ts').Options | undefined} */
+export function fromEnvironment(env = process.env) {
   const { CAS_STORE_URL: server, VITE_CAS_STORE_KEY: key, CAS_SECRETS_DIR: folder } = env
   if (!server || !key || !folder) return undefined
   const python = env.CAS_PYTHON && (process.platform === 'win32' || !existsSync('/usr/bin/python3')) ? env.CAS_PYTHON : '/usr/bin/python3'
@@ -78,14 +80,14 @@ export function fromEnvironment(env: NodeJS.ProcessEnv = process.env): Options |
   }
 }
 
-async function bodyOf(request: IncomingMessage): Promise<Record<string, unknown>> {
-  const chunks: Buffer[] = []
-  for await (const chunk of request) chunks.push(chunk as Buffer)
+async function bodyOf(request) {
+  const chunks = []
+  for await (const chunk of request) chunks.push(chunk)
   const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Refused('The request is a JSON object.', 400)
   return parsed
 }
-const send = (response: ServerResponse, status: number, value: unknown) => {
+const send = (response, status, value) => {
   response.statusCode = status
   response.setHeader('Content-Type', 'application/json')
   response.setHeader('Cache-Control', 'no-store')
@@ -93,8 +95,8 @@ const send = (response: ServerResponse, status: number, value: unknown) => {
 }
 
 /** The middleware: answers /__cas/call and /__cas/secret, passing anything else on. */
-export function outsideMiddleware(options: Options | undefined, key: string | undefined) {
-  return async (request: IncomingMessage, response: ServerResponse, next: () => void) => {
+export function outsideMiddleware(options, key) {
+  return async (request, response, next) => {
     const url = new URL(request.url ?? '/', 'http://x')
     if (url.pathname !== '/__cas/call' && url.pathname !== '/__cas/secret') return next()
     try {
@@ -116,15 +118,15 @@ export function outsideMiddleware(options: Options | undefined, key: string | un
       const who = typeof body.profile === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(body.profile) ? body.profile : undefined
       if (!who) throw new Refused('Name the profile.', 400)
       if (url.pathname === '/__cas/call') {
-        if (!Number.isSafeInteger(body.request) || (body.request as number) < 1) throw new Refused('Name the request.', 400)
-        return send(response, 200, await call(options, who, body.request as number))
+        if (!Number.isSafeInteger(body.request) || body.request < 1) throw new Refused('Name the request.', 400)
+        return send(response, 200, await call(options, who, body.request))
       }
       if (typeof body.capsule !== 'string' || !Number.isSafeInteger(body.revision) || typeof body.value !== 'string')
         throw new Refused('Name the secret capsule, its revision and its value.', 400)
-      return send(response, 200, await setSecret(options, who, body.capsule, body.revision as number, body.value))
+      return send(response, 200, await setSecret(options, who, body.capsule, body.revision, body.value))
     } catch (error) {
       // A refusal or failure says what failed; none carries a value (outside-calls.ts withholds the secret's).
-      return send(response, error instanceof Refused ? error.status : 500, { refused: (error as Error).message })
+      return send(response, error instanceof Refused ? error.status : 500, { refused: error.message })
     }
   }
 }
@@ -133,7 +135,7 @@ export function outsideMiddleware(options: Options | undefined, key: string | un
 export function outsideCalls() {
   return {
     name: 'cas-outside-calls',
-    configureServer(server: { middlewares: { use(handler: ReturnType<typeof outsideMiddleware>): void } }) {
+    configureServer(server) {
       server.middlewares.use(outsideMiddleware(fromEnvironment(), process.env.VITE_CAS_STORE_KEY))
     },
   }

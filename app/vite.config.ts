@@ -4,7 +4,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { registryCheck } from './src/registry-check'
 // REQ-0013: the local handler for outside calls and secrets (outside-server.ts).
-import { outsideCalls } from './outside-server'
+import { outsideCalls } from './outside-server.mjs'
 
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0032 TST-0016
 // Keep real timers away from builds and browsers; real-timer units run one file at a time while fast units stay parallel.

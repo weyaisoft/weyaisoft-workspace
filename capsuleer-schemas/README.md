@@ -1175,6 +1175,10 @@ FILE ...` rewrote the shipped worlds' documents this way, and a store's core ado
 system revision, listing them (`widened`) in its outcome and log
 ([core_adoption.rs](../crates/capsule-store/tests/core_adoption.rs), from a store at main's core 35).
 
+Core 37 (REQ-0013) adds the outside call actions `call_web` and `call_web_with_secret` with the schema's new
+`answers`, the agent tool's `add_secret` and `add_call` change actions and the `call_failed` error; it removes and
+narrows nothing, so a store adopts it as it is. [Outside calls](#outside-calls-req-0013-core-37) says what they do.
+
 A store holding an older catalogue adopts core 35 after its catalogue step, since core 35's group policy names catalogue
 15's settings: the dev store's refresh tries the core first and, refused while a step is due, steps the catalogue and
 then adopts it. [core_adoption.rs](../crates/capsule-store/tests/core_adoption.rs) proves it on a store holding main's
@@ -1597,8 +1601,9 @@ relaxation stand, and there the record fails closed: redacted, no handle, and it
 (`old_traces_fail_closed`). capc's types phase (`secret_record`) applies the same
 rule to today's traces, and refuses unresolved provenance near a secret on older traces (`T_SECRET_UNRESOLVED`); the rest of an older trace's acceptance is unported in capc. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
 resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
-secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
-connectors (REQ-0052).
+secret type and the actions' parameters only. The value itself is kept encrypted by the operating system's key store
+and unwrapped only by the local handler at the moment of an outside call (REQ-0013, below); other connectors come
+with REQ-0052.
 
 [secrets.json](examples/valid/secrets.json) wires a secret capsule to an effect that declares it, and
 [secret-trace.json](examples/valid/secret-trace.json) records a run of it that shows only the handle.
@@ -1607,6 +1612,35 @@ the effect its secret lists, and [secret-uses-trace.json](examples/valid/secret-
 use's secret at its effect. The refused `secret-*.json` examples cover each leak path: read, format, compare,
 convert, log (a trace recording the value), text (a test fixing the value as text), an undeclared effect, and one
 use's secret wired to the other use's effect (secret-use-crossed.json).
+
+### Outside calls (REQ-0013, core 37)
+
+Core 37 adds two effect actions on the `request` handler: `call_web` (method, address, optional headers and body) and
+`call_web_with_secret` (the same, plus a `web_credential` secret and the header that carries it; an optional port
+can't hold a secret, so the secret call is its own action). Both need approval, wait at most `request_lifetime_ms`,
+and declare `answers`: the step outputs (`status`, `reply_headers`, `reply_body`) their handler gives back. The
+schema's `EffectAction.answers` is new with them. An effect step taking an action with `answers` makes the live run
+wait at that step until the answer or a failure comes back (`live_complete` in the runtime); a failure carries a core
+error (`not_approved` when refused, `call_failed` when it couldn't be made) and leaves through the step's catch exit,
+as any failed step does. A command can't request an answering action, since nothing would wait for its answer.
+
+The call waits as the profile's request in the store, on the path a file save takes, with its port values; a secret
+port's value is its handle (`{"secret": {"capsule", "revision"}}`, naming a capsule whose op is `secret`), never a
+value. The platform's `cas.web_call` dialog (`placement.target` `web_call`) shows it: what it calls, the headers and
+body, the secret by name. Its value field is an `input` with the new `masked` prop (a password field), which capc
+allows only for a text input inside a dialog capsule (`T_INPUT_MASKED`). The value goes from that field to the local
+handler beside the store (`app/outside-calls.ts`), which keeps it in the operating system's key store (DPAPI on
+Windows, the Secret Service on Linux, `scripts/os_vault.py`) under the secret's handle and never in the store, an
+image or a file in the repository. Approve has that handler unwrap the value, send the call and record the use (who,
+which request, method, address and header, never the value) in the store's data folder; the answer's copies of the
+value, if a server echoes it, come back withheld. Replacing a set value is a rotation: the value is kept for the
+next revision and one change set raises the secret capsule to it, so History shows the rotation and never the value.
+
+[outside-call.json](examples/valid/outside-call.json) calls a weather service with its key in a header, keeps the
+answer and keeps why when the call is refused or fails. Refused: [outside-call-unapproved.json](examples/invalid/outside-call-unapproved.json)
+drops the approval the action needs (`L_APPROVAL`), [outside-call-secret-as-text.json](examples/invalid/outside-call-secret-as-text.json)
+wires a text constant into the secret port (`L_SECRET_WIRE`), and [input-masked-outside-dialog.json](examples/invalid/input-masked-outside-dialog.json)
+puts a masked field on a page (`T_INPUT_MASKED`).
 
 The `log(level, message_key)` step has no value ports and writes only to the run
 trace, exiting through `next`, `catch` or `finally`. Levels come from core.json's

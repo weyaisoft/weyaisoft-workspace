@@ -379,6 +379,25 @@ fn words_since_15() -> Vec<String> {
     }
     keys
 }
+/// A document as a store from before core 37 (REQ-0013) held it, or None when it came with core 37: the outside call
+/// example, the agent's add_secret and add_call tools (and their words), and error-handling.json's call_failed rule all
+/// name what core 37 added, so an older core refuses them.
+fn before_37(path: &str, text: &str) -> Option<String> {
+    let tool = |p: &str| p.contains("agent.claude.tools.add_secret") || p.contains("agent.claude.tools.add_call");
+    if path.ends_with("examples/valid/outside-call.json") || tool(path) { return None }
+    if path.ends_with("examples/valid/error-handling.json") {
+        let mut doc: Value = serde_json::from_str(text).unwrap();
+        doc["capsules"].as_array_mut().unwrap().retain(|c| c["id"] != "errorcases.failure.call_failed");
+        doc["text"].as_object_mut().unwrap().retain(|k, _| !k.contains("call_failed"));
+        return Some(doc.to_string());
+    }
+    if path.ends_with("packages/agent/text.en-GB.json") {
+        let mut doc: Value = serde_json::from_str(text).unwrap();
+        doc["entries"].as_object_mut().unwrap().retain(|k, _| !tool(k));
+        return Some(doc.to_string());
+    }
+    Some(text.to_string())
+}
 /// packages/agent's documents as main shipped them before core 35 (8b59af7f): change_variable's own value input 16,384
 /// bytes, where the shipped package names logic.value_bytes.
 fn agent_before_35() -> Vec<(String, String)> {
@@ -392,8 +411,8 @@ fn agent_before_35() -> Vec<(String, String)> {
             assert_eq!(doc["ports"][1]["value_type"]["of"]["max_bytes"], json!({"limit": "logic.value_bytes"}));
             doc["ports"][1]["value_type"]["of"]["max_bytes"] = json!(16384);
         }
-        (name, doc.to_string())
-    }).collect()
+        before_37(&name, &doc.to_string()).map(|text| (name, text))
+    }).flatten().collect()
 }
 /// A store as main left it before REQ-0010 step 3 (8b59af7f): core 34 (tests/fixtures/core-34.json, main's core.json),
 /// setting catalogue 14 (the release, its ledger and words, no migration to 15), the schema examples and the agent
@@ -437,8 +456,8 @@ fn before_35_with(held: Vec<(String, String)>) -> MemoryStore {
         } else {
             t.to_string()
         };
-        (n.to_string(), text)
-    }).collect();
+        before_37(&path, &text).map(|text| (n.to_string(), text))
+    }).flatten().collect();
     sources.extend(agent_before_35());
     sources.extend(held);
     let mut store = MemoryStore::default();
@@ -537,8 +556,8 @@ fn demo_at_35() -> MemoryStore {
         let path = n.replace('\\', "/");
         let text = if path.ends_with("catalogue/core.json") { include_str!("fixtures/core-35.json").to_string() }
             else { main(&path).unwrap_or_else(|| t.to_string()) };
-        (n.to_string(), text)
-    }).collect();
+        before_37(&path, &text).map(|text| (n.to_string(), text))
+    }).flatten().collect();
     for folder in ["packages/demo", "packages/agent", "packages/platform"] {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(folder);
         let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
@@ -546,7 +565,7 @@ fn demo_at_35() -> MemoryStore {
         for p in names {
             let name = format!("{folder}/{}", p.file_name().unwrap().to_string_lossy());
             let text = main(&name).unwrap_or_else(|| std::fs::read_to_string(&p).unwrap());
-            sources.push((name, text));
+            if let Some(text) = before_37(&name, &text) { sources.push((name, text)); }
         }
     }
     let mut store = MemoryStore::default();

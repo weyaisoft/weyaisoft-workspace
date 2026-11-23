@@ -155,7 +155,7 @@ export function useWebEffects(runtime: BarRuntime | undefined, address: StoreAdd
       if (rotating) {
         const declaration = image.capsules[secret.capsule]?.declaration as Record<string, unknown> | undefined
         if (!declaration) throw new Error(said('cas.call.reason.no_secret', { secret: secret.title }))
-        await saveScript(address, await loadWorldRevision(address), { put: [{ capsule: { ...declaration, revision }, replaces_revision: secret.revision }],
+        await saveScript(address, (await loadWorldRevision(address)).world, { put: [{ capsule: { ...declaration, revision }, replaces_revision: secret.revision }],
           delete: [], text: {} }, fill(now.current.word('cas.call.rotate_intent'), { secret: secret.title }))
       }
       const refreshed = await secretState(item)

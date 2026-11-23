@@ -3343,5 +3343,20 @@
   "code": "A_LIMIT_PLACE",
   "path": ".setting",
   "message": "logic.max_nodes is a platform limit, whose world value only platform.settings holds, not a stored system value"
+ },
+ "input-masked-outside-dialog.json": {
+  "code": "T_INPUT_MASKED",
+  "path": ".capsules[15].content.props.masked",
+  "message": "input: a masked input is a text input inside a dialog capsule, so what it holds goes only where its dialog sends it"
+ },
+ "outside-call-secret-as-text.json": {
+  "code": "L_SECRET_WIRE",
+  "path": ".capsules[0].wires[5]",
+  "message": "wire secret_text.ask.pretend -> secret_text.ask.call would pass a text value off as a web_credential secret"
+ },
+ "outside-call-unapproved.json": {
+  "code": "L_APPROVAL",
+  "path": ".capsules[3].logic.op",
+  "message": "effect cannot drop the catalogue's approval requirement"
  }
 }
