@@ -142,6 +142,16 @@ describe("the map, built at HEAD in the background at the first session", () => 
     expect(map().built?.at).toBe(built);
   });
 
+  // The reference's C10 (Q14): `where` listed a test class as where the work lives, because nothing told tests from
+  // working code. The map now marks test code (pattern atlas.test_path), at the first build and at every change.
+  it("marks test code, at the first build and when a change adds it", async () => {
+    expect(Object.values(map().ids).some((e) => e.test)).toBe(false);
+    await edit("e1", "test/a.test.ts", () => write("test/a.test.ts", 'import { alpha } from "../src/a";\n\nexport function checksAlpha(): boolean {\n  return alpha(1) === 26;\n}\n'));
+    const marked = Object.values(map().ids).filter((e) => e.status === "unit" && e.path === "test/a.test.ts");
+    expect(marked.map((e) => `${e.kind} ${e.name} ${e.test}`).sort()).toEqual(["file test/a.test.ts true", "function checksAlpha true"]);
+    expect(Object.values(map().ids).filter((e) => e.path === "src/a.ts").every((e) => !e.test)).toBe(true);
+  });
+
   it("is not built, and changes carry no ids, when the repo switches it off", async () => {
     rmSync(join(root(), "atlas"), { recursive: true, force: true });
     writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ atlas: { enabled: false } }));

@@ -273,6 +273,10 @@
       - First session: the map is built at HEAD in a second, async SessionStart hook (`hooks.json` `background`;
         `sieve install` writes it with `--background`), once. `sieve where` and `sieve units` build it when missing
         and first fold in the working tree.
+      - Test code is marked (2026-11-23, item 2 of the approved plan): units and files whose path is test code
+        (pattern `atlas.test_path`, with examples) carry `test: true` in the map, set at the first build and at
+        every change and commit; `sieve where` says "(test code)". The reference's C10 (Q14) named a test class as
+        where the work lives, because nothing told tests from working code.
       - Search by meaning: **not built.** `atlas.search_by_meaning` stays false; `sieve check` refuses it when on.
       - Tests (55 new, 421 in all): units of each language; the rule on its own (the one-jump EM loss, RP2, D2, splits,
         twins, methods under a renamed class); through the hooks in a real git repository with the project one folder

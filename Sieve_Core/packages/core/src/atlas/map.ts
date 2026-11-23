@@ -30,7 +30,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Config } from "../config.js";
+import { pattern, type Config } from "../config.js";
 import { run, snapshotEnv, type Repo } from "../repo.js";
 import { load, save } from "../state.js";
 import { key, resolve, type Answer } from "./identity.js";
@@ -65,6 +65,8 @@ export interface Entry extends Place {
   why?: string;
   /** The ambiguous id this unit was given an id for, as one of its candidates. */
   from?: string;
+  /** Test code (pattern atlas.test_path). */
+  test?: true;
   history?: Move[];
 }
 
@@ -105,6 +107,15 @@ export interface LinkRef {
 }
 
 export const atlasOn = (config: Config) => config.settings.atlas?.enabled === true;
+
+/** Marks the units and files of test code (pattern atlas.test_path): the reference's C10 Q14 named a test as the work. */
+export function markTests(config: Config, map: AtlasMap): void {
+  const test = pattern(config, "atlas.test_path");
+  for (const entry of Object.values(map.ids)) {
+    if (test.test(entry.path)) entry.test = true;
+    else delete entry.test;
+  }
+}
 export const atlasDir = (root: string) => join(root, "atlas");
 /** The main checkout's map, or another checkout's (a git worktree: checkout.ts), kept apart under checkouts/. */
 const checkoutsDir = (root: string) => join(atlasDir(root), "checkouts");
@@ -788,6 +799,7 @@ export function buildOnce(config: Config, project: string, root: string, repo: R
   try {
     if (loadMap(root)) return null;
     const { map } = ensureMap(new AtlasGit(project, root, repo), root, now);
+    markTests(config, map);
     saveMap(root, map);
     return map;
   } finally {
@@ -825,6 +837,7 @@ export function recordChange(
     // A change that brings the tree to HEAD's (a pull or merge, with no git commit command) names HEAD's commit.
     const head = git.head();
     if (head && head.tree === map.tree) map.commit = head.commit;
+    markTests(config, map);
     saveMap(root, map, checkout);
     if (link && got.units.length) {
       // Links are shared by every checkout's map, so they have a lock of their own.
@@ -858,6 +871,7 @@ export function afterCommit(config: Config, project: string, root: string, repo:
     const { map } = ensureMap(git, root, now, checkout);
     const step = advance(git, map, tree, now, checkout ? undefined : adoptFromCheckouts(git, root));
     map.commit = git.head()?.commit ?? map.commit;
+    markTests(config, map);
     saveMap(root, map, checkout);
     log(root, { at: now, event: "commit", ...(checkout ? { checkout } : {}), commit: map.commit, from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
   } finally {

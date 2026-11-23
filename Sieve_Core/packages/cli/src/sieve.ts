@@ -211,7 +211,7 @@ const placeText = (p: { path: string; name: string; kind: string; span: [number,
 /** The map for where and units, built now when there is none yet (said). */
 function atlasMap(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): AtlasMap | null {
   const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
-  const got = mapFor(project, root, new Date().toISOString());
+  const got = mapFor(project, root, new Date().toISOString(), config);
   if (got.problem) print(`sieve: ${got.problem}.`);
   if (got.built) print(`(SemAtlas had no map yet, so it built one at HEAD: ${got.built.units} units in ${got.built.files} files, ${got.built.ms} ms.)`);
   if (got.map && !config.settings.atlas?.enabled) print("(SemAtlas is switched off here (settings atlas.enabled), so this map doesn't follow new changes.)");
@@ -229,7 +229,7 @@ function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, q
   }
   for (const { where: w, entry } of found) {
     if (w.status === "unit") {
-      print(`${w.id}: ${placeText(w.place)}${w.why ? ` (${w.why})` : ""}`);
+      print(`${w.id}: ${placeText(w.place)}${entry.test ? " (test code)" : ""}${w.why ? ` (${w.why})` : ""}`);
       for (const m of w.history ?? []) print(`    was ${m.from.name} in ${m.from.path} until ${m.at}: ${m.why}`);
     } else if (w.status === "ambiguous") {
       print(`${w.id}: AMBIGUOUS. It was ${placeText(w.place)}; ${w.why}. It may be any of:`);
