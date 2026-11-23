@@ -1151,7 +1151,7 @@ failures:
     what_failed: 'worldLimit in app/src/image.ts (PR 988) threw its error for a size bound naming no platform limit in English written in the code ("<id> is no platform limit the catalogue lists"), so the words came from no text table, against BRN-0124, and no-english.test.ts failed on main (issue #996).'
     concerns: {code: app/src/image.ts}
     status: closed
-    fix: 'PR 1017: worldLimit throws failure(''cas.limit.unknown'', {id}), whose words are the shipped catalogue text''s new cas.limit.unknown entry'
+    fix: 'PR 1018: worldLimit throws failure(''cas.limit.unknown'', {id}), whose words are the shipped catalogue text''s new cas.limit.unknown entry'
     test: {file: app/src/no-english.test.ts, name: 'no English words in app code outside tests (BRN-0124)'}
   - id: FAIL-0145
     date: '2026-11-23'
