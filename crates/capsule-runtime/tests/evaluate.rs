@@ -1413,7 +1413,8 @@ fn structured_values_meet_every_schema_constraint() {
     let binding = json!({"scope": "focused", "trigger": {"kind": "chord", "chord": {"key": "h"}}, "target": {"kind": "action", "action": "help"}});
     let cases = [
         ("menu", json!({"items": [{"kind": "action", "action": "help"}]}), json!({"items": []}), "violates minItems"),
-        ("keymap", json!({"bindings": [binding]}), json!({"bindings": vec![binding.clone(); 129]}), "violates maxItems"),
+        // A keymap has no count of bindings (REQ-0010 step 7); a long press still has its 200 ms floor.
+        ("keymap", json!({"bindings": vec![binding.clone(); 129]}), json!({"bindings": [{"scope": "focused", "trigger": {"kind": "long_press", "ms": 199}, "target": {"kind": "action", "action": "help"}}]}), "outside minimum 200"),
         ("style", json!({"base": {"opacity": 100}}), json!({"base": {"opacity": 101}}), "outside maximum 100"),
         ("style", json!({"base": {"text_colour": "#123456"}}), json!({"base": {"text_colour": "banana"}}), "S_"),
     ];
@@ -1501,7 +1502,8 @@ fn schema_owned_shapes_go_through_the_shared_checker() {
         (token.clone(), json!("ready"), json!("Ready")),
         (token.clone(), json!("a".repeat(64)), json!(long)),
         (key.clone(), json!("app.title"), json!("app..title")),
-        (key.clone(), json!(format!("a.{}", "b".repeat(126))), json!(dotted_long)),
+        // A dotted id has no length cap (REQ-0010 step 7): a long one is accepted, a malformed one still refused.
+        (key.clone(), json!(dotted_long), json!(format!("a.{}B", "b".repeat(126)))),
         (ref_capsule.clone(), json!("rooms.main"), json!("Rooms.main")),
         (ref_part.clone(), json!("frame"), json!("frame.head")),
     ];

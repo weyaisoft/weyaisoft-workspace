@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 165,
+  "revision": 166,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1783,8 +1783,8 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 7,
-          "review_note": "REQ-0010 revision 7 only corrects the time budget's wording (a called script's work counts); nothing here changes."
+          "reviewed_revision": 8,
+          "review_note": "REQ-0010 revision 8 changes only how the shape caps (5f) are decided and leaves the counts (5g) as they are; no step here reads those caps, so nothing here changes."
         }
       ],
       "history": [

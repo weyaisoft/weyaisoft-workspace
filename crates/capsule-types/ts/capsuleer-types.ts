@@ -2917,7 +2917,7 @@ export namespace design {
     shadow?: PropertiesShadow;
     font_family?: PropertiesFontFamily;
     /**
-     * A literal size in px, up to 160 for a display number (issue #659); a theme token stays within its own 8 to 72.
+     * A literal size in px, 8 or more, or a theme token of kind font_size.
      */
     font_size?: PropertiesFontSize;
     font_weight?: PropertiesFontWeight;
@@ -2944,7 +2944,7 @@ export namespace design {
   export type PropertiesFontFamilyV0 = "inter" | "system" | "serif" | "mono";
 
   /**
-   * A literal size in px, up to 160 for a display number (issue #659); a theme token stays within its own 8 to 72.
+   * A literal size in px, 8 or more, or a theme token of kind font_size.
    */
   export type PropertiesFontSize = number | TokenRef;
 
@@ -3480,7 +3480,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 64;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "token";
               };
             };
@@ -3502,11 +3504,15 @@ export namespace renderer_contracts {
               kind: "list";
               item: {
                 kind: "text";
-                max_bytes: 64;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "token";
               };
               min_items: 0;
-              max_items: 50;
+              max_items: {
+                limit: "data.list_items";
+              };
               unique: true;
             };
             required: false;
@@ -3524,10 +3530,14 @@ export namespace renderer_contracts {
               kind: "map";
               value: {
                 kind: "text";
-                max_bytes: 128;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "text_key";
               };
-              max_entries: 64;
+              max_entries: {
+                limit: "data.list_items";
+              };
             };
             required: false;
             default: Record<string, never>;
@@ -3572,12 +3582,16 @@ export namespace renderer_contracts {
                 fields: {
                   value: {
                     kind: "text";
-                    max_bytes: 64;
+                    max_bytes: {
+                      limit: "data.text_bytes";
+                    };
                     format: "token";
                   };
                   label_key: {
                     kind: "text";
-                    max_bytes: 160;
+                    max_bytes: {
+                      limit: "data.text_bytes";
+                    };
                     format: "text_key";
                   };
                 };
@@ -3586,7 +3600,9 @@ export namespace renderer_contracts {
                   "label_key"
                 ];
               };
-              max_items: 64;
+              max_items: {
+                limit: "data.list_items";
+              };
             };
             required: false;
             default: [];
@@ -3645,12 +3661,16 @@ export namespace renderer_contracts {
                 fields: {
                   value: {
                     kind: "text";
-                    max_bytes: 64;
+                    max_bytes: {
+                      limit: "data.text_bytes";
+                    };
                     format: "token";
                   };
                   label_key: {
                     kind: "text";
-                    max_bytes: 160;
+                    max_bytes: {
+                      limit: "data.text_bytes";
+                    };
                     format: "text_key";
                   };
                 };
@@ -3659,7 +3679,9 @@ export namespace renderer_contracts {
                   "label_key"
                 ];
               };
-              max_items: 64;
+              max_items: {
+                limit: "data.list_items";
+              };
             };
             required: false;
             default: [];
@@ -3710,7 +3732,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 160;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "text_key";
               };
             };
@@ -3763,7 +3787,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 128;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "text_key";
               };
             };
@@ -3794,7 +3820,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 128;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "text_key";
               };
             };
@@ -3823,7 +3851,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 64;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "token";
               };
             };
@@ -3843,7 +3873,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 64;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "token";
               };
             };
@@ -3860,10 +3892,14 @@ export namespace renderer_contracts {
               kind: "map";
               value: {
                 kind: "text";
-                max_bytes: 128;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "text_key";
               };
-              max_entries: 64;
+              max_entries: {
+                limit: "data.list_items";
+              };
             };
             required: false;
             default: Record<string, never>;
@@ -3883,7 +3919,9 @@ export namespace renderer_contracts {
                   "loss"
                 ];
               };
-              max_entries: 64;
+              max_entries: {
+                limit: "data.list_items";
+              };
             };
             required: false;
             default: Record<string, never>;
@@ -3903,7 +3941,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 64;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "token";
               };
             };
@@ -3920,7 +3960,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 64;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "token";
               };
             };
@@ -3950,7 +3992,9 @@ export namespace renderer_contracts {
               kind: "optional";
               of: {
                 kind: "text";
-                max_bytes: 128;
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
                 format: "text_key";
               };
             };

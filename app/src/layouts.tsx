@@ -33,9 +33,7 @@ export const recorded = (setting: string) =>
 export interface LayoutEntry { capsule: string; setting: string; value: unknown }
 export interface NamedLayout { id: string; name: string; entries: LayoutEntry[] }
 // The capsule type schema's limit on a layout's name.
-const MAX_NAME = 80
-
-const PARTS = ['title', 'save', 'name', 'confirm', 'cancel', 'empty', 'long', 'taken', 'intent', 'description', 'not_applied', 'switching',
+const PARTS = ['title', 'save', 'name', 'confirm', 'cancel', 'empty', 'taken', 'intent', 'description', 'not_applied', 'switching',
   'own', 'none'] as const
 // A layout word of the image's table, else the shipped catalogue's, with {name} filled.
 export function layoutWord(image: AppImage, locale: string, part: typeof PARTS[number], name = ''): string {
@@ -60,12 +58,10 @@ export function ownLayouts(image: AppImage, profile: string): NamedLayout[] {
   return found.sort((a, b) => a.name.localeCompare(b.name, 'en') || a.id.localeCompare(b.id, 'en'))
 }
 
-// Why a name can't be saved: empty, longer than the schema allows, or one of the person's layouts already has it (in
-// any case). undefined when it can.
+// Why a name can't be saved: empty, or one of the person's layouts already has it (in any case). undefined when it can.
 export function nameReason(image: AppImage, locale: string, name: string, layouts: readonly NamedLayout[]): string | undefined {
   const trimmed = name.trim()
   if (!trimmed) return layoutWord(image, locale, 'empty')
-  if ([...trimmed].length > MAX_NAME) return layoutWord(image, locale, 'long')
   const same = layouts.find(l => l.name.trim().toLocaleLowerCase('en') === trimmed.toLocaleLowerCase('en'))
   if (same) return layoutWord(image, locale, 'taken', same.name)
   return undefined
@@ -292,8 +288,8 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
 }
 
 // Save layout's screen (BRN-0124, issue 752): the cas.save_layout capsule draws it; this supplies the typed name and
-// why it wasn't saved, and does Save (or Enter in the name field) and Cancel. Save checks the name (given, at most 80
-// characters, not one of the person's layouts already), then keeps the person's placement and layout values as a named
+// why it wasn't saved, and does Save (or Enter in the name field) and Cancel. Save checks the name (given, not one of the
+// person's layouts already), then keeps the person's placement and layout values as a named
 // layout capsule in one change set; Escape or Cancel closes it and gives focus back as the menu does.
 export function useSaveLayoutScreen(image: AppImage, locale: string, close: () => void): Screen {
   const { store } = useContext(SettingEditContext)

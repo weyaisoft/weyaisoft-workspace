@@ -6,8 +6,6 @@ use crate::{entries, list, s, Diagnostic, Phase};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-const MENU_DEPTH: usize = 6;
-
 fn issue(
     errors: &mut Vec<Diagnostic>,
     code: &'static str,
@@ -24,7 +22,6 @@ fn issue(
     d.fix = match code {
         "A_LOGIC_POLICY" => "Enable logic.bypassed or group:logic for a type that supplies logic.",
         "A_MENU_CYCLE" => "Remove the menu link that returns to an ancestor menu.",
-        "A_MENU_DEPTH" => "Flatten the linked menu and submenu hierarchy to six levels.",
         "A_MENU_TYPE" | "A_KEYMAP_TYPE" => "Reference a capsule of the required menu or keymap type.",
         "A_MENU_SETTING_SHOW" => "Use toggle for a boolean setting and picker for a choice setting.",
         "A_SETTING_PART" => "Use a part declared by this capsule's type.",
@@ -88,13 +85,15 @@ fn trigger(t: &Value) -> String {
 }
 // `holder` is the capsule whose values hold `path`, which a refusal names; `t` is the type of the capsule the menu
 // is for, which decides which settings and parts it may offer.
+// The menus open on the current path, and the menus already walked from this holder.
+type Trail = (BTreeSet<String>, BTreeSet<String>);
+
 fn menu(
     w: &World,
     holder: &Value,
     t: &Value,
     menu_id: &str,
-    trail: &mut BTreeSet<String>,
-    depth: usize,
+    trail: &mut Trail,
     path: &str,
     errors: &mut Vec<Diagnostic>,
 ) {
@@ -112,7 +111,12 @@ fn menu(
         );
         return;
     }
-    if !trail.insert(menu_id.into()) {
+    // A menu already walked from this holder is not walked again: menus linked by two paths would otherwise be walked
+    // once per path (issue 1011), and any loop through it was found the first time.
+    if trail.1.contains(menu_id) {
+        return;
+    }
+    if !trail.0.insert(menu_id.into()) {
         issue(errors, "A_MENU_CYCLE", id, path, "menu links loop");
         return;
     }
@@ -128,38 +132,27 @@ fn menu(
         t,
         &value(w, m, mt, "content.menu.items")["items"],
         trail,
-        depth,
         &content,
         errors,
     );
-    trail.remove(menu_id);
+    trail.0.remove(menu_id);
+    trail.1.insert(menu_id.into());
 }
 fn items(
     w: &World,
     holder: &Value,
     t: &Value,
     rows: &Value,
-    trail: &mut BTreeSet<String>,
-    depth: usize,
+    trail: &mut Trail,
     path: &str,
     errors: &mut Vec<Diagnostic>,
 ) {
     let id = s(&holder["id"]);
     for (i, item) in list(rows).iter().enumerate() {
         let at = format!("{path}.items[{i}]");
-        if depth > MENU_DEPTH {
-            issue(
-                errors,
-                "A_MENU_DEPTH",
-                id,
-                &at,
-                "menu is nested deeper than six levels",
-            );
-            continue;
-        }
         match s(&item["kind"]) {
-            "submenu" => items(w, holder, t, &item["items"], trail, depth + 1, &at, errors),
-            "menu" => menu(w, holder, t, s(&item["menu"]), trail, depth + 1, &at, errors),
+            "submenu" => items(w, holder, t, &item["items"], trail, &at, errors),
+            "menu" => menu(w, holder, t, s(&item["menu"]), trail, &at, errors),
             "setting" => {
                 let key = s(&item["setting"]);
                 if let Some(d) = w.get("setting", key) {
@@ -373,8 +366,7 @@ pub(super) fn capsule_unit(w: &World, id: &str, e: &Entry, errors: &mut Vec<Diag
             c,
             t,
             s(value(w, c, t, "interaction.menu")),
-            &mut BTreeSet::new(),
-            1,
+            &mut Trail::default(),
             &format!("{}.values.interaction.menu", e.path),
             errors,
         );
@@ -557,7 +549,7 @@ mod tests {
             .insert(id.clone(), super::super::Entry { value: v, path: id });
     }
     #[test]
-    fn mirrored_groups_and_menu_depth() {
+    fn mirrored_groups() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
         let schema: Value = serde_json::from_str(
             &std::fs::read_to_string(root.join("schemas/setting-definition.schema.json")).unwrap(),
@@ -570,7 +562,6 @@ mod tests {
             v.into_iter().map(str::to_string).collect::<Vec<_>>()
         };
         assert_eq!(sorted(&groups), sorted(&schema["$defs"]["Group"]["enum"]));
-        assert_eq!(crate::schema::reference()["menu_depth"], MENU_DEPTH);
     }
     #[test]
     fn policy_precedence_scopes_and_private_caches() {
@@ -696,6 +687,34 @@ mod tests {
                 assert!(e.iter().any(|e| e.code == code), "{code}");
             }
         }
+    }
+    #[test]
+    fn menus_linked_by_two_paths_are_walked_once() {
+        // Issue 1011: thirty menus, each linking twice to the next, are 2^30 paths but 30 menus; the check walks each
+        // menu once and finds no loop.
+        let mut w = world();
+        put(
+            &mut w,
+            "capsule",
+            json!({"id":"holder","type":{"id":"plain"},"values":{"interaction.menu":"m0"}}),
+        );
+        for i in 0..30 {
+            let next = format!("m{}", i + 1);
+            put(
+                &mut w,
+                "capsule",
+                json!({"id":format!("m{i}"),"type":{"id":"menu"},"values":{"content.menu.items":{"items":[
+                {"kind":"menu","menu":next},{"kind":"menu","menu":next}]}}}),
+            );
+        }
+        put(
+            &mut w,
+            "capsule",
+            json!({"id":"m30","type":{"id":"menu"},"values":{"content.menu.items":{"items":[]}}}),
+        );
+        let mut errors = vec![];
+        check(&w, &mut errors);
+        assert!(!errors.iter().any(|e| e.code.starts_with("A_MENU")), "{errors:?}");
     }
     #[test]
     fn contextual_menus_and_global_keymaps() {

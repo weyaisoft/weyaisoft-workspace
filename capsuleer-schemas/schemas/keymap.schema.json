@@ -23,17 +23,17 @@
           "kind": { "const": "chord" }, "chord": { "$ref": "#/$defs/Chord" } } },
         { "type": "object", "additionalProperties": false, "required": ["kind", "steps"], "properties": {
           "kind": { "const": "sequence" },
-          "steps": { "description": "Pressed one after another within a second, e.g. g then p.", "type": "array", "minItems": 2, "maxItems": 3, "items": { "$ref": "#/$defs/Chord" } } } },
+          "steps": { "description": "Pressed one after another within a second, e.g. g then p.", "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/Chord" } } } },
         { "type": "object", "additionalProperties": false, "required": ["kind", "hold"], "properties": {
           "kind": { "const": "hold_wheel" },
-          "hold": { "description": "Keys held while the mouse wheel turns; each notch steps the target once (up = back, down = forward).", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/Modifier" } },
+          "hold": { "description": "Keys held while the mouse wheel turns; each notch steps the target once (up = back, down = forward).", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/Modifier" } },
           "preview": { "description": "Show what each step will do while the keys are held; act when they are let go (the layout switcher's behaviour). Without it, every notch acts at once.", "type": "boolean" } } },
         { "type": "object", "additionalProperties": false, "required": ["kind", "hold", "button"], "properties": {
           "kind": { "const": "hold_click" },
-          "hold": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/Modifier" } },
+          "hold": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/Modifier" } },
           "button": { "enum": ["left", "middle", "right"] } } },
         { "type": "object", "additionalProperties": false, "required": ["kind", "ms"], "properties": {
-          "kind": { "const": "long_press" }, "ms": { "type": "integer", "minimum": 200, "maximum": 3000 } } }
+          "kind": { "const": "long_press" }, "ms": { "type": "integer", "minimum": 200 } } }
       ]
     },
     "Action": {
@@ -46,20 +46,20 @@
         { "type": "object", "additionalProperties": false, "required": ["kind", "action"], "properties": {
           "kind": { "const": "action" }, "action": { "$ref": "#/$defs/Action" },
           "direction": { "description": "For a switch on a key: which way it steps.", "enum": ["forward", "back"] },
-          "capsule": { "description": "Which capsule it acts on; default the capsule using this keymap (or the one with focus, for global bindings).", "type": "string", "maxLength": 160 } } },
+          "capsule": { "description": "Which capsule it acts on; default the capsule using this keymap (or the one with focus, for global bindings).", "type": "string" } } },
         { "type": "object", "additionalProperties": false, "required": ["kind", "setting", "do"], "properties": {
           "kind": { "const": "setting" },
-          "setting": { "type": "string", "maxLength": 96 },
+          "setting": { "type": "string" },
           "do": { "description": "toggle: an on/off setting; cycle: the next choice; step: a number up or down by step; set: to value.", "enum": ["toggle", "cycle", "step", "set"] },
           "step": { "description": "For step: how much each press or notch changes it (a whole number or exact decimal).", "oneOf": [ { "type": "integer" }, { "$ref": "urn:capsuleer:value-types:1#/$defs/Decimal" } ] },
           "direction": { "enum": ["forward", "back"] },
           "value": { "description": "For set: checked against the setting's value type." },
           "scope": { "enum": ["shared", "personal"] },
-          "capsule": { "type": "string", "maxLength": 160 } } },
+          "capsule": { "type": "string" } } },
         { "type": "object", "additionalProperties": false, "required": ["kind", "menu"], "properties": {
-          "kind": { "const": "menu" }, "menu": { "description": "A menu capsule, opened at the pointer.", "type": "string", "maxLength": 160 } } },
+          "kind": { "const": "menu" }, "menu": { "description": "A menu capsule, opened at the pointer.", "type": "string" } } },
         { "type": "object", "additionalProperties": false, "required": ["kind", "capsule", "do"], "properties": {
-          "kind": { "const": "capsule" }, "capsule": { "type": "string", "maxLength": 160 },
+          "kind": { "const": "capsule" }, "capsule": { "type": "string" },
           "do": { "enum": ["show", "focus", "open", "pop_out", "toggle_shown"] } } }
       ]
     },
@@ -75,7 +75,7 @@
     },
     "Keymap": {
       "type": "object", "additionalProperties": false, "required": ["bindings"],
-      "properties": { "bindings": { "type": "array", "maxItems": 128, "items": { "$ref": "#/$defs/Binding" } } }
+      "properties": { "bindings": { "type": "array", "items": { "$ref": "#/$defs/Binding" } } }
     }
   }
 }

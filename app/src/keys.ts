@@ -296,7 +296,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (event.repeat && consumed.has(physical)) { event.preventDefault(); return }
     if (event.repeat && name !== 'tab') return
     const now = Date.now(), token = chordKey({ key: name, modifiers: mods(event) })
-    history = [...history.filter(step => now - step.time <= 1000), { key: token, time: now }].slice(-3)
+    // The keys pressed within the last second: a sequence's steps are pressed within a second (keymap.schema.json).
+    history = [...history.filter(step => now - step.time <= 1000), { key: token, time: now }]
     const complete: { use: Use; span: number }[] = [], pending: { use: Use; spans: Set<number> }[] = []
     for (const use of active()) {
       const trigger = use.binding.trigger

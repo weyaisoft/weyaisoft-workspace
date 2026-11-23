@@ -813,7 +813,7 @@ the store again; the returned person state replaces its optimistic fold override
 A right-click on a capsule opens the menu capsule its `interaction.menu` resolves to (the catalogue default is
 `menus.default`), instead of the browser's own menu; so does the keymap's `open_menu` action, which CAS binds to the
 context-menu key and Shift+F10. `src/menu.tsx` draws it from that menu capsule's `content.menu.items`, in order:
-actions, separators, submenus written in place, linked menu capsules (opened beside it, to six levels) and the Layouts
+actions, separators, submenus written in place, linked menu capsules (opened beside it; a link back into a menu already open is not followed) and the Layouts
 submenu, wherever an item of kind `layouts` stands. No menu gets an entry by its id. It opens at
 the pointer, or against its capsule when `content.menu.opens` is `anchored` or `pinned`, or when a key opened it, and
 it stays inside the viewport. It sits beside the app root, outside every capsule, so the keymap leaves its keys to it.

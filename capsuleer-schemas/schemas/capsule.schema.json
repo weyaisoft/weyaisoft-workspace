@@ -13,16 +13,16 @@
     "schema": { "const": "capsuleer/capsule@1" },
     "id": {
       "description": "Identity. One canonical id for every kind of capsule: dotted, lower case. A family member is <family id>.<key>. Package capsules start with the package name.",
-      "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", "maxLength": 160
+      "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
     },
     "type": {
       "type": "object", "additionalProperties": false, "required": ["id", "version"],
-      "properties": { "id": { "type": "string", "maxLength": 64 }, "version": { "type": "integer", "minimum": 1 } }
+      "properties": { "id": { "type": "string" }, "version": { "type": "integer", "minimum": 1 } }
     },
     "revision": { "description": "Identity. Every change makes a new revision; a running program pins the revisions it started on, so editing never changes a running program.", "type": "integer", "minimum": 1 },
     "owner": {
       "type": "object", "additionalProperties": false, "required": ["kind", "id"],
-      "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "maxLength": 128 } }
+      "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string" } }
     },
     "origin": {
       "description": "Identity. Who made this capsule and when: a person, an agent, a package or the system. Required on every capsule, so anything an agent builds can be traced to it.",
@@ -30,7 +30,7 @@
       "properties": {
         "made_by": {
           "type": "object", "additionalProperties": false, "required": ["kind", "id"],
-          "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "minLength": 1, "maxLength": 128 } }
+          "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "minLength": 1 } }
         },
         "package": { "description": "name@version when it came from a package.", "type": "string", "maxLength": 96 },
         "created_ms": { "type": "integer", "minimum": 0 }
@@ -40,7 +40,7 @@
       "description": "Structure. Set on a family member: the family capsule it belongs to and the object it stands for. Detaching it keeps the binding (a moved tab still switches its record).",
       "type": "object", "additionalProperties": false, "required": ["of", "binding"],
       "properties": {
-        "of": { "type": "string", "maxLength": 160 },
+        "of": { "type": "string" },
         "binding": {
           "type": "object", "additionalProperties": false, "required": ["kind", "key"],
           "properties": { "kind": { "enum": ["page", "setting", "setting_group", "row", "cell", "record", "event", "person"] }, "key": { "type": "string", "maxLength": 256 } }
@@ -61,7 +61,7 @@
     "home": {
       "description": "Structure. The host inside a parent it belongs to and returns to when the place it was moved to goes away. Where it currently sits is the setting placement.target.",
       "type": "object", "additionalProperties": false, "required": ["capsule", "host"],
-      "properties": { "capsule": { "type": "string", "maxLength": 160 }, "host": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+      "properties": { "capsule": { "type": "string" }, "host": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
     },
     "content": {
       "description": "Content. Inputs for its type's renderer. Data only: plain JSON values, checked by the renderer's own contract.",
@@ -83,7 +83,7 @@
             "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
             "properties": {
               "kind": { "description": "table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id); output: a program's interface output, read by a content capsule such as a table, chart or text (ref is <program id>/<port>; a logic capsule takes a program's output by wire or use instead).", "enum": ["table_field", "setting", "context", "variable", "output"] },
-              "ref": { "type": "string", "maxLength": 128 }
+              "ref": { "type": "string" }
             }
           }
         }
@@ -103,14 +103,14 @@
       "description": "A named layout (a capsule of type layout, owned by the person who saved it): their name for it and one entry per personal value they held for a placement or layout setting (placement.*, layout.* except layout.locked, and state.fold_kept) when they saved it. Applying it writes the entries as their own values in one change set and resets their values for those settings it doesn't list; previewing draws them without saving. Each entry names an existing capsule, a setting of those groups and a value that fits the setting's value type, at most once per capsule and setting.",
       "type": "object", "additionalProperties": false, "required": ["name", "entries"],
       "properties": {
-        "name": { "description": "The person's own name for the layout, shown as typed.", "type": "string", "minLength": 1, "maxLength": 80 },
+        "name": { "description": "The person's own name for the layout, shown as typed.", "type": "string", "minLength": 1 },
         "entries": {
           "type": "array", "maxItems": 4096,
           "items": {
             "type": "object", "additionalProperties": false, "required": ["capsule", "setting", "value"],
             "properties": {
-              "capsule": { "description": "The capsule the value is for.", "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", "maxLength": 160 },
-              "setting": { "description": "A placement or layout setting.", "type": "string", "maxLength": 96 },
+              "capsule": { "description": "The capsule the value is for.", "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$" },
+              "setting": { "description": "A placement or layout setting.", "type": "string" },
               "value": { "description": "The person's value, checked against the setting's value type." }
             }
           }
@@ -166,17 +166,17 @@
       "items": {
         "type": "object", "additionalProperties": false, "required": ["from", "exit", "to"],
         "properties": {
-          "from": { "type": "string", "maxLength": 160 },
+          "from": { "type": "string" },
           "exit": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
           "codes": { "description": "Only on a catch exit: handled error codes. Omitted means all errors. Catch lists from one step must not overlap.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
-          "to": { "type": "string", "maxLength": 160 }
+          "to": { "type": "string" }
         }
       }
     },
     "values": {
       "description": "Settings. This instance's own values (the layer above its type defaults, below shared and personal). Sparse: only what differs.",
       "type": "object", "maxProperties": 512,
-      "propertyNames": { "type": "string", "maxLength": 96 }
+      "propertyNames": { "type": "string" }
     }
   },
   "$defs": {
@@ -199,7 +199,7 @@
     },
     "PortRef": {
       "type": "object", "additionalProperties": false, "required": ["capsule", "port"],
-      "properties": { "capsule": { "type": "string", "maxLength": 160 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+      "properties": { "capsule": { "type": "string" }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
     },
     "OpName": {
       "enum": ["log", "state_machine", "program", "input", "const", "disabled", "clock", "compare", "range", "member", "math", "clamp", "round", "convert", "all", "any", "not", "count_in_window", "timer", "cycle", "latch", "sample", "peak", "emit",
@@ -209,16 +209,16 @@
     "Op": {
       "description": "The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.",
       "oneOf": [
-        { "type": "object", "additionalProperties": false, "required": ["name", "capsule", "field"], "properties": { "name": { "enum": ["state_get", "state_set"] }, "capsule": { "type": "string", "maxLength": 160 }, "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } },
-        { "type": "object", "additionalProperties": false, "required": ["name", "timer"], "properties": { "name": { "enum": ["timer_start", "timer_cancel"] }, "timer": { "type": "string", "maxLength": 160 } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "capsule", "field"], "properties": { "name": { "enum": ["state_get", "state_set"] }, "capsule": { "type": "string" }, "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } },
+        { "type": "object", "additionalProperties": false, "required": ["name", "timer"], "properties": { "name": { "enum": ["timer_start", "timer_cancel"] }, "timer": { "type": "string" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "event", "duration_ms"], "properties": { "name": { "const": "debounce" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "duration_ms": { "type": "integer", "minimum": 1 }, "timeout_ms": { "type": "integer", "minimum": 1 } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "event", "duration_ms", "edge"], "properties": { "name": { "const": "throttle" }, "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "duration_ms": { "type": "integer", "minimum": 1 }, "edge": { "enum": ["leading", "trailing"] }, "timeout_ms": { "type": "integer", "minimum": 1 } } },
         { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "const": "state_machine" } } },
         {"type":"object","additionalProperties":false,"required":["name","value_type","field"],"properties":{"name":{"enum":["record_get"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"field":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["record_make"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"field_ports":{"type":"object","propertyNames":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"},"additionalProperties":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}}},
-        {"description":"A copy of record with each field in fields replaced by the input of that name.","type":"object","additionalProperties":false,"required":["name","value_type","fields"],"properties":{"name":{"enum":["record_with"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"fields":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}}},
-        {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision"],"properties":{"name":{"enum":["map","filter","count","find_first","group"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string","maxLength":160},"revision":{"type":"integer","minimum":1}}},
-        {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision","result_type"],"properties":{"name":{"enum":["reduce"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string","maxLength":160},"revision":{"type":"integer","minimum":1},"result_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ValueType"}}},
+        {"description":"A copy of record with each field in fields replaced by the input of that name.","type":"object","additionalProperties":false,"required":["name","value_type","fields"],"properties":{"name":{"enum":["record_with"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ObjectType"},"fields":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision"],"properties":{"name":{"enum":["map","filter","count","find_first","group"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string"},"revision":{"type":"integer","minimum":1}}},
+        {"type":"object","additionalProperties":false,"required":["name","value_type","component","revision","result_type"],"properties":{"name":{"enum":["reduce"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"component":{"type":"string"},"revision":{"type":"integer","minimum":1},"result_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ValueType"}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type","key"],"properties":{"name":{"enum":["records_find","records_put","records_remove"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/ListType"},"key":{"$ref":"urn:capsuleer:value-types:1#/$defs/Token"}}},
         {"type":"object","additionalProperties":false,"required":["name","value_type"],"properties":{"name":{"enum":["map_get","map_put","map_keys"]},"value_type":{"$ref":"urn:capsuleer:value-types:1#/$defs/MapType"}}},
         {"description":"csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.",
@@ -269,19 +269,19 @@
               "properties": { "date": { "type": "string", "description": "YYYY-MM-DD, a valid calendar date." }, "zone": { "type": "string", "maxLength": 64, "description": "A zone the pinned tzdata has, such as Europe/London, or UTC." }, "by": { "enum": ["day", "month", "year"], "description": "Core 33 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months." } } } } },
         { "description": "Runs a program or script by reference, either pinned to an exact revision or following the component's latest. Its ports are exactly that component's interface ports.",
           "type": "object", "additionalProperties": false, "required": ["name", "component", "revision"],
-          "properties": { "name": { "const": "use" }, "component": { "type": "string", "maxLength": 160 }, "revision": { "description": "An exact revision, which moves only by a change set, or latest, which takes the component's newest revision at each compile.", "oneOf": [{ "type": "integer", "minimum": 1 }, { "const": "latest" }] }, "timeout_ms": { "description": "Script calls only; defaults to logic.call_timeout_ms.", "type": "integer", "minimum": 1 }, "each": { "description": "Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.", "const": true }, "max_items": { "description": "Core 35 (REQ-0010): no ceiling of its own; capc refuses one above the world's data.list_items, naming it.", "type": "integer", "minimum": 1 },
+          "properties": { "name": { "const": "use" }, "component": { "type": "string" }, "revision": { "description": "An exact revision, which moves only by a change set, or latest, which takes the component's newest revision at each compile.", "oneOf": [{ "type": "integer", "minimum": 1 }, { "const": "latest" }] }, "timeout_ms": { "description": "Script calls only; defaults to logic.call_timeout_ms.", "type": "integer", "minimum": 1 }, "each": { "description": "Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.", "const": true }, "max_items": { "description": "Core 35 (REQ-0010): no ceiling of its own; capc refuses one above the world's data.list_items, naming it.", "type": "integer", "minimum": 1 },
             "batch_approval": { "description": "One approval for the whole batch (decision money_loop_batch_approval). The key may appear only with each; capc refuses it, true or false, on a use without each. A use with each of a script that can move money runs it once per item, so it is refused unless this use sets it to true or every path to the step runs inside the body of a loop that sets it. Only true asks the approval: one request, asked before the first call, states the list of money-moving actions every call up to max_items would take and covers them all; it is still owner's, and still expires and fails closed. Absent or false asks none.", "type": "boolean" } } },
         { "description": "What starts a script. call: another script's use step; event: a catalogued event (ref, its id) raised by one of the capsules named in from; button: the press gesture on a capsule (ref, a capsule id); clock: every every_ms milliseconds; timer: its script's timer rule (ref) comes due. Its output ports are the event's payload.",
           "type": "object", "additionalProperties": false, "required": ["name", "on"],
-          "properties": { "name": { "const": "trigger" }, "on": { "$ref": "urn:capsuleer:core:1#/$defs/TriggerKindName" }, "ref": { "type": "string", "maxLength": 160 }, "every_ms": { "type": "integer", "minimum": 1 },
-            "from": { "description": "Event triggers only, and required on an event whose payload names the capsule that raised it (every catalogued event does): the capsules whose events start the script. The event starts it only when its payload's capsule is one of them, so a script hears its own table or input and not another app's. Each must exist and raise the event: a table for table.row_selected, an input of that kind for input.text, input.number, input.date or input.choice, a capsule that declares the setting switching it on (behaviour.signal_changed and the like, or behaviour.spatial) for signal.* or layout.box, a variable or a capsule with state fields for state.changed, and a drawn capsule for any other renderer event.", "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "type": "string", "maxLength": 160 } }, "source": { "enum": ["variable", "state"] }, "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } },
+          "properties": { "name": { "const": "trigger" }, "on": { "$ref": "urn:capsuleer:core:1#/$defs/TriggerKindName" }, "ref": { "type": "string" }, "every_ms": { "type": "integer", "minimum": 1 },
+            "from": { "description": "Event triggers only, and required on an event whose payload names the capsule that raised it (every catalogued event does): the capsules whose events start the script. The event starts it only when its payload's capsule is one of them, so a script hears its own table or input and not another app's. Each must exist and raise the event: a table for table.row_selected, an input of that kind for input.text, input.number, input.date or input.choice, a capsule that declares the setting switching it on (behaviour.signal_changed and the like, or behaviour.spatial) for signal.* or layout.box, a variable or a capsule with state fields for state.changed, and a drawn capsule for any other renderer event.", "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "type": "string" } }, "source": { "enum": ["variable", "state"] }, "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } } },
         { "description": "Repeats its body exit. for_each: once per item of its items input (a list), offering the item on its item output. repeat_until: until its until input is a known true. Either way never more than max_iterations passes.",
           "type": "object", "additionalProperties": false, "required": ["name", "kind", "max_iterations"],
           "properties": { "name": { "const": "loop" }, "kind": { "enum": ["for_each", "repeat_until"] }, "max_iterations": { "description": "Core 35 (REQ-0010): no ceiling of its own; logic.step_budget bounds a run's passes.", "type": "integer", "minimum": 1 },
             "batch_approval": { "description": "One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it, on every path to the step; an effect whose compensation moves money counts as one. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.", "type": "boolean" } } },
         { "description": "Sets a variable to its value input. Every set step for one variable is in the same script.",
           "type": "object", "additionalProperties": false, "required": ["name", "variable"],
-          "properties": { "name": { "const": "set" }, "variable": { "type": "string", "maxLength": 160 } } },
+          "properties": { "name": { "const": "set" }, "variable": { "type": "string" } } },
         { "description": "The only way a script affects anything outside itself: a catalogued effect action, its parameters as input ports. moves_money and needs_approval can't be lower than the action's; one that can move money must need approval before it runs.",
           "type": "object", "additionalProperties": false, "required": ["name", "action", "moves_money", "needs_approval"],
           "properties": { "name": { "const": "effect" }, "action": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" }, "moves_money": { "type": "boolean" }, "needs_approval": { "type": "boolean" }, "timeout_ms": { "description": "Defaults to logic.effect_timeout_ms; overrun fails with timeout.", "type": "integer", "minimum": 1 }, "compensate": { "description": "Effect step in this script, checked against its action signature, to undo this effect on failure or cancellation. Completed effects are undone in reverse order.", "$ref": "#/$defs/PortRef/properties/capsule" } } },
@@ -293,7 +293,7 @@
             "handle": { "description": "The name of the key store entry that holds the value. Rotating the value makes a new revision of the capsule.", "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
             "users": { "description": "Who may use it.", "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {
               "type": "object", "additionalProperties": false, "required": ["kind", "id"],
-              "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "minLength": 1, "maxLength": 128 } } } },
+              "properties": { "kind": { "enum": ["system", "person", "agent", "package"] }, "id": { "type": "string", "minLength": 1 } } } },
             "effects": { "description": "The effect actions that may consume it.", "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type"], "properties": { "name": { "const": "input" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" } } },
         { "type": "object", "additionalProperties": false, "required": ["name", "value_type", "value"], "properties": { "name": { "const": "const" }, "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType" }, "value": {} } },

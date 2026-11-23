@@ -226,7 +226,7 @@ components, plus external variables, wire sources, state owners and change-trigg
 data reads. It includes the target, recorded capsules and value sources. Both trace
 documents and trace capsules use today's world, even for older recorded revisions.
 Unknown access names remain resolve refusals. Tests compare the schema-derived
-group list with `GROUPS` in both directions and guard the mirrored menu-depth limit.
+group list with `GROUPS` in both directions.
 The phase reads no integer-valued schema fields.
 
 Stage eight adds an `acceptance` verdict after policy, without executing tests or

@@ -9,15 +9,15 @@
   "properties": {
     "secret": { "description": "This stored value and computations derived from it are redacted in records.", "type": "boolean" },
     "schema": { "const": "capsuleer/setting-value@1" },
-    "capsule": { "description": "The capsule id, or * for an app-wide value of a system setting.", "type": "string", "maxLength": 160 },
-    "setting": { "type": "string", "maxLength": 96 },
+    "capsule": { "description": "The capsule id, or * for an app-wide value of a system setting.", "type": "string" },
+    "setting": { "type": "string" },
     "scope": { "enum": ["system", "shared", "personal", "locale", "override"] },
-    "person": { "description": "Required for personal.", "type": "string", "maxLength": 128 },
+    "person": { "description": "Required for personal.", "type": "string" },
     "locale": { "description": "Required for locale, e.g. en-GB.", "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
     "value": { "description": "Checked against the setting's value type." },
     "enabled": { "description": "Overrides only: an override can be switched off without losing its value.", "type": "boolean" },
     "revision": { "description": "Compare-and-swap: a write names the revision it replaces.", "type": "integer", "minimum": 1 },
     "changed_ms": { "type": "integer", "minimum": 0 },
-    "changed_by": { "type": "string", "maxLength": 128 }
+    "changed_by": { "type": "string" }
   }
 }

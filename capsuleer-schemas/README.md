@@ -340,8 +340,10 @@ own menu. All of it layers like every other setting.
 The validator checks a menu against each capsule that uses it. It refuses an item that offers a setting that's off
 for that capsule's type, a toggle on a setting that isn't on/off, a picker on one that isn't a choice, a write to a
 scope the setting doesn't allow, or a part the capsule doesn't have. It follows linked groups all the way through,
-refuses links that loop (A opens B opens A) or point at something that isn't a menu, and stops at six levels so a
-menu stays usable.
+and refuses links that loop (A opens B opens A) or point at something that isn't a menu. Nesting has no depth of its own:
+submenus written in place are bounded by the 64-level JSON nesting every document has, and linked menus end where a link would
+loop. capc walks each linked menu once and the app builds a linked menu only when it is reached, so menus linked by two
+paths don't multiply the work (issue 1011; that work is what the six-level cap REQ-0010 step 7 removed had bounded).
 
 ## Interaction state machines
 
@@ -1190,6 +1192,18 @@ Core 35 also drops a family's `max_members`, which nothing read, and the ceiling
 with each's `max_items`, a plain wait's `duration_ms` and a cache's `max_age_ms` (the run budgets bound the first three;
 the last bounded no resource).
 
+REQ-0010 step 7 sorted the document-shape caps by what each protects
+([caps-reasons.md](../evidence/BRN-0161/caps-reasons.md)). The caps that keep one capsule inside one Convex document,
+bound a machine's checking cost or a document's nesting, or keep a catalogue inside one store call stay at their
+values. The rest, which protected nothing, are gone from the schemas: a record's 64 fields (and `record_with`'s copy),
+a choice's 64 values, an int's 8 special values, every identifier's length (capsule, dotted, setting, type and maker
+ids, and each field that copies one), every renderer-contract prop's own size (each now names `data.text_bytes` or
+`data.list_items`, as a value type must state one), a menu's 48 items, a submenu's 32 and capc's six-level
+`A_MENU_DEPTH`, a keymap's 128 bindings, 3 chord steps, 3 held keys and 3,000 ms long press, a named layout's 80-character
+name, and a theme's 512 tokens with the theme and Design maxima (px, font size, letter spacing, blur, animation).
+Minimums, format rules, the 4 modifiers and opacity's percentage stay. No schema carries a revision of its own, so,
+as core 35's removals were, the files changed in place; this paragraph is their history entry.
+
 #### Adding a setting catalogue release
 
 A store more than one version behind is stepped by the build's refresh (`scripts/dev_store.py`, run by
@@ -1426,7 +1440,7 @@ together. Each invalid example must be refused with the refusal `examples/expect
 | Units | a unit nobody declares, a unit declared twice, a convert between dimensions |
 | Settings | an unknown setting in a type's policy, a value for a locked setting, out of range, too many bytes, a personal value for a system setting |
 | Structure | an unknown Design part, a theme token of the wrong kind, a home loop, a family id without its family's prefix |
-| Menus | a setting that's off for the capsule, an unknown setting, a toggle on a non-on/off setting, a missing menu capsule, linked groups that loop, a link to something that isn't a menu, nesting deeper than six levels |
+| Menus | a setting that's off for the capsule, an unknown setting, a toggle on a non-on/off setting, a missing menu capsule, linked groups that loop, a link to something that isn't a menu |
 | Hotkeys | keys reserved by the browser or system, the same keys twice in one keymap, the same keys app-wide in two keymaps, the wheel on something that can't step, toggling a non-on/off setting, a focused binding changing a setting that's off for the capsule |
 
 `capc check file.json ...` checks documents of your own against the catalogue, core types and examples.

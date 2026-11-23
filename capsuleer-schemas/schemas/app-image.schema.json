@@ -98,7 +98,7 @@
     }
   },
   "$defs": {
-    "CapsuleId": { "description": "A capsule id, or the id of a held copy: the capsule's id, then @, the component's id, @ and the revision held (decision use_revision_latest).", "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*(@[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*@[1-9][0-9]{0,15})?$", "maxLength": 338 },
+    "CapsuleId": { "description": "A capsule id, or the id of a held copy: the capsule's id, then @, the component's id, @ and the revision held (decision use_revision_latest).", "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*(@[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*@[1-9][0-9]{0,15})?$" },
     "HeldOf": { "description": "What a held copy stands for: the capsule as written, the program or script component it is held under, and the component revision an exact use still pins.", "type": "object", "additionalProperties": false, "required": ["capsule", "component", "revision"], "properties": { "capsule": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "component": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "revision": { "type": "integer", "minimum": 1 } } },
     "Locale": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
     "Pointer": { "description": "A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.", "type": "string", "pattern": "^(/([^~/]|~[01])*)*$", "maxLength": 512 },
@@ -110,7 +110,7 @@
       "description": "The source map entry of a compiled part: the one document it came from and the field path inside it. A capsule is named by id at the revision the image pins, and its path may use positions within that revision. A type is named by id, the catalogue by part (settings or core) at the version in built_against, a package by name: their paths name entries rather than count them (NamedPointer). A text document is named by locale.",
       "oneOf": [
         { "type": "object", "additionalProperties": false, "required": ["capsule", "path"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "path": { "$ref": "#/$defs/Pointer" } } },
-        { "type": "object", "additionalProperties": false, "required": ["type", "path"], "properties": { "type": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)?$", "maxLength": 64 }, "path": { "$ref": "#/$defs/NamedPointer" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "path"], "properties": { "type": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)?$" }, "path": { "$ref": "#/$defs/NamedPointer" } } },
         { "type": "object", "additionalProperties": false, "required": ["catalogue", "path"], "properties": { "catalogue": { "enum": ["settings", "core"] }, "path": { "$ref": "#/$defs/NamedPointer" } } },
         { "type": "object", "additionalProperties": false, "required": ["package", "path"], "properties": { "package": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "path": { "$ref": "#/$defs/NamedPointer" } } },
         { "type": "object", "additionalProperties": false, "required": ["text", "path"], "properties": { "text": { "$ref": "#/$defs/Locale" }, "path": { "$ref": "#/$defs/Pointer" } } }
@@ -160,7 +160,7 @@
         "settings": {
           "description": "Keyed by setting id. Lists every setting the type turns off, locks or hides, and every setting with a type default or an own value. Any other setting resolves plainly: policy on, the catalogue default, no type default or own value, and the stored layers its scopes allow.",
           "type": "object",
-          "propertyNames": { "type": "string", "maxLength": 96 },
+          "propertyNames": { "type": "string" },
           "additionalProperties": { "$ref": "#/$defs/Setting" }
         },
         "held": { "description": "Present on a held copy (decision use_revision_latest): an earlier revision of a component that an exact use still pins, which runs beside today's capsule of the same id and is never drawn. Its id in this image is the held copy's; its declaration keeps the ids as written.", "$ref": "#/$defs/HeldOf" },

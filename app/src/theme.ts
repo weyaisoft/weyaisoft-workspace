@@ -35,15 +35,17 @@ const densities: Record<string, string> = { compact: '0.75', comfortable: '1', s
 export const SHAPES = ['rounded', 'square', 'squircle', 'bevel', 'notch', 'scoop'] as const
 const named = (list: Record<string, string>, value: unknown) =>
   typeof value === 'string' && Object.hasOwn(list, value) ? list[value] : undefined
-const whole = (value: unknown, min: number, max: number): value is number =>
+// A whole number from min up; with no max given, any safe integer from min (REQ-0010 step 7 removed the theme and
+// Design maxima, which protected nothing).
+const whole = (value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max
 
 // A value of each kind as CSS, or undefined when it isn't one. A Design literal has the same range as its token.
 const kinds: Record<TokenKind, (value: unknown) => string | undefined> = {
   colour: value => typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(value) ? value : undefined,
-  px: value => whole(value, 0, 400) ? `${value}px` : undefined,
+  px: value => whole(value, 0) ? `${value}px` : undefined,
   font: value => named(fonts, value),
-  font_size: value => whole(value, 8, 160) ? `${value}px` : undefined,
+  font_size: value => whole(value, 8) ? `${value}px` : undefined,
   shadow: value => named(shadows, value),
   animation: value => named(animations, value),
   wallpaper: value => named(wallpapers, value),
@@ -130,13 +132,13 @@ const properties: Record<string, [string, Read]> = {
   font_family: ['font-family', { kind: 'font' }],
   font_size: ['font-size', { kind: 'font_size' }],
   font_weight: ['font-weight', { literal: value => [300, 400, 500, 600, 700, 800].includes(value as number) ? String(value) : undefined }],
-  letter_spacing: ['letter-spacing', { literal: value => whole(value, -5, 20) ? `${value}px` : undefined }],
+  letter_spacing: ['letter-spacing', { literal: value => whole(value, -5) ? `${value}px` : undefined }],
   text_transform: ['text-transform', { literal: value => named({ none: 'none', upper: 'uppercase', lower: 'lowercase', capitalise: 'capitalize' }, value) }],
   padding: ['padding', { kind: 'px', box: true }],
   opacity: ['opacity', { literal: value => whole(value, 0, 100) ? String(value / 100) : undefined }],
-  blur: ['backdrop-filter', { literal: value => whole(value, 0, 40) ? `blur(${value}px)` : undefined }],
+  blur: ['backdrop-filter', { literal: value => whole(value, 0) ? `blur(${value}px)` : undefined }],
   animation: ['animation', { kind: 'animation' }],
-  animation_ms: ['animation-duration', { literal: value => whole(value, 100, 10000) ? `${value}ms` : undefined }],
+  animation_ms: ['animation-duration', { literal: value => whole(value, 100) ? `${value}ms` : undefined }],
 }
 
 // A literal is used as given; {"token": name} becomes the token's custom property. A token the theme lacks, or one
