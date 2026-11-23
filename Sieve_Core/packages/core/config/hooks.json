@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "what": "The four hook moments, which parts run at which Claude Code event, and the hook command. `sieve install` writes Claude Code's hooks from this file. command: null runs the installed core's dist/hook.js; a layer may set its own. events gives an event its own settings: async runs it in the background (its output arrives on the next turn). background names parts that run in a second, async hook for an event (the same command with --background), so the session never waits for them: SemAtlas's first map at SessionStart. Sieve sets no time limit of its own (owner's rule: no cap without proof it is needed); a layer may set timeout_seconds, for all events or one. claude_code records the limits Claude Code itself imposes, with where they are documented. SemAtlas (part atlas, switched by settings atlas.enabled) also takes each change's code ids and moves its map after changes and commits; that rides on the part changes, which has the trees. A switched-on extension's parts (its extension.json) run after the core's parts for the same event, except the core parts named in last, which stay last: the change memory snapshots last before a tool, so a call another part stops takes no snapshot.",
+  "what": "The four hook moments, which parts run at which Claude Code event, and the hook command. `sieve install` writes Claude Code's hooks from this file. command: null runs the installed core's dist/hook.js; a layer may set its own. events gives an event its own settings: async runs it in the background (its output arrives on the next turn). background names parts that run in a second, async hook for an event (the same command with --background), so the session never waits for them: SemAtlas's first map at SessionStart. foreground names core parts that run in a hook the session waits for (--foreground), at an event whose main hook is async: the records rules' done check at Stop, which can send a turn back while the reading pass stays in the background. Sieve sets no time limit of its own (owner's rule: no cap without proof it is needed); a layer may set timeout_seconds, for all events or one. claude_code records the limits Claude Code itself imposes, with where they are documented. SemAtlas (part atlas, switched by settings atlas.enabled) also takes each change's code ids and moves its map after changes and commits; that rides on the part changes, which has the trees. A switched-on extension's parts (its extension.json) run after the core's parts for the same event, except the core parts named in last, which stay last: the change memory snapshots last before a tool, so a call another part stops takes no snapshot.",
   "command": null,
   "events": {
     "Stop": {
@@ -67,6 +67,7 @@
     "PreToolUse": [
       "readback",
       "rulecheck",
+      "records",
       "skills",
       "atlas",
       "changes"
@@ -99,6 +100,11 @@
   "background": {
     "SessionStart": [
       "atlas"
+    ]
+  },
+  "foreground": {
+    "Stop": [
+      "records"
     ]
   },
   "last": {

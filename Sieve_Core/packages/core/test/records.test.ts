@@ -1,0 +1,256 @@
+// Rules that stop the failings found on 2026-11-23 (owner: "there needs to be new rules and enforcement to prevent
+// these failings"): most of a day's changes were tied to no approved item, because a change was tied only when the
+// agent named its item before each edit; faults fixed without asking had nothing to tie to; and work was called done
+// once its tests passed, without its records being checked. Now:
+// - reason_per_commit: a commit's untied changes take the item or open commitment the commit (or the agent's words
+//   before it) names, in the change record and in SemAtlas's links; a commit naming neither is stopped.
+// - merge_when_clean: gh pr merge is stopped until the pull request's records are clean.
+// - done_means_checked: a reply saying work is done is sent back while the session's records since the last clean
+//   check aren't clean; once per reply.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { loadLinks } from "../src/atlas/map.js";
+import { loadConfig } from "../src/config.js";
+import { handle } from "../src/hook.js";
+import { readChanges, readLinks } from "../src/parts/changes.js";
+import { addCommitment, checkRecords, commitScope } from "../src/parts/records.js";
+
+let repo: string;
+let project: string;
+let env: NodeJS.ProcessEnv;
+let transcript: string;
+const root = () => join(project, ".sieve", "state");
+const session = () => join(root(), "R");
+
+const git = (...args: string[]) =>
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", ...args], {
+    cwd: repo,
+    encoding: "utf8",
+    windowsHide: true,
+  });
+
+const base = () => ({ session_id: "R", cwd: project, transcript_path: transcript });
+const pre = (tool: string, id: string, input: object) =>
+  handle({ hook_event_name: "PreToolUse", ...base(), tool_name: tool, tool_use_id: id, tool_input: input }, env);
+const post = (tool: string, id: string, input: object) =>
+  handle({ hook_event_name: "PostToolUse", ...base(), tool_name: tool, tool_use_id: id, tool_input: input, tool_response: {} }, env);
+const stop = (reply: string, active = false) =>
+  handle({ hook_event_name: "Stop", ...base(), last_assistant_message: reply, stop_hook_active: active }, env, undefined, { foreground: true });
+
+const denied = (out: Record<string, unknown>) =>
+  (out.hookSpecificOutput as { permissionDecision?: string; permissionDecisionReason?: string } | undefined)?.permissionDecision === "deny"
+    ? String((out.hookSpecificOutput as { permissionDecisionReason?: string }).permissionDecisionReason)
+    : null;
+
+/** A call that runs `act` between its before and after hooks; the before hook's answer is returned. */
+async function call(tool: string, id: string, input: object, act: () => void): Promise<Record<string, unknown>> {
+  const out = await pre(tool, id, input);
+  if (denied(out)) return out;
+  act();
+  await post(tool, id, input);
+  return out;
+}
+const write = (path: string, text: string) => writeFileSync(join(project, path), text);
+const edit = (id: string, path: string, text: string) => call("Edit", id, { file_path: join(project, path), old_string: "x", new_string: "y" }, () => write(path, text));
+const commit = (id: string, message: string) =>
+  call("Bash", id, { command: `git add -A && git commit -m "${message}"` }, () => {
+    git("add", "-A");
+    git("commit", "-q", "-m", message);
+  });
+
+function confirmed(readback: string): void {
+  mkdirSync(session(), { recursive: true });
+  writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback, owner: "yes", at: "2026-11-23T10:00:00.000Z" }] }));
+}
+function agentSaid(text: string): void {
+  writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } })}\n`);
+}
+function commitment(id: string, text: string, status = "outstanding"): void {
+  mkdirSync(join(root(), "buckets"), { recursive: true });
+  const item = { id, text, status, who: "agent", source: { session: "R", role: "owner", at: "2026-11-23T09:00:00.000Z" }, history: [] };
+  writeFileSync(join(root(), "buckets", "commitments_tasks.json"), JSON.stringify({ items: [item] }));
+}
+const changes = () => readChanges(root()).filter((c) => !c.note);
+
+beforeEach(() => {
+  repo = mkdtempSync(join(tmpdir(), "sieve-records-"));
+  project = join(repo, "proj");
+  mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+  transcript = join(repo, "t.jsonl");
+  writeFileSync(transcript, "");
+  env = { SIEVE_HOME: join(repo, "sieve-home"), HOME: join(repo, "home") };
+  writeFileSync(
+    join(project, ".sieve", "config", "hooks.json"),
+    JSON.stringify({
+      parts: { PreToolUse: ["readback", "records", "changes"], PostToolUse: ["record", "changes"], PostToolUseFailure: ["record", "changes"] },
+      foreground: { Stop: ["records"] },
+    }),
+  );
+  writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ atlas: { enabled: true } }));
+  git("init", "-q", "-b", "main");
+  writeFileSync(join(repo, ".gitignore"), "proj/.sieve/state/\nt.jsonl\nsieve-home/\nhome/\n");
+  write("a.ts", "export function a(n: number): number {\n  return n + 1;\n}\n");
+  write("b.ts", "export function b(n: number): number {\n  return n * 2;\n}\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "start");
+});
+afterEach(() => rmSync(repo, { recursive: true, force: true }));
+
+describe("a commit ties its changes to the item or commitment it names", () => {
+  it("ties an untied change to the approved item the commit message names, in the record and in SemAtlas", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await edit("e1", "a.ts", "export function a(n: number): number {\n  return n + 2;\n}\n");
+    expect(changes()[0]?.for).toMatchObject({ how: "unnamed", items: [] });
+    expect(denied(await commit("g1", "The setting (item 2)"))).toBeNull();
+    expect(changes()[0]?.for).toMatchObject({ how: "commit", items: [{ number: 2, text: "The setting: yes." }] });
+    const [link] = readLinks(root());
+    expect(link?.items.map((i) => i.number)).toEqual([2]);
+    expect(link?.without_item).toBeUndefined();
+    const refs = Object.values(loadLinks(root())).flat().filter((r) => r.change === "e1");
+    expect(refs.length).toBeGreaterThan(0);
+    expect(refs[0]?.items.map((i) => i.text)).toEqual(["The setting: yes."]);
+  });
+
+  it("ties to an open commitment the agent's words before the commit name, with no read-back at all", async () => {
+    commitment("c-0a1b2c3d", "Fix the stale link");
+    await edit("e2", "b.ts", "export function b(n: number): number {\n  return n * 3;\n}\n");
+    agentSaid("Committing the fix for c-0a1b2c3d.");
+    expect(denied(await commit("g2", "Fix the link"))).toBeNull();
+    expect(changes()[0]?.for).toMatchObject({ how: "commit", items: [{ kind: "commitment", id: "c-0a1b2c3d", text: "Fix the stale link" }] });
+  });
+});
+
+describe("reason_per_commit: a commit whose changes have no reason is stopped", () => {
+  it("stops it, naming the files and the ways to give a reason", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await edit("e3", "a.ts", "export function a(n: number): number {\n  return n + 3;\n}\n");
+    const reason = denied(await commit("g3", "Tidy"));
+    expect(reason).toContain("reason_per_commit");
+    expect(reason).toContain("a.ts");
+    expect(reason).toContain("sieve commitment add");
+    expect(readLinks(root())).toEqual([]);
+  });
+
+  it("doesn't take a commitment that is no longer open, or an item the read-back doesn't approve", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    commitment("c-0a1b2c3d", "Fix the stale link", "completed");
+    await edit("e4", "a.ts", "export function a(n: number): number {\n  return n + 4;\n}\n");
+    expect(denied(await commit("g4", "Fix (c-0a1b2c3d, item 7)"))).toContain("reason_per_commit");
+  });
+
+  it("lets through a commit whose changes all have a reason, and one in a repo with nothing uncommitted of the session's", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e5", "a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");
+    expect(denied(await commit("g5", "Redis"))).toBeNull();
+    expect(denied(await pre("Bash", "g6", { command: "git commit --allow-empty -m nothing" }))).toBeNull();
+  });
+
+  it("doesn't count a change put back since, nor changes recorded before the rule went live", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    const before = readFileSync(join(project, "a.ts"), "utf8");
+    await edit("e7", "a.ts", "export function a(n: number): number {\n  return 0;\n}\n");
+    await edit("e8", "a.ts", before);
+    expect(denied(await pre("Bash", "g7", { command: "git commit -am x" }))).toBeNull();
+    await edit("e9", "b.ts", "export function b(n: number): number {\n  return 9;\n}\n");
+    writeFileSync(join(root(), "records-baseline.json"), JSON.stringify({ at: new Date(Date.now() + 1000).toISOString() }));
+    expect(denied(await pre("Bash", "g8", { command: "git commit -am x" }))).toBeNull();
+  });
+});
+
+describe("the records check", () => {
+  it("finds a commit made outside any recorded call, and is clean for commits whose changes have reasons and links", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e10", "a.ts", "export function a(n: number): number {\n  return n + 10;\n}\n");
+    await commit("g10", "Redis");
+    const recorded = git("rev-parse", "HEAD").trim();
+    const config = loadConfig(project, env);
+    expect(checkRecords(config, root(), commitScope(config, root(), [recorded], project)).clean).toBe(true);
+    write("b.ts", "unrecorded\n");
+    git("commit", "-qam", "outside");
+    const outside = git("rev-parse", "HEAD").trim();
+    const report = checkRecords(config, root(), commitScope(config, root(), [recorded, outside], project));
+    expect(report.clean).toBe(false);
+    expect(report.problems.join("\n")).toContain(`${outside.slice(0, 8)} (outside) has no record`);
+  });
+
+  it("files an open commitment from the command line, which a commit can then name", async () => {
+    const id = addCommitment(root(), "Fix the fault found in the merge check", "2026-11-23T12:00:00.000Z");
+    expect(id).toMatch(/^c-[0-9a-f]{8}$/);
+    await edit("e11", "a.ts", "export function a(n: number): number {\n  return n + 11;\n}\n");
+    expect(denied(await commit("g11", `Fix the fault (${id})`))).toBeNull();
+    expect(changes()[0]?.for?.items[0]).toMatchObject({ kind: "commitment", id });
+  });
+});
+
+describe("merge_when_clean: no merge until the pull request's records are clean", () => {
+  beforeEach(() => {
+    const origin = join(repo, "..", `${repo.split(/[\\/]/).pop()}-origin.git`);
+    execFileSync("git", ["init", "-q", "--bare", origin], { windowsHide: true });
+    git("remote", "add", "origin", origin);
+    git("push", "-q", "origin", "main");
+    git("fetch", "-q", "origin");
+    git("checkout", "-q", "-b", "work");
+  });
+
+  it("lets the merge through when every commit of the branch is recorded with reasons", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e12", "a.ts", "export function a(n: number): number {\n  return n + 12;\n}\n");
+    await commit("g12", "Redis");
+    expect(denied(await pre("Bash", "m1", { command: `cd ${project} && gh pr merge 1 --merge` }))).toBeNull();
+  });
+
+  it("stops it while a commit of the branch has no record", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e13", "a.ts", "export function a(n: number): number {\n  return n + 13;\n}\n");
+    await commit("g13", "Redis");
+    write("b.ts", "unrecorded\n");
+    git("commit", "-qam", "outside");
+    const reason = denied(await pre("Bash", "m2", { command: `cd ${project} && gh pr merge 1 --merge` }));
+    expect(reason).toContain("merge_when_clean");
+    expect(reason).toContain("(outside) has no record");
+  });
+});
+
+describe("done_means_checked: a reply saying it's done is sent back until the records are clean", () => {
+  it("sends back a done claim while the session's work is uncommitted, once per reply", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e14", "a.ts", "export function a(n: number): number {\n  return n + 14;\n}\n");
+    const out = await stop("Redis is done.");
+    expect(out.decision).toBe("block");
+    expect(String(out.reason)).toContain("done_means_checked");
+    expect(String(out.reason)).toContain("a.ts");
+    const again = await stop("Redis is done.", true);
+    expect(again.decision).toBeUndefined();
+    expect(String(again.systemMessage)).toContain("done_means_checked");
+  });
+
+  it("lets a reply through that claims nothing, or asks", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e15", "a.ts", "export function a(n: number): number {\n  return n + 15;\n}\n");
+    expect((await stop("Redis is half way; the setting is next.")).decision).toBeUndefined();
+    expect((await stop("Is it done?")).decision).toBeUndefined();
+  });
+
+  it("lets the claim through once the work is committed with its reasons, and keeps that clean point", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e16", "a.ts", "export function a(n: number): number {\n  return n + 16;\n}\n");
+    await commit("g16", "Redis");
+    expect((await stop("Redis is done.")).decision).toBeUndefined();
+    expect((await stop("All done.")).decision).toBeUndefined();
+  });
+
+  it("sends back a done claim when a change of the session was committed with no reason", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await edit("e17", "a.ts", "export function a(n: number): number {\n  return n + 17;\n}\n");
+    // committed outside the hooks' stop (the harness runs the tool even when it is denied, as a sub-agent's might)
+    await pre("Bash", "g17", { command: "git commit -am x" });
+    git("commit", "-qam", "x");
+    await post("Bash", "g17", { command: "git commit -am x" });
+    const out = await stop("It's done.");
+    expect(out.decision).toBe("block");
+    expect(String(out.reason)).toContain("no reason");
+  });
+});

@@ -35,7 +35,9 @@ changes.
    owner's choice per repo, suggestions, measuring: `sieve skills`), and skill checks for any skill in any repo, the
    first being the documents check (`docs_current` with the `keep-docs-current` skill Sieve ships, a warning at
    commit, pull request and publish, and at the end of a turn); the change record (`sieve changes`, `sieve
-   where`, `sieve units`); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
+   where`, `sieve units`); the records rules (a commit whose changes have no reason, a merge whose records aren't
+   clean, and a reply saying work is done before its records are clean are stopped: `sieve check --records`, `sieve
+   commitment add`); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
    stopped call goes through once only after the owner confirms a read-back naming its `guard-` id), and `meaning`
    (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
@@ -79,6 +81,11 @@ new design, tested here, and its record says where it came from. Faults it found
   anything unchecked.
 - **Read back before acting on an approval:** list what you take the owner to have approved, what it will do and what
   it replaces, and wait for their yes.
+- **Done means checked on real use** (owner, 2026-11-23). Passing tests don't make work done: check it on this repo's
+  real records (`sieve check --records`, and `--pr <number>` before a merge) and say what it shows. Sieve enforces
+  this (`done_means_checked`, `merge_when_clean`, `reason_per_commit`).
+- **No mechanism may rely on the agent remembering** (owner, 2026-11-23). A piece of Sieve must work when the agent
+  does nothing special, shown by a test where it doesn't; a reminder after the fact is not a mechanism.
 - **Fix the mechanism, not the test.** A fix must hold for other wordings and other repos, shown by tests on cases
   that weren't the one that failed.
 - **A failure isn't finished until its cause is shown:** the system under test, the label or reference, the data, or

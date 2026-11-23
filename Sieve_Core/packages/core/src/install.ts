@@ -66,6 +66,14 @@ export function plannedHooks(config: Config): Record<string, HookEntry[]> {
       planned[event] = [...(planned[event] ?? []), { type: "command", command: `${base} --background ${SIEVE_MARK}`, ...(timeout ? { timeout } : {}), async: true }];
     }
   }
+  // Core parts the session waits for at an event whose main hook is async: the done check at Stop can send a turn back.
+  for (const [event, parts] of Object.entries(config.hooks.foreground ?? {})) {
+    check(event, parts, "foreground parts");
+    if (parts.length) {
+      const seconds = config.hooks.events?.[event]?.timeout_seconds ?? timeout;
+      planned[event] = [...(planned[event] ?? []), { type: "command", command: `${base} --foreground ${SIEVE_MARK}`, ...(seconds ? { timeout: seconds } : {}) }];
+    }
+  }
   return planned;
 }
 

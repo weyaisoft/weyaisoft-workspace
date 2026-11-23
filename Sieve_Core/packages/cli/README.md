@@ -4,6 +4,11 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve install`: write Claude Code's hooks for the project from `hooks.json`, and the skills Sieve ships into
   `.claude/skills`.
 - `sieve check`: validate every file in every layer.
+- `sieve check --records [--since <time> | --pr <number>]`: whether the recorded work is clean: every committed change
+  has a reason (an approved item or an open commitment) and SemAtlas's links, every commit its record, nothing is left
+  uncommitted or committed outside a recorded call. Exits 1 when it isn't.
+- `sieve commitment add <what>`: file an open commitment (a fault found along the way, say) and print its id, which a
+  commit can name.
 - `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
 - `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list
   the questions left; `sieve setup questions`, `sieve setup answer <path> <value>`, `sieve setup skip <path>`.

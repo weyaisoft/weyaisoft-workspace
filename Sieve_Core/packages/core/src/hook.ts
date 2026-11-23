@@ -19,6 +19,7 @@ import * as atlas from "./parts/atlas.js";
 import * as changes from "./parts/changes.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
+import * as records from "./parts/records.js";
 import * as rulecheck from "./parts/rulecheck.js";
 import * as skills from "./parts/skills.js";
 import * as stopcheck from "./parts/stopcheck.js";
@@ -61,8 +62,11 @@ export interface Part {
   onTool?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | null | { warn: string } | { context: string };
   /** After a tool call; ok is false for PostToolUseFailure. */
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean, ctx: HookContext) => void;
-  /** At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the agent. */
-  onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<string | void>;
+  /**
+   * At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the
+   * agent; { block } from a foreground part sends the turn back to the agent with that reason (hooks.md, "Stop").
+   */
+  onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<string | { block: string } | void>;
   /** At SessionStart: text for the agent. A background part may call models (and so be async), as at Stop. */
   onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
   /** At PreCompact: instructions for the compaction summary (written as plain text). */
@@ -214,6 +218,12 @@ const PARTS: Record<string, Part> = {
       return "";
     },
   },
+  // The records rules (owner, 2026-11-23): a commit whose changes have no reason and a merge whose records aren't clean
+  // are stopped; at Stop (a foreground hook of its own), a reply saying work is done is sent back until they're clean.
+  records: {
+    onTool: (c, folder, input, ctx) => records.beforeTool(c, ctx.project, ctx.root, folder, input),
+    onStop: async (c, folder, input, ctx) => records.onStop(c, ctx.project, ctx.root, folder, input),
+  },
 };
 
 /** A sub-agent's id, when the call is one of its. */
@@ -252,13 +262,15 @@ function announce(root: string, folder: string, event: string, calls: RoleResult
 
 /**
  * One event. `background` is the second, async hook of an event (hooks.json "background"): it runs that event's
- * background parts, which Claude Code doesn't time out and the session doesn't wait for.
+ * background parts, which Claude Code doesn't time out and the session doesn't wait for. `foreground` is a hook the
+ * session waits for, for an event whose main hook runs in the background (hooks.json "foreground": Stop, so the done
+ * check can send a turn back while the reading pass stays in the background).
  */
 export async function handle(
   input: HookInput,
   env: NodeJS.ProcessEnv = process.env,
   post?: Post,
-  options: { background?: boolean; deadlineMs?: number } = {},
+  options: { background?: boolean; foreground?: boolean; deadlineMs?: number } = {},
 ): Promise<HookOutput> {
   const event = String(input.hook_event_name ?? "");
   // SIEVE_PROJECT names the project when the session starts elsewhere (a T3 worktree starts one folder above it).
@@ -277,10 +289,11 @@ export async function handle(
   const reports: string[] = [];
   const home = env.HOME || env.USERPROFILE || homedir();
   const background = options.background === true;
+  const foreground = options.foreground === true && !background;
   const deadlineMs = options.deadlineMs ?? (background ? backgroundDeadline(config) : deadline(config, event));
   const ctx: HookContext = { deadlineMs, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
   ctx.again = (other) => handle({ ...input, hook_event_name: other }, env, post, { deadlineMs });
-  const names = eventParts(config, event, background);
+  const names = foreground ? (config.hooks.foreground?.[event] ?? []) : eventParts(config, event, background);
   for (const name of names) {
     try {
       // The core's parts, then a switched-on extension's (loaded from its code only when one of its parts runs).
@@ -314,7 +327,12 @@ export async function handle(
         if (text) texts.push(text);
       } else if (event === "Stop" && part.onStop) {
         const text = await part.onStop(config, folder, input, ctx);
-        if (text) reports.push(text);
+        // Blocking: "prevents Claude from stopping", the reason telling it how to go on (hooks.md, "Stop"). Only the
+        // foreground hook can: a background hook's answer comes after the turn has ended.
+        if (text && typeof text === "object") {
+          if (foreground) return { decision: "block", reason: whole(config, folder, event, "reason", text.block) };
+          reports.push(text.block);
+        } else if (text) reports.push(text);
       } else if ((event === "PostToolUse" || event === "PostToolUseFailure") && part.onAfterTool) {
         part.onAfterTool(config, folder, input, event === "PostToolUse", ctx);
       } else if (event === "SessionEnd" && part.onEnd) {
@@ -331,7 +349,7 @@ export async function handle(
     }
   }
   // The turn's marks, for finish_turn: a prompt that got through opens a turn; the end of the Stop parts closes it.
-  if (!background && (event === "UserPromptSubmit" || event === "Stop")) {
+  if (!background && !foreground && (event === "UserPromptSubmit" || event === "Stop")) {
     try {
       const turn = load<Turn>(join(folder, "turn.json"), {});
       save(join(folder, "turn.json"), { ...turn, [event === "Stop" ? "stopped" : "prompt"]: new Date().toISOString() });
@@ -410,7 +428,7 @@ async function main(): Promise<void> {
     process.stdout.write(JSON.stringify({ systemMessage: `Sieve got input it couldn't read: ${(error as Error).message}` }));
     return;
   }
-  const out = await handle(input, process.env, undefined, { background: process.argv.includes("--background") });
+  const out = await handle(input, process.env, undefined, { background: process.argv.includes("--background"), foreground: process.argv.includes("--foreground") });
   if (typeof out.plain === "string") process.stdout.write(out.plain);
   else if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
 }

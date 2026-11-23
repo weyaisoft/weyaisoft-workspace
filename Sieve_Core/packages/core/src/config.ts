@@ -114,6 +114,8 @@ export interface Config {
     parts: Record<string, string[]>;
     /** Parts that run in a second, async hook for the event (the session never waits for them). */
     background?: Record<string, string[]>;
+    /** Core parts that run in a hook the session waits for, for an event whose main hook is async (Stop's done check). */
+    foreground?: Record<string, string[]>;
     /** Core parts that stay after a switched-on extension's parts for the event. */
     last?: Record<string, string[]>;
     command: string | null;
