@@ -15,7 +15,7 @@
  *   claimed, each once. Only work done while the extension keeps evidence is judged.
  */
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config } from "../../config.js";
 import type { Metric } from "../../extensions.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
@@ -144,6 +144,12 @@ function begin(ctx: HookContext): string {
   return now;
 }
 
+/** Whether a path is a file inside the project (a relative path is taken from the project). */
+function inside(project: string, path: string): boolean {
+  const rel = relative(resolve(project), resolve(project, path));
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
 function outputOf(input: HookInput, ok: boolean): string {
   if (!ok) return String(input.error ?? "").replace(/^Exit code \d+\s*\n?/, "");
   const r = input.tool_response as { stdout?: unknown; stderr?: unknown } | string | undefined;
@@ -158,8 +164,9 @@ function onRun(c: Config, folder: string, input: HookInput, ok: boolean, ctx: Ho
   const agent = typeof input.agent_id === "string" && input.agent_id ? input.agent_id : undefined;
   const at = new Date().toISOString();
   if (FILE_TOOLS.has(tool) && ok) {
+    // Only the project's files: a note in scratch or temp changes no code a run tested (found live, 2026-11-23).
     const file = String(args.file_path ?? args.notebook_path ?? "");
-    if (file) append(folder, { at, type: "change", file, ...(agent ? { agent } : {}) });
+    if (file && inside(ctx.project, file)) append(folder, { at, type: "change", file, ...(agent ? { agent } : {}) });
     return;
   }
   if (!SHELLS.has(tool)) return;

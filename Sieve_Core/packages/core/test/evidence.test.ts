@@ -291,6 +291,24 @@ describe("claims at the end of a turn", () => {
     expect(await stop("All tests pass.")).toMatch(/still running in the background/);
   });
 
+  // Found live, 2026-11-23: a pull request's text written to the scratch folder after the tests passed was taken for a
+  // change to the code, so "All 719 tests pass" was reported.
+  it("doesn't count a file written outside the project (scratch, temp) as a change to the code", async () => {
+    on();
+    await prompt();
+    await ran("npm test", VITEST_PASSED);
+    const scratch = mkdtempSync(join(tmpdir(), "sieve-scratch-"));
+    try {
+      await event({ hook_event_name: "PostToolUse", tool_name: "Write", tool_input: { file_path: join(scratch, "pr.md"), content: "x" }, tool_response: {} });
+      expect(await stop("All 12 tests pass.")).not.toMatch(/evidence/i);
+      await prompt();
+      await changed();
+      expect(await stop("All 12 tests pass.")).toMatch(/code changed after the last test run/);
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  });
+
   it("is switched off by its own setting", async () => {
     on({ claims: false });
     await prompt();
