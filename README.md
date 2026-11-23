@@ -149,7 +149,8 @@ set `CAS_WORLD=<name>` in `.mcp.json`'s `env` and ask an agent; export again wit
 - `packages/platform/`: the world's Platform settings (`platform.settings`), which holds this world's value of each
   platform limit (REQ-0010). Every world takes it in after `packages/agent/`, at its top level and kept off every page; a
   store made before it took it in at its next start. A limit it holds no value for is the setting catalogue's default.
-  The agent changes one with `set_setting` on `platform.settings`, checked like any change and undone from History.
+  The agent changes one with `set_setting` on `platform.settings`, checked like any change and undone from History; a
+  person changes one in Settings' Platform limits section, and the Map lists it beside the apps.
 - `packages/blank/`: the blank world's seed; `packages/demo/`: the demo world's, [Fernhouse](#demo-fernhouse), exported from what an agent built. `packages/apps/<name>/`: each of the [apps](#apps), exported the same way.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime
   (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests; `agent-tool/` is the MCP

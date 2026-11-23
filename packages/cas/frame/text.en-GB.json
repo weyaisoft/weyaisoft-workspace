@@ -1498,6 +1498,16 @@
     "cas.sidebar.foot.lock.title": "Edit layout",
     "cas.pages.tea.countdown_words.title": "Left in the steep",
     "expenses.header.list.title": "Expenses",
-    "cas.rail.title": "Tools"
+    "cas.rail.title": "Tools",
+    "cas.pages.settings.limits.title": "Platform limits",
+    "cas.pages.settings.limits.help": "This world's limits for every app in it, each set inside its range. A dashed end is a ceiling with no recorded reason yet; red marks a value at its ceiling.",
+    "cas.pages.settings.limits.more.title": "Data sizes and program size",
+    "cas.pages.settings.limits.more.help": "The second column of Platform limits: Data sizes, then Program size.",
+    "cas.pages.settings.limits.runs.title": "Runs",
+    "cas.pages.settings.limits.runs.help": "what one run of a script or program may use",
+    "cas.pages.settings.limits.data_sizes.title": "Data sizes",
+    "cas.pages.settings.limits.data_sizes.help": "what an app may keep and move",
+    "cas.pages.settings.limits.program_size.title": "Program size",
+    "cas.pages.settings.limits.program_size.help": "checked when a program or script is saved"
   }
 }

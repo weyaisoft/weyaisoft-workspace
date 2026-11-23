@@ -216,6 +216,23 @@ floating note set `appearance.show_status_line` and `appearance.opacity` to thei
 so the compiled image carries their store layers and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
 refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 px.
 
+Above them, Settings' Platform limits section (REQ-0010 step 5, ARC-0007 point 5) is one setting field per platform limit,
+bound to `platform.settings/<setting id>` (`packages/cas/frame/pages.settings.limits*.json`: the section's panel, its
+Runs, Data sizes and Program size panels, and a field in each for every limit whose catalogue section it is). A field
+bound to a setting whose catalogue definition has `limit` draws as a row (`LimitRow` in `src/setting-field.tsx`): its
+label, value and where it sits along its range (a dashed end for an unproven ceiling, red at the ceiling, a tick for the
+default once the world moved it), its ceiling and its evidence, all from the definition and its text keys
+(`src/platform-limits.ts`; a byte limit, whose catalogue unit is count, is read as bytes by its `_bytes` id). Pressing a
+row opens New value, the range and who set it, where the ceiling came from (the evidence's note and source, or how it
+will be measured) and what happens at it. Enter sends `set_setting` on `platform.settings` made by the person, the
+operation the agent's tool runs (`src/map-operations.ts`), one change set the store judges: past the range is refused
+with the range, below what a capsule declares or keeps names its app, and nothing changes; an accepted change closes the
+row, shows at once and leaves a line with Undo (the person's undo) and History. A panel whose setting fields are limits of
+one section draws its help beside its title; the section's whole panel adds the tally of measured, sourced and unproven
+limits and how many the world set (`limitHeading`, `FrameRenderer`). The CAS image holds `packages/platform/` too
+(`packages/cas/emit.mjs`), as every store's world does. `src/platform-limits.test.tsx` checks the bindings, the rows, the
+refusals and the Map's Platform settings card.
+
 The capsule's Settings action opens these same compiled fields in a dialog, ordered by `placement.order`, then id.
 Fields on inactive pages remain reachable; hidden fields, hidden ancestors and fields outside the drawn app are excluded.
 The dialog shares the page's editing context, so saves, resets, refusals and live drafts stay in sync. Adding more
@@ -584,7 +601,8 @@ node packages/cas/emit.mjs
 ```
 
 The emit helper prints and runs `cargo run --offline -p capsule-compiler --bin capc -- emit --output
-app/cas-image.json` followed by every JSON file in `packages/cas/frame/`, sorted by filename.
+app/cas-image.json` followed by every JSON file in `packages/cas/frame/`, sorted by filename, and then those in
+`packages/platform/` (the world's Platform settings, which Settings' Platform limits section binds to).
 The image includes the compiler's installed example world as well as CAS; the renderer selects `cas.app`.
 After `npm run build`, run `node screen-check.mjs cas-image.json` from `app/` to check CAS at 1440 px and run the responsiveness gate.
 The screen-check script's no-argument demo remains the climate fixture.
@@ -597,7 +615,7 @@ The Map page's capsule map has a Structure | Canvas switch beside its title (`sr
 draws the zoomed capsule's children as boxes at their `placement.map_position`, or in the zoom diagram's columns while
 they have none, with their ports, thin value wires, thick running order and links (text capsules with
 `structure.link_from` and `structure.link_to`) as curves labelled with their relation. With nothing zoomed it draws
-the store's apps. Open on a selected box, a double-click or Enter goes inside it; the breadcrumb or Escape comes back
+the store's apps. Beside them it draws the world's Platform settings (`platform.settings`, REQ-0010 step 5), listed as the agent's group is: its box says how many limits it holds and how many are measured, from a source and unproven, and its side card gives those counts, how many the world set and the limits at their ceilings, with Open in Settings (the section that holds the fields bound to it) and History. Open on a selected box, a double-click or Enter goes inside it; the breadcrumb or Escape comes back
 out. Dragging a box by its body saves where it is dropped as the person's `set_setting` (`src/map-operations.ts`), so
 History lists it as theirs; the toolbar's Undo runs the person's `undo` and History shows the History page. Dragging
 from an out port to an in port wires them (`wire` inside a script or program, `bind` from a program's output to a drawn

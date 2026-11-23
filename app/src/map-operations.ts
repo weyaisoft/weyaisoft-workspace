@@ -40,13 +40,15 @@ export function personStore(address: StoreAddress, refused?: (error: StoreRefuse
 let queue: Promise<unknown> = Promise.resolve()
 
 /** One operation made by the person at this address, in their words (the image's text table for their locale, else the
- * shipped catalogue), after every one made before it: its result as JSON text, or the reason it was refused (isError). */
-export function runOperation(address: StoreAddress, action: CanvasOperation, args: Json = {}, image?: AppImage, locale = 'en-GB') {
+ * shipped catalogue), after every one made before it: its result as JSON text, or the reason it was refused (isError).
+ * heard hears each store refusal as it comes, with the store's reason (a compiler report's JSON for a change set). */
+export function runOperation(address: StoreAddress, action: CanvasOperation, args: Json = {}, image?: AppImage, locale = 'en-GB',
+  heard?: (error: StoreRefused) => void) {
   const options = { person: address.profile, words: (key: string, values: Values) => word(image, locale, key, values) }
   const run = queue.then(async () => {
     for (let attempt = 1; ; attempt++) {
       let stale = false
-      const result = await callOperation(personStore(address, error => { stale = moved(error) }), options, action, args)
+      const result = await callOperation(personStore(address, error => { stale = moved(error); heard?.(error) }), options, action, args)
       if (!result.isError || !stale || attempt === ATTEMPTS) return result
     }
   })

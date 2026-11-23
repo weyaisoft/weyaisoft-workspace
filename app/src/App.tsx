@@ -53,6 +53,7 @@ import { MachineTrace } from './machine-trace'
 import { LiveRuns } from './live-runs'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
+import { limitHeading } from './platform-limits'
 import type { RequestsView } from './requests'
 import { sizeStyle } from './sizes'
 import { failure, said, word } from './words'
@@ -1018,8 +1019,9 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
         status={status} count={count} values={values} select={select} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
-        locate={renderer === 'app_map' ? locate : undefined}
-        world={renderer === 'history' || renderer === 'command' || renderer === 'script_text' || renderer === 'app_map' ? { image, locale } : undefined}
+        locate={renderer === 'app_map' || renderer === 'setting_field' ? locate : undefined}
+        world={renderer === 'history' || renderer === 'command' || renderer === 'script_text' || renderer === 'app_map' || renderer === 'setting_field' ? { image, locale } : undefined}
+        limits={renderer === 'frame' ? limitHeading(image, id, layout.children) : undefined}
         apps={renderer === 'launcher' ? appTiles(image, locale, frame.root, rootsIn(image, layout.unplaced)) : undefined}
         requests={renderer === 'requests' ? requests : undefined}
         act={renderer === 'control' || renderer === 'input' ? frame.act?.(id) ?? acting(id, capsule, frame.machines) : undefined}
