@@ -607,6 +607,8 @@ try {
           // IMP-0012: the Map's Structure | Canvas switch (src/map-canvas.tsx).
           e.hasAttribute('data-map-mode') ? `map-mode:${e.getAttribute('data-map-mode')}:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          // Issue 1025: a Platform limits row's line, which opens its edit (src/setting-field.tsx LimitRow).
+          e.matches('[data-renderer="setting_field"] button.limit-line') ? `limit:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices. Issue 596:
           // a table's headings, rows and pager buttons (src/table.tsx). Goal 28f: a launcher's app tiles (src/launcher.tsx).
           // Goal 28g: a requests capsule's rail button, panel close and approve buttons (src/requests.tsx). Issue #659: the
