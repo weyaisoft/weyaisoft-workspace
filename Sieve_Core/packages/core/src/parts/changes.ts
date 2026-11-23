@@ -543,11 +543,14 @@ export function readChanges(root: string): Change[] {
   const ties = new Map<string, { readback_at: string; items: ItemRef[]; how: string }>();
   for (const l of readLinks(root)) for (const t of l.tied ?? []) ties.set(t.change, { ...t, how: "commit" });
   for (const t of jsonLines<{ change: string; readback_at: string; items: ItemRef[]; how: string }>(join(root, "ties.jsonl"))) {
-    if (!ties.has(t.change)) ties.set(t.change, t);
+    if (!ties.has(t.change) || t.how.startsWith("untied")) ties.set(t.change, t);
   }
   for (const c of all) {
     const t = ties.get(c.id);
-    if (t && !c.for?.items.length) c.for = { readback_at: t.readback_at, how: t.how, items: t.items };
+    // An untie (records.tieOld: an old silent tie to a read-back's only item on a change no commit carried) takes the
+    // tie away; any other tie only fills a change that had none.
+    const untie = t?.how.startsWith("untied") === true;
+    if (t && (untie || !c.for?.items.length)) c.for = { readback_at: t.readback_at, how: t.how, items: t.items };
   }
   return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }

@@ -641,7 +641,11 @@
       before it could stop anything, on this repo's real commits: 8 commits with their true reasons, the same 8 with a
       reason from unrelated work, and the real wrong tie above: 17 of 17 right, then 34 of 34 over two more runs (Sonnet
       5.5, low effort): every wrong reason caught, no right one stopped (scratch measure-reason.mjs). A before-tool part
-      may now wait on a model call (the hook awaits it).
+      may now wait on a model call (the hook awaits it). Live, the same day: committing the next piece under item 2 of
+      the read-back (a reason it doesn't fit) was stopped, the judge naming what the work really was; committed again
+      under its commitment. That piece (c-696500ec): `sieve tie-old` also takes old silent ties to a read-back's only
+      item off changes no commit carried (pulls and the like), from the record (`ties.jsonl`, how "untied: ...") and
+      from SemAtlas's links; a pull of #430 had been shown as the "Redesign the app" item behind unrelated code.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

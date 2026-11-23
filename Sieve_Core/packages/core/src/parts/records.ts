@@ -22,7 +22,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { basename, join } from "node:path";
-import { addLinks, atlasOn, loadLinks, type LinkRef } from "../atlas/map.js";
+import { addLinks, atlasOn, loadLinks, removeLinks, type LinkRef } from "../atlas/map.js";
 import { checkoutFor } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { run } from "../repo.js";
@@ -429,7 +429,7 @@ export function onStop(config: Config, project: string, root: string, folder: st
  * commitment that wasn't dropped. Kept in ties.jsonl (how "commit message, tied later") and in SemAtlas's links;
  * what no message names stays untied, for the records check to list. Safe to run again: tied changes are skipped.
  */
-export function tieOld(config: Config, root: string, project: string, now = new Date().toISOString()): { commits: number; changes: number } {
+export function tieOld(config: Config, root: string, project: string, now = new Date().toISOString()): { commits: number; changes: number; untied: number } {
   const byId = new Map(readChanges(root).map((c) => [c.id, c]));
   const lines: object[] = [];
   const refs: { ids: string[]; link: LinkRef }[] = [];
@@ -454,13 +454,23 @@ export function tieOld(config: Config, root: string, project: string, now = new 
       byId.set(c.id, { ...c, for: { readback_at: named.readback_at, how, items: named.items } });
     }
   }
+  // Old silent ties to a read-back's only item (made until 2026-11-23) on changes no commit carried: pulls and the like,
+  // not work for that item (c-696500ec: a pull of #430 showed as approved work behind unrelated code). They go.
+  const carried = new Set(readLinks(root).flatMap((l) => l.changes));
+  const untied: string[] = [];
+  for (const c of byId.values()) {
+    if (c.for?.how !== "only item" || carried.has(c.id)) continue;
+    untied.push(c.id);
+    lines.push({ at: now, change: c.id, readback_at: c.for.readback_at, items: [], how: "untied: a read-back's only item, carried by no commit" });
+  }
   if (lines.length) {
     const path = join(root, "ties.jsonl");
     mkdirSync(root, { recursive: true });
     appendFileSync(path, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
   }
   if (refs.length && atlasOn(config)) addLinks(root, refs, Infinity);
-  return { commits, changes: lines.length };
+  if (untied.length) removeLinks(root, new Set(untied), "only item", Infinity);
+  return { commits, changes: lines.length - untied.length, untied: untied.length };
 }
 
 /**
