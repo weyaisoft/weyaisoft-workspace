@@ -614,7 +614,11 @@
       now it is the one in effect where git commit runs: `rulecheck.ts::commandMatch`); (2) the merge rule stopped
       `sieve commitment add "... gh pr merge ..."`, reading words in quotes as the command (quotes, heredoc and
       here-string bodies are now blanked before matching: `maskQuoted`; a heredoc commit message still names the
-      reason). The commit that went unrecorded was undone before it was pushed and made again.
+      reason). The commit that went unrecorded was undone before it was pushed and made again: all 14 of its changes
+      took both commitments, and `sieve check --records --pr 449` was clean. The merge rule then stopped the merge
+      for a third fault (filed as c-421c6e79): it read "2" from `2>&1` as the pull request's number and
+      checked another project's pull request; the first argument that isn't an option, an option's value or a
+      redirection is now taken (`prTarget`).
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

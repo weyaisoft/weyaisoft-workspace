@@ -249,6 +249,31 @@ export function prCommits(dir: string, number: string | null): string[] | null {
   return null;
 }
 
+/** gh pr merge's options that take a value (gh pr merge --help): the value isn't the pull request. */
+const MERGE_VALUE_OPTIONS = new Set(["-b", "--body", "-F", "--body-file", "-t", "--subject", "-A", "--author-email", "--match-head-commit"]);
+
+/**
+ * The pull request a gh pr merge command names (a number, a URL or a branch), or null when it names none (gh then
+ * takes the current branch's). The first argument after "merge" that isn't an option, an option's value, a
+ * redirection or quoted text. Found live, 2026-11-23: "2>&1" was read as pull request 2.
+ */
+export function prTarget(command: string): string | null {
+  const masked = maskQuoted(command);
+  const at = /\bgh\s+pr\s+merge\b/.exec(masked);
+  if (!at) return null;
+  const words = masked.slice(at.index + at[0].length).split(/[;&|\n]/)[0]?.trim().split(/\s+/).filter(Boolean) ?? [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i] as string;
+    if (w.startsWith("-")) {
+      if (MERGE_VALUE_OPTIONS.has(w)) i++;
+      continue;
+    }
+    if (/[<>"']/.test(w)) continue;
+    return w.replace(/^#(?=\d+$)/, "");
+  }
+  return null;
+}
+
 /** The session's uncommitted changes in a checkout that have no reason (since the rules went live). */
 function untiedHere(root: string, folder: string, project: string, checkout: string, since: string): Change[] {
   const session = basename(folder);
@@ -285,7 +310,7 @@ export function beforeTool(config: Config, project: string, root: string, folder
     }
   }
   if (merges) {
-    const number = /^gh\s+pr\s+merge\s+(?:[^\n;&|]*?\s)?#?(\d+)\b/.exec(maskQuoted(command).slice(merges.index))?.[1] ?? null;
+    const number = prTarget(command.slice(merges.index));
     const dir = merges.dir;
     const checkout = checkoutFor(project, dir);
     const shas = prCommits(dir, number);

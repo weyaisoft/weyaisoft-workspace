@@ -16,7 +16,7 @@ import { loadLinks } from "../src/atlas/map.js";
 import { loadConfig } from "../src/config.js";
 import { handle } from "../src/hook.js";
 import { readChanges, readLinks } from "../src/parts/changes.js";
-import { addCommitment, checkRecords, commitScope, reportLines } from "../src/parts/records.js";
+import { addCommitment, checkRecords, commitScope, prTarget, reportLines } from "../src/parts/records.js";
 
 let repo: string;
 let project: string;
@@ -193,6 +193,18 @@ describe("the records check", () => {
     await edit("e11", "a.ts", "export function a(n: number): number {\n  return n + 11;\n}\n");
     expect(denied(await commit("g11", `Fix the fault (${id})`))).toBeNull();
     expect(changes()[0]?.for?.items[0]).toMatchObject({ kind: "commitment", id });
+  });
+});
+
+describe("which pull request a merge names", () => {
+  it("takes the first argument that isn't an option, an option's value or a redirection (found live, 2026-11-23: 2>&1 read as #2)", () => {
+    expect(prTarget("gh pr merge 449 --merge 2>&1 | tail -2")).toBe("449");
+    expect(prTarget("cd x && gh pr merge --squash #12")).toBe("12");
+    expect(prTarget("gh pr merge https://github.com/o/r/pull/31 --merge")).toBe("https://github.com/o/r/pull/31");
+    expect(prTarget(`gh pr merge -t "fix 5" --body-file notes.md 7`)).toBe("7");
+    expect(prTarget("gh pr merge feature/x --merge")).toBe("feature/x");
+    expect(prTarget("gh pr merge --merge 2>&1")).toBeNull();
+    expect(prTarget("gh pr merge")).toBeNull();
   });
 });
 
