@@ -1085,6 +1085,7 @@
   "cas.limit.map.world": "Set by this world",
   "cas.limit.map.ceilings": "At their ceilings:",
   "cas.limit.map.open": "Open in Settings",
+  "cas.limit.unknown": "{id} is no platform limit the catalogue lists",
   "cas.setting.protected": "Protected",
   "cas.setting.not_removable": "This capsule can't be removed",
   "cas.map.box": "At {x}, {y} px, {width} × {height} px",

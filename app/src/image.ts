@@ -62,7 +62,7 @@ export function worldLimit(image: AppImage | undefined, id: string): number {
   for (const value of [layers?.own?.value, layers?.catalogue_default?.value, catalogueDefault(id)]) {
     if (typeof value === 'number') return value
   }
-  throw new Error(`${id} is no platform limit the catalogue lists`)
+  throw failure('cas.limit.unknown', { id })
 }
 /**
  * A size bound from the catalogue as a number: a whole number, or a named limit's world value (core 35).

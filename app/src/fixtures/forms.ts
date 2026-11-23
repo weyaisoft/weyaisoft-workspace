@@ -23,7 +23,9 @@ export function formsImage(base: AppImage, values: Record<string, Values> = {}):
     const entry = { text: title, source: { text: 'en-GB', path: `/entries/${id}.title` } }
     image.text['en-GB'][`${id}.title`] = entry
   }
-  add('forms.app', 'app', 'app', 'Forms')
+  // An app in the shared shell draws no title of its own, as CAS's apps don't since the CAS look (PR 673): the side bar
+  // names it.
+  add('forms.app', 'app', 'app', 'Forms', undefined, { 'appearance.show_title': false })
   for (const [order, form] of displays.entries()) {
     add(`forms.${form}`, 'forms.panel', 'frame', `Shown ${form}`, { capsule: 'forms.app', host: 'contents' },
       { 'placement.display': form, 'placement.order': order * 10 })

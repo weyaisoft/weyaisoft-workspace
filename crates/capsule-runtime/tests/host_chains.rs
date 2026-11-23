@@ -41,8 +41,8 @@ fn a_fresh_run_starts_a_chain_from_its_settings_and_gives_it_back() {
     assert!(!run.effects.is_empty(), "the fixture asks for a notice");
     let chain = spent(&chain);
     assert_eq!(chain["runs"], 1);
-    assert_eq!(chain["max_runs"], 64, "logic.chain_length's default");
-    assert_eq!(chain["max_steps"], 100_000, "logic.chain_steps' default");
+    assert_eq!(chain["max_runs"], 6618, "logic.chain_length's default");
+    assert_eq!(chain["max_steps"], 19856, "logic.chain_steps' default");
     assert_eq!(chain["steps"].as_u64().unwrap() as usize, run.steps.len(), "each step taken is spent from the chain");
     assert_eq!(chain["exhausted"], false);
     // A plain run is the same run.
@@ -137,8 +137,8 @@ fn a_malformed_chain_is_refused() {
         ("more runs than its limit", with("runs", json!(4))),
         ("more steps than its limit", with("steps", json!(101))),
         ("a zero limit", with("max_runs", json!(0))),
-        ("a run limit past logic.chain_length's ceiling", with("max_runs", json!(1025))),
-        ("a step limit past logic.chain_steps' ceiling", with("max_steps", json!(10_000_001))),
+        ("a run limit past logic.chain_length's ceiling", with("max_runs", json!(66190))),
+        ("a step limit past logic.chain_steps' ceiling", with("max_steps", json!(198_569))),
         ("a flag that isn't a bool", with("exhausted", json!(0))),
     ] {
         let refusal = Chain::from_json(&bad).expect_err(why);
