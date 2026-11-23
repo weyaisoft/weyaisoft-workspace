@@ -572,8 +572,10 @@ class CasRefreshTests(unittest.TestCase):
         self.assertNotIn(field["id"], self.host.capsules)
         self.write(name, field)
         self.restart()
-        self.assertEqual(self.host.capsules.get(field["id"]), field)
-        self.assertEqual(self.saved_changes()[0]["put"], [dict(capsule=field, replaces_revision=None)])
+        # A new capsule takes the store's first revision whatever its package revision (2 since PR 673).
+        added = dict(field, revision=1)
+        self.assertEqual(self.host.capsules.get(field["id"]), added)
+        self.assertEqual(self.saved_changes()[0]["put"], [dict(capsule=added, replaces_revision=None)])
 
     def test_2244_removed_package_capsule_is_deleted_at_its_stored_revision(self):
         self.loaded()
@@ -728,10 +730,11 @@ class CasRefreshTests(unittest.TestCase):
 
     def test_2244_compares_actual_store_even_when_package_files_have_not_changed(self):
         self.loaded()
-        self.host.capsules[NAV]["values"]["layout.thickness"] = 199
+        # The navigation's own value in the package (since PR 673 the side bar, not the navigation, sets the thickness).
+        self.host.capsules[NAV]["values"]["layout.child_gap"] = 9
         self.host.capsules[NAV]["revision"] = 4
         self.restart()
-        self.assertEqual(self.host.capsules[NAV]["values"]["layout.thickness"], 224)
+        self.assertEqual(self.host.capsules[NAV]["values"]["layout.child_gap"], 2)
         self.assertTrue(self.saved_changes())
 
     def test_2244_a_backend_this_script_did_not_start_is_refused_before_any_refresh_read_or_write(self):
@@ -751,7 +754,8 @@ class CasRefreshTests(unittest.TestCase):
         self.loaded()
         self.write(name, body)
         self.restart()
-        self.assertEqual(self.host.capsules.get(body["id"]), body)
+        # The store's first revision, whatever the package's (2 since PR 673).
+        self.assertEqual(self.host.capsules.get(body["id"]), dict(body, revision=1))
         self.fresh()
         self.host.changes.clear()
         self.restart()
@@ -1422,21 +1426,22 @@ class CatalogueStepTests(unittest.TestCase):
         output = self.run_refresh()
         self.assertEqual(len(self.publishes()), 1)
         step, *later = self.host.changes
-        # Every shipped theme it lacks: light, and goal 28f's Market and Steeped.
-        self.assertEqual(step["themes"], [self.shipped_theme(key) for key in ("light", "market", "steeped")],
+        # Every shipped theme it lacks: light, the Workbench look's Lined (PR 673), and goal 28f's Market and Steeped.
+        self.assertEqual(step["themes"], [self.shipped_theme(key) for key in ("light", "lined", "market", "steeped")],
                          "the themes come in the first catalogue step's set")
         self.assertEqual(step["catalogues"][0]["version"], 2)
         self.assertEqual([("themes" in change, change["catalogues"][0]["version"]) for change in later],
                          [(False, 3), (False, 4), (False, 5), (False, 6), (False, 7), (False, 8), (False, 9), (False, 10),
-                          (False, 11), (False, 12), (False, 13), (False, 14), (False, 15)])
+                          (False, 11), (False, 12), (False, 13), (False, 14), (False, 15), (False, 16)])
+        # Named for the step's set, at the revision it was saved on (after the agent and Platform settings seed sets, PR 988).
         self.assertEqual(self.host.documents[self.host.themes()["light"][0]["ordinal"]]["name"],
-                         f"{dev_store.CATALOGUE_NAME}@1.themes[0].theme")
+                         f"{dev_store.CATALOGUE_NAME}@{step['base_world_revision']}.themes[0].theme")
         _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
         self.assertEqual(catalogue["version"], 16)
         image = json.loads(self.host.image()["image"])
-        self.assertEqual(image["themes"], {key: self.shipped_theme(key) for key in ("dark", "light", "market", "steeped")})
+        self.assertEqual(image["themes"], {key: self.shipped_theme(key) for key in ("dark", "light", "lined", "market", "steeped")})
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
-        self.assertIn("themes: added 3, replaced 0", output)
+        self.assertIn("themes: added 4, replaced 0", output)
         # A second refresh: the store holds both themes and the shipped catalogue, so nothing is written.
         self.fresh()
         self.host.changes.clear()
@@ -1456,11 +1461,11 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual(len(self.publishes()), 1, "the module may predate themes")
         (step,) = self.host.changes
         self.assertNotIn("catalogues", step)
-        # light, and goal 28f's Market and Steeped.
-        lacked = [self.shipped_theme(key) for key in ("light", "market", "steeped")]
+        # light, the Workbench look's Lined (PR 673), and goal 28f's Market and Steeped.
+        lacked = [self.shipped_theme(key) for key in ("light", "lined", "market", "steeped")]
         self.assertEqual((step["themes"], step["put"], step["delete"], step["text"]), (lacked, [], [], {}))
-        self.assertEqual(set(self.host.themes()), {"dark", "light", "market", "steeped"})
-        self.assertIn("CAS refresh brought in the shipped themes; themes: added 3, replaced 0", output)
+        self.assertEqual(set(self.host.themes()), {"dark", "light", "lined", "market", "steeped"})
+        self.assertIn("CAS refresh brought in the shipped themes; themes: added 4, replaced 0", output)
         self.fresh()
         self.host.changes.clear()
         before = self.state()
