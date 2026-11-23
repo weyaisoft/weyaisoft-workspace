@@ -23,8 +23,8 @@ fn widened(docs: Vec<(String, Value)>) -> capsule_compiler::Widening {
 
 #[test]
 fn mains_examples_widen_to_the_shipped_ones() {
-    let names: Vec<&str> = MAIN.iter().map(|(n, _)| *n).collect();
-    let mut docs = world(&names);
+    // The whole valid corpus (the examples join one another's capsules), with main's three.
+    let mut docs = corpus();
     for (name, text) in MAIN {
         let at = docs.iter().position(|(n, _)| n.ends_with(&format!("examples/valid/{name}.json"))).unwrap();
         docs[at].1 = serde_json::from_str(text).unwrap();
@@ -33,7 +33,7 @@ fn mains_examples_widen_to_the_shipped_ones() {
     let widening = widened(docs);
     assert_eq!(reasons(&widening.report), Vec::<String>::new());
     assert!(widening.checks <= 3, "the raises are worked out in memory, not one check per join: {} checks", widening.checks);
-    let shipped = world(&names);
+    let shipped = corpus();
     for (name, _) in MAIN {
         let path = format!("examples/valid/{name}.json");
         let got = &widening.documents.iter().find(|(n, _)| n.ends_with(&path)).unwrap().1;
@@ -55,7 +55,7 @@ fn a_shipped_world_needs_no_widening() {
 fn a_join_no_raise_can_answer_is_left_refused() {
     // The variable sales.on_select keeps table.row_selected's key in is made a bool: a raise moves bounds, never a kind,
     // so the text wired into it stays refused and the variable is not widened.
-    let mut docs = world(&["content-display"]);
+    let mut docs = corpus();
     let at = docs.iter().position(|(n, _)| n.ends_with("examples/valid/content-display.json")).unwrap();
     let doc = &mut docs[at].1;
     let kept = doc["capsules"].as_array().unwrap().iter().position(|c| c["id"] == "sales.selected").unwrap();

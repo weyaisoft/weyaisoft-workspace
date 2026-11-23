@@ -3768,7 +3768,8 @@ mod byte_budget_review {
             wire("qa.byte_recovery.value","out","qa.byte_recovery.compare","b"),
             wire("qa.byte_recovery.compare","out","qa.byte_recovery.branch","when")];
         if mode != "empty" {
-            root["ports"] = json!([port("out","out",text.clone())]);
+            // The script gives back an error reason, which names data.text_bytes (core 36, issue 985).
+            root["ports"] = json!([port("out","out",json!({"kind":"text","max_bytes":{"limit":"data.text_bytes"},"format":"plain"}))]);
             if mode == "metadata" {
                 wires.pop(); // The failing use has error ports, rather than a branch's when input.
                 root["flow"] = json!([edge("qa.byte_recovery.go","qa.byte_recovery.branch"),edge("qa.byte_recovery.branch","qa.byte_recovery.end"),
