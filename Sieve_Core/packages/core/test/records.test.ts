@@ -16,7 +16,7 @@ import { loadLinks } from "../src/atlas/map.js";
 import { loadConfig } from "../src/config.js";
 import { handle } from "../src/hook.js";
 import { readChanges, readLinks } from "../src/parts/changes.js";
-import { addCommitment, checkRecords, commitScope } from "../src/parts/records.js";
+import { addCommitment, checkRecords, commitScope, reportLines } from "../src/parts/records.js";
 
 let repo: string;
 let project: string;
@@ -176,6 +176,17 @@ describe("the records check", () => {
     expect(report.problems.join("\n")).toContain(`${outside.slice(0, 8)} (outside) has no record`);
   });
 
+  it("says what SemAtlas has ids for, not that a change to a document touched code", async () => {
+    confirmed("Read-back:\n1. The notes: yes.");
+    write("notes.md", "# Notes\n");
+    await call("Write", "e18", { file_path: join(project, "notes.md"), content: "# Notes\n" }, () => write("notes.md", "# Notes\n\nMore.\n"));
+    await commit("g18", "Notes");
+    const config = loadConfig(project, env);
+    const head = reportLines(checkRecords(config, root(), commitScope(config, root(), [git("rev-parse", "HEAD").trim()], project)))[0] ?? "";
+    expect(head).not.toContain("touched code");
+    expect(head).toContain("1 with SemAtlas ids, 1 of them linked");
+  });
+
   it("files an open commitment from the command line, which a commit can then name", async () => {
     const id = addCommitment(root(), "Fix the fault found in the merge check", "2026-11-23T12:00:00.000Z");
     expect(id).toMatch(/^c-[0-9a-f]{8}$/);
@@ -200,6 +211,17 @@ describe("merge_when_clean: no merge until the pull request's records are clean"
     await edit("e12", "a.ts", "export function a(n: number): number {\n  return n + 12;\n}\n");
     await commit("g12", "Redis");
     expect(denied(await pre("Bash", "m1", { command: `cd ${project} && gh pr merge 1 --merge` }))).toBeNull();
+  });
+
+  it("reads a merge or a commit only from the command itself, not from words in quotes or a heredoc (found live, 2026-11-23)", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await edit("e19", "a.ts", "export function a(n: number): number {\n  return n + 19;\n}\n");
+    expect(denied(await pre("Bash", "q1", { command: `sieve commitment add "a fault in gh pr merge and git commit"` }))).toBeNull();
+    expect(denied(await pre("Bash", "q2", { command: `cat > notes.txt <<'EOF'\nthen gh pr merge 3, then git commit -am x\nEOF` }))).toBeNull();
+    expect(denied(await pre("Bash", "q3", { command: `echo 'git commit -am x'` }))).toBeNull();
+    // A real commit with a heredoc message is still read as one, and its message still names the reason.
+    expect(denied(await pre("Bash", "q4", { command: `git commit -F - <<'EOF'\nTidy\nEOF` }))).toContain("reason_per_commit");
+    expect(denied(await pre("Bash", "q5", { command: `git commit -F - <<'EOF'\nThe setting (item 2)\nEOF` }))).toBeNull();
   });
 
   it("stops it while a commit of the branch has no record", async () => {

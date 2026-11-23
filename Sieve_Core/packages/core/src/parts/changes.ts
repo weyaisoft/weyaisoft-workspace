@@ -32,7 +32,7 @@ import { load, save } from "../state.js";
 import { lastAgentText } from "../transcript.js";
 import { changesFiles, itemId, lastReadback, type ReadbackState } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
-import { commandDir } from "./rulecheck.js";
+import { commandDir, commandMatch } from "./rulecheck.js";
 
 export interface FileChange {
   path: string;
@@ -218,14 +218,15 @@ export function beforeTool(config: Config, project: string, root: string, folder
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const id = String(input.tool_use_id ?? "");
   if (!id || !changesFiles(tool, args, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"])) return;
-  const checkout = checkoutFor(project, placeOf(tool, args, String(input.cwd ?? project)));
+  const cwd = String(input.cwd ?? project);
+  // A command that commits works where its git commit runs, whatever folder it moves to afterwards.
+  const commit = tool === "Bash" || tool === "PowerShell" ? commandMatch(String(args.command ?? ""), pattern(config, "changes.git_commit"), cwd) : null;
+  const checkout = checkoutFor(project, commit ? commit.dir : placeOf(tool, args, cwd));
   const repo = repoIn(checkout, project, root, folder, now);
   if (!repo) return;
   const pending: Pending = { before: snapshot(checkout.project, root, repo, safe(id), checkout.key), at: now };
   if (checkout.key) pending.checkout = checkout;
-  if ((tool === "Bash" || tool === "PowerShell") && pattern(config, "changes.git_commit").test(String(args.command ?? ""))) {
-    pending.head = head(checkout.project);
-  }
+  if (commit) pending.head = head(checkout.project);
   save(join(folder, PENDING, `${safe(id)}.json`), pending);
 }
 

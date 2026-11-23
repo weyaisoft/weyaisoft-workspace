@@ -146,6 +146,13 @@ describe("a worktree's commits", () => {
     expect(links[0]?.items.map((i) => i.text)).toEqual(["Make alpha cheaper to run"]);
     expect(links[0]?.changes).toEqual(["e1"]);
   });
+
+  it("are linked when the command goes on to cd elsewhere after the commit (found live, 2026-11-23)", async () => {
+    confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
+    await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "n * 2", "n << 1"));
+    await shell("b1", `cd "${other()}" && git commit -am "cheaper" && cd "${project}" && git log -1`, () => gitIn(tree(), "commit", "-q", "-am", "cheaper"));
+    expect(readLinks(root()).map((l) => l.commit)).toEqual([gitIn(tree(), "rev-parse", "HEAD").trim()]);
+  });
 });
 
 describe("ids across checkouts", () => {
