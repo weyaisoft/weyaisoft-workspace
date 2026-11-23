@@ -7,9 +7,11 @@
 use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
 
-/// Main's examples before catalogue 16 (2974d769): folders.json's fixed-number joins to data.folder_files and
-/// data.file_bytes outputs, and run budgets at catalogue 15's ceilings in run-rules.json and run-cancel.json.
+/// Main's sources before catalogue 16 (2974d769): folders.json's fixed-number joins to data.folder_files and
+/// data.file_bytes outputs, run budgets at catalogue 15's ceilings in run-rules.json and run-cancel.json, and the
+/// catalogue text without 16's (the step carries it, as the refresh's does).
 const BEFORE_16: &[(&str, &str)] = &[
+    ("capsuleer-schemas/catalogue/text.en-GB.json", include_str!("fixtures/before-16/catalogue-text.en-GB.json")),
     ("capsuleer-schemas/examples/valid/folders.json", include_str!("fixtures/before-16/folders.json")),
     ("capsuleer-schemas/examples/valid/run-rules.json", include_str!("fixtures/before-16/run-rules.json")),
     ("capsuleer-schemas/examples/valid/run-cancel.json", include_str!("fixtures/before-16/run-cancel.json")),
@@ -50,8 +52,8 @@ fn at_15(core: Option<&str>) -> MemoryStore {
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
     store
 }
-/// The refresh's catalogue step from 15 to 16 (scripts/dev_store.py catalogue_step): the settings 16 revises and its
-/// migration, made by the system.
+/// The refresh's catalogue step from 15 to 16 (scripts/dev_store.py catalogue_step): the settings 16 revises, its
+/// migration and the catalogue text the store lacks or holds with another value, made by the system.
 fn step_to_16(store: &MemoryStore) -> String {
     let released = released_catalogue(16).unwrap();
     let held = released_catalogue(15).unwrap().catalogue;
@@ -64,11 +66,16 @@ fn step_to_16(store: &MemoryStore) -> String {
         s["since"] = held["since"].clone();
         (&s != *held).then_some(s)
     }).collect();
+    let shipped = |text: &str| serde_json::from_str::<Value>(text).unwrap()["entries"].as_object().unwrap().clone();
+    let now = shipped(embedded::WITH_EXAMPLES.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/text.en-GB.json")).unwrap().1);
+    let then = shipped(BEFORE_16[0].1);
+    let text: serde_json::Map<String, Value> = now.into_iter().filter(|(k, v)| then.get(k) != Some(v)).collect();
+    assert!(!text.is_empty(), "catalogue 16 brings text");
     json!({"schema":"capsuleer/change-set@1","id":"cas.catalogue","made_by":{"kind":"system","id":"dev-store"},
         "intent":"Step the setting catalogue from 15 to 16 without resetting saved values or person state",
         "base_world_revision":store.metadata.revision,"check_only":false,
         "catalogues":[{"catalogue":"setting_catalogue","replaces_version":15,"version":16,"add":add,"revise":revise,"migration":released.migration.unwrap()}],
-        "put":[],"delete":[],"text":{}}).to_string()
+        "put":[],"delete":[],"text":{"en-GB":text}}).to_string()
 }
 fn body(store: &MemoryStore, id: &str) -> Value {
     serde_json::from_str(&store.capsules[id].body).unwrap()

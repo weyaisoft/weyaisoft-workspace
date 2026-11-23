@@ -2090,6 +2090,8 @@ fn catalogue_step_widening(store: &impl Backend, session: &Session, name: &str, 
             true
         });
     }
+    // The step's text too (the refresh's catalogue step carries the text its new settings name).
+    with_text(&mut stepped, name, &change["text"]);
     let widening = capsule_compiler::widen_documents(stepped, revision, |docs| Session::from_documents(embedded::SCHEMAS, embedded::INDEX, docs));
     if widening.widened.is_empty() || !widening.report.accepted() { return None; }
     // A raise moves a type's bound, never a value, so each widened capsule keeps the own values it holds now.
@@ -2105,6 +2107,21 @@ fn catalogue_step_widening(store: &impl Backend, session: &Session, name: &str, 
     if !checking.check_documents(&[], revision).accepted() { return None; }
     seed_held(&mut checking, store, revision).ok()?;
     Some((checking, widening.widened))
+}
+/// A set's text written into the documents as the store keeps it: a key's held entry in place, else a text document of
+/// its own per locale.
+fn with_text(docs: &mut Vec<(String, Value)>, name: &str, text: &Value) {
+    for (locale, entries) in text.as_object().into_iter().flatten() {
+        let mut own = serde_json::Map::new();
+        for (key, value) in entries.as_object().into_iter().flatten() {
+            let held = docs.iter_mut().map(|(_, d)| d).find_map(|d| {
+                let field = if d["schema"] == "capsuleer/text@1" { if d["locale"] != json!(locale) { return None; } "entries" } else { "text" };
+                d.get_mut(field)?.get_mut(key)
+            });
+            match held { Some(held) => *held = value.clone(), None => { own.insert(key.clone(), value.clone()); } }
+        }
+        if !own.is_empty() { docs.push((format!("{name}.text.{locale}"), json!({"schema":"capsuleer/text@1","locale":locale,"entries":own}))); }
+    }
 }
 /// Each held value a setting catalogue step's migration moves, as prepare moves it (REQ-0010 point 4: a value a step maps
 /// or retires is listed, never cut silently): capsules' own values as {capsule, setting, from, to}, stored values with
