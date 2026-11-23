@@ -14,6 +14,8 @@ import { appendFileSync, closeSync, mkdirSync, openSync, readSync, statSync } fr
 import { join } from "node:path";
 import type { Config } from "./config.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
+import { approvedList } from "./parts/changes.js";
+import { itemId, type ReadbackState } from "./parts/readback.js";
 import { load, save } from "./state.js";
 
 /** The buckets the reading pass fills, in the order its instructions list them. */
@@ -35,6 +37,9 @@ export interface Segment {
   key: string;
   role: "owner" | "agent";
   text: string;
+  /** The transcript entry it starts with (an agent's segment may run over several), and when it was written. */
+  uuid?: string;
+  at?: string;
 }
 
 export interface BucketItem {
@@ -45,12 +50,20 @@ export interface BucketItem {
   quote?: string;
   /** Whose task it is, apart from who said it (source.role): "owner", "agent" or "other". Commitments only. */
   who?: string;
-  source: { session: string; role: string; at: string };
+  /**
+   * `at` is when the pass filed it; `message` and `said_at` (2026-11-23) are the transcript entry its words came from
+   * and when they were said.
+   */
+  source: { session: string; role: string; at: string; message?: string; said_at?: string };
   history: { at: string; status: string; session: string; quote?: string }[];
+  /** The confirmed read-back items it carries out (its words are that item's), by their lasting ids (readback.itemId). */
+  readback_items?: { id: string; readback_at: string; number: number }[];
 }
 
 type Content = string | { type?: string; text?: string }[];
 type Entry = {
+  uuid?: string;
+  timestamp?: string;
   type?: string;
   isMeta?: boolean;
   isSidechain?: boolean;
@@ -98,13 +111,14 @@ export function readSegments(path: string, offset: number): { segments: Segment[
     const queuedByOwner = e.type === "attachment" && e.attachment?.type === "queued_command" && e.attachment.origin?.kind === "human";
     const words = queuedByOwner ? textOf(e.attachment?.prompt) : textOf(e.message?.content);
     if (!words.trim()) continue;
+    const stamp = { ...(e.uuid ? { uuid: e.uuid } : {}), ...(e.timestamp ? { at: e.timestamp } : {}) };
     if (e.type === "user" || queuedByOwner) {
       if (/^\s*(<|Caveat:|\[Request interrupted)/.test(words)) continue;
-      segments.push({ key: `O${++owners}`, role: "owner", text: words.trim() });
+      segments.push({ key: `O${++owners}`, role: "owner", text: words.trim(), ...stamp });
     } else if (e.type === "assistant") {
       const last = segments.at(-1);
       if (last?.role === "agent") last.text += `\n${words.trim()}`;
-      else segments.push({ key: `A${++agents}`, role: "agent", text: words.trim() });
+      else segments.push({ key: `A${++agents}`, role: "agent", text: words.trim(), ...stamp });
     }
   }
   return { segments, next: start + Buffer.byteLength(text.slice(0, end), "utf8") };
@@ -197,6 +211,26 @@ export async function readingPass(
   let filed = 0;
   let updated = 0;
   let dropped = 0;
+  // The session's confirmed read-backs, each with its approved items: an item whose words are one of those items' words
+  // (its quote lies in the item's line and covers most of it, or holds the whole line) carries it out.
+  const confirmed = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] }).confirmed.map((c) => ({
+    at: c.at,
+    items: approvedList(config, c.readback),
+  }));
+  const readbackTies = (quote: string): { readback_items?: BucketItem["readback_items"] } => {
+    const q = norm(quote).replace(/^["']|["']$/g, "");
+    const ties: NonNullable<BucketItem["readback_items"]> = [];
+    for (const c of confirmed) {
+      for (const i of c.items) {
+        const line = norm(i.text);
+        if ((line.includes(q) && q.length * 2 >= line.length) || (line.length > 0 && q.includes(line))) {
+          const id = itemId(session, c.at, i.number);
+          if (!ties.some((t) => t.id === id)) ties.push({ id, readback_at: c.at, number: i.number });
+        }
+      }
+    }
+    return ties.length ? { readback_items: ties } : {};
+  };
   for (const raw of answer.items ?? []) {
     const it = raw as { bucket?: string; text?: string; status?: string; reason?: string; who?: string; source?: string; quote?: string };
     const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
@@ -215,8 +249,9 @@ export async function readingPass(
       ...(it.reason ? { reason: String(it.reason) } : {}),
       quote: it.quote!,
       ...(it.bucket === "commitments_tasks" && WHO.includes(String(it.who)) ? { who: String(it.who) } : {}),
-      source: { session, role: segment!.role, at: now },
+      source: { session, role: segment!.role, at: now, ...(segment!.uuid ? { message: segment!.uuid } : {}), ...(segment!.at ? { said_at: segment!.at } : {}) },
       history: [{ at: now, status, session, quote: it.quote! }],
+      ...readbackTies(it.quote!),
     });
     filed++;
   }

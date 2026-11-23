@@ -11,10 +11,11 @@ import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { loadMap, locate, type AtlasMap } from "../src/atlas/map.js";
+import { codeFor, loadMap, locate, type AtlasMap } from "../src/atlas/map.js";
 import { checkConfig } from "../src/check.js";
 import { handle } from "../src/hook.js";
 import { readChanges } from "../src/parts/changes.js";
+import { itemId } from "../src/parts/readback.js";
 
 let repo: string;
 let project: string;
@@ -374,10 +375,21 @@ describe("before an edit, the approved items tied to the code being edited", () 
     await edit("e1", "src/a.ts", () => change("src/a.ts", "const doubled = n * 2;", "const doubled = n << 1;"));
   });
 
-  it("ties the change to the item and the unit", () => {
+  it("ties the change to the item, by its lasting id, and to the unit", () => {
     const [c] = changes();
-    expect(c?.for?.items).toEqual([{ number: 1, text: "Make alpha cheaper to run" }]);
+    const id = itemId("A", "2026-11-21T10:00:00.000Z", 1);
+    expect(c?.for?.items).toEqual([{ id, number: 1, text: "Make alpha cheaper to run" }]);
+    const links = JSON.parse(readFileSync(join(root(), "atlas", "links.json"), "utf8")) as { ids: Record<string, { items: { id?: string }[] }[]> };
+    expect(Object.values(links.ids).flat().every((ref) => ref.items.every((i) => i.id === id))).toBe(true);
     expect(c?.units?.map((u) => u.name)).toEqual(["alpha"]);
+  });
+
+  it("finds, from a read-back item's id, the code tied to it and where that code is now", async () => {
+    const id = itemId("A", "2026-11-21T10:00:00.000Z", 1);
+    const found = codeFor(root(), [id]);
+    expect(found.map((f) => `${f.entry.kind} ${f.entry.name}`)).toContain("function alpha");
+    expect(found.every((f) => f.refs.every((r) => r.change === "e1"))).toBe(true);
+    expect(codeFor(root(), ["r-00000000"])).toEqual([]);
   });
 
   it("brings in the item, the unit's id and where the link came from, for an edit inside that unit", async () => {

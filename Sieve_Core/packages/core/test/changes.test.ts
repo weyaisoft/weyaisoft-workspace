@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../src/hook.js";
 import { findChanges, readChanges, readLinks } from "../src/parts/changes.js";
+import { itemId } from "../src/parts/readback.js";
 
 let repo: string;
 let project: string;
@@ -213,7 +214,8 @@ describe("each change tied to the approved item it is for", () => {
   it("is tied to the one item when the read-back approves one", async () => {
     confirmed("Read-back:\n1. Redis for the cache: yes.\n2. The rename: still open.");
     await call("Edit", "i1", { file_path: join(project, "a.ts") }, () => write("a.ts", "redis\n"));
-    expect(changes()[0]?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "only item", items: [{ number: 1, text: "Redis for the cache: yes." }] });
+    const id = itemId("C", "2026-11-21T10:00:00.000Z", 1);
+    expect(changes()[0]?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "only item", items: [{ id, number: 1, text: "Redis for the cache: yes." }] });
   });
 
   it("is tied to the item the call's description names when several are approved", async () => {
@@ -223,7 +225,7 @@ describe("each change tied to the approved item it is for", () => {
     await call("Bash", "i4", { command: "./misc.sh", description: "Tidy up" }, () => write("c.ts", "tidy\n"));
     await call("Bash", "i5", { command: "./rename.sh", description: "Do #3" }, () => write("d.ts", "renamed\n"));
     const [two, both, none, open] = changes();
-    expect(two?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "description", items: [{ number: 2, text: "The setting: yes." }] });
+    expect(two?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "description", items: [{ id: itemId("C", "2026-11-21T10:00:00.000Z", 2), number: 2, text: "The setting: yes." }] });
     expect(both?.for?.items.map((i) => i.number)).toEqual([1, 2]);
     expect(none?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "unnamed", items: [] });
     expect(open?.for).toMatchObject({ how: "unnamed", items: [], note: "names item 3, which the read-back doesn't approve" });
