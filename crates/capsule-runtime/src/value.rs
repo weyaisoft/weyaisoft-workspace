@@ -422,11 +422,15 @@ pub(crate) fn runtime_shape(r: &Runtime) -> Result<(), String> {
 pub(crate) fn owned_text(def: &str, what: &str, text: &str) -> Result<(), Fault> {
     owned(VALUE_TYPES, def, &Json::String(text.into())).map_err(|e| Fault::malformed(format!("{what} {text:?} is not a {def}: {e}")))
 }
-fn clip(mut text: String) -> String {
-    if let Some((at, _)) = text.char_indices().nth(200) {
-        text.truncate(at);
-    }
-    text
+/// The most characters a run-time value's reason holds: value-types.schema.json's unknown and error reason maxLength,
+/// which an error_reason port copies (survey D12; naming data.text_bytes there is issue 985).
+const REASON_CHARS: usize = 200;
+/// A reason within REASON_CHARS: one longer is cut at a character and says so (REQ-0010 point 4), never cut silently.
+fn clip(text: String) -> String {
+    if text.chars().count() <= REASON_CHARS { return text; }
+    let note = format!(" … (cut at {REASON_CHARS} characters)");
+    let keep = REASON_CHARS - note.chars().count();
+    text.chars().take(keep).collect::<String>() + &note
 }
 
 fn kind(vt: &Json) -> &str {
@@ -443,9 +447,9 @@ pub(crate) fn integer(v: &Json) -> Option<i64> {
 fn bound(vt: &Json, key: &str) -> Result<Option<i128>, Fault> {
     match &vt[key] {
         Json::Null => Ok(None),
-        // A size bound naming a platform limit (core 35, REQ-0010). The compiler gives the image's ports the world's
-        // value; one a declaration names takes the shipped catalogue's default until the runtime reads the world's
-        // platform.settings (REQ-0010 step 4).
+        // A size bound naming a platform limit (core 35, REQ-0010). Image::load gives every bound in the image the
+        // world's value, platform.settings's own (step 4); a type from outside an image (the shipped catalogue's) takes
+        // the catalogue's default.
         Json::Object(o) if o.contains_key("limit") => {
             let id = o["limit"].as_str().unwrap_or("");
             crate::limit_default(id).map(|n| Some(i128::from(n))).ok_or_else(|| format!("the descriptor's {key} names {id}, which is no platform limit").into())

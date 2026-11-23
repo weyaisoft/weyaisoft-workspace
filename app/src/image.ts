@@ -50,6 +50,36 @@ export const catalogueRenderers = core.renderers
 const defaults = new Map(catalogue.settings.map(s => [s.id, s.default]))
 /** A catalogue setting's default value, or undefined when the catalogue has no such setting. */
 export const catalogueDefault = (id: string): unknown => defaults.get(id)
+/** The capsule that holds the world's value of each platform limit (REQ-0010, ARC-0007 point 1). */
+export const PLATFORM = 'platform.settings'
+/**
+ * The world's value of a platform limit (REQ-0010 step 4, ARC-0007 point 5): platform.settings's own value in the image,
+ * else the catalogue default the image lists on it, else the shipped catalogue's.
+ */
+export function worldLimit(image: AppImage | undefined, id: string): number {
+  const layers = (image?.capsules[PLATFORM] as { settings?: Record<string, { layers?: Record<string, { value?: unknown }> }> } | undefined)
+    ?.settings?.[id]?.layers
+  for (const value of [layers?.own?.value, layers?.catalogue_default?.value, catalogueDefault(id)]) {
+    if (typeof value === 'number') return value
+  }
+  throw new Error(`${id} is no platform limit the catalogue lists`)
+}
+/**
+ * A size bound from the catalogue as a number: a whole number, or a named limit's world value (core 35).
+ */
+export function boundOf(image: AppImage | undefined, bound: unknown): number | undefined {
+  if (typeof bound === 'number') return bound
+  if (object(bound) && typeof bound.limit === 'string') return worldLimit(image, bound.limit)
+  return undefined
+}
+const typedText = (core.events as { id: string; payload?: { name: string; value_type: Fields }[] }[])
+  .find(e => e.id === 'input.text')?.payload?.find(p => p.name === 'value')?.value_type
+/** The most UTF-8 bytes a text input takes: the core catalogue's input.text value, read, not copied (survey D16). */
+export const typedTextBytes = (image: AppImage | undefined): number => boundOf(image, typedText?.max_bytes) ?? Infinity
+const relations = (core.events as { id: string; payload?: { name: string; value_type: Fields }[] }[])
+  .find(e => e.id === 'layout.box')?.payload?.find(p => p.name === 'relations')?.value_type
+/** The most relations a layout.box payload carries: the core catalogue's own bound, read, not copied (survey S21). */
+export const relationsBound = (image: AppImage | undefined): number => boundOf(image, relations?.max_items) ?? Infinity
 
 export function object(value: unknown): value is Fields {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

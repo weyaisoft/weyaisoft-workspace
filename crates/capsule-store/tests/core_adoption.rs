@@ -401,7 +401,9 @@ fn agent_before_35() -> Vec<(String, String)> {
 /// types carry, so a fresh load of core 34 is refused; a store loaded by an older build holds it in its core document's
 /// row, which adoption replaces without checking it (adopt_shipped_core checks the world with the shipped core). The
 /// world is loaded with those fields left out and the row then holds core 34 exactly, as such a store's does.
-fn before_35() -> MemoryStore {
+fn before_35() -> MemoryStore { before_35_with(vec![]) }
+/// before_35, also holding `held`: documents main's examples held that this build's no longer do.
+fn before_35_with(held: Vec<(String, String)>) -> MemoryStore {
     let added: Vec<Value> = settings_since(15).iter().map(|s| s["id"].clone()).collect();
     assert!(!added.is_empty(), "catalogue 15 adds settings");
     let words = words_since_15();
@@ -437,6 +439,7 @@ fn before_35() -> MemoryStore {
         (n.to_string(), text)
     }).collect();
     sources.extend(agent_before_35());
+    sources.extend(held);
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
     let core = store.documents.values_mut().filter(|d| d.active)
@@ -494,4 +497,21 @@ fn a_store_from_before_core_35_adopts_it_after_its_catalogue_step() {
     emit_app_image(&mut store).unwrap();
     let image: Value = serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap();
     assert_eq!((image["built_against"]["core"].clone(), image["built_against"]["setting_catalogue"].clone()), (json!(35), json!(15)));
+}
+
+/// REQ-0010 step 4: a CAS store made before core 35 holds the schema examples main shipped, among them
+/// examples/valid/value-system-limit.json, a "*" system row for logic.max_nodes. Catalogue 15 makes logic.max_nodes a
+/// limit, so the row must still let the catalogue step through, and the adoption after it moves the value into
+/// platform.settings.
+#[test]
+fn a_store_from_before_core_35_holding_a_world_limit_row_steps_and_moves_it() {
+    let doc = include_str!("../../../capsuleer-schemas/examples/invalid/value-system-limit.json");
+    let mut store = before_35_with(vec![("capsuleer-schemas/examples/valid/value-system-limit.json".into(), doc.into())]);
+    assert!(store.settings.values().any(|row| row.capsule == "*" && row.setting == "logic.max_nodes"));
+    { let change = step_to_15(&store); apply_change_set(&mut store, "step", &change, &mut NoMeter) }.unwrap();
+    let outcome: Value = serde_json::from_str(&adopt_shipped_core(&mut store).unwrap()).unwrap();
+    assert_eq!(outcome["adopted"], json!(true), "{outcome}");
+    let settings: Value = serde_json::from_str(&store.capsules["platform.settings"].body).unwrap();
+    assert_eq!(settings["values"]["logic.max_nodes"], json!(800));
+    assert!(!store.settings.values().any(|row| row.setting == "logic.max_nodes"));
 }

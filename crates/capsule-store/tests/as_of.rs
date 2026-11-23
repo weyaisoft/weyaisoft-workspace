@@ -348,6 +348,6 @@ fn a_value_a_catalogue_step_rewrote_from_before_the_log_is_named_with_the_step()
     // mia's width, which the log holds, is back whole.
     assert_eq!(state(&read.values).into_iter().find(|(id, _)| *id == mia.id), Some((mia.id.clone(), serde_json::from_str(&mia.body).unwrap())));
     // A value the step couldn't have produced is untouched by it, and kept.
-    let limit = store.settings.values().find(|v| v.setting == "logic.max_nodes").unwrap().clone();
-    assert!(read.values.contains(&limit));
+    let policy = store.settings.values().find(|v| v.setting == "logic.queue_policy").unwrap().clone();
+    assert!(read.values.contains(&policy));
 }

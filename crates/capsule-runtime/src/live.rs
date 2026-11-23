@@ -28,8 +28,6 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) const SUSPENDED: &str = "suspended";
 const CANCELLED: &str = "cancelled";
 const UNKNOWN_INPUT: &str = "unknown_input";
-/// The most events one waiting run records; later ones pass it by, and its waits time out as they would.
-const MAX_EVENTS: usize = 1024;
 
 #[derive(Clone, Copy, Default, PartialEq)]
 enum Mode {
@@ -318,13 +316,19 @@ impl Session<'_> {
             .filter(|p| p.waiting.is_some() && listens(image, &p.script, event, &mut BTreeSet::new())).map(|p| p.id).collect();
         let mut reports = vec![];
         let mut scripts = BTreeSet::new();
+        // A waiting run's recorded events are a list, held to the world's data.list_items (REQ-0010 step 4): one past
+        // it ends the run, cancelled with the setting named, rather than passing it by unrecorded.
+        let most = image.world_limit("data.list_items").map_or(usize::MAX, |n| n as usize);
         for id in hearing {
             let mut p = self.live.runs.remove(&id).expect("listed above");
             p.until = p.until.max(at);
-            if p.inputs.events.len() < MAX_EVENTS {
-                p.inputs.events.push((event.into(), p.until, payload.clone()));
-            }
             scripts.insert(p.script.clone());
+            if p.inputs.events.len() >= most {
+                self.live.reason = format!("it heard more than data.list_items ({most}) events while it waited, the most a waiting run records");
+                self.attempt(p, true, &mut reports);
+                continue;
+            }
+            p.inputs.events.push((event.into(), p.until, payload.clone()));
             self.attempt(p, false, &mut reports);
         }
         for script in scripts { self.start_queued(&script, at, &mut reports); }

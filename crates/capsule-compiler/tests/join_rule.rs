@@ -56,8 +56,10 @@ fn a_named_limit_joins_by_its_world_value_on_either_side() {
     }
     // A world that lowers data.text_bytes to 256 makes the same named source fit 256, refused above.
     let mut world = world(&["logic-variables-select", "content-display", "text.en-GB"]);
-    world.push(("value-text-bytes.json".into(), json!({"schema":"capsuleer/setting-value@1","capsule":"*","setting":"data.text_bytes",
-        "scope":"system","value":256,"revision":1,"changed_ms":1793010000000_i64,"changed_by":"owner"})));
+    world.push(("platform.settings.json".into(), json!({"schema":"capsuleer/capsule@1","id":"platform.settings","type":{"id":"group","version":1},"revision":1,
+        "owner":{"kind":"system","id":"capsuleer"},"text":{"title_key":"capsule.rooms.main.title","intent":"The world's platform limits in this test.",
+            "description":"platform.settings holds the world's value of each platform limit; this test lowers one."},
+        "origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000_i64},"values":{"placement.shown":false,"data.text_bytes":256}})));
     let (_, doc) = world.iter_mut().find(|(n, _)| n.ends_with("content-display.json")).unwrap();
     let selected = doc["capsules"].as_array_mut().unwrap().iter_mut().find(|c| c["id"] == "sales.selected").unwrap();
     selected["logic"]["op"]["value_type"]["max_bytes"] = json!({"limit": "data.text_bytes"});

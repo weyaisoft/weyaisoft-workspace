@@ -3156,8 +3156,10 @@ mod tests {
             .map(|c| s(&c["id"]).to_string())
             .filter(|id| id == "relayuse.report" || id.starts_with("relayuse.report.") || id.starts_with("relayuse.dag."))
             .collect();
-        docs.push(("dag-depth.json".into(), json!({"schema": "capsuleer/setting-value@1", "capsule": "*", "setting": "logic.max_depth",
-            "scope": "system", "value": 16, "revision": 1, "changed_ms": 0, "changed_by": "probe"})));
+        docs.push(("dag-depth.json".into(), json!({"schema":"capsuleer/capsule@1","id":"platform.settings","type":{"id":"group","version":1},
+            "revision":1,"owner":{"kind":"system","id":"capsuleer"},"text":{"title_key":"capsule.rooms.main.title",
+                "intent":"The world's platform limits in this test.","description":"platform.settings holds the world's value of each platform limit; this test raises one."},
+            "origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":0},"values":{"placement.shown":false,"logic.max_depth":16}})));
         docs.push(("dag-trace.json".into(), json!({"schema": "capsuleer/trace@1", "run_id": "relayuse.report.dag", "world_revision": 0,
             "target": {"capsule": "relayuse.report", "revision": 1}, "access": access,
             "steps": [{"capsule": "relayuse.report.post_a", "op": "effect", "outputs": {}, "exit": {"secret": true}, "error_code": {"secret": true},

@@ -3,8 +3,8 @@
 //! has `limit`. A size bound in a value type (a text's max_bytes, a list's max_items, a map's max_entries) is a whole
 //! number or names a limit, `{"limit": "<setting id>"}`, which stands for that setting's value in the world.
 //!
-//! The world's value is read as logic.rs's limit() reads the world layer today: the newest stored system value for
-//! every capsule (`"*"`), else the catalogue default. Step 4 moves it to platform.settings's own values.
+//! The world's value of a limit is platform.settings's own value (REQ-0010 step 4, ARC-0007 points 1 and 5): one capsule
+//! per world, at its top level, whose values are sparse, so a limit it holds no value for is its catalogue default.
 use super::World;
 use crate::{entries, integer, s, Diagnostic, Phase};
 use serde_json::{json, Value};
@@ -23,22 +23,15 @@ pub(super) fn is_limit(w: &World, setting: &str) -> bool {
     definition(w, setting).is_some_and(|d| d["limit"].is_object())
 }
 
-/// The world's value of a limit setting: the newest stored system value for every capsule, else its default.
+/// platform.settings's own value of a limit, when the world holds platform.settings and it holds one.
+pub(super) fn held(w: &World, setting: &str) -> Option<f64> {
+    // A world made by hand for a unit test may hold no capsule table at all.
+    w.tables.contains_key("capsule").then(|| w.get("capsule", PLATFORM)).flatten().and_then(|c| integer(&c["values"][setting]))
+}
+
+/// The world's value of a limit setting: platform.settings's own value, else the catalogue default.
 pub(super) fn world(w: &World, setting: &str) -> Option<f64> {
-    let mut newest: Option<&Value> = None;
-    for e in &w.values {
-        let v = &e.value;
-        if v["setting"] == setting
-            && v["scope"] == "system"
-            && v["capsule"] == "*"
-            && newest.is_none_or(|old| integer(&v["revision"]) > integer(&old["revision"]))
-        {
-            newest = Some(v);
-        }
-    }
-    newest
-        .and_then(|v| integer(&v["value"]))
-        .or_else(|| definition(w, setting).and_then(|d| integer(&d["default"])))
+    held(w, setting).or_else(|| definition(w, setting).and_then(|d| integer(&d["default"])))
 }
 
 /// A size bound as a number: a whole number, or a named limit's world value. None when it names no whole-number limit.
@@ -98,23 +91,36 @@ pub(super) fn resolved(w: &World, v: &Value) -> Value {
     out
 }
 
+/// Where resolve_catalogue keeps each catalogue signature as written, under "<kind> <id>", so a change to
+/// platform.settings resolves them again from what the catalogue names. A checked state carries it with the tables.
+pub(super) const NAMED: &str = "limit.named";
+
 /// The catalogue's signatures (ops, events and effects) with every named limit replaced by its world value, so the
-/// ports every capsule takes from them, and the image's, carry numbers.
+/// ports every capsule takes from them, and the image's, carry numbers. Each is resolved from the signature as written
+/// (NAMED), so it can run again whenever platform.settings changes.
 pub(super) fn resolve_catalogue(w: &mut World) {
+    let written: Vec<(String, super::Entry)> = w.tables.get(NAMED)
+        .map(|t| t.iter().map(|(key, e)| (key.clone(), e.clone())).collect()).unwrap_or_default();
+    for (key, e) in written {
+        let (kind, id) = key.split_once(' ').expect("a NAMED key is a kind and an id");
+        if let Some(table) = w.tables.get_mut(kind) {
+            table.insert(id.to_string(), e);
+        }
+    }
     for kind in ["op", "event", "effect"] {
         if !w.tables.contains_key(kind) {
             continue;
         }
-        let changed: Vec<(String, Value)> = w
+        let changed: Vec<(String, super::Entry, Value)> = w
             .table(kind)
             .iter()
             .filter(|(_, e)| names_limit(&e.value))
-            .map(|(id, e)| (id.clone(), resolved(w, &e.value)))
+            .map(|(id, e)| (id.clone(), e.clone(), resolved(w, &e.value)))
             .collect();
-        let table = w.tables.get_mut(kind).expect("the catalogue tables are made before any document is added");
-        for (id, value) in changed {
-            let path = table.get(&id).map(|e| e.path.clone()).unwrap_or_default();
-            table.insert(id, super::Entry { value, path });
+        for (id, entry, value) in changed {
+            let path = entry.path.clone();
+            w.tables.entry(NAMED).or_default().insert(format!("{kind} {id}"), entry);
+            w.tables.get_mut(kind).expect("checked above").insert(id, super::Entry { value, path });
         }
     }
 }
@@ -200,8 +206,7 @@ pub(super) fn each(w: &World, op: &Value, cap: &str, path: &str, errors: &mut Ve
 }
 
 /// A_LIMIT_PLACE (ARC-0007 point 1): a limit's world value has one place, platform.settings. A group other than it may
-/// not hold a limit setting's value. The "*" stored system rows still hold today's world values until step 4 moves
-/// them into platform.settings, so they are not refused yet.
+/// not hold a limit setting's value.
 pub(super) fn place(w: &World, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
     if c["type"]["id"] != "group" || id == PLATFORM {
         return;
@@ -219,4 +224,29 @@ pub(super) fn place(w: &World, id: &str, c: &Value, path: &str, errors: &mut Vec
             );
         }
     }
+}
+
+/// A_LIMIT_PLACE (ARC-0007 points 1 and 6): a stored system value for a limit setting, the world-wide "*" row or one
+/// for a single capsule, is refused. Each store's "*" rows were moved into platform.settings by one system change set
+/// (the core adoption), so a limit's world value has one place. Under a core whose group type can't hold the limit
+/// (before core 35) the row is still the world's only place for it: a store stepping its setting catalogue there keeps
+/// the row until the core adoption that follows the step moves it.
+pub(super) fn stored(w: &World, v: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+    let key = s(&v["setting"]);
+    if v["scope"] != "system" || !is_limit(w, key) {
+        return;
+    }
+    let group = w.tables.contains_key("type").then(|| w.get("type", "group")).flatten();
+    if group.is_some_and(|t| ["off", "locked"].contains(&super::policy(t, key))) {
+        return;
+    }
+    issue_with_fix(
+        errors,
+        Phase::Policy,
+        "A_LIMIT_PLACE",
+        s(&v["capsule"]),
+        &format!("{path}.setting"),
+        format!("{key} is a platform limit, whose world value only {PLATFORM} holds, not a stored system value"),
+        &format!("Set {key} on {PLATFORM}, or on a program or script for a lower budget of its own."),
+    );
 }

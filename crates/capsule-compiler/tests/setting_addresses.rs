@@ -14,8 +14,8 @@ fn check(set: Value, reset: Value) -> Vec<String> {
 }
 
 fn limit(extra: Value, revision: u64) -> Value {
-    let mut value = json!({"schema":"capsuleer/setting-value@1", "capsule":"*", "setting":"logic.max_nodes",
-        "scope":"system", "value":801, "revision":revision, "changed_ms":0, "changed_by":"probe"});
+    let mut value = json!({"schema":"capsuleer/setting-value@1", "capsule":"*", "setting":"logic.queue_policy",
+        "scope":"system", "value":"drop_newest", "revision":revision, "changed_ms":0, "changed_by":"probe"});
     value.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
     value
 }
@@ -29,7 +29,7 @@ fn a_person_on_a_system_value_cannot_skip_its_stored_revision() {
 
 #[test]
 fn a_person_on_a_system_reset_still_names_the_stored_value() {
-    let reset = json!([{"capsule":"*", "setting":"logic.max_nodes", "scope":"system", "person":"review", "revision":1}]);
+    let reset = json!([{"capsule":"*", "setting":"logic.queue_policy", "scope":"system", "person":"review", "revision":1}]);
     assert_eq!(check(json!([]), reset), Vec::<String>::new());
 }
 

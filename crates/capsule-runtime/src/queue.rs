@@ -48,9 +48,11 @@ pub(crate) struct Queue {
     restart: bool,
     cancel_active: bool,
 }
-// The most runs and steps a chain may allow: logic.chain_length's and logic.chain_steps' ceilings.
-const MAX_CHAIN_RUNS: u64 = 1024;
-const MAX_CHAIN_STEPS: u64 = 10_000_000;
+/// The most runs and steps a chain may allow: logic.chain_length's and logic.chain_steps' ceilings, the tops of their
+/// ranges in the shipped setting catalogue (REQ-0010 step 4).
+fn chain_ceiling(id: &str) -> u64 {
+    crate::ceiling(id).expect("the shipped setting catalogue gives each chain limit a range")
+}
 impl Chain {
     fn fresh(max_runs: u64, max_steps: u64) -> Self {
         Self { max_runs, max_steps, runs: 0, steps: 0, exhausted: false, tainted: false }
@@ -73,8 +75,9 @@ impl Chain {
         let count = |k: &str, max: u64| fields.get(k).and_then(Json::as_u64).filter(|n| *n <= max)
             .ok_or_else(|| bad(&format!("{k} must be a whole number from 0 to {max}")));
         let flag = |k: &str| fields.get(k).and_then(Json::as_bool).ok_or_else(|| bad(&format!("{k} must be true or false")));
-        let chain = Self { max_runs: count("max_runs", MAX_CHAIN_RUNS)?, max_steps: count("max_steps", MAX_CHAIN_STEPS)?,
-            runs: count("runs", MAX_CHAIN_RUNS)?, steps: count("steps", MAX_CHAIN_STEPS)?, exhausted: flag("exhausted")?, tainted: flag("tainted")? };
+        let (most_runs, most_steps) = (chain_ceiling("logic.chain_length"), chain_ceiling("logic.chain_steps"));
+        let chain = Self { max_runs: count("max_runs", most_runs)?, max_steps: count("max_steps", most_steps)?,
+            runs: count("runs", most_runs)?, steps: count("steps", most_steps)?, exhausted: flag("exhausted")?, tainted: flag("tainted")? };
         if chain.max_runs == 0 || chain.max_steps == 0 { return Err(bad("its limits must be at least 1")); }
         if chain.runs > chain.max_runs || chain.steps > chain.max_steps { return Err(bad("it has spent more than its limits")); }
         Ok(chain)
@@ -185,8 +188,11 @@ impl Session<'_> {
                 Resolved::Off => self.image.settings[id]["default"].clone(),
             })
         };
-        let capacity = natural(&setting("logic.queue_length")?)
-            .filter(|n| *n <= 4096).ok_or_else(|| Refusal::new("R_SETTING", "logic.queue_length must be a whole number from 0 to 4096"))?;
+        // The world's queue length from platform.settings, combined with the owner's own (REQ-0010 step 4), within the
+        // catalogue's range.
+        let most = crate::ceiling("logic.queue_length").expect("the shipped setting catalogue gives logic.queue_length a range");
+        let capacity = natural(&self.image.budget(owner, "logic.queue_length", inputs)?)
+            .filter(|n| *n <= most).ok_or_else(|| Refusal::new("R_SETTING", format!("logic.queue_length must be a whole number from 0 to {most}")))?;
         let policy = match setting("logic.queue_policy")?.as_str() {
             Some("drop_oldest") => Policy::DropOldest,
             Some("drop_newest") => Policy::DropNewest,
@@ -201,17 +207,14 @@ impl Session<'_> {
     fn chain_settings(&self, owner: &str, inputs: &Inputs) -> Result<(u64, u64), Refusal> {
         // A measurement build's unbudgeted run (src/measure.rs): its chain's steps aren't bounded either.
         if !inputs.budgeted() {
-            return Ok((MAX_CHAIN_RUNS, u64::MAX));
+            return Ok((chain_ceiling("logic.chain_length"), u64::MAX));
         }
-        let limit = |id: &str, max: u64| -> Result<u64, Refusal> {
-            let value = match self.image.setting(owner, id, inputs)? {
-                Resolved::Value { value, .. } => value,
-                Resolved::Off => self.image.settings[id]["default"].clone(),
-            };
-            natural(&value).filter(|n| (1..=max).contains(n))
+        let limit = |id: &str| -> Result<u64, Refusal> {
+            let max = chain_ceiling(id);
+            natural(&self.image.budget(owner, id, inputs)?).filter(|n| (1..=max).contains(n))
                 .ok_or_else(|| Refusal::new("R_SETTING", format!("{id} must be a whole number from 1 to {max}")))
         };
-        Ok((limit("logic.chain_length", MAX_CHAIN_RUNS)?, limit("logic.chain_steps", MAX_CHAIN_STEPS)?))
+        Ok((limit("logic.chain_length")?, limit("logic.chain_steps")?))
     }
 
     // Validate even requests a full queue will drop, before any execution mutates the Session. Existing run-time

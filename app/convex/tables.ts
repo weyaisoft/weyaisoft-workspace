@@ -28,7 +28,8 @@ export const NEEDS: Record<string, Table[]> = {
   rollback_plan: [...WORLD, 'log'],
   record_live_state: ['capsules', 'settings', 'image', 'live', 'counters'],
   settle_request: ['requests'],
-  request_effects: ['counters'],
+  // A save_file request's file is bounded by the world's data.file_bytes, platform.settings's value (REQ-0010 step 4).
+  request_effects: ['capsules', 'counters'],
   load_world_batch: WORLD,
   adopt_shipped_core: WORLD,
   persist_checked_state: WORLD,
@@ -50,15 +51,17 @@ export const NEEDS: Record<string, Table[]> = {
   read_store_audit: ['audit'],
 }
 
-// Each store table's Convex table, its key and its `big` fields.
+// Each store table's Convex table, its key and its `big` fields. A saved setting value, person state or lasting value is
+// `big` too (REQ-0010 step 4, survey T2): a value larger than one Convex document is split into chunk rows as text is,
+// so the world's logic.value_bytes, not the row, bounds it.
 const SPEC: Record<Exclude<Table, 'counters'>, { table: TableNames; key: string; big: string[] }> = {
   world: { table: 'world', key: 'singleton', big: [] },
   documents: { table: 'document', key: 'ordinal', big: ['template'] },
   capsules: { table: 'capsule', key: 'id', big: [] },
   text: { table: 'text_entry', key: 'id', big: [] },
-  settings: { table: 'setting_value', key: 'id', big: [] },
-  states: { table: 'stored_person_state', key: 'id', big: [] },
-  lasting: { table: 'stored_lasting', key: 'id', big: [] },
+  settings: { table: 'setting_value', key: 'id', big: ['body'] },
+  states: { table: 'stored_person_state', key: 'id', big: ['value'] },
+  lasting: { table: 'stored_lasting', key: 'id', big: ['value'] },
   checkpoint: { table: 'checked_state', key: 'singleton', big: ['store_lock', 'bytes'] },
   image: { table: 'latest_app_image', key: 'singleton', big: ['image'] },
   notification: { table: 'world_revision', key: 'singleton', big: [] },

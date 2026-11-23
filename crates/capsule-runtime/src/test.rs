@@ -151,8 +151,9 @@ impl Session<'_> {
             if test.responses.insert(id.into(),Reply { outputs: response["outputs"].clone(), error, at }).is_some() { return refused(id,"duplicate effect stub"); }
         }
         let mut inputs = Inputs::new();
-        // test.schema.json can't name data.file_bytes in a JSON-schema length, so a file's bound is checked here (REQ-0010).
-        let file_bytes = crate::limit_default("data.file_bytes").unwrap_or(u64::MAX);
+        // test.schema.json can't name data.file_bytes in a JSON-schema length, so a file's bound is checked here, at
+        // the world's value (REQ-0010).
+        let file_bytes = image.world_limit("data.file_bytes").unwrap_or(u64::MAX);
         for file in crate::list(&declaration["files"]) {
             let file = file.as_str().unwrap_or_default();
             if file.len() as u64 > file_bytes {

@@ -5,7 +5,7 @@
     "kind": "agent",
     "id": "builder"
   },
-  "intent": "Store a system limit, a shared width and one person's width, switch the header's opacity override off and remove owner's own width, together.",
+  "intent": "Store a system queue policy, a shared width and one person's width, switch the header's opacity override off and remove owner's own width, together.",
   "base_world_revision": 0,
   "check_only": true,
   "put": [],
@@ -16,9 +16,9 @@
       "value": {
         "schema": "capsuleer/setting-value@1",
         "capsule": "*",
-        "setting": "logic.max_nodes",
+        "setting": "logic.queue_policy",
         "scope": "system",
-        "value": 801,
+        "value": "drop_newest",
         "revision": 2,
         "changed_ms": 1793010000000,
         "changed_by": "builder"
@@ -68,10 +68,21 @@
     }
   ],
   "state": [
-    { "capsule": "lifetimes.panel", "field": "person", "profile": "ann", "value": true, "replaces_revision": null }
+    {
+      "capsule": "lifetimes.panel",
+      "field": "person",
+      "profile": "ann",
+      "value": true,
+      "replaces_revision": null
+    }
   ],
   "state_reset": [
-    { "capsule": "lifetimes.panel", "field": "person", "profile": "ben", "revision": 1 }
+    {
+      "capsule": "lifetimes.panel",
+      "field": "person",
+      "profile": "ben",
+      "revision": 1
+    }
   ],
   "reset": [
     {

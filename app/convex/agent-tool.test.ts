@@ -35,7 +35,7 @@ beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); vi.stubEnv('CAS_ST
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
 const FILES = Object.fromEntries(Object.entries(import.meta.glob(['../../capsuleer-schemas/catalogue/**/*.json', '../../capsuleer-schemas/themes/*.json',
-  '../../packages/{blank,agent}/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
+  '../../packages/{blank,agent,platform}/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
   .map(([path, text]) => [path.replace(/^\.\.\/\.\.\//, ''), text]))
 // The blank world's documents in dev_store.world_documents' order: the baseline's catalogue files, its migrations by
 // number, then its folders' files, each folder's files sorted by name.
@@ -164,6 +164,33 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
   expect(history.slice(0, -2).every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
   expect(history.slice(0, 4).map(entry => entry.intent)).toEqual(['Delete main and the 1 capsule inside it', 'Move app 1 into main',
     'Undo revision 8', 'Undo revision 9'])
+})
+
+test('REQ-0010 step 4: the agent changes a platform limit with set_setting on platform.settings, refused outside its range, and undo takes it back', async () => {
+  const t = await loaded()
+  // packages/platform as dev_store.platform_seed puts it in after packages/agent: platform.settings at the top level.
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: 'packages/platform/seed', change_set: JSON.stringify(seedChange('packages/platform', 2)) })
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(storeOf(t), OPTIONS, name, args)
+  const before = await revision(t)
+  // Outside the range: refused with the range, nothing written.
+  const refused = await call('set_setting', { capsule: 'platform.settings', setting: 'data.list_items', value: 250000 })
+  expect(refused.isError).toBe(true)
+  expect(refused.content[0].text).toMatch(/platform\.settings: .*250000 is outside 1\.\.249999/)
+  expect(await revision(t)).toBe(before)
+  // Inside it: one checked change through apply_change_set, made by the agent, listed in History.
+  const done = await call('set_setting', { capsule: 'platform.settings', setting: 'data.list_items', value: 2100 })
+  expect(done.isError, done.content[0].text).toBeFalsy()
+  expect((await world(t)).capsules.get('platform.settings').values).toEqual({ 'placement.shown': false, 'data.list_items': 2100 })
+  const [last] = await t.query(api.store.history, { key: KEY, limit: 1, person: null }) as { made_by: { kind: string; id: string }; intent: string }[]
+  expect(last.made_by).toEqual({ kind: 'agent', id: 'claude' })
+  // The image the next run reads carries it on platform.settings.
+  const image = JSON.parse((await t.query(api.store.app_image, { key: KEY }) as { image: string }).image)
+  expect(image.capsules['platform.settings'].settings['data.list_items'].layers.own.value).toBe(2100)
+  // Undo takes it back to the catalogue default.
+  const undone = await call('undo')
+  expect(undone.isError, undone.content[0].text).toBeFalsy()
+  expect((await world(t)).capsules.get('platform.settings').values).toEqual({ 'placement.shown': false })
 })
 
 test("an agent's first changes to the seed's first capsule undo back to the seed (issue 687)", async () => {

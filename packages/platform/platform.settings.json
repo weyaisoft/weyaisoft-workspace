@@ -1,0 +1,28 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "platform.settings",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "platform.settings.title",
+    "intent": "Platform settings: this world's value of each platform limit.",
+    "description": "Holds this world's value of each platform limit (run budgets, program sizes and data sizes), inside the range the setting catalogue gives it. A limit it holds no value for takes the catalogue's default. Hidden on every page; the Map lists it."
+  },
+  "values": {
+    "placement.shown": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "system",
+      "id": "capsuleer"
+    },
+    "created_ms": 1795305600000
+  }
+}

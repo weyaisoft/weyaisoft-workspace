@@ -1095,9 +1095,9 @@
   "message": "unknown event eu.saved"
  },
  "error-call-capsule-timeout.json": {
-  "code": "L_TIMEOUT_LIMIT",
-  "path": "examples/valid/use-type-op.json.capsules[9].logic.op.timeout_ms",
-  "message": "timeout exceeds system limit 10"
+  "code": "A_LIMIT_PLACE",
+  "path": ".setting",
+  "message": "logic.call_timeout_ms is a platform limit, whose world value only platform.settings holds, not a stored system value"
  },
  "error-call-timeout-high.json": {
   "code": "T_VALUE",
@@ -1160,9 +1160,9 @@
   "message": "\"effect\" has no port wrong"
  },
  "error-effect-capsule-timeout.json": {
-  "code": "L_TIMEOUT_LIMIT",
-  "path": "examples/valid/error-handling.json.capsules[26].logic.op.timeout_ms",
-  "message": "timeout exceeds system limit 10"
+  "code": "A_LIMIT_PLACE",
+  "path": ".setting",
+  "message": "logic.effect_timeout_ms is a platform limit, whose world value only platform.settings holds, not a stored system value"
  },
  "error-effect-timeout-high.json": {
   "code": "T_VALUE",
@@ -1225,9 +1225,9 @@
   "message": "unknown error absent_code"
  },
  "error-wait-capsule-timeout.json": {
-  "code": "L_TIMEOUT_LIMIT",
-  "path": "examples/valid/use-type-op.json.capsules[5].logic.op.timeout_ms",
-  "message": "timeout exceeds system limit 10"
+  "code": "A_LIMIT_PLACE",
+  "path": ".setting",
+  "message": "logic.wait_timeout_ms is a platform limit, whose world value only platform.settings holds, not a stored system value"
  },
  "error-wait-event.json": {
   "code": "R_UNKNOWN_NAME",
@@ -2436,13 +2436,13 @@
  },
  "run-period-floor-high.json": {
   "code": "T_VALUE",
-  "path": ".value",
-  "message": "logic.min_period_ms: integer outside declared bounds: 60001 is outside 1..60000"
+  "path": ".values.logic.min_period_ms",
+  "message": "integer outside declared bounds: 60001 is outside 1..60000"
  },
  "run-period-floor-low.json": {
   "code": "T_VALUE",
-  "path": ".value",
-  "message": "logic.min_period_ms: integer outside declared bounds: 0 is outside 1..60000"
+  "path": ".values.logic.min_period_ms",
+  "message": "integer outside declared bounds: 0 is outside 1..60000"
  },
  "run-program-max-fan-in.json": {
   "code": "L_FAN_IN",
@@ -3343,5 +3343,10 @@
   "code": "T_LIMIT",
   "path": ".put[0].capsule.state_fields.picks.max_items",
   "message": "max_items 3000 is above data.list_items, which is 2499 in this world"
+ },
+ "value-system-limit.json": {
+  "code": "A_LIMIT_PLACE",
+  "path": ".setting",
+  "message": "logic.max_nodes is a platform limit, whose world value only platform.settings holds, not a stored system value"
  }
 }

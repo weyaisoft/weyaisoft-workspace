@@ -141,6 +141,45 @@ pub(crate) fn limit_default(id: &str) -> Option<u64> {
             .filter_map(|d| Some((s(&d["id"]).to_string(), d["default"].as_u64()?))).collect()
     }).get(id).copied()
 }
+/// A platform limit's ceiling, the top of its range in the shipped setting catalogue: no world's value is above it.
+pub(crate) fn ceiling(id: &str) -> Option<u64> {
+    static CEILINGS: std::sync::OnceLock<BTreeMap<String, u64>> = std::sync::OnceLock::new();
+    CEILINGS.get_or_init(|| {
+        let catalogue: Json = serde_json::from_str(SETTINGS).expect("the shipped setting catalogue is JSON");
+        list(&catalogue["settings"]).iter().filter(|d| d["limit"].is_object())
+            .filter_map(|d| Some((s(&d["id"]).to_string(), d["value_type"]["max"].as_u64()?))).collect()
+    }).get(id).copied()
+}
+/// The one capsule that holds the world's value of each platform limit (REQ-0010, ARC-0007 point 1).
+pub const PLATFORM: &str = "platform.settings";
+/// The value-type fields that may name a limit (value-types.schema.json, core 35).
+const BOUNDS: [&str; 4] = ["max_bytes", "max_items", "max_entries", "max"];
+/// The world's value of every platform limit: platform.settings's own value in the image, else the shipped catalogue's
+/// default (REQ-0010 step 4, ARC-0007 point 5).
+fn world_limits(json: &Json, settings: &BTreeMap<String, Json>) -> BTreeMap<String, u64> {
+    settings.values().filter(|d| d["limit"].is_object()).filter_map(|d| {
+        let id = s(&d["id"]);
+        let own = &json["capsules"][PLATFORM]["settings"][id]["layers"]["own"]["value"];
+        Some((id.to_string(), natural(own).or_else(|| natural(&d["default"]))?))
+    }).collect()
+}
+/// Every size bound in the image that names a limit, `{"limit": "<setting id>"}`, takes the world's value, so what a
+/// declaration names and what its compiled form names read the same number. A name that is no limit stays as written,
+/// and the value check refuses it.
+fn resolve_limits(v: &mut Json, limits: &BTreeMap<String, u64>) {
+    match v {
+        Json::Object(o) => {
+            for field in BOUNDS {
+                if let Some(n) = o.get(field).and_then(|b| b.get("limit")).and_then(Json::as_str).and_then(|id| limits.get(id)) {
+                    o.insert(field.into(), json!(n));
+                }
+            }
+            o.values_mut().for_each(|x| resolve_limits(x, limits));
+        }
+        Json::Array(items) => items.iter_mut().for_each(|x| resolve_limits(x, limits)),
+        _ => {}
+    }
+}
 const LAYERS: [&str; 6] = ["catalogue_default", "type_default", "own", "shared", "personal", "global_override"];
 
 /// Why an image, a program or a setting was refused.
@@ -222,6 +261,8 @@ pub struct Image {
     pub(crate) zones: BTreeMap<String, time::ZoneRules>,
     /// Shipped setting definitions by id.
     settings: std::sync::Arc<BTreeMap<String, Json>>,
+    /// The world's value of each platform limit (world_limits).
+    limits: BTreeMap<String, u64>,
     /// What loading left out, by capsule id (or text or settings entry path), and why ([`Image::left_out`]).
     left_out: BTreeMap<String, Refusal>,
     /// Which load this is, so a run's trace is written against the image the run used and no other.
@@ -577,6 +618,9 @@ impl Image {
         if !ours.iter().any(|d| d == s(&built["schema_index"])) {
             return Err(Refusal::new("R_DIGEST", format!("schema index {} differs from this runtime's {}", s(&built["schema_index"]), ours.join(" or "))));
         }
+        // REQ-0010 step 4: the world's limits come from platform.settings, and every bound naming one reads its value.
+        let limits = world_limits(&json, settings);
+        resolve_limits(&mut json, &limits);
         let mut units = BTreeMap::new();
         for u in list(&core["units"]) {
             let scale = Decimal::parse(s(&u["scale"])).ok_or_else(|| Refusal::new("R_CATALOGUE", "a shipped unit has no exact scale"))?;
@@ -692,7 +736,7 @@ impl Image {
         }
         static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Ok(Self { json, capsules, programs, scripts, machines, actions, rate_limits, units, zones, settings: settings.clone(), left_out, loaded })
+        Ok(Self { json, capsules, programs, scripts, machines, actions, rate_limits, units, zones, settings: settings.clone(), limits, left_out, loaded })
     }
 
     /// What loading left out, by capsule id, and why: each malformed capsule or program, script or machine entry
@@ -746,6 +790,31 @@ impl Image {
     /// A text entry in the image's table for a locale.
     pub fn text(&self, locale: &str, key: &str) -> Option<&str> {
         self.json["text"][locale][key]["text"].as_str()
+    }
+
+    /// The world's value of a platform limit: platform.settings's own, else the catalogue default (REQ-0010 step 4).
+    pub fn world_limit(&self, id: &str) -> Option<u64> {
+        self.limits.get(id).copied()
+    }
+    /// platform.settings's own value of a limit, when it holds one.
+    fn held_limit(&self, id: &str) -> Option<u64> {
+        natural(&self.json["capsules"][PLATFORM]["settings"][id]["layers"]["own"]["value"])
+    }
+    /// A run budget for a capsule, as the compiler's limit() reads it (ARC-0007 point 5): the world's value combined
+    /// with the capsule's own by the smaller (the larger floor for logic.min_period_ms); with no world value, the
+    /// capsule's resolved value. `Off` when the capsule's type turns the setting off.
+    pub(crate) fn budget(&self, capsule: &str, id: &str, stores: &dyn Stores) -> Result<Json, Refusal> {
+        let resolved = self.setting(capsule, id, stores)?;
+        let (value, layer) = match resolved {
+            Resolved::Value { value, layer } => (value, layer),
+            Resolved::Off => (self.settings[id]["default"].clone(), "catalogue_default"),
+        };
+        let Some(world) = self.held_limit(id) else { return Ok(value) };
+        let declared = !matches!(layer, "catalogue_default" | "type_default");
+        Ok(match natural(&value) {
+            Some(own) if declared => json!(if id == "logic.min_period_ms" { own.max(world) } else { own.min(world) }),
+            _ => json!(world),
+        })
     }
 
     /// Resolves one setting of one capsule through its ordered layers: catalogue default, type default, own value,
@@ -1282,11 +1351,7 @@ struct ByteBudget {
 impl ByteBudget {
     fn new(image: &Image, root: &str, inputs: &Inputs) -> Result<Self, Refusal> {
         let limit = |id: &str| -> Result<u64, Refusal> {
-            let value = match image.setting(root,id,inputs)? {
-                Resolved::Value { value,.. } => value,
-                Resolved::Off => image.settings[id]["default"].clone(),
-            };
-            natural(&value).filter(|n| *n > 0).ok_or_else(|| Refusal::new("R_SETTING", format!("{root}: invalid {id}")))
+            natural(&image.budget(root,id,inputs)?).filter(|n| *n > 0).ok_or_else(|| Refusal::new("R_SETTING", format!("{root}: invalid {id}")))
         };
         #[cfg(feature = "measure")]
         crate::measure::start();

@@ -18,8 +18,9 @@ export function bounds(props: Fields) {
   return { whole: props.whole === true, min: end(props.min), max: end(props.max) }
 }
 // Why an input with these props doesn't take value, or undefined when it does. A number is a Decimal string, a date
-// YYYY-MM-DD, a choice one of its choices' values, text not empty and at most 1,024 bytes.
-export function refusal(props: Fields, value: unknown): Refusal | undefined {
+// YYYY-MM-DD, a choice one of its choices' values, text not empty and at most textBytes, the core catalogue's input.text
+// value bound in this world (image.ts typedTextBytes).
+export function refusal(props: Fields, value: unknown, textBytes: number): Refusal | undefined {
   const kind = typeof props.kind === 'string' ? props.kind : 'text'
   if (kind === 'number') {
     if (typeof value !== 'string' || !DECIMAL.test(value)) return 'not_number'
@@ -39,5 +40,5 @@ export function refusal(props: Fields, value: unknown): Refusal | undefined {
     return choices.some(choice => choice.value === value) ? undefined : 'not_choice'
   }
   if (typeof value !== 'string' || !value.trim()) return 'empty'
-  return new TextEncoder().encode(value).length <= 1024 ? undefined : 'too_long'
+  return new TextEncoder().encode(value).length <= textBytes ? undefined : 'too_long'
 }
