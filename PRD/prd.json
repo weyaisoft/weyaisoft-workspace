@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 28,
+  "revision": 35,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -434,8 +434,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The staged plan."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0118",
@@ -471,8 +471,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 0."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         }
       ],
       "history": [
@@ -514,8 +514,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 1."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0138",
@@ -569,8 +569,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 2."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0121",
@@ -628,8 +628,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 3."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0118",
@@ -640,8 +640,8 @@
         {
           "id": "REQ-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The agent that builds on a branch."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         }
       ],
       "history": [
@@ -683,8 +683,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 4."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0118",

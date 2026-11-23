@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 170,
+  "revision": 171,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1900,8 +1900,8 @@
         {
           "id": "REQ-0014",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Checks stage 2."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         }
       ],
       "history": [
