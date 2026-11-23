@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 166,
+  "revision": 170,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1818,6 +1818,201 @@
         "Type 500 into Items in a list or map. It is refused, naming CAS, whose positions hold up to 1,000, and nothing changes.",
         "Ask the agent in Claude Code to set the memory a run may hold to 300 MiB: it is refused with the range. Ask for 32 MiB: Settings shows 32 MiB, Set by this world, and History lists the change as the agent's. Undo it.",
         "Ask the agent to set a variable's starting value larger than 16 KB, the case issue 964 records: it is accepted, as long as it is within Largest single value. Reload the page: every value you left set is still set."
+      ]
+    },
+    {
+      "id": "TST-0007",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 1: an outside call approved, and a secret that never shows",
+      "description": "An outside call waits for approval and its answer comes back; its secret shows nowhere.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0013",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks stage 1."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "In the blank world, a capsule calls a web address with a secret in its header: the call shows as waiting.",
+        "Approve it: its answer shows.",
+        "Refuse another: the script shows the refusal.",
+        "Read the tree, History and the trace: the secret's value is in none of them."
+      ]
+    },
+    {
+      "id": "TST-0008",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 2: an app built from the chat in CAS, with no Claude Code",
+      "description": "The agent inside CAS builds an app from the chat, with every step undoable.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0014",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks stage 2."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Start scripts/cas.py --blank with no Claude Code session.",
+        "Type 'build me a reading log' in the chat and watch it built step by step.",
+        "Undo one step from History.",
+        "Tell the agent to change one of its own tools and see that change in History.",
+        "Ask it what it built: the answer matches the screen."
+      ]
+    },
+    {
+      "id": "TST-0009",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 3: a branch looked at, promoted, and another discarded",
+      "description": "An agent's branch is reviewed, promoted and discarded without touching the shared world until promoted.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0015",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks stage 3."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Ask the agent for a change: the shared world stays as it was while you look at the branch and its diff.",
+        "Press Promote: the shared world changes, listed in History.",
+        "Ask for another and press Discard: nothing in the shared world changes."
+      ]
+    },
+    {
+      "id": "TST-0010",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 4: the same world open on two PCs",
+      "description": "One world served from the Ubuntu PC is used live from two machines.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0016",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks stage 4."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Open the world served from the Ubuntu PC on the Windows PC and on a second machine or browser.",
+        "Ask the agent for a change on one and watch it arrive live on the other.",
+        "Make a change on the second and see it on the first, with your name on it in History."
       ]
     }
   ]
