@@ -20,15 +20,15 @@
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { basename, join } from "node:path";
-import { atlasOn, loadLinks } from "../atlas/map.js";
+import { addLinks, atlasOn, loadLinks, type LinkRef } from "../atlas/map.js";
 import { checkoutFor } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText, lastReply } from "../transcript.js";
-import { namedReasons, readChanges, readLinks, samePlace, undoes, type Change } from "./changes.js";
+import { diffLines, namedReasons, readChanges, readLinks, samePlace, undoes, type Change } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -100,6 +100,34 @@ function commitsSince(dir: string, at: string, files: string[]): string[] {
 }
 
 /**
+ * Whether a commit's own diff holds a recorded change's work: more than half the lines the change added (not only
+ * moved), or for a change that only took lines out, more than half of those. Some, not all: work edited again before
+ * its commit still counts. More than half, not one: measured live, 2026-11-23, a later merge touching the same files
+ * held 3 of a pull's 223 lines (boilerplate test lines), and every earlier pull looked committed outside.
+ */
+export function holdsWork(c: Pick<Change, "diff">, patch: string): boolean {
+  const taken = new Set(diffLines(c.diff, "-"));
+  const fresh = diffLines(c.diff, "+").filter((l) => !taken.has(l));
+  const [mine, theirs] = fresh.length ? [fresh, new Set(diffLines(patch, "+"))] : [[...taken], new Set(diffLines(patch, "-"))];
+  return mine.length > 0 && mine.filter((l) => theirs.has(l)).length * 2 > mine.length;
+}
+
+/** Whether a commit (against its first parent) holds a recorded change's work in the given files. */
+function carries(dir: string, sha: string, files: string[], c: Change): boolean {
+  let patch = "";
+  try {
+    patch = run(dir, ["diff", `${sha}^1`, sha, "--", ...files]);
+  } catch {
+    try {
+      patch = run(dir, ["show", "--format=", sha, "--", ...files]); // a first commit has no parent
+    } catch {
+      return false;
+    }
+  }
+  return holdsWork(c, patch);
+}
+
+/**
  * The scope of some recorded changes: which were committed in a recorded commit, which are still uncommitted in their
  * checkout, and which went into a commit outside any recorded call. `project` is the main checkout's project folder.
  */
@@ -129,9 +157,11 @@ export function changesScope(root: string, project: string, changes: Change[], l
       left.set(key, set);
       continue;
     }
-    // Its files are as HEAD has them: put back since (no commit since), or committed outside a recorded call.
-    const since = commitsSince(dir, c.at, files).filter((sha) => !recorded.has(sha));
-    if (since.length) scope.outside.push({ change: c, commit: since.at(-1) as string });
+    // Its files are as HEAD has them: put back since, or committed outside a recorded call: a commit since then whose
+    // own diff holds the change's lines (found live, 2026-11-23: a later merge touching the same file made every
+    // earlier pull look committed outside).
+    const carrying = commitsSince(dir, c.at, files).filter((sha) => !recorded.has(sha) && carries(dir, sha, files, c));
+    if (carrying.length) scope.outside.push({ change: c, commit: carrying.at(-1) as string });
   }
   for (const [checkout, files] of left) scope.uncommitted.push({ checkout, files: [...files] });
   return scope;
@@ -363,6 +393,46 @@ export function onStop(config: Config, project: string, root: string, folder: st
     "Fix them (commit the work naming its approved item or open commitment; `sieve check --records` shows the whole report), then say what is done and what isn't.",
   ].join("\n");
   return input.stop_hook_active === true ? text : { block: text };
+}
+
+/**
+ * Commits recorded before commits tied anything (owner, 2026-11-23, read-back item 1): each one's untied changes take
+ * what its whole message names, an approved item of the read-back open in its session when it was made, or a
+ * commitment that wasn't dropped. Kept in ties.jsonl (how "commit message, tied later") and in SemAtlas's links;
+ * what no message names stays untied, for the records check to list. Safe to run again: tied changes are skipped.
+ */
+export function tieOld(config: Config, root: string, project: string, now = new Date().toISOString()): { commits: number; changes: number } {
+  const byId = new Map(readChanges(root).map((c) => [c.id, c]));
+  const lines: object[] = [];
+  const refs: { ids: string[]; link: LinkRef }[] = [];
+  let commits = 0;
+  for (const link of readLinks(root)) {
+    const untied = link.changes.map((id) => byId.get(id)).filter((c): c is Change => !!c && !c.for?.items.length);
+    if (!untied.length) continue;
+    let message = link.subject;
+    try {
+      message = run(project, ["show", "-s", "--format=%B", link.commit]).trim() || message;
+    } catch {
+      // the commit isn't here: its subject is all there is
+    }
+    const named = namedReasons(config, root, join(root, link.session), message, link.at);
+    if (!named.items.length) continue;
+    commits++;
+    for (const c of untied) {
+      const how = "commit message, tied later";
+      lines.push({ at: now, commit: link.commit, change: c.id, readback_at: named.readback_at, items: named.items, how });
+      const ids = [...new Set((c.units ?? []).map((u) => u.id))];
+      if (ids.length) refs.push({ ids, link: { session: c.session, change: c.id, tool: c.tool, at: c.at, readback_at: named.readback_at, how, items: named.items } });
+      byId.set(c.id, { ...c, for: { readback_at: named.readback_at, how, items: named.items } });
+    }
+  }
+  if (lines.length) {
+    const path = join(root, "ties.jsonl");
+    mkdirSync(root, { recursive: true });
+    appendFileSync(path, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
+  }
+  if (refs.length && atlasOn(config)) addLinks(root, refs, Infinity);
+  return { commits, changes: lines.length };
 }
 
 /** Files an open commitment of the agent's (Commitments & Tasks), and returns its id. */
