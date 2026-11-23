@@ -357,8 +357,8 @@ a.launcher-tile:hover { border-color: var(--theme-accent); }
   margin: 0 calc(var(--theme-pad) * 1.67); padding: calc(var(--theme-pad) * 0.83) var(--theme-pad) calc(var(--theme-pad) * 0.83) calc(var(--theme-pad) * 1.17);
   border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 0.9); background: var(--theme-surface); }
 .limit-field { display: flex; align-items: center; gap: calc(var(--theme-pad) * 0.67); }
-.limit-field label, .limit-unit { font-size: calc(var(--theme-title_size) * 0.83); color: var(--theme-text_2); }
-.limit-field input { width: 132px; height: 30px; padding: 0 9px; border: 1px solid var(--theme-line_2); border-radius: 6px; background: var(--theme-surface_2);
+.limit-field label, .limit-unit { flex: none; white-space: nowrap; font-size: calc(var(--theme-title_size) * 0.83); color: var(--theme-text_2); }
+.limit-field input { flex: 0 1 auto; min-width: 0; width: 132px; height: 30px; padding: 0 9px; border: 1px solid var(--theme-line_2); border-radius: 6px; background: var(--theme-surface_2);
   color: var(--theme-text); font: inherit; font-size: calc(var(--theme-title_size) * 0.93); font-variant-numeric: tabular-nums; }
 .limit-field input[aria-invalid="true"] { border-color: var(--theme-loss); }
 .limit-field input:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }

@@ -104,6 +104,22 @@ test('a limit the world set shows its value, Set by this world, and the default 
   expect(edit).toHaveTextContent(say('cas.limit.where', { max: '49,641' }))
 })
 
+test('a byte limit that is no whole KB or MiB is written short on its line, and exactly in its title and open row', () => {
+  // Catalogue 16's measured memory budget: 4,994,186 bytes by default, 79,906,987 at most.
+  render(<ImageView image={image()} pageId={SETTINGS} />)
+  const memory = row('logic.memory_bytes'), mib = say('cas.limit.unit.mib')
+  expect(memory.querySelector('.limit-value')).toHaveTextContent(`4.76${mib}`)
+  expect(memory.querySelector('.limit-max')).toHaveTextContent(`76.2 ${mib}`)
+  const line = within(memory).getByRole('button', { expanded: false })
+  expect(line.getAttribute('title')).toContain(written('logic.memory_bytes', 4994186))
+  expect(written('logic.memory_bytes', 4994186)).toBe(`4,994,186 ${say('cas.limit.unit.bytes')}`)
+  fireEvent.click(line)
+  const edit = memory.querySelector<HTMLElement>('.limit-edit')!
+  expect(within(edit).getByRole('textbox', { name: say('cas.limit.new_value') })).toHaveValue('4,994,186')
+  expect(edit).toHaveTextContent(say('cas.limit.range.default', { min: written('logic.memory_bytes', 1),
+    max: written('logic.memory_bytes', 79906987), default: written('logic.memory_bytes', 4994186) }))
+})
+
 test('a value past the range is refused with the range and nothing changes; one below what an app keeps is refused naming the app', async () => {
   const drawn = image()
   // A capsule in an app that keeps more than the value typed, as the store's compiler names it (T_LIMIT).
