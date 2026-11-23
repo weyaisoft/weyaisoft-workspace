@@ -21,7 +21,7 @@
 // disabled and its description says why.
 // Goal 1: a setting that refers to a theme (appearance.theme) offers every theme the image carries, by name, and Try a
 // theme… beneath it, which checks a theme file with the store and saves it, so it joins the choices.
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { glyphFor } from './forms'
 import { loadHistory, undoChangeSet } from './store'
 import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
@@ -31,6 +31,9 @@ import type { FoldStore } from './fold'
 import type { RendererView } from './renderers'
 import { said as catalogue } from './words'
 import { failure as fault } from './words'
+import { runOperation } from './map-operations'
+import { along, amount, amountText, dateWords, limitOf, type LimitDefinition } from './platform-limits'
+import { capsuleTitle } from './rename'
 
 // Whether the person can keep their own value for the setting: 'personal' when they can, otherwise why not.
 type Personal = 'personal' | 'not_personal' | 'locked' | 'overridden'
@@ -46,6 +49,11 @@ export interface BoundSetting {
   // Goal 1: a setting that refers to a theme can take a theme added from a file: whether the workspace already holds a
   // theme with this id (shipped or added), which a file may never replace.
   themes?: { held: (id: string) => boolean; base: string }
+  // REQ-0010 step 5: a platform limit's catalogue definition (its section, evidence, range and default), and the words
+  // that name a capsule a refusal names: its title and its app's.
+  limit?: LimitDefinition
+  owner?: (capsule: string) => { app?: string; title: string }
+  locale?: string
 }
 
 // The provenance tag's words for each layer: their text keys, and the English an image without them shows instead
@@ -98,10 +106,23 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
     : vt.kind === 'choice' && Array.isArray(vt.values) ? vt.values.map(value => ({ value, label: String(value) })) : undefined
   const themes = vt.kind === 'ref' && vt.to === 'theme'
     ? { held: (theme: string) => Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, theme), base: image.theme.id } : undefined
+  const limit = limitOf(definition)
+  // A capsule a refusal names, in words: its title, and the title of the app it is in (the first capsule up its homes
+  // drawn as an app), when it is in one.
+  const owner = (named: string) => {
+    if (!Object.hasOwn(image.capsules, named)) return { title: named }
+    let app: string | undefined
+    const seen = new Set<string>()
+    for (let at: string | undefined = named; at !== undefined && Object.hasOwn(image.capsules, at) && !seen.has(at); at = image.capsules[at].home?.capsule) {
+      seen.add(at)
+      if (image.capsules[at].renderer === 'app') { app = at; break }
+    }
+    return { title: capsuleTitle(image, locale, named), ...app !== undefined && { app: capsuleTitle(image, locale, app) } }
+  }
   return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved, choices, themes,
     refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message),
     field: capsule.declaration.id, capsule: target, setting: id, personal, shared,
-    misfit: value => settingMisfit(image, id, definition.value_type, value) }
+    misfit: value => settingMisfit(image, id, definition.value_type, value), ...limit && { limit, owner, locale } }
 }
 
 // Saving and resetting from setting fields: the store, each field's value while its save is pending, and each field's
@@ -133,11 +154,28 @@ export interface SettingEdits {
   saving: ReadonlyMap<string, { capsule: string; setting: string }>
   // The field whose Reset all has the keyboard, so the redrawn button takes it back after a live update.
   holding: { current?: string }
+  // REQ-0010 step 5: the platform limit row that is open for a change (one at a time), and the line an accepted change
+  // leaves at the foot of the page, with Undo and History. Both live here, so a live update's redraw keeps them.
+  opened?: string
+  open: (field?: string) => void
+  notice?: { field: string; text: string; value: number; revision?: number }
+  // Each limit's accepted value, shown until the store's next image carries it (an own value of platform.settings comes
+  // with the image the store emits after the change), then let go.
+  accepted: ReadonlyMap<string, number>
+  release: (field: string) => void
+  // A platform limit's new value: set_setting on platform.settings, made by the person (src/map-operations.ts), one
+  // change set the store judges. A refusal is worded by explain from the store's report (its refusals' JSON); an
+  // accepted change leaves its notice.
+  setLimit: (field: BoundSetting, value: number, explain: (report: string | undefined, message: string) => string, accepted: string) => void
+  // Undoes the notice's change: the store's undo of the revision set_setting reported, so a later change of the person's
+  // (a fold, a bar opened) is not the one undone; without a revision, the person's last change, as the Map's Undo does.
+  undoLast: (field: BoundSetting) => void
 }
 export interface Spoken { refusal: { text: string; turn: number }; added: { text: string; turn: number } }
 const SILENT: Spoken = { refusal: { text: '', turn: 0 }, added: { text: '', turn: 0 } }
 export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), spoken: SILENT, drafts: new Map(), saving: new Map(),
-  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, makeDefault() {}, tryTheme() {}, refuse() {} })
+  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, makeDefault() {}, tryTheme() {}, refuse() {},
+  open() {}, setLimit() {}, undoLast() {}, accepted: new Map(), release() {} })
 
 // The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
 // other people's never count.
@@ -170,6 +208,9 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     added: kind === 'added' ? { text, turn: previous.added.turn + 1 } : { ...previous.added, text: '' } }))
   const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map())
   const [saving, setSaving] = useState<SettingEdits['saving']>(new Map())
+  const [opened, setOpened] = useState<string>()
+  const [notice, setNotice] = useState<SettingEdits['notice']>()
+  const [accepted, setAccepted] = useState<ReadonlyMap<string, number>>(new Map())
   const holding = useRef<string>()
   // Read by a commit straight after the keystroke that typed it, before React has drawn the new draft.
   const typing = useRef(new Map<string, string>())
@@ -227,7 +268,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       } catch (error) {
         stale.current = true
         if (last()) {
-          const message = `${failure} ${(error as Error).message}`
+          const message = [failure, (error as Error).message].filter(Boolean).join(' ')
           setErrors(previous => new Map(previous).set(id, message))
           speak('refusal', message)
         }
@@ -239,7 +280,32 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     })
   }
   return {
-    store, pending, errors, spoken, drafts, saving, holding,
+    store, pending, errors, spoken, drafts, saving, holding, opened, notice, accepted,
+    open: field => setOpened(field),
+    release: field => setAccepted(previous => without(previous, field)),
+    // One change set through the same set_setting the agent's tool makes, made by the person; the store's report of a
+    // refusal is kept from the call (heard) so the field can say which app keeps more.
+    setLimit: (field, value, explain, accepted) => write(field, { value }, '', async snapshot => {
+      let report: string | undefined
+      const result = await runOperation(snapshot.address, 'set_setting', { capsule: field.capsule, setting: field.setting, value },
+        undefined, field.locale ?? 'en-GB', error => { report = error.reason })
+      if (result.isError) throw Error(explain(report, result.content[0]?.text ?? ''))
+      setAccepted(previous => new Map(previous).set(field.field, value))
+      setOpened(open => open === field.field ? undefined : open)
+      let revision: unknown
+      try { revision = (JSON.parse(result.content[0]?.text ?? '') as { revision?: unknown }).revision } catch { revision = undefined }
+      setNotice({ field: field.field, text: accepted, value, ...Number.isInteger(revision) && { revision: revision as number } })
+    }),
+    undoLast: field => {
+      const revision = notice?.field === field.field ? notice.revision : undefined
+      write(field, undefined, '', async snapshot => {
+        setNotice(undefined)
+        setAccepted(previous => without(previous, field.field))
+        if (revision !== undefined) return undoChangeSet(snapshot.address, revision)
+        const result = await runOperation(snapshot.address, 'undo', {}, undefined, field.locale ?? 'en-GB')
+        if (result.isError) throw Error(result.content[0]?.text ?? '')
+      })
+    },
     type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
     take: field => {
       const text = typing.current.get(field.field)
@@ -395,6 +461,123 @@ function SettingBar({ view, field, off }: { view: RendererView; field: BoundSett
   </div>
 }
 
+// REQ-0010 step 5 (ARC-0007 point 5): a platform limit, bound to platform.settings/<setting id>, drawn as one row of the
+// Platform limits section: its label, its value, where the value sits along its range (a dashed end for a ceiling with no
+// measurement or source behind it, red at the ceiling, a tick for the default once the world moved it), its ceiling and
+// its evidence. Every number, word and range comes from the setting's catalogue definition and text keys. Pressing the
+// row opens it: New value (committed with Enter, Escape closes), the range and who set it, a refusal, where the ceiling
+// came from (the evidence's note or how it will be measured) and what happens when an app reaches it. A change is
+// set_setting on platform.settings made by the person (edits.setLimit), one change set the store judges; a refusal says
+// the range, or names the app that keeps more, and nothing changes. An accepted change leaves a line at the page's foot
+// with Undo (the person's undo) and History.
+const STOP = <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M5.5 10.5l5-5" /></svg>
+const CHECK = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+const EVIDENCE_GLYPH: Record<string, ReactElement> = {
+  measured: CHECK,
+  source: <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11H4zM6 13.5v-11" /></svg>,
+  unproven: <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4M6.8 2v4L3 13h10L9.2 6V2" /></svg>,
+}
+function LimitRow({ v, field }: { v: RendererView; field: BoundSetting }) {
+  const edits = useContext(SettingEditContext), id = useId()
+  const limit = field.limit!, locale = field.locale ?? 'en-GB'
+  const say = (key: string, values?: Record<string, string | number>) => {
+    let words: string
+    try { words = v.word(key) } catch { words = catalogue(key) }
+    return values ? words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all) : words
+  }
+  const held = edits.accepted.get(field.field)
+  const value = edits.pending.has(field.field) ? Number(edits.pending.get(field.field)) : held ?? (typeof field.value === 'number' ? field.value : limit.default)
+  const world = field.layer === 'own' || edits.pending.has(field.field) || held !== undefined
+  // Once the image carries the accepted value, the field's own value shows again.
+  useEffect(() => { if (held !== undefined && field.value === held) edits.release(field.field) }, [held, field.value])
+  const top = value >= limit.max
+  const [num, unit] = amount(limit, value, locale, say)
+  const written = (n: number) => amountText(limit, n, locale, say)
+  const kind = limit.evidence.kind
+  const who = say(world ? 'cas.limit.world' : 'cas.limit.default')
+  const open = edits.opened === field.field
+  const toggle = () => edits.open(open ? undefined : field.field)
+  const evidence = say(`cas.limit.evidence.${kind}`)
+  const summary = say('cas.limit.summary', { label: field.label, value: written(value), min: written(limit.min), max: written(limit.max), who, evidence })
+  const refusals = [...field.refusals, ...(edits.errors.has(field.field) ? [edits.errors.get(field.field)!] : [])]
+  // The base unit a new value is typed in: bytes, ms or a plain count.
+  const baseUnit = /_bytes$/.test(limit.id) ? say('cas.limit.unit.bytes') : limit.unit === 'ms' ? say('cas.limit.unit.ms') : ''
+  const n = (x: number) => x.toLocaleString(locale)
+  // The store's refusal in the row's words: past the range says the range; a capsule elsewhere that keeps or declares
+  // more names its app; anything else is the store's own reason.
+  const explain = (typed: number) => (report: string | undefined, message: string) => {
+    const unchanged = say('cas.limit.unchanged')
+    if (typed > limit.max) return `${say('cas.limit.above', { value: n(typed), max: n(limit.max) })} ${unchanged}`
+    if (typed < limit.min) return `${say('cas.limit.below', { value: n(typed), min: n(limit.min) })} ${unchanged}`
+    let parsed: unknown
+    try { parsed = report === undefined ? undefined : JSON.parse(report) } catch { parsed = undefined }
+    const refused = (parsed as { refusals?: { capsule?: unknown; message?: unknown }[] } | undefined)?.refusals ?? []
+    const elsewhere = refused.find(r => typeof r.capsule === 'string' && r.capsule !== field.capsule)
+    if (elsewhere && typeof elsewhere.capsule === 'string') {
+      const named = field.owner!(elsewhere.capsule), count = /^\w+ (\d+) is above/.exec(String(elsewhere.message ?? ''))?.[1]
+      if (count !== undefined) return `${say('cas.limit.kept', { app: named.app ?? named.title, capsule: named.title, count: n(Number(count)) })} ${unchanged}`
+    }
+    return `${message} ${unchanged}`
+  }
+  const commit = (input: HTMLInputElement) => {
+    const entered = input.value.replace(/[\s,]/g, '')
+    if (!/^-?[0-9]+$/.test(entered)) { edits.refuse(field, catalogue('cas.field.not_whole', { value: JSON.stringify(input.value) })); return }
+    const next = Number(entered)
+    if (next === value && !edits.pending.has(field.field)) return
+    edits.setLimit(field, next, explain(next), say('cas.limit.saved', { label: field.label, value: written(next) }))
+  }
+  const draft = edits.drafts.get(field.field)
+  // The line an accepted change left, while the field still shows the value it reports (an undo elsewhere ends it).
+  const notice = edits.notice?.field === field.field && (held !== undefined || field.value === edits.notice.value) ? edits.notice.text : undefined
+  const history = useMemo(() => v.world && Object.keys(v.world.image.capsules).sort().find(each => v.world!.image.capsules[each].renderer === 'history'), [v.world])
+  const note = kind === 'unproven' ? limit.evidence.measure_key : limit.evidence.note_key
+  const checked = dateWords(limit.evidence.checked, locale)
+  const editor = `${id}value`
+  // The line an accepted change leaves sits at the foot of the window, lined up with the page's content.
+  const row = useRef<HTMLDivElement>(null), [left, setLeft] = useState<number>()
+  useLayoutEffect(() => {
+    if (notice === undefined) return
+    const page = row.current?.closest('.host-main')?.getBoundingClientRect()
+    if (page) setLeft(page.left)
+  }, [notice])
+  return <div ref={row} className="limit-row" data-limit-row={field.setting} data-limit-section={limit.section} data-evidence={kind}
+    data-world={world ? '' : undefined} data-at={top ? '' : undefined} data-open={open ? '' : undefined}>
+    <button type="button" className="limit-line" data-focus-stop="" aria-expanded={open} aria-label={summary} title={summary}
+      onClick={toggle}>
+      <span className="limit-name" {...v.part('label')}>{field.label}</span>
+      <span className="limit-value" {...v.part('value')}>{num}{unit && <em>{unit}</em>}</span>
+      <span className="limit-track" aria-hidden="true"><i className="limit-rail" /><i className="limit-fill" style={{ width: `${along(limit, value)}%` }} />
+        <i className="limit-cap" />{world && <i className="limit-default" style={{ left: `${along(limit, limit.default)}%` }} />}
+        <i className="limit-knob" style={{ left: `${along(limit, value)}%` }} /></span>
+      <span className="limit-max">{top && STOP}{written(limit.max)}</span>
+      <span className="limit-chip" {...v.part('provenance_tag')}>{EVIDENCE_GLYPH[kind]}{evidence}</span>
+    </button>
+    {open && <div className="limit-edit">
+      <div className="limit-field"><label htmlFor={editor}>{say('cas.limit.new_value')}</label>
+        <input id={editor} type="text" inputMode="numeric" autoFocus data-focus-stop="" aria-invalid={refusals.length > 0}
+          disabled={!edits.store} value={draft ?? n(value)} onChange={event => edits.type(field, event.target.value)}
+          onKeyDown={event => {
+            if (event.key === 'Enter') { event.preventDefault(); edits.take(field); commit(event.currentTarget) }
+            else if (event.key === 'Escape') { event.preventDefault(); edits.take(field); edits.open(undefined) }
+          }} />
+        {baseUnit && <span className="limit-unit">{baseUnit}</span>}</div>
+      <div className="limit-range">{say(world ? 'cas.limit.range.world' : 'cas.limit.range.default',
+        { min: written(limit.min), max: written(limit.max), default: written(limit.default) })}</div>
+      {!edits.store && <p className="limit-refused" {...v.part('refusal')}>{reason(v, READ_ONLY.no_store)}</p>}
+      {refusals.length > 0 && <div className="limit-refused" role="alert" {...v.part('refusal')}>{STOP}<div>{refusals.join(' ')}</div></div>}
+      <div className="limit-why"><h5>{say('cas.limit.where', { max: written(limit.max) })}</h5>
+        {note !== undefined && <p>{say(note)}</p>}
+        {limit.evidence.ref !== undefined && <p className="limit-ref">{say(kind === 'measured' ? 'cas.limit.measured_on' : 'cas.limit.source_on',
+          { date: checked ?? '', ref: limit.evidence.ref })}</p>}</div>
+      <div className="limit-reach"><h5>{say('cas.limit.reach')}</h5>
+        <p>{say('cas.limit.reach.text', { label: field.label, value: written(value) })}</p></div>
+    </div>}
+    {notice !== undefined && <div className="limit-notice" role="status" style={left === undefined ? undefined : { left }}>{CHECK}<span>{notice}</span><span className="limit-notice-more">{say('cas.limit.checked')}</span>
+      <button type="button" data-focus-stop="" onClick={() => edits.undoLast(field)}>{say('cas.limit.undo')}</button>
+      {history && v.locate && <button type="button" data-focus-stop="" onClick={() => { v.locate!(history) }}>{say('cas.limit.history')}</button>}</div>}
+  </div>
+}
+
 export function SettingField(v: RendererView) {
   const id = useId(), edits = useContext(SettingEditContext)
   // The engine resolves the binding before drawing and reports a bad one itself, so this is only a renderer drawn alone.
@@ -408,6 +591,8 @@ export function SettingField(v: RendererView) {
       all.current?.focus({ preventScroll: true })
   }, []) // only when the field is drawn: a button still on the page keeps its focus
   if (!field) return null
+  // REQ-0010 step 5: a platform limit is a row of the Platform limits section.
+  if (field.limit) return <LimitRow v={v} field={field} />
   const control = `${id}control`, provenance = `${id}provenance`, why = `${id}reason`, refusal = `${id}refusal`, whyNot = `${id}default`
   const blocked = !edits.store ? 'no_store' : field.personal === 'personal' ? undefined : field.personal
   const refusals = [...field.refusals, ...(edits.errors.has(field.field) ? [edits.errors.get(field.field)!] : [])]

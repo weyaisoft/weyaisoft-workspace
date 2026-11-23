@@ -9,8 +9,12 @@ const root = fileURLToPath(new URL('../../', import.meta.url))
 // line passes Windows' 32,767-character limit.
 const frame = fileURLToPath(new URL('./frame/', import.meta.url))
 const files = readdirSync(frame).filter(name => name.endsWith('.json')).sort()
-const args = ['run', '--offline', '-q', '-p', 'capsule-compiler', '--bin', 'capc', '--', 'emit', '--output', '../../../app/cas-image.json', ...files]
-console.log(`cargo run capc emit --output app/cas-image.json (${files.length} files in packages/cas/frame)`)
+// REQ-0010 step 5: the world's Platform settings (packages/platform), which every world takes in and Settings' Platform
+// limits section binds its setting fields to, so the CAS image holds platform.settings as a store's world does.
+const platform = readdirSync(new URL('../platform/', import.meta.url)).filter(name => name.endsWith('.json')).sort()
+  .map(name => `../../platform/${name}`)
+const args = ['run', '--offline', '-q', '-p', 'capsule-compiler', '--bin', 'capc', '--', 'emit', '--output', '../../../app/cas-image.json', ...files, ...platform]
+console.log(`cargo run capc emit --output app/cas-image.json (${files.length} files in packages/cas/frame, ${platform.length} in packages/platform)`)
 const result = spawnSync('cargo', args, { cwd: frame, windowsHide: true, stdio: 'inherit' })
 if (result.error) throw result.error
 process.exitCode = result.status ?? 1

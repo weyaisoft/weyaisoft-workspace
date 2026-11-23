@@ -34,7 +34,8 @@ import core from '../../capsuleer-schemas/catalogue/core.json'
 import settingsCatalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { diagramColumns, mapZoom, type MapLine } from './app-map'
 import { glyphFor } from './forms'
-import { resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
+import { PLATFORM, resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
+import { LIMITS, tally, worldSet } from './platform-limits'
 import { runOperation } from './map-operations'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
@@ -58,6 +59,8 @@ export interface CanvasPort { name: string; kind?: string; wired: boolean }
 export interface CanvasBox {
   id: string; title: string; type: string; typeName: string; ins: CanvasPort[]; outs: CanvasPort[]; exits: string[]
   runs: boolean; note?: string; saved?: { x: number; y: number }
+  // REQ-0010 step 5: the world's Platform settings box shows how many of its limits each kind of evidence holds.
+  chips?: { kind: string; words: string }[]
 }
 // A line between two boxes: a value wire from an out port (or the box, when the wire's end lies deeper) to an in port,
 // or running order from a step's exit to the next step.
@@ -131,8 +134,19 @@ export function canvasLevel(image: AppImage, id: string | undefined, locale: str
       ...note !== undefined && { note }, ...point(saved) && { saved: { x: saved.x, y: saved.y } } }
   }
   if (id === undefined) {
-    const apps = Object.keys(image.capsules).sort(compare).filter(each => home(image, each) === undefined && image.capsules[each].renderer === 'app')
-    return { path: [], boxes: apps.map(each => box(each, { in: [], out: [] }, new Set(), [], false)), wires: [], links: [], lines: [] }
+    // The store's apps, and after them the world's Platform settings (REQ-0010 step 5), listed as the agent's group is:
+    // a group kept off every page, whose box says how many limits it holds and how many of each kind of evidence. It
+    // comes last, so the apps keep the places the canvas lays them out in.
+    const apps = [...Object.keys(image.capsules).sort(compare).filter(each => home(image, each) === undefined && image.capsules[each].renderer === 'app'),
+      ...Object.hasOwn(image.capsules, PLATFORM) && home(image, PLATFORM) === undefined ? [PLATFORM] : []]
+    return { path: [], boxes: apps.map(each => {
+      const drawn = box(each, { in: [], out: [] }, new Set(), [], false)
+      if (each !== PLATFORM) return drawn
+      const counts = tally(image)
+      return { ...drawn, note: say('cas.limit.map.note', { count: LIMITS.length }),
+        chips: (['measured', 'source', 'unproven'] as const).filter(kind => counts[kind] > 0)
+          .map(kind => ({ kind, words: say(`cas.limit.tally.${kind}`, { count: counts[kind] }) })) }
+    }), wires: [], links: [], lines: [] }
   }
   const zoom = mapZoom(image, id)
   // A link is a curve, never a box, even when an end isn't on this canvas; it is drawn when both ends are in boxes.
@@ -206,27 +220,39 @@ const linesOf = (wires: readonly CanvasWire[], links: readonly CanvasLink[]): Ma
 
 // The box's measures, in canvas px: its width, its heading, its body's padding, one port row, and the gaps the automatic
 // layout leaves (wider where links run). A column of boxes with no saved position wraps once it would pass WRAP.
-export const SIZE = { width: 208, head: 38, pad: 7, row: 24, note: 36, text: 54, gapX: 112, gapY: 44, linkGapX: 180, linkGapY: 64, left: 40, top: 34, wrap: 620, margin: 80 }
+export const SIZE = { width: 208, wide: 250, head: 38, pad: 7, row: 24, note: 36, text: 54, gapX: 112, gapY: 44, linkGapX: 180, linkGapY: 64, left: 40, top: 34, wrap: 620, margin: 80 }
+// A box with evidence chips (the Platform settings box) is drawn wider, as its title and its chips need; it has no ports,
+// wires or links, so only the canvas's extent reads its width.
+export const boxWidth = (box: CanvasBox) => box.chips ? SIZE.wide : SIZE.width
 const rows = (box: CanvasBox) => Math.max(box.ins.length, box.outs.length + box.exits.length)
 // A box's height as drawn: its heading, then its port rows or its note (a text capsule's words take two lines).
 export const boxHeight = (box: CanvasBox) => 2 + SIZE.head + (rows(box) > 0 ? 2 * SIZE.pad + 1 + rows(box) * SIZE.row
-  : box.note === undefined ? 0 : box.type === 'text' ? SIZE.text : SIZE.note)
+  : box.note === undefined ? 0 : box.type === 'text' || box.chips ? SIZE.text : SIZE.note) + (box.chips ? SIZE.row : 0)
 
 // Where each box goes when it has no saved position: the zoom diagram's columns, top to bottom in each, a column wrapping
-// into the next when it passes SIZE.wrap.
+// into the next when it passes SIZE.wrap. A box that would cover a box drawn at its saved position goes on below it, so no
+// box is laid out over one the person or a world placed (REQ-0010 step 5: the Platform settings box joins the top level).
 export function autoPlaces(level: CanvasLevel): Map<string, { x: number; y: number }> {
   const byId = new Map(level.boxes.map(box => [box.id, box]))
   const { columns } = diagramColumns(level.boxes.map(box => box.id), level.lines.filter(line => byId.has(line.from) && byId.has(line.to)))
   const places = new Map<string, { x: number; y: number }>()
   // A level with links leaves room between its boxes for the links' curves and their labels.
   const gapX = level.links.length ? SIZE.linkGapX : SIZE.gapX, gapY = level.links.length ? SIZE.linkGapY : SIZE.gapY
+  const kept = level.boxes.filter(box => box.saved).map(box => ({ ...box.saved!, width: boxWidth(box), height: boxHeight(box) }))
+  const covers = (box: CanvasBox, x: number, y: number) => kept.find(at => x < at.x + at.width && at.x < x + boxWidth(box)
+    && y < at.y + at.height && at.y < y + boxHeight(box))
   let column = 0
   for (const slots of columns) {
     let y = SIZE.top
     for (const slot of slots) {
       const box = slot.id === undefined ? undefined : byId.get(slot.id)
       if (!box) continue
-      if (y > SIZE.top && y + boxHeight(box) > SIZE.wrap) { column++; y = SIZE.top }
+      for (let tries = 0; ; tries++) {
+        if (y > SIZE.top && y + boxHeight(box) > SIZE.wrap) { column++; y = SIZE.top }
+        const under = box.saved || tries > kept.length ? undefined : covers(box, SIZE.left + column * (SIZE.width + gapX), y)
+        if (!under) break
+        y = under.y + under.height + gapY
+      }
       places.set(box.id, { x: SIZE.left + column * (SIZE.width + gapX), y })
       y += boxHeight(box) + gapY
     }
@@ -671,7 +697,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     return { x: clamp(event.clientX - (box?.left ?? 0)), y: clamp(event.clientY - (box?.top ?? 0)) }
   }
   const clearPoint = (): Point => {
-    const right = Math.max(...level.boxes.map(box => where(box).x + SIZE.width), SIZE.left - SIZE.gapX)
+    const right = Math.max(...level.boxes.map(box => where(box).x + boxWidth(box)), SIZE.left - SIZE.gapX)
     return { x: clamp(right + SIZE.gapX), y: SIZE.top }
   }
   const startMaking = (at: Point = pointerAt.current ?? clearPoint()) => {
@@ -1142,7 +1168,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       takes: portType(aim.box.id, aim.port, 'in')?.kind ?? '', gives: portType(aim.wiring.from, aim.wiring.port, 'out')?.kind ?? '' }) : undefined
   const POP = { width: 320, height: 300, ghost: 64, gap: 12, lead: 34 }
   const RELATE_WIDTH = 260, RELATE_HEIGHT = 96
-  const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0,
+  const width = Math.max(...[...frames.values()].map(at => at.x + boxWidth(at.box)), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0,
     relating ? relating.at.x + RELATE_WIDTH : 0, 0) + SIZE.margin
   const height = Math.max(...[...frames.values()].map(at => at.y + at.height), making ? making.at.y + POP.ghost + POP.gap + POP.height : 0,
     relating ? relating.at.y + POP.gap + RELATE_HEIGHT : 0, 0) + SIZE.margin
@@ -1264,7 +1290,47 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         : <p>{say('cas.map.canvas.move.none', { title: at.box.title })}</p>}
     </div>
   }
+  // REQ-0010 step 5: the world's Platform settings box's card: what it is, how many limits are measured, from a source and
+  // unproven and how many this world set, which limits are at their ceilings, and Open in Settings (the section that holds
+  // the setting fields bound to it) and History.
+  const settingsAt = useMemo(() => {
+    const field = Object.keys(image.capsules).sort(compare).find(each => image.capsules[each].renderer === 'setting_field'
+      && image.capsules[each].family?.binding?.key?.startsWith(`${PLATFORM}/`))
+    // The section's whole panel: the field's highest holder that is still inside the page.
+    let at = field
+    while (at !== undefined) {
+      const up = home(image, at)
+      if (up === undefined || image.capsules[up].renderer === 'page') break
+      at = up
+    }
+    return at
+  }, [image])
+  const limitsCard = (box: CanvasBox) => {
+    const counts = tally(image)
+    const full = LIMITS.filter(limit => (worldSet(image, limit.id) ?? limit.default) >= limit.max)
+      .map(limit => word(image, locale, limit.label_key))
+    const row = (kind: 'measured' | 'source' | 'unproven' | 'world') => <><dt><i className="limit-dot" data-evidence={kind} />{say(`cas.limit.map.${kind}`)}</dt>
+      <dd data-map-canvas-limits={kind}>{counts[kind]}</dd></>
+    const open = () => {
+      const reason = settingsAt === undefined ? undefined : view.locate?.(settingsAt)
+      if (reason !== undefined) setAlert(reason)
+    }
+    return <aside className="map-canvas-side map-canvas-limits" aria-label={say('cas.map.canvas.side', { title: box.title })} data-map-canvas-side={box.id}
+      onPointerDown={event => event.stopPropagation()}>
+      <div className="map-canvas-side-head">{typeChip(box.type)}<b>{box.title}</b><small>{box.typeName}</small></div>
+      <p className="map-canvas-limits-help">{say('cas.limit.map.help')}</p>
+      <dl>{row('measured')}{counts.source > 0 && row('source')}{row('unproven')}{row('world')}</dl>
+      {full.length > 0 && <p className="map-canvas-limits-full"><b>{say('cas.limit.map.ceilings')}</b> {full.join(', ')}</p>}
+      <div className="map-canvas-side-actions">
+        <button type="button" data-focus-stop="" data-map-canvas-settings="" disabled={settingsAt === undefined || !view.locate} onClick={open}>
+          <Glyph>{OPEN}</Glyph>{say('cas.limit.map.open')}</button>
+        {history !== undefined && view.locate && <button type="button" data-focus-stop="" onClick={showHistory}><Glyph>{CLOCK}</Glyph>
+          {say('cas.map.canvas.history')}</button>}
+      </div>
+    </aside>
+  }
   const sideCard = (at: NonNullable<typeof chosen>) => {
+    if (at.box.id === PLATFORM) return limitsCard(at.box)
     const box = at.box, ports = (list: CanvasPort[]) => list.length ? list.map(port => port.name).join(', ') : say('cas.map.canvas.side.no_ports')
     const fixed = dragging?.id === box.id ? dragging : placed.get(box.id) ?? box.saved
     const editable = !!store && !box.id.startsWith(PENDING)
@@ -1415,7 +1481,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
             data-link-end={linkEnds.get(box.id)} data-edge={edgeBox === box.id || (linking && linkable(box)) ? '' : undefined}
             role="button" aria-label={box.title} aria-roledescription={box.typeName}
             tabIndex={box.id === current ? 0 : -1} {...(box.id === current && { 'data-focus-stop': '' })}
-            style={{ left: at.x, top: at.y, ...store && { cursor: 'grab' } }}
+            style={{ left: at.x, top: at.y, ...box.chips && { width: boxWidth(box) }, ...store && { cursor: 'grab' } }}
             onPointerMove={event => { if (canLink && !drag.current) { const edge = atEdge(box, sheetPoint(event)) ? box.id : undefined; if (edge !== edgeBox) setEdgeBox(edge) } }}
             onPointerLeave={() => { if (edgeBox === box.id) setEdgeBox(undefined) }}
             onPointerDown={event => { setMaking(undefined); if (startLink(box, event)) return; setSelected(box.id); grab(box, event) }} onFocus={() => setSelected(box.id)}
@@ -1443,16 +1509,18 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
                     <i className={out.order ? 'map-canvas-ex' : out.wired ? 'map-canvas-dot map-canvas-on' : 'map-canvas-dot'} /></span> : <span />}
                 </div>
               })}
-            </div> : box.note !== undefined && <p className={box.type === 'text' ? 'map-canvas-note map-canvas-words' : 'map-canvas-note'}>{box.note}</p>}
+            </div> : box.note !== undefined && <p className={box.type === 'text' || box.chips ? 'map-canvas-note map-canvas-words' : 'map-canvas-note'}>{box.note}</p>}
+            {box.chips && <div className="map-canvas-chips">{box.chips.map(chip => <span key={chip.kind} className="limit-chip" data-evidence={chip.kind}>{chip.words}</span>)}</div>}
           </div>
         })}
         {chosen && !dragging && <div className="map-canvas-actions" role="toolbar" aria-label={say('cas.map.canvas.actions', { title: chosen.box.title })}
           style={{ left: chosen.x, top: Math.max(0, chosen.y - 40) }} onPointerDown={event => event.stopPropagation()}>
           <button type="button" data-focus-stop="" data-map-canvas-open="" disabled={!opens(chosen.box.id)} onClick={() => go(chosen.box.id)}><Glyph>{OPEN}</Glyph>
             {say('cas.map.canvas.open')}</button>
-          {store && <button type="button" data-focus-stop="" data-map-canvas-move="" aria-expanded={moving === chosen.box.id}
+          {/* The world's Platform settings is never moved or deleted from here: Settings' Platform limits section binds to it. */}
+          {store && chosen.box.id !== PLATFORM && <button type="button" data-focus-stop="" data-map-canvas-move="" aria-expanded={moving === chosen.box.id}
             onClick={() => setMoving(moving === chosen.box.id ? undefined : chosen.box.id)}><Glyph>{MOVE}</Glyph>{say('cas.map.canvas.move')}</button>}
-          {store && <button type="button" className="map-canvas-delete" data-focus-stop="" data-map-canvas-delete=""
+          {store && chosen.box.id !== PLATFORM && <button type="button" className="map-canvas-delete" data-focus-stop="" data-map-canvas-delete=""
             onClick={() => { void remove(chosen.box) }}><Glyph>{TRASH}</Glyph>{say('cas.map.canvas.delete')}</button>}
         </div>}
         {chosen && !dragging && moving === chosen.box.id && moveCard(chosen)}

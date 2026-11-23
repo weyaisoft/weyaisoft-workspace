@@ -81,6 +81,9 @@ export interface RendererView {
   apps?: readonly AppTile[]
   // A requests capsule's saves and notices, and closing the bar it opened in (issue #659, src/requests.tsx).
   requests?: RequestsView
+  // REQ-0010 step 5: a panel of the Platform limits section, from the limits its setting fields are bound to
+  // (src/platform-limits.ts limitHeading): its lead's text key, and the section it is or the tally it shows.
+  limits?: { leadKey?: string; section?: string; tally?: { measured: number; source: number; unproven: number; world: number } }
 }
 export type Renderer = ComponentType<RendererView>
 
@@ -159,7 +162,21 @@ function ShellRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.cont
 function BarRenderer(v: RendererView) {
   return <Surface view={v} head="bar_head" title="bar_name" brand={v.inputs.about === true}>{v.hosts.body}</Surface>
 }
-function FrameRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.children}</Surface> }
+// REQ-0010 step 5: a panel of the Platform limits section draws its help as a lead line beside or under its title, and
+// the section's whole panel adds how many of its limits are measured, from a source and unproven, and how many this world
+// set. The marks are the section's own (data-limits), so the look keys on them and on no capsule id.
+const TALLY = ['measured', 'source', 'unproven', 'world'] as const
+function FrameRenderer(v: RendererView) {
+  const limits = v.limits
+  if (!limits) return <Surface view={v} head="head" title="title">{v.hosts.children}</Surface>
+  const lead = limits.leadKey === undefined ? undefined : v.word(limits.leadKey)
+  const tally = limits.tally
+  const aside = <>{tally && <span className="limit-tally" role="group" aria-label={v.word('cas.limit.tally')}>
+    {TALLY.filter(kind => kind !== 'source' || tally.source > 0).map(kind => <span key={kind} data-tally={kind}><i aria-hidden="true" />
+      {v.word(`cas.limit.tally.${kind}`).split('{count}').flatMap((part, at) => at ? [<b key={at}>{tally[kind]}</b>, part] : [part])}</span>)}</span>}
+    <span hidden data-limits={limits.section ?? 'panel'} /></>
+  return <Surface view={v} head="head" title="title" lead={lead} aside={aside}>{v.hosts.children}</Surface>
+}
 function GroupRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.members}</Surface> }
 function DockRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.tabs}</Surface> }
 // A control draws as its kind (src/interact.tsx); closed to an icon it draws only its icon.

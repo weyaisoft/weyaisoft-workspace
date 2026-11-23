@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 160,
+  "revision": 162,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1771,7 +1771,7 @@
     },
     {
       "id": "TST-0006",
-      "revision": 2,
+      "revision": 4,
       "kind": "user_check",
       "title": "Platform settings: seeing, changing and being refused a limit",
       "description": "The owner, on the running CAS, finds the platform's limits on Settings and the Map, changes one, is refused past a range and below what an app keeps, and has the agent change one, covering the mockup's three screens.",
@@ -1795,15 +1795,23 @@
         {
           "revision": 2,
           "summary": "Accepted with REQ-0010 when the owner approved PR 976 on 21 Nov"
+        },
+        {
+          "revision": 3,
+          "summary": "REQ-0010 step 5 (PR for the Platform limits section): the list limit's steps follow PR 982's measurements and the owner's choice of 22 Nov (range 1 to 249,999, default 2,499, measured)"
+        },
+        {
+          "revision": 4,
+          "summary": "Lifts' world has no Settings, Map or History, so the check walks CAS's own world; the kept data that refuses a lower list limit there is CAS's positions (up to 1,000), as PR 995's walk-through showed"
         }
       ],
       "evidence": [],
       "steps": [
-        "Start CAS with Lifts' world (scripts/cas.py --world lifts) and open Settings. A Platform limits section shows Runs, Program size and Data sizes. Each limit shows its value, its range and Platform default; Steps a run may take says it is unproven and how it will be measured; Items in a list or map shows 1,024 at the top of its range and says its ceiling is set from the measurements after issue 962.",
+        "Start CAS (scripts/cas.py) and open Settings. A Platform limits section shows Runs, Program size and Data sizes. Each limit shows its value, its range and Platform default; Steps a run may take says it is unproven and how it will be measured; Items in a list or map shows 2,499 in its range of 1 to 249,999 and says it is measured, with its figure, date and source, evidence/BRN-0161/list-measurements.md.",
         "Open Map and choose Canvas. Platform settings shows as one box beside the apps. Select it: its side card gives how many limits are measured, sourced and unproven. Press Open in Settings: the Platform limits section opens.",
         "On Settings, set Steps a run may take to 20,000. It shows 20,000 and Set by this world. Open History: the change is listed as yours. Press Undo: it goes back to 10,000 and Platform default.",
-        "Type 2,048 into Items in a list or map. It is refused with its range, 1 to 1,024, and nothing changes.",
-        "Type 500 into Items in a list or map. It is refused, naming Lifts, whose log of days holds up to 1,024, and nothing changes.",
+        "Type 250,000 into Items in a list or map. It is refused with its range, 1 to 249,999, and nothing changes.",
+        "Type 500 into Items in a list or map. It is refused, naming CAS, whose positions hold up to 1,000, and nothing changes.",
         "Ask the agent in Claude Code to set the memory a run may hold to 300 MiB: it is refused with the range. Ask for 32 MiB: Settings shows 32 MiB, Set by this world, and History lists the change as the agent's. Undo it.",
         "Ask the agent to set a variable's starting value larger than 16 KB, the case issue 964 records: it is accepted, as long as it is within Largest single value. Reload the page: every value you left set is still set."
       ]

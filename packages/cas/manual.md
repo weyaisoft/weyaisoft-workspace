@@ -645,6 +645,174 @@
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
 
+### cas.pages.settings.limits
+
+- Type: panel
+- Title: Platform limits
+- Intent: Show and change this world's platform limits.
+- Description: The platform's limits for every app in this world, grouped as Runs, Program size and Data sizes, each a setting field bound to platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.data_sizes
+
+- Type: panel
+- Title: Data sizes
+- Intent: Group the Data sizes limits.
+- Description: The Data sizes section of Platform limits: the limits whose catalogue section is data_sizes.
+
+### cas.pages.settings.limits.data_sizes.file-bytes
+
+- Type: setting_field
+- Title: Largest file
+- Intent: Show and change this world's data.file_bytes limit.
+- Description: This world's value of data.file_bytes on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.data_sizes.folder-files
+
+- Type: setting_field
+- Title: Files listed from a folder
+- Intent: Show and change this world's data.folder_files limit.
+- Description: This world's value of data.folder_files on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.data_sizes.list-items
+
+- Type: setting_field
+- Title: Items in a list or map
+- Intent: Show and change this world's data.list_items limit.
+- Description: This world's value of data.list_items on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.data_sizes.text-bytes
+
+- Type: setting_field
+- Title: Largest text
+- Intent: Show and change this world's data.text_bytes limit.
+- Description: This world's value of data.text_bytes on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.more
+
+- Type: panel
+- Title: Data sizes and program size
+- Intent: Hold the Data sizes and Program size sections in the second column.
+- Description: The second column of Platform limits: Data sizes, then Program size.
+
+### cas.pages.settings.limits.program_size
+
+- Type: panel
+- Title: Program size
+- Intent: Group the Program size limits.
+- Description: The Program size section of Platform limits: the limits whose catalogue section is program_size.
+
+### cas.pages.settings.limits.program_size.max-depth
+
+- Type: setting_field
+- Title: Nested uses
+- Intent: Show and change this world's logic.max_depth limit.
+- Description: This world's value of logic.max_depth on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.program_size.max-fan-in
+
+- Type: setting_field
+- Title: Wires into one node
+- Intent: Show and change this world's logic.max_fan_in limit.
+- Description: This world's value of logic.max_fan_in on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.program_size.max-fan-out
+
+- Type: setting_field
+- Title: Wires out of one node
+- Intent: Show and change this world's logic.max_fan_out limit.
+- Description: This world's value of logic.max_fan_out on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.program_size.max-nodes
+
+- Type: setting_field
+- Title: Nodes in a program
+- Intent: Show and change this world's logic.max_nodes limit.
+- Description: This world's value of logic.max_nodes on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs
+
+- Type: panel
+- Title: Runs
+- Intent: Group the Runs limits.
+- Description: The Runs section of Platform limits: the limits whose catalogue section is runs.
+
+### cas.pages.settings.limits.runs.call-timeout-ms
+
+- Type: setting_field
+- Title: Call timeout
+- Intent: Show and change this world's logic.call_timeout_ms limit.
+- Description: This world's value of logic.call_timeout_ms on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.chain-length
+
+- Type: setting_field
+- Title: Runs in one event chain
+- Intent: Show and change this world's logic.chain_length limit.
+- Description: This world's value of logic.chain_length on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.chain-steps
+
+- Type: setting_field
+- Title: Steps in one event chain
+- Intent: Show and change this world's logic.chain_steps limit.
+- Description: This world's value of logic.chain_steps on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.effect-timeout-ms
+
+- Type: setting_field
+- Title: Action timeout
+- Intent: Show and change this world's logic.effect_timeout_ms limit.
+- Description: This world's value of logic.effect_timeout_ms on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.memory-bytes
+
+- Type: setting_field
+- Title: Memory a run may hold
+- Intent: Show and change this world's logic.memory_bytes limit.
+- Description: This world's value of logic.memory_bytes on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.min-period-ms
+
+- Type: setting_field
+- Title: Shortest timer period
+- Intent: Show and change this world's logic.min_period_ms limit.
+- Description: This world's value of logic.min_period_ms on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.queue-length
+
+- Type: setting_field
+- Title: Triggers waiting
+- Intent: Show and change this world's logic.queue_length limit.
+- Description: This world's value of logic.queue_length on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.step-budget
+
+- Type: setting_field
+- Title: Steps a run may take
+- Intent: Show and change this world's logic.step_budget limit.
+- Description: This world's value of logic.step_budget on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.time-budget-ms
+
+- Type: setting_field
+- Title: Time a run may take
+- Intent: Show and change this world's logic.time_budget_ms limit.
+- Description: This world's value of logic.time_budget_ms on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.value-bytes
+
+- Type: setting_field
+- Title: Largest single value
+- Intent: Show and change this world's logic.value_bytes limit.
+- Description: This world's value of logic.value_bytes on platform.settings, with its range, evidence and who set it.
+
+### cas.pages.settings.limits.runs.wait-timeout-ms
+
+- Type: setting_field
+- Title: Wait timeout
+- Intent: Show and change this world's logic.wait_timeout_ms limit.
+- Description: This world's value of logic.wait_timeout_ms on platform.settings, with its range, evidence and who set it.
+
 ### cas.pages.settings.navigation-thickness
 
 - Type: setting_field
