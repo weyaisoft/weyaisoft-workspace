@@ -532,7 +532,16 @@
             the top five 5/7 (was 0/7), still none first. Still wrong first: CLI command handlers that call into the
             core (`sieve.ts::install`, `sieve.ts::test`) outrank the core function that does the work, because a
             handler's code holds the callee's name and words; the fix for that needs the calls between units, not a
-            weight. Not done: that; the chain filled for past work; descriptions of units in other checkouts (git
+            weight.
+            Tried and not merged (owner approved, 2026-11-23; test first, measured on the same 24 questions against
+            main's build on the same code and records: right first 9, wrong first 15, top five 17). (a) A callee that
+            holds at least half the question's words its caller holds takes the caller's score and goes first
+            (`call_share` 0.5, chosen before measuring): right first 7, wrong first 17, top five 17, worse. The right
+            function lost to small helpers it calls (`guards::settings`, `identity::inPlace`: with two to four words
+            matched, half is easy to hold), and a handler calling several core functions lifted the wrong one. (b)
+            A call's name left out of the caller's words: 9, 15, 16, no better. The handlers still win on their own
+            names and help text ("install", "test"), and for one question (q08) the handler doesn't call the right
+            function at all. So calls between units don't fix it on this data. Not done: the handlers' rank; the chain filled for past work; descriptions of units in other checkouts (git
             worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
