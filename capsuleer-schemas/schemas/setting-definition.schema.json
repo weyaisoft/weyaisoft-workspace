@@ -32,8 +32,7 @@
         "id": {
           "description": "group.name, e.g. layout.width. Package settings add their namespace: content.acme_map.zoom.",
           "type": "string",
-          "pattern": "^(identity|text|content|structure|placement|layout|behaviour|lifecycle|appearance|design|interaction|attention|data|logic|settings|access|state)(\\.[a-z][a-z0-9_]*){1,3}$",
-          "maxLength": 96
+          "pattern": "^(identity|text|content|structure|placement|layout|behaviour|lifecycle|appearance|design|interaction|attention|data|logic|settings|access|state)(\\.[a-z][a-z0-9_]*){1,3}$"
         },
         "group": { "$ref": "#/$defs/Group" },
         "secret": { "description": "Record only that this setting was used, never its value.", "type": "boolean" },
@@ -46,7 +45,7 @@
         "depends_on": {
           "description": "This setting only has an effect when every listed setting equals the given value (e.g. layout.width needs layout.resize_x = true to be dragged).",
           "type": "array", "maxItems": 8,
-          "items": { "type": "object", "additionalProperties": false, "required": ["setting", "equals"], "properties": { "setting": { "type": "string", "maxLength": 96 }, "equals": {} } }
+          "items": { "type": "object", "additionalProperties": false, "required": ["setting", "equals"], "properties": { "setting": { "type": "string" }, "equals": {} } }
         },
         "summonable": { "description": "Can be brought onto the screen as its own setting-field capsule (CHG-0019). Default true.", "type": "boolean" },
         "since": { "description": "Catalogue version that added it.", "type": "integer", "minimum": 1 },
@@ -60,7 +59,7 @@
         },
         "deprecated": {
           "type": "object", "additionalProperties": false, "required": ["since"],
-          "properties": { "since": { "type": "integer", "minimum": 1 }, "replaced_by": { "type": "string", "maxLength": 96 } }
+          "properties": { "since": { "type": "integer", "minimum": 1 }, "replaced_by": { "type": "string" } }
         }
       }
     }

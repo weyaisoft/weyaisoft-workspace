@@ -1669,11 +1669,6 @@
   "path": ".capsules[0].values.content.menu.items.items[0]",
   "message": "menu display does not match the setting's value type"
  },
- "menu-too-deep.json": {
-  "code": "A_MENU_DEPTH",
-  "path": ".capsules[0].values.content.menu.items.items[0].items[0].items[0].items[0].items[0].items[0].items[0]",
-  "message": "menu is nested deeper than six levels"
- },
  "menu-unknown-setting.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".values.content.menu.items[0].setting",

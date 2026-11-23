@@ -226,10 +226,12 @@ function fits(type: Fields, value: unknown): boolean {
     case 'decimal': return typeof value === 'string' && /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/.test(value)
     // Goal 28a: version 2 table, chart and text inputs (an optional field, a list of fields, a map of text keys).
     case 'optional': return value === null || fits(type.of as Fields, value)
-    case 'list': return Array.isArray(value) && value.length <= (type.max_items as number) &&
+    // A size bound that names a platform limit (renderer-contracts.json names data.list_items and data.text_bytes) was
+    // checked by capc against the world's value when the image was compiled; a number is checked here.
+    case 'list': return Array.isArray(value) && (typeof type.max_items !== 'number' || value.length <= type.max_items) &&
       value.length >= ((type.min_items as number | undefined) ?? 0) && value.every(item => fits(type.item as Fields, item)) &&
       (type.unique !== true || new Set(value.map(item => JSON.stringify(item))).size === value.length)
-    case 'map': return object(value) && Object.keys(value).length <= (type.max_entries as number) &&
+    case 'map': return object(value) && (typeof type.max_entries !== 'number' || Object.keys(value).length <= type.max_entries) &&
       Object.entries(value).every(([key, item]) => /^[a-z][a-z0-9_-]{0,63}$/.test(key) && fits(type.value as Fields, item))
     // An input's choices (goal 28b): each a record, every field checked by its own type.
     case 'object': {

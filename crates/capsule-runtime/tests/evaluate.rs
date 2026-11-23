@@ -1413,7 +1413,8 @@ fn structured_values_meet_every_schema_constraint() {
     let binding = json!({"scope": "focused", "trigger": {"kind": "chord", "chord": {"key": "h"}}, "target": {"kind": "action", "action": "help"}});
     let cases = [
         ("menu", json!({"items": [{"kind": "action", "action": "help"}]}), json!({"items": []}), "violates minItems"),
-        ("keymap", json!({"bindings": [binding]}), json!({"bindings": vec![binding.clone(); 129]}), "violates maxItems"),
+        // A keymap has no count of bindings (REQ-0010 step 7); a long press still has its 200 ms floor.
+        ("keymap", json!({"bindings": vec![binding.clone(); 129]}), json!({"bindings": [{"scope": "focused", "trigger": {"kind": "long_press", "ms": 199}, "target": {"kind": "action", "action": "help"}}]}), "outside minimum 200"),
         ("style", json!({"base": {"opacity": 100}}), json!({"base": {"opacity": 101}}), "outside maximum 100"),
         ("style", json!({"base": {"text_colour": "#123456"}}), json!({"base": {"text_colour": "banana"}}), "S_"),
     ];

@@ -340,8 +340,9 @@ own menu. All of it layers like every other setting.
 The validator checks a menu against each capsule that uses it. It refuses an item that offers a setting that's off
 for that capsule's type, a toggle on a setting that isn't on/off, a picker on one that isn't a choice, a write to a
 scope the setting doesn't allow, or a part the capsule doesn't have. It follows linked groups all the way through,
-refuses links that loop (A opens B opens A) or point at something that isn't a menu, and stops at six levels so a
-menu stays usable.
+and refuses links that loop (A opens B opens A) or point at something that isn't a menu. Nesting has no depth of its own:
+submenus written in place are bounded by the 64-level JSON nesting every document has, and linked menus end where a link would
+loop (REQ-0010 step 7 removed the six-level cap, which protected nothing).
 
 ## Interaction state machines
 
@@ -1426,7 +1427,7 @@ together. Each invalid example must be refused with the refusal `examples/expect
 | Units | a unit nobody declares, a unit declared twice, a convert between dimensions |
 | Settings | an unknown setting in a type's policy, a value for a locked setting, out of range, too many bytes, a personal value for a system setting |
 | Structure | an unknown Design part, a theme token of the wrong kind, a home loop, a family id without its family's prefix |
-| Menus | a setting that's off for the capsule, an unknown setting, a toggle on a non-on/off setting, a missing menu capsule, linked groups that loop, a link to something that isn't a menu, nesting deeper than six levels |
+| Menus | a setting that's off for the capsule, an unknown setting, a toggle on a non-on/off setting, a missing menu capsule, linked groups that loop, a link to something that isn't a menu |
 | Hotkeys | keys reserved by the browser or system, the same keys twice in one keymap, the same keys app-wide in two keymaps, the wheel on something that can't step, toggling a non-on/off setting, a focused binding changing a setting that's off for the capsule |
 
 `capc check file.json ...` checks documents of your own against the catalogue, core types and examples.

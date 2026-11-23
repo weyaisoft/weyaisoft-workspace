@@ -86,14 +86,14 @@ function layoutsMenu(container: HTMLElement, id = BAR) {
 }
 const alerts = (container: HTMLElement) => [...at(container, ROOT).querySelectorAll(':scope > [role="alert"]')].map(a => a.textContent ?? '')
 
-test('D2 a layout name is refused when empty, over 80 characters or one the person already has, in any case', () => {
+test('D2 a layout name is refused when empty or one the person already has, in any case, and has no length cap', () => {
   const shown = image([morning()]), layouts = ownLayouts(shown, ANN)
   expect(nameReason(shown, 'en-GB', '', layouts)).toBe('Give the layout a name.')
   expect(nameReason(shown, 'en-GB', '   ', layouts)).toBe('Give the layout a name.')
-  expect(nameReason(shown, 'en-GB', 'x'.repeat(80), layouts)).toBeUndefined()
-  expect(nameReason(shown, 'en-GB', 'x'.repeat(81), layouts)).toBe('A layout name can be at most 80 characters.')
-  expect(nameReason(shown, 'en-GB', '😀'.repeat(80), layouts), 'characters, not UTF-16 units or bytes').toBeUndefined()
-  expect(nameReason(shown, 'en-GB', ` ${'x'.repeat(80)} `, layouts), 'the name is trimmed first').toBeUndefined()
+  // REQ-0010 step 7 removed the 80-character cap, which protected nothing: a long name is kept as typed.
+  expect(nameReason(shown, 'en-GB', 'x'.repeat(81), layouts)).toBeUndefined()
+  expect(nameReason(shown, 'en-GB', 'x'.repeat(1000), layouts)).toBeUndefined()
+  expect(nameReason(shown, 'en-GB', ' Morning ', layouts), 'the name is trimmed first').toBe('You already have a layout called Morning.')
   expect(nameReason(shown, 'en-GB', 'morning', layouts)).toBe('You already have a layout called Morning.')
   expect(nameReason(shown, 'en-GB', ' Evening ', layouts)).toBe('You already have a layout called Evening.')
   expect(nameReason(shown, 'en-GB', 'Night', layouts)).toBeUndefined()
@@ -353,15 +353,14 @@ test('D1 without a store Save layout gives the store\'s reason and no layout is 
   expect(entry(layouts, 'Save layout').querySelector('.menu-reason')?.textContent).toBe('Read-only without a store')
 })
 
-test('D2 Save layout\'s dialog refuses an empty, long or used name with its reason; Escape cancels and gives focus back', async () => {
+test('D2 Save layout\'s dialog refuses an empty or used name with its reason; Escape cancels and gives focus back', async () => {
   const view = await start({ image: image([morning()]), values: [mine(T, 300)] })
   fireEvent.click(entry(layoutsMenu(view.container), 'Save layout'))
   const panel = screen.getByRole('dialog', { name: 'Save layout' })
   const name = within(panel).getByRole('textbox', { name: 'Name' })
   expect(document.activeElement).toBe(name)
   const calls = view.fake.calls.length
-  for (const [typed, reason] of [['', 'Give the layout a name.'], ['x'.repeat(81), 'A layout name can be at most 80 characters.'],
-    ['MORNING', 'You already have a layout called Morning.']]) {
+  for (const [typed, reason] of [['', 'Give the layout a name.'], ['MORNING', 'You already have a layout called Morning.']]) {
     fireEvent.change(name, { target: { value: typed } })
     fireEvent.click(within(panel).getByRole('button', { name: 'Save' }))
     expect(within(panel).getByRole('alert').textContent).toBe(reason)

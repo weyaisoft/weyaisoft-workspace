@@ -14,15 +14,15 @@
     "colour_scheme": { "enum": ["dark", "light"] },
     "based_on": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token", "description": "A held theme, with no based_on of its own, that gives this theme each token it doesn't declare (all but wallpaper, density and shape), so a theme a person tries keeps working when a release adds a token to the shipped themes (FAIL-0015)." },
     "tokens": {
-      "type": "object", "minProperties": 1, "maxProperties": 512,
+      "type": "object", "minProperties": 1,
       "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
       "additionalProperties": {
         "oneOf": [
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "colour" }, "value": { "type": "string", "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$" } } },
-          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "px" }, "value": { "type": "integer", "minimum": 0, "maximum": 400 } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "px" }, "value": { "type": "integer", "minimum": 0 } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font" }, "value": { "enum": ["inter", "system", "serif", "mono"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shadow" }, "value": { "enum": ["none", "standard", "deep", "glow"] } } },
-          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font_size" }, "value": { "type": "integer", "minimum": 8, "maximum": 72 } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font_size" }, "value": { "type": "integer", "minimum": 8 } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "animation" }, "value": { "enum": ["none", "pulse", "glow", "shimmer", "fade_in", "slide_in"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "wallpaper" }, "value": { "enum": ["none", "dots", "grid", "wash", "ruled"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "density" }, "value": { "enum": ["compact", "comfortable", "spacious"] } } },

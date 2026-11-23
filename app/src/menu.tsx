@@ -44,8 +44,6 @@ import { failure as fault, said, word as wordOf } from './words'
 // the lock's reason, as Move does, and Save layout still works.
 
 const WORKING = new Set(['fold', 'help'])
-// Linked menus are followed to six levels, as the menu schema allows.
-const DEPTH = 6
 
 // preview names the layout capsule the entry draws while it is focused or hovered.
 interface Entry { label: string; reason?: string; run?: () => void; submenu?: Level; preview?: string }
@@ -162,8 +160,8 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
         const id = String(item.menu), linked = image.capsules[id]
         if (!linked || linked.renderer !== 'menu') throw fault('cas.menu.link', { menu: id })
         const label = own ? word(own) : capsuleLabel(image, locale, id)
-        // A link back into a menu already open, or past the depth the schema allows, isn't followed.
-        if (path.includes(id) || path.length >= DEPTH) return { label, reason }
+        // A link back into a menu already open isn't followed, so linked menus end where they would loop.
+        if (path.includes(id)) return { label, reason }
         return { label, submenu: level(image, locale, id, capsuleLabel(image, locale, id),
           items(setting(linked, 'content.menu.items')), act, [...path, id]) }
       }
