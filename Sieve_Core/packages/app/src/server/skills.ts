@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { findSkills, layers, loadConfig, skillAllowed, skillSettings, skillStats, skillSwitch, stateRoot } from "sieve-core";
+import { explainConfig, findSkills, layers, loadConfig, skillAllowed, skillSettings, skillStats, skillSwitch, stateRoot } from "sieve-core";
 import type { SkillsResponse, WriteResult } from "./types.js";
 import { setValue } from "./write.js";
 
@@ -16,6 +16,8 @@ export function getSkills(project: string, env: NodeJS.ProcessEnv): SkillsRespon
   const found = findSkills(project, home);
   const stats = skillStats(stateRoot(project, config.settings.state_dir, env));
   const settings = skillSettings(config);
+  const lines = explainConfig(config, "settings");
+  const layerOf = (path: string) => lines.find((l) => l.path === path)?.layer ?? "core";
   return {
     ...settings,
     skills: found.map((s) => ({
@@ -25,6 +27,7 @@ export function getSkills(project: string, env: NodeJS.ProcessEnv): SkillsRespon
       plugin: s.plugin,
       model_invocable: s.model_invocable,
       allowed: skillAllowed(config, s.name, found),
+      decidedBy: layerOf(settings.list.includes(s.name) ? "settings.skills.list" : "settings.skills.mode"),
       counts: stats.skills[s.name] ?? null,
     })),
     turns: stats.turns,

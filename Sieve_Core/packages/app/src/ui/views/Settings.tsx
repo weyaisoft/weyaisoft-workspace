@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { SettingLine, SettingsResponse } from "../../server/types";
 import { Fold, FoldPage, SHORT, count } from "../Fold";
+import { LayerStack } from "../LayerStack";
 
 type Save = (file: string, path: string, value: unknown) => void;
 
@@ -44,7 +45,7 @@ function Line({ line, file, prefix, onSave }: { line: SettingLine; file: string;
         )}
       </td>
       <td>
-        <span className={`badge layer-${line.layer}`}>{line.layer}</span>
+        <LayerStack from={[line.layer]} />
       </td>
       <td>
         {!editing && (
@@ -125,7 +126,7 @@ function groups(lines: SettingLine[], prefix: string): [string, SettingLine[]][]
 function SettingsTable({ lines, file, prefix, onSave }: { lines: SettingLine[]; file: string; prefix: string; onSave: Save }) {
   return (
     <div className="table-wrap">
-      <table>
+      <table className="settings-table">
         <thead>
           <tr>
             <th>Setting</th>

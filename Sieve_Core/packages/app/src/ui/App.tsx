@@ -10,7 +10,10 @@ import type {
   SettingsResponse,
   WriteResult,
 } from "../server/types";
+import type { ExtensionsResponse } from "../server/types";
 import { getJson, postJson, useApi } from "./api";
+import { HealthView } from "./Health";
+import { LayersContext } from "./LayerStack";
 import { BucketsView } from "./views/Buckets";
 import { CheckView } from "./views/Check";
 import { Extensions } from "./views/Extensions";
@@ -91,38 +94,81 @@ function Check() {
   return <Loading data={data} error={error}>{(d) => <CheckView data={d} onRefresh={reload} />}</Loading>;
 }
 
+/** The pages, grouped by what they are about. */
+const GROUPS: { name: string; tabs: Tab[] }[] = [
+  { name: "What it keeps", tabs: ["Buckets", "Sessions"] },
+  { name: "What it enforces", tabs: ["Rules", "Skills", "Extensions"] },
+  { name: "How it runs", tabs: ["Settings & hooks", "Models", "Check"] },
+];
+
+/** A page's address: "Settings & hooks" is #settings-hooks, so a reload or a link opens the same page. */
+export const slug = (t: Tab) => t.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+export const tabFromHash = (hash: string): Tab => TABS.find((t) => slug(t) === hash.replace(/^#/, "")) ?? "Buckets";
+
 export function App() {
-  const [tab, setTab] = useState<Tab>("Buckets");
+  const [tab, setTabState] = useState<Tab>(() => tabFromHash(window.location.hash));
+  const setTab = useCallback((t: Tab) => {
+    setTabState(t);
+    window.history.replaceState(null, "", `#${slug(t)}`);
+  }, []);
   const overview = useApi<Overview>("overview");
+  // The health strip reads again whenever the page changes, so a switch made on one page shows on the next.
+  const check = useApi<CheckResponse>(`check?for=${encodeURIComponent(tab)}`);
+  const extensions = useApi<ExtensionsResponse>(`extensions?for=${encodeURIComponent(tab)}`);
+  const layerNames = overview.data?.layers.map((l) => l.name) ?? [];
   return (
-    <div className="app">
-      <header>
-        <h1>Sieve</h1>
-        <span className="muted">{overview.data?.project ?? ""}</span>
-      </header>
-      <nav>
-        {TABS.map((t) => (
-          <button key={t} className={t === tab ? "tab active" : "tab"} onClick={() => setTab(t)}>
-            {t}
-          </button>
-        ))}
-      </nav>
-      <main>
-        {tab === "Buckets" && <Buckets />}
-        {tab === "Rules" && <Rules />}
-        {tab === "Skills" && <Skills />}
-        {tab === "Extensions" && <Extensions />}
-        {tab === "Settings & hooks" && <Settings />}
-        {tab === "Models" && <Models />}
-        {tab === "Sessions" && <Sessions />}
-        {tab === "Check" && <Check />}
-      </main>
-      {overview.data && (
-        <footer className="muted">
-          Layers:{" "}
-          {overview.data.layers.map((l) => `${l.name} (${l.files.length ? l.files.join(", ") : "no files"})`).join(" · ")} · state in {overview.data.stateRoot}
-        </footer>
-      )}
-    </div>
+    <LayersContext.Provider value={layerNames}>
+      <div className="app">
+        <aside className="side">
+          <div className="brand">
+            <h1>Sieve</h1>
+            <p className="project" title={overview.data?.project}>
+              {overview.data?.project ?? ""}
+            </p>
+          </div>
+          <nav aria-label="Pages">
+            {GROUPS.map((g) => (
+              <div key={g.name} className="nav-group">
+                <p className="nav-name">{g.name}</p>
+                {g.tabs.map((t) => (
+                  <button key={t} className={t === tab ? "tab active" : "tab"} aria-current={t === tab ? "page" : undefined} onClick={() => setTab(t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </nav>
+          {overview.data && (
+            <div className="side-layers">
+              <p className="nav-name">Layers, bottom to top</p>
+              <ol>
+                {[...overview.data.layers].reverse().map((l) => (
+                  <li key={l.name} title={l.dir}>
+                    <span className={l.files.length ? "" : "muted"}>{l.name.replace(/^extension:/, "")}</span>
+                    <span className="muted small-text">{l.files.length ? l.files.join(", ") : "no files"}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="muted small-text" title={overview.data.stateRoot}>
+                State kept in {overview.data.stateRoot}
+              </p>
+            </div>
+          )}
+        </aside>
+        <div className="page">
+          <HealthView check={check.data} extensions={extensions.data} onOpen={setTab} />
+          <main>
+            {tab === "Buckets" && <Buckets />}
+            {tab === "Rules" && <Rules />}
+            {tab === "Skills" && <Skills />}
+            {tab === "Extensions" && <Extensions />}
+            {tab === "Settings & hooks" && <Settings />}
+            {tab === "Models" && <Models />}
+            {tab === "Sessions" && <Sessions />}
+            {tab === "Check" && <Check />}
+          </main>
+        </div>
+      </div>
+    </LayersContext.Provider>
   );
 }

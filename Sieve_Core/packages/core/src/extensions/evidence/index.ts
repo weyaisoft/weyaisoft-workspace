@@ -319,6 +319,9 @@ function counts(_c: Config, root: string): Metric[] {
   const judged = all.filter((e): e is Judged => e.type === "judged");
   const shown = load<{ ids?: unknown }>(join(root, "evidence", "reported.json"), {}).ids;
   return [
+    // The most telling number first: the app's health strip shows each extension's first.
+    { name: "claims flagged", value: judged.reduce((n, j) => n + j.flagged, 0), what: "Claims the runs didn't back, reported to the owner and the agent." },
+    { name: "end-of-turn checks", value: judged.length, what: "Turns whose reply was checked against the runs." },
     { name: "test, build and lint runs", value: runs.length, what: "Runs recorded, the agent's and its sub-agents'." },
     { name: "runs that failed", value: runs.filter((r) => r.outcome === "failed").length, what: "By the runner's own summary line, else its exit status." },
     {
@@ -326,8 +329,6 @@ function counts(_c: Config, root: string): Metric[] {
       value: runs.filter((r) => r.outcome === "unknown").length,
       what: "No summary line, and the exit status may not be the runner's (a pipe, ; or ||).",
     },
-    { name: "end-of-turn checks", value: judged.length, what: "Turns whose reply was checked against the runs." },
-    { name: "claims flagged", value: judged.reduce((n, j) => n + j.flagged, 0), what: "Claims the runs didn't back, reported to the owner and the agent." },
     {
       name: "tasks and facts shown as claimed",
       value: Array.isArray(shown) ? shown.length : 0,

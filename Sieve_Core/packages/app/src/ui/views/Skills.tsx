@@ -1,7 +1,17 @@
 import { useState } from "react";
 import type { SkillRow, SkillsResponse, WriteResult } from "../../server/types";
 import { postJson, useApi } from "../api";
+import { LongText } from "../Fold";
+import { LayerStack } from "../LayerStack";
 import { WriteNotice } from "./WriteNotice";
+
+/** Where a skill comes from, in plain words. */
+const FROM: Record<SkillRow["source"], (plugin: string | null) => string> = {
+  user: () => "one of your own skills",
+  project: () => "this project's skill",
+  command: () => "a command",
+  plugin: (p) => (p ? `from the ${p} plugin` : "from a plugin"),
+};
 
 const counted = (s: SkillRow) =>
   s.counts ? `suggested ${s.counts.suggested} · used ${s.counts.used} · ignored ${s.counts.ignored} · stopped ${s.counts.stopped}` : "nothing recorded yet";
@@ -26,11 +36,12 @@ export function SkillsView({ data, onToggle }: { data: SkillsResponse; onToggle:
               <input type="checkbox" checked={s.allowed} onChange={() => onToggle(s.name, !s.allowed)} aria-label={`${s.name} ${s.allowed ? "on" : "off"}`} /> {s.name}
             </label>{" "}
             <span className="muted small-text">
-              {s.allowed ? "on" : "off"} · {s.source}
-              {s.model_invocable ? "" : " · only when typed"}
-            </span>
+              {s.allowed ? "on" : "off"}, {FROM[s.source](s.plugin)}
+              {s.model_invocable ? "" : ", only when typed"}
+            </span>{" "}
+            <LayerStack from={[s.decidedBy]} />
           </h3>
-          {s.description && <p>{s.description}</p>}
+          {s.description && <LongText text={s.description} />}
           <p className="muted small-text">{counted(s)}</p>
           {s.counts && s.counts.turns_used > 0 && (
             <p className="muted small-text">

@@ -1,94 +1,298 @@
+/*
+ * Sieve's app (redesign, owner approved 2026-11-23): a sieve analysis rig. Pale stone, slate ink, brass for the one
+ * thing that counts (the layer a value is taken from), green for what passed, red oxide for what was held back.
+ * One family, Recursive: proportional for text, its MONO axis for code and values. Desktop only (owner: nothing runs
+ * on a phone): a narrow window scrolls rather than rearranging, and tables scroll inside their box.
+ */
 :root {
-  color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #1d1d1f;
-  --muted: #6b6b72;
-  --line: #dcdce0;
-  --card: #f7f7f9;
-  --accent: #2f5bd3;
-  --ok: #1f7a3a;
-  --bad: #b3261e;
-  --warn: #8a5a00;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+  --paper: #f2f4f1;
+  --surface: #e7ebe7;
+  --raised: #fbfcfa;
+  --ink: #1e2a2b;
+  --muted: #5b6966;
+  --line: #c9d1cc;
+  --mesh: #aab5af;
+  --brass: #9a7424;
+  --ok: #2f6b4f;
+  --bad: #a23b2a;
+  --warn: #8a6212;
+  --mono: "MONO" 1, "CASL" 0;
+  --text: "MONO" 0, "CASL" 0;
+  font-family: "Recursive Variable", ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: var(--text);
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17171a;
-    --fg: #e8e8ec;
-    --muted: #9a9aa3;
-    --line: #34343a;
-    --card: #202024;
-    --accent: #7c9cff;
-    --ok: #6fcf8a;
-    --bad: #ff8a80;
-    --warn: #f0c060;
+    color-scheme: dark;
+    --paper: #121817;
+    --surface: #19201f;
+    --raised: #1e2625;
+    --ink: #e2e8e4;
+    --muted: #93a19c;
+    --line: #2f3a38;
+    --mesh: #4a5753;
+    --brass: #d2ac5b;
+    --ok: #74b894;
+    --bad: #e0826f;
+    --warn: #d9b25e;
   }
+  /* Light text on a dark ground reads heavier: a touch lighter, by the font's weight axis. */
+  body {
+    font-weight: 370;
+  }
+}
+
+* {
+  box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--paper);
+  color: var(--ink);
 }
+::selection {
+  background: color-mix(in srgb, var(--brass) 30%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+input[type="checkbox"] {
+  accent-color: var(--brass);
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+}
+
+/* The frame: the page list on the left, always; the page beside it. */
 .app {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 16px 48px;
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  min-height: 100vh;
+  min-width: 980px;
 }
-header {
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 22px 0 18px;
   display: flex;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 22px;
 }
-h1 {
-  margin: 16px 0 8px;
+.brand {
+  padding: 0 22px;
 }
-h2 {
-  margin-top: 28px;
+.brand h1 {
+  margin: 0;
+  font-size: 1.95rem;
+  line-height: 1;
+  font-weight: 820;
+  letter-spacing: -0.02em;
+}
+.project {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variation-settings: var(--mono);
+  overflow-wrap: anywhere;
 }
 nav {
   display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+}
+.nav-name {
+  margin: 0 0 4px;
+  padding: 0 22px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+button.tab {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  padding: 6px 22px 6px 19px;
+  border-left: 3px solid transparent;
+  font-size: 0.97rem;
+}
+button.tab:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+button.tab.active {
+  border-left-color: var(--brass);
+  background: var(--paper);
+  font-weight: 650;
+}
+.side-layers {
+  margin-top: auto;
+  padding: 0 22px;
+}
+.side-layers .nav-name {
+  padding: 0;
+}
+.side-layers ol {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  border-left: 1px solid var(--mesh);
+}
+.side-layers li {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 0 3px 10px;
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+.side-layers li span:first-child {
+  font-variation-settings: var(--mono);
+}
+.side-layers p:last-child {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.page {
+  min-width: 0;
+  padding: 0 44px 64px;
+}
+main {
+  max-width: 1120px;
+}
+
+/* The health strip: one reading per part, each opening its page. */
+.health {
+  display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  margin: 0 0 8px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 8px;
 }
-button {
-  font: inherit;
-  color: inherit;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 4px 10px;
-  cursor: pointer;
+button.health-part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 150px;
+  padding: 18px 28px 14px 0;
+  margin-right: 28px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
 }
-button.active {
-  border-color: var(--accent);
-  color: var(--accent);
+button.health-part + button.health-part {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
 }
-button.small {
-  font-size: 0.85em;
-  padding: 2px 8px;
-  margin-left: 4px;
+.health-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 14px;
-  margin: 10px 0;
+.health-label {
+  font-size: 0.85rem;
+  color: var(--muted);
 }
-.card.off {
-  opacity: 0.7;
+.health-part.is-ok .health-value {
+  color: var(--ok);
 }
-.card h3 {
-  margin: 6px 0;
+.health-part.is-warn .health-value {
+  color: var(--warn);
 }
-summary {
-  cursor: pointer;
-  padding: 4px 0;
+.health-part.is-bad .health-value {
+  color: var(--bad);
+}
+button.health-part:hover .health-label {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The layer stack: one tray per layer, core at the bottom; a tray holding the value is filled, the one it counts from is brass. */
+.stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.stack-trays {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tray {
+  display: block;
+  width: 20px;
+  height: 3px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(90deg, var(--mesh) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 0 0.5px var(--mesh);
+}
+.tray.held {
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  box-shadow: none;
+}
+.tray.decided {
+  background: var(--brass);
+  box-shadow: none;
+}
+.stack-name {
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-variation-settings: var(--mono);
+  color: var(--muted);
+}
+
+/* Type. */
+h2 {
+  font-size: 1.45rem;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+  margin: 28px 0 10px;
+}
+h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+p,
+.long-text {
+  max-width: 78ch;
+}
+code,
+pre,
+.value-input,
+.regex {
+  font-family: inherit;
+  font-variation-settings: var(--mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+pre {
+  white-space: pre-wrap;
+  margin: 0;
+  max-width: 78ch;
+}
+.regex {
+  word-break: break-all;
+}
+blockquote {
+  margin: 4px 0 4px 12px;
+  padding-left: 10px;
+  border-left: 2px solid var(--mesh);
+  color: var(--muted);
 }
 .muted {
   color: var(--muted);
@@ -109,34 +313,111 @@ summary {
 .note {
   font-style: italic;
 }
+
+/* Controls. */
+button {
+  font: inherit;
+  font-variation-settings: inherit;
+  color: inherit;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 11px;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--ink);
+}
+button.small {
+  font-size: 0.85em;
+  padding: 2px 9px;
+  margin-left: 4px;
+}
+.toggle {
+  cursor: pointer;
+}
+.value-input {
+  min-width: 16ch;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 7px;
+}
+
+/* A block of one thing (a rule, a bucket, a skill): a raised tray with a hairline edge; one switched off is dashed. */
+.card {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px 16px;
+  margin: 8px 0;
+}
+.card.off {
+  background: transparent;
+  border-style: dashed;
+  color: var(--muted);
+}
+/* A list of folding sections (rules, patterns, buckets, settings groups) is a stack of rows, not a pile of boxes. */
+details.card {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+  padding: 6px 2px;
+}
+details.card[open] {
+  padding-bottom: 14px;
+}
+details.card.off {
+  border-bottom-style: dashed;
+}
+details.card > summary {
+  padding: 6px 0;
+}
+.card h3 {
+  margin: 4px 0 6px;
+}
+.card > p:first-of-type {
+  margin-top: 4px;
+}
 .notice {
   border: 1px solid currentColor;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 8px 14px;
-  margin: 12px 0;
+  margin: 14px 0;
+  background: var(--raised);
 }
 .items {
   list-style: none;
   padding: 0;
+  margin: 6px 0;
 }
 .item {
   border-top: 1px solid var(--line);
-  padding: 6px 0;
+  padding: 8px 0;
 }
 .item.settled {
   opacity: 0.6;
 }
-blockquote {
-  margin: 4px 0 4px 12px;
-  color: var(--muted);
-  font-style: italic;
+.item-head {
+  margin-bottom: 2px;
 }
+.rule-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Status marks: a word in a thin outline, coloured by what it means. */
 .badge {
   display: inline-block;
-  font-size: 0.8em;
+  font-size: 0.78em;
+  line-height: 1.45;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0 8px;
+  border-radius: 3px;
+  padding: 0 6px;
 }
 .badge.good,
 .status-current,
@@ -144,55 +425,62 @@ blockquote {
 .status-outstanding,
 .status-established {
   color: var(--ok);
-  border-color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
 }
 .badge.bad {
   color: var(--bad);
-  border-color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 55%, transparent);
 }
-.layer-repo,
-.layer-user {
-  color: var(--accent);
-  border-color: var(--accent);
-}
+
+/* Tables. */
 table {
   border-collapse: collapse;
   width: 100%;
   margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 th,
 td {
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
-  padding: 4px 8px;
+  padding: 5px 10px 5px 0;
 }
-code,
-pre {
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 0.9em;
-  overflow-wrap: anywhere;
+/* Settings: the same columns in every group, so values line up down the page. */
+table.settings-table {
+  table-layout: fixed;
 }
-pre {
-  white-space: pre-wrap;
-  margin: 0;
-  max-width: 60ch;
+table.settings-table th:nth-child(1) {
+  width: 44%;
 }
-.regex {
-  word-break: break-all;
+table.settings-table th:nth-child(2) {
+  width: 24%;
 }
-.value-input {
-  font: inherit;
-  font-family: ui-monospace, Consolas, monospace;
-  min-width: 16ch;
-  background: var(--bg);
-  color: var(--fg);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 2px 6px;
+table.settings-table th:nth-child(3) {
+  width: 14%;
+}
+/* An extension's numbers: name and number side by side, the number right-aligned. */
+table.numbers {
+  width: auto;
+  min-width: 420px;
+}
+table.numbers td:last-child {
+  text-align: right;
+  padding-left: 40px;
+  padding-right: 0;
+  font-weight: 650;
 }
 tr.failed td {
-  background: color-mix(in srgb, var(--bad) 8%, transparent);
+  background: color-mix(in srgb, var(--bad) 9%, transparent);
+}
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
 }
 .sessions {
   list-style: none;
@@ -201,20 +489,20 @@ tr.failed td {
 .sessions li {
   margin: 4px 0;
 }
-footer {
-  margin-top: 32px;
-  font-size: 0.85em;
-}
-.toggle {
-  cursor: pointer;
-}
 
 /* Folds (Fold.tsx): every section is a <details>; the summary carries the title and what is inside. */
+summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+summary::marker {
+  color: var(--mesh);
+}
 .fold-tools {
   display: flex;
   gap: 6px;
   justify-content: flex-end;
-  margin: 8px 0;
+  margin: 14px 0 0;
 }
 .fold-tools button.small {
   margin-left: 0;
@@ -227,33 +515,35 @@ footer {
   margin: 0;
 }
 .fold-h2 > summary .fold-title {
-  font-size: 1.4em;
+  font-size: 1.45rem;
+  font-weight: 720;
+  letter-spacing: -0.01em;
 }
 .fold-h3 > summary .fold-title {
-  font-size: 1.12em;
+  font-size: 1.1rem;
+  font-weight: 650;
 }
 .fold-h2 {
-  margin-top: 20px;
+  margin-top: 22px;
 }
 .fold-h2 > summary {
   border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
 }
 .fold-info {
   font-size: 0.85em;
 }
 .fold-switch {
-  margin: 0 6px 0 0;
+  margin: 0 8px 0 0;
 }
 .fold .fold:not(.card) {
   margin: 6px 0;
 }
-.item-head {
-  margin-bottom: 2px;
-}
 
 /* A long text held to CLAMP_LINES lines (Fold.tsx) until Show all; the whole text is in the page either way. */
 .clamp {
-  max-height: calc(1.45em * 4);
+  max-height: calc(1.5em * 4);
   overflow: hidden;
 }
 .clamped {
@@ -262,34 +552,4 @@ footer {
 }
 button.show-all {
   margin: 2px 0 0;
-}
-.table-wrap {
-  overflow-x: auto;
-  max-width: 100%;
-}
-
-/* A narrow window: tables scroll inside their box, code and quotes take the full width, nothing runs off the page. */
-@media (max-width: 640px) {
-  .app {
-    padding: 0 10px 32px;
-  }
-  .card {
-    padding: 6px 10px;
-  }
-  pre {
-    max-width: none;
-  }
-  th,
-  td {
-    padding: 4px;
-  }
-  table.actions td {
-    min-width: 12ch;
-  }
-  blockquote {
-    margin-left: 6px;
-  }
-  .fold-tools {
-    justify-content: flex-start;
-  }
 }

@@ -1,5 +1,6 @@
 import type { PatternView, RulesResponse, RuleView } from "../../server/types";
 import { Fold, FoldPage, LongText, count } from "../Fold";
+import { LayerStack } from "../LayerStack";
 
 /** One core rule: its switch and counts in the summary; what it does, its source and its checks inside. */
 function Rule({ r, onToggle }: { r: RuleView; onToggle: (id: string, enabled: boolean) => void }) {
@@ -22,8 +23,8 @@ function Rule({ r, onToggle }: { r: RuleView; onToggle: (id: string, enabled: bo
       info={info}
     >
       <LongText text={r.what} />
-      <p className="muted small-text">
-        Source: {r.source} · layers: {r.layers.join(", ")}
+      <p className="muted small-text rule-source">
+        <LayerStack from={[...r.layers, ...(r.enabledBy ? [r.enabledBy] : [])]} decided={r.enabledBy} /> Source: {r.source}
       </p>
       {r.checks.length > 0 && (
         <div className="table-wrap">
@@ -70,7 +71,7 @@ function Pattern({ p }: { p: PatternView }) {
       title={<code>{p.name}</code>}
       info={
         <>
-          {p.kind} · {p.layers.join(", ")} ·{" "}
+          {p.kind} <LayerStack from={p.layers} />{" "}
           {p.failures.length > 0 ? <span className="badge bad">{p.failures.length} failing</span> : <span className="badge good">passes</span>}
         </>
       }

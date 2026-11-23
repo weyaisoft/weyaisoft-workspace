@@ -149,6 +149,8 @@ export interface SkillRow {
   model_invocable: boolean;
   /** Allowed in this repo. */
   allowed: boolean;
+  /** The layer that decides it: the one that set skills.list for a skill the list names, skills.mode's for the rest. */
+  decidedBy: string;
   counts: SkillCountsView | null;
 }
 

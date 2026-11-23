@@ -41,7 +41,7 @@ export interface Manifest {
   metrics?: string;
 }
 
-/** One number an extension counts, with what it counts (shown on hover in the app). */
+/** One number an extension counts, with what it counts (shown on hover in the app). The first is its most telling. */
 export interface Metric {
   name: string;
   value: number;

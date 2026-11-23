@@ -15,6 +15,7 @@
     "sieve-core": "0.1.1"
   },
   "devDependencies": {
+    "@fontsource-variable/recursive": "5.3.0",
     "@testing-library/dom": "10.4.0",
     "@testing-library/react": "16.1.0",
     "@types/react": "18.3.12",
