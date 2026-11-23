@@ -332,6 +332,23 @@ describe("search", () => {
     expect(found!.links?.map((l) => l.where)).toEqual(["src/store.ts::dropOld", "src/store.ts::keepFor", "src/store.ts"]);
   });
 
+  // Measured, 2026-11-23 (owner approved, code first): a merge recorded as one change, carrying a pull request's whole
+  // text and touching dozens of units, outranked the unit that does the work and pointed at another. The words found the
+  // right unit (in the top 15 code units for 21 of 24 questions, 30 of 30 fresh ones); the order and the printing lost it.
+  it("lists code first, up to the setting candidates, then the changes, decisions and commits", () => {
+    bucket("decisions", [item("d-dddd4444", "Expire old entries hourly")]);
+    const kinds = () => find("expire old entries hourly").map((r) => r.kind);
+    settings({ meaning: { candidates: 0 } });
+    expect(kinds()[0]).toBe("item");
+    settings();
+    expect(kinds()[0]).toBe("unit");
+    expect(find("expire old entries hourly")[0]).toMatchObject({ where: "src/store.ts::dropOld (lines 8-12)", head: "export function dropOld(limit: number): number {" });
+    // fewer than 15 units match here, so every one comes before the decision
+    const all = kinds();
+    expect(all.slice(0, all.indexOf("item")).every((k) => k === "unit")).toBe(true);
+    expect(all.slice(all.indexOf("item")).includes("unit")).toBe(false);
+  });
+
   it("marks every result as a guess", () => {
     bucket("decisions", [item("d-cccc3333", "Expire old entries")]);
     const all = find("expire old entries lookups");
@@ -363,14 +380,30 @@ describe("sieve find", () => {
     expect(first).toMatch(/matched: (memoize, lookups|lookups, memoize)/);
   });
 
-  it("shows the number of results its setting says, and every one with --all", async () => {
-    settings({ meaning: { show: 1 } });
+  it("shows the code the setting candidates says and the background show says, and every one with --all", async () => {
+    bucket("decisions", [item("d-eeee5555", "Keep entries on the shelf"), item("d-ffff6666", "Shelf entries keep their value")]);
+    settings({ meaning: { candidates: 1, show: 1 } });
     const some = await sieveFind("entries", "value", "shelf");
-    expect(some.out.split("\n").filter((l) => l.startsWith("[guess]"))).toHaveLength(1);
+    expect(some.out.split("\n").filter((l) => l.startsWith("[guess] unit"))).toHaveLength(1);
+    expect(some.out.split("\n").filter((l) => /^\[guess\] (decision|change|commit)/.test(l))).toHaveLength(1);
     expect(some.out).toMatch(/--all shows every one/);
     const all = await sieveFind("entries", "value", "shelf", "--all");
-    expect(all.out.split("\n").filter((l) => l.startsWith("[guess]")).length).toBeGreaterThan(1);
+    expect(all.out.split("\n").filter((l) => l.startsWith("[guess] unit")).length).toBeGreaterThan(1);
     expect(all.out).not.toMatch(/--all shows/);
+  });
+
+  it("prints the code first, each with its first line and description, asks the agent to pick, then the background", async () => {
+    bucket("decisions", [item("d-gggg7777", "Expire old entries hourly")]);
+    const { out } = await sieveFind("expire", "old", "entries", "hourly");
+    const lines = out.split("\n");
+    expect(out).toMatch(/pick the one that does the work/i);
+    const unit = lines.findIndex((l) => l.startsWith("[guess] unit src/store.ts::dropOld"));
+    expect(unit).toBeGreaterThan(-1);
+    expect(lines.slice(unit + 1, unit + 4).join("\n")).toMatch(/export function dropOld\(limit: number\): number \{/);
+    expect(lines.slice(unit + 1, unit + 4).join("\n")).toMatch(/does: Forgets entries older than a time limit\./);
+    const background = lines.findIndex((l) => /^Background/.test(l));
+    expect(background).toBeGreaterThan(unit);
+    expect(lines.findIndex((l) => l.includes("d-gggg7777"))).toBeGreaterThan(background);
   });
 
   it("says it found nothing, and that this is not evidence that nothing exists", async () => {

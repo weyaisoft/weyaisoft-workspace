@@ -19,6 +19,7 @@ export interface Settings {
   test_weight: number;
   definition_weight: number;
   definition_kinds: string[];
+  candidates: number;
   related_ratio: number;
   show: number;
   stopwords: string[];
@@ -36,6 +37,7 @@ export function settings(c: Config): Settings {
     test_weight: 0.5,
     definition_weight: 0.5,
     definition_kinds: ["interface", "type", "enum", "variable", "namespace"],
+    candidates: 15,
     related_ratio: 0.6,
     show: 10,
     stopwords: [],

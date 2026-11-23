@@ -145,9 +145,11 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     `meaning.test_weight` (0.5: the reference's C10 named a test as the work), and a definition's (a unit of
     `meaning.definition_kinds`: a type, an interface, a constant) by `meaning.definition_weight` (0.5), so the function
     that does the work ranks first. A change or an item lists the code it links to best first for the question (then
-    the other units, then a whole file or gone code). Every result says `guess: true`.
-    `sieve find "<question>" [--all]` prints them (`meaning.show` of them unless `--all`), each with the words that
-    matched; finding nothing is said to be no evidence that nothing exists. Before an Edit, MultiEdit, Write or
+    the other units, then a whole file or gone code). Every result says `guess: true`. Code comes first:
+    `meaning.candidates` (15) units, then the changes, decisions and commits, then the rest of the code.
+    `sieve find "<question>" [--all]` prints the code (each unit with its first line, description and other names)
+    and asks the agent running it to pick the one that does the work, then up to `meaning.show` of the records under
+    "Background" (`--all` prints every result), each with the words that matched; finding nothing is said to be no evidence that nothing exists. Before an Edit, MultiEdit, Write or
     NotebookEdit, only for a touched unit SemAtlas's exact links give nothing for (on the unit, its parents, or an
     ambiguous id it may be; a link on the file alone doesn't count, since on this repo's records 38 of 93 files holding
     units carry one, often from unrelated work), the items of

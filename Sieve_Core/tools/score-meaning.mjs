@@ -2,17 +2,21 @@
 //   words   - BM25 over the code alone: each unit's name split into words, its path, and the words in its body.
 //   meaning - the meaning extension's search (loaded from the built core), with --meaning.
 // Usage: node tools/score-meaning.mjs <Sieve_Core folder> [--meaning] [--show] [--dist <another Sieve_Core folder>]
+//          [--questions <file>] [--lists <out.md>]
 //   --dist scores another checkout's build (a worktree's) on this folder's code, records and descriptions.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+//   --questions scores another question set (tools/meaning-heldout.json) with the same rules.
+//   --lists writes, per question, the code `sieve find` lists first (no answers), for an agent to pick from: how often
+//   it picks the right unit is the other half of the measure (the meaning arm also says how often it is in that list).
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const [project, ...flags] = process.argv.slice(2);
 const show = flags.includes("--show");
-const distAt = flags.indexOf("--dist");
-const dist = join(distAt >= 0 ? flags[distAt + 1] : project, "packages", "core", "dist");
+const flag = (name) => (flags.indexOf(name) >= 0 ? flags[flags.indexOf(name) + 1] : undefined);
+const dist = join(flag("--dist") ?? project, "packages", "core", "dist");
 const { unitsOf, languageOf } = await import(pathToFileURL(join(dist, "atlas", "units.js")).href);
-const q = JSON.parse(readFileSync(join(project, "tools", "meaning-questions.json"), "utf8"));
+const q = JSON.parse(readFileSync(flag("--questions") ?? join(project, "tools", "meaning-questions.json"), "utf8"));
 
 // ------------------------------------------------------------------ the words arm: BM25 over code
 const STOP = new Set("a an the of to in on for and or is are be was it its this that with by from as at into when where which what who how does do did not no".split(" "));
@@ -115,4 +119,19 @@ if (flags.includes("--meaning")) {
   results.meaning = grade("meaning", (question) => mod.search(config, root, project, question).flatMap(keysOf));
   const pass = results.meaning.top1 > results.words.top1 && results.meaning.wrong1 <= results.words.wrong1;
   console.log(`pass rule (more right at top 1, no more wrong): ${pass ? "PASS" : "FAIL"}`);
+  // The code `sieve find` lists first (meaning.candidates units): is the right unit in it?
+  const { settings } = await import(pathToFileURL(join(dist, "extensions", "meaning", "words.js")).href);
+  const k = settings(config).candidates;
+  let inList = 0;
+  const md = [];
+  for (const x of q.questions) {
+    const right = [...x.code, ...x.also_right];
+    const code = mod.search(config, root, project, x.question).filter((r) => r.kind === "unit").slice(0, k);
+    if (code.some((r) => right.some((w) => same(unitOf(r.where), w)))) inList++;
+    md.push(`## ${x.id}: ${x.question}\n`);
+    code.forEach((r, n) => md.push(`${n + 1}. ${unitOf(r.where)} \`${r.head ?? ""}\`\n   ${r.text ?? "(not described yet)"}${r.names?.length ? ` Also called: ${r.names.join("; ")}.` : ""}`));
+    md.push("");
+  }
+  console.log(`code listed first (${k} units): the right unit is in it for ${inList}/${q.questions.length}`);
+  if (flag("--lists")) writeFileSync(flag("--lists"), md.join("\n"));
 }
