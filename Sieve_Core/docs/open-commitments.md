@@ -496,9 +496,18 @@
             `try-find.mjs`, `try-before-edit.mjs`): 155-360 ms per search; questions about guards, the read-back hold and
             skills found the matching decisions, tasks and code first; the before-edit part took 2-8 ms per edit (median
             4) and was quiet on the 43 units tried (without descriptions, a unit's words are only its name).
-            Not done: the first real build of descriptions and its measurement (left to the parent session: real model
-            calls); whether descriptions improve ranking on real questions; descriptions of units in other checkouts
-            (git worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
+            First real build (2026-11-23, through the cliproxy, batch role): 931 units described, none waiting, 98
+            calls (one per file), 21 minutes. Measured on the fixed question set (`tools/meaning-questions.json`, merged
+            first as #435; scorer `tools/score-meaning.mjs`), deterministic grading: plain word search over the code
+            right first 3/24, wrong first 21, right in the top five 11/24; the meaning extension right first 7/24, wrong
+            first 17, top five 9/24. The pass rule (more right first, no more wrong first) is met, but the top five got
+            worse and 7/24 is low. What the misses show (`--show`): the first result is often a small type, constant or
+            CLI word whose few words all match (`SkillRow`, `COUNTED`, `USAGE`, `BUCKET_WORD`), ranked over the function
+            that does the work; all seven questions about decisions and past changes missed, since the records they
+            need are mostly from before the exact chain (items carry no ties yet, and most past work came as merge
+            lumps); and the extension's own code now competes in the index. Not done: ranking functions over types and
+            constants; the chain filled for past work; descriptions of units in other checkouts (git worktrees) than
+            the main one; a unit new since the map last moved waits until the map gives it an id.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
