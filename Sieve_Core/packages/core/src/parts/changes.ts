@@ -15,16 +15,21 @@
  * 3. Commits carry the links: when the agent runs git commit, each new commit is recorded in the state folder's
  *    links.jsonl with the items its changes were for. Recorded only: the command isn't rewritten, no git hook is
  *    installed.
+ * A call working in another checkout of the repository (a git worktree holding the project's folder: checkout.ts) is
+ * snapshotted there, with that checkout's own index and SemAtlas map, and its commits are linked the same way; its line
+ * names the checkout.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterCommit, atlasOn, recordChange, type ChangeUnit } from "../atlas/map.js";
+import { checkoutFor, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText } from "../transcript.js";
 import { changesFiles, type ReadbackState } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
+import { commandDir } from "./rulecheck.js";
 
 export interface FileChange {
   path: string;
@@ -69,6 +74,8 @@ export interface Change {
   units_note?: string;
   /** A line that only notes something (the project isn't in a git repository). */
   note?: string;
+  /** The project's folder in the other checkout (git worktree) the call worked in; absent for the project itself. */
+  checkout?: string;
 }
 
 export interface CommitLink {
@@ -90,6 +97,8 @@ interface Pending {
   at: string;
   /** HEAD before a git commit command (null when the repository has no commit yet). */
   head?: string | null;
+  /** The other checkout the call works in (absent: the project itself). */
+  checkout?: Checkout;
 }
 
 const PENDING = "changes-pending";
@@ -121,10 +130,11 @@ function repoFor(project: string, root: string, folder: string, now: string): Re
  * The project's working tree as a git tree id. The index is Sieve's own, kept between calls so unchanged files aren't
  * read again; each call works on its own copy, so calls running at once don't wait on one lock.
  */
-export function snapshot(project: string, root: string, repo: Repo, tag: string): string {
+export function snapshot(project: string, root: string, repo: Repo, tag: string, checkout: string | null = null): string {
   const store = join(root, "snapshots");
   mkdirSync(join(store, "objects"), { recursive: true });
-  const shared = join(store, "index");
+  // Each checkout keeps its own index (all share one object folder, so their trees can be compared).
+  const shared = join(store, checkout ? `index-${checkout}` : "index");
   const own = join(store, `index.${process.pid}.${tag}`);
   try {
     if (existsSync(shared)) copyFileSync(shared, own);
@@ -192,13 +202,28 @@ export function beforeTool(config: Config, project: string, root: string, folder
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const id = String(input.tool_use_id ?? "");
   if (!id || !changesFiles(tool, args, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"])) return;
-  const repo = repoFor(project, root, folder, now);
+  const checkout = checkoutFor(project, placeOf(tool, args, String(input.cwd ?? project)));
+  const repo = repoIn(checkout, project, root, folder, now);
   if (!repo) return;
-  const pending: Pending = { before: snapshot(project, root, repo, safe(id)), at: now };
+  const pending: Pending = { before: snapshot(checkout.project, root, repo, safe(id), checkout.key), at: now };
+  if (checkout.key) pending.checkout = checkout;
   if ((tool === "Bash" || tool === "PowerShell") && pattern(config, "changes.git_commit").test(String(args.command ?? ""))) {
-    pending.head = head(project);
+    pending.head = head(checkout.project);
   }
   save(join(folder, PENDING, `${safe(id)}.json`), pending);
+}
+
+/** Where a call works: the file of a file tool, else the folder a command runs in (after its cd or git -C). */
+function placeOf(tool: string, args: Record<string, unknown>, cwd: string): string {
+  const file = args.file_path ?? args.notebook_path;
+  if (typeof file === "string" && file) return file;
+  if ((tool === "Bash" || tool === "PowerShell") && typeof args.command === "string") return commandDir(args.command, cwd);
+  return cwd;
+}
+
+/** The repository as read from the checkout: the project's (found once per session), or another checkout's. */
+function repoIn(checkout: Checkout, project: string, root: string, folder: string, now: string): Repo | null {
+  return checkout.key ? findRepo(checkout.project, root) : repoFor(project, root, folder, now);
 }
 
 /**
@@ -223,20 +248,23 @@ export function afterTool(
   const pending = id ? load<Pending | null>(file, null) : null;
   if (!pending) return;
   try {
-    const repo = repoFor(project, root, folder, now);
+    const checkout: Checkout = pending.checkout ?? { project, key: null };
+    const repo = repoIn(checkout, project, root, folder, now);
     if (!repo) return;
-    const after = snapshot(project, root, repo, safe(id));
+    const here = checkout.project;
+    const after = snapshot(here, root, repo, safe(id), checkout.key);
     const tool = String(input.tool_name ?? "");
     const args = (input.tool_input ?? {}) as Record<string, unknown>;
     if (after !== pending.before) {
       const line: Record<string, unknown> = { at: now, id, tool, ok };
+      if (checkout.key) line.checkout = here.replace(/\\/g, "/");
       if (typeof input.agent_id === "string" && input.agent_id) line.agent = { id: input.agent_id, type: input.agent_type ?? null };
       if (typeof args.description === "string" && args.description) line.action = plainText(redact(config, args.description));
       line.input = plainText(redact(config, brief(tool, args)));
       line.before = pending.before;
       line.after = after;
-      line.files = files(project, root, repo, pending.before, after);
-      const patch = diff(project, root, repo, pending.before, after);
+      line.files = files(here, root, repo, pending.before, after);
+      const patch = diff(here, root, repo, pending.before, after);
       line.diff = plainText(redact(config, patch));
       const tied = itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
       if (tied) line.for = tied;
@@ -244,7 +272,7 @@ export function afterTool(
         const session = folder.split(/[\\/]/).pop() ?? "";
         const link = tied?.items.length ? { session, change: id, tool, at: now, readback_at: tied.readback_at, how: tied.how, items: tied.items } : undefined;
         try {
-          const got = recordChange(config, project, root, repo, { before: pending.before, after, patch }, started + deadlineMs, now, link);
+          const got = recordChange(config, here, root, repo, { before: pending.before, after, patch }, started + deadlineMs, now, link, checkout.key);
           if (got.units) line.units = got.units;
           if (got.note) line.units_note = got.note;
         } catch (error) {
@@ -255,9 +283,9 @@ export function afterTool(
       append(join(folder, "changes.jsonl"), line);
     }
     if (pending.head !== undefined) {
-      linkCommits(config, project, root, folder, pending.head, now);
+      linkCommits(config, here, root, folder, pending.head, now);
       // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
-      if (atlasOn(config)) afterCommit(config, project, root, repo, after, started + deadlineMs, now);
+      if (atlasOn(config)) afterCommit(config, here, root, repo, after, started + deadlineMs, now, checkout.key);
     }
   } finally {
     rmSync(file, { force: true });

@@ -163,7 +163,10 @@ matching words or meaning. The core should record the link when the change is ma
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.
 
 Built as the part `changes` (before and after each tool call, named in `hooks.json`), writing `changes.jsonl` and
-switched by `settings.changes.enabled`; it covers the project's whole tree and has no limits of its own. It is also the
+switched by `settings.changes.enabled`; it covers the project's whole tree and has no limits of its own. A call that
+works in another checkout of the repository (a git worktree holding the project's folder: the edit's file, or the
+command's folder after its cd or git -C) is snapshotted in that checkout, with its own index and SemAtlas map; when its
+work comes back to the main checkout, the ids it gave new code are kept there (2026-11-23). It is also the
 base layer for SemAtlas: each recorded change gives the file and lines, and SemAtlas turns those into a code id.
 
 ## SemAtlas as an extension: new repos addressed from the start

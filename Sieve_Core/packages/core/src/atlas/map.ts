@@ -19,10 +19,16 @@
  * The map is changed by one process at a time (atlas/lock, holding the pid; a lock whose process is gone is taken
  * over). A hook waits for it within its own time limit (hooks.json, claude_code); past that the step is left to the
  * next one, which catches the map up, and the change says so.
+ *
+ * Other checkouts of the repository (git worktrees, checkout.ts) each have their own map, under atlas/checkouts/,
+ * started as a copy of the main checkout's (so code already there keeps its ids) and moved by that checkout's changes.
+ * When the main checkout's map meets code that is new to it, and another checkout's map already gave that code an id
+ * (same path, kind and name, and the same body), the id is kept: work done in a worktree and brought back by a merge
+ * or pull keeps its ids, and so the links made while it was done. Links are shared by all checkouts.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../config.js";
 import { run, snapshotEnv, type Repo } from "../repo.js";
@@ -69,6 +75,8 @@ export interface AtlasMap {
   built?: { at: string; tree: string; commit: string | null; ms: number; units: number; files: number };
   /** Every file at the tree, with its blob. */
   files: Record<string, string>;
+  /** For another checkout's map (a git worktree): the project's folder in it. */
+  checkout?: string;
   /** Files that didn't parse at the last step: the blob of their last version that did ("" for none). */
   waiting?: Record<string, string>;
   ids: Record<string, Entry>;
@@ -98,12 +106,25 @@ export interface LinkRef {
 
 export const atlasOn = (config: Config) => config.settings.atlas?.enabled === true;
 export const atlasDir = (root: string) => join(root, "atlas");
-const mapFile = (root: string) => join(atlasDir(root), "map.json");
+/** The main checkout's map, or another checkout's (a git worktree: checkout.ts), kept apart under checkouts/. */
+const checkoutsDir = (root: string) => join(atlasDir(root), "checkouts");
+const mapFile = (root: string, checkout: string | null = null) => (checkout ? join(checkoutsDir(root), checkout, "map.json") : join(atlasDir(root), "map.json"));
 const linksFile = (root: string) => join(atlasDir(root), "links.json");
 
-export function loadMap(root: string): AtlasMap | null {
-  const map = load<AtlasMap | null>(mapFile(root), null);
+export function loadMap(root: string, checkout: string | null = null): AtlasMap | null {
+  const map = load<AtlasMap | null>(mapFile(root, checkout), null);
   return map && map.schema === SCHEMA && map.ids ? map : null;
+}
+
+/** The other checkouts' maps, by checkout key. */
+export function checkoutMaps(root: string): Map<string, AtlasMap> {
+  const out = new Map<string, AtlasMap>();
+  if (!existsSync(checkoutsDir(root))) return out;
+  for (const key of readdirSync(checkoutsDir(root))) {
+    const map = loadMap(root, key);
+    if (map) out.set(key, map);
+  }
+  return out;
 }
 
 export function loadLinks(root: string): Record<string, LinkRef[]> {
@@ -241,16 +262,58 @@ function mint(map: AtlasMap, tree: string, path: string, kind: string, name: str
   }
 }
 
-function addUnit(map: AtlasMap, tree: string, path: string, unit: Unit, now: string, from?: string): string {
-  const id = mint(map, tree, path, unit.kind, unit.name, unit.nth?.i ?? 0);
-  map.ids[id] = { status: "unit", path, name: unit.name, kind: unit.kind, span: [...unit.span], since: tree, since_at: now, ...(from ? { from } : {}) };
+/**
+ * An id another checkout's map already gave this code (new to this map), with that entry: same path, kind and name,
+ * and for a unit the same body; null when there is none.
+ */
+export type Adopt = (path: string, kind: string, name: string, unit: Unit | null) => { id: string; entry: Entry } | null;
+
+function adopted(map: AtlasMap, adopt: Adopt | undefined, path: string, kind: string, name: string, unit: Unit | null): { id: string; entry: Entry } | null {
+  const got = adopt?.(path, kind, name, unit);
+  return got && !map.ids[got.id] ? got : null;
+}
+
+function addUnit(map: AtlasMap, tree: string, path: string, unit: Unit, now: string, from?: string, adopt?: Adopt): string {
+  const kept = from ? null : adopted(map, adopt, path, unit.kind, unit.name, unit);
+  const id = kept?.id ?? mint(map, tree, path, unit.kind, unit.name, unit.nth?.i ?? 0);
+  const since = kept ? { since: kept.entry.since, since_at: kept.entry.since_at, ...(kept.entry.history ? { history: kept.entry.history } : {}) } : { since: tree, since_at: now };
+  map.ids[id] = { status: "unit", path, name: unit.name, kind: unit.kind, span: [...unit.span], ...since, ...(from ? { from } : {}) };
   return id;
 }
 
-function addFile(map: AtlasMap, tree: string, path: string, now: string): string {
-  const id = mint(map, tree, path, "file", path, 0);
-  map.ids[id] = { status: "unit", path, name: path, kind: "file", span: [1, 1], since: tree, since_at: now };
+function addFile(map: AtlasMap, tree: string, path: string, now: string, adopt?: Adopt): string {
+  const kept = adopted(map, adopt, path, "file", path, null);
+  const id = kept?.id ?? mint(map, tree, path, "file", path, 0);
+  const since = kept ? { since: kept.entry.since, since_at: kept.entry.since_at } : { since: tree, since_at: now };
+  map.ids[id] = { status: "unit", path, name: path, kind: "file", span: [1, 1], ...since };
   return id;
+}
+
+/**
+ * The adoption for the main checkout's map: the other checkouts' maps, read only when new code is met. A unit's body is
+ * compared with the unit of that name in the other map's version of the file.
+ */
+export function adoptFromCheckouts(git: AtlasGit, root: string): Adopt {
+  let others: AtlasMap[] | null = null;
+  const parsed = new Map<string, Unit[]>();
+  return (path, kind, name, unit) => {
+    others ??= [...checkoutMaps(root).values()];
+    for (const other of others) {
+      for (const [id, entry] of Object.entries(other.ids)) {
+        if (entry.status !== "unit" || entry.path !== path || entry.kind !== kind || entry.name !== name) continue;
+        if (!unit) return { id, entry };
+        const blob = other.files[path];
+        if (!blob) continue;
+        if (!parsed.has(blob)) {
+          const text = git.texts([blob]).get(blob);
+          parsed.set(blob, typeof text === "string" ? unitsOf(path, text).units : []);
+        }
+        const theirs = parsed.get(blob)!.find((u) => u.name === name && u.kind === kind);
+        if (theirs && theirs.body.join("\n") === unit.body.join("\n")) return { id, entry };
+      }
+    }
+    return null;
+  };
 }
 
 /** The map at a tree: every file and every unit in the code files gets an id. */
@@ -341,7 +404,7 @@ function moveTo(entry: Entry, path: string, name: string, kind: string, span: [n
 }
 
 /** Moves the map forward from its tree to `to`, reading only the files that changed (and those still waiting to parse). */
-export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string): Step {
+export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string, adopt?: Adopt): Step {
   const step: Step = { from: map.tree, to, before: new Map(), after: new Map(), fileBefore: new Map(), broken: new Set(), raw: [] };
   const waiting = map.waiting ?? {};
   if (map.tree === to && !Object.keys(waiting).length) return step;
@@ -442,7 +505,7 @@ export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string): 
     Object.assign(entry, { status: "ambiguous", candidates, why: answer.why });
   }
   for (const [path, units] of afterUnits) {
-    for (const unit of units) if (!claims.has(unit)) claim(unit, addUnit(map, to, path, unit, now));
+    for (const unit of units) if (!claims.has(unit)) claim(unit, addUnit(map, to, path, unit, now, undefined, adopt));
     step.after.set(path, units.map((unit) => ({ unit, ids: claims.get(unit) ?? [] })));
   }
 
@@ -477,7 +540,7 @@ export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string): 
   for (const r of raw) {
     if (r.status === "D" || fileIds.has(r.path)) continue;
     const stays = (r.status === "M" || r.status === "T") && !fileMoves.has(r.path) && step.fileBefore.has(r.path);
-    if (!stays) addFile(map, to, r.path, now);
+    if (!stays) addFile(map, to, r.path, now, adopt);
   }
 
   // The wait: a file that doesn't parse keeps the blob of its last version that did.
@@ -657,10 +720,10 @@ function alive(pid: number): boolean {
 }
 
 /** Takes the map's lock, waiting while another live process holds it, until `until` (ms since the epoch). */
-export function lock(root: string, until: number): (() => void) | null {
+export function lock(root: string, until: number, name = "lock"): (() => void) | null {
   const dir = atlasDir(root);
   mkdirSync(dir, { recursive: true });
-  const file = join(dir, "lock");
+  const file = join(dir, name);
   const mine = join(dir, `lock.${process.pid}.${Date.now()}`);
   writeFileSync(mine, String(process.pid));
   try {
@@ -691,19 +754,30 @@ export function lock(root: string, until: number): (() => void) | null {
 
 // ----------------------------------------------------------------------------------------------- entry points
 
-/** The map, built at HEAD when there is none (or it can't be read); the note says when it was rebuilt. */
-export function ensureMap(git: AtlasGit, root: string, now: string): { map: AtlasMap; note?: string; built?: boolean } {
-  const map = loadMap(root);
+/** The lock of a checkout's map (the main checkout's is "lock"). */
+export const mapLock = (checkout: string | null) => (checkout ? `lock-${checkout}` : "lock");
+
+/**
+ * The map, built at HEAD when there is none (or it can't be read); the note says when it was rebuilt. Another
+ * checkout's first map is a copy of the main checkout's, when there is one, so the code already there keeps its ids;
+ * the next step moves it to that checkout's tree.
+ */
+export function ensureMap(git: AtlasGit, root: string, now: string, checkout: string | null = null): { map: AtlasMap; note?: string; built?: boolean } {
+  const map = loadMap(root, checkout);
   if (map) return { map };
-  const unreadable = existsSync(mapFile(root));
+  if (checkout) {
+    const main = loadMap(root);
+    if (main) return { map: { ...main, built: undefined, checkout: git.project.replace(/\\/g, "/") } as AtlasMap };
+  }
+  const unreadable = existsSync(mapFile(root, checkout));
   const head = git.head();
   const built = buildMap(git, head?.tree ?? EMPTY_TREE, head?.commit ?? null, now);
   log(root, { at: now, event: "build", tree: built.tree, ms: built.built?.ms, units: built.built?.units, files: built.built?.files });
   return { map: built, built: true, ...(unreadable ? { note: "the map couldn't be read, so it was rebuilt at HEAD (ids minted at the same tree come out the same)" } : {}) };
 }
 
-export function saveMap(root: string, map: AtlasMap): void {
-  save(mapFile(root), map);
+export function saveMap(root: string, map: AtlasMap, checkout: string | null = null): void {
+  save(mapFile(root, checkout), map);
 }
 
 /** SessionStart, in the background: the map at HEAD, once per repository. */
@@ -735,24 +809,34 @@ export function recordChange(
   until: number,
   now: string,
   link?: LinkRef,
+  checkout: string | null = null,
 ): { units?: ChangeUnit[]; note?: string } {
   if (!atlasOn(config)) return {};
-  const release = lock(root, until);
+  const release = lock(root, until, mapLock(checkout));
   if (!release) return { note: "the map was busy for the hook's whole time limit, so this change has no ids; the next change catches the map up" };
   try {
     const started = performance.now();
     const git = new AtlasGit(project, root, repo);
-    const { map, note } = ensureMap(git, root, now);
-    if (map.tree !== change.before) advance(git, map, change.before, now);
-    const step = advance(git, map, change.after, now);
+    const { map, note } = ensureMap(git, root, now, checkout);
+    const adopt = checkout ? undefined : adoptFromCheckouts(git, root);
+    if (map.tree !== change.before) advance(git, map, change.before, now, adopt);
+    const step = advance(git, map, change.after, now, adopt);
     const got = changeUnits(map, step, change.patch);
-    saveMap(root, map);
+    saveMap(root, map, checkout);
     if (link && got.units.length) {
-      const all = loadLinks(root);
-      for (const u of got.units) all[u.id] = [...(all[u.id] ?? []), link];
-      save(linksFile(root), { schema: SCHEMA, ids: all });
+      // Links are shared by every checkout's map, so they have a lock of their own.
+      const done = lock(root, until, "lock-links");
+      if (done) {
+        try {
+          const all = loadLinks(root);
+          for (const u of got.units) all[u.id] = [...(all[u.id] ?? []), link];
+          save(linksFile(root), { schema: SCHEMA, ids: all });
+        } finally {
+          done();
+        }
+      } else got.note = [got.note, "the links were busy for the hook's whole time limit, so this change's link to its item wasn't kept"].filter(Boolean).join("; ");
     }
-    log(root, { at: now, event: "change", from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
+    log(root, { at: now, event: "change", ...(checkout ? { checkout } : {}), from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
     const notes = [note, got.note].filter(Boolean).join("; ");
     return { units: got.units, ...(notes ? { note: notes } : {}) };
   } finally {
@@ -761,18 +845,18 @@ export function recordChange(
 }
 
 /** After a git commit: the map moves forward to the working tree after it, and notes the commit. */
-export function afterCommit(config: Config, project: string, root: string, repo: Repo, tree: string, until: number, now: string): void {
+export function afterCommit(config: Config, project: string, root: string, repo: Repo, tree: string, until: number, now: string, checkout: string | null = null): void {
   if (!atlasOn(config)) return;
-  const release = lock(root, until);
+  const release = lock(root, until, mapLock(checkout));
   if (!release) return; // the next change or commit catches up
   try {
     const started = performance.now();
     const git = new AtlasGit(project, root, repo);
-    const { map } = ensureMap(git, root, now);
-    const step = advance(git, map, tree, now);
+    const { map } = ensureMap(git, root, now, checkout);
+    const step = advance(git, map, tree, now, checkout ? undefined : adoptFromCheckouts(git, root));
     map.commit = git.head()?.commit ?? map.commit;
-    saveMap(root, map);
-    log(root, { at: now, event: "commit", commit: map.commit, from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
+    saveMap(root, map, checkout);
+    log(root, { at: now, event: "commit", ...(checkout ? { checkout } : {}), commit: map.commit, from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
   } finally {
     release();
   }

@@ -203,6 +203,19 @@
       Sieve_Core (its worktree and the shared checkout); after a tool with the snapshot and the diff of one changed file
       225-394 ms (median 252). The first snapshot, with an empty index, 225-301 ms. The whole monorepo as the project
       (5,867 files): first 2.3 s, then 189-412 ms (median 367).
+      Worktrees (found live, 2026-11-23, when the owner asked whether SemAtlas works): every edit here is made in a
+      git worktree under the project's ignored `temp/` (the monorepo's rule; T3 does the same), and Sieve snapshotted
+      only the main checkout. So no edit had been recorded one by one (each pull request arrived as one lump at `git
+      pull`, 34 to 65 units), no commit had been linked (`links.jsonl` didn't exist), and the before-edit context had
+      never fired (no transcript holds it). Now a call's checkout is found (an edit's file; a command's folder after its
+      cd or git -C: `checkout.ts`): a linked worktree of the same repository holding the project's folder is
+      snapshotted there with its own index, its line names it (`checkout`), its commits are linked, and SemAtlas keeps
+      a map per worktree (`atlas/checkouts/`, started as a copy of the main checkout's). When the work comes back by a
+      merge or pull, the main checkout's map keeps the ids the worktree gave new code (same path, kind, name and body),
+      so links made in the worktree still hold; shown failing without that step. Tests: `worktrees.test.ts` (7).
+      Not yet: `sieve where` reads only the main checkout's map (code only in a worktree is found after it comes back);
+      code changed in both checkouts before a merge gets a new id in the main checkout; maps of removed worktrees are
+      kept (they are what the main checkout adopts from).
       Not yet: calls running at the same time each see the other's changes in
       their diff (each still gets its own before and after); a call the owner refuses at the permission prompt leaves
       its before-snapshot file behind (harmless, never read); big untracked files git doesn't ignore are copied into
