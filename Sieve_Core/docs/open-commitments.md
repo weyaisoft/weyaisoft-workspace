@@ -695,7 +695,7 @@ against Sieve as it is now, before anything new is built, with nothing fixed in 
       unmarked to show it fails on its own assertion, not on its setup. The whole suite runs: 980 tests.
 - [x] Result, in `docs/reference-faults.md`, every fault under one of eleven shared causes with its evidence: of 310
       rows, **119 present and 12 needing a part Sieve doesn't have**, 142 absent, 30 faults of the reference's way of
-      working, 7 not applicable. Six more faults were found live while the audit ran (listed there under their
+      working, 7 not applicable. Seven more faults were found live while the audit ran (listed there under their
       groups), among them the done check reading descriptions and proposals as claims of done (three times), and the
       hold and the done check locking each other.
 - [ ] The owner decides where each group is fixed (above). Nothing is fixed until then.

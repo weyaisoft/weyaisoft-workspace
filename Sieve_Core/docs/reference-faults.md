@@ -245,6 +245,10 @@ Hooks running at once lose records; a call with no result leaves no record; igno
 - **S126** (PRESENT): Five changes committed in one hand-made commit give five problems, each "committed in <sha> outside a recorded commit". Nothing groups them under the one cause.
 - **B53** (PRESENT): Shell changes are linked like edit-tool changes (ABSENT), but relayed rows count as the owner's (L54, L55 PRESENT).
 
+Found live during the audit:
+
+- `sieve check --records --pr 453` run from the pull request's own worktree said every commit had no record; run from the main checkout it said clean (36 of 36 changes with a reason). The command reads the state of the checkout it runs in, not the project's.
+
 ## Absent, process and not applicable
 
 ### Absent
