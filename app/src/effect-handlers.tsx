@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useFileEffects, type FileEffects } from './file-effects'
+import { CALLS, useWebEffects, type WebEffects } from './web-effects'
 import { placement, setting, type AppImage, worldLimit } from './image'
 import type { SignalControls } from './signals'
 import type { StoreAddress } from './store'
@@ -35,8 +36,12 @@ function pageOf(image: AppImage, pages: readonly string[], id: string): string |
   }
   return undefined
 }
-// The notices and the save, with how many saves wait for approval and for a place, for a requests capsule (issue #659).
-export interface Handled { notices: ReactNode; save: FileEffects['save']; waiting: number; approved: number }
+// REQ-0013: request takes an outside call (call_web, call_web_with_secret): it waits as the profile's request for the
+// cas.web_call dialog's approval, and its answer or failure goes back to the run's step (src/web-effects.tsx); call is
+// that dialog's screen while one waits. Any other request action still has no screen, so it says so.
+// The notices, the save and the call, with how many saves and calls wait for approval and how many saves for a place, for
+// a requests capsule (issue #659).
+export interface Handled { notices: ReactNode; save: FileEffects['save']; call: WebEffects['call']; waiting: number; approved: number }
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
   choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
   signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): Handled {
@@ -52,6 +57,9 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     id => worldLimit(now.current.image, id))
   const filesNow = useRef(files)
   filesNow.current = files
+  const web = useWebEffects(runtime, address, image, key => now.current.image.text[now.current.locale]?.[key]?.text ?? catalogue(key), text => said(text), requestsChanged)
+  const webNow = useRef(web)
+  webNow.current = web
   useEffect(() => runtime?.onEffect?.((effect: HandedEffect) => {
     const notice = (text: string) => said(text, effect.capsule)
     const known = (port: string) => { const given = effect.ports[port]; return given?.state === 'known' && typeof given.value === 'string' ? given.value : undefined }
@@ -66,6 +74,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
         setFocus({ id: target, key: ++keys.current })
       }
     } else if (effect.handler === 'notice') notice(message === undefined ? `${word('cas.effect.no_value')} ${effect.action}` : word(message))
+    else if (effect.handler === 'request' && CALLS.includes(effect.action)) webNow.current.take(effect)
     else if (effect.handler === 'request') notice(`${word('cas.effect.awaits_approval')} ${effect.action}`)
     else if (effect.handler === 'change') notice(`${word('cas.effect.agent_only')} ${effect.action}`)
     else if (effect.handler === 'files') filesNow.current.take(effect)
@@ -102,7 +111,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
       {quiet.map(notice => <li key={notice.key} className="effect-notice effect-notice-quiet" data-attention="quiet">{row(notice)}</li>)}
     </ul>}
   </> : undefined
-  return { notices: shown, save: files.save, waiting: files.waiting, approved: files.approved }
+  return { notices: shown, save: files.save, call: web.call, waiting: files.waiting + web.waiting, approved: files.approved }
 }
 
 // BRN-0139: how strongly a notice asks for attention, from the attention.level of the capsule it is about; a notice

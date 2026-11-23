@@ -163,7 +163,11 @@ def start_app(args):
     # The app sends the store's access key with its calls (dev_store.access_key): Vite gives it to the app's code from
     # its environment, and serves it to pages from the app's own origin only. It is never printed.
     admin = (args.data_dir / args.db / "admin_key").read_text(encoding="utf-8").strip()
-    env = {**os.environ, "VITE_CAS_STORE_KEY": dev_store.access_key(admin)}
+    # REQ-0013: the local handler for outside calls and secrets (app/outside-server.ts) runs in the same process: it calls
+    # the store at its address, keeps each secret's value in the operating system's key store through scripts/os_vault.py
+    # (run by this Python), and its ciphertext or its revision record in the world's own folder.
+    env = {**os.environ, "VITE_CAS_STORE_KEY": dev_store.access_key(admin), "CAS_STORE_URL": f"http://127.0.0.1:{args.port}",
+           "CAS_SECRETS_DIR": str(args.data_dir / "secrets"), "CAS_PYTHON": sys.executable}
     # Run Node directly: npm.cmd would require a Windows shell and leave its child untracked.
     with log.open("ab") as out:
         child = subprocess.Popen([shutil.which("node"), str(APP / "node_modules/vite/bin/vite.js"),

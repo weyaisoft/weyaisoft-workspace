@@ -157,7 +157,7 @@ pub(super) fn props(
 /// field shows and edits it as a time.
 const PLAIN: [&str; 7] = ["bool", "int", "decimal", "duration", "text", "choice", "date"];
 /// The dialog targets a capsule's placement.target can name (app/src/image.ts DIALOG_TARGETS, BRN-0124).
-const DIALOG_TARGETS: [&str; 10] = ["about", "help", "rename", "hide", "save_layout", "settings", "missing", "redraw", "rollback", "file_save"];
+const DIALOG_TARGETS: [&str; 11] = ["about", "help", "rename", "hide", "save_layout", "settings", "missing", "redraw", "rollback", "file_save", "web_call"];
 /// Whether a capsule sits inside a dialog capsule: one up its homes whose placement.target names a dialog.
 fn in_dialog(w: &World, c: &Value) -> bool {
     let mut at = c["home"]["capsule"].as_str();
@@ -227,6 +227,12 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
             issue(errors, "T_INPUT_CHOICES", id, &at, format!("input: a {kind} input takes no choices"));
         }
         labelled(id, &at, choices, "T_INPUT_CHOICES", "input", errors);
+        // REQ-0013: a masked input is a text input inside a dialog capsule, so what it holds (a secret's value) goes only where
+        // its dialog sends it, never to a variable it would be bound to.
+        if props["masked"] == true && (kind != "text" || !in_dialog(w, c)) {
+            issue(errors, "T_INPUT_MASKED", id, &format!("{path}.content.props.masked"),
+                "input: a masked input is a text input inside a dialog capsule, so what it holds goes only where its dialog sends it");
+        }
         // Only a number input takes whole, min and max; a whole-number input's ends are whole numbers, and min is at most max.
         let props_at = format!("{path}.content.props");
         let end = |name: &str| decimal(&props[name]).ok().flatten();

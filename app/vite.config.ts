@@ -3,6 +3,8 @@ import { configDefaults, defineConfig } from 'vitest/config'
 // trace: REQ-0040
 import react from '@vitejs/plugin-react'
 import { registryCheck } from './src/registry-check'
+// REQ-0013: the local handler for outside calls and secrets (outside-server.ts).
+import { outsideCalls } from './outside-server'
 
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0032 TST-0016
 // Keep real timers away from builds and browsers; real-timer units run one file at a time while fast units stay parallel.
@@ -25,7 +27,7 @@ const wasmModule = { name: 'wasm-module', enforce: 'pre' as const,
 export default new WebAssembly.Module(readFileSync(${JSON.stringify(id)}))` : undefined }
 
 export default defineConfig({
-  plugins: [react(), registryCheck()],
+  plugins: [react(), registryCheck(), outsideCalls()],
   server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release', '../scripts/agent-tool'] } },
   test: {
     environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1,

@@ -101,7 +101,8 @@ export type Again = (kept: Kept[]) => Lasting[] | undefined
 // files: the content a script run's csv_write made, by hash, for a save_file among its effects (goal 28e).
 export interface HostClock {
   clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper
-  effects?: (effects: Effect[], capsule: string, files?: Record<string, string>) => void
+  // run: the live run that handed them over, which waits at an effect that gives an answer until complete (REQ-0013).
+  effects?: (effects: Effect[], capsule: string, files?: Record<string, string>, run?: number) => void
   woke?: () => void
   app?: string
 }
@@ -257,6 +258,7 @@ export interface CapsuleMachines {
   runs(capsule: string): LiveRunInfo[]
   dropped(capsule: string): number
   cancel(run: number): void
+  complete(run: number, step: string, outputs: Record<string, unknown>): string | undefined
   // Goal 15: the capsule's token from this session against the stored values given, or undefined when the runtime
   // refuses it or the session has closed (decision capsule_signals).
   token(capsule: string, stored: StoredRow[]): string | undefined
@@ -561,7 +563,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       const event = context?.event ?? report.trigger
       if (report.state === 'waiting' || report.state === 'queued') {
         if (report.effects.length) {
-          try { handle?.(report.effects, id) }
+          try { handle?.(report.effects, id, undefined, report.id) }
           catch (cause) { untraced(id, script, say('cas.script.effects_failed', { script, event, reason: (cause as Error).message })) }
         }
         continue
@@ -795,6 +797,12 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     cancel(run) {
       if (!session.live || closed) return
       try { settle(session.live.cancel(run, now())) } catch { /* A run that has ended can't be cancelled. */ }
+    },
+    // REQ-0013: the answer, or the failure, of the effect a waiting run waits at; why the runtime refused it, if it did
+    // (a run that has ended, or an answer not of the call's types), so the host can say so and fail it instead.
+    complete(run, step, outputs) {
+      if (!session.live || closed) return said('cas.logic.not_open')
+      try { settle(session.live.complete(run, step, now(), outputs)); return undefined } catch (cause) { return (cause as Error).message }
     },
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),

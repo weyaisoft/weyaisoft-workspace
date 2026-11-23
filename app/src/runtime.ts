@@ -60,6 +60,9 @@ export interface LiveRuns {
   event(event: string, at: number, payload: Record<string, unknown>): LiveReply
   time(at: number): LiveReply
   cancel(run: number, at: number): LiveReply
+  // REQ-0013: the host carried out the effect a waiting run waits at (an outside call): outputs is its answer, an object
+  // of the action's answer ports, or {error_code, error_reason}, the failure it met, which the step's catch exit takes.
+  complete(run: number, step: string, at: number, outputs: Record<string, unknown>): LiveReply
 }
 // What a run asks the host to do: its action, the fixed handler that carries it out (notice, navigate or request) and the
 // step's inputs, each as the runtime gives a value (decision effect_handlers_in_cas).
@@ -238,6 +241,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
         event: (event, at, payload) => request<LiveReply>('live_event', { event, at, payload }),
         time: at => request<LiveReply>('live_time', { at }),
         cancel: (run, at) => request<LiveReply>('live_cancel', { run, at }),
+        complete: (run, step, at, outputs) => request<LiveReply>('live_complete', { run, step, at, outputs }),
       },
       evaluate: (program, inputs, at, trace) => request<Evaluation>('evaluate', { program,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
