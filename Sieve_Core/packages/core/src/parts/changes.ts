@@ -346,7 +346,9 @@ function itemFor(config: Config, folder: string, description: string, transcript
   const at = last.at;
   const session = basename(folder);
   const approved = approvedList(config, last.readback).map((i) => ({ id: itemId(session, at, i.number), ...i }));
-  if (approved.length === 1) return { readback_at: at, how: "only item", items: approved };
+  // One approved item no longer ties every change made after it (owner, 2026-11-23, read-back item 3: unrelated work
+  // had been tied to a read-back's only item, such as hook code to "Create the .env for the npm token"): a change is
+  // tied when something names its item, as with several, or by the commit that carries it.
   if (!approved.length) return { readback_at: at, how: "unnumbered", items: [] };
   // The call's description names its item(s); else the agent's words before the call, where the item it names last is
   // the one it is working on ("Item 1 is done. Now for 2").

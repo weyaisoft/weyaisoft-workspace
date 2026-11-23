@@ -28,7 +28,8 @@ import { pattern, type Config } from "../config.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText, lastReply } from "../transcript.js";
-import { diffLines, namedReasons, readChanges, readLinks, samePlace, undoes, type Change } from "./changes.js";
+import { callRole, type CallOptions, type RoleResult } from "../models.js";
+import { diffLines, itemLabel, namedReasons, readChanges, readLinks, samePlace, undoes, type Change, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -304,17 +305,26 @@ export function prTarget(command: string): string | null {
   return null;
 }
 
-/** The session's uncommitted changes in a checkout that have no reason (since the rules went live). */
-function untiedHere(root: string, folder: string, project: string, checkout: string, since: string): Change[] {
+/** The session's uncommitted changes in a checkout, which a commit there would carry (since the rules went live). */
+function carriedHere(root: string, folder: string, project: string, checkout: string, since: string): Change[] {
   const session = basename(folder);
   const mine = readChanges(root).filter((c) => c.session === session && c.at > since && samePlace(c.checkout ?? project, checkout));
   const scope = changesScope(root, project, mine, "");
   const left = new Set(scope.uncommitted.flatMap((u) => u.files));
-  return mine.filter((c) => !c.for?.items.length && !scope.committed.includes(c) && (c.files ?? []).some((f) => left.has(f.path)));
+  return mine.filter((c) => !scope.committed.includes(c) && (c.files ?? []).some((f) => left.has(f.path)));
 }
 
 /** PreToolUse: the reason to stop a commit or a merge, or null. */
-export function beforeTool(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, now = new Date().toISOString()): string | null {
+export async function beforeTool(
+  config: Config,
+  project: string,
+  root: string,
+  folder: string,
+  input: Record<string, unknown>,
+  now = new Date().toISOString(),
+  call?: Omit<CallOptions, "system" | "user" | "accept">,
+  calls?: RoleResult[],
+): Promise<string | { warn: string } | null> {
   // Written before the first call the rules see, whatever its tool, so that call's change is judged.
   const since = baseline(root, now);
   const tool = String(input.tool_name ?? "");
@@ -326,16 +336,34 @@ export function beforeTool(config: Config, project: string, root: string, folder
   const merges = ruleOn(config, "merge_when_clean") ? commandMatch(command, pattern(config, "records.pr_merge"), cwd) : null;
   if (!commits && !merges) return null;
   if (commits) {
-    const untied = untiedHere(root, folder, project, checkoutFor(project, commits.dir).project, since);
-    if (untied.length) {
+    // Every commit names its reason (owner, 2026-11-23, read-back item 3), whether or not its changes were tied as
+    // they were made; what it names ties the untied ones (changes.ts), and the judge checks it fits the work.
+    const carried = carriedHere(root, folder, project, checkoutFor(project, commits.dir).project, since);
+    if (carried.length) {
       const said = `${command}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
-      if (!namedReasons(config, root, folder, said).items.length) {
-        const lines = untied.map((c) => `- change ${c.id} (${c.tool}: ${filesOf(c)})`);
+      const named = namedReasons(config, root, folder, said).items;
+      if (!named.length) {
+        const lines = carried.map((c) => `- change ${c.id} (${c.tool}: ${filesOf(c)})${c.for?.items.length ? `, made for ${c.for.items.map(itemLabel).join(", ")}` : ""}`);
         return [
-          "Sieve stopped this commit (reason_per_commit: every change has a reason). These uncommitted changes of this session are tied to no approved item and no open commitment:",
+          "Sieve stopped this commit (reason_per_commit: every commit names its reason). It names no approved item and no open commitment, and carries these changes of this session:",
           ...lines,
           "Name what they are for in the commit message: the approved item (\"item 2\") of the read-back the owner confirmed, or an open commitment's id (c-...). For a fault found along the way, file it first with `sieve commitment add \"<what it fixes>\"` and name the id it prints. If the rule is wrong here, ask the owner.",
         ].join("\n");
+      }
+      if ((config.settings as { records?: { check_reason?: boolean } }).records?.check_reason && call) {
+        const got = await judgeReason(config, named, command, carried, call);
+        calls?.push(got.result);
+        if (got.fits === false) {
+          return [
+            "Sieve stopped this commit (reason_per_commit: the reason it names doesn't fit the work, by the judge).",
+            `Named: ${named.map((r) => `${itemLabel(r)} "${r.text}"`).join("; ")}.`,
+            `The judge: ${got.why || "the changes are for something else"}`,
+            "Name the reason the work is really for (or file the fault it fixes with `sieve commitment add` and name that). If the judge is wrong here, say so to the owner.",
+          ].join("\n");
+        }
+        if (got.fits === null) {
+          return { warn: "Sieve (reason_per_commit): no model answered, so whether the commit's named reason fits its work wasn't checked." };
+        }
       }
     }
   }
@@ -433,6 +461,42 @@ export function tieOld(config: Config, root: string, project: string, now = new 
   }
   if (refs.length && atlasOn(config)) addLinks(root, refs, Infinity);
   return { commits, changes: lines.length };
+}
+
+/**
+ * The judge's answer on whether a commit's changes fit the reasons it names (judge-reason.md): "FITS", or "DOESN'T
+ * FIT: why". Null when the answer is neither.
+ */
+export function parseFit(text: string): { fits: boolean; why: string } | null {
+  const line = text.trim().split(/\r?\n/).find((l) => l.trim()) ?? "";
+  if (/^\W*fits\W*$/i.test(line)) return { fits: true, why: "" };
+  const no = /^\W*doesn['’]?t\s+fit\b\W*(.*)$/i.exec(line);
+  return no ? { fits: false, why: (no[1] ?? "").trim() } : null;
+}
+
+/** What the judge is shown: the reasons, the commit's message and the changes (whole: no cap, owner's rule). */
+export function reasonInput(reasons: ItemRef[], message: string, changes: Pick<Change, "files" | "diff">[]): string {
+  const named = reasons.map((r) => `- ${itemLabel(r)}: ${r.text}`).join("\n");
+  const work = changes.map((c) => c.diff).join("\n");
+  return `Reasons the commit names:\n${named}\n\nCommit message:\n${message.trim()}\n\nThe changes it carries:\n${work}`;
+}
+
+/** One judge call: do these changes fit these reasons? fits is null when no model answered. */
+export async function judgeReason(
+  config: Config,
+  reasons: ItemRef[],
+  message: string,
+  changes: Pick<Change, "files" | "diff">[],
+  options: Omit<CallOptions, "system" | "user" | "accept">,
+): Promise<{ fits: boolean | null; why: string; result: RoleResult }> {
+  const result = await callRole(config, "judge", {
+    ...options,
+    system: config.instructions("judge-reason"),
+    user: reasonInput(reasons, message, changes),
+    accept: (text) => parseFit(text) !== null,
+  });
+  const fit = result.text ? parseFit(result.text) : null;
+  return { fits: fit ? fit.fits : null, why: fit?.why ?? "", result };
 }
 
 /** Files an open commitment of the agent's (Commitments & Tasks), and returns its id. */

@@ -59,7 +59,12 @@ export interface Part {
   /** Text for the agent, or { block } to stop the owner's message before it reaches the agent (a skill not allowed). */
   onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | { block: string } | Promise<string>;
   /** Before a tool call: the reason to stop it, or null; or a warning that lets it through; or context for the agent. */
-  onTool?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | null | { warn: string } | { context: string };
+  onTool?: (
+    c: Config,
+    folder: string,
+    input: HookInput,
+    ctx: HookContext,
+  ) => string | null | { warn: string } | { context: string } | Promise<string | null | { warn: string } | { context: string }>;
   /** After a tool call; ok is false for PostToolUseFailure. */
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean, ctx: HookContext) => void;
   /**
@@ -221,7 +226,9 @@ const PARTS: Record<string, Part> = {
   // The records rules (owner, 2026-11-23): a commit whose changes have no reason and a merge whose records aren't clean
   // are stopped; at Stop (a foreground hook of its own), a reply saying work is done is sent back until they're clean.
   records: {
-    onTool: (c, folder, input, ctx) => records.beforeTool(c, ctx.project, ctx.root, folder, input),
+    // A commit's named reason is checked by the judge (a model call), within the hook's time.
+    onTool: (c, folder, input, ctx) =>
+      records.beforeTool(c, ctx.project, ctx.root, folder, input, new Date().toISOString(), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls),
     onStop: async (c, folder, input, ctx) => records.onStop(c, ctx.project, ctx.root, folder, input),
   },
 };
@@ -300,7 +307,7 @@ export async function handle(
       const part = PARTS[name] ?? (await extensionPart<Part>(config, name));
       if (!part) throw new Error(`hooks.json names a part "${name}" that Sieve doesn't have`);
       if (event === "PreToolUse" && part.onTool) {
-        const reason = part.onTool(config, folder, input, ctx);
+        const reason = await part.onTool(config, folder, input, ctx);
         if (reason && typeof reason === "object") {
           if ("context" in reason) texts.push(reason.context);
           else {

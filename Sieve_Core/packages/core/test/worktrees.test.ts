@@ -63,6 +63,8 @@ const context = (out: Record<string, unknown>) => String((out.hookSpecificOutput
 function confirmed(readback: string): void {
   mkdirSync(session(), { recursive: true });
   writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback, owner: "yes", at: "2026-11-23T10:00:00.000Z" }] }));
+  // The agent says which item it works on: one approved item no longer ties every change by itself (2026-11-23).
+  writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1 now." }] } })}\n`);
 }
 
 const ALPHA = [
@@ -140,7 +142,7 @@ describe("a worktree's commits", () => {
   it("are linked, with the approved items their changes were for", async () => {
     confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
     await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "n * 2", "n << 1"));
-    await shell("b1", `cd "${other()}" && git commit -am "cheaper"`, () => gitIn(tree(), "commit", "-q", "-am", "cheaper"));
+    await shell("b1", `cd "${other()}" && git commit -am "cheaper (item 1)"`, () => gitIn(tree(), "commit", "-q", "-am", "cheaper (item 1)"));
     const links = readLinks(root());
     expect(links.map((l) => l.commit)).toEqual([gitIn(tree(), "rev-parse", "HEAD").trim()]);
     expect(links[0]?.items.map((i) => i.text)).toEqual(["Make alpha cheaper to run"]);
@@ -167,6 +169,7 @@ describe("a worktree's commits", () => {
 describe("ids across checkouts", () => {
   it("keeps the id a worktree gave new code when its branch comes back to the main checkout, and the item tied to it", async () => {
     confirmed("I take you to approve:\n1. Add gamma to count the parts\n\nShall I go ahead?");
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: adding gamma." }] } })}\n`);
     await edit("e1", other(), "src/a.ts", () => write(other(), "src/a.ts", `${ALPHA}\n\n${GAMMA}\n`));
     const made = changes()[0]?.units?.find((u) => u.name === "gamma")?.id;
     expect(made).toBeTruthy();
@@ -184,6 +187,7 @@ describe("ids across checkouts", () => {
 
   it("brings in, before an edit in a worktree, the approved items tied to that code in the main checkout", async () => {
     confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: alpha cheaper." }] } })}\n`);
     await edit("e1", project, "src/a.ts", () => change(project, "src/a.ts", "n * 2", "n << 1"));
     const out = await pre("Edit", "e2", { file_path: join(other(), "src/a.ts"), old_string: "const scaled = shifted * 3;", new_string: "const scaled = shifted;" });
     expect(context(out)).toContain("Make alpha cheaper to run");

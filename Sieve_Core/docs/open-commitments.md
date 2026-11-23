@@ -633,6 +633,15 @@
       scratch with backups; a commit now carries only its own checkout's changes); and the check called pulls
       "committed outside a recorded commit" because a later merge touched the same files (c-a2de2188: a commit now has
       to hold more than half of a change's lines in its own diff; the later merge held 3 of a pull's 223).
+      (3) Wrong reasons: a read-back's only item no longer ties every change made after it (it had tied unrelated work,
+      such as hook code to "Create the .env for the npm token"); a change is tied when something names its item, and
+      every commit names its reason (`reason_per_commit`), even with one item approved. At each commit the judge role
+      checks that the named reason fits the changes (`judge-reason.md`, settings `records.check_reason`, on); a reason
+      that doesn't fit stops the commit with the judge's sentence; no answer lets it through with a warning. Measured
+      before it could stop anything, on this repo's real commits: 8 commits with their true reasons, the same 8 with a
+      reason from unrelated work, and the real wrong tie above: 17 of 17 right, then 34 of 34 over two more runs (Sonnet
+      5.5, low effort): every wrong reason caught, no right one stopped (scratch measure-reason.mjs). A before-tool part
+      may now wait on a model call (the hook awaits it).
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

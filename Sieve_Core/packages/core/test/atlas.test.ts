@@ -372,6 +372,8 @@ describe("before an edit, the approved items tied to the code being edited", () 
 
   beforeEach(async () => {
     confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
+    // The agent says which item it is working on (one approved item no longer ties every change: 2026-11-23).
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: making alpha cheaper." }] } })}\n`);
     await edit("e1", "src/a.ts", () => change("src/a.ts", "const doubled = n * 2;", "const doubled = n << 1;"));
   });
 

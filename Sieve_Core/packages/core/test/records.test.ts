@@ -142,11 +142,27 @@ describe("reason_per_commit: a commit whose changes have no reason is stopped", 
     expect(denied(await commit("g4", "Fix (c-0a1b2c3d, item 7)"))).toContain("reason_per_commit");
   });
 
-  it("lets through a commit whose changes all have a reason, and one in a repo with nothing uncommitted of the session's", async () => {
+  it("lets through a commit that names its reason, and one in a repo with nothing uncommitted of the session's", async () => {
     confirmed("Read-back:\n1. Redis: yes.");
     await edit("e5", "a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");
-    expect(denied(await commit("g5", "Redis"))).toBeNull();
+    expect(denied(await commit("g5", "Redis (item 1)"))).toBeNull();
     expect(denied(await pre("Bash", "g6", { command: "git commit --allow-empty -m nothing" }))).toBeNull();
+  });
+
+  it("doesn't tie work to a read-back's only item unasked: the change waits, and a commit naming nothing is stopped (2026-11-23)", async () => {
+    confirmed("Read-back:\n1. Create the .env for the npm token.");
+    await edit("e5b", "a.ts", "export function a(n: number): number {\n  return n + 55;\n}\n");
+    expect(changes()[0]?.for).toMatchObject({ how: "unnamed", items: [] });
+    expect(denied(await commit("g5b", "Fix the hook"))).toContain("every commit names its reason");
+  });
+
+  it("stops a commit naming its reason when a change was tied as it was made but the commit names nothing", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    agentSaid("Item 2: the setting.");
+    await edit("e5c", "a.ts", "export function a(n: number): number {\n  return n + 56;\n}\n");
+    expect(changes()[0]?.for?.items.map((i) => i.number)).toEqual([2]);
+    agentSaid("Committing.");
+    expect(denied(await commit("g5c", "Tidy"))).toContain("made for item 2");
   });
 
   it("doesn't count a change put back since, nor changes recorded before the rule went live", async () => {
@@ -165,7 +181,7 @@ describe("the records check", () => {
   it("finds a commit made outside any recorded call, and is clean for commits whose changes have reasons and links", async () => {
     confirmed("Read-back:\n1. Redis: yes.");
     await edit("e10", "a.ts", "export function a(n: number): number {\n  return n + 10;\n}\n");
-    await commit("g10", "Redis");
+    await commit("g10", "Redis (item 1)");
     const recorded = git("rev-parse", "HEAD").trim();
     const config = loadConfig(project, env);
     expect(checkRecords(config, root(), commitScope(config, root(), [recorded], project)).clean).toBe(true);
@@ -181,7 +197,7 @@ describe("the records check", () => {
     confirmed("Read-back:\n1. The notes: yes.");
     write("notes.md", "# Notes\n");
     await call("Write", "e18", { file_path: join(project, "notes.md"), content: "# Notes\n" }, () => write("notes.md", "# Notes\n\nMore.\n"));
-    await commit("g18", "Notes");
+    await commit("g18", "Notes (item 1)");
     const config = loadConfig(project, env);
     const head = reportLines(checkRecords(config, root(), commitScope(config, root(), [git("rev-parse", "HEAD").trim()], project)))[0] ?? "";
     expect(head).not.toContain("touched code");
@@ -277,7 +293,7 @@ describe("merge_when_clean: no merge until the pull request's records are clean"
   it("lets the merge through when every commit of the branch is recorded with reasons", async () => {
     confirmed("Read-back:\n1. Redis: yes.");
     await edit("e12", "a.ts", "export function a(n: number): number {\n  return n + 12;\n}\n");
-    await commit("g12", "Redis");
+    await commit("g12", "Redis (item 1)");
     expect(denied(await pre("Bash", "m1", { command: `cd ${project} && gh pr merge 1 --merge` }))).toBeNull();
   });
 
@@ -295,7 +311,7 @@ describe("merge_when_clean: no merge until the pull request's records are clean"
   it("stops it while a commit of the branch has no record", async () => {
     confirmed("Read-back:\n1. Redis: yes.");
     await edit("e13", "a.ts", "export function a(n: number): number {\n  return n + 13;\n}\n");
-    await commit("g13", "Redis");
+    await commit("g13", "Redis (item 1)");
     write("b.ts", "unrecorded\n");
     git("commit", "-qam", "outside");
     const reason = denied(await pre("Bash", "m2", { command: `cd ${project} && gh pr merge 1 --merge` }));
@@ -327,7 +343,7 @@ describe("done_means_checked: a reply saying it's done is sent back until the re
   it("lets the claim through once the work is committed with its reasons, and keeps that clean point", async () => {
     confirmed("Read-back:\n1. Redis: yes.");
     await edit("e16", "a.ts", "export function a(n: number): number {\n  return n + 16;\n}\n");
-    await commit("g16", "Redis");
+    await commit("g16", "Redis (item 1)");
     expect((await stop("Redis is done.")).decision).toBeUndefined();
     expect((await stop("All done.")).decision).toBeUndefined();
   });

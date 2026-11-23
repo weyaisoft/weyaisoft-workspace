@@ -211,11 +211,14 @@ describe("the exact change of each call", () => {
 });
 
 describe("each change tied to the approved item it is for", () => {
-  it("is tied to the one item when the read-back approves one", async () => {
+  it("is tied to a read-back's one item only when something names it (owner, 2026-11-23: unrelated work was tied to it)", async () => {
     confirmed("Read-back:\n1. Redis for the cache: yes.\n2. The rename: still open.");
     await call("Edit", "i1", { file_path: join(project, "a.ts") }, () => write("a.ts", "redis\n"));
+    expect(changes()[0]?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "unnamed", items: [] });
+    agentSaid("Item 1: Redis.");
+    await call("Edit", "i1b", { file_path: join(project, "b.ts") }, () => write("b.ts", "redis too\n"));
     const id = itemId("C", "2026-11-21T10:00:00.000Z", 1);
-    expect(changes()[0]?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "only item", items: [{ id, number: 1, text: "Redis for the cache: yes." }] });
+    expect(changes()[1]?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "reply", items: [{ id, number: 1, text: "Redis for the cache: yes." }] });
   });
 
   it("is tied to the item the call's description names when several are approved", async () => {
