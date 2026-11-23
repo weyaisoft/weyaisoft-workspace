@@ -116,6 +116,12 @@ function printed(r: Result): string[] {
       ...(r.names?.length ? [`        also called: ${r.names.join("; ")}`] : []),
     ];
   if (r.kind === "item") return [head(`${KIND_WORD(r)} ${r.id} [${r.status ?? ""}]: "${r.text ?? ""}"`), `        ${r.where}`];
+  if (r.kind === "config")
+    return [
+      head(`${r.id} (${r.where})`),
+      `        ${r.text ?? ""}`,
+      `        code that names it: ${(r.links ?? []).map((l) => l.where).join(", ") || "none found by name"}`,
+    ];
   if (r.kind === "change") {
     const units = (r.links ?? []).map((l) => `${l.where}${l.note ? ` (${l.note})` : ""}`);
     return [head(`change ${r.id} (${r.text ?? ""})`), `        files: ${r.where || "none"}${units.length ? `; code: ${units.join(", ")}` : ""}`];
@@ -146,18 +152,24 @@ function find(args: string[], ctx: CommandContext): number {
   }
   ctx.print(`Sieve (meaning): guesses by word match for "${question}". Each is a pointer to look at, not an answer and not a recorded link.`);
   const code = results.filter((r) => r.kind === "unit");
-  const background = results.filter((r) => r.kind !== "unit");
+  const config = results.filter((r) => r.kind === "config");
+  const background = results.filter((r) => r.kind !== "unit" && r.kind !== "config");
   const codeShown = all ? code : code.slice(0, s.candidates);
+  const configShown = all ? config : config.slice(0, s.show);
   const backgroundShown = all ? background : background.slice(0, s.show);
   if (codeShown.length) {
     ctx.print(`Code, best word match first: read each description and pick the one that does the work the question asks about (not a caller that only hands it on, a type or a test). Word match alone ranks it first only some of the time.`);
     for (const r of codeShown) for (const l of printed(r)) ctx.print(l);
   }
+  if (configShown.length) {
+    ctx.print(`Config: rules, patterns and settings with the same words, each with the code that names it (the answer may be a rule the code applies).`);
+    for (const r of configShown) for (const l of printed(r)) ctx.print(l);
+  }
   if (backgroundShown.length) {
     ctx.print(`Background: past changes, decisions and commits with the same words.`);
     for (const r of backgroundShown) for (const l of printed(r)) ctx.print(l);
   }
-  const shown = codeShown.length + backgroundShown.length;
+  const shown = codeShown.length + configShown.length + backgroundShown.length;
   if (shown < results.length) ctx.print(`Showing ${shown} of ${results.length}; --all shows every one.`);
   for (const l of undescribed) ctx.print(l);
   return 0;

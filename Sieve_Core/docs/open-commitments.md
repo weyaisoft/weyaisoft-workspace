@@ -566,7 +566,13 @@
             average length): of the questions whose rank moved, 10 rose (q10 and q22 by four places, q05 by two) and 3
             fell (q09 from first to second, q02 by one, q24 by three) on the first set; on the second, 3 rose and none
             fell. Right first 10/24 (was 11) and 25/30 (was 24); the right unit in the printed code still 22/24 and
-            30/30, so what the agent picks from is unchanged. Not done: the chain filled for past work; descriptions of units in other checkouts (git
+            30/30, so what the agent picks from is unchanged. The config searched too (owner approved, 2026-11-23,
+            item 2): each rule (id, what, its checks' words), pattern, list and described setting is a result, after
+            the code, carrying the code that names its compound names (a rule id like docs_current, a pattern like
+            skills.commit_or_pr, a check's field like requires_skill, a setting like test_weight; plain words would tie
+            half the code); `sieve find` prints them under "Config". q21's first config entry is now the docs_current
+            rule with `rulecheck.ts::covered` among its code: the right unit is printed for 23/24 (was 22) and 30/30.
+            Not measured: how often an agent picks through a config entry. Not done: the chain filled for past work; descriptions of units in other checkouts (git
             worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a

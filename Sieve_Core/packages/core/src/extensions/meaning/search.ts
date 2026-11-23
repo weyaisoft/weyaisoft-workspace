@@ -31,7 +31,7 @@ export interface Link {
 }
 
 export interface Result {
-  kind: "unit" | "item" | "change" | "commit";
+  kind: "unit" | "config" | "item" | "change" | "commit";
   id: string;
   score: number;
   /** The question's words the document holds. */
@@ -60,6 +60,8 @@ interface Doc {
   weight: number;
   /** A unit's ids, old and new: how a change's or an item's links find the unit's own score. */
   ids?: string[];
+  /** A unit's code as the file is now: what names a config entry (configDocs). */
+  code?: string;
   result: Omit<Result, "score" | "matched" | "guess">;
 }
 
@@ -86,6 +88,7 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
         ...(s.fields ? { fields: [said, body] } : {}),
         weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1),
         ids: u.ids,
+        code,
         result: {
           kind: "unit",
           id: u.ids[0]!,
@@ -95,6 +98,50 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
           ...(u.test ? { test: true as const } : {}),
         },
       });
+    }
+  }
+  return docs;
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The config as documents (measured, 2026-11-23: a question answered by a rule in rules.json found nothing, since the
+ * code applying it is generic): each rule (its id, what it says and its checks' words), pattern and list (name and
+ * what), and each setting that has a `what` (an extension's), carrying the code that names it. Only compound names
+ * (with a dot or an underscore: a rule id like docs_current, a pattern like skills.commit_or_pr, a check's field like
+ * requires_skill, a setting like test_weight) are looked for in the code: plain words would tie half of it.
+ */
+function configDocs(c: Config, units: Doc[]): Doc[] {
+  const docs: Doc[] = [];
+  const tied = (names: string[]): Link[] => {
+    const compound = [...new Set(names.filter((n) => /[._]/.test(n)))];
+    if (!compound.length) return [];
+    const re = new RegExp(`(?<![\\w$])(?:${compound.map(escape).join("|")})(?![\\w$])`);
+    return units.filter((u) => u.code && re.test(u.code)).map((u) => ({ id: u.result.id, where: u.result.where.replace(/ \(lines \d+-\d+\)$/, "") }));
+  };
+  const add = (id: string, where: string, text: string, words: string, names: string[]) => {
+    const links = tied(names);
+    docs.push({ stems: tokens(c, `${words}\n${text}`), weight: 1, result: { kind: "config", id, where, text, ...(links.length ? { links } : {}) } });
+  };
+  const PLAIN = new Set(["what", "tools", "action"]);
+  for (const r of c.rules.rules) {
+    if (r.enabled === false) continue;
+    const checks = r.checks ?? [];
+    const names = [r.id, ...((r as { patterns?: string[] }).patterns ?? []), ...((r as { lists?: string[] }).lists ?? [])];
+    for (const ch of checks) for (const [k, v] of Object.entries(ch)) if (!PLAIN.has(k)) names.push(k, ...(typeof v === "string" ? [v] : []));
+    add(`rule ${r.id}`, "rules.json", r.what, [r.id, ...checks.map((ch) => ch.what ?? "")].join("\n"), names);
+  }
+  for (const [name, p] of Object.entries(c.rules.patterns)) add(`pattern ${name}`, "rules.json", p.what, name, [name]);
+  for (const [name, l] of Object.entries(c.rules.lists)) {
+    const what = (l as { what?: unknown }).what;
+    if (typeof what === "string") add(`list ${name}`, "rules.json", what, name, [name]);
+  }
+  for (const [group, value] of Object.entries(c.settings as unknown as Record<string, unknown>)) {
+    const what = (value as { what?: unknown } | null)?.what;
+    if (!what || typeof what !== "object") continue;
+    for (const [key, text] of Object.entries(what as Record<string, unknown>)) {
+      if (typeof text === "string") add(`setting ${group}.${key}`, "settings.json", text, `${group} ${key}`, [key, `${group}.${key}`]);
     }
   }
   return docs;
@@ -192,7 +239,8 @@ export const logGuess = (root: string, line: object) => log(root, { at: new Date
 export function search(c: Config, root: string, project: string, question: string): Result[] {
   const s = settings(c);
   const asked = terms(c, question);
-  const docs = [...unitDocs(c, root, project), ...itemDocs(c, root), ...changeDocs(c, root), ...commitDocs(c, root)];
+  const units = unitDocs(c, root, project);
+  const docs = [...units, ...configDocs(c, units), ...itemDocs(c, root), ...changeDocs(c, root), ...commitDocs(c, root)];
   const index = new Bm25(s.k1, s.b);
   for (const d of docs) (d.fields ? index.addFields(d.fields) : index.add(d.stems));
   const scores = docs.map((d, i) => index.score(i, asked.keys()) * d.weight);
@@ -215,9 +263,11 @@ export function search(c: Config, root: string, project: string, question: strin
   // Code first (`meaning.candidates` units), then the changes, decisions and commits, then the rest of the code: a merge
   // recorded as one change carries a pull request's whole text and dozens of units, and outranked the unit doing the
   // work (measured, 2026-11-23).
+  // The config next: a rule can be the answer, with the code that applies it.
   const code = results.filter((r) => r.kind === "unit");
-  const records = results.filter((r) => r.kind !== "unit");
-  const ordered = [...code.slice(0, s.candidates), ...records, ...code.slice(s.candidates)];
+  const config = results.filter((r) => r.kind === "config");
+  const records = results.filter((r) => r.kind !== "unit" && r.kind !== "config");
+  const ordered = [...code.slice(0, s.candidates), ...config, ...records, ...code.slice(s.candidates)];
   log(root, { at: new Date().toISOString(), type: "search", question, results: ordered.length });
   return ordered;
 }

@@ -137,7 +137,8 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     the answer JSON keyed by unit and each entry checked; kept in `meaning/descriptions.json` by code id with the blob
     of the file it was written from, so a file that changed is described again. A unit left out or garbled waits; a
     failed call stops the build, and its file comes after the others next time; one build at a time (`meaning/lock`).
-    Search is BM25 (`meaning.k1`, `meaning.b`) over one index: units (name, path, description, the identifiers in
+    Search is BM25 (`meaning.k1`, `meaning.b`) over one index: the config's rules, patterns, lists and described
+    settings (each with the code that names its compound names), units (name, path, description, the identifiers in
     the code as the file is now), every bucket item the reading pass fills (text, quote, reason; carrying the code its
     recorded links tie it to), recorded changes (action, input, files, identifiers on added and removed lines;
     carrying their units) and linked commits (subject, files). Words are split by identifier and case, lowercased,
@@ -150,8 +151,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     the other units, then a whole file or gone code). Every result says `guess: true`. Code comes first:
     `meaning.candidates` (15) units, then the changes, decisions and commits, then the rest of the code.
     `sieve find "<question>" [--all]` prints the code (each unit with its first line, description and other names)
-    and asks the agent running it to pick the one that does the work, then up to `meaning.show` of the records under
-    "Background" (`--all` prints every result), each with the words that matched; finding nothing is said to be no evidence that nothing exists. Before an Edit, MultiEdit, Write or
+    and asks the agent running it to pick the one that does the work, then up to `meaning.show` config entries under
+    "Config" (each with the code that names it) and up to `meaning.show` records under "Background" (`--all` prints
+    every result), each with the words that matched; finding nothing is said to be no evidence that nothing exists. Before an Edit, MultiEdit, Write or
     NotebookEdit, only for a touched unit SemAtlas's exact links give nothing for (on the unit, its parents, or an
     ambiguous id it may be; a link on the file alone doesn't count, since on this repo's records 38 of 93 files holding
     units carry one, often from unrelated work), the items of
