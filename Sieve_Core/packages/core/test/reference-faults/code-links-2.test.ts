@@ -481,14 +481,20 @@ describe("links from code to what governed it", () => {
 
   // Came out: after the owner confirmed taking the cache back out, another session editing alpha is still told alpha
   // "carries approved work: Cache alpha's result ... Keep to it", unmarked.
-  it("Appendix B (supersession): an approval the owner later reversed isn't brought in as approved work to keep to", async () => {
+  // Still present (lead's review of #456, 2026-11-23): the before-edit context now adds "no later status is on record,
+  // check before keeping to it" to every link, which matched the old assertion's words without knowing of the reversal.
+  // A note shown on every link is no mechanism. The reversal is in the owner's confirmed read-back; until something ties
+  // it to the earlier item (group 10), the item isn't shown as reversed.
+  it.fails("Appendix B (supersession): an approval the owner later reversed isn't brought in as approved work to keep to", async () => {
     await confirm(["Cache alpha's result"]);
     said(["agent", "Item 1: the cache."]);
     await edit("e1", "src/a.ts", () => change("src/a.ts", "  return scaled - 1;", "  cache.set(n, scaled - 1);\n  return scaled - 1;"));
     await commit("c1", "cache alpha (item 1)");
     await owner("Actually no cache in alpha after all.");
     await confirm(["Take the cache back out of alpha: caching alpha is dropped"]);
-    const out = context(await beforeEdit("x1", "src/a.ts", "const scaled = shifted * 3;"));    expect(!out.includes("Cache alpha's result") || /reversed|dropped|superseded|withdrawn|replaced/i.test(out.split("Cache alpha's result")[1] ?? "")).toBe(true);
+    const out = context(await beforeEdit("x1", "src/a.ts", "const scaled = shifted * 3;"));
+    const after = (out.split("Cache alpha's result")[1] ?? "").replace(/no later status is on record[^.\n]*/gi, "");
+    expect(!out.includes("Cache alpha's result") || /reversed|dropped|superseded|withdrawn|replaced/i.test(after)).toBe(true);
   });
 
   // Came out: e1, made before any read-back existed, is tied to item 1 by the commit (how "commit"), with no note that
