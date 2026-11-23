@@ -29,7 +29,7 @@ import { run } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText, lastReply } from "../transcript.js";
 import { namedReasons, readChanges, readLinks, samePlace, undoes, type Change } from "./changes.js";
-import { commandDir } from "./rulecheck.js";
+import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
   /** What the scope is, for the report: "pull request 447", "this session since 2026-11-23T18:00". */
@@ -185,7 +185,7 @@ export function checkRecords(config: Config, root: string, scope: Scope): Report
     if (refs && c.units?.length) {
       withCode++;
       if (refs.has(c.id)) linkedCode++;
-      else if (reasoned) problems.push(`change ${c.id} (${filesOf(c)}) touched code, but SemAtlas has no link for it`);
+      else if (reasoned) problems.push(`change ${c.id} (${filesOf(c)}) has SemAtlas ids, but no link to its reason`);
     } else if (refs && c.units_note && reasoned) {
       problems.push(`change ${c.id} (${filesOf(c)}) has no code ids, so SemAtlas couldn't link it: ${c.units_note}`);
     }
@@ -213,7 +213,8 @@ export function checkRecords(config: Config, root: string, scope: Scope): Report
 /** The report as lines for the owner or the agent. */
 export function reportLines(report: Report): string[] {
   const n = report.counts;
-  const head = `Records of ${report.label}: ${report.clean ? "clean" : `${report.problems.length} problem${report.problems.length === 1 ? "" : "s"}`}. ${n.committed} committed change${n.committed === 1 ? "" : "s"}, ${n.with_reason} with a reason; ${n.with_code} touched code, ${n.code_linked} linked in SemAtlas; ${n.unrecorded} commit${n.unrecorded === 1 ? "" : "s"} with no record; ${n.uncommitted} file${n.uncommitted === 1 ? "" : "s"} uncommitted; ${n.outside} committed outside a recorded commit.`;
+  // with_code counts changes SemAtlas took ids for: code units, or a whole file (a document has a file id too).
+  const head = `Records of ${report.label}: ${report.clean ? "clean" : `${report.problems.length} problem${report.problems.length === 1 ? "" : "s"}`}. ${n.committed} committed change${n.committed === 1 ? "" : "s"}, ${n.with_reason} with a reason; ${n.with_code} with SemAtlas ids, ${n.code_linked} of them linked; ${n.unrecorded} commit${n.unrecorded === 1 ? "" : "s"} with no record; ${n.uncommitted} file${n.uncommitted === 1 ? "" : "s"} uncommitted; ${n.outside} committed outside a recorded commit.`;
   return [head, ...report.problems.map((p) => `- ${p}`)];
 }
 
@@ -248,6 +249,31 @@ export function prCommits(dir: string, number: string | null): string[] | null {
   return null;
 }
 
+/** gh pr merge's options that take a value (gh pr merge --help): the value isn't the pull request. */
+const MERGE_VALUE_OPTIONS = new Set(["-b", "--body", "-F", "--body-file", "-t", "--subject", "-A", "--author-email", "--match-head-commit"]);
+
+/**
+ * The pull request a gh pr merge command names (a number, a URL or a branch), or null when it names none (gh then
+ * takes the current branch's). The first argument after "merge" that isn't an option, an option's value, a
+ * redirection or quoted text. Found live, 2026-11-23: "2>&1" was read as pull request 2.
+ */
+export function prTarget(command: string): string | null {
+  const masked = maskQuoted(command);
+  const at = /\bgh\s+pr\s+merge\b/.exec(masked);
+  if (!at) return null;
+  const words = masked.slice(at.index + at[0].length).split(/[;&|\n]/)[0]?.trim().split(/\s+/).filter(Boolean) ?? [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i] as string;
+    if (w.startsWith("-")) {
+      if (MERGE_VALUE_OPTIONS.has(w)) i++;
+      continue;
+    }
+    if (/[<>"']/.test(w)) continue;
+    return w.replace(/^#(?=\d+$)/, "");
+  }
+  return null;
+}
+
 /** The session's uncommitted changes in a checkout that have no reason (since the rules went live). */
 function untiedHere(root: string, folder: string, project: string, checkout: string, since: string): Change[] {
   const session = basename(folder);
@@ -264,13 +290,13 @@ export function beforeTool(config: Config, project: string, root: string, folder
   const tool = String(input.tool_name ?? "");
   if (tool !== "Bash" && tool !== "PowerShell") return null;
   const command = String(((input.tool_input ?? {}) as Record<string, unknown>).command ?? "");
-  const commits = ruleOn(config, "reason_per_commit") && pattern(config, "changes.git_commit").test(command);
-  const merges = ruleOn(config, "merge_when_clean") && pattern(config, "records.pr_merge").test(command);
+  // Only the command's own words, not quoted text or a heredoc; each in the folder it runs in.
+  const cwd = String(input.cwd ?? project);
+  const commits = ruleOn(config, "reason_per_commit") ? commandMatch(command, pattern(config, "changes.git_commit"), cwd) : null;
+  const merges = ruleOn(config, "merge_when_clean") ? commandMatch(command, pattern(config, "records.pr_merge"), cwd) : null;
   if (!commits && !merges) return null;
-  const dir = commandDir(command, String(input.cwd ?? project));
-  const checkout = checkoutFor(project, dir);
   if (commits) {
-    const untied = untiedHere(root, folder, project, checkout.project, since);
+    const untied = untiedHere(root, folder, project, checkoutFor(project, commits.dir).project, since);
     if (untied.length) {
       const said = `${command}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
       if (!namedReasons(config, root, folder, said).items.length) {
@@ -284,7 +310,9 @@ export function beforeTool(config: Config, project: string, root: string, folder
     }
   }
   if (merges) {
-    const number = /\bgh\s+pr\s+merge\s+(?:[^\n;&|]*?\s)?#?(\d+)\b/.exec(command)?.[1] ?? null;
+    const number = prTarget(command.slice(merges.index));
+    const dir = merges.dir;
+    const checkout = checkoutFor(project, dir);
     const shas = prCommits(dir, number);
     if (!shas) {
       return "Sieve stopped this merge (merge_when_clean): it couldn't tell which commits the pull request carries (gh couldn't say, and the checkout has none its default branch lacks). Run the merge from the pull request's checkout, or name the pull request's number. If the rule is wrong here, ask the owner.";

@@ -113,6 +113,29 @@ export function commandDir(command: string, cwd: string): string {
 }
 
 /**
+ * The command with what it only quotes blanked out: heredoc and here-string bodies and quoted strings become spaces
+ * of the same length, so a match found in it is in the command's own words, at the same place as in the command.
+ * Found live, 2026-11-23: a commitment's quoted text naming "gh pr merge" was stopped as a merge.
+ */
+export function maskQuoted(command: string): string {
+  const blank = (s: string) => s.replace(/[^\n]/g, " ");
+  return command
+    .replace(/(<<-?\s*(['"]?)(\w+)\2[^\n]*\n)([\s\S]*?)(\n[ \t]*\3[ \t]*(?:\n|$))/g, (_m, head: string, _q, _tag, body: string, end: string) => head + blank(body) + end)
+    .replace(/(@(['"])\r?\n)([\s\S]*?)(\r?\n\2@)/g, (_m, head: string, _q, body: string, end: string) => head + blank(body) + end)
+    .replace(/"(?:[^"\\\n]|\\.)*"|'[^'\n]*'/g, (m) => `${m[0]}${blank(m.slice(1, -1))}${m[m.length - 1]}`);
+}
+
+/**
+ * Where a pattern matches in a command's own words (not in quotes or a heredoc), and the folder the command is in at
+ * that point (its cds before it, not after: found live, 2026-11-23, a commit in a worktree followed by a cd back went
+ * unrecorded). Null when it doesn't match.
+ */
+export function commandMatch(command: string, re: RegExp, cwd: string): { index: number; dir: string } | null {
+  const m = new RegExp(re.source, re.flags.replace("g", "")).exec(maskQuoted(command));
+  return m ? { index: m.index, dir: commandDir(command.slice(0, m.index), cwd) } : null;
+}
+
+/**
  * What a git repo's work has changed: every file that differs from its default branch (origin's HEAD, main or master,
  * else the branch's upstream), committed or not, and new files git doesn't ignore; paths from the repo's top. Null
  * outside a git repo.
