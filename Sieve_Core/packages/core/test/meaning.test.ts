@@ -169,6 +169,12 @@ describe("words", () => {
     expect(["cache", "caches", "cached", "caching"].map(stem)).toEqual(["cach", "cach", "cach", "cach"]);
     expect(["entries", "entry", "running", "passed", "is", "status"].map(stem)).toEqual(["entry", "entry", "run", "pass", "is", "status"]);
   });
+
+  // Found 2026-11-23 (q24, "ids that last"): the plural -s came off only words longer than three letters, so "ids" never
+  // met "id" in the code and its description.
+  it("takes the plural -s off three-letter words too, and leaves -ss, -us and -is alone", () => {
+    expect(["ids", "id", "ops", "pss", "bus", "his"].map(stem)).toEqual(["id", "id", "op", "pss", "bus", "his"]);
+  });
 });
 
 describe("descriptions", () => {

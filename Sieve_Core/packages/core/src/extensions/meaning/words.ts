@@ -56,7 +56,8 @@ function undouble(s: string): string {
 export function stem(word: string): string {
   let s = word;
   if (s.length > 4 && s.endsWith("ies")) s = `${s.slice(0, -3)}y`;
-  else if (s.length > 3 && s.endsWith("s") && !/(?:ss|us|is)$/.test(s)) s = s.slice(0, -1);
+  // Three letters too: "ids" must meet "id" (found 2026-11-23).
+  else if (s.length >= 3 && s.endsWith("s") && !/(?:ss|us|is)$/.test(s)) s = s.slice(0, -1);
   if (s.length > 4 && s.endsWith("ing")) s = undouble(s.slice(0, -3));
   else if (s.length > 3 && s.endsWith("ed")) s = undouble(s.slice(0, -2));
   if (s.length > 3 && s.endsWith("e")) s = s.slice(0, -1);
