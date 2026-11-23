@@ -32,7 +32,7 @@ import type { RendererView } from './renderers'
 import { said as catalogue } from './words'
 import { failure as fault } from './words'
 import { runOperation } from './map-operations'
-import { along, amountText, dateWords, limitOf, shortAmount, shortAmountText, type LimitDefinition } from './platform-limits'
+import { along, amountText, dateWords, limitOf, shortAmount, type LimitDefinition } from './platform-limits'
 import { capsuleTitle } from './rename'
 
 // Whether the person can keep their own value for the setting: 'personal' when they can, otherwise why not.
@@ -492,7 +492,7 @@ function LimitRow({ v, field }: { v: RendererView; field: BoundSetting }) {
   useEffect(() => { if (held !== undefined && field.value === held) edits.release(field.field) }, [held, field.value])
   const top = value >= limit.max
   // The line's narrow columns take the short form; the title, the open row and every message write the exact value.
-  const [num, unit] = shortAmount(limit, value, locale, say)
+  const [num, unit] = shortAmount(limit, value, locale, say), [maxNum, maxUnit] = shortAmount(limit, limit.max, locale, say)
   const written = (n: number) => amountText(limit, n, locale, say)
   const kind = limit.evidence.kind
   const who = say(world ? 'cas.limit.world' : 'cas.limit.default')
@@ -550,7 +550,7 @@ function LimitRow({ v, field }: { v: RendererView; field: BoundSetting }) {
       <span className="limit-track" aria-hidden="true"><i className="limit-rail" /><i className="limit-fill" style={{ width: `${along(limit, value)}%` }} />
         <i className="limit-cap" />{world && <i className="limit-default" style={{ left: `${along(limit, limit.default)}%` }} />}
         <i className="limit-knob" style={{ left: `${along(limit, value)}%` }} /></span>
-      <span className="limit-max">{top && STOP}{shortAmountText(limit, limit.max, locale, say)}</span>
+      <span className="limit-max">{top && STOP}<span><span data-filled="">{maxNum}</span>{maxUnit && <>{' '}<span data-word="">{maxUnit}</span></>}</span></span>
       <span className="limit-chip" {...v.part('provenance_tag')}>{EVIDENCE_GLYPH[kind]}{evidence}</span>
     </button>
     {open && <div className="limit-edit">
