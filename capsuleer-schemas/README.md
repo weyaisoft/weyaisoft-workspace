@@ -342,7 +342,8 @@ for that capsule's type, a toggle on a setting that isn't on/off, a picker on on
 scope the setting doesn't allow, or a part the capsule doesn't have. It follows linked groups all the way through,
 and refuses links that loop (A opens B opens A) or point at something that isn't a menu. Nesting has no depth of its own:
 submenus written in place are bounded by the 64-level JSON nesting every document has, and linked menus end where a link would
-loop (REQ-0010 step 7 removed the six-level cap, which protected nothing).
+loop. capc walks each linked menu once and the app builds a linked menu only when it is reached, so menus linked by two
+paths don't multiply the work (issue 1011; that work is what the six-level cap REQ-0010 step 7 removed had bounded).
 
 ## Interaction state machines
 

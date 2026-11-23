@@ -396,6 +396,25 @@ test('a linked menu capsule opens as a submenu with its own items, named by its 
   expect(item(sub, 'Move').getAttribute('aria-haspopup')).toBe('menu')
 })
 
+// Issue 1011: thirty linked menus, each linking twice to the next, are 2^30 paths. The menu opens at once, because a
+// linked menu's level is built only when it is reached, and the next link still opens.
+test('menus linked by two paths open without building every path', () => {
+  const link = (id: string) => ({ kind: 'menu', menu: id })
+  const image = fixture(capsules => {
+    capsules['menus.default'] = menu('menus.default', [link('chain.0')])
+    for (let i = 0; i < 30; i++) capsules[`chain.${i}`] = menu(`chain.${i}`, [link(`chain.${i + 1}`), link(`chain.${i + 1}`)])
+    capsules['chain.30'] = menu('chain.30', [action('help')])
+  })
+  for (let i = 0; i <= 30; i++) image.text['en-GB'][`capsule.chain.${i}.title`] = { text: `Title chain.${i}` }
+  const { at } = draw(image)
+  rightClick(at('panel'))
+  const top = only()
+  act(() => item(top, 'Title chain.0').focus())
+  press('ArrowRight')
+  const sub = menus().find(m => m !== top)!
+  expect(items(sub).map(i => i.textContent)).toEqual(['Back', 'Title chain.1', 'Title chain.1'])
+})
+
 // Ticket 2287: every submenu draws Back first, labelled by cas.menu.back; Enter or Space leaves it for the entry that
 // opened it, exactly as ArrowLeft does (REQ-0032). The demo image has no cas.menu.back entry, so this also proves the
 // fallback an image built before the key keeps.

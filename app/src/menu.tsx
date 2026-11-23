@@ -111,9 +111,10 @@ export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<str
 type Item = Record<string, unknown>
 const items = (value: unknown): Item[] => object(value) && Array.isArray(value.items) ? value.items.filter(object) : []
 
-// Builds a menu capsule's level, and its submenus with it, for the capsule whose menu it is. A label comes from the
-// item's own label_key, else the catalogue's name for what it is: action.<name>.label, setting.<id>.label,
-// part.<name>, or a linked menu's title. Fold works where folding hides something; Help always does.
+// Builds a menu capsule's level, its inline submenus with it and its linked menus when read, for the capsule whose
+// menu it is. A label comes from the item's own label_key, else the catalogue's name for what it is:
+// action.<name>.label, setting.<id>.label, part.<name>, or a linked menu's title. Fold works where folding hides
+// something; Help always does.
 interface Acts {
   run: (action: string) => void; folds: boolean; places?: Place[]; moveReason?: string; place: (target: string) => void
   steps: Step[]; reorder: (step: Step) => void; swaps: Swap[]; swap: (swap: Swap) => void
@@ -162,8 +163,13 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
         const label = own ? word(own) : capsuleLabel(image, locale, id)
         // A link back into a menu already open isn't followed, so linked menus end where they would loop.
         if (path.includes(id)) return { label, reason }
-        return { label, submenu: level(image, locale, id, capsuleLabel(image, locale, id),
-          items(setting(linked, 'content.menu.items')), act, [...path, id]) }
+        // A linked menu's level is built when it is first read, so menus linked by two paths aren't built once per path
+        // up front (issue 1011).
+        let built: Level | undefined
+        return { label, get submenu() {
+          return built ??= level(image, locale, id, capsuleLabel(image, locale, id),
+            items(setting(linked, 'content.menu.items')), act, [...path, id])
+        } }
       }
       default: throw fault('cas.menu.kind', { kind: String(item.kind) })
     }
