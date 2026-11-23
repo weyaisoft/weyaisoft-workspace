@@ -355,6 +355,40 @@ describe("search", () => {
     expect(all.slice(all.indexOf("item")).includes("unit")).toBe(false);
   });
 
+  // Measured, 2026-11-23 (q05): a long function's code drowned its description, so a short one whose code held a few of
+  // the words ranked above it. Its name and description are now one field and its code another, each against its own
+  // average length (BM25F), so a long body no longer dilutes what the description says.
+  it("scores a unit's name and description apart from its code, by the setting fields", async () => {
+    const body = Array.from({ length: 80 }, (_, n) => `  const step${n} = rows.length + ${n};`);
+    write(
+      "src/pass.ts",
+      [
+        "export function fileTurn(rows: string[]): number {",
+        ...body,
+        "  return rows.length;",
+        "}",
+        "",
+        "export function bucketNames(): string[] {",
+        '  return ["goals", "decisions", "tasks"];',
+        "}",
+        "",
+      ].join("\n"),
+    );
+    git("add", "-A");
+    git("commit", "-q", "-m", "pass");
+    rmSync(join(root(), "atlas"), { recursive: true, force: true });
+    answers["src/pass.ts"] = (keys) =>
+      Object.fromEntries(
+        keys.map((k) => [k, k === "fileTurn" ? { does: "Sorts what was said in a turn into goals, decisions and tasks.", names: [], questions: [] } : { does: "Gives a list of names.", names: [], questions: [] }]),
+      );
+    await startBg();
+    const first = () => find("sort what was said in a turn into goals decisions tasks").filter((r) => r.kind === "unit")[0]!.where.split(" ")[0];
+    settings({ meaning: { fields: false } });
+    expect(first()).toBe("src/pass.ts::bucketNames");
+    settings();
+    expect(first()).toBe("src/pass.ts::fileTurn");
+  });
+
   it("marks every result as a guess", () => {
     bucket("decisions", [item("d-cccc3333", "Expire old entries")]);
     const all = find("expire old entries lookups");

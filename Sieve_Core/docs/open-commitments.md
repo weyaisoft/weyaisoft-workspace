@@ -560,7 +560,13 @@
             lists picked it first for 22/24 and 30/30 (the batch model rewriting and picking, tried in scratch, gave
             the same 22 and 30 with two extra calls per search, so it wasn't built). Its misses: q21's answer is a
             rule in `rules.json`, which search doesn't read, and q24 needs "ids" to match "id" (the stemmer leaves
-            three-letter plurals) and "approved" to match "confirmed". Not done: the chain filled for past work; descriptions of units in other checkouts (git
+            three-letter plurals) and "approved" to match "confirmed". The stemmer fault was fixed the same day (#444:
+            second set right first 24/30). Description scored apart from code (owner approved, 2026-11-23, item 1;
+            `meaning.fields`, BM25F with a field for name, path and description and one for code, each against its own
+            average length): of the questions whose rank moved, 10 rose (q10 and q22 by four places, q05 by two) and 3
+            fell (q09 from first to second, q02 by one, q24 by three) on the first set; on the second, 3 rose and none
+            fell. Right first 10/24 (was 11) and 25/30 (was 24); the right unit in the printed code still 22/24 and
+            30/30, so what the agent picks from is unchanged. Not done: the chain filled for past work; descriptions of units in other checkouts (git
             worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a

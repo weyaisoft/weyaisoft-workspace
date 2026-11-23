@@ -141,7 +141,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     the code as the file is now), every bucket item the reading pass fills (text, quote, reason; carrying the code its
     recorded links tie it to), recorded changes (action, input, files, identifiers on added and removed lines;
     carrying their units) and linked commits (subject, files). Words are split by identifier and case, lowercased,
-    common words dropped (`meaning.stopwords`) and lightly stemmed. Test code's score is multiplied by
+    common words dropped (`meaning.stopwords`) and lightly stemmed. A unit's name, path and description are scored
+    apart from its code, each against its own average length (`meaning.fields`, BM25F), so a long body doesn't dilute
+    its description. Test code's score is multiplied by
     `meaning.test_weight` (0.5: the reference's C10 named a test as the work), and a definition's (a unit of
     `meaning.definition_kinds`: a type, an interface, a constant) by `meaning.definition_weight` (0.5), so the function
     that does the work ranks first. A change or an item lists the code it links to best first for the question (then
