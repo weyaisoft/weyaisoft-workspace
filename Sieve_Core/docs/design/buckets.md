@@ -117,6 +117,31 @@ model's answer as a single item, replaced on each pass.)
 **Does not belong:** how things stood earlier in the session. That history stays in the other buckets.
 **Example of the evidence it draws on:** "PR 200 is merged and installed on Ubuntu."
 
+## Who said it (as built, 2026-11-23)
+
+Only the owner's own words count as the owner's. Claude Code writes much more than the owner's messages as "user"
+entries, so the reading pass (`packages/core/src/author.ts`, `reading.ts`) tells every segment's writer apart, by the
+transcript's structure first (`isMeta`, `isCompactSummary`, `isSidechain`, `origin.kind`, attachment types) and by the
+patterns in `rules.json` where the structure says nothing (`author.*`, `readback.not_owner`, each with its examples):
+
+| Segment | Writer | Read as |
+|---|---|---|
+| `[O1]` … | the owner | the owner's words; the Claude app's context blocks taken out |
+| `[A1]` … | the agent | the agent's words, even when they say what the owner asked or decided |
+| `[R1]` … | another agent or session relayed into the owner's channel (Claude Code's peer, coordinator and plugin messages; T3's "From <name>: …", "From the <name> lead/thread/agent …", delegate results and briefs) | labelled relayed, never the owner's |
+| `[P1]` … | text the owner pasted (the app's `<pasted_content>` block, quoted lines, what follows "X sent me:") | labelled pasted, never the owner's own words |
+| (set aside) | Claude Code itself: the continuation summary, meta entries, task notices, command output | counted by kind in `reading.jsonl`, not read |
+
+Every item carries `author` (who wrote the words it came from). A decision in the agent's words that the owner had
+left to the agent ("your call", `reading.delegates`) carries `delegation`, the owner's words that handed it over: the
+reader's own citation when its words are the owner's, else the nearest such owner sentence before it. A relayed or
+pasted message can't settle the owner's decisions or goals. The brief lists each section's items by writer, under
+their own headings ("the owner's", "the agent's own, not the owner's", relayed, pasted, and "author not recorded" for
+items filed before authors were kept: an agent's words were always the agent's, the rest may have been anyone's), each
+line with its session and the date it was said. Entry kinds the reader doesn't know (`transcript.kinds` in
+`rules.json`, every kind seen in this PC's transcripts) are counted as unrecognised, reported in `reading.jsonl` and by
+`sieve check`, and never read as anyone's words.
+
 ## When one passage fits two buckets
 
 A passage is stored once per bucket it belongs in, and the entries link to each other.

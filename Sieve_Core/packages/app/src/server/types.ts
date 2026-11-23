@@ -10,6 +10,8 @@ export interface Item {
   history?: { at: string; status: string; session: string; quote?: string }[];
   /** Answered, superseded, rejected, completed or dropped: left out of the brief. */
   settled: boolean;
+  /** Who wrote the words it was filed from, as the brief says it ("the owner's", "author not recorded" …). */
+  author?: string;
 }
 
 export interface BucketView {

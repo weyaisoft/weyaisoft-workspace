@@ -3,7 +3,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve test`: run every pattern's and list's examples over the merged layers (core, user, repo).
 - `sieve install`: write Claude Code's hooks for the project from `hooks.json`, and the skills Sieve ships into
   `.claude/skills`.
-- `sieve check`: validate every file in every layer.
+- `sieve check`: validate every file in every layer, and warn of transcript entries of kinds the reader doesn't know
+  (counted in the reading log, never read; `transcript.kinds` in `rules.json`).
 - `sieve check --records [--since <time> | --pr <number>]`: whether the recorded work is clean: every committed change
   has a reason (an approved item or an open commitment) and SemAtlas's links, every commit its record, nothing is left
   uncommitted or committed outside a recorded call. Exits 1 when it isn't.

@@ -65,7 +65,7 @@ const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
   "  sieve test      run every pattern's and list's examples, in every layer",
   "  sieve install   write Claude Code's hooks for this project from hooks.json, and the skills Sieve ships into .claude/skills",
-  "  sieve check     validate every file in every layer",
+  "  sieve check     validate every file in every layer, and warn of transcript entries of kinds the reader doesn't know",
   "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted (exit 1 when not)",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
   "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment)",
