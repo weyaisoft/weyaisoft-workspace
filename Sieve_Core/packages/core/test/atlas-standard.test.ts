@@ -142,6 +142,19 @@ describe("versioned schemas", () => {
     ]);
   });
 
+  it("after migrating, code recorded changes touched before lines were kept isn't called written outside recorded sessions", async () => {
+    await call("e1", "src/a.ts", () => write("src/a.ts", read("src/a.ts").replace("upper.trim()", "upper.trimEnd()")));
+    const m = JSON.parse(readFileSync(join(root(), "atlas", "map.json"), "utf8")) as Record<string, unknown>;
+    delete m.lines;
+    delete m.lines_since;
+    m.schema = "sieve-atlas/1";
+    writeFileSync(join(root(), "atlas", "map.json"), JSON.stringify(m));
+    await new Promise((r) => setTimeout(r, 5));
+    const { text } = await sieve("governs", "beta");
+    expect(text).toMatch(/Its lines: none by a recorded change; 5 not written by a recorded change since Sieve began keeping lines \([^)]+\); before that, recorded change e1 touched it, tied to no item/);
+    expect(text).not.toMatch(/written outside recorded sessions/);
+  });
+
   it("refuses links that don't fit their schema, saying what is wrong, and never writes over them", () => {
     mkdirSync(join(root(), "atlas"), { recursive: true });
     const bad = JSON.stringify({ schema: LINKS_SCHEMA, ids: { abc: [{ item: 3, change: "e1", at: "t" }] } });

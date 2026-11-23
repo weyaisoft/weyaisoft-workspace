@@ -263,13 +263,17 @@ interface Context {
   map: AtlasMap;
   links: Record<string, Link[]>;
   changes: Map<string, Change>;
+  /** The recorded changes that touched each code id (the change record's units). */
+  touched: Map<string, string[]>;
   items: Map<string, ItemInfo>;
   statuses: Map<string, { id: string; status: string }[]>;
 }
 
 function context(config: Config, root: string, map: AtlasMap, here: string): Context {
   const all = readChanges(root);
-  return { config, map, links: liveLinks(root, here, all), changes: new Map(all.map((c) => [c.id, c])), items: itemsById(config, root, all), statuses: statusesById(root) };
+  const touched = new Map<string, string[]>();
+  for (const c of all) for (const u of c.units ?? []) touched.set(u.id, [...(touched.get(u.id) ?? []), c.id]);
+  return { config, map, links: liveLinks(root, here, all), changes: new Map(all.map((c) => [c.id, c])), touched, items: itemsById(config, root, all), statuses: statusesById(root) };
 }
 
 interface Said {
@@ -336,15 +340,25 @@ function describe(ctx: Context, id: string, what: { kind: string; name: string; 
   }
 }
 
+/**
+ * Lines no recorded change wrote since the map began keeping lines (its `lines_since`), in words: written outside
+ * recorded sessions, or, when recorded changes touched the unit before lines were kept, possibly by those.
+ */
+function outsideWords(ctx: Context, id: string): string {
+  const before = (ctx.touched.get(id) ?? []).filter((c) => (ctx.changes.get(c)?.at ?? "") < ctx.map.lines_since);
+  if (!before.length) return "written outside recorded sessions (before Sieve's records, or by someone else)";
+  return `not written by a recorded change since Sieve began keeping lines (${ctx.map.lines_since}); before that, recorded change${before.length === 1 ? "" : "s"} ${before.join(", ")} touched it, tied to no item`;
+}
+
 /** For a unit with no link: whether its code was written in recorded sessions, in words; null when nothing is unknown. */
 function provenance(ctx: Context, id: string, what: { kind: string; name: string }): string | null {
   const got = origins(ctx.map, id);
   if (!got || !got.lines) return null;
   const outside = got.origins.get("") ?? 0;
   const recorded = [...got.origins.keys()].filter(Boolean);
-  if (outside === got.lines) return `- ${label(what)} [id ${id}]: no recorded item governs it, and what does is unknown: its code was written outside recorded sessions (before Sieve's records, or by someone else).`;
+  if (outside === got.lines) return `- ${label(what)} [id ${id}]: no recorded item governs it, and what does is unknown: its code was ${outsideWords(ctx, id)}.`;
   const parts = [`${recorded.length === 1 ? "recorded change" : "recorded changes"} ${recorded.join(", ")} wrote ${got.lines - outside} of its ${got.lines} lines, tied to no item`];
-  if (outside) parts.push(`the other ${outside} were written outside recorded sessions, so what governs them is unknown`);
+  if (outside) parts.push(`the other ${outside} were ${outsideWords(ctx, id)}, so what governs them is unknown`);
   return `- ${label(what)} [id ${id}]: no recorded item governs it: ${parts.join("; ")}.`;
 }
 
@@ -425,7 +439,8 @@ export function governs(config: Config, project: string, root: string, map: Atla
     const entry = map.ids[t.id] as Entry;
     const said: Said = { current: [], history: [], currentItems: new Set(), unknownStatus: new Set(), keys: [] };
     describe(ctx, t.id, t, t.region, new Set(), said);
-    lines.push(`${label(t)} [id ${t.id}]${entry.status === "unit" ? ` in ${entry.path}, lines ${entry.span[0]}-${entry.span[1]}` : ` (${entry.status})`}:`);
+    const place = entry.status !== "unit" ? ` (${entry.status})` : entry.kind === "file" ? "" : ` in ${entry.path}, lines ${entry.span[0]}-${entry.span[1]}`;
+    lines.push(`${label(t)} [id ${t.id}]${place}:`);
     if (said.current.length) lines.push("  Carries approved work:", ...said.current.map((l) => `  ${l}`));
     if (said.history.length) lines.push("  History:", ...said.history.map((l) => `  ${l}`));
     if (!said.current.length && !said.history.length) lines.push(`  No recorded item is linked to it${t.kind === "file" ? " (the file's own lines outside its units)" : ""}.`);
@@ -434,7 +449,7 @@ export function governs(config: Config, project: string, root: string, map: Atla
       const outside = got.origins.get("") ?? 0;
       const recorded = [...got.origins.entries()].filter(([k]) => k);
       lines.push(
-        `  Its lines: ${recorded.map(([k, n]) => `${n} by recorded change ${k}`).join(", ") || "none by a recorded change"}${outside ? `; ${outside} written outside recorded sessions (unknown what governs them)` : ""}.`,
+        `  Its lines: ${recorded.map(([k, n]) => `${n} by recorded change ${k}`).join(", ") || "none by a recorded change"}${outside ? `; ${outside} ${outsideWords(ctx, t.id)} (unknown what governs them)` : ""}.`,
       );
     }
     if (said.unknownStatus.size) lines.push(`  No later status is on record for ${[...said.unknownStatus].join(", ")}: whether the owner has since dropped or replaced it is unknown.`);

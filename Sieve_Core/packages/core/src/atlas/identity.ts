@@ -182,10 +182,35 @@ const STEP_WHY: Record<string, string> = {
  * change whose (path, name) isn't in it are new. `replaced(path)` says whether the file at the path had its old
  * content moved whole to another path while new content took its place (the owner's D1).
  */
+/**
+ * Per step (one `after` map and its `known` set), worked out once for all the units the step resolves: the new units,
+ * and each file's units by name. Measured on django, 1,000 commits: without it every unit rescanned its whole file.
+ */
+const perStep = new WeakMap<Map<string, Unit[]>, { known: Set<string>; fresh: Found[]; byName: Map<string, Map<string, Unit[]>> }>();
+
+function stepOf(after: Map<string, Unit[]>, known: Set<string>): { fresh: Found[]; byName: Map<string, Map<string, Unit[]>> } {
+  const seen = perStep.get(after);
+  if (seen && seen.known === known) return seen;
+  const fresh: Found[] = [];
+  const byName = new Map<string, Map<string, Unit[]>>();
+  for (const [path, units] of after) {
+    const names = new Map<string, Unit[]>();
+    for (const unit of units) {
+      if (!known.has(key(path, unit.name))) fresh.push({ path, unit });
+      const same = names.get(unit.name);
+      if (same) same.push(unit);
+      else names.set(unit.name, [unit]);
+    }
+    byName.set(path, names);
+  }
+  const got = { known, fresh, byName };
+  perStep.set(after, got);
+  return got;
+}
+
 export function resolve(stored: Stored, known: Set<string>, after: Map<string, Unit[]>, replaced: (path: string) => boolean): Answer {
   const { body } = stored;
-  const fresh: Found[] = [];
-  for (const [path, units] of after) for (const unit of units) if (!known.has(key(path, unit.name))) fresh.push({ path, unit });
+  const { fresh, byName } = stepOf(after, known);
   const repairs = fresh.filter(({ unit }) => (body.length >= MIN_BODY && same(unit.body, body)) || (unit.short === stored.short && share(body, unit) >= REPAIR));
 
   // In place: under the parent's new place when the parent continued, else at the stored path and name.
@@ -194,7 +219,7 @@ export function resolve(stored: Stored, known: Set<string>, after: Map<string, U
   places.push({ path: stored.path, name: stored.name });
   let cont: Found[] = [];
   for (const place of places) {
-    cont = (after.get(place.path) ?? []).filter((u) => u.name === place.name).map((unit) => ({ path: place.path, unit }));
+    cont = (byName.get(place.path)?.get(place.name) ?? []).map((unit) => ({ path: place.path, unit }));
     if (cont.length) break;
   }
   let how: "in_place" | "repair" | "renamed" = "in_place";

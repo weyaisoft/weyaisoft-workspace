@@ -390,9 +390,12 @@ export class AtlasGit implements Reads {
   }
 }
 
-/** Reads for stepping through many trees: their diffs and code texts fetched in one git call each, up front. */
+/**
+ * Reads for stepping through many trees: their diffs fetched in one git call up front; each step's code texts read when
+ * it runs (one git call per step that changed code), so only one step's texts are held at a time. Measured on django's
+ * last 1,000 commits: reading every step's texts up front peaked at 1 GB.
+ */
 class Prefetched implements Reads {
-  private cache = new Map<string, string | null>();
   constructor(
     private git: AtlasGit,
     private diffsByPair: Map<string, Raw[]>,
@@ -400,15 +403,8 @@ class Prefetched implements Reads {
   diff(from: string, to: string): Raw[] {
     return this.diffsByPair.get(`${from} ${to}`) ?? this.git.diff(from, to);
   }
-  prefetch(blobs: string[]): void {
-    for (const [k, v] of this.git.texts(blobs.filter((b) => !this.cache.has(b)))) this.cache.set(k, v);
-  }
   texts(blobs: string[]): Map<string, string | null> {
-    const missing = blobs.filter((b) => !this.cache.has(b));
-    if (missing.length) this.prefetch(missing);
-    const out = new Map<string, string | null>();
-    for (const b of blobs) if (this.cache.has(b)) out.set(b, this.cache.get(b) ?? null);
-    return out;
+    return this.git.texts(blobs);
   }
 }
 
@@ -513,7 +509,9 @@ function index(map: AtlasMap): Map<string, Located[]> {
   const out = new Map<string, Located[]>();
   for (const [id, entry] of Object.entries(map.ids)) {
     if (entry.status !== "unit") continue;
-    out.set(entry.path, [...(out.get(entry.path) ?? []), { id, entry }]);
+    const here = out.get(entry.path);
+    if (here) here.push({ id, entry });
+    else out.set(entry.path, [{ id, entry }]);
   }
   return out;
 }
@@ -526,16 +524,23 @@ export function fileId(map: AtlasMap, path: string): string | null {
 
 /** The ids of each unit parsed from a file, matched to the map's entries at its path: by name and span, else by name and order. */
 export function idsFor(map: AtlasMap, path: string, units: Unit[], at = index(map)): { unit: Unit; ids: string[] }[] {
-  const here = (at.get(path) ?? []).filter((l) => l.entry.kind !== "file");
+  // By name, so a file of thousands of units isn't scanned once per unit (measured on django: its test modules).
+  const byName = new Map<string, Located[]>();
+  for (const l of at.get(path) ?? []) {
+    if (l.entry.kind === "file") continue;
+    const same = byName.get(l.entry.name);
+    if (same) same.push(l);
+    else byName.set(l.entry.name, [l]);
+  }
   const used = new Set<string>();
   const out = units.map((unit) => {
-    const exact = here.filter((l) => l.entry.name === unit.name && l.entry.span[0] === unit.span[0] && l.entry.span[1] === unit.span[1]);
+    const exact = (byName.get(unit.name) ?? []).filter((l) => l.entry.span[0] === unit.span[0] && l.entry.span[1] === unit.span[1]);
     for (const l of exact) used.add(l.id);
     return { unit, ids: exact.map((l) => l.id) };
   });
   for (const item of out) {
     if (item.ids.length) continue;
-    const next = here.filter((l) => l.entry.name === item.unit.name && !used.has(l.id)).sort((a, b) => a.entry.span[0] - b.entry.span[0])[0];
+    const next = (byName.get(item.unit.name) ?? []).filter((l) => !used.has(l.id)).sort((a, b) => a.entry.span[0] - b.entry.span[0])[0];
     if (next) {
       used.add(next.id);
       item.ids = [next.id];
@@ -599,7 +604,7 @@ export function advance(git: Reads, map: AtlasMap, to: string, now: string, adop
   }
   const at = index(map);
   for (const path of new Set([...beforeBlobs.keys(), ...afterBlobs.keys(), ...gone])) {
-    const id = fileId(map, path);
+    const id = at.get(path)?.find((l) => l.entry.kind === "file")?.id;
     if (id) step.fileBefore.set(path, id);
   }
   const code = (m: Map<string, string>) => [...m].filter(([path]) => languageOf(path));
@@ -733,13 +738,6 @@ export function stepThrough(git: AtlasGit, map: AtlasMap, trees: string[], now: 
   const path = [map.tree, ...trees].filter((t, i, all) => i === 0 || t !== all[i - 1]);
   const pairs: [string, string][] = path.slice(1).map((t, i) => [path[i] as string, t]);
   const reads = new Prefetched(git, git.diffs(pairs));
-  const blobs: string[] = [];
-  for (const pair of pairs) {
-    for (const r of reads.diff(pair[0], pair[1])) {
-      if (languageOf(r.path) || (r.from && languageOf(r.from))) blobs.push(r.oldBlob, r.newBlob);
-    }
-  }
-  reads.prefetch(blobs);
   const whole: Step = { from: map.tree, to: map.tree, before: new Map(), after: new Map(), fileBefore: new Map(), broken: new Set(), raw: [] };
   for (const [, to] of pairs) {
     const step = advance(reads, map, to, now, adopt);

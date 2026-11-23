@@ -198,7 +198,7 @@ describe("code changed outside recorded sessions (L48, L71, S130)", () => {
     expect(byName).toMatch(/Its lines: 1 by recorded change e1; 6 written outside recorded sessions/);
     const betaLine = read("src/a.ts").split("\n").findIndex((l) => l.includes("const upper")) + 1;
     const byLine = await sieve("governs", `src/a.ts:${betaLine}`);
-    expect(byLine).toMatch(/function beta .*\n  No recorded item is linked to it\.\n  Its lines: none by a recorded change; 5 written outside recorded sessions \(unknown what governs them\)/);
+    expect(byLine).toMatch(/function beta .*\n  No recorded item is linked to it\.\n  Its lines: none by a recorded change; 5 written outside recorded sessions .*\(unknown what governs them\)/);
     expect(byLine).not.toContain("function alpha");
   });
 });
