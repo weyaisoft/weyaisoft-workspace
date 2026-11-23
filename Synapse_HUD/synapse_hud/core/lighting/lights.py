@@ -16,7 +16,10 @@ its own thread (iCUE may take seconds to answer, OpenRGB longer), and every find
 devices into lighting_devices, kept as cameras are (a device already listed keeps its name and whether the owner has it
 on; one not found stays, marked gone; a new one is added on). A route that failed is opened again at the next finding.
 A route that opened under settle_s ago and listed nothing or more than before is listed again soon_s later, since
-OpenRGB answers before its detection has found every device. Those times, idle_s and fps are the light list's
+OpenRGB answers before its detection has found every device. An open OpenRGB route that did not list a device the owner has
+on asks OpenRGB to detect again, rescan_s after it opened and rescan_s apart, at most rescans times (its detection at
+start can miss a device another program held then, as Armoury Crate the board's controller). Those times, idle_s and
+fps are the light list's
 lighting_timing; the routes' zone map, OpenRGB's port, its ARGB headers' LED count and the devices that show one colour
 are its lighting_zones, lighting_openrgb_port, lighting_argb_leds and lighting_fixed_colours (a change to any of them
 opens the routes again).
@@ -291,6 +294,7 @@ class _Route:
     def __init__(self, driver):
         self.driver, self.state, self.why, self.thread = driver, "closed", None, None
         self.opened, self.count = None, 0  # When it last opened (clock), how many devices it last listed.
+        self.rescans, self.rescan_due = 0, 0.0  # Rescans asked since it opened, and when the next may be.
 
 
 def failure(route):
@@ -464,6 +468,8 @@ class Lights:
                             (not listed or len(listed) > route.count):
                         soon = True
                     route.count = len(listed)
+                    if self._rescan(route, v["lighting_devices"], listed, now):
+                        soon = True
                 except Exception as e:  # noqa: BLE001 - the route closes and opens again at the next finding.
                     self._close_route(route)
                     route.state, route.why = "failed", f"{words['routes'][route.driver.route]}: {e}"[:200]
@@ -475,6 +481,24 @@ class Lights:
             except (RecordInvalid, LightsError) as e:
                 self.emit({"lighting": "devices not kept", "reason": f"{e}"[:300]})
         return soon
+
+    def _rescan(self, route, rows, listed, now):
+        """A route that can rescan (OpenRGB) and did not list a device the owner has on asks for a rescan, at most
+        lighting_timing's rescans times since it opened and rescan_s apart, the first rescan_s after it opened. Each of
+        its devices is painted again afterwards, as detection makes each one anew. Returns whether it asked."""
+        if not hasattr(route.driver, "rescan") or route.rescans >= self.timing["rescans"] or now < route.rescan_due:
+            return False
+        here = {d["id"] for d in listed}
+        missing = [r["name"] for r in rows if r["route"] == route.driver.route and r["on"] and r["id"] not in here]
+        if not missing:
+            return False
+        route.driver.rescan()
+        route.rescans += 1
+        route.rescan_due, route.opened, route.count = now + self.timing["rescan_s"], now, 0  # Listed soon, as opened.
+        for key in [k for k in self.painted if k.startswith(route.driver.route + "-")]:
+            del self.painted[key]
+        self.emit({"lighting": "rescan", "route": route.driver.route, "missing": missing[:8], "try": route.rescans})
+        return True
 
     # Painting ---------------------------------------------------------------------------------------------------------
     def step(self):
@@ -506,6 +530,7 @@ class Lights:
             if r.state == "open" and r.thread is not None:  # Just opened: its devices are listed now.
                 r.thread.join()
                 r.thread, r.opened, r.count, self.find_due = None, now, 0, 0.0
+                r.rescans, r.rescan_due = 0, now + self.timing["rescan_s"]
         if now >= self.find_due:
             self.find_due = now + self.timing["find_s"]
             if self._find(node, v, words, now):  # min: a setting changed meanwhile keeps its finding now.
