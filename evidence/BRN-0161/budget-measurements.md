@@ -208,7 +208,7 @@ from about 1,600 events, where a wake takes longer than the gap.
 
 ### Program size (E): `logic.max_nodes`, `max_depth`, `max_fan_in`, `max_fan_out`
 
-| Case | Size | Compile | Compile heap | Image | Browser open | Open memory | Run, browser |
+| Case | Size | Compile | Compile heap | Image | Browser open (Node 22.22, V8 12.4) | Open memory | Run, browser |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | the world alone (E0) | | 199 ms | 16.9 MB | 0.37 MB | | | |
 | nodes (E1) | 500 | 440 ms | 57.3 MB | 3.0 MB | 0.38 s | 53 MB | 4.2 ms |
@@ -225,10 +225,36 @@ from about 1,600 events, where a wake takes longer than the gap.
 
 - **A node costs 0.61 ms and 82 KB to compile and 5.3 KB of image**, linearly. A level of nesting costs 1.5 ms, a fan
   branch (one node and two wires) 0.54 ms.
-- **Opening an image grows much faster than the image**: 0.38 s at 3.0 MB, 6.3 s at 10.9 MB, 68.8 s at 26.7 MB. So the
-  open, in the browser where the person waits, is what bounds a program's nodes. CAS's own image (13.0 MB) took 7.3 s to
-  open in the same module (timed once with a one-off script, not the harness). Why the open grows this way was not looked
-  into; it is the largest cost found here.
+- **Opening an image grows in line with the image, in Chrome and in the pinned Node** (corrected 23 Nov, issue 1004).
+  The table's open figures grew much faster than the image (0.38 s at 3.0 MB, 6.3 s at 10.9 MB, 68.8 s at 26.7 MB; CAS's
+  13.0 MB image took 7.3 s, timed once with a one-off script). They came from Ubuntu's Node 22.22.1, whose V8 12.4 is
+  older than the browser's, and that V8 is what grew them, not the runtime. Rust's WebAssembly allocator grows the
+  module's memory by only what each allocation lacks, a 64 KiB page or a few at a time: 2,350 times opening E1's 2,000
+  nodes, 5,850 times for 5,000. V8 12.4 answers that growth with full garbage collections of the page's own heap, which
+  holds the parsed image: 435 of them in the 2,000-node open and 1,330 in the 5,000-node one (`node --trace-gc`, "GC in
+  old space requested"). A CPU profile of the 2,000-node open spent 3.3 s of its 4.9 s in the garbage collector. Both
+  the number of collections and what each walks grow with the image. As a check, a scratch module that took an eighth
+  of memory ahead whenever memory grew brought the 5,000-node open in V8 12.4 to 23 grows, 21 collections and 3.1 s.
+  V8 14.6 (the pinned Node 26.13.0) and Chrome 156 collect nothing on growth and open the unchanged module in line with
+  its size:
+
+  | Image | Size | Node 22.22, V8 12.4 (before) | Node 26.13, V8 14.6 | Chrome for Testing 156 | Open memory |
+  |---|---:|---:|---:|---:|---:|
+  | E1, 500 nodes | 3.0 MB | 0.38 s | 0.32 s | 0.34 s | 53 MB |
+  | E1, 2,000 nodes | 10.9 MB | 6.3 s | 0.86 s | 0.90 s | 191 MB |
+  | E1, 5,000 nodes | 26.7 MB | 68.8 s | 2.20 s | 2.25 s | 461 MB |
+  | CAS (`app/cas-image.json`) | 13.0 MB | 7.3 s | 1.37 s | 1.41 s | 218 MB |
+
+  The CSV's `browser_open_ms` and `browser_open_grown_bytes` are the Node 22.22 figures. Each figure since is the
+  median of 3 opens of the module built at e6d6bc77, each in a fresh instance, on the same Ubuntu PC.
+  Node 26: `measure.mjs --set budgets` for E1 (PASS on all three) and `measure.mjs --open` for CAS, columns
+  `node26_open_ms` and `node26_open_grown_bytes` in the CSV, with the 1-minute load at 2.0 from other work on the PC
+  (three runs agreed within 2%). Chrome: `app/shots.mjs --image <image>` with a `time` step per visit (app/README.md,
+  Screenshots), the app's own production module in headless Chrome for Testing 156.0.8078.4, timing the page's
+  `open` call with the page's clock (CSV `chromium_open_ms`); its request bytes were each image's size, and the 5,000-node
+  open took 6.5 times the 500-node one, so it timed the open. An open costs about 0.42 ms a node above 0.1 s; at 2.2 s for
+  5,000 nodes it no longer bounds a program's nodes the way the table's figures did. The open memory is the module's
+  growth under Node 22 and Node 26 alike.
 - **A program past 4,000 nodes can't be one list of wires**: only a program holds wires, and a capsule lists at most
   4,096 (`capsule.schema.json`). E1's 5,000 and 8,000 were cut into nested programs of 4,000, which compile and count as
   nodes; their run counted only the 2 nested programs, so their run time is not comparable and was not used.
@@ -333,7 +359,9 @@ Its memory anchors are A's, the only measured memory limit for one call.
 **Outside what the rules allow, today**:
 - Under every rule: the ceilings of `logic.time_budget_ms` (60,000), `logic.step_budget` (1,000,000),
   `logic.chain_steps` (10,000,000, and its default 100,000), `logic.memory_bytes` (268,435,456, and its default
-  16,777,216 under A and B) and `logic.max_nodes` (5,000: its image takes 68.8 s to open).
+  16,777,216 under A and B) and `logic.max_nodes` (5,000: its image takes 68.8 s to open under Node 22.22's V8 12.4, but
+  2.2 s in Chrome 156 and the pinned Node 26; see Program size (E). The `logic.max_nodes` row above was worked out from
+  the V8 12.4 open figures and has not been worked out again).
 - Under B only: `logic.queue_length`'s ceiling 4,096 (19 s to queue and run out in the browser).
 - `data.list_items`, decided 22 Nov (ceiling 249,999, default 2,499; not changed here):
   - its rule follows `logic.step_budget`, so a new step budget moves it: A gives 6,205 / 99,283, B 4,963 / 49,641;
@@ -354,6 +382,7 @@ in step 6's next part, each limit's evidence pointing here.
 - **The store keeping a large value or file.** Convex's limits are the named sources above; no store call was made.
 - **Timeouts on effects and calls.** Only the wait was run; an effect or a call keeps its run waiting the same way.
 - **Issue 978's script path** is in the table but left out of the rules, as the list measurement did.
-- **The runners' difference** (above) and **why an image's open grows faster than its size**: both found, neither
-  explained.
+- **The runners' difference** (above): found, not explained. Why an image's open grew faster than its size was
+  explained on 23 Nov (Program size (E)): the measuring Node's V8 12.4. Whether the other browser figures here differ
+  under Node 26 or Chrome was not measured.
 - **Run time past 4,000 nodes**, for the reason above; the compile and the open were measured.

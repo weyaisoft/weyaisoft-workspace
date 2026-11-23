@@ -12,13 +12,15 @@
 // the table test wrote with LIST_MEASURE_SET=budgets (budgets.json and each case's plan), each in a fresh instance, and
 // records each call's time and how much the module's memory grew. It writes <cases>/budgets-wasm.json and fails the
 // same way unless each case ends as the native run did.
+// Issue 1004: with --open IMAGE it times only the open of that image (CAS's app/cas-image.json, say), as the budget
+// cases time theirs: each repeat in a fresh instance, as the app opens it. It prints the median and each run.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : fallback }
-const wasm = arg('--wasm'), cases = arg('--cases'), repeats = Number(arg('--repeats', '3')), set = arg('--set', 'lists')
-if (!wasm || !cases) throw new Error('usage: node measure.mjs --wasm FILE --cases DIR [--repeats N] [--set budgets]')
+const wasm = arg('--wasm'), cases = arg('--cases'), repeats = Number(arg('--repeats', '3')), set = arg('--set', 'lists'), opened = arg('--open')
+if (!wasm || !(cases || opened)) throw new Error('usage: node measure.mjs --wasm FILE (--cases DIR [--set budgets] | --open IMAGE) [--repeats N]')
 const module = new WebAssembly.Module(readFileSync(wasm))
 const AT = 1793059200000
 const CEILINGS = [['logic.step_budget', 198568], ['logic.time_budget_ms', 10000], ['logic.memory_bytes', 79906987], ['logic.value_bytes', 39953648]]
@@ -61,6 +63,14 @@ function run(op, image, list, budgets) {
   return { refused, steps, peak_bytes: reply.measured.peak_bytes, largest_value: reply.measured.largest_value, ms, memory }
 }
 
+if (opened) {
+  const image = JSON.parse(readFileSync(opened, 'utf8'))
+  const runs = Array.from({ length: repeats }, () => instance()({ op: 'open', image, locale: 'en-GB' }))
+  const ms = runs.map(r => r.ms)
+  console.log(JSON.stringify({ image: opened, image_bytes: readFileSync(opened).length, open_ms: [...ms].sort((a, b) => a - b)[Math.floor(ms.length / 2)],
+    open_runs: ms, open_grown_bytes: Math.max(...runs.map(r => r.grown)), left_out: Object.keys(runs[0].reply.left_out).length }))
+  process.exit(0)
+}
 if (set === 'budgets') { budgets(); process.exit(0) }
 const native = JSON.parse(readFileSync(resolve(cases, 'native.json'), 'utf8'))
 // Files for one item count at a time (the rows come count by count): the largest lists are 67 MB each.
