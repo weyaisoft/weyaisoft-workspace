@@ -191,7 +191,9 @@ matching words or meaning. The core should record the link when the change is ma
 1. **The read-back fixes what was approved.** A confirmed read-back lists the decisions and answers the owner
    approved, numbered.
 2. **Each change is tied to an approved item as it happens.** The changes made after a confirmed read-back belong to
-   its items. When only one item is approved, plain code ties it. When several are, the agent says which item the change
+   its items. (Until 2026-11-23, when only one item was approved, plain code tied every change to it; that tied
+   unrelated work, such as hook code to "Create the .env for the npm token", so now a change is tied only when
+   something names its item, and every commit names its reason, checked by the judge.) The agent says which item the change
    is for (in the call's description), and Sieve checks that the item exists and is approved.
 3. **The commit carries them.** Sieve adds the item ids to the commit message, so the link survives in Git and anyone
    can see it. (Built 2026-11-21 as a record only: each commit and its items go into `.sieve/state/links.jsonl`; the

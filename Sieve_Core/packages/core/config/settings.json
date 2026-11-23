@@ -10,6 +10,10 @@
   "atlas": {
     "enabled": true
   },
+  "records": {
+    "what": "The records rules (rules.json: reason_per_commit, merge_when_clean, done_means_checked). check_reason: at each commit the judge role checks that the reason the commit names fits its changes, and stops the commit when it doesn't (judge-reason.md; measured 2026-11-23 on this repo's real commits: 51 of 51 right over three runs, every wrong reason caught, no right one stopped). When no model answers, the commit goes through with a warning.",
+    "check_reason": true
+  },
   "readback": {
     "enabled": true,
     "impact": true,

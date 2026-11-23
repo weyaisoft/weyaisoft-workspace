@@ -98,6 +98,8 @@ export interface Config {
     /** SemAtlas: lasting code ids (atlas/, parts/atlas.ts). Search by meaning is the meaning extension's work. */
     atlas?: { enabled: boolean };
     readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean };
+    /** The records rules: check_reason has the judge check a commit's named reason against its changes (parts/records.ts). */
+    records?: { what?: string; check_reason: boolean };
     /** Which skills may run in this repo (skills.ts): every one except those listed, or only those listed; suggest: the judge names fitting ones. */
     skills?: { enabled: boolean; mode: "all_except" | "only"; list: string[]; suggest: boolean };
     /** Extensions switched on or off by name; path names one Sieve doesn't ship (extensions.ts). */

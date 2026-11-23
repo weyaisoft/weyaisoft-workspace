@@ -22,8 +22,8 @@ const write = (path: string, text: string) => {
   mkdirSync(join(project, path, ".."), { recursive: true });
   writeFileSync(join(project, path), text);
 };
-async function edit(id: string, path: string, act: () => void): Promise<void> {
-  const base = { session_id: "S", cwd: project, tool_name: "Edit", tool_use_id: id, tool_input: { file_path: join(project, path), old_string: "a", new_string: "b" } };
+async function edit(id: string, path: string, act: () => void, transcript_path = ""): Promise<void> {
+  const base = { session_id: "S", cwd: project, transcript_path, tool_name: "Edit", tool_use_id: id, tool_input: { file_path: join(project, path), old_string: "a", new_string: "b" } };
   await handle({ hook_event_name: "PreToolUse", ...base }, env);
   act();
   await handle({ hook_event_name: "PostToolUse", ...base, tool_response: {} }, env);
@@ -80,7 +80,10 @@ describe("sieve where", () => {
     const at = "2026-11-23T10:00:00.000Z";
     mkdirSync(join(project, ".sieve", "state", "S"), { recursive: true });
     writeFileSync(join(project, ".sieve", "state", "S", "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "Read-back:\n1. Make alpha triple.\nConfirm?", owner: "yes", at }] }));
-    await edit("e1", "src/a.ts", () => write("src/a.ts", readFileSync(join(project, "src/a.ts"), "utf8").replace("n * 2", "n * 3")));
+    // The agent says which item it is working on (one approved item no longer ties every change: 2026-11-23).
+    const said = join(project, ".sieve", "state", "t.jsonl");
+    writeFileSync(said, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: alpha triples." }] } })}\n`);
+    await edit("e1", "src/a.ts", () => write("src/a.ts", readFileSync(join(project, "src/a.ts"), "utf8").replace("n * 2", "n * 3")), said);
     mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
     const decision = { id: "d-1234abcd", text: "Make alpha triple", status: "current", source: { session: "S", role: "agent", at }, history: [], readback_items: [{ id: itemId("S", at, 1), readback_at: at, number: 1 }] };
     const loose = { id: "d-9999ffff", text: "Keep it simple", status: "current", source: { session: "S", role: "owner", at }, history: [] };
@@ -133,7 +136,9 @@ describe("sieve changes", () => {
       join(project, ".sieve", "state", "S", "readback.json"),
       JSON.stringify({ pending: null, confirmed: [{ readback: "1. Make alpha faster", owner: "yes", at: "2026-11-21T10:00:00.000Z" }] }),
     );
-    await edit("e1", "src/a.ts", () => write("src/a.ts", readFileSync(join(project, "src/a.ts"), "utf8").replace("n * 2", "n << 1")));
+    const said = join(project, ".sieve", "state", "t.jsonl");
+    writeFileSync(said, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: alpha faster." }] } })}\n`);
+    await edit("e1", "src/a.ts", () => write("src/a.ts", readFileSync(join(project, "src/a.ts"), "utf8").replace("n * 2", "n << 1")), said);
     const { out } = await sieve("changes", "--item", "1");
     expect(out).toMatch(/code: alpha in src\/a\.ts \[[0-9a-f]{12}\]/);
     expect(out).toContain("Make alpha faster");

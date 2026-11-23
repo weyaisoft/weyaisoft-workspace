@@ -256,6 +256,7 @@ describe("search", () => {
     const at = "2026-11-21T10:00:00.000Z";
     mkdirSync(session(), { recursive: true });
     writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Drop old entries hourly\n\nShall I go ahead?", owner: "yes", at }] }));
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: the hourly drop." }] } })}\n`);
     await edit("e1", "src/store.ts", () => change("src/store.ts", "let gone = 0;", "let gone = 0; // hourly"));
     bucket("decisions", [item("d-aaaa1111", "Run the hourly sweep", { readback_items: [{ id: itemId("A", at, 1), readback_at: at, number: 1 }] }), item("d-bbbb2222", "Sweep weekly")]);
     const found = find("hourly sweep").find((r) => r.id === "d-aaaa1111");
@@ -548,6 +549,7 @@ describe("before an edit", () => {
     const when = "2026-11-21T10:00:00.000Z";
     mkdirSync(session(), { recursive: true });
     writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Tidy dropOld\n\nShall I go ahead?", owner: "yes", at: when }] }));
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: tidying dropOld." }] } })}\n`);
     await edit("e1", "src/store.ts", () => change("src/store.ts", "let gone = 0;", "let gone = 0; // tidy"));
     bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
     const first = context(await pre("Edit", "e2", at({ ...inDropOld, old_string: "return gone;", new_string: "return gone + 0;" })));
@@ -562,6 +564,7 @@ describe("before an edit", () => {
     const when = "2026-11-21T10:00:00.000Z";
     mkdirSync(session(), { recursive: true });
     writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Name the shelf\n\nShall I go ahead?", owner: "yes", at: when }] }));
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: naming the shelf." }] } })}\n`);
     await edit("e1", "src/store.ts", () => change("src/store.ts", "const shelf = new Map<string, string>();", "const shelf = new Map<string, string>(); // named"));
     bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
     const text = context(await pre("Edit", "e2", at(inDropOld)));

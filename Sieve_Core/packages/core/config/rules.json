@@ -109,7 +109,7 @@
     },
     {
       "id": "reason_per_commit",
-      "what": "Every change has a reason: a git commit is stopped while the session's uncommitted changes it would carry are tied to neither an approved item nor an open commitment and the commit (its command, or the agent's words before it) names neither. What it names ties those changes, in the change record and in SemAtlas's links. A fault found mid-work is filed as an open commitment first (sieve commitment add).",
+      "what": "Every commit names its reason: a git commit carrying the session's uncommitted changes is stopped while it (its command, or the agent's words before it) names neither an approved item nor an open commitment. What it names ties the changes that had none, in the change record and in SemAtlas's links, and the judge checks that the named reason fits the changes (settings records.check_reason): a reason that doesn't fit stops the commit. A fault found mid-work is filed as an open commitment first (sieve commitment add).",
       "source": "owner, 2026-11-23 (read-back item 3, after most of a day's changes were found tied to nothing: \"there needs to be new rules and enforcement to prevent these failings\")",
       "moments": [
         "before_tool",
