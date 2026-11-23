@@ -313,6 +313,20 @@ impl Walk<'_> {
 }
 
 /// Timed recordings are host data too: object fields must exactly match the event or action's ports.
+/// Whether an effect step's action gives something back to it: an output beyond the error ports every step has.
+pub(crate) fn answers(c: &crate::Capsule) -> bool {
+    c.ports.iter().any(|port| !port.input && !matches!(port.name.as_str(), "error_code" | "error_reason"))
+}
+/// A host's recorded completion as the step reads it (REQ-0013): its outputs, or, when it holds error_code (a core
+/// catalogue error, checked when the host recorded it), the failure it names with error_reason, which the step's catch
+/// exit can take.
+pub(crate) fn completion(payload: &serde_json::Value) -> Result<&serde_json::Value, (&str, &str)> {
+    match payload.get("error_code").and_then(serde_json::Value::as_str) {
+        Some(code) => Err((code, payload.get("error_reason").and_then(serde_json::Value::as_str).unwrap_or(""))),
+        None => Ok(payload),
+    }
+}
+
 pub(crate) fn recorded_payload<'a>(ports: impl Iterator<Item = (&'a str, &'a serde_json::Value)>, payload: &serde_json::Value) -> Result<Outs, Refusal> {
     let object = payload.as_object().ok_or_else(|| Refusal::new("R_RECORDING", "recorded payload must be an object of ports"))?;
     let mut values = Outs::new();
@@ -1282,11 +1296,16 @@ impl<'a> Session<'a> {
                 !w.completions_used.contains(i) && step == id && *at >= start);
             if let Some((i, (_, at, payload))) = completed {
                 w.completions_used.insert(i);
-                self.timed_effect(f,id,Ok(payload),*at,limit,w)?;
+                self.timed_effect(f,id,completion(payload),*at,limit,w)?;
             } else if w.horizon().is_some_and(|at| at > deadline) {
                 w.wait_until(Some(deadline + 1));
                 w.expired()?;
                 return Err(fail("timeout", format!("{id}: effect has no completion by its recorded deadline")));
+            } else if self.live.waits() && answers(c) {
+                // REQ-0013: a live run waits at an effect whose action gives an answer (an outside call) until the host
+                // records its completion, or its deadline passes (src/live.rs live_complete).
+                w.wait_until(w.horizon());
+                return Err(self.undecided(id, deadline + 1, format!("{id}: waits for its effect's answer")));
             }
         }
         Ok(())

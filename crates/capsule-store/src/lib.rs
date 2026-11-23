@@ -2185,7 +2185,9 @@ fn command_requests(store: &impl Backend, profile: &str, text: &str) -> Result<V
             return Err(format!("Request {at} is not {{effect, ports}}."));
         };
         let id = entry["effect"].as_str().unwrap_or_default();
-        let effect = requestable(id).ok_or_else(|| format!("Request {at}: {} is not an effect a command can request.", entry["effect"]))?;
+        // An effect that gives an answer (REQ-0013, an outside call) answers only a script's step, never a command.
+        let effect = requestable(id).filter(|e| e.get("answers").is_none())
+            .ok_or_else(|| format!("Request {at}: {} is not an effect a command can request.", entry["effect"]))?;
         let ports = entry["ports"].as_object().ok_or_else(|| format!("Request {at}: its ports are not an object."))?;
         let declared = list(&effect["ports"]);
         let names: Vec<&str> = declared.iter().map(|p| p["name"].as_str().unwrap_or_default()).collect();
@@ -2208,13 +2210,21 @@ fn command_requests(store: &impl Backend, profile: &str, text: &str) -> Result<V
     }).collect()
 }
 /// The effects a script run may ask the person to approve (goal 28e): the shipped core's effects with a request lifetime
-/// that the files handler runs, such as save_file.
+/// that the files handler runs, such as save_file, and (REQ-0013) the request handler's that give an answer: the outside
+/// calls, whose step waits for it.
 fn run_requestable(id: &str) -> Option<Value> {
-    requestable(id).filter(|effect| effect["handler"] == "files")
+    requestable(id).filter(|effect| effect["handler"] == "files" || (effect["handler"] == "request" && effect.get("answers").is_some()))
+}
+/// Whether an effect a run may request gives an answer (REQ-0013): the handler settles its request done before it acts,
+/// so one refused or expired elsewhere does nothing, and failed after that when it couldn't.
+fn answering(id: &str) -> bool {
+    run_requestable(id).is_some_and(|effect| effect.get("answers").is_some())
 }
 /// Whether a port's value fits its declared type, for the shapes a run's request carries: text within max_bytes, a whole
 /// number within its range, a record holding exactly its fields, each required one present and fitting, and a capsule
-/// the store holds (a folder save's group capsule, BRN-0141).
+/// the store holds (a folder save's group capsule, BRN-0141); and for an outside call's (REQ-0013) one of a choice's
+/// values, an optional's absence (null) or value, a list within its max_items of fitting items, and a secret as its
+/// handle only, {"secret": {"capsule", "revision"}} naming a secret capsule the store holds, never a value.
 fn run_port_fits(store: &impl Backend, vt: &Value, value: &Value) -> bool {
     // A bound is absent, a number, or (core 35, REQ-0010) {"limit": "<setting id>"}, read as the world's value of that
     // limit, as the runtime reads it; a bound naming no limit fits nothing.
@@ -2233,6 +2243,16 @@ fn run_port_fits(store: &impl Backend, vt: &Value, value: &Value) -> bool {
             given.keys().all(|k| fields.contains_key(k))
                 && list(&vt["required"]).iter().all(|r| r.as_str().is_some_and(|r| given.contains_key(r)))
                 && given.iter().all(|(k, v)| run_port_fits(store, &fields[k], v))
+        }
+        Some("choice") => value.as_str().is_some_and(|v| list(&vt["values"]).iter().any(|c| c == v)),
+        Some("optional") => value.is_null() || run_port_fits(store, &vt["of"], value),
+        Some("list") => value.as_array().is_some_and(|items| bound(&vt["max_items"]).is_some_and(|max| max.is_none_or(|max| items.len() as i64 <= max))
+            && items.iter().all(|item| run_port_fits(store, &vt["item"], item))),
+        Some("secret") => {
+            let handle = value.as_object().filter(|o| o.len() == 1).and_then(|o| o.get("secret")).and_then(Value::as_object);
+            handle.is_some_and(|h| h.len() == 2 && h.get("revision").is_some_and(Value::is_u64)
+                && h.get("capsule").and_then(Value::as_str).and_then(|id| store.capsule(id))
+                    .and_then(|row| serde_json::from_str::<Value>(&row.body).ok()).is_some_and(|c| c["logic"]["op"]["name"] == "secret"))
         }
         _ => false,
     }
@@ -2281,7 +2301,7 @@ pub fn request_effects(store: &mut impl Backend, profile: &str, requests: &str) 
 /// settled done stays done.
 pub fn settle_request(store: &mut impl Backend, id: u64, profile: &str, state: &str, reason: &str) -> Result<(),String> {
     let mut row = store.requests(profile).into_iter().find(|r| r.id == id).ok_or_else(|| format!("{profile:?} has no effect request {id}."))?;
-    let failed_after = matches!(row.effect.as_str(), "save_file" | "save_to_folder") && row.state == "done" && state == "failed";
+    let failed_after = (matches!(row.effect.as_str(), "save_file" | "save_to_folder") || answering(&row.effect)) && row.state == "done" && state == "failed";
     if row.state != "awaiting" && !failed_after { return Err(format!("Effect request {id} is already {}.", row.state)); }
     let now = store.now_ms();
     if now > row.expires_ms && !failed_after { return Err(format!("Effect request {id} expired before it was settled.")); }

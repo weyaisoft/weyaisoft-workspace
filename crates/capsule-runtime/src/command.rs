@@ -198,9 +198,9 @@ fn core() -> &'static Json {
     PARSED.get_or_init(|| serde_json::from_str(CORE).expect("the shipped core catalogue is JSON"))
 }
 /// The core catalogue's effects a command can request (goal 25c): those with a request lifetime, which is how long the
-/// request waits for approval.
+/// request waits for approval, and no answer, which only a script's step can take (REQ-0013).
 fn requestable() -> impl Iterator<Item = &'static Json> {
-    list(&core()["effects"]).iter().filter(|e| e["request_lifetime_ms"].as_u64().is_some())
+    list(&core()["effects"]).iter().filter(|e| e["request_lifetime_ms"].as_u64().is_some() && e.get("answers").is_none())
 }
 /// The capsules that take some action, by the names the shell shows, then the effects a command can request (goal
 /// 25c): the choices where a step starts.

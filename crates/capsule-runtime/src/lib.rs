@@ -133,6 +133,14 @@ pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 /// The catalogues this runtime ships; an image must be built against the same versions.
 const CORE: &str = include_str!("../../../capsuleer-schemas/catalogue/core.json");
 const SETTINGS: &str = include_str!("../../../capsuleer-schemas/catalogue/settings.json");
+/// Whether the shipped core catalogue declares this error code (REQ-0013: a host's failed effect completion names one).
+pub(crate) fn core_error(code: &str) -> bool {
+    static CODES: std::sync::OnceLock<BTreeSet<String>> = std::sync::OnceLock::new();
+    CODES.get_or_init(|| {
+        let core: Json = serde_json::from_str(CORE).expect("the shipped core catalogue is JSON");
+        list(&core["errors"]).iter().map(|e| s(&e["id"]).to_string()).collect()
+    }).contains(code)
+}
 /// A platform limit's default in the shipped setting catalogue (a setting whose definition has limit, setting
 /// catalogue 15), for a size bound that names it (REQ-0010).
 pub(crate) fn limit_default(id: &str) -> Option<u64> {

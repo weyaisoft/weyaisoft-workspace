@@ -8,6 +8,10 @@
 //! so it reaches the same wait the same way, and goes on past it once the recording decides it. No thread runs and no
 //! logic starts at run time; the host's clock wakes a run at the time the runtime gives it.
 //!
+//! REQ-0013: a run also waits at an effect whose action gives an answer (an outside call) until the host records that
+//! step's completion (live_complete): the answer, or the failure it met, which the step's catch exit can take. Past the
+//! effect's deadline the step fails with timeout, as a recorded run's does.
+//!
 //! A trigger that arrives while its script has a run under way follows the script's on_retrigger: queue (the default)
 //! keeps it, within logic.queue_length and logic.queue_policy, until the run ends; drop drops it; restart cancels the
 //! run and starts again; parallel starts it beside the others, up to max_parallel at once, then queues.
@@ -92,6 +96,10 @@ impl Live {
         self.suspended = None;
         self.unwinding = false;
         self.committed = None;
+    }
+    /// Whether the run under way is a live run (or one being cancelled), which waits where a recording can't decide.
+    pub(crate) fn waits(&self) -> bool {
+        self.mode != Mode::Off
     }
     /// The run under way stopped at a wait it waits at.
     pub(crate) fn suspended(&self) -> bool {
@@ -334,6 +342,39 @@ impl Session<'_> {
             self.attempt(p, false, &mut reports);
         }
         for script in scripts { self.start_queued(&script, at, &mut reports); }
+        Ok(reports)
+    }
+
+    /// The host carried out the effect a waiting run waits at (REQ-0013, an outside call), at its time `at`: `outputs`
+    /// is the action's answer, an object of its output ports, or the failure the host met, {error_code, error_reason}
+    /// with a core catalogue error (not_approved when the person refused it). The run records it as that step's
+    /// completion and is taken again: the step gives the answer, or fails with the error, which its catch exit can take.
+    /// A run that isn't waiting at that step is refused, as is a failure naming no catalogue error.
+    pub fn live_complete(&mut self, id: u64, step: &str, at: i64, outputs: &Json) -> Result<Vec<LiveReport>, Refusal> {
+        crate::recorded_time(&Inputs::new().at(at))?;
+        let p = self.live.runs.get(&id).ok_or_else(|| Refusal::new("R_LIVE", format!("no live run {id} is waiting or queued")))?;
+        if p.waiting.as_ref().is_none_or(|(at_step, _)| at_step != step) {
+            return Err(Refusal::new("R_LIVE", format!("live run {id} isn't waiting at {step}")));
+        }
+        let object = outputs.as_object().ok_or_else(|| Refusal::new("R_RECORDING", "a completion is an object of output ports"))?;
+        match object.get("error_code") {
+            Some(code) => {
+                let known = code.as_str().is_some_and(crate::core_error);
+                let reason = object.get("error_reason").is_none_or(Json::is_string);
+                if !known || !reason || object.keys().any(|k| k != "error_code" && k != "error_reason") {
+                    return Err(Refusal::new("R_RECORDING", "a failed completion is {error_code, error_reason}: a core catalogue error and its reason as text"));
+                }
+            }
+            None if object.contains_key("error_reason") => return Err(Refusal::new("R_RECORDING", "error_reason comes only with error_code")),
+            None => {}
+        }
+        let mut p = self.live.runs.remove(&id).expect("found above");
+        p.until = p.until.max(at);
+        p.inputs.completions.push((step.into(), p.until, outputs.clone()));
+        let script = p.script.clone();
+        let mut reports = vec![];
+        self.attempt(p, false, &mut reports);
+        self.start_queued(&script, at, &mut reports);
         Ok(reports)
     }
 
