@@ -1161,3 +1161,11 @@ failures:
     status: closed
     fix: 'PR 1018: the side bars'' slots and bars fill their edge (height 100%), which style.css keeps one window tall at most and no taller than the frame''s main row'
     test: {file: app/about-browser.test.mjs, name: 'D3 About holds an already open bar through pointer leave and window blur, using the loaded theme'}
+  - id: FAIL-0146
+    date: '2026-11-23'
+    kind: platform_code
+    what_failed: 'The Platform limits section (PR 995) drew words the screen check could not tell from unkeyed text (issue #1020): the evidence tally''s phrase (cas.limit.tally.<kind>, "{count} measured") with its count in a plain <b>, so the check read "measured" alone, and each row''s top value with its unit as one text ("10 s"), so the check read a number and a unit word as one string that is no word of the text table.'
+    concerns: {code: app/src/renderers.tsx}
+    status: closed
+    fix: 'PR 1026: the tally''s count is drawn in a [data-filled] element and a row''s top value is its number in [data-filled] beside its unit in [data-word], as the content renderers mark a filled value and a word (issues 588 and 596); the screen check gives a frame capsule the cas.limit.tally.* words and a setting field the cas.limit.* words it draws'
+    test: {file: app/src/platform-limits.test.tsx, name: 'every limit the catalogue lists is one setting field bound to platform.settings, drawn under its catalogue section'}

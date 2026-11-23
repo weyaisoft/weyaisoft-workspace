@@ -12,7 +12,7 @@ import { ImageView } from './App'
 import type { FoldStore } from './fold'
 import { PLATFORM, type AppImage } from './image'
 import { live } from './fixtures/live-connection'
-import { amountText, LIMITS, limitOf, tally } from './platform-limits'
+import { amountText, LIMITS, limitOf, shortAmountText, tally } from './platform-limits'
 import { capsuleTitle } from './rename'
 import { StoreRefused } from './store'
 import { word, type Fills } from './words'
@@ -83,6 +83,14 @@ test('every limit the catalogue lists is one setting field bound to platform.set
   expect(tallyGroup).toHaveTextContent(say('cas.limit.tally.measured', { count: counts.measured }))
   expect(tallyGroup).toHaveTextContent(say('cas.limit.tally.unproven', { count: counts.unproven }))
   expect(tallyGroup).toHaveTextContent(say('cas.limit.tally.world', { count: 0 }))
+  // Issue 1020: the screen check reads each tally count, and each row's top value, as a drawn value ([data-filled]) beside
+  // its word, and the top value's unit as a word of the text table ([data-word]).
+  for (const kind of ['measured', 'unproven', 'world']) expect(tallyGroup.querySelector(`[data-tally="${kind}"] > b`), kind).toHaveAttribute('data-filled')
+  for (const limit of LIMITS) {
+    const top = row(limit.id).querySelector('.limit-max')!
+    expect(top.querySelectorAll('[data-filled]'), limit.id).toHaveLength(1)
+    expect(top.textContent, limit.id).toBe(shortAmountText(limit, limit.max, 'en-GB', say0))
+  }
 })
 
 test('a limit the world set shows its value, Set by this world, and the default it moved from; opening it shows its range and evidence', () => {

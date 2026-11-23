@@ -21263,6 +21263,7 @@
    "cas.limit.unit.min": {"source":{"path":"/entries/cas.limit.unit.min","text":"en-GB"},"text":"min"},
    "cas.limit.unit.ms": {"source":{"path":"/entries/cas.limit.unit.ms","text":"en-GB"},"text":"ms"},
    "cas.limit.unit.s": {"source":{"path":"/entries/cas.limit.unit.s","text":"en-GB"},"text":"s"},
+   "cas.limit.unknown": {"source":{"path":"/entries/cas.limit.unknown","text":"en-GB"},"text":"{id} is no platform limit the catalogue lists"},
    "cas.limit.where": {"source":{"path":"/entries/cas.limit.where","text":"en-GB"},"text":"Where {max} came from"},
    "cas.limit.world": {"source":{"path":"/entries/cas.limit.world","text":"en-GB"},"text":"Set by this world"},
    "cas.live.offline": {"source":{"path":"/entries/cas.live.offline","text":"en-GB"},"text":"The store's live updates are disconnected; reconnecting."},

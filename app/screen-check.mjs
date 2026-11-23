@@ -94,14 +94,19 @@ if (!dialogTargets.length) throw Error('src/image.ts: DIALOG_TARGETS not found')
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
 // Issue #659: a setting field drawn as a toolbar (the editing bar) draws the cas.editing.* words, and a requests capsule
 // its cas.requests.* words (src/setting-field.tsx SettingBar, src/requests.tsx).
-const shared = { setting_field: ['cas.setting.', 'cas.editing.'], requests: ['cas.requests.'],
+// Issue 1020: a Platform limits row (src/setting-field.tsx LimitRow) draws the cas.limit.* words: its evidence chip, units,
+// range and the words of its open edit.
+const shared = { setting_field: ['cas.setting.', 'cas.editing.', 'cas.limit.'], requests: ['cas.requests.'],
   // Issue #659: a hidden row's Restore and its refusal reason (src/app-map.tsx Restore, src/shown.ts shownReason).
   app_map: ['cas.map.', 'action.restore.label', 'cas.setting.no_store', 'cas.layout.locked', 'cas.setting.protected', 'cas.setting.not_removable'], history: ['cas.history.', 'cas.setting.no_store'],
   command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'],
   // Issue 596: the content renderers' own words (a table's pager, a chart's months and label, a bool's Yes and No).
   text: ['cas.content.'], table: ['cas.table.', 'cas.content.'], chart: ['cas.chart.', 'cas.content.'],
   // Goal 28f: the launcher's own words (Open now, and what it says with no apps to list).
-  launcher: ['cas.launcher.'] }
+  launcher: ['cas.launcher.'],
+  // Issue 1020: the Platform limits section's whole panel draws its evidence tally, each cas.limit.tally.* word with its
+  // count in a [data-filled] <b> (src/renderers.tsx FrameRenderer).
+  frame: ['cas.limit.tally.'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }

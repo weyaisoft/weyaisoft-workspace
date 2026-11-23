@@ -173,7 +173,7 @@ function FrameRenderer(v: RendererView) {
   const tally = limits.tally
   const aside = <>{tally && <span className="limit-tally" role="group" aria-label={v.word('cas.limit.tally')}>
     {TALLY.filter(kind => kind !== 'source' || tally.source > 0).map(kind => <span key={kind} data-tally={kind}><i aria-hidden="true" />
-      {v.word(`cas.limit.tally.${kind}`).split('{count}').flatMap((part, at) => at ? [<b key={at}>{tally[kind]}</b>, part] : [part])}</span>)}</span>}
+      {v.word(`cas.limit.tally.${kind}`).split('{count}').flatMap((part, at) => at ? [<b key={at} data-filled="">{tally[kind]}</b>, part] : [part])}</span>)}</span>}
     <span hidden data-limits={limits.section ?? 'panel'} /></>
   return <Surface view={v} head="head" title="title" lead={lead} aside={aside}>{v.hosts.children}</Surface>
 }
