@@ -9,6 +9,7 @@ import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
+import type { FoldStore } from './fold'
 import { PLATFORM, type AppImage } from './image'
 import { live } from './fixtures/live-connection'
 import { amountText, LIMITS, limitOf, tally } from './platform-limits'
@@ -41,8 +42,7 @@ const SETTINGS = 'cas.pages.settings', MAP = 'cas.pages.map', LIST = 'data.list_
 const image = () => structuredClone(cas) as unknown as AppImage
 const say = (key: string, values?: Fills) => word(cas as unknown as AppImage, 'en-GB', key, values)
 // A store the fields save through; a read after a write gives the same snapshot back.
-const store: { address: { store: string; db: string; profile: string }; revision: number; rows: never[]; values: never[]
-  refresh: () => Promise<unknown> } = { address: { store: 'http://store.test', db: 'dev', profile: 'person.one' }, revision: 14, rows: [], values: [],
+const store: FoldStore = { address: { store: 'http://store.test', db: 'dev', profile: 'person.one' }, revision: 14, rows: [], values: [],
   refresh: async () => store }
 // platform.settings's own value of a limit, as capc compiles a value the world set.
 const worldValue = (drawn: AppImage, setting: string, value: number) => {
