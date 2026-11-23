@@ -17,6 +17,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../config.js";
 import { codeFor, type Entry } from "../../atlas/map.js";
+import { liveLinks } from "../../parts/atlas.js";
 import { readChanges, readLinks } from "../../parts/changes.js";
 import { itemId } from "../../parts/readback.js";
 import { loadBucket, READ_BUCKETS, type BucketItem } from "../../reading.js";
@@ -154,10 +155,11 @@ export const itemText = (i: Pick<BucketItem, "text" | "quote" | "reason">) => [i
  * The bucket items as documents. With `withLinks`, each carries the code its recorded links tie it to, looked up once
  * for all items (codeFor reads the whole map).
  */
-export function itemDocs(c: Config, root: string, buckets: string[] = READ_BUCKETS, withLinks = true): (Doc & { item: BucketItem })[] {
+export function itemDocs(c: Config, root: string, buckets: string[] = READ_BUCKETS, withLinks = true, project?: string): (Doc & { item: BucketItem })[] {
   const listed = buckets.flatMap((bucket) => loadBucket(root, bucket).map((item) => ({ bucket, item })));
   const allTies = withLinks ? [...new Set(listed.flatMap(({ item }) => (item.readback_items ?? []).map((t) => t.id)))] : [];
-  const code = allTies.length ? codeFor(root, allTies) : [];
+  // With the project, only links whose work is in its code (a worktree's thrown-away work isn't: liveLinks).
+  const code = allTies.length ? codeFor(root, allTies, project ? liveLinks(root, project) : undefined) : [];
   const docs: (Doc & { item: BucketItem })[] = [];
   for (const { bucket, item } of listed) {
     const ties = new Set((item.readback_items ?? []).map((t) => t.id));
@@ -240,7 +242,7 @@ export function search(c: Config, root: string, project: string, question: strin
   const s = settings(c);
   const asked = terms(c, question);
   const units = unitDocs(c, root, project);
-  const docs = [...units, ...configDocs(c, units), ...itemDocs(c, root), ...changeDocs(c, root), ...commitDocs(c, root)];
+  const docs = [...units, ...configDocs(c, units), ...itemDocs(c, root, READ_BUCKETS, true, project), ...changeDocs(c, root), ...commitDocs(c, root)];
   const index = new Bm25(s.k1, s.b);
   for (const d of docs) (d.fields ? index.addFields(d.fields) : index.add(d.stems));
   const scores = docs.map((d, i) => index.score(i, asked.keys()) * d.weight);

@@ -6,7 +6,7 @@
 // own index and map; its commits are linked; and when its work comes back to the main checkout, the ids it gave new
 // code are kept there, so links made in the worktree still hold.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -171,6 +171,29 @@ describe("ids across checkouts", () => {
     await edit("e1", project, "src/a.ts", () => change(project, "src/a.ts", "n * 2", "n << 1"));
     const out = await pre("Edit", "e2", { file_path: join(other(), "src/a.ts"), old_string: "const scaled = shifted * 3;", new_string: "const scaled = shifted;" });
     expect(context(out)).toContain("Make alpha cheaper to run");
+  });
+
+  // Found live, 2026-11-23: work tried in a worktree and thrown away (never merged) was still shown before edits in the
+  // main checkout as approved work behind the code, since every checkout's map shares the ids the links are kept by.
+  it("brings in a worktree's approved work only where that work is: not in the main checkout when it was thrown away", async () => {
+    confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
+    await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "const shifted = doubled + 7;", "const shifted = doubled + 9;"));
+    const inWorktree = await pre("Edit", "e2", { file_path: join(other(), "src/a.ts"), old_string: "return scaled - 1;", new_string: "return scaled;" });
+    expect(context(inWorktree)).toContain("Make alpha cheaper to run");
+    gitIn(tree(), "checkout", "--", "proj/src/a.ts"); // the attempt is thrown away
+    rmSync(join(session(), "atlas-shown.json"), { force: true }); // each link is shown once a session: not the reason here
+    const inMain = await pre("Edit", "e3", { file_path: join(project, "src/a.ts"), old_string: "return scaled - 1;", new_string: "return scaled;" });
+    expect(context(inMain)).not.toContain("Make alpha cheaper to run");
+  });
+
+  it("doesn't take a recorded undo in a worktree for work that reached the main checkout", async () => {
+    confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
+    await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "const shifted = doubled + 7;", "const shifted = doubled + 9;"));
+    // the attempt undone by a recorded call: its added line is the main checkout's own line again
+    await edit("e2", other(), "src/a.ts", () => change(other(), "src/a.ts", "const shifted = doubled + 9;", "const shifted = doubled + 7;"));
+    rmSync(join(session(), "atlas-shown.json"), { force: true });
+    const inMain = await pre("Edit", "e3", { file_path: join(project, "src/a.ts"), old_string: "return scaled - 1;", new_string: "return scaled;" });
+    expect(context(inMain)).not.toContain("Make alpha cheaper to run");
   });
 
   it("keeps the worktree's map apart from the main checkout's", async () => {

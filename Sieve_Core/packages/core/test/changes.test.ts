@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../src/hook.js";
-import { findChanges, readChanges, readLinks } from "../src/parts/changes.js";
+import { type Change, findChanges, readChanges, readLinks, undoes } from "../src/parts/changes.js";
 import { itemId } from "../src/parts/readback.js";
 
 let repo: string;
@@ -282,6 +282,33 @@ describe("commits carry the links", () => {
   it("records nothing for a commit command that made no commit", async () => {
     await call("Bash", "g3", { command: "git commit -m nothing" }, () => undefined);
     expect(readLinks(root())).toEqual([]);
+  });
+});
+
+describe("telling an undo in a worktree from new work", () => {
+  const change = (id: string, checkout: string | undefined, diff: string) =>
+    ({ id, checkout, diff, at: "", tool: "Bash", session: "s" }) as unknown as Change;
+  const wt = "/repo/temp/wt-a/proj";
+
+  it("takes a change for an undo when the lines it adds are only ones earlier work there took out, or moved", () => {
+    // Found live, 2026-11-23: `git checkout --` put back the main checkout's lines, and git's diff showed one unchanged
+    // line as taken out and added again, so the undo looked like new work.
+    const all = [
+      change("try", wt, "@@\n-    share: 1,\n+    share: 0.5,\n+    calls: true,\n     keep();"),
+      change("undo", wt, "@@\n-    share: 0.5,\n-    calls: true,\n-    keep();\n+    share: 1,\n+    keep();"),
+    ];
+    expect([...undoes(all)]).toEqual(["undo"]);
+  });
+
+  it("doesn't take new work for an undo: a line nothing took out, in that checkout or another, or in the main checkout", () => {
+    const all = [
+      change("try", wt, "@@\n-    share: 1,\n+    share: 0.5,"),
+      change("other", "/repo/temp/wt-b/proj", "@@\n-    fresh();\n+    share: 1,"),
+      change("main", undefined, "@@\n-    share: 0.5,\n+    share: 1,"),
+      change("new", wt, "@@\n-    share: 0.5,\n-    keep();\n+    share: 1,\n+    keep();\n+    fresh();"),
+      change("moved", wt, "@@\n-    keep();\n     share: 1,\n+    keep();"),
+    ];
+    expect([...undoes(all)]).toEqual([]);
   });
 });
 
