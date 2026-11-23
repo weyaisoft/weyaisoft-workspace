@@ -39,7 +39,9 @@
           "size": {
             "kind": "int",
             "min": 0,
-            "max": 1048576,
+            "max": {
+              "limit": "data.file_bytes"
+            },
             "unit": "count"
           },
           "hash": {
@@ -82,7 +84,9 @@
           "size": {
             "kind": "int",
             "min": 0,
-            "max": 1048576,
+            "max": {
+              "limit": "data.file_bytes"
+            },
             "unit": "count"
           },
           "hash": {

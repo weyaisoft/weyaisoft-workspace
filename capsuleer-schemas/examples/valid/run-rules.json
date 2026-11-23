@@ -740,12 +740,12 @@
         }
       },
       "values": {
-        "logic.queue_length": 4096,
-        "logic.step_budget": 1000000,
-        "logic.time_budget_ms": 60000,
-        "logic.memory_bytes": 268435456,
+        "logic.queue_length": 2940,
+        "logic.step_budget": 198568,
+        "logic.time_budget_ms": 10000,
+        "logic.memory_bytes": 79906987,
         "logic.value_bytes": 16777216,
-        "logic.chain_steps": 10000000,
+        "logic.chain_steps": 198568,
         "logic.chain_length": 1024,
         "logic.queue_policy": "drop_newest"
       },

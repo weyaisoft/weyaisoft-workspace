@@ -1137,3 +1137,11 @@ failures:
     status: closed
     fix: 'PR 991: core 36 names data.list_items and data.text_bytes on those outputs; capc widen and the store''s core adoption raise each joined document''s narrower bound to its source''s from the compiler''s own join check, in the shipped worlds and in each store''s copies in the adopting revision'
     test: {file: crates/capsule-runtime/tests/list_counts.rs, name: a_list_past_1024_items_is_counted_in_full}
+  - id: FAIL-0143
+    date: '2026-11-23'
+    kind: compiler_fault
+    what_failed: 'Setting catalogue 16 (REQ-0010 step 6, Rule B) raises data.list_items'' default from 2,499 to 4,963. A store at catalogue 15 holding the spatial-layout-box example was refused the step with T_PORT_TYPE on spatialbox.s.start: capc''s change-set trial resolved the catalogue''s limit-named signatures (layout.box''s relations, max_items data.list_items) again only when the set touched platform.settings, so after a catalogue step the event still read the old 2,499 while the capsule''s own port read the stepped 4,963.'
+    concerns: {capsule: spatialbox.s.start}
+    status: closed
+    fix: 'PR 1006: the trial resolves the catalogue''s limit-named signatures again after a setting catalogue step too (resolve.rs, after catalogues_revised), as it does when platform.settings changes'
+    test: {file: crates/capsule-store/tests/catalogue_widen.rs, name: a_catalogue_step_widens_the_stores_joined_copies_and_lists_the_values_it_maps}

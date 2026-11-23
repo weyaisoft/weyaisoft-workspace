@@ -228,7 +228,7 @@
      "component": "umi.callee",
      "revision": 1,
      "each": true,
-     "max_items": 2500
+     "max_items": 4964
     }
    },
    "origin": {

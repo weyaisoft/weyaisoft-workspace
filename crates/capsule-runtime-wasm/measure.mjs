@@ -21,7 +21,7 @@ const wasm = arg('--wasm'), cases = arg('--cases'), repeats = Number(arg('--repe
 if (!wasm || !cases) throw new Error('usage: node measure.mjs --wasm FILE --cases DIR [--repeats N] [--set budgets]')
 const module = new WebAssembly.Module(readFileSync(wasm))
 const AT = 1793059200000
-const CEILINGS = [['logic.step_budget', 1000000], ['logic.time_budget_ms', 60000], ['logic.memory_bytes', 268435456], ['logic.value_bytes', 16777216]]
+const CEILINGS = [['logic.step_budget', 198568], ['logic.time_budget_ms', 10000], ['logic.memory_bytes', 79906987], ['logic.value_bytes', 39953648]]
 const OWNERS = { map: 'qa.p.map', filter: 'qa.p.filter', reduce: 'qa.p.reduce', use_each_script: 'qa.outer', use_each_program: 'qa.p.each' }
 
 // A fresh instance per run, as each native run has a fresh Session: memory a big run grew is given back.

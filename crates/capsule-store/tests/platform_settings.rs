@@ -85,10 +85,10 @@ fn refused(store: &mut MemoryStore, setting: &str, value: Value, reasons: &[&str
 #[test]
 fn a_world_value_outside_its_range_is_refused_with_the_range() {
     let mut store = loaded();
-    refused(&mut store, "data.list_items", json!(250000), &["T_VALUE platform.settings", "250000 is outside 1..249999"]);
-    refused(&mut store, "logic.step_budget", json!(0), &["T_VALUE platform.settings", "0 is outside 1..1000000"]);
-    set_limit(&mut store, "data.list_items", json!(249999)).unwrap();
-    assert_eq!(capsule(&store, "platform.settings")["values"]["data.list_items"], 249999);
+    refused(&mut store, "data.list_items", json!(49642), &["T_VALUE platform.settings", "49642 is outside 1..49641"]);
+    refused(&mut store, "logic.step_budget", json!(0), &["T_VALUE platform.settings", "0 is outside 1..198568"]);
+    set_limit(&mut store, "data.list_items", json!(49641)).unwrap();
+    assert_eq!(capsule(&store, "platform.settings")["values"]["data.list_items"], 49641);
 }
 
 #[test]
@@ -177,13 +177,14 @@ fn the_core_adoption_moves_stored_system_limit_values_into_platform_settings() {
 
 #[test]
 fn a_moved_value_under_what_a_capsule_declares_refuses_the_adoption_and_writes_nothing() {
-    // The examples' folders capsule declares 1,000 items; a "*" row of 900 can't become the world's value.
+    // The examples' harness.positions (agent-tools.json) declares 1,000 items; a "*" row of 900 can't become the world's
+    // value. (folders.json's binder.files names data.folder_files since catalogue 16 widened it.)
     let baseline: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(baseline).to_string(), true).unwrap();
     hold_system_value(&mut store, "*", "data.list_items", 900, 1);
     let before = store.clone();
     let error = adopt_shipped_core(&mut store).unwrap_err();
-    assert!(error.contains("T_LIMIT") && error.contains("binder.files") && error.contains("which is 900"), "{error}");
+    assert!(error.contains("T_LIMIT") && error.contains("harness.positions") && error.contains("which is 900"), "{error}");
     assert!(store == before, "a refused move writes nothing");
 }

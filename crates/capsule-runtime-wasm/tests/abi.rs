@@ -210,8 +210,11 @@ fn recorded_inputs_reach_waits_effect_completions_and_run_budgets() {
     let (mut inputs, rust) = alert();
     inputs["stored"] = json!([["override","alerts.on_alert","logic.time_budget_ms",1]]);
     inputs["completions"] = json!([{"step":"alerts.on_alert.tell","at":AT+5,"outputs":{}}]);
+    // The time budget counts working time (REQ-0010, 23 Nov 2026): waiting 5 ms for tell's completion doesn't count, the
+    // 2 ms the step after it reads does.
+    inputs["clock"] = json!([AT,AT,AT,AT,AT,AT+7]);
     let rust = rust.stored("override","alerts.on_alert","logic.time_budget_ms",json!(1))
-        .effect_completed("alerts.on_alert.tell",AT+5,json!({}));
+        .effect_completed("alerts.on_alert.tell",AT+5,json!({})).clock([AT,AT,AT,AT,AT,AT+7]);
     let before = snapshot(id)["shared"].clone();
     let (expected, chain) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None, false).unwrap();
     assert!(matches!(&expected.failure,Some(Runtime::Error {code,..}) if code == "time_budget"));

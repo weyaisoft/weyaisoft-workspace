@@ -43,7 +43,9 @@
 //! zero when it declares none); an action with a rate_limit is handed on at most count times in any per_ms of recorded
 //! time across the Session's runs, compensations excepted, else the step fails with rate_limited (J5). The run
 //! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
-//! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
+//! reading per step, `Inputs::clock`) against logic.time_budget_ms, which counts its working time: the clock's advance
+//! while it waits (a wait, an awaited event or an effect's completion) is not counted; overrunning either ends it with
+//! that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
 //! deadlines use the same recorded clock, and fail with timeout through ordinary catch and finally paths.
 //! Debounce waits for a quiet period; throttle keeps each step's window across runs in the Session.

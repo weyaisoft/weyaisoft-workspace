@@ -13,8 +13,8 @@ const image = (layers?: Record<string, unknown>) => ({ capsules: layers === unde
 test("a limit's world value is platform.settings's own, else the catalogue default the image lists, else the catalogue's", () => {
   expect(worldLimit(image({ own: { value: 2100 }, catalogue_default: { value: 2499 } }), 'data.list_items')).toBe(2100)
   expect(worldLimit(image({ catalogue_default: { value: 2499 } }), 'data.list_items')).toBe(2499)
-  expect(worldLimit(image(), 'data.list_items')).toBe(2499)
-  expect(worldLimit(undefined, 'data.folder_files')).toBe(1000)
+  expect(worldLimit(image(), 'data.list_items')).toBe(4963)
+  expect(worldLimit(undefined, 'data.folder_files')).toBe(2717)
   expect(() => worldLimit(undefined, 'data.sample')).toThrow(/no platform limit/)
   // A bound naming a limit reads its world value; a number is itself.
   expect(boundOf(image({ own: { value: 7 } }), { limit: 'data.list_items' })).toBe(7)
@@ -23,9 +23,9 @@ test("a limit's world value is platform.settings's own, else the catalogue defau
 
 test('the typed text and layout relations bounds are the core catalogue\'s, read from it', () => {
   // core 36 (issue 985): input.text's value names data.text_bytes and layout.box's relations data.list_items, so each
-  // is the world's value: the catalogue default (16,384 and 2,499) with no platform.settings value, else that value.
-  expect(typedTextBytes(undefined)).toBe(16384)
-  expect(relationsBound(undefined)).toBe(2499)
+  // is the world's value: the catalogue default (2,497,103 and 4,963) with no platform.settings value, else that value.
+  expect(typedTextBytes(undefined)).toBe(2497103)
+  expect(relationsBound(undefined)).toBe(4963)
   expect(relationsBound(image({ own: { value: 3000 } }))).toBe(3000)
   expect(refusal({ kind: 'text' }, 'abcd', 4)).toBeUndefined()
   expect(refusal({ kind: 'text' }, 'abcde', 4)).toBe('too_long')

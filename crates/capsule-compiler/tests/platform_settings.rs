@@ -67,25 +67,25 @@ fn refused_at<'a>(report: &'a Report, code: &str, capsule: &str, path_end: &str)
 fn a_world_value_outside_its_range_is_refused_with_the_range() {
     let docs = held(json!({}), vec![]);
     // Passes: inside data.list_items' range, at either end.
-    for n in [1, 249999] {
+    for n in [1, 49641] {
         let report = judged(&docs, change(vec![(platform(2, json!({"data.list_items": n})), Some(1))], vec![]));
         assert!(report.accepted(), "{n}: {:?}", reasons(&report));
     }
     // Refused: one past either end, with the range.
-    for n in [0, 250000] {
+    for n in [0, 49642] {
         let report = judged(&docs, change(vec![(platform(2, json!({"data.list_items": n})), Some(1))], vec![]));
         let refusal = refused_at(&report, "T_VALUE", "platform.settings", ".values.data.list_items");
-        assert!(refusal.message.contains(&format!("{n} is outside 1..249999")), "{}", refusal.message);
+        assert!(refusal.message.contains(&format!("{n} is outside 1..49641")), "{}", refusal.message);
     }
-    // A run budget alike: logic.step_budget's range is 1..1000000.
-    let report = judged(&docs, change(vec![(platform(2, json!({"logic.step_budget": 1000001})), Some(1))], vec![]));
+    // A run budget alike: logic.step_budget's range is 1..198568.
+    let report = judged(&docs, change(vec![(platform(2, json!({"logic.step_budget": 198569})), Some(1))], vec![]));
     let refusal = refused_at(&report, "T_VALUE", "platform.settings", ".values.logic.step_budget");
-    assert!(refusal.message.contains("1000001 is outside 1..1000000"), "{}", refusal.message);
+    assert!(refusal.message.contains("198569 is outside 1..198568"), "{}", refusal.message);
 }
 
 #[test]
 fn lowering_data_list_items_under_a_declared_list_is_refused_naming_the_capsule() {
-    // tx.idea declares a list of at most 2,000 items, under the default 2,499.
+    // tx.idea declares a list of at most 2,000 items, under the default 4,963.
     let docs = held(json!({}), vec![declaring(json!(2000))]);
     // Passes: lowered to exactly what tx.idea declares.
     let report = judged(&docs, change(vec![(platform(2, json!({"data.list_items": 2000})), Some(1))], vec![]));
@@ -104,8 +104,8 @@ fn lowering_data_list_items_under_a_declared_list_is_refused_naming_the_capsule(
 fn lowering_a_run_budget_under_a_programs_size_is_refused_naming_the_program() {
     let mut docs = held(json!({}), vec![]);
     docs.push(("examples/valid/run-rules.json".into(), read("examples/valid/run-rules.json")));
-    // Passes at the default.
-    let report = judged(&docs, change(vec![(platform(2, json!({"logic.max_nodes": 5000})), Some(1))], vec![]));
+    // Passes at the ceiling.
+    let report = judged(&docs, change(vec![(platform(2, json!({"logic.max_nodes": 2383})), Some(1))], vec![]));
     assert!(report.accepted(), "{:?}", reasons(&report));
     // Refused: a world allowing one node a program, naming the program and the budget.
     let report = judged(&docs, change(vec![(platform(2, json!({"logic.max_nodes": 1})), Some(1))], vec![]));
@@ -115,19 +115,19 @@ fn lowering_a_run_budget_under_a_programs_size_is_refused_naming_the_program() {
 
 #[test]
 fn the_worlds_value_of_a_limit_is_platform_settings_own_value() {
-    // Sparse: a limit platform.settings doesn't hold is its catalogue default (2,499 items).
-    assert!(check(&held(json!({}), vec![]), &[("idea.json".into(), declaring(json!(2499)))]).accepted());
-    let report = check(&held(json!({}), vec![]), &[("idea.json".into(), declaring(json!(2500)))]);
-    assert!(refused_at(&report, "T_LIMIT", "tx.idea", ".max_items").message.contains("which is 2499"));
+    // Sparse: a limit platform.settings doesn't hold is its catalogue default (4,963 items).
+    assert!(check(&held(json!({}), vec![]), &[("idea.json".into(), declaring(json!(4963)))]).accepted());
+    let report = check(&held(json!({}), vec![]), &[("idea.json".into(), declaring(json!(4964)))]);
+    assert!(refused_at(&report, "T_LIMIT", "tx.idea", ".max_items").message.contains("which is 4963"));
     // Held: its own value. A named limit takes it too, so a default of 101 items is refused under 100.
     let world = held(json!({"data.list_items": 100}), vec![]);
     assert!(check(&world, &[("idea.json".into(), declaring(json!(100)))]).accepted());
     let mut named = declaring(json!({"limit":"data.list_items"}));
     named["state_fields"]["picks"]["default"] = json!(vec![true; 101]);
     refused_at(&check(&world, &[("idea.json".into(), named)]), "T_VALUE", "tx.idea", ".state_fields.picks.default");
-    // A program's own lower budget still combines with it by the smaller value: a world of 5,000 nodes and a program
+    // A program's own lower budget still combines with it by the smaller value: a world of 2,383 nodes and a program
     // declaring 1 is refused at 1 (REQ-0010 point 3).
-    let mut docs = held(json!({"logic.max_nodes": 5000}), vec![]);
+    let mut docs = held(json!({"logic.max_nodes": 2383}), vec![]);
     let mut rules = read("examples/valid/run-rules.json");
     for c in rules["capsules"].as_array_mut().unwrap().iter_mut().filter(|c| c["id"] == "runrules.p") {
         c["values"]["logic.max_nodes"] = json!(1);

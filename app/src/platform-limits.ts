@@ -66,6 +66,15 @@ export function amount(limit: Pick<LimitDefinition, 'id' | 'unit'>, value: numbe
   return [n(value), '']
 }
 export const amountText = (...args: Parameters<typeof amount>) => amount(...args).filter(part => part !== '').join(' ')
+/** A value as a limit's line writes it, in its narrow columns: as amount() does, except a byte count of 1 KB or more that
+ * isn't a whole number of KB or MiB, which is written to three significant digits in the largest of the two it reaches
+ * (catalogue 16's measured 4,994,186 bytes as 4.76 MiB). The exact value is in the line's title and its open row. */
+export function shortAmount(limit: Pick<LimitDefinition, 'id' | 'unit'>, value: number, locale: string, say: (key: string) => string): [string, string] {
+  if (!/_bytes$/.test(limit.id) || value < 1024 || value % 1024 === 0) return amount(limit, value, locale, say)
+  const [scale, unit] = value >= MiB ? [MiB, 'cas.limit.unit.mib'] : [1024, 'cas.limit.unit.kb']
+  return [(value / scale).toLocaleString(locale, { maximumSignificantDigits: 3 }), say(unit)]
+}
+export const shortAmountText = (...args: Parameters<typeof shortAmount>) => shortAmount(...args).filter(part => part !== '').join(' ')
 
 /** Where a value sits along a limit's range, from 0 to 100: on a log scale when the range spans more than a hundredfold. */
 export function along(limit: Pick<LimitDefinition, 'min' | 'max'>, value: number): number {

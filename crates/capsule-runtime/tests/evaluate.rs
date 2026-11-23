@@ -1544,13 +1544,13 @@ fn every_host_value_crosses_one_boundary() {
         assert_eq!(code(&out), "parse_failed", "{bad:?}");
         assert!(out["reason"].as_str().unwrap().contains("not a run-time value"), "{out}");
     }
-    // Issue 985: a reason's own 200 is gone. A longer one travels whole; one past data.text_bytes's ceiling (16,384
+    // Issue 985: a reason's own 200 is gone. A longer one travels whole; one past data.text_bytes's ceiling (39,953,648
     // bytes) is cut there and says so.
     assert_eq!(add(Runtime::Unknown("x".repeat(201))), json!({"state": "unknown", "reason": "x".repeat(201)}));
-    let long = add(Runtime::Unknown("x".repeat(20_000)));
+    let long = add(Runtime::Unknown("x".repeat(39_953_648 + 1)));
     let reason = long["reason"].as_str().unwrap();
     assert_eq!(long["state"], "unknown");
-    assert!(reason.len() <= 16_384 && reason.ends_with(" … (cut at 16384 bytes)"), "{} bytes", reason.len());
+    assert!(reason.len() <= 39_953_648 && reason.ends_with(" … (cut at 39953648 bytes)"), "{} bytes", reason.len());
     assert_eq!(add(Runtime::error("timeout", "slow")), json!({"state": "error", "code": "timeout", "reason": "slow"}));
     let fallback = [input("value", dec()), input("otherwise", dec()), output("out", dec())];
     let chosen = rule_with(json!({"name": "fallback"}), &fallback, |i| i.value("t.r", "value", Runtime::error("timeout", "slow")).json("t.r", "otherwise", json!("9")));

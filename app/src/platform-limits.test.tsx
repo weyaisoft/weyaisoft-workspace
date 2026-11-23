@@ -98,10 +98,26 @@ test('a limit the world set shows its value, Set by this world, and the default 
   const list = LIMITS.find(limit => limit.id === LIST)!
   fireEvent.click(within(row(LIST)).getByRole('button', { expanded: false }))
   const edit = row(LIST).querySelector<HTMLElement>('.limit-edit')!
-  expect(edit).toHaveTextContent(say('cas.limit.range.default', { min: '1', max: '249,999', default: '2,499' }))
+  expect(edit).toHaveTextContent(say('cas.limit.range.default', { min: '1', max: '49,641', default: '4,963' }))
   expect(edit).toHaveTextContent(say(list.evidence.note_key!))
   expect(edit).toHaveTextContent(list.evidence.ref!)
-  expect(edit).toHaveTextContent(say('cas.limit.where', { max: '249,999' }))
+  expect(edit).toHaveTextContent(say('cas.limit.where', { max: '49,641' }))
+})
+
+test('a byte limit that is no whole KB or MiB is written short on its line, and exactly in its title and open row', () => {
+  // Catalogue 16's measured memory budget: 4,994,186 bytes by default, 79,906,987 at most.
+  render(<ImageView image={image()} pageId={SETTINGS} />)
+  const memory = row('logic.memory_bytes'), mib = say('cas.limit.unit.mib')
+  expect(memory.querySelector('.limit-value')).toHaveTextContent(`4.76${mib}`)
+  expect(memory.querySelector('.limit-max')).toHaveTextContent(`76.2 ${mib}`)
+  const line = within(memory).getByRole('button', { expanded: false })
+  expect(line.getAttribute('title')).toContain(written('logic.memory_bytes', 4994186))
+  expect(written('logic.memory_bytes', 4994186)).toBe(`4,994,186 ${say('cas.limit.unit.bytes')}`)
+  fireEvent.click(line)
+  const edit = memory.querySelector<HTMLElement>('.limit-edit')!
+  expect(within(edit).getByRole('textbox', { name: say('cas.limit.new_value') })).toHaveValue('4,994,186')
+  expect(edit).toHaveTextContent(say('cas.limit.range.default', { min: written('logic.memory_bytes', 1),
+    max: written('logic.memory_bytes', 79906987), default: written('logic.memory_bytes', 4994186) }))
 })
 
 test('a value past the range is refused with the range and nothing changes; one below what an app keeps is refused naming the app', async () => {
@@ -112,8 +128,8 @@ test('a value past the range is refused with the range and nothing changes; one 
   const app = drawn.capsules[kept].home!.capsule
   run.mockImplementation(async (_address, action, args, _image, _locale, heard) => {
     if (action !== 'set_setting') return { content: [{ type: 'text', text: '{}' }] }
-    const refusal = args.value > 249999
-      ? { code: 'T_VALUE', capsule: PLATFORM, message: `platform.settings: ${LIST} ${args.value} is outside 1..249999` }
+    const refusal = args.value > 49641
+      ? { code: 'T_VALUE', capsule: PLATFORM, message: `platform.settings: ${LIST} ${args.value} is outside 1..49641` }
       : { code: 'T_LIMIT', capsule: kept, message: `max_items 1024 is above ${LIST}, which is ${args.value} in this world` }
     heard?.(new StoreRefused(JSON.stringify({ refusals: [refusal] }), refusal.message))
     return { isError: true, content: [{ type: 'text', text: `The store refused this change: ${refusal.message}` }] }
@@ -121,19 +137,19 @@ test('a value past the range is refused with the range and nothing changes; one 
   render(<ImageView image={drawn} pageId={SETTINGS} store={store} />)
   fireEvent.click(within(row(LIST)).getByRole('button', { expanded: false }))
   const input = within(row(LIST)).getByRole('textbox', { name: say('cas.limit.new_value') })
-  fireEvent.change(input, { target: { value: '250,000' } })
+  fireEvent.change(input, { target: { value: '50,000' } })
   fireEvent.keyDown(input, { key: 'Enter' })
   // One change set: set_setting on platform.settings, which the store refuses with its range.
   await waitFor(() => expect(within(row(LIST)).getByRole('alert')).toHaveTextContent(
-    `${say('cas.limit.above', { value: '250,000', max: '249,999' })} ${say('cas.limit.unchanged')}`))
-  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: PLATFORM, setting: LIST, value: 250000 }, undefined, 'en-GB', expect.any(Function))
-  expect(row(LIST)).toHaveTextContent(say('cas.limit.range.default', { min: '1', max: '249,999', default: '2,499' }))
-  expect(row(LIST).querySelector('.limit-value')).toHaveTextContent('2,499')
+    `${say('cas.limit.above', { value: '50,000', max: '49,641' })} ${say('cas.limit.unchanged')}`))
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: PLATFORM, setting: LIST, value: 50000 }, undefined, 'en-GB', expect.any(Function))
+  expect(row(LIST)).toHaveTextContent(say('cas.limit.range.default', { min: '1', max: '49,641', default: '4,963' }))
+  expect(row(LIST).querySelector('.limit-value')).toHaveTextContent('4,963')
   fireEvent.change(input, { target: { value: '500' } })
   fireEvent.keyDown(input, { key: 'Enter' })
   await waitFor(() => expect(within(row(LIST)).getByRole('alert')).toHaveTextContent(`${say('cas.limit.kept', {
     app: capsuleTitle(drawn, 'en-GB', app), capsule: capsuleTitle(drawn, 'en-GB', kept), count: '1,024' })} ${say('cas.limit.unchanged')}`))
-  expect(row(LIST).querySelector('.limit-value')).toHaveTextContent('2,499')
+  expect(row(LIST).querySelector('.limit-value')).toHaveTextContent('4,963')
   expect(row(LIST)).not.toHaveAttribute('data-world')
 })
 
@@ -162,7 +178,7 @@ test('an accepted change is one set_setting by the person, with a line saying so
 test('a refused value in another row keeps the line of the change accepted before it, with its Undo', async () => {
   run.mockImplementation(async (_address, action, args, _image, _locale, heard) => {
     if (args?.setting !== LIST) return { content: [{ type: 'text', text: '{"revision": 15}' }] }
-    const refusal = { code: 'T_VALUE', capsule: PLATFORM, message: `platform.settings: ${LIST} ${args.value} is outside 1..249999` }
+    const refusal = { code: 'T_VALUE', capsule: PLATFORM, message: `platform.settings: ${LIST} ${args.value} is outside 1..49641` }
     heard?.(new StoreRefused(JSON.stringify({ refusals: [refusal] }), refusal.message))
     return { isError: true, content: [{ type: 'text', text: `The store refused this change: ${refusal.message}` }] }
   })
@@ -185,6 +201,9 @@ test('a refused value in another row keeps the line of the change accepted befor
 
 test('the Map lists platform.settings beside the apps; its card counts the evidence and Open in Settings shows the section', () => {
   const drawn = image()
+  // Catalogue 16 keeps every default under its ceiling, so the world puts one limit at its ceiling for the card to list.
+  expect(LIMITS.filter(limit => limit.default >= limit.max)).toEqual([])
+  worldValue(drawn, LIST, LIMITS.find(limit => limit.id === LIST)!.max)
   render(<ImageView image={drawn} pageId={MAP} />)
   const map = document.querySelector<HTMLElement>('[data-capsule-id="cas.pages.map.tree"]')!
   fireEvent.click(within(map).getByRole('button', { name: say('cas.map.views.canvas') }))
@@ -200,8 +219,7 @@ test('the Map lists platform.settings beside the apps; its card counts the evide
   for (const kind of ['measured', 'unproven', 'world'] as const)
     expect(card.querySelector(`[data-map-canvas-limits="${kind}"]`)).toHaveTextContent(String(counts[kind]))
   // The limits at their ceilings, by their catalogue labels.
-  const full = LIMITS.filter(limit => limit.default >= limit.max).map(limit => say(limit.label_key))
-  expect(full.length).toBeGreaterThan(0)
+  const full = LIMITS.filter(limit => limit.id === LIST).map(limit => say(limit.label_key))
   for (const label of full) expect(card).toHaveTextContent(label)
   fireEvent.click(within(card).getByRole('button', { name: say('cas.limit.map.open') }))
   expect(document.querySelector('[data-limits="panel"]')).not.toBeNull()

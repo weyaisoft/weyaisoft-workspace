@@ -56,7 +56,10 @@ const write = async (ctx: MutationCtx, op: string, args: Keyed, profile?: string
 const read = async (ctx: QueryCtx, op: string, args: Keyed, profile?: string) => (await runStore(ctx, op, unlock(args), { profile })).result
 
 // Writes.
-export const apply_change_set = mutation({ args: { ...KEY, name: v.string(), change_set: v.string() }, handler: (ctx, args) => write(ctx, 'apply_change_set', args) })
+// Gives the store's outcome: the checker's report, and for a setting catalogue step the capsules it widened and the held
+// values its migration moved (ARC-0007 point 11, REQ-0010 point 4), which the build's refresh prints.
+export const apply_change_set = mutation({ args: { ...KEY, name: v.string(), change_set: v.string() },
+  handler: async (ctx, args) => (await runStore(ctx, 'apply_change_set', unlock(args), {})).result as string })
 export const apply_command = mutation({ args: { ...KEY, name: v.string(), change_set: v.string(), profile: v.string(), requests: v.string() },
   handler: (ctx, args) => write(ctx, 'apply_command', args) })
 // An agent undoes its own change with maker 'agent' and its id as profile; a person leaves maker out.

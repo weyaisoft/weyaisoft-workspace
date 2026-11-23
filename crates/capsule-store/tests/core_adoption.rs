@@ -410,9 +410,10 @@ fn before_35_with(held: Vec<(String, String)>) -> MemoryStore {
     let quoted: Vec<String> = added.iter().map(|id| id.to_string()).collect();
     let mut sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().filter(|(n, t)| {
         let n = n.replace('\\', "/");
-        // The step's own migration, the corpus set that steps from 15, and an example naming a catalogue 15 setting
-        // came with the step; main held none of them.
-        !n.ends_with("catalogue/setting-migration-15.json") && !n.ends_with("examples/valid/change-set-catalogue-revision.json")
+        // The step's own migration (and catalogue 16's), the corpus set that steps from 16, and an example naming a
+        // catalogue 15 setting came with the steps; main held none of them.
+        !n.ends_with("catalogue/setting-migration-15.json") && !n.ends_with("catalogue/setting-migration-16.json")
+            && !n.ends_with("examples/valid/change-set-catalogue-revision.json")
             && !(n.contains("examples/valid/") && quoted.iter().any(|id| t.contains(id.as_str())))
     }).map(|(n, t)| {
         let path = n.replace('\\', "/");

@@ -47,7 +47,7 @@
           "logic.memory_bytes": 16777216,
           "logic.value_bytes": 1048576,
           "logic.chain_steps": 100000,
-          "logic.chain_length": 1025,
+          "logic.chain_length": 66190,
           "logic.queue_policy": "refuse",
           "logic.max_nodes": 4,
           "logic.max_fan_in": 2,

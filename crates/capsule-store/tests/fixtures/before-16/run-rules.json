@@ -1,0 +1,812 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "runrules",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.p",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.p.title",
+        "intent": "Exercises the declared run limits for p.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "program"
+        }
+      },
+      "values": {
+        "logic.max_nodes": 5,
+        "logic.max_depth": 2,
+        "logic.max_fan_in": 2,
+        "logic.max_fan_out": 2
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "runrules.p.source",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "runrules.p.cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "runrules.p.source",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "runrules.p.all",
+            "port": "in"
+          }
+        },
+        {
+          "from": {
+            "capsule": "runrules.p.cache",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "runrules.p.all",
+            "port": "in"
+          }
+        }
+      ],
+      "verdict": {
+        "capsule": "runrules.p.all",
+        "port": "out"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.p.source",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.p.source.title",
+        "intent": "Exercises the declared run limits for p.source.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      },
+      "home": {
+        "capsule": "runrules.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.p.cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.p.cache.title",
+        "intent": "Exercises the declared run limits for p.cache.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "runrules.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.p.all",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.p.all.title",
+        "intent": "Exercises the declared run limits for p.all.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "all"
+        }
+      },
+      "home": {
+        "capsule": "runrules.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.p.timer",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.p.timer.title",
+        "intent": "Exercises the declared run limits for p.timer.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "timer",
+          "duration_ms": 10,
+          "repeat": true
+        }
+      },
+      "bindings": [
+        {
+          "port": "start",
+          "source": {
+            "kind": "context",
+            "ref": "run.start"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "runrules.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.p.window",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.p.window.title",
+        "intent": "Exercises the declared run limits for p.window.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "count_in_window",
+          "window_ms": 10
+        }
+      },
+      "bindings": [
+        {
+          "port": "in",
+          "source": {
+            "kind": "context",
+            "ref": "run.signal"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "runrules.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.u1",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.u1.title",
+        "intent": "Exercises the declared run limits for u1.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "program"
+        }
+      },
+      "values": {
+        "logic.max_depth": 1
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.u1.use",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.u1.use.title",
+        "intent": "Exercises the declared run limits for u1.use.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "runrules.p",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "runrules.u1",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.u2",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.u2.title",
+        "intent": "Exercises the declared run limits for u2.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "program"
+        }
+      },
+      "values": {
+        "logic.max_depth": 2
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.u2.use",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.u2.use.title",
+        "intent": "Exercises the declared run limits for u2.use.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "runrules.u1",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "runrules.u2",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s0",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s0.title",
+        "intent": "Exercises the declared run limits for s0.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "values": {
+        "logic.queue_length": 64,
+        "logic.step_budget": 10000,
+        "logic.time_budget_ms": 1000,
+        "logic.memory_bytes": 16777216,
+        "logic.value_bytes": 1048576,
+        "logic.chain_steps": 100000,
+        "logic.chain_length": 64,
+        "logic.queue_policy": "refuse",
+        "logic.max_nodes": 4,
+        "logic.max_fan_in": 2,
+        "logic.max_fan_out": 2
+      },
+      "flow": [
+        {
+          "from": "runrules.s0.go",
+          "exit": "next",
+          "to": "runrules.s0.branch"
+        },
+        {
+          "from": "runrules.s0.branch",
+          "exit": "then",
+          "to": "runrules.s0.yes"
+        },
+        {
+          "from": "runrules.s0.branch",
+          "exit": "else",
+          "to": "runrules.s0.no"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s0.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s0.go.title",
+        "intent": "Exercises the declared run limits for s0.go.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "clock",
+          "every_ms": 10
+        }
+      },
+      "home": {
+        "capsule": "runrules.s0",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s0.branch",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s0.branch.title",
+        "intent": "Exercises the declared run limits for s0.branch.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      },
+      "bindings": [
+        {
+          "port": "when",
+          "source": {
+            "kind": "context",
+            "ref": "run.condition"
+          }
+        }
+      ],
+      "home": {
+        "capsule": "runrules.s0",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s0.yes",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s0.yes.title",
+        "intent": "Exercises the declared run limits for s0.yes.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "runrules.s0",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s0.no",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s0.no.title",
+        "intent": "Exercises the declared run limits for s0.no.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "runrules.s0",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s1",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s1.title",
+        "intent": "Exercises the declared run limits for s1.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "values": {
+        "logic.queue_length": 0,
+        "logic.step_budget": 1,
+        "logic.time_budget_ms": 1,
+        "logic.memory_bytes": 1,
+        "logic.value_bytes": 1,
+        "logic.chain_steps": 1,
+        "logic.chain_length": 1,
+        "logic.queue_policy": "drop_oldest"
+      },
+      "flow": []
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s1.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s1.go.title",
+        "intent": "Exercises the declared run limits for s1.go.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "clock",
+          "every_ms": 10
+        }
+      },
+      "home": {
+        "capsule": "runrules.s1",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s2",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s2.title",
+        "intent": "Exercises the declared run limits for s2.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "values": {
+        "logic.queue_length": 4096,
+        "logic.step_budget": 1000000,
+        "logic.time_budget_ms": 60000,
+        "logic.memory_bytes": 268435456,
+        "logic.value_bytes": 16777216,
+        "logic.chain_steps": 10000000,
+        "logic.chain_length": 1024,
+        "logic.queue_policy": "drop_newest"
+      },
+      "flow": []
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runrules.s2.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runrules"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runrules.s2.go.title",
+        "intent": "Exercises the declared run limits for s2.go.",
+        "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "clock",
+          "every_ms": 10
+        }
+      },
+      "home": {
+        "capsule": "runrules.s2",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.runrules.p.title": "p",
+    "capsule.runrules.p.source.title": "p source",
+    "capsule.runrules.p.cache.title": "p cache",
+    "capsule.runrules.p.all.title": "p all",
+    "capsule.runrules.p.timer.title": "p timer",
+    "capsule.runrules.p.window.title": "p window",
+    "capsule.runrules.u1.title": "u1",
+    "capsule.runrules.u1.use.title": "u1 use",
+    "capsule.runrules.u2.title": "u2",
+    "capsule.runrules.u2.use.title": "u2 use",
+    "capsule.runrules.s0.title": "s0",
+    "capsule.runrules.s0.go.title": "s0 go",
+    "capsule.runrules.s0.branch.title": "s0 branch",
+    "capsule.runrules.s0.yes.title": "s0 yes",
+    "capsule.runrules.s0.no.title": "s0 no",
+    "capsule.runrules.s1.title": "s1",
+    "capsule.runrules.s1.go.title": "s1 go",
+    "capsule.runrules.s2.title": "s2",
+    "capsule.runrules.s2.go.title": "s2 go"
+  }
+}

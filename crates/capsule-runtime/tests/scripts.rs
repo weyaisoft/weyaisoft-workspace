@@ -1312,7 +1312,7 @@ mod timeouts {
     fn declarations(kind: Kind, explicit: Option<u64>, own: Option<u64>, world: Option<u64>, catch: Option<&str>, finally: bool) -> Vec<(String, Json)> {
         let mut docs = compiler_support::base();
         let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":1}), None);
-        script["values"] = json!({"logic.time_budget_ms":60000});
+        script["values"] = json!({"logic.time_budget_ms":10000});
         let mut op = match kind {
             Kind::Wait => json!({"name":"wait","event":"gesture.press"}),
             Kind::Call => json!({"name":"use","component":"qa.timeout_child","revision":1}),
@@ -1668,9 +1668,11 @@ mod timeouts {
 
     #[test]
     fn a_world_limit_without_an_own_value_replaces_the_catalogue_default_like_the_compiler() {
-        let image = fixture(Kind::Call,None,None,Some(40000),None,false);
-        assert_eq!(run(&image,&inputs(Kind::Call,30001)).failure,None);
-        timeout(&run(&image,&inputs(Kind::Call,40001)));
+        // Below the catalogue's 30000: a callee's work counts toward the run's time budget, whose catalogue 16 ceiling
+        // (10000) a call past 30000 would reach first.
+        let image = fixture(Kind::Call,None,None,Some(5000),None,false);
+        assert_eq!(run(&image,&inputs(Kind::Call,4001)).failure,None);
+        timeout(&run(&image,&inputs(Kind::Call,5001)));
     }
 
     #[test]

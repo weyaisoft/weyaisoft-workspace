@@ -73,7 +73,7 @@
               }
             }
           ],
-          "max_steps_per_event": 1000001
+          "max_steps_per_event": 198569
         },
         "wires": [
           {

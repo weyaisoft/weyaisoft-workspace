@@ -307,14 +307,20 @@ fn type_chain_length_defaults_are_used() {
 }
 
 #[test]
-fn the_catalogue_chain_length_default_limits_a_finite_fanout() {
-    let image = compiled(&declarations(Some(64)));
-    let input = input(None,None,false);
-    resolved(&image,&input,"logic.chain_length",64);
-    resolved(&image,&input,"logic.chain_steps",100000);
+fn the_catalogue_chain_defaults_stop_a_self_retriggering_loop() {
+    // Catalogue 16 (REQ-0010 step 6): 6,618 runs and 19,856 steps by default. One event's fan-out can't reach either
+    // (logic.queue_length's ceiling is 2,940), so an otherwise endless self-retriggering chain shows them stopping one.
+    let image = compiled(&declarations(None));
+    let input = input(None,None,true).stored("override",ROOT,"logic.queue_length",json!(1))
+        .stored("override",ROOT,"logic.queue_policy",json!("refuse"));
+    resolved(&image,&input,"logic.chain_length",6618);
+    resolved(&image,&input,"logic.chain_steps",19856);
     let (runs,errors) = batch(&image,&input);
     assert!(errors.is_empty());
-    stopped(&runs,64);
+    let steps: usize = runs.iter().map(|(_,r)| r.steps.len()).sum();
+    // Five steps a run: the step default stops it first, exactly at its 19,856th step, under 6,618 runs.
+    stopped(&runs,runs.len()-1);
+    assert_eq!((steps,runs.len() < 6618),(19856,true),"{} runs",runs.len());
 }
 
 #[test]
@@ -334,8 +340,8 @@ fn queue_evictions_do_not_spend_chain_run_or_step_budgets() {
 #[test]
 fn malformed_chain_settings_are_refused_before_any_run() {
     let image = compiled(&declarations(None));
-    for (setting,values) in [("logic.chain_length",vec![json!(0),json!(1.5),json!(1025),json!("bad")]),
-                            ("logic.chain_steps",vec![json!(0),json!(1.5),json!(10000001),json!("bad")])] {
+    for (setting,values) in [("logic.chain_length",vec![json!(0),json!(1.5),json!(66190),json!("bad")]),
+                            ("logic.chain_steps",vec![json!(0),json!(1.5),json!(198569),json!("bad")])] {
         for value in values {
             let result = Session::new(&image,"en-GB").run_with_arrivals(ROOT,GO,
                 &input(None,None,false).stored("override",ROOT,setting,value),1,&[]);

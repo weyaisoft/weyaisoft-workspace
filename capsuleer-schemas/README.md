@@ -981,7 +981,7 @@ Each relation names the other capsule and gives its box, measured the same way. 
 ends at or before this one's left edge, and `above` when it ends at or before this one's top edge. `inside` is true
 when that box lies wholly within this one, `overlapping` when the two share any area, and `distance` is the
 straight-line distance between their nearest points in px, 0 when they touch or overlap. The list holds up to 1024 entries,
-under the world's `data.list_items` (2,499 by default, [Platform limits](#platform-limits)).
+under the world's `data.list_items` (4,963 by default, [Platform limits](#platform-limits)).
 
 **Units in mul and div (V8, core 28).** add, sub, min, max, mod and compare need one unit. mul and div need a side in
 `none` or `ratio` (an int with no unit counts as none): mul may take it on either side, div only as `b`, and `out` takes
@@ -1126,6 +1126,17 @@ words are catalogue text keys (`note_key`, `measure_key`), checked as every text
 scope system: `data.list_items` (items in a list or entries in a map, 1 to 249,999, default 2,499, measured in
 `evidence/BRN-0161/list-measurements.md`), `data.text_bytes` (1 to 16,384), `data.file_bytes` (1 to 1,048,576) and
 `data.folder_files` (1 to 1,000), each unproven with today's number as its default and most.
+
+Setting catalogue 16 sets every limit's range and default from `evidence/BRN-0161/budget-measurements.md` under Rule B,
+a person's wait (the owner's choice, 23 Nov 2026: time 10 s at most and 1 s by default, memory 256 MiB and 16 MiB), and
+marks each measured: the run budgets and data sizes take that file's Rule B column, `data.list_items` moves with
+`logic.step_budget` under its own rule (1 to 49,641, default 4,963), and the three timeouts and `logic.min_period_ms`
+keep their ranges. `logic.time_budget_ms` counts a run's working time: the recorded clock's advance while it waits (a
+wait, an awaited event or an effect's completion) is not counted, and the timeouts bound the waiting; a called
+script's own work counts.
+`setting-migration-16.json` maps the shipped values over a new ceiling to it (Lifts' 200,000 steps, the old ceilings the
+run-rules example and CAS's showcase and run-cancel scripts declared), so a store holding them steps to 16; any other
+value outside its new range refuses the step with its range, and the store stays at 15.
 
 A size bound in a value type (a text's `max_bytes`, a list's `max_items`, a map's `max_entries`, an int's `max`) is a
 whole number or names a limit, `{"limit": "data.list_items"}`, and the schema's own 1,024 and 16,384 ceilings are gone. capc gives a
@@ -1306,14 +1317,14 @@ IMP-0011; this validator does not run scripts or simulate overruns.
 
 | Setting (`logic.` prefix) | Default | Allowed range / choices | Runtime overrun code |
 |---|---:|---|---|
-| queue_length | 64 | 0–4096 waiting triggers | queue_full |
+| queue_length | 873 | 0–2940 waiting triggers | queue_full |
 | queue_policy | refuse | drop_oldest, drop_newest, refuse | queue_full |
-| step_budget | 10000 | 1–1000000 executed steps | step_budget |
-| time_budget_ms | 1000 | 1–60000 ms on the run's recorded clock | time_budget |
-| memory_bytes | 16777216 | 1–268435456 live bytes | memory_budget |
-| value_bytes | 1048576 | 1–16777216 encoded bytes per value | value_size |
-| chain_steps | 100000 | 1–10000000 steps shared across causally started runs | chain_budget |
-| chain_length | 64 | 1–1024 runs in one causal chain | chain_budget |
+| step_budget | 19856 | 1–198568 executed steps | step_budget |
+| time_budget_ms | 1000 | 1–10000 ms of working time on the run's recorded clock, waits not counted | time_budget |
+| memory_bytes | 4994186 | 1–79906987 live bytes | memory_budget |
+| value_bytes | 2497103 | 1–39953648 encoded bytes per value | value_size |
+| chain_steps | 19856 | 1–198568 steps shared across causally started runs | chain_budget |
+| chain_length | 6618 | 1–66189 runs in one causal chain | chain_budget |
 | min_period_ms | 10 | 1–60000 ms | — |
 
 Queues are FIFO. A full queue drops its oldest or newest trigger, or refuses the incoming trigger, according
@@ -1325,10 +1336,10 @@ The validator also enforces the existing logic settings on every program and scr
 
 | Setting | Default | Ceiling | What counts |
 |---|---:|---:|---|
-| logic.max_nodes | 500 | 5000 | Executable or port-bearing descendants, including through groups and nested components; referenced components are checked separately |
-| logic.max_depth | 4 | 16 | Nested `use` calls; containment exposes nested uses without adding a call |
-| logic.max_fan_in | 32 | 256 | Incoming wires, flow edges and bindings per node |
-| logic.max_fan_out | 32 | 256 | Outgoing wires, flow edges and variable bindings per node |
+| logic.max_nodes | 804 | 2383 | Executable or port-bearing descendants, including through groups and nested components; referenced components are checked separately |
+| logic.max_depth | 4 | 64 | Nested `use` calls; containment exposes nested uses without adding a call |
+| logic.max_fan_in | 32 | 512 | Incoming wires, flow edges and bindings per node |
+| logic.max_fan_out | 32 | 512 | Outgoing wires, flow edges and variable bindings per node |
 
 These settings have a minimum of one. Use cycles are refused. Timer durations, clock-trigger periods and
 count-in-window windows must meet the containing component's `logic.min_period_ms`. The valid `run-rules.json`

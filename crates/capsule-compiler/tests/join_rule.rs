@@ -57,12 +57,12 @@ fn a_wider_source_into_a_narrower_target_is_refused_and_one_that_fits_joins() {
 
 #[test]
 fn a_named_limit_joins_by_its_world_value_on_either_side() {
-    // Target named: 16,384 bytes into data.text_bytes (16,384 in this world) passes.
-    let report = sales(json!(16384), json!({"limit": "data.text_bytes"}), None);
+    // Target named: 2,497,103 bytes into data.text_bytes (2,497,103 in this world) passes.
+    let report = sales(json!(2497103), json!({"limit": "data.text_bytes"}), None);
     assert!(report.accepted(), "{:?}", reasons(&report));
-    // Source named: data.text_bytes into 256 is wider, so refused; into 16,384 or the same name it passes.
+    // Source named: data.text_bytes into 256 is wider, so refused; into 2,497,103 or the same name it passes.
     refused_with(&sales(json!({"limit": "data.text_bytes"}), json!(256), None), "T_BINDING_TYPE", "sales.summary");
-    for input in [json!(16384), json!({"limit": "data.text_bytes"})] {
+    for input in [json!(2497103), json!({"limit": "data.text_bytes"})] {
         let report = sales(json!({"limit": "data.text_bytes"}), input.clone(), None);
         assert!(report.accepted(), "into {input}: {:?}", reasons(&report));
     }

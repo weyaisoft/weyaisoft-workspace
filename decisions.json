@@ -21,6 +21,20 @@
         "crates/capsule-compiler/src/limits.rs",
         "capsuleer-schemas/catalogue/core.json"
       ]
+    },
+    {
+      "date": "2026-11-23",
+      "text": "REQ-0010 step 6: every platform limit's range and default comes from evidence/BRN-0161/budget-measurements.md under the owner's Rule B, a person's wait: time 10 s at most and 1 s by default, memory 256 MiB and 16 MiB (23 Nov 2026), in setting catalogue 16, each marked measured; data.list_items moves with logic.step_budget under its own rule (default 4,963, ceiling 49,641). logic.time_budget_ms counts only a run's working time: waiting (a wait step, an awaited event or an effect's completion) doesn't count, a called script's own work does, and the wait, effect and call timeouts, whose ranges are kept, bound it. With it, the orchestrator's ruling of the same day (ARC-0007 point 11): a system setting catalogue step widens the store's copies joined to a raised limit as a core adoption does.",
+      "why": "These budgets protect the person in front of the page: a run, a queue being run out and an image being opened all happen in their browser while they wait. Rules A and C bound them by the store's call, measured for the store's own work; B's anchors are a published measure of waiting (Nielsen 1993) and keep today's 1 s for a run's time, and its memory anchors are the only measured memory limit for one call. Every limit needs evidence (BRN-0002, REQ-0010 point 3), the measured time anchor is working time, and an elapsed clock that includes waits bounds no resource. A store holding copies narrower than a raised default couldn't otherwise step to catalogue 16.",
+      "files": [
+        "evidence/BRN-0161/budget-measurements.md",
+        "capsuleer-schemas/catalogue/settings.json",
+        "capsuleer-schemas/catalogue/setting-migration-16.json",
+        "crates/capsule-runtime/src/script.rs",
+        "crates/capsule-store/src/lib.rs",
+        "PRD/prd.json",
+        "PRD/architecture.json"
+      ]
     }
   ]
 }

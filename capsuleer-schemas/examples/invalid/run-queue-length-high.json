@@ -41,7 +41,7 @@
           }
         },
         "values": {
-          "logic.queue_length": 4097,
+          "logic.queue_length": 2941,
           "logic.step_budget": 10000,
           "logic.time_budget_ms": 1000,
           "logic.memory_bytes": 16777216,

@@ -346,11 +346,13 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
         what = ("catalogue step" if step else "theme step" if themes else "catalogue text step" if words
                 else "platform capsule step")
         try:
-            apply(server, key, CATALOGUE_NAME, catalogue)
+            outcome = apply(server, key, CATALOGUE_NAME, catalogue)
         except StoreError as error:
             held = f"; the store stays at setting catalogue {step[0]['catalogues'][0]['replaces_version']}" if step else ""
             raise Refused(f"CAS refresh {what} refused{held}; proposed {proposed}; store reason: {error.reason}") from None
         print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes' if themes else 'brought in the shipped catalogue text' if words else 'brought in the platform capsules'}; {proposed}.")
+        for line in step_moves(outcome):
+            print(line)
         stepped = revision + 1
         reached = step and step[0]["catalogues"][0]["version"]
         rows = owner_tables(server, key)
@@ -417,9 +419,29 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
 
 
 def apply(server, key, name, change):
-    """apply_change_set: the store checks the set whole and keeps it, or refuses it and keeps nothing (StoreError)."""
-    call(server, "mutation", "apply_change_set", {"name": name, "change_set": json.dumps(change, ensure_ascii=False)},
-         key=key)
+    """apply_change_set: the store checks the set whole and keeps it, or refuses it and keeps nothing (StoreError). Gives
+    the store's outcome, parsed when it is JSON text."""
+    outcome = call(server, "mutation", "apply_change_set", {"name": name, "change_set": json.dumps(change, ensure_ascii=False)},
+                   key=key)
+    try:
+        return json.loads(outcome) if isinstance(outcome, str) else outcome
+    except ValueError:
+        return outcome
+
+
+def step_moves(outcome):
+    """What a catalogue step's outcome says it widened and which held values its migration moved (ARC-0007 point 11,
+    REQ-0010 point 4), as lines the refresh prints; none for an outcome without them."""
+    if not isinstance(outcome, dict):
+        return []
+    lines = []
+    if outcome.get("widened"):
+        lines.append(f"CAS refresh widened the copies joined to a raised limit: {', '.join(outcome['widened'])}.")
+    for move in outcome.get("migrated") or []:
+        to = "retired" if move.get("to") is None else json.dumps(move["to"])
+        lines.append(f"CAS refresh's catalogue step moved {move.get('capsule')} {move.get('setting')} from "
+                     f"{json.dumps(move.get('from'))} to {to}.")
+    return lines
 
 
 def owner_tables(server, key):

@@ -160,7 +160,9 @@ test('an edit, an undo, a command, its settling and live state keep exactly the 
 test('a refused change set, command or undo keeps nothing, and the refusal names the store\'s reason', async () => {
   const t = await loaded()
   const edit = await widthChange(t, 'owner', 1111)
-  await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
+  // A kept set gives the store's outcome, its checker's report, which the refresh prints for a catalogue step.
+  const outcome = await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
+  expect(JSON.parse(outcome)).toMatchObject({ refusals: [] })
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   const before = await rowsOf(t)
   const stale = await widthChange(t, 'owner', 1222, 0)
@@ -336,7 +338,7 @@ test('file content is kept once by its hash and read only with the access key; a
     await expect(t.action(api.store.read_file, { key, hash })).rejects.toThrow(/access key/)
     await expect(t.action(api.store.put_file, { key, content: 'other' })).rejects.toThrow(/access key/)
   }
-  await expect(t.action(api.store.put_file, { key: KEY, content: 'x'.repeat(1_048_577) })).rejects.toThrow(/at most data.file_bytes, 1048576 bytes in this world/)
+  await expect(t.action(api.store.put_file, { key: KEY, content: 'x'.repeat(1_120_749) })).rejects.toThrow(/at most data.file_bytes, 1120748 bytes in this world/)
   const file = { name: 'expenses.csv', type: 'text/csv', size, hash }
   const before = await rowsOf(t)
   await roundTrip(t, 'request_effects', { profile: 'mia', requests: JSON.stringify([{ effect: 'save_file', ports: { file } }]) }, 'mia')

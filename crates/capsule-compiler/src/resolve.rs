@@ -2430,6 +2430,9 @@ pub fn check(
         types_revised(d, path, &w, &mut trial, &mut errors);
         themes_revised(d, path, &w, &mut trial, &mut errors);
         catalogues_revised(d, path, &sound, &w, &mut trial, &mut errors);
+        // A setting catalogue step can move a limit's default, its world value when platform.settings holds none, so the
+        // catalogue's ports that name a limit take the stepped value too (catalogue 16's Rule B defaults, FAIL-0143).
+        if !list(&d["catalogues"]).is_empty() { limits::resolve_catalogue(&mut trial); }
         settings(d, path, &sound, &w, &mut trial, &mut errors);
         person_state(d, path, &sound, &w, &mut trial, schemas,
             cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
