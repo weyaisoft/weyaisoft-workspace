@@ -1153,3 +1153,11 @@ failures:
     status: closed
     fix: 'PR 1017: worldLimit throws failure(''cas.limit.unknown'', {id}), whose words are the shipped catalogue text''s new cas.limit.unknown entry'
     test: {file: app/src/no-english.test.ts, name: 'no English words in app code outside tests (BRN-0124)'}
+  - id: FAIL-0145
+    date: '2026-11-23'
+    kind: platform_code
+    what_failed: 'In the Workbench look (PR 673) the side bars'' slots and the full side bar and tool rail were each 100dvh tall (app/src/workbench.css), so the frame''s main row was at least one window tall whatever stood above or below it. A world drawing a top bar beside the shell (CAS with its header shown, the cas-unlocked fixture) was a window plus the header tall (972 px in a 900 px window): focusing the right bar''s zone scrolled the page 72 px and giving focus back to the header''s brand scrolled it back, so about-browser D3 failed (issue #970); a push bottom bar sat below the first screen the same way (issue #969).'
+    concerns: {code: app/src/workbench.css}
+    status: closed
+    fix: 'PR 1018: the side bars'' slots and bars fill their edge (height 100%), which style.css keeps one window tall at most and no taller than the frame''s main row'
+    test: {file: app/about-browser.test.mjs, name: 'D3 About holds an already open bar through pointer leave and window blur, using the loaded theme'}

@@ -10,10 +10,13 @@
    rail's 52 px thickness the Requests panel opens beside, wallpaper pattern cells, the scrim behind the app switcher,
    and font weights and line heights (no theme token holds them; a capsule's design.parts can still set them). */
 
-/* The frame fills the window: the app root draws no title or padding of its own, the side bars run its full height. */
+/* The frame fills the window: the app root draws no title or padding of its own, the side bars run its full height.
+   A side bar fills its edge, which style.css keeps one window tall at most and no taller than the frame's main row, so
+   a top or bottom bar beside the shell keeps the frame one window tall rather than pushing it past the first screen
+   (issues 969 and 970). */
 [data-renderer="app"]:has(> .frame:not(.frame-undocked)) { padding: 0; }
 [data-renderer="app"] > .frame { min-height: 100dvh; margin-top: 0; }
-.edge-left > .bar-slot, .edge-right > .bar-slot { position: sticky; z-index: 30; top: 0; align-self: start; height: 100dvh; }
+.edge-left > .bar-slot, .edge-right > .bar-slot { position: sticky; z-index: 30; top: 0; align-self: start; height: 100%; }
 /* A sticky edge (style.css) is a stacking context of its own, so the side bars' menus and panels stay over the page
    only when the edge itself is raised. */
 .edge-left, .edge-right { z-index: 30; }
@@ -33,7 +36,7 @@
 .host-main [data-capsule-id]:not([data-renderer="page"]) > .capsule-heading { font-size: var(--theme-title_size); font-weight: 650; }
 
 /* --- The side bar ------------------------------------------------------------------------------------------------ */
-[data-renderer="bar"][data-edge="left"][data-form="full"] { display: flex; flex-direction: column; height: 100dvh;
+[data-renderer="bar"][data-edge="left"][data-form="full"] { display: flex; flex-direction: column; height: 100%;
   padding: calc(var(--theme-title_size) * 0.93) calc(var(--theme-title_size) * 0.8); border: 0; border-right: 1px solid var(--theme-line_2); border-radius: 0;
   background: var(--theme-surface_2); box-shadow: none; }
 [data-edge="left"][data-form="full"] > .host-body { display: flex; flex-direction: column; flex: 1; gap: 2px; margin-top: 0; min-height: 0; }
@@ -137,7 +140,7 @@
   color: var(--theme-text); text-decoration: none; font-size: calc(var(--theme-title_size) * 0.97); }
 
 /* --- The tool rail ------------------------------------------------------------------------------------------------- */
-[data-renderer="bar"][data-edge="right"][data-form="full"] { height: 100dvh; padding: var(--theme-pad) calc(var(--theme-pad) * 0.5); border: 0;
+[data-renderer="bar"][data-edge="right"][data-form="full"] { height: 100%; padding: var(--theme-pad) calc(var(--theme-pad) * 0.5); border: 0;
   border-left: 1px solid var(--theme-line_2); border-radius: 0; background: var(--theme-surface_2);
   box-shadow: none; overflow: visible; }
 [data-edge="right"][data-form="full"] > .host-body { display: flex; flex-direction: column; align-items: center; gap: calc(var(--theme-pad) * 0.33); margin-top: 0; }
