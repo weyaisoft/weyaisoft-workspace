@@ -160,6 +160,7 @@ const HOW: Record<string, string> = {
   description: "named in the call's description",
   reply: "named in the agent's words before the call",
   commit: "named by the commit that carried it",
+  "commit message, tied later": "named by its commit's message, tied later (the commit was recorded before commits tied)",
 };
 
 const label = (e: { kind: string; name: string }) => (e.kind === "file" ? `the file ${e.name}` : `${e.kind} ${e.name}`);

@@ -9,6 +9,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   uncommitted or committed outside a recorded call. Exits 1 when it isn't.
 - `sieve commitment add <what>`: file an open commitment (a fault found along the way, say) and print its id, which a
   commit can name.
+- `sieve tie-old`: tie the untied changes of commits recorded before commits tied anything to what each commit's
+  message names (an item of the read-back open when it was made, or a commitment); what no message names stays untied.
 - `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
 - `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list
   the questions left; `sieve setup questions`, `sieve setup answer <path> <value>`, `sieve setup skip <path>`.

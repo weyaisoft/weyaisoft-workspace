@@ -147,6 +147,15 @@ describe("a worktree's commits", () => {
     expect(links[0]?.changes).toEqual(["e1"]);
   });
 
+  it("carry only the changes made in that worktree, not the main checkout's to the same files (found live, 2026-11-23)", async () => {
+    confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
+    // A pull in the main checkout, recorded as its change, touches the same file.
+    await shell("p1", `cd "${project}" && git pull`, () => change(project, "src/a.ts", "+ 7", "+ 9"));
+    await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "n * 2", "n << 1"));
+    await shell("b1", `cd "${other()}" && git commit -am "cheaper"`, () => gitIn(tree(), "commit", "-q", "-am", "cheaper"));
+    expect(readLinks(root())[0]?.changes).toEqual(["e1"]);
+  });
+
   it("are linked when the command goes on to cd elsewhere after the commit (found live, 2026-11-23)", async () => {
     confirmed("I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?");
     await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "n * 2", "n << 1"));

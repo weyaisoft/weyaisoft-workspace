@@ -19,6 +19,7 @@ import {
   itemLabel,
   prCommits,
   reportLines,
+  tieOld,
   type Scope,
   startedDirectly,
   checkConfig,
@@ -67,6 +68,7 @@ const USAGE = [
   "  sieve check     validate every file in every layer",
   "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted (exit 1 when not)",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
+  "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment)",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
   "  sieve setup questions                  list the questions left",
@@ -546,7 +548,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "commitment"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "commitment", "tie-old"].includes(command ?? "")) {
     if (!command) return (print(USAGE), 2);
     // An extension's command gets everything after its word, its own flags included; only --project is Sieve's.
     const own = args.filter((a, i) => a !== "--project" && args[i - 1] !== "--project");
@@ -562,6 +564,11 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     return 1;
   }
   if (command === "check") return recordsCheck(project, env, config, args, print);
+  if (command === "tie-old") {
+    const got = tieOld(config, env.SIEVE_STATE || resolve(project, config.settings.state_dir), project);
+    print(`sieve tie-old: tied ${got.changes} change${got.changes === 1 ? "" : "s"} of ${got.commits} old commit${got.commits === 1 ? "" : "s"} to what their messages name. What no message names stays untied: sieve check --records lists it.`);
+    return 0;
+  }
   if (command === "commitment") {
     const text = words.slice(2).join(" ").trim();
     if (words[1] !== "add" || !text) return (print(USAGE), 2);

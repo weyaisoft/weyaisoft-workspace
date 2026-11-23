@@ -619,6 +619,20 @@
       for a third fault (filed as c-421c6e79): it read "2" from `2>&1` as the pull request's number and
       checked another project's pull request; the first argument that isn't an option, an option's value or a
       redirection is now taken (`prTarget`).
+      The three left open (owner confirmed, 2026-11-23): (2) the done check fires on its own: a headless Claude Code
+      session in a throwaway worktree edited a file, left it uncommitted and replied "Done"; the foreground Stop hook
+      sent it back ("work left uncommitted ... docs/open-commitments.md") and the agent corrected its reply (session
+      4be1b4fd, the worktree deleted). (1) `sieve tie-old` ties the untied changes of commits recorded before commits
+      tied anything to what each commit's whole message names, of the read-back open in its session when it was made
+      (`ties.jsonl`, how "commit message, tied later", and SemAtlas's links): on the real records 117 changes of 5
+      commits, each checked against its message (#448's commit took its items 1-3 and is clean, 58 of 58); what no
+      message names stays untied (173 changes today), listed by the check. Doing it found two faults, fixed test
+      first: a commit carried every session change to the same files from any checkout, so main-checkout pulls were
+      carried by worktree commits and tied to their reasons (c-126403c4: 42 such changes in 18 commit records, and the
+      78 SemAtlas links one of those ties made, were taken out of the records once, by a script kept in the session's
+      scratch with backups; a commit now carries only its own checkout's changes); and the check called pulls
+      "committed outside a recorded commit" because a later merge touched the same files (c-a2de2188: a commit now has
+      to hold more than half of a change's lines in its own diff; the later merge held 3 of a pull's 223).
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

@@ -301,7 +301,7 @@ export function afterTool(
     }
     if (pending.head !== undefined) {
       const said = `${String(args.command ?? "")}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
-      linkCommits(config, here, root, folder, pending.head, now, said, started + deadlineMs);
+      linkCommits(config, here, root, folder, pending.head, now, said, started + deadlineMs, project);
       // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
       if (atlasOn(config)) afterCommit(config, here, root, repo, after, started + deadlineMs, now, checkout.key);
     }
@@ -369,14 +369,15 @@ function itemFor(config: Config, folder: string, description: string, transcript
 /**
  * The reasons a text names: the numbers of the session's open read-back's approved items it mentions
  * (changes.item_ref), and the ids of open commitments it mentions (records.commitment_ref). A read-back the owner has
- * moved on from, a number it doesn't approve and a commitment that isn't outstanding name nothing.
+ * moved on from, a number it doesn't approve and a commitment that isn't outstanding name nothing. With `asOf`, the
+ * read-back open at that time is the one (an old commit's), and a commitment counts unless it was dropped.
  */
-export function namedReasons(config: Config, root: string, folder: string, text: string): { readback_at: string; items: ItemRef[] } {
+export function namedReasons(config: Config, root: string, folder: string, text: string, asOf?: string): { readback_at: string; items: ItemRef[] } {
   const items: ItemRef[] = [];
   let at = "";
   const state = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
-  const last = state.confirmed.at(-1);
-  if (config.settings.readback.enabled && last && !last.ended) {
+  const last = asOf ? state.confirmed.filter((r) => r.at <= asOf && !(r.ended && r.ended <= asOf)).at(-1) : state.confirmed.at(-1);
+  if (config.settings.readback.enabled && last && (asOf || !last.ended)) {
     const named = new Set(mentions(config, text).flat());
     const session = basename(folder);
     for (const i of approvedList(config, last.readback)) {
@@ -388,18 +389,21 @@ export function namedReasons(config: Config, root: string, folder: string, text:
   const ids = new Set([...text.matchAll(new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`))].map((m) => m[0].toLowerCase()));
   if (ids.size) {
     const open = load<{ items?: { id: string; text: string; status: string }[] }>(join(root, "buckets", "commitments_tasks.json"), {}).items ?? [];
-    for (const c of open) if (c.status === "outstanding" && ids.has(c.id.toLowerCase())) items.push({ kind: "commitment", id: c.id, number: 0, text: c.text });
+    const counts = (status: string) => (asOf ? status !== "dropped" : status === "outstanding");
+    for (const c of open) if (counts(c.status) && ids.has(c.id.toLowerCase())) items.push({ kind: "commitment", id: c.id, number: 0, text: c.text });
   }
   return { readback_at: at, items };
 }
 
-function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity): void {
+function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project): void {
   const after = head(project);
   if (!after || after === before) return;
   const shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
   const session = folder.split(/[\\/]/).pop() ?? "";
   const done = new Set(readLinks(root).filter((l) => l.session === session).flatMap((l) => l.changes));
-  const mine = sessionChanges(folder, session).filter((c) => !c.note && c.id);
+  // Only the changes made in the checkout the commit was made in (found live, 2026-11-23: a pull in the main
+  // checkout, to the same files, was carried and tied by a worktree's commit).
+  const mine = sessionChanges(folder, session).filter((c) => !c.note && c.id && samePlace(c.checkout ?? main, project));
   const named = said ? namedReasons(config, root, folder, said) : { readback_at: "", items: [] };
   const sameItem = (a: { readback_at: string } & ItemRef, b: { readback_at: string } & ItemRef) =>
     a.kind === "commitment" || b.kind === "commitment" ? a.id === b.id : a.readback_at === b.readback_at && a.number === b.number;
@@ -532,12 +536,16 @@ export function readChanges(root: string): Change[] {
     return [];
   }
   const all = sessions.flatMap((s) => sessionChanges(join(root, s), s));
-  // A change with no item that a commit tied (CommitLink.tied) is read with that tie.
-  const ties = new Map<string, { readback_at: string; items: ItemRef[] }>();
-  for (const l of readLinks(root)) for (const t of l.tied ?? []) ties.set(t.change, t);
+  // A change with no item that a commit tied (CommitLink.tied), or that was tied later by its old commit's message
+  // (ties.jsonl: records.tieOld), is read with that tie.
+  const ties = new Map<string, { readback_at: string; items: ItemRef[]; how: string }>();
+  for (const l of readLinks(root)) for (const t of l.tied ?? []) ties.set(t.change, { ...t, how: "commit" });
+  for (const t of jsonLines<{ change: string; readback_at: string; items: ItemRef[]; how: string }>(join(root, "ties.jsonl"))) {
+    if (!ties.has(t.change)) ties.set(t.change, t);
+  }
   for (const c of all) {
     const t = ties.get(c.id);
-    if (t && !c.for?.items.length) c.for = { readback_at: t.readback_at, how: "commit", items: t.items };
+    if (t && !c.for?.items.length) c.for = { readback_at: t.readback_at, how: t.how, items: t.items };
   }
   return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }

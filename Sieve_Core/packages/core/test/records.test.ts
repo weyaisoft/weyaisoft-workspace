@@ -16,7 +16,8 @@ import { loadLinks } from "../src/atlas/map.js";
 import { loadConfig } from "../src/config.js";
 import { handle } from "../src/hook.js";
 import { readChanges, readLinks } from "../src/parts/changes.js";
-import { addCommitment, checkRecords, commitScope, prTarget, reportLines } from "../src/parts/records.js";
+import { type Change } from "../src/parts/changes.js";
+import { addCommitment, checkRecords, commitScope, holdsWork, prTarget, reportLines, tieOld } from "../src/parts/records.js";
 
 let repo: string;
 let project: string;
@@ -196,6 +197,61 @@ describe("the records check", () => {
   });
 });
 
+describe("commits recorded before the rules tie by their messages", () => {
+  // Commits made the way they were before the rules: the commit rule off, so a commit naming nothing goes through.
+  beforeEach(() => writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify({ rules: [{ id: "reason_per_commit", enabled: false }] })));
+
+  /** A commit recorded the way it was before commits tied anything: its line in links.jsonl has no ties. */
+  async function oldCommit(id: string, file: string, text: string, message: string): Promise<void> {
+    await edit(`e-${id}`, file, text);
+    await commit(id, message);
+    const path = join(root(), "links.jsonl");
+    const lines = readFileSync(path, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>);
+    for (const l of lines) delete l.tied;
+    writeFileSync(path, `${lines.map((l) => JSON.stringify(l)).join("\n")}\n`);
+  }
+
+  it("ties an old commit's untied changes to the item its message names, of the read-back open when it was made", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await oldCommit("o1", "a.ts", "export function a(n: number): number {\n  return n + 21;\n}\n", "The setting (item 2)");
+    expect(changes()[0]?.for?.items ?? []).toEqual([]);
+    const config = loadConfig(project, env);
+    expect(tieOld(config, root(), project)).toEqual({ commits: 1, changes: 1 });
+    expect(changes()[0]?.for).toMatchObject({ how: "commit message, tied later", items: [{ number: 2, text: "The setting: yes." }] });
+    expect(Object.values(loadLinks(root())).flat().some((r) => r.change === "e-o1" && r.how === "commit message, tied later")).toBe(true);
+    // Run again: nothing more to tie.
+    expect(tieOld(config, root(), project)).toEqual({ commits: 0, changes: 0 });
+  });
+
+  it("leaves untied what the message doesn't name, or names but the read-back open then doesn't approve", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await oldCommit("o2", "a.ts", "export function a(n: number): number {\n  return n + 22;\n}\n", "Tidy (item 7)");
+    // The owner moved on from the read-back after that commit and before the next.
+    const state = JSON.parse(readFileSync(join(session(), "readback.json"), "utf8"));
+    state.confirmed[0].ended = new Date().toISOString();
+    writeFileSync(join(session(), "readback.json"), JSON.stringify(state));
+    await oldCommit("o3", "b.ts", "export function b(n: number): number {\n  return n * 23;\n}\n", "The setting (item 2)");
+    expect(tieOld(loadConfig(project, env), root(), project)).toEqual({ commits: 0, changes: 0 });
+    expect(changes().every((c) => !c.for?.items.length)).toBe(true);
+  });
+});
+
+describe("whether a commit holds a change's work", () => {
+  const change = (diff: string) => ({ diff }) as Change;
+  it("needs most of the change's lines in the commit's own diff, not a few shared ones (found live: 3 of 223)", () => {
+    const work = change("@@\n+  const alpha = 1;\n+  const beta = 2;\n+  const gamma = 3;\n+  mkdirSync(folder);");
+    expect(holdsWork(work, "@@\n+  const alpha = 1;\n+  const beta = 2;\n+  const gamma = 3;\n+  mkdirSync(folder);")).toBe(true);
+    // Edited again before its commit: three of its four lines are there.
+    expect(holdsWork(work, "@@\n+  const alpha = 1;\n+  const beta = 2;\n+  const gamma = 9;\n+  mkdirSync(folder);")).toBe(true);
+    // Half isn't most.
+    expect(holdsWork(work, "@@\n+  const alpha = 1;\n+  const beta = 2;")).toBe(false);
+    expect(holdsWork(work, "@@\n+  mkdirSync(folder);\n+  const other = 4;")).toBe(false);
+    // A change that only took lines out: most of them taken out in the commit too.
+    expect(holdsWork(change("@@\n-  old();\n-  older();"), "@@\n-  old();\n-  older();")).toBe(true);
+    expect(holdsWork(change("@@\n-  old();\n-  older();"), "@@\n+  old();")).toBe(false);
+  });
+});
+
 describe("which pull request a merge names", () => {
   it("takes the first argument that isn't an option, an option's value or a redirection (found live, 2026-11-23: 2>&1 read as #2)", () => {
     expect(prTarget("gh pr merge 449 --merge 2>&1 | tail -2")).toBe("449");
@@ -274,6 +330,23 @@ describe("done_means_checked: a reply saying it's done is sent back until the re
     await commit("g16", "Redis");
     expect((await stop("Redis is done.")).decision).toBeUndefined();
     expect((await stop("All done.")).decision).toBeUndefined();
+  });
+
+  it("doesn't call a pull 'committed outside' because a later commit touched the same file (found live, 2026-11-23)", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    // A pull brings a commit made an hour before (GitHub's merge), changing a.ts.
+    await call("Bash", "p1", { command: "git pull" }, () => {
+      write("a.ts", "export function a(n: number): number {\n  return n + 30;\n}\n");
+      execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qam", "pulled"], {
+        cwd: repo,
+        windowsHide: true,
+        env: { ...process.env, GIT_COMMITTER_DATE: new Date(Date.now() - 3600_000).toISOString(), GIT_AUTHOR_DATE: new Date(Date.now() - 3600_000).toISOString() },
+      });
+    });
+    // Later, another merge changes other lines of the same file.
+    write("a.ts", "export function a(n: number): number {\n  return n + 31;\n}\n");
+    git("commit", "-qam", "a later merge");
+    expect((await stop("Redis is done.")).decision).toBeUndefined();
   });
 
   it("sends back a done claim when a change of the session was committed with no reason", async () => {
