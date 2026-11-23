@@ -7,6 +7,10 @@ confirm: the agent's last reply is a read-back (it lists what it takes the owner
   "confirmed, go", "yep do it" all confirm. When the last reply is a read-back, an impatient or annoyed reply that
   insists on it without changing it ("just do it", "why are you asking again?", "do I need to repeat myself?") also
   confirms. A yes that adds, removes or changes anything is answer, not confirm.
+  When the last reply is a read-back, a yes followed by a separate question still confirms, if the question changes
+  nothing in the read-back and asks about something else ("confirmed. also, has this been pushed?"); the agent answers
+  it too. A yes with a question about one of the items (why it is needed, whether it could be done differently or do
+  more: "yes, but why does item 2 need that?") is answer.
   Also confirm, when the owner already confirmed a read-back earlier in this session: the agent's last reply says the
   owner has already confirmed or approved some work (it is settled, agreed or on record) and only waits for the word
   to start it ("say build it when you want it made"), and the owner gives that word, plainly or impatiently, without

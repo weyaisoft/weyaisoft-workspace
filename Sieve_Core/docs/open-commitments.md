@@ -86,6 +86,15 @@
             the read-back it carries on). The before-edit context now names each change once and brings each link
             once per session (it came again at every edit of a file). (c) The code map named a stale commit after a
             pull; a change that brings the tree to HEAD's now names HEAD.
+      - [x] A yes with a separate question added confirms (2026-11-23, owner approved item 2 of the follow-up; found
+            live: "confirmed. Also has all this been pushed to the monorepo?" asked for a fresh read-back and held every
+            change). The judge's instructions now say that after a read-back, a yes with a question about something
+            else confirms, and a yes with a question about one of the items is still an answer; the agent is told to
+            answer the question too. Live judge, 5 runs each: before, the real case 1/5 and held-out wordings 4/25
+            confirmed; after, 35/35 and 25/25 confirm, 25/25 and 25/25 look-alikes (a question about an item) don't,
+            175/175 on every judge group, labelled cases 59/60 three times (the known "only 2?"). The first wording
+            broke a remark after a status reply (15/20 wrong, from 0/20) and was narrowed to apply only after a
+            read-back (back to 20/20).
       - [x] A sub-agent's or background task's notice is not the owner speaking (2026-11-21, 2026-11-22). It asks for no
             read-back and confirms none (`readback.not_owner`), and it no longer ends the agent's reply in the
             transcript, so the owner's next answer is judged against the whole reply, including what came before the
