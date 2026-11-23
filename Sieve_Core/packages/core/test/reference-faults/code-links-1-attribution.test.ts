@@ -386,7 +386,7 @@ describe("answering what governs a unit", () => {
 
   // Came out: {} (silence), the same as for code written in a recorded session under no item: the before-edit answer
   // can't say "unknown: written outside recorded sessions", and no command answers what governs a unit at all.
-  it.fails("L48: for code that predates the recorded sessions, the governs answer is 'unknown: written outside recorded sessions', not empty", async () => {
+  it("L48: for code that predates the recorded sessions, the governs answer is 'unknown: written outside recorded sessions', not empty", async () => {
     await confirm(["Make alpha reject negative input"]);
     said(["agent", "Item 1: alpha."]);
     await edit("e1", "src/a.ts", guardAlpha);
@@ -418,7 +418,7 @@ describe("answering what governs a unit", () => {
 
   // Came out: besides gamma (lost), the item's code includes the file src/a.ts, a unit now: the blank line written
   // before gamma put the file's own id on the link, and `sieve where` prints "the file src/a.ts" as where it is.
-  it.fails("L51: where is the code of an item whose code was since deleted: not in the code now, not a surviving neighbour", async () => {
+  it("L51: where is the code of an item whose code was since deleted: not in the code now, not a surviving neighbour", async () => {
     await confirm(["Add gamma, the square helper"]);
     said(["agent", "Item 1: gamma."]);
     await edit("e1", "src/a.ts", () => write("src/a.ts", `${read("src/a.ts")}\nexport function gamma(n: number): number {\n  const sq = n * n;\n  return sq;\n}\n`));
@@ -434,7 +434,7 @@ describe("answering what governs a unit", () => {
 
   // Came out: both items are brought in as approved work the code "carries", the first (all of whose lines are gone)
   // listed first, unmarked. Covers L15's case of an edit's own lines all replaced inside the same unit.
-  it.fails("L52, L15: a task whose work in the unit was all replaced since is listed as history, below the item that governs it now", async () => {
+  it("L52, L15: a task whose work in the unit was all replaced since is listed as history, below the item that governs it now", async () => {
     await confirm(["Cache alpha's result"]);
     said(["agent", "Item 1: caching."]);
     await edit("e1", "src/a.ts", () => change("src/a.ts", "  const doubled = n * 2;", "  const cached = memo.get(n);\n  if (cached !== undefined) return cached;\n  const doubled = n * 2;"));

@@ -179,7 +179,7 @@ const PARTS: Record<string, Part> = {
   atlas: {
     onStart: (c, _folder, _input, ctx) => atlas.onStart(c, ctx.project, ctx.root, new Date().toISOString()),
     onTool: (c, folder, input, ctx) => {
-      const text = atlas.beforeTool(c, ctx.project, ctx.root, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, folder);
+      const text = atlas.beforeTool(c, ctx.project, ctx.root, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, folder, ctx.deadlineMs);
       return text ? { context: text } : null;
     },
   },

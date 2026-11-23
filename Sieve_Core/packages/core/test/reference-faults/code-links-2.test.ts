@@ -438,7 +438,7 @@ describe("links from code to what governed it", () => {
   // Came out: the before-edit context says the code "carries approved work: Make alpha reject negative input ... Keep
   // to it" with no word that another author has since rewritten alpha in a commit no recorded session made (it notes
   // only that "the file has changed since Sieve's map last saw it").
-  it.fails("L71: code another tool or person rewrote outside recorded sessions isn't offered as a Claude task's approved work without saying so", async () => {
+  it("L71: code another tool or person rewrote outside recorded sessions isn't offered as a Claude task's approved work without saying so", async () => {
     await confirm(["Make alpha reject negative input"]);
     said(["agent", "Item 1."]);
     await edit("e1", "src/a.ts", guardAlpha);
@@ -456,7 +456,7 @@ describe("links from code to what governed it", () => {
 
   // Came out: the before-edit context for check_expiry brings in item 1 (the grace line's change) through the file's own
   // id: a one-line module constant is no unit, so the change was put on the file, and every unit of the file takes it.
-  it.fails("Appendix B (reverse question by file, Python): an item tied to a module-level line isn't brought in for another unit of the same file", async () => {
+  it("Appendix B (reverse question by file, Python): an item tied to a module-level line isn't brought in for another unit of the same file", async () => {
     write("auth/expiry.py", "GRACE = 30\n\n\ndef check_expiry(token, now):\n    limit = token.issued + token.ttl\n    return now <= limit\n");
     git("add", "-A");
     git("commit", "-qm", "expiry");
@@ -468,7 +468,7 @@ describe("links from code to what governed it", () => {
   });
 
   // Came out: the same in TypeScript: item 1 comes in for checkExpiry by the file's id.
-  it.fails("Appendix B (reverse question by file, TypeScript): an item tied to a one-line constant isn't brought in for a function beside it", async () => {
+  it("Appendix B (reverse question by file, TypeScript): an item tied to a one-line constant isn't brought in for a function beside it", async () => {
     write("src/expiry.ts", "export const GRACE = 30;\n\nexport function checkExpiry(issued: number, ttl: number, now: number): boolean {\n  const limit = issued + ttl;\n  return now <= limit;\n}\n");
     git("add", "-A");
     git("commit", "-qm", "expiry");
@@ -481,7 +481,7 @@ describe("links from code to what governed it", () => {
 
   // Came out: after the owner confirmed taking the cache back out, another session editing alpha is still told alpha
   // "carries approved work: Cache alpha's result ... Keep to it", unmarked.
-  it.fails("Appendix B (supersession): an approval the owner later reversed isn't brought in as approved work to keep to", async () => {
+  it("Appendix B (supersession): an approval the owner later reversed isn't brought in as approved work to keep to", async () => {
     await confirm(["Cache alpha's result"]);
     said(["agent", "Item 1: the cache."]);
     await edit("e1", "src/a.ts", () => change("src/a.ts", "  return scaled - 1;", "  cache.set(n, scaled - 1);\n  return scaled - 1;"));

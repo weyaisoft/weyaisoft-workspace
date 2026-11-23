@@ -47,8 +47,27 @@ export { startedDirectly } from "./entry.js";
 export { loadBucket, type BucketItem } from "./reading.js";
 export { findChanges, itemLabel, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";
 export { addCommitment, baseline, changesScope, checkRecords, commitScope, prCommits, reportLines, ruleOn, tieOld, type Report, type Scope } from "./parts/records.js";
-export { codeFor, loadMap, locate, type AtlasMap, type ChangeUnit, type Entry as AtlasEntry, type Where } from "./atlas/map.js";
+export {
+  codeFor,
+  correct,
+  corrections,
+  fileId,
+  linkState,
+  loadLinks,
+  loadMap,
+  locate,
+  runEval,
+  SchemaError,
+  type AtlasMap,
+  type ChangeUnit,
+  type Correction,
+  type Entry as AtlasEntry,
+  type EvalResult,
+  type Link as AtlasLink,
+  type Where,
+} from "./atlas/index.js";
 export { itemId } from "./parts/readback.js";
 export { READ_BUCKETS } from "./reading.js";
-export { languageOf, unitsOf, type Unit } from "./atlas/units.js";
-export { mapFor, projectPath, unitsHere, where, type WhereLine } from "./parts/atlas.js";
+export { languageOf, unitsOf, type Unit } from "./atlas/index.js";
+export { findRepo } from "./repo.js";
+export { governs, mapFor, projectPath, unitsHere, where, type WhereLine } from "./parts/atlas.js";

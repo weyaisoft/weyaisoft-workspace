@@ -15,6 +15,18 @@
  * to another class can be followed by its name and most of its body.
  *
  * Every answer says why, in words. Nothing is ever picked between candidates: two or more is AMBIGUOUS, none is LOST.
+ *
+ * Two rules added in Sieve (2026-11-23, the audit's faults L12 and L19; group 9 of docs/reference-faults.md):
+ * - Place and name alone don't continue a unit. A unit found at its place under its name continues it only when it
+ *   keeps more than half of the stored body, or has the same first line apart from the name (a rewrite under the same
+ *   signature: said "rewritten"), or keeps at least NEW_SPLIT of the body ("rewritten, not confirmed"). Otherwise it is
+ *   unrelated code that took the name and place (L12, the reference's probe NR): the stored unit is looked for
+ *   elsewhere, as when nothing has its name, and the new code gets its own id.
+ * - A rename in place: when nothing has its name in its place and no new unit elsewhere has its body, a new unit in
+ *   the same file of the same kind whose body is the stored body lightly edited (every stored line, in order, there
+ *   as it was or with at most a quarter of its characters changed, and the stored lines most of the new body) continues
+ *   it (L19: `changed_pixels` renamed to `is_change`). A replacement reusing most lines but changing others
+ *   outright (L2) is not one.
  */
 import type { Nth, Unit } from "./units.js";
 
@@ -25,12 +37,22 @@ export const REPAIR = 0.6;
 export const MOST = 0.5;
 /** A repair by body alone needs this many lines: one line repeats too often (the reference's MIN_BODY). */
 export const MIN_BODY = 2;
+/**
+ * A light edit of a line keeps at least this share of its characters (1 - edit distance / the longer line's length).
+ * Sieve's own threshold for the rename in place, checked by the labelled cases (`sieve atlas eval`): "return scaled - 1"
+ * to "return scaled - 2" is 0.94; this repository's real rename of untiedHere to carriedHere (commit 757ec91b7b) took
+ * 24 of 122 characters out of a line, 0.80; the replacement of L2, "return d" to "return None", is 0.64.
+ */
+export const LIGHT = 0.75;
 
 /** A unit as it was before the change. */
 export interface Stored {
   path: string;
   name: string;
   short: string;
+  /** Its kind and header (units.ts); absent when unknown. */
+  kind?: string;
+  head?: string;
   body: string[];
   nth?: Nth;
   /** Where its parent went in this change, when the parent continued (path and qualified name). */
@@ -43,7 +65,7 @@ export interface Found {
 }
 
 export type Answer =
-  | { status: "unit"; found: Found; how: "in_place" | "repair"; why: string }
+  | { status: "unit"; found: Found; how: "in_place" | "repair" | "renamed"; why: string }
   | { status: "ambiguous"; found: Found[]; why: string }
   | { status: "lost"; why: string };
 
@@ -68,6 +90,60 @@ function holds(body: string[], unit: Unit): boolean {
 }
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((l, i) => l === b[i]);
+
+/** The share of the longer line's characters an edit kept: 1 - edit distance / the longer length. */
+export function likeness(a: string, b: string): number {
+  if (a === b) return 1;
+  const longer = Math.max(a.length, b.length);
+  if (!longer) return 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) row[j] = Math.min((prev[j] as number) + 1, (row[j - 1] as number) + 1, (prev[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = row;
+  }
+  return 1 - (prev[b.length] as number) / longer;
+}
+
+/**
+ * The stored body lightly edited in the unit: every stored line, in order, in the unit's body as it was or as a light
+ * edit (LIGHT), and the stored lines more than half of the unit's body. Null when it isn't; else how many were exact.
+ */
+export function lightlyEdited(body: string[], unit: Unit): { exact: number } | null {
+  if (body.length < MIN_BODY || body.length * 2 <= unit.body.length) return null;
+  let at = 0;
+  let exact = 0;
+  for (const line of body) {
+    while (at < unit.body.length && unit.body[at] !== line && likeness(unit.body[at] as string, line) < LIGHT) at++;
+    if (at >= unit.body.length) return null;
+    if (unit.body[at] === line) exact++;
+    at++;
+  }
+  return { exact };
+}
+
+/** A header without the unit's name, spaces evened: the signature a rewrite keeps. */
+function signature(head: string | undefined, short: string): string | null {
+  if (head === undefined) return null;
+  const escaped = short.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return head.replace(new RegExp(`(^|[^\\w$])${escaped}(?![\\w$])`), "$1").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * What ties a unit found at the stored unit's place under its name to it, beyond the place and name: a reason in
+ * words, or null when nothing does (unrelated code took the name).
+ */
+function evidence(stored: Stored, unit: Unit): { why: string } | null {
+  const keep = share(stored.body, unit);
+  if (keep > MOST) return { why: "" };
+  const before = signature(stored.head, stored.short);
+  const after = signature(unit.head, unit.short);
+  if (before !== null && before === after) return { why: `rewritten under the same first line: it keeps ${Math.round(keep * 100)}% of its body` };
+  if (stored.body.length >= MIN_BODY && keep >= NEW_SPLIT) return { why: `rewritten, not confirmed: its first line changed and it keeps only ${Math.round(keep * 100)}% of its body` };
+  if (stored.body.length < MIN_BODY && unit.body.length < MIN_BODY) return { why: "too small to compare (its body is under 2 lines), so not confirmed" };
+  if (before === null || after === null) return { why: `not confirmed: it keeps only ${Math.round(keep * 100)}% of its body` };
+  return null;
+}
 
 /**
  * Among the units with its name in its place now, for a unit stored beside same-named units (the reference's
@@ -121,9 +197,20 @@ export function resolve(stored: Stored, known: Set<string>, after: Map<string, U
     cont = (after.get(place.path) ?? []).filter((u) => u.name === place.name).map((unit) => ({ path: place.path, unit }));
     if (cont.length) break;
   }
-  let how: "in_place" | "repair" = "in_place";
+  let how: "in_place" | "repair" | "renamed" = "in_place";
   let step: string | null = null;
   let moved = false;
+  let rewritten = "";
+  let unrelated: Found | null = null;
+  // Place and name alone don't continue it: a lone unit there must keep its body or signature (L12).
+  if (cont.length === 1 && !stored.nth) {
+    const tie = evidence(stored, (cont[0] as Found).unit);
+    if (tie) rewritten = tie.why;
+    else {
+      unrelated = cont[0] as Found;
+      cont = [];
+    }
+  }
   if (cont.length && stored.nth) {
     const got = inPlace(stored, cont.map((c) => c.unit));
     const path = (cont[0] as Found).path;
@@ -149,8 +236,20 @@ export function resolve(stored: Stored, known: Set<string>, after: Map<string, U
     cont = repairs;
     how = "repair";
   }
+  let renamedExact = 0;
+  if (!cont.length) {
+    // A rename in place (L19): a new unit in its file, of its kind, holding its body lightly edited.
+    const renamed = fresh
+      .filter((f) => f.path === stored.path && (!stored.kind || f.unit.kind === stored.kind))
+      .map((f) => ({ f, got: lightlyEdited(body, f.unit) }))
+      .filter((r) => r.got);
+    cont = renamed.map((r) => r.f);
+    renamedExact = renamed[0]?.got?.exact ?? 0;
+    how = "renamed";
+  }
   if (cont.length > 1) {
-    return { status: "ambiguous", found: cont, why: `more than one unit continues it (${how === "repair" ? "each has its body, or its name and most of it" : "same place and name"}): a copy, and no rule says which keeps the id` };
+    const each = how === "repair" ? "each has its body, or its name and most of it" : how === "renamed" ? "each is a new unit in its file holding its body lightly edited" : "same place and name";
+    return { status: "ambiguous", found: cont, why: `more than one unit continues it (${each}): a copy, and no rule says which keeps the id` };
   }
   if (cont.length === 1) {
     const found = cont[0] as Found;
@@ -168,12 +267,20 @@ export function resolve(stored: Stored, known: Set<string>, after: Map<string, U
     let why: string;
     if (moved) why = "its file's old content moved here whole while new code took its path (the owner's D1): the old code keeps the id";
     else if (how === "repair") why = "it was gone from its place; this new unit has its body, or its name and most of its body";
-    else why = `same place and name${step ? ` among units with the same name (${STEP_WHY[step]})` : ""}`;
+    else if (how === "renamed") why = `renamed in place: nothing has its name in its file now, and this new unit there has its body lightly edited (${renamedExact} of ${body.length} lines as they were)`;
+    else why = `same place and name${step ? ` among units with the same name (${STEP_WHY[step]})` : ""}${rewritten ? `; ${rewritten}` : ""}`;
     return { status: "unit", found, how, why };
   }
   const pieces = fresh.filter((f) => f.path === stored.path && share(body, f.unit) > 0);
   if (pieces.length >= 2) {
     return { status: "ambiguous", found: pieces, why: "a split: no unit kept its name or its body, and its lines are spread over new units in its file" };
+  }
+  if (unrelated) {
+    const keep = Math.round(share(body, unrelated.unit) * 100);
+    return {
+      status: "lost",
+      why: `unrelated code took its name and place (${unrelated.unit.kind} ${unrelated.unit.name} keeps ${keep}% of its body and its first line changed), and no unit elsewhere has its body`,
+    };
   }
   return { status: "lost", why: "no unit has its name in its place, its body, or its name with most of its body" };
 }

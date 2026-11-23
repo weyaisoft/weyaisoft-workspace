@@ -22,7 +22,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../config.js";
-import { atlasOn, loadMap } from "../../atlas/map.js";
+import { atlasOn, loadMap } from "../../atlas/index.js";
 import type { CommandContext, Metric } from "../../extensions.js";
 import type { HookContext, Part } from "../../hook.js";
 import { isEdit, liveLinks, touchedBy, type Here } from "../../parts/atlas.js";

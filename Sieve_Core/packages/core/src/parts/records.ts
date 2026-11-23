@@ -22,14 +22,15 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { basename, join } from "node:path";
-import { addLinks, atlasOn, loadLinks, removeLinks, type LinkRef } from "../atlas/map.js";
+import { addLinks, atlasOn, loadLinks, removeLinks, type NewLink } from "../atlas/index.js";
+import { itemId } from "../ids.js";
 import { checkoutFor } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText, lastReply } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
-import { diffLines, itemLabel, namedReasons, readChanges, readLinks, samePlace, undoes, type Change, type ItemRef } from "./changes.js";
+import { diffLines, itemLabel, linksFor, namedReasons, readChanges, readLinks, samePlace, undoes, type Change, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -432,7 +433,7 @@ export function onStop(config: Config, project: string, root: string, folder: st
 export function tieOld(config: Config, root: string, project: string, now = new Date().toISOString()): { commits: number; changes: number; untied: number } {
   const byId = new Map(readChanges(root).map((c) => [c.id, c]));
   const lines: object[] = [];
-  const refs: { ids: string[]; link: LinkRef }[] = [];
+  const refs: NewLink[] = [];
   let commits = 0;
   for (const link of readLinks(root)) {
     const untied = link.changes.map((id) => byId.get(id)).filter((c): c is Change => !!c && !c.for?.items.length);
@@ -449,8 +450,7 @@ export function tieOld(config: Config, root: string, project: string, now = new 
     for (const c of untied) {
       const how = "commit message, tied later";
       lines.push({ at: now, commit: link.commit, change: c.id, readback_at: named.readback_at, items: named.items, how });
-      const ids = [...new Set((c.units ?? []).map((u) => u.id))];
-      if (ids.length) refs.push({ ids, link: { session: c.session, change: c.id, tool: c.tool, at: c.at, readback_at: named.readback_at, how, items: named.items } });
+      refs.push(...linksFor(c, named.items, named.readback_at));
       byId.set(c.id, { ...c, for: { readback_at: named.readback_at, how, items: named.items } });
     }
   }
@@ -458,9 +458,11 @@ export function tieOld(config: Config, root: string, project: string, now = new 
   // not work for that item (c-696500ec: a pull of #430 showed as approved work behind unrelated code). They go.
   const carried = new Set(readLinks(root).flatMap((l) => l.changes));
   const untied: string[] = [];
+  const untiedItems = new Set<string>();
   for (const c of byId.values()) {
     if (c.for?.how !== "only item" || carried.has(c.id)) continue;
     untied.push(c.id);
+    for (const i of c.for.items) untiedItems.add(i.id ?? itemId(c.session, c.for.readback_at, i.number));
     lines.push({ at: now, change: c.id, readback_at: c.for.readback_at, items: [], how: "untied: a read-back's only item, carried by no commit" });
   }
   if (lines.length) {
@@ -469,7 +471,7 @@ export function tieOld(config: Config, root: string, project: string, now = new 
     appendFileSync(path, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
   }
   if (refs.length && atlasOn(config)) addLinks(root, refs, Infinity);
-  if (untied.length) removeLinks(root, new Set(untied), "only item", Infinity);
+  if (untied.length) removeLinks(root, new Set(untied), untiedItems, Infinity);
   return { commits, changes: lines.length - untied.length, untied: untied.length };
 }
 
