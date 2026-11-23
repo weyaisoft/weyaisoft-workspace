@@ -18,6 +18,9 @@
 //! folder listing cost. `LIST_MEASURE_SET=budgets` makes the `table` test run those instead of the list cases, writing
 //! budgets.json and each case's calls for measure.mjs. Beside the byte budget's own count, each case records the real
 //! heap a call took, from this test binary's counting allocator (switched on for one untimed run only).
+//!
+//! `lifts_training_steps` counts the steps Lifts' Training program (packages/apps/lifts) takes on its example log, on a
+//! full log at the example's pace and at the most the app lets in, each proved as the step budget's own threshold.
 #![cfg(feature = "measure")]
 use capsule_runtime::{measure, Image, Inputs, LiveReport, LiveState, Runtime, Session};
 use serde_json::{json, Value as Json};
@@ -1207,4 +1210,173 @@ fn list_row(out: &std::path::Path, case: &str, op: Op, image: &Image, image_path
     json!({"case": case, "op": op.name(), "shape": shape, "size": n, "load": at, "check": check,
         "ms": median_f(runs.iter().map(|r| ms(r.nanos)).collect()), "ms_runs": runs.iter().map(|r| ms(r.nanos)).collect::<Vec<_>>(),
         "heap_bytes": heap, "plan": plan_path})
+}
+
+// Lifts' step budget (REQ-0010 point 6 step 6, Rule B): packages/apps/lifts/blank.training.json declares
+// logic.step_budget 200,000, over Rule B's ceiling of 198,568. How many steps does Training take on the heaviest log a
+// person meets? Counted as the program meter counts them (src/live.rs, Meter::over): the nodes a program's evaluation
+// works out, its components and list items included, read from the evaluation's own record (Evaluation::nodes), on the
+// path the app's runtime takes (capsule-runtime-wasm's evaluate calls Session::evaluate).
+
+/// The day `days` days after 1970-01-01, as YYYY-MM-DD (the proleptic Gregorian calendar).
+fn civil(days: i64) -> String {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    format!("{:04}-{:02}-{:02}", yoe + era * 400 + i64::from(m <= 2), m, d)
+}
+/// Lifts' example today, 17 Nov 2026, as days since 1970.
+const LIFTS_TODAY: i64 = 20_774;
+const LIFTS: &str = "blank.training";
+
+/// The Lifts world as its store compiles it: the base, the platform's own capsules (capsuleer-schemas/platform) and
+/// packages/platform, then packages/apps/lifts. packages/agent, which every world also takes in, is left out: none of
+/// its capsules is Training's or one Training reads.
+fn lifts_world() -> Vec<(String, Json)> {
+    let mut docs = compiler_support::base();
+    for folder in ["platform", "../packages/platform", "../packages/apps/lifts"] {
+        for name in compiler_support::json_in(folder) {
+            let path = format!("{folder}/{name}");
+            docs.push((path.trim_start_matches("../").to_string(), compiler_support::read(&path)));
+        }
+    }
+    docs
+}
+/// A Lifts variable's shipped starting value (the example log).
+fn lifts_value(id: &str) -> Json {
+    compiler_support::read(format!("../packages/apps/lifts/{id}.json"))["logic"]["op"]["value"].clone()
+}
+fn decimal(s: &Json) -> f64 {
+    s.as_str().unwrap().parse().unwrap()
+}
+
+/// A log in Lifts' own shapes. `past` is each earlier day's sets, oldest first, as (template, count): template 0 is the
+/// example log's first day (13 sets: back squat, bench press, barbell row), 1 its second (11 sets: deadlift, overhead
+/// press, barbell row), each cycled to `count` sets. The open day is template 0 cycled to `open` sets. Days are two
+/// apart, the last one two days before today. Gives the variables Training reads, as the host gives them.
+struct Log {
+    variables: Vec<(&'static str, Json)>,
+    past_sets: usize,
+}
+fn lifts_log(past: &[(usize, usize)], open: usize, progress: &str) -> Log {
+    let example = lifts_value("blank.past-days");
+    let sessions = lifts_value("blank.past-sessions");
+    let order: Vec<String> = lifts_value("blank.past-points").as_array().unwrap().iter().map(|p| p["lift"].as_str().unwrap().to_string()).collect();
+    let mut id = 0;
+    let mut sets_of = |template: usize, n: usize, day: &str| -> Vec<Json> {
+        let from = example[template]["sets"].as_array().unwrap();
+        (0..n).map(|i| { id += 1; let mut s = from[i % from.len()].clone(); s["id"] = json!(id); s["day"] = json!(day); s }).collect()
+    };
+    let (mut days, mut session_rows, mut points) = (vec![], vec![], BTreeMap::<String, Vec<Json>>::new());
+    for (i, &(template, n)) in past.iter().enumerate() {
+        let day = civil(LIFTS_TODAY - 2 * (past.len() - i) as i64);
+        let sets = sets_of(template, n, &day);
+        let volume: f64 = sets.iter().map(|s| decimal(&s["weight"]) * decimal(&s["reps"])).sum();
+        let mut session = sessions[template].clone();
+        session["day"] = json!(day);
+        session["sets"] = json!(n);
+        session["volume"] = json!(format!("{volume}"));
+        session_rows.push(session);
+        for lift in &order {
+            let mine: Vec<&Json> = sets.iter().filter(|s| s["lift"] == json!(lift)).collect();
+            let Some(top) = mine.iter().map(|s| decimal(&s["weight"])).reduce(f64::max) else { continue };
+            let e1rm = mine.iter().map(|s| (decimal(&s["weight"]) * (1.0 + decimal(&s["reps"]) / 30.0)).round()).fold(0.0, f64::max);
+            points.entry(lift.clone()).or_default().push(json!({"day": day, "top": format!("{top}"), "e1rm": format!("{e1rm}")}));
+        }
+        days.push(json!({"day": day, "sets": sets}));
+    }
+    let past_sets = past.iter().map(|(_, n)| n).sum::<usize>();
+    let today = civil(LIFTS_TODAY);
+    let open_sets = sets_of(0, open, &today);
+    let points: Vec<Json> = order.iter().filter_map(|l| points.remove(l).map(|p| json!({"lift": l, "points": p}))).collect();
+    let log_day = days.last().map_or(json!(today), |d| d["day"].clone());
+    Log { past_sets, variables: vec![
+        ("blank.past-days", json!(days)),
+        ("blank.past-sessions", json!(session_rows)),
+        ("blank.past-points", json!(points)),
+        ("blank.past-set-count", json!(past_sets)),
+        ("blank.board-before-today", lifts_value("blank.board-before-today")),
+        ("blank.sets", json!(open_sets)),
+        ("blank.today", json!(today)),
+        ("blank.this-month", json!(format!("{}-01", &today[..7]))),
+        // The Log page's default: the last session before today, the last of the earlier days, so finding it reads
+        // every one of them.
+        ("blank.log-day", log_day),
+        ("blank.progress-lift", json!(progress)),
+        ("blank.chosen-lift", json!("squat")),
+    ] }
+}
+/// Training evaluated on the log: None for no budgets at all (its true cost), else with logic.step_budget at that
+/// number and the byte budgets at catalogue 15's ceilings. Gives the code it was refused with, and its nodes.
+fn training(image: &Image, log: &Log, steps: Option<u64>) -> (Option<String>, u64) {
+    let mut inputs = Inputs::new().at(LIFTS_TODAY * 86_400_000 + 12 * 3_600_000);
+    for (id, value) in &log.variables {
+        inputs = inputs.json(id, "value", value.clone());
+    }
+    inputs = match steps {
+        None => inputs.unbudgeted(),
+        Some(n) => inputs.stored("override", LIFTS, STEP_BUDGET, json!(n))
+            .stored("override", LIFTS, MEMORY, json!(268_435_456)).stored("override", LIFTS, VALUE, json!(16_777_216)),
+    };
+    let e = Session::new(image, "en-GB").evaluate(LIFTS, &inputs).unwrap();
+    (failure_code(&e.failure), e.nodes as u64)
+}
+/// Training's count, proved as the step budget's own threshold: it finishes with logic.step_budget at the count and is
+/// refused step_budget at one less.
+fn training_steps(image: &Image, log: &Log, case: &str) -> u64 {
+    let (refused, steps) = training(image, log, None);
+    assert_eq!(refused, None, "{case}");
+    assert_eq!(training(image, log, Some(steps)), (None, steps), "{case}: at {steps}");
+    assert_eq!(training(image, log, Some(steps - 1)).0.as_deref(), Some("step_budget"), "{case}: at {}", steps - 1);
+    steps
+}
+/// The example log's 18 earlier days: its two sessions in turn, 13 and 11 sets.
+fn example_days(n: usize) -> Vec<(usize, usize)> {
+    (0..n).map(|i| (i % 2, [13, 11][i % 2])).collect()
+}
+
+#[test]
+fn lifts_training_steps() {
+    // The counter first, on a case with a known answer: map over 64 sets works out the list op and its component's four
+    // members once per set, 1 + 4 x 64 = 257 nodes; the run finishes at a budget of 257 and is refused at 256.
+    let list = items(64, 74);
+    let stock = Image::load(compiled(Op::Map)).unwrap();
+    let known = run(&stock, Op::Map, &list, Budgets::None);
+    assert_eq!((known.refused.as_deref(), known.steps), (None, 257));
+    assert_eq!(run(&stock, Op::Map, &list, Budgets::One(STEP_BUDGET, 257)).refused, None);
+    assert_eq!(run(&stock, Op::Map, &list, Budgets::One(STEP_BUDGET, 256)).refused.as_deref(), Some("step_budget"));
+
+    let image = Image::load(&emitted(&lifts_world(), "lifts")).unwrap();
+    // The same counter on Training: the example log as shipped (18 earlier days, 3 sets today), then with a fourth and
+    // a fifth set today, each costing the same steps: the count grows with the open day, as docs/apps/lifts.md says.
+    let example = lifts_log(&example_days(18), 3, "squat");
+    assert_eq!(example.past_sets, 216);
+    let shipped = training_steps(&image, &example, "example log");
+    let four = training_steps(&image, &lifts_log(&example_days(18), 4, "squat"), "example log, 4 sets today");
+    let five = training_steps(&image, &lifts_log(&example_days(18), 5, "squat"), "example log, 5 sets today");
+    assert_eq!(five - four, four - shipped);
+
+    // The heaviest log a person meets at the example's pace: the log full (12,000 sets, docs/apps/lifts.md), 999
+    // earlier days alternating the example's two sessions (11,989 sets), a 13-set day today (the example's longer
+    // session, which a full log still takes since the day started), Progress on barbell row (trained every session, so
+    // the most points) and Log on its default day, the last before today (found after reading all 999 days).
+    let full = lifts_log(&example_days(999), 13, "row");
+    assert_eq!(full.past_sets, 11_989);
+    let realistic = training_steps(&image, &full, "full log");
+
+    // The most the app lets in at all: 1,024 earlier days (most-days-kept), 11,999 sets among them (one under
+    // most-sets-kept, so today could still start), the picked day holding the 746 left after 1,023 days of 11, and
+    // 1,024 sets today (the open log's own max_items).
+    let mut most: Vec<(usize, usize)> = (0..1023).map(|_| (1, 11)).collect();
+    most.push((0, 11_999 - 1023 * 11));
+    let most = lifts_log(&most, 1024, "row");
+    assert_eq!(most.past_sets, 11_999);
+    let bound = training_steps(&image, &most, "the app's bound");
+
+    println!("lifts training steps: example log {shipped}, per set today {}, full log {realistic}, app's bound {bound}", four - shipped);
 }
