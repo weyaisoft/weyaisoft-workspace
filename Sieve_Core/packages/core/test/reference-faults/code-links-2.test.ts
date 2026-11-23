@@ -662,7 +662,7 @@ describe("the transcript reader", () => {
 
   // Came out: readSegments returns only { segments, next }; the hook error entry (and any other kind it doesn't know)
   // is skipped with no count or name anywhere, and reading.jsonl's line has no word of it either.
-  it.fails("L79, B59: an entry kind the reader doesn't know (attachment/hook_non_blocking_error) is reported, not dropped silently", async () => {
+  it("L79, B59: an entry kind the reader doesn't know (attachment/hook_non_blocking_error) is reported, not dropped silently", async () => {
     said(["owner", "run it"]);
     appendFileSync(transcript, `${JSON.stringify({ type: "attachment", uuid: "h1", timestamp: new Date().toISOString(), attachment: { type: "hook_non_blocking_error", hookName: "PostToolUse", stderr: "boom" } })}\n`);
     appendFileSync(transcript, `${JSON.stringify({ type: "brand-new-kind", uuid: "h2", timestamp: new Date().toISOString(), message: { content: "?" } })}\n`);

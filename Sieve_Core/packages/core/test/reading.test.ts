@@ -177,7 +177,10 @@ describe("the reading pass", () => {
   // queued_command attachment, not a user entry, and is almost never written again as one (37 exact repeats in 1,044
   // across this PC's transcripts), so the reading pass never read it. Only origin "human" is the owner: task notices,
   // a lead's relayed messages ("peer", or no origin), CI events and delegate results are not.
-  it("reads what the owner typed while the agent was busy, and nothing else that was queued", async () => {
+  // A message another session sent in (origin "peer") is read as what it is, relayed and labelled, never as the owner's
+  // (2026-11-23, group 1 "Who said it": every segment carries who wrote it); a task's notice and an unmarked queued
+  // message are set aside.
+  it("reads what the owner typed while the agent was busy as the owner's, a relayed message as relayed, and nothing else that was queued", async () => {
     const queued = (prompt: string, extra: Record<string, unknown>) =>
       appendFileSync(transcript, `${JSON.stringify({ type: "attachment", isSidechain: false, attachment: { type: "queued_command", prompt, ...extra } })}\n`);
     said(["owner", "build the lock"], ["agent", "Building the lock now."]);
@@ -190,7 +193,9 @@ describe("the reading pass", () => {
     const user = calls[0]!.user;
     expect(user).toContain("[O2] also add a test for two hooks at once");
     expect(user).toContain("[A2] Added the test too.");
-    expect(user).not.toMatch(/task-notification|stop at 20|read their results/);
+    expect(user).toContain("[R1] (relayed: another agent or session wrote this into the owner's channel; not the owner's words) New instruction from your lead: stop at 20.");
+    expect(user).not.toMatch(/\[O\d+\][^\n]*stop at 20/);
+    expect(user).not.toMatch(/task-notification|read their results/);
   });
 
   it("reads only what is new since the last pass, and calls no model when nothing is", async () => {

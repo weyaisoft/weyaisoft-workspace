@@ -44,7 +44,9 @@ export {
 export { layersOf } from "./examples.js";
 export { sessionFolder, stateRoot } from "./state.js";
 export { startedDirectly } from "./entry.js";
-export { loadBucket, type BucketItem } from "./reading.js";
+export { loadBucket, readSegments, type BucketItem, type Segment, type Segments } from "./reading.js";
+export { AUTHOR_LABEL, authorOf, type Author } from "./author.js";
+export { unrecognisedEntries } from "./check.js";
 export {
   cleanStore,
   damagedRecords,

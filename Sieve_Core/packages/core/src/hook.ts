@@ -10,6 +10,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { enableCompileCache } from "node:module";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
+import { authorPatterns, ownerWords } from "./author.js";
 import { homeProject } from "./checkout.js";
 import { loadConfig, pattern, type Config } from "./config.js";
 import { register } from "./copies.js";
@@ -105,12 +106,13 @@ const PARTS: Record<string, Part> = {
     onStart: (c) => readback.onStart(c),
     onPrompt: async (c, folder, input, ctx) => {
       const path = String(input.transcript_path ?? "");
-      // A background task's notice or another session's message is not the owner speaking: it asks for no read-back,
-      // confirms none, and leaves the hold as it is (owner, 2026-11-21); nor does it end the agent's reply.
+      // A background task's notice, another session's or agent's message relayed in, or text the owner only pasted is
+      // not the owner speaking: it asks for no read-back, confirms none, ends none, and leaves the hold as it is (owner,
+      // 2026-11-21 and 2026-11-23); nor does it end the agent's reply. Only the owner's own words are judged.
       const notOwner = pattern(c, "readback.not_owner");
       let before = lastReply(path, notOwner);
-      const prompt = String(input.prompt ?? "");
-      if (notOwner.test(prompt)) return "";
+      const prompt = ownerWords(authorPatterns(c), String(input.prompt ?? ""));
+      if (!prompt) return "";
       // A read-back still waits and the agent's last reply only points back to it (answering a question of the
       // owner's, asking nothing new): the owner's answer is to that read-back (owner, 2026-11-21).
       if (readback.isPending(folder) && !pattern(c, "readback.mark").test(before) && !pattern(c, "readback.asks").test(readback.prose(before))) {

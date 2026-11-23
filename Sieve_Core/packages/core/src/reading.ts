@@ -12,6 +12,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, closeSync, mkdirSync, openSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { authorOf, authorPatterns, readEntry, type Author, type Entry } from "./author.js";
 import type { Config } from "./config.js";
 import { askExtensions } from "./extensions.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
@@ -36,11 +37,27 @@ const WHO = ["owner", "agent", "other"];
 
 export interface Segment {
   key: string;
-  role: "owner" | "agent";
+  /**
+   * Who wrote it (author.ts): the owner (O1, O2 …), the agent (A1 …), another agent or session relayed into the owner's
+   * channel (R1 …), or text the owner pasted from elsewhere (P1 …). Only the owner's are the owner's words.
+   */
+  role: Author;
   text: string;
   /** The transcript entry it starts with (an agent's segment may run over several), and when it was written. */
   uuid?: string;
   at?: string;
+}
+
+/** What a reading of the transcript found: the segments, where to read from next, and the entries it didn't read. */
+export interface Segments {
+  segments: Segment[];
+  next: number;
+  /** How many entries (or message parts) were of a kind the reader doesn't know: counted and reported, never read. */
+  unrecognised: number;
+  /** Those kinds, by name, with how many of each. */
+  unrecognisedKinds: Record<string, number>;
+  /** The known kinds set aside (Claude Code's own messages, tool results, records of other kinds), by name. */
+  setAside: Record<string, number>;
 }
 
 export interface BucketItem {
@@ -52,41 +69,45 @@ export interface BucketItem {
   /** Whose task it is, apart from who said it (source.role): "owner", "agent" or "other". Commitments only. */
   who?: string;
   /**
+   * Who wrote the words it was filed from (author.ts; 2026-11-23): "owner", "agent", "relayed" or "pasted". Items filed
+   * before then have none: the brief shows them as "author not recorded" (an agent's words, source.role "agent", were
+   * always the agent's).
+   */
+  author?: Author;
+  /**
+   * A choice the agent made because the owner left it to them: the owner's words that handed it over, and where they
+   * were said. Decisions in the agent's words only.
+   */
+  delegation?: { quote: string; session: string; message?: string; said_at?: string };
+  /**
    * `at` is when the pass filed it; `message` and `said_at` (2026-11-23) are the transcript entry its words came from
    * and when they were said.
    */
   source: { session: string; role: string; at: string; message?: string; said_at?: string };
-  history: { at: string; status: string; session: string; quote?: string }[];
+  /** Each status it had; `by`: who wrote the words that changed it (2026-11-23). */
+  history: { at: string; status: string; session: string; quote?: string; by?: Author }[];
   /** The confirmed read-back items it carries out (its words are that item's), by their lasting ids (readback.itemId). */
   readback_items?: { id: string; readback_at: string; number: number }[];
   /** Earlier items an extension says it may be the same as ("reading.filed"): a guess, labelled with who said it. */
   related?: { id: string; why: string; by: string }[];
 }
 
-type Content = string | { type?: string; text?: string }[];
-type Entry = {
-  uuid?: string;
-  timestamp?: string;
-  type?: string;
-  isMeta?: boolean;
-  isSidechain?: boolean;
-  message?: { content?: Content };
-  /** What the owner types while the agent is busy is stored as a queued_command attachment, not a user entry. */
-  attachment?: { type?: string; prompt?: Content; origin?: { kind?: string } };
-};
+const KEY: Record<Author, string> = { owner: "O", agent: "A", relayed: "R", pasted: "P" };
 
-const textOf = (content: Content | undefined): string =>
-  typeof content === "string" ? content : Array.isArray(content) ? content.filter((p) => p?.type === "text" && p.text).map((p) => p.text).join("\n") : "";
-
-/** The owner's and the agent's words in the transcript after `offset`, and the offset to read from next time. */
-export function readSegments(path: string, offset: number): { segments: Segment[]; next: number } {
+/**
+ * What was said in the transcript after `offset`, each segment with who wrote it (author.ts), and the offset to read
+ * from next time. Entries of a kind the reader doesn't know are counted, never read; known kinds that hold nobody's
+ * words here are set aside and counted by name. The config's patterns are used, or the core's when none is given.
+ */
+export function readSegments(path: string, offset: number, config?: Config): Segments {
+  const none = (next: number): Segments => ({ segments: [], next, unrecognised: 0, unrecognisedKinds: {}, setAside: {} });
   let size: number;
   try {
     size = statSync(path).size;
   } catch {
-    return { segments: [], next: offset };
+    return none(offset);
   }
-  if (size <= offset) return { segments: [], next: size < offset ? 0 : offset };
+  if (size <= offset) return none(size < offset ? 0 : offset);
   const start = offset;
   const buffer = Buffer.alloc(size - start);
   const fd = openSync(path, "r");
@@ -97,34 +118,35 @@ export function readSegments(path: string, offset: number): { segments: Segment[
   }
   const text = buffer.toString("utf8");
   const end = text.lastIndexOf("\n") + 1; // a line still being written is read next time
-  const segments: Segment[] = [];
-  let owners = 0;
-  let agents = 0;
+  const p = authorPatterns(config);
+  const out = none(start + Buffer.byteLength(text.slice(0, end), "utf8"));
+  const counts: Record<Author, number> = { owner: 0, agent: 0, relayed: 0, pasted: 0 };
+  const tally = (into: Record<string, number>, kind: string) => (into[kind] = (into[kind] ?? 0) + 1);
   for (const line of text.slice(0, end).split("\n")) {
     if (!line.trim()) continue;
     let e: Entry;
     try {
       e = JSON.parse(line) as Entry;
     } catch {
+      tally(out.unrecognisedKinds, "(not JSON)");
+      out.unrecognised++;
       continue;
     }
-    if (e.isSidechain || e.isMeta) continue;
-    // A queued message is the owner's only when Claude Code marks it typed by a human: task notices, a lead's relayed
-    // messages ("peer", or no origin), CI events and delegate results are queued too (found over this PC's transcripts).
-    const queuedByOwner = e.type === "attachment" && e.attachment?.type === "queued_command" && e.attachment.origin?.kind === "human";
-    const words = queuedByOwner ? textOf(e.attachment?.prompt) : textOf(e.message?.content);
-    if (!words.trim()) continue;
+    const read = readEntry(p, e);
+    for (const kind of read.aside) tally(out.setAside, kind);
+    for (const kind of read.unrecognised) {
+      tally(out.unrecognisedKinds, kind);
+      out.unrecognised++;
+    }
     const stamp = { ...(e.uuid ? { uuid: e.uuid } : {}), ...(e.timestamp ? { at: e.timestamp } : {}) };
-    if (e.type === "user" || queuedByOwner) {
-      if (/^\s*(<|Caveat:|\[Request interrupted)/.test(words)) continue;
-      segments.push({ key: `O${++owners}`, role: "owner", text: words.trim(), ...stamp });
-    } else if (e.type === "assistant") {
-      const last = segments.at(-1);
-      if (last?.role === "agent") last.text += `\n${words.trim()}`;
-      else segments.push({ key: `A${++agents}`, role: "agent", text: words.trim(), ...stamp });
+    for (const piece of read.pieces) {
+      const last = out.segments.at(-1);
+      // The agent's words between two messages are one segment; every message in the owner's channel is its own.
+      if (piece.author === "agent" && last?.role === "agent") last.text += `\n${piece.text}`;
+      else out.segments.push({ key: `${KEY[piece.author]}${++counts[piece.author]}`, role: piece.author, text: piece.text, ...stamp });
     }
   }
-  return { segments, next: start + Buffer.byteLength(text.slice(0, end), "utf8") };
+  return out;
 }
 
 const bucketFile = (root: string, key: string) => join(root, "buckets", `${key}.json`);
@@ -157,7 +179,13 @@ export function readingPrompt(config: Config, root: string, segments: Segment[])
     parts.push(`\n## ${key} (statuses: ${b.statuses.length ? b.statuses.join(", ") : "none"})\n${config.instructions(b.instructions).trim()}`);
   }
   const open = openItems(root);
-  const body = segments.map((s) => `[${s.key}] ${s.text}`).join("\n\n");
+  const label: Record<Author, string> = {
+    owner: "",
+    agent: "",
+    relayed: "(relayed: another agent or session wrote this into the owner's channel; not the owner's words) ",
+    pasted: "(pasted: text the owner pasted from elsewhere; not the owner's own words) ",
+  };
+  const body = segments.map((s) => `[${s.key}] ${label[s.role] ?? ""}${s.text}`).join("\n\n");
   const user = [
     "Open items (settle them with updates):",
     open.length ? open.map((o) => `${o.id} (${o.bucket}, ${o.status}): ${o.text}`).join("\n") : "(none)",
@@ -196,9 +224,21 @@ export async function readingPass(
   options: Omit<CallOptions, "system" | "user" | "maxTokens" | "accept">,
 ): Promise<ReadResult> {
   const position = load<{ offset: number }>(join(folder, "reading.json"), { offset: 0 });
-  const { segments, next } = readSegments(transcript, position.offset);
+  const read = readSegments(transcript, position.offset, config);
+  const { segments, next } = read;
+  // What wasn't read is reported in the reading log, by kind: entries of kinds the reader doesn't know (also shown by
+  // `sieve check`), and the known kinds set aside.
+  const kinds = {
+    ...(read.unrecognised ? { unrecognised: read.unrecognisedKinds } : {}),
+    ...(Object.keys(read.setAside).length ? { set_aside: read.setAside } : {}),
+  };
+  const log = (entry: Record<string, unknown>) => {
+    mkdirSync(root, { recursive: true });
+    appendFileSync(join(root, "reading.jsonl"), `${JSON.stringify({ at: now, session, segments: segments.length, ...entry, ...kinds })}\n`);
+  };
   if (!segments.length) {
     save(join(folder, "reading.json"), { offset: next });
+    if (read.unrecognised) log({ filed: 0, updated: 0, dropped: 0, model: null });
     return { call: null, filed: 0, updated: 0, dropped: 0 };
   }
   const prompt = readingPrompt(config, root, segments);
@@ -234,8 +274,27 @@ export async function readingPass(
     }
     return ties.length ? { readback_items: ties } : {};
   };
+  // A choice in the agent's words that the owner had left to the agent cites the owner's words that handed it over: the
+  // reader's own citation when its words are in an owner segment, else the nearest owner segment before the agent's
+  // that hands a choice over (reading.delegates), so the citation doesn't rest on the model giving one (B7: 1 of 6 live
+  // answers cited it).
+  const delegates = authorPatterns(config).delegates;
+  const delegation = (bucket: string, segment: Segment, given: unknown): Pick<BucketItem, "delegation"> => {
+    if (bucket !== "decisions" || segment.role !== "agent") return {};
+    const cite = (s: Segment, quote: string) => ({ delegation: { quote, session, ...(s.uuid ? { message: s.uuid } : {}), ...(s.at ? { said_at: s.at } : {}) } });
+    const g = given as { source?: unknown; quote?: unknown } | undefined;
+    const named = g && typeof g === "object" ? bySegment.get(String(g.source ?? "")) : undefined;
+    if (named?.role === "owner" && found(g!.quote, named)) return cite(named, String(g!.quote).trim());
+    for (let i = segments.indexOf(segment) - 1; i >= 0; i--) {
+      const s = segments[i]!;
+      if (s.role !== "owner") continue;
+      const sentence = s.text.split(/(?<=[.!?])\s+|\n+/).find((t) => delegates.test(t));
+      if (sentence) return cite(s, sentence.trim());
+    }
+    return {};
+  };
   for (const raw of answer.items ?? []) {
-    const it = raw as { bucket?: string; text?: string; status?: string; reason?: string; who?: string; source?: string; quote?: string };
+    const it = raw as { bucket?: string; text?: string; status?: string; reason?: string; who?: string; source?: string; quote?: string; delegated_by?: unknown };
     const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
     const segment = bySegment.get(String(it.source ?? ""));
     const status = it.status ?? "";
@@ -252,6 +311,8 @@ export async function readingPass(
       ...(it.reason ? { reason: String(it.reason) } : {}),
       quote: it.quote!,
       ...(it.bucket === "commitments_tasks" && WHO.includes(String(it.who)) ? { who: String(it.who) } : {}),
+      author: segment!.role,
+      ...delegation(it.bucket!, segment!, it.delegated_by),
       source: { session, role: segment!.role, at: now, ...(segment!.uuid ? { message: segment!.uuid } : {}), ...(segment!.at ? { said_at: segment!.at } : {}) },
       history: [{ at: now, status, session, quote: it.quote! }],
       ...readbackTies(it.quote!),
@@ -267,8 +328,15 @@ export async function readingPass(
       continue;
     }
     const item = items(bucket).find((i) => i.id === up.id)!;
+    // Another writer's words don't settle the owner's decisions or goals: a relayed or pasted message reversing one is
+    // filed as what it is (a new item, labelled), and the owner's stands until the owner says otherwise.
+    const by = bySegment.get(String(up.source ?? ""))!.role;
+    if ((by === "relayed" || by === "pasted") && (bucket === "decisions" || bucket === "goals_requirements") && authorOf(item) !== by && authorOf(item) !== "agent") {
+      dropped++;
+      continue;
+    }
     item.status = String(up.status);
-    item.history.push({ at: now, status: item.status, session, quote: up.quote! });
+    item.history.push({ at: now, status: item.status, session, quote: up.quote!, by });
     updated++;
   }
   function loadBucketCached(key: string): BucketItem[] {
@@ -296,7 +364,6 @@ export async function readingPass(
   const state = typeof answer.current_state === "string" ? answer.current_state.trim() : "";
   if (state) save(bucketFile(root, "current_state"), { items: [{ id: "s-current", text: state, status: "", source: { session, role: "reading", at: now }, history: [] }] });
   save(join(folder, "reading.json"), { offset: next });
-  mkdirSync(root, { recursive: true });
-  appendFileSync(join(root, "reading.jsonl"), `${JSON.stringify({ at: now, session, segments: segments.length, filed, updated, dropped, model: call.used })}\n`);
+  log({ filed, updated, dropped, model: call.used });
   return { call, filed, updated, dropped };
 }

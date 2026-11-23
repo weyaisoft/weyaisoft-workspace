@@ -424,18 +424,216 @@
       ]
     },
     "readback.not_owner": {
-      "what": "A prompt Claude Code sends on its own, not the owner's words: a background task's notice or a message from another session (checked 2026-11-21: notices arrive as \"<task-notification>...\").",
-      "regex": "^\\s*<(?:task-notification|cross-session-message)\\b",
-      "flags": "i",
+      "what": "A message in the owner's channel that the owner didn't write, told by its opening: Claude Code's own notices (a background task's notice, another session's message, the continuation summary) and another agent's or session's message relayed in (T3's \"From <name>: ...\" and \"From the <name> lead/thread/agent ...\", T3's delegate results and briefs, Claude Code's \"... sent a message:\"). It asks for no read-back, confirms none, ends none, and doesn't end the agent's reply (checked over this PC's transcripts, 2026-11-23: about 3,100 relayed messages, none of them the owner's).",
+      "regex": "^\\s*(?:<(?:task-notification|cross-session-message|agent-message)\\b|This session is being continued from a previous conversation\\b|\\[SYSTEM NOTIFICATION\\b|From\\s+(?!(?:the\\s+|my\\s+|our\\s+|your\\s+)?(?:last|previous|earlier|same|first|next|current|this|that|other|each|every|one|another|any)\\s)(?:(?:the|an?)\\s+)?(?:[\\w'’.-]+\\s+){0,6}?(?:lead|orchestrator|coordinator|agent|thread|session|sub-?agent|delegate|worker|reviewer|proof|bot)(?:\\s+(?:agent|thread|session))?(?:\\s+again)?(?:\\s+(?:in|on|building|for|at)\\s(?:[^\\n:]|:(?!\\s)){0,80}?)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|From\\s+[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)+(?:'s\\s+agent|\\s+agent(?:\\s+thread)?|\\s+thread|\\s+session|\\s+lead)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|From\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*(?:\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.](?=\\s|$)|Delegated task node:|(?:The\\s+[\\w .-]{1,60}?|Another\\s+Claude\\s+session)\\s+sent\\s+a\\s+message(?:\\s+while\\s+you\\s+were\\s+working)?:|Act as the [\\w -]{1,40}?sub-agent for this task\\.)",
+      "flags": "",
       "must_match": [
         "<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>",
-        "  <cross-session-message from=\"worker\">done</cross-session-message>"
+        "  <cross-session-message from=\"worker\">done</cross-session-message>",
+        "This session is being continued from a previous conversation that ran out of context.",
+        "From Training_Assistant: TA's token needs more scopes.",
+        "From Synapse_Overlay agent thread: the HUD build is green.",
+        "From Synapse_Overlay: done, merged #12.",
+        "From the Capsuleer session's agent: from now on, use port 9100.",
+        "From the lead. Your report was right about the gap.",
+        "From the Evo Auth lead. One design gap in explicit linking.",
+        "From Evo_Auth's lead, for the spec's author.",
+        "From the orchestrator: the spec's author has ruled.",
+        "From the Sieve thread (memory-like-a-sieve): the two fixes are done.",
+        "From the Fleet thread on the Windows PC (161edac8), on the owner's instruction: wrong environment.",
+        "From the lead building your spec in D:\\Projects\\Evo_Auth. Answer in this thread only.",
+        "From TA's agent (Training_Assistant). Thanks for the token.",
+        "From the EVO_AUTH repo agent again. Review 1 is applied.",
+        "From the Synapse_HUD hotkeys proof: synhud-hkdesk is up.",
+        "From memory-like-a-sieve: C10's data source has changed.",
+        "From the old Synapse_HUD lead, for information, nothing to do.",
+        "From the Fleet thread, at the owner's request: please test.",
+        "From the Synapse_HUD lead (the owner asked for clashes between Fleet's rules, skills, hooks and the kit's, so here they are): two.",
+        "From Sieve: yes to 1, 2 and 3, and 4A.",
+        "From Training Assistant (TA): the owner asked for a way to clear results.",
+        "Delegated task node:delegated-task:command%3Amcp (Theo pet) [completed]:\nAll six clips are made.",
+        "The interchat-mod plugin sent a message:\n[interchat] New InterChat mail for AppShell:",
+        "The coordinator sent a message while you were working:\nGPT review: pass.",
+        "Another Claude session sent a message:\n<cross-session-message from=\"x\">",
+        "Act as the design sub-agent for this task.\n\nMake pixel-art animations."
       ],
       "must_not_match": [
         "yes",
         "yes to all 3",
         "what does <task-notification> mean?",
-        "<b>yes</b> go ahead"
+        "<b>yes</b> go ahead",
+        "From now on, use tabs in this repo.",
+        "From now on, use port 9200.",
+        "From Now On: use tabs.",
+        "From the last session, keep the cache.",
+        "From this session on, run the tests first.",
+        "From what I can see, the lead is wrong.",
+        "From the logs, the agent kept retrying.",
+        "From memory: the lead said use Redis.",
+        "From Memory: the lead said use Redis.",
+        "From here, carry on.",
+        "From the lead's notes: use the old port.",
+        "From my side: all good.",
+        "yes go ahead",
+        "The agent sent a message to the wrong thread, fix it",
+        "Where did the message from the lead go?",
+        "from the brainstorm and prd etc what features are yet to be implemented?"
+      ]
+    },
+    "author.relayed": {
+      "what": "The opening of a message another agent or session wrote that reached the owner's channel (the relayed part of readback.not_owner, kept apart so what it says is filed as relayed, not as the owner's). Shapes from this PC's transcripts, 2026-11-23.",
+      "regex": "^\\s*(?:From\\s+(?!(?:the\\s+|my\\s+|our\\s+|your\\s+)?(?:last|previous|earlier|same|first|next|current|this|that|other|each|every|one|another|any)\\s)(?:(?:the|an?)\\s+)?(?:[\\w'’.-]+\\s+){0,6}?(?:lead|orchestrator|coordinator|agent|thread|session|sub-?agent|delegate|worker|reviewer|proof|bot)(?:\\s+(?:agent|thread|session))?(?:\\s+again)?(?:\\s+(?:in|on|building|for|at)\\s(?:[^\\n:]|:(?!\\s)){0,80}?)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|From\\s+[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)+(?:'s\\s+agent|\\s+agent(?:\\s+thread)?|\\s+thread|\\s+session|\\s+lead)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|From\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*(?:\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.](?=\\s|$)|Delegated task node:|(?:The\\s+[\\w .-]{1,60}?|Another\\s+Claude\\s+session)\\s+sent\\s+a\\s+message(?:\\s+while\\s+you\\s+were\\s+working)?:|Act as the [\\w -]{1,40}?sub-agent for this task\\.)",
+      "flags": "",
+      "must_match": [
+        "From Training_Assistant: TA's token needs more scopes.",
+        "From Synapse_Overlay agent thread: the HUD build is green.",
+        "From Synapse_Overlay: done, merged #12.",
+        "From the Capsuleer session's agent: from now on, use port 9100.",
+        "From the lead. Your report was right about the gap.",
+        "From the Evo Auth lead. One design gap in explicit linking.",
+        "From Evo_Auth's lead, for the spec's author.",
+        "From the orchestrator: the spec's author has ruled.",
+        "From the Sieve thread (memory-like-a-sieve): the two fixes are done.",
+        "From the Fleet thread on the Windows PC (161edac8), on the owner's instruction: wrong environment.",
+        "From the lead building your spec in D:\\Projects\\Evo_Auth. Answer in this thread only.",
+        "From TA's agent (Training_Assistant). Thanks for the token.",
+        "From the EVO_AUTH repo agent again. Review 1 is applied.",
+        "From the Synapse_HUD hotkeys proof: synhud-hkdesk is up.",
+        "From memory-like-a-sieve: C10's data source has changed.",
+        "From the old Synapse_HUD lead, for information, nothing to do.",
+        "From the Fleet thread, at the owner's request: please test.",
+        "From the Synapse_HUD lead (the owner asked for clashes between Fleet's rules, skills, hooks and the kit's, so here they are): two.",
+        "From Sieve: yes to 1, 2 and 3, and 4A.",
+        "From Training Assistant (TA): the owner asked for a way to clear results.",
+        "Delegated task node:delegated-task:command%3Amcp (Theo pet) [completed]:\nAll six clips are made.",
+        "The interchat-mod plugin sent a message:\n[interchat] New InterChat mail for AppShell:",
+        "The coordinator sent a message while you were working:\nGPT review: pass.",
+        "Another Claude session sent a message:\n<cross-session-message from=\"x\">",
+        "Act as the design sub-agent for this task.\n\nMake pixel-art animations."
+      ],
+      "must_not_match": [
+        "From now on, use tabs in this repo.",
+        "From now on, use port 9200.",
+        "From Now On: use tabs.",
+        "From the last session, keep the cache.",
+        "From this session on, run the tests first.",
+        "From what I can see, the lead is wrong.",
+        "From the logs, the agent kept retrying.",
+        "From memory: the lead said use Redis.",
+        "From Memory: the lead said use Redis.",
+        "From here, carry on.",
+        "From the lead's notes: use the old port.",
+        "From my side: all good.",
+        "yes go ahead",
+        "The agent sent a message to the wrong thread, fix it",
+        "Where did the message from the lead go?",
+        "from the brainstorm and prd etc what features are yet to be implemented?",
+        "<task-notification>\n<task-id>a1</task-id>",
+        "This session is being continued from a previous conversation that ran out of context."
+      ]
+    },
+    "author.claude_code": {
+      "what": "Text in a user entry that Claude Code wrote itself, not the owner: its tags (a command's name and output, task and CI notices, reminders: lower case, with a hyphen), the interrupted marker, notices and the continuation summary's opening (for transcripts that don't mark it isCompactSummary). Set aside by the reader, and counted.",
+      "regex": "^\\s*(?:<[a-z]+-[\\w-]*[\\s>/]|Caveat:|\\[Request interrupted\\b|\\[SYSTEM NOTIFICATION\\b|\\[Image:|This session is being continued from a previous conversation\\b|Stop hook feedback:|Base directory for this skill:)",
+      "flags": "",
+      "must_match": [
+        "<command-name>/compact</command-name>\n<command-message>compact</command-message>",
+        "<local-command-stdout>Compacted </local-command-stdout>",
+        "<ci-monitor-event>\"Auto-fix pull requests\" is watching PR #7",
+        "[Request interrupted by user for tool use]",
+        "Caveat: The messages below were generated by the user while running local commands.",
+        "This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.",
+        "[Image: original 2560x1440, displayed at 2000x1125.]"
+      ],
+      "must_not_match": [
+        "use redis",
+        "<3 thanks",
+        "<b>yes</b> go ahead",
+        "yes, go ahead <now>",
+        "This session should use tabs.",
+        "Image: the logo is wrong"
+      ]
+    },
+    "author.context_block": {
+      "what": "A block the Claude app puts in the owner's message about what they were looking at (a selected element, an artifact, a preview, a reminder): not the owner's words. It is taken out and the owner's words around it are kept.",
+      "regex": "<(artifact-view-context|launch-selected-element|preview-annotation-context|system-reminder)\\b[^>]*>[\\s\\S]*?</\\1>",
+      "flags": "",
+      "must_match": [
+        "<artifact-view-context artifact=\"611a\">\n{\"context\":{}}\n</artifact-view-context>\nmake the title bigger",
+        "<system-reminder>\nThe user started this session without a folder.\n</system-reminder>"
+      ],
+      "must_not_match": [
+        "make the title bigger",
+        "<system-reminder> is a tag Claude Code uses"
+      ]
+    },
+    "author.pasted_block": {
+      "what": "Text the owner pasted, as the Claude app wraps it (<pasted_content id=...> ... </pasted_content id=...>, seen in this PC's transcripts, 2026-11-23): not the owner's own words. What it holds is read as pasted; the owner's words around it stay the owner's.",
+      "regex": "<pasted_content\\b[^>]*>([\\s\\S]*?)</pasted_content\\b[^>]*>",
+      "flags": "",
+      "must_match": [
+        "\n\n<pasted_content id=\"62da\">\nThe popup came from the model server.\n</pasted_content id=\"62da\">\n\nwhy didn't you find this?",
+        "<pasted_content id=\"1\">x</pasted_content>"
+      ],
+      "must_not_match": [
+        "why didn't you find this?",
+        "<pasted_content id=\"62da\"> with no end"
+      ]
+    },
+    "author.pasted_intro": {
+      "what": "A line in the owner's message that introduces someone else's words (\"Here's what the Ubuntu session's agent sent me:\", \"Codex replied:\"): what follows it is read as pasted, not the owner's own words. Not when the owner quotes themselves (\"I said:\").",
+      "regex": "^(?!\\s*(?:I|i|we|We|As I|as I|Like I|like I)\\b)[^\\n]{0,120}\\b(?:sent|wrote|said|says|replied|reported|posted|forwarded|pasted)\\b(?:\\s+(?:me|us|this|that|back|the following|in reply|earlier|just now))*\\s*:\\s*$",
+      "flags": "m",
+      "must_match": [
+        "Here's what the Ubuntu session's agent sent me:\n> From now on all ports must be above 9000.",
+        "Codex replied:\nUse SQLite.",
+        "The reviewer wrote this:",
+        "Here is what the lead said:",
+        "ok so the build said:\nerror TS2322"
+      ],
+      "must_not_match": [
+        "I said: use redis",
+        "We said:",
+        "As I said: no",
+        "What did the lead send?",
+        "He said yes, so go ahead.",
+        "Use what the reviewer said, not what Codex said."
+      ]
+    },
+    "author.quoted_line": {
+      "what": "A quoted line in the owner's message (a Markdown blockquote, \"> ...\"): someone else's words the owner quotes, read as pasted.",
+      "regex": "^\\s{0,3}>",
+      "flags": "",
+      "must_match": [
+        "> From now on all ports must be above 9000.",
+        "   > I decided to drop the legacy API."
+      ],
+      "must_not_match": [
+        "-> use the new port",
+        "a > b is wrong",
+        "use > not >="
+      ]
+    },
+    "reading.delegates": {
+      "what": "The owner handing a choice to the agent (\"how you build the key is your call\", \"up to you\", \"use your judgement\"): a choice the agent then makes is the agent's, and the brief cites these words of the owner's beside it.",
+      "regex": "(?:\\b(?:is|are|'s|be)\\s+your\\s+(?:call|choice|decision|pick)\\b|\\byour\\s+(?:call|choice|pick)\\s*(?:[.!,;]|$)|\\byour\\s+call\\s+on\\b|\\bup\\s+to\\s+you\\b|\\byou\\s+(?:decide|choose|pick)\\b|\\bleave\\s+(?:it|that|this|the\\s+\\w+(?:\\s+\\w+)?)\\s+(?:up\\s+)?to\\s+you\\b|\\bwhatever\\s+you\\s+think\\b|\\buse\\s+your\\s+(?:own\\s+)?judge?ment\\b|\\bdecide\\s+(?:\\w+\\s+){0,2}yourself\\b)",
+      "flags": "i",
+      "must_match": [
+        "How you build the cache key is your call.",
+        "Up to you which port.",
+        "You decide the naming.",
+        "I'll leave the colour to you.",
+        "use your judgement on the retries",
+        "decide those cautiously yourself",
+        "Your call.",
+        "it's your choice"
+      ],
+      "must_not_match": [
+        "I'll decide the port.",
+        "Is it up to date?",
+        "Your call to the API failed.",
+        "you decided wrong last time",
+        "Use port 9000."
       ]
     },
     "readback.item": {
@@ -1058,6 +1256,14 @@
         "\"$(Remove-Item a)\"",
         "Get-Item a `\n| Remove-Item"
       ]
+    },
+    "transcript.kinds": {
+      "what": "The kinds of transcript entry the reader knows: entry types, attachment types (\"attachment:<type>\") and message part types (\"part:<type>\"). user and assistant entries and the owner's queued messages are read; every other known kind is set aside and counted by name; a kind not listed is counted as unrecognised, reported in the reading log and by sieve check, and never read as anyone's words. Every kind seen in this PC's transcripts (5,180 files, 2026-11-23).",
+      "entries": ["user", "assistant", "attachment", "system", "api-request", "api-request-blob", "api-request-shape", "last-prompt", "custom-title", "ai-title", "atis-latch", "mode", "permission-mode", "queue-operation", "session-owner", "agent-name", "pr-link", "bridge-session", "relocated", "file-history-snapshot", "file-history-delta", "tools-used", "frame-link", "dev-mods", "cost-state", "worktree-state", "artifact-autoreact-ledger", "artifact-comment-monitor", "fork-context-ref", "started", "launched", "data-flow-records", "data-flow-incomplete", "derived-from"],
+      "attachments": ["queued_command", "output_style", "output_style_instructions", "total_tokens_reminder", "deferred_tools_record", "deferred_tools_delta", "hook_success", "hook_additional_context", "hook_blocking_error", "hook_non_blocking_error", "hook_cancelled", "hook_system_message", "async_hook_response", "environment", "silent_turn_reminder", "prompt_snapshot", "edited_text_file", "skill_listing", "command_permissions", "instructions", "mcp_instructions_delta", "date", "date_change", "model", "session_context", "remote_session_change", "agent_listing_delta", "credential_org", "auto_mode", "auto_mode_exit", "file", "task_reminder", "compact_file_reference", "invoked_skills", "task_status", "nested_memory", "goal_status", "batching_reminder_sent", "thinking_drop", "read_truncation_notice", "dynamic_skill", "session_cron_carry", "structured_output", "budget_usd", "critical_system_reminder", "unknown_command_fallback", "skill_mention", "max_turns_reached"],
+      "parts": ["text", "tool_result", "image", "tool_use", "thinking", "fallback"],
+      "must_pass": ["user", "assistant", "session-owner", "relocated", "attachment:queued_command", "attachment:hook_system_message", "attachment:hook_non_blocking_error", "part:fallback", "part:tool_result"],
+      "must_hold": ["owner-note", "brand-new-kind", "attachment:brand_new_notice", "part:brand_new_part", "attachment:", "part:"]
     }
   }
 }

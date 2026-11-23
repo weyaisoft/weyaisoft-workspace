@@ -74,7 +74,7 @@ const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
   "  sieve test      run every pattern's and list's examples, in every layer",
   "  sieve install   write Claude Code's hooks for this project from hooks.json, and the skills Sieve ships into .claude/skills",
-  "  sieve check     validate every file in every layer",
+  "  sieve check     validate every file in every layer, and warn of transcript entries of kinds the reader doesn't know",
   "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted, no records file damaged (exit 1 when not); the project's records, from any of its checkouts",
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",

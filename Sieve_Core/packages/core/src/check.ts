@@ -3,12 +3,13 @@
  * file in every layer before anything runs, so a broken setting fails loudly rather than silently; explain shows the
  * final values and which layer set each, and what a layer took out of a list.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { EXTENSION_FILES, FILES, layers, loadConfig, readJson, type Config } from "./config.js";
 import { findExtensions } from "./extensions.js";
 import { layersOf } from "./examples.js";
 import { plannedHooks } from "./install.js";
+import { stateRoot } from "./state.js";
 import { checkSystems } from "./systems.js";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -207,7 +208,38 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   const systems = checkSystems(config, layered);
   problems.push(...systems.problems);
   warnings.push(...systems.warnings);
+  warnings.push(...unrecognisedEntries(stateRoot(project, config.settings.state_dir, env)));
   return { problems, warnings, layers: found };
+}
+
+/**
+ * Transcript entries the reader didn't know (author.ts, transcript.kinds), from the reading log: each kind, how many,
+ * and when last seen. They were counted and not read; a new kind of Claude Code's may hold the owner's words.
+ */
+export function unrecognisedEntries(root: string): string[] {
+  let text: string;
+  try {
+    text = readFileSync(join(root, "reading.jsonl"), "utf8");
+  } catch {
+    return [];
+  }
+  const kinds = new Map<string, { n: number; last: string }>();
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    let entry: { at?: string; unrecognised?: Record<string, number> };
+    try {
+      entry = JSON.parse(line) as typeof entry;
+    } catch {
+      continue;
+    }
+    for (const [kind, n] of Object.entries(entry.unrecognised ?? {})) {
+      const seen = kinds.get(kind) ?? { n: 0, last: "" };
+      kinds.set(kind, { n: seen.n + (typeof n === "number" ? n : 0), last: entry.at && entry.at > seen.last ? entry.at : seen.last });
+    }
+  }
+  if (!kinds.size) return [];
+  const list = [...kinds.entries()].map(([kind, s]) => `${kind} (${s.n}, last ${s.last || "unknown"})`).join(", ");
+  return [`transcript entries of kinds the reader doesn't know were counted and not read: ${list}. If one holds the owner's words, add its kind to transcript.kinds in rules.json and teach the reader its shape (author.ts).`];
 }
 
 export interface ExplainLine {
