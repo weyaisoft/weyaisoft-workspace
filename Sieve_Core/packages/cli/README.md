@@ -5,8 +5,14 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   `.claude/skills`.
 - `sieve check`: validate every file in every layer.
 - `sieve check --records [--since <time> | --pr <number>]`: whether the recorded work is clean: every committed change
-  has a reason (an approved item or an open commitment) and SemAtlas's links, every commit its record, nothing is left
-  uncommitted or committed outside a recorded call. Exits 1 when it isn't.
+  has a reason (an approved item or an open commitment) and SemAtlas's links, every commit its record and its work on
+  record, nothing is left uncommitted or committed outside a recorded call, and no records file is damaged. The changes
+  one commit carried without a reason are one problem, under that commit. Exits 1 when it isn't. It reads the project's
+  records from any of its checkouts (a worktree's are its main checkout's); `--pr` also looks in the project's other
+  copies on this machine, and says that copies elsewhere weren't searched. `--set-aside-damage` moves a records file's
+  unreadable lines into `<file>.damaged` first.
+- `sieve store [--clean]`: what Sieve's snapshot store holds and what the recorded changes put there (binary content
+  not in the repository is left out); `--clean` removes what nothing needs any more.
 - `sieve commitment add <what>`: file an open commitment (a fault found along the way, say) and print its id, which a
   commit can name.
 - `sieve tie-old`: tie the untied changes of commits recorded before commits tied anything to what each commit's
@@ -24,6 +30,7 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve changes [--item <number or words>]`: the recorded changes with the approved item each was for and the linked
   commits, or one item's code changes.
 - `sieve where <code id | name>`, `sieve units <file>`: where a unit of code is now, and a file's units with their ids.
+  For an item with no code on record here, `where` searches the project's other copies on this machine, and says so.
 - A switched-on extension can add its own commands (`sieve extensions` lists them), getting every argument after its
   word: the extension `meaning` adds `sieve find "<question>" [--all]`, ranked guesses by word match over the code's
   descriptions, the buckets, the changes and the commits.

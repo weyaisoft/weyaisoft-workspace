@@ -53,6 +53,63 @@ function repoOf(dir: string): { top: string; common: string; prefix: string } | 
   }
 }
 
+/** Every checkout of the repository `dir` is in (git worktree list): its top folder and HEAD; the main one first. */
+export function worktrees(dir: string): { top: string; head: string | null; bare: boolean }[] {
+  let out: string;
+  try {
+    out = run(dir, ["worktree", "list", "--porcelain"]);
+  } catch {
+    return [];
+  }
+  const list: { top: string; head: string | null; bare: boolean }[] = [];
+  for (const block of out.split(/\r?\n\r?\n/)) {
+    const lines = block.split(/\r?\n/);
+    const top = lines.find((l) => l.startsWith("worktree "))?.slice(9);
+    if (!top) continue;
+    const head = lines.find((l) => l.startsWith("HEAD "))?.slice(5) ?? null;
+    list.push({ top: resolve(top), head: head && !/^0+$/.test(head) ? head : null, bare: lines.includes("bare") });
+  }
+  return list;
+}
+
+/** The project's folder in each checkout of its repository, with that checkout's HEAD (null before a first commit). */
+export function projectHeads(project: string): { project: string; key: string | null; head: string | null }[] {
+  const ours = repoOf(project);
+  if (!ours) return [];
+  const home = homeProject(project);
+  return worktrees(project)
+    .filter((w) => !w.bare)
+    .map((w) => {
+      const folder = resolve(join(w.top, ours.prefix));
+      return { project: folder, key: norm(folder) === norm(home) ? null : checkoutKey(folder), head: w.head };
+    })
+    .filter((w) => existsSync(w.project));
+}
+
+const homes = new Map<string, string>();
+
+/**
+ * The project's folder in the repository's main checkout, when `project` is the same folder in a linked worktree (a
+ * folder whose .git is a file); otherwise `project` itself. Sieve's records are kept there, so every checkout of the
+ * project reads and writes the same ones.
+ */
+export function homeProject(project: string): string {
+  const key = norm(project);
+  const known = homes.get(key);
+  if (known !== undefined) return known;
+  let home = project;
+  if (linkedTop(project)) {
+    const main = worktrees(project)[0];
+    const ours = repoOf(project);
+    if (main && !main.bare && ours) {
+      const folder = resolve(join(main.top, ours.prefix));
+      if (existsSync(folder)) home = folder;
+    }
+  }
+  homes.set(key, home);
+  return home;
+}
+
 /** The checkout a call at `place` (a file or folder, absolute or relative to the project) works in. */
 export function checkoutFor(project: string, place: string): Checkout {
   const main: Checkout = { project, key: null };

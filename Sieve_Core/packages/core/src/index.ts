@@ -45,7 +45,23 @@ export { layersOf } from "./examples.js";
 export { sessionFolder, stateRoot } from "./state.js";
 export { startedDirectly } from "./entry.js";
 export { loadBucket, type BucketItem } from "./reading.js";
-export { findChanges, itemLabel, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";
+export {
+  cleanStore,
+  damagedRecords,
+  findChanges,
+  itemLabel,
+  readChanges,
+  readLinks,
+  setAsideDamage,
+  storeSize,
+  type Change,
+  type ChangeFor,
+  type CommitLink,
+  type FileChange,
+  type ItemRef,
+} from "./parts/changes.js";
+export { homeProject } from "./checkout.js";
+export { elsewhere, otherCopies, register, type Copy } from "./copies.js";
 export { addCommitment, baseline, changesScope, checkRecords, commitScope, prCommits, reportLines, ruleOn, tieOld, type Report, type Scope } from "./parts/records.js";
 export { codeFor, loadMap, locate, type AtlasMap, type ChangeUnit, type Entry as AtlasEntry, type Where } from "./atlas/map.js";
 export { itemId } from "./parts/readback.js";
