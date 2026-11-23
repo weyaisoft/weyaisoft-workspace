@@ -17,9 +17,9 @@ devices into lighting_devices, kept as cameras are (a device already listed keep
 on; one not found stays, marked gone; a new one is added on). A route that failed is opened again at the next finding.
 A route that opened under settle_s ago and listed nothing or more than before is listed again soon_s later, since
 OpenRGB answers before its detection has found every device. An open OpenRGB route that did not list a device the owner has
-on asks OpenRGB to detect again, rescan_s after it opened and rescan_s apart, at most rescans times (its detection at
-start can miss a device another program held then, as Armoury Crate the board's controller). Those times, idle_s and
-fps are the light list's
+on asks OpenRGB to detect again, at a listing at least rescan_s after it opened and after its last rescan, at most
+rescans times (its detection at start can miss a device another program held then, as Armoury Crate the board's
+controller); its devices are painted again once it lists again. Those times, idle_s and fps are the light list's
 lighting_timing; the routes' zone map, OpenRGB's port, its ARGB headers' LED count and the devices that show one colour
 are its lighting_zones, lighting_openrgb_port, lighting_argb_leds and lighting_fixed_colours (a change to any of them
 opens the routes again).
@@ -295,6 +295,7 @@ class _Route:
         self.driver, self.state, self.why, self.thread = driver, "closed", None, None
         self.opened, self.count = None, 0  # When it last opened (clock), how many devices it last listed.
         self.rescans, self.rescan_due = 0, 0.0  # Rescans asked since it opened, and when the next may be.
+        self.relist = False  # Rescanned and not listed since: its devices' old objects are not painted.
 
 
 def failure(route):
@@ -462,7 +463,8 @@ class Lights:
             elif route.state == "open":
                 try:
                     listed = route.driver.find()
-                    found += [{**d, "route": route.driver.route} for d in listed]
+                    route.relist = False
+                    found +=[{**d, "route": route.driver.route} for d in listed]
                     self.fixed.update({d["id"]: d.get("fixed") for d in found})
                     if route.opened is not None and now - route.opened < self.timing["settle_s"] and \
                             (not listed or len(listed) > route.count):
@@ -484,8 +486,10 @@ class Lights:
 
     def _rescan(self, route, rows, listed, now):
         """A route that can rescan (OpenRGB) and did not list a device the owner has on asks for a rescan, at most
-        lighting_timing's rescans times since it opened and rescan_s apart, the first rescan_s after it opened. Each of
-        its devices is painted again afterwards, as detection makes each one anew. Returns whether it asked."""
+        lighting_timing's rescans times since it opened, at a listing at least rescan_s after it opened and after its
+        last rescan (listings come find_s apart, soon_s while it settles). Each of
+        its devices is painted again once the route lists again, as detection empties OpenRGB's list and makes each one
+        anew (an old device object's index may then be another device's). Returns whether it asked."""
         if not hasattr(route.driver, "rescan") or route.rescans >= self.timing["rescans"] or now < route.rescan_due:
             return False
         here = {d["id"] for d in listed}
@@ -493,7 +497,7 @@ class Lights:
         if not missing:
             return False
         route.driver.rescan()
-        route.rescans += 1
+        route.rescans, route.relist = route.rescans + 1, True
         route.rescan_due, route.opened, route.count = now + self.timing["rescan_s"], now, 0  # Listed soon, as opened.
         for key in [k for k in self.painted if k.startswith(route.driver.route + "-")]:
             del self.painted[key]
@@ -530,7 +534,7 @@ class Lights:
             if r.state == "open" and r.thread is not None:  # Just opened: its devices are listed now.
                 r.thread.join()
                 r.thread, r.opened, r.count, self.find_due = None, now, 0, 0.0
-                r.rescans, r.rescan_due = 0, now + self.timing["rescan_s"]
+                r.rescans, r.rescan_due, r.relist = 0, now + self.timing["rescan_s"], False
         if now >= self.find_due:
             self.find_due = now + self.timing["find_s"]
             if self._find(node, v, words, now):  # min: a setting changed meanwhile keeps its finding now.
@@ -563,7 +567,7 @@ class Lights:
             elif key in self.refused:
                 status[key] = ("failed", self.refused[key])
             else:
-                if self.painted.get(key) != zones:
+                if not route.relist and self.painted.get(key) != zones:  # Rescanned: painted once listed again.
                     try:
                         route.driver.paint(key, zones)
                         self.painted[key] = zones

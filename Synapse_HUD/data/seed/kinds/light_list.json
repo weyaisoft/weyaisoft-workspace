@@ -591,7 +591,7 @@
             "type": "number",
             "minimum": 5,
             "maximum": 3600,
-            "description": "An open OpenRGB route that did not list a device the owner has on asks OpenRGB to detect again this long after it opened, and this long apart (lights.py _rescan). 5: OpenRGB's own detection took about a second on the owner's PC (runtime OpenRGB logs, 22 November 2026), so a rescan never asks while one runs."
+            "description": "An open OpenRGB route that did not list a device the owner has on asks OpenRGB to detect again at a listing at least this long after it opened and after its last rescan (lights.py _rescan). 5: OpenRGB's own detection took about a second on the owner's PC (runtime OpenRGB logs, 22 November 2026), so a rescan never asks while one runs."
           },
           "rescans": {
             "type": "integer",

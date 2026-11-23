@@ -347,6 +347,25 @@ class WorkerTests(Base):
         self.step()
         self.assertEqual(self.rescans(), 0)
 
+    def test_after_a_rescan_the_devices_still_listed_wait_for_the_next_listing_to_be_painted(self):
+        """A rescan empties OpenRGB's list and makes each device anew, so the devices it still listed are not painted
+        through their old objects in the step that asked; the next listing paints them, Direct mode set again."""
+        board = {"id": "openrgb-000000000003", "name": "ProArt Z790", "zone": "case", "fixed": None}
+        self.rgb.devices = [*self.rgb.devices, dict(board)]
+        found = self.rescan_route()
+        self.rgb.devices = [dict(board)]  # The GPU is missed; the board is still listed.
+        timing = self.values()["lighting_timing"]
+        self.now[0] += timing["find_s"]
+        self.rgb.back = found
+        self.step()
+        told = self.rgb.told
+        self.assertEqual(told[-1], ("rescan",))  # Nothing painted after it in that step.
+        self.now[0] += timing["soon_s"]
+        self.step()
+        self.assertEqual(sorted(t[1] for t in told[told.index(("rescan",)) + 1:] if t[0] == "paint"),
+                         [GPU, board["id"]])
+        self.assertEqual(self.lights.status[board["id"]][0], "running")
+
     def test_openrgbs_rescan_sends_packet_140(self):
         sent = []
         route = drivers.OpenRgb("OpenRGB.exe", [], self.tmp, 6744, 30, {}, "case", {}, lambda: {})
