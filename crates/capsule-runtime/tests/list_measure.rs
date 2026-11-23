@@ -1312,7 +1312,7 @@ fn lifts_log(past: &[(usize, usize)], open: usize, progress: &str) -> Log {
     ] }
 }
 /// Training evaluated on the log: None for no budgets at all (its true cost), else with logic.step_budget at that
-/// number and the byte budgets at catalogue 15's ceilings. Gives the code it was refused with, and its nodes.
+/// number and the byte budgets at the catalogue's ceilings (16: 79,906,987 and 39,953,648). Gives the code it was refused with, and its nodes.
 fn training(image: &Image, log: &Log, steps: Option<u64>) -> (Option<String>, u64) {
     let mut inputs = Inputs::new().at(LIFTS_TODAY * 86_400_000 + 12 * 3_600_000);
     for (id, value) in &log.variables {
@@ -1321,7 +1321,7 @@ fn training(image: &Image, log: &Log, steps: Option<u64>) -> (Option<String>, u6
     inputs = match steps {
         None => inputs.unbudgeted(),
         Some(n) => inputs.stored("override", LIFTS, STEP_BUDGET, json!(n))
-            .stored("override", LIFTS, MEMORY, json!(268_435_456)).stored("override", LIFTS, VALUE, json!(16_777_216)),
+            .stored("override", LIFTS, MEMORY, json!(79_906_987)).stored("override", LIFTS, VALUE, json!(39_953_648)),
     };
     let e = Session::new(image, "en-GB").evaluate(LIFTS, &inputs).unwrap();
     (failure_code(&e.failure), e.nodes as u64)

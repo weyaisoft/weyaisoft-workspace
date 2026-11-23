@@ -185,6 +185,9 @@ test('a refused value in another row keeps the line of the change accepted befor
 
 test('the Map lists platform.settings beside the apps; its card counts the evidence and Open in Settings shows the section', () => {
   const drawn = image()
+  // Catalogue 16 keeps every default under its ceiling, so the world puts one limit at its ceiling for the card to list.
+  expect(LIMITS.filter(limit => limit.default >= limit.max)).toEqual([])
+  worldValue(drawn, LIST, LIMITS.find(limit => limit.id === LIST)!.max)
   render(<ImageView image={drawn} pageId={MAP} />)
   const map = document.querySelector<HTMLElement>('[data-capsule-id="cas.pages.map.tree"]')!
   fireEvent.click(within(map).getByRole('button', { name: say('cas.map.views.canvas') }))
@@ -200,8 +203,7 @@ test('the Map lists platform.settings beside the apps; its card counts the evide
   for (const kind of ['measured', 'unproven', 'world'] as const)
     expect(card.querySelector(`[data-map-canvas-limits="${kind}"]`)).toHaveTextContent(String(counts[kind]))
   // The limits at their ceilings, by their catalogue labels.
-  const full = LIMITS.filter(limit => limit.default >= limit.max).map(limit => say(limit.label_key))
-  expect(full.length).toBeGreaterThan(0)
+  const full = LIMITS.filter(limit => limit.id === LIST).map(limit => say(limit.label_key))
   for (const label of full) expect(card).toHaveTextContent(label)
   fireEvent.click(within(card).getByRole('button', { name: say('cas.limit.map.open') }))
   expect(document.querySelector('[data-limits="panel"]')).not.toBeNull()

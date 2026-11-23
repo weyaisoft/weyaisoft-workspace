@@ -662,7 +662,7 @@
  "compute-length-out.json": {
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
-  "message": "expected {\"kind\":\"int\",\"min\":0,\"max\":2499,\"unit\":\"count\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}"
+  "message": "expected {\"kind\":\"int\",\"min\":0,\"max\":4963,\"unit\":\"count\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}"
  },
  "compute-map-get-key.json": {
   "code": "T_PORT_TYPE",
@@ -1512,7 +1512,7 @@
  "machine-ceiling.json": {
   "code": "L_MACHINE_CEILING",
   "path": ".put[0].capsule.machine.max_steps_per_event",
-  "message": "machine max_steps_per_event exceeds catalogue ceiling 1000000"
+  "message": "machine max_steps_per_event exceeds catalogue ceiling 198568"
  },
  "machine-cycle.json": {
   "code": "L_MACHINE_CYCLE",
@@ -3267,7 +3267,7 @@
  "use-max-items-over.json": {
   "code": "T_LIMIT",
   "path": ".capsules[5].logic.op.max_items",
-  "message": "max_items 2500 is above data.list_items, which is 2499 in this world"
+  "message": "max_items 4964 is above data.list_items, which is 4963 in this world"
  },
  "use-revision-word.json": {
   "code": "S_ALTERNATIVE",
@@ -3342,7 +3342,7 @@
  "list-over-limit.json": {
   "code": "T_LIMIT",
   "path": ".put[0].capsule.state_fields.picks.max_items",
-  "message": "max_items 3000 is above data.list_items, which is 2499 in this world"
+  "message": "max_items 5000 is above data.list_items, which is 4963 in this world"
  },
  "value-system-limit.json": {
   "code": "A_LIMIT_PLACE",

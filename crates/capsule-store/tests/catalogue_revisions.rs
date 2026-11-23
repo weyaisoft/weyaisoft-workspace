@@ -453,11 +453,12 @@ fn an_old_stores_first_refresh_step_with_the_shipped_themes_passes_the_release_c
 /// five behaviour.signal_* switches, goal 22's step to 8 Follow device and the theme rules, and goal 24's step to 9 the
 /// live-state history settings, goal 27's step to 10 adds Layouts to the menu, under its migration alone, goal 29's
 /// step to 11 adds layout.place_contents, REQ-0004's step to 12 lets it fill, BRN-0139's step to 13 adds attention.level, IMP-0009's step to 14 adds the map
-/// position and link settings and REQ-0010's step to 15 adds the four data limits and marks the run budgets as limits.
+/// position and link settings, REQ-0010's step to 15 adds the four data limits and marks the run budgets as limits, and
+/// its step 6's step to 16 sets every limit's range from its measurement (Rule B).
 /// Expected red before the fix: the step to 2 was refused with R_CATALOGUE_SHIPPED on a build that ships 3.
 #[test]
 fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
-    assert_eq!(released_catalogue_versions(), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    assert_eq!(released_catalogue_versions(), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
     let mut store = old(None);
     assert_eq!(store.ships_catalogue_version(), 16);
     // The step to 2 brings the settings since 2 as release 2 defined them, as refresh sends it (appearance.theme among
@@ -589,7 +590,7 @@ fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
     apply(&mut store, &fourteenth).unwrap_or_else(|e| panic!("the released step to version 14: {e}"));
     assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 14);
     assert_eq!(held(&store), Some(json!("light")), "the stored light survives the step to 14 as well");
-    // REQ-0010: the step to the shipped 15 adds the four data limits and revises the fifteen run budgets, which gain limit
+    // REQ-0010: the step to 15 adds the four data limits and revises the fifteen run budgets, which gain limit
     // with their ranges and defaults unchanged.
     let last = refresh_step(&store);
     let added: Vec<&Value> = last["catalogues"][0]["add"].as_array().unwrap().iter().map(|s| &s["id"]).collect();
@@ -597,9 +598,19 @@ fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
     let revised = last["catalogues"][0]["revise"].as_array().unwrap();
     assert_eq!(revised.len(), 15);
     assert!(revised.iter().all(|s| s["id"].as_str().unwrap().starts_with("logic.") && s["limit"].is_object()), "{revised:?}");
-    apply(&mut store, &last).unwrap_or_else(|e| panic!("the step to the shipped version 15: {e}"));
+    apply(&mut store, &last).unwrap_or_else(|e| panic!("the released step to version 15: {e}"));
     assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 15);
     assert_eq!(held(&store), Some(json!("light")), "the stored light survives the step to 15 as well");
+    // REQ-0010 step 6: the step to the shipped 16 revises the nineteen limits to their measured ranges (Rule B), adding
+    // nothing.
+    let sixteenth = refresh_step(&store);
+    assert_eq!(sixteenth["catalogues"][0]["add"], json!([]));
+    let revised = sixteenth["catalogues"][0]["revise"].as_array().unwrap();
+    assert_eq!(revised.len(), 19);
+    assert!(revised.iter().all(|s| s["limit"]["evidence"]["kind"] == "measured"), "{revised:?}");
+    apply(&mut store, &sixteenth).unwrap_or_else(|e| panic!("the step to the shipped version 16: {e}"));
+    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 16);
+    assert_eq!(held(&store), Some(json!("light")), "the stored light survives the step to 16 as well");
     // A person's value naming a theme the same set adds now fits.
     apply(&mut store, &with_sea(person("sea", Some(1), 17))).unwrap_or_else(|e| panic!("an added theme picked at version 16: {e}"));
     assert_eq!(held(&store), Some(json!("sea")));
