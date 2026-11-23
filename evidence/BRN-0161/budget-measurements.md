@@ -339,8 +339,9 @@ Its memory anchors are A's, the only measured memory limit for one call.
   - its rule follows `logic.step_budget`, so a new step budget moves it: A gives 6,205 / 99,283, B 4,963 / 49,641;
   - its ceiling is outside every rule's memory anchor: 249,999 of Lifts' sets would take about 1.4 GB in the browser's
     runtime (6 KB an item); 256 MiB holds 44,384.
-- Today's `data.file_bytes` default (1 MiB) is refused by today's `logic.value_bytes` default when read (above). Every
-  rule keeps a file's records inside the value budget.
+- Today's `data.file_bytes` default (1 MiB) is refused by today's `logic.value_bytes` default when read (above). Rules
+  A and B keep a file's records inside the value budget; rule C keeps both defaults at 1 MiB, so under it the clash
+  stays.
 
 Choosing a rule is one line: "Rule A", "Rule B" or "Rule C". The catalogue, its text, ARC-0007 and REQ-0010 then change
 in step 6's next part, each limit's evidence pointing here.
