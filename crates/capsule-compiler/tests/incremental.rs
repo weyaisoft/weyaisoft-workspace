@@ -1163,26 +1163,35 @@ fn catalogue_revisions_fall_back_to_the_full_check() {
     }
 }
 
-/// Ticket 2697: the corpus as a store built at setting catalogue version 1 holds it: the catalogue without the settings
-/// since version 2 and the ledger without their ids or any version record, and without the examples that use them. It
-/// holds none of the shipped platform capsules either: the refresh brings those in only once no catalogue step is due, as
-/// they may use what a step adds (scripts/dev_store.py platform_capsules); Rename's and Save layout's name fields set
-/// layout.place_contents, since version 11 (issue 801).
-fn old_world(documents: Vec<(String, String)>) -> Vec<(String, String)> {
-    // The examples that use them, and the corpus change set that steps from version 2.
-    // examples/valid/shell.json (issue #659) sets layout.locked, since 2.
-    const USERS: [&str; 8] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
-        "examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json",
-        "examples/valid/signal-events.json", "examples/valid/spatial-layout-box.json", "examples/valid/shell.json"];
+/// Ticket 2697: the corpus as a store one setting catalogue version behind the shipped one holds it, with the shipped
+/// step's migration already held: the catalogue at the version before, without the settings since the shipped version,
+/// the ledger without their ids or any version record, and without the documents that use them. No older store holds
+/// the shipped core: its types and ports name settings since catalogue 14 (placement.map_position, core 31, PR 892) and
+/// 15 (the data limits, core 35), and a store steps its catalogue before it adopts a core that names what a step adds
+/// (scripts/dev_store.py refresh_cas; issue 1013). It holds none of the shipped platform capsules either: the refresh
+/// brings those in only once no catalogue step is due, as they may use what a step adds (scripts/dev_store.py
+/// platform_capsules, issue 801). Nor the corpus change set, which the case takes as its step.
+fn old_world(documents: Vec<(String, String)>) -> (Vec<(String, String)>, u64) {
+    const STEP: &str = "examples/valid/change-set-catalogue-revision.json";
     let catalogue: Value = documents.iter().map(|(_, t)| serde_json::from_str::<Value>(t).unwrap())
         .find(|d| d["schema"] == "capsuleer/setting-catalogue@1").unwrap();
-    let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).map(|s| s["id"].clone()).collect();
-    assert!(!added.is_empty(), "the shipped catalogue has settings since version 2");
-    let dropped = |n: &str| { let n = n.replace('\\', "/"); n.contains("capsuleer-schemas/platform/") || USERS.iter().any(|u| n.ends_with(u)) };
-    documents.into_iter().filter(|(n, _)| !dropped(n)).map(|(n, t)| {
+    let version = catalogue["version"].as_u64().unwrap() - 1;
+    let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter()
+        .filter(|s| s["since"].as_u64().unwrap() > version).map(|s| s["id"].clone()).collect();
+    // A document other than the catalogue, the ledger and the core that names a setting the old catalogue lacks.
+    let uses = |t: &str| {
+        let doc: Value = serde_json::from_str(t).unwrap();
+        let kept = ["capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1", "capsuleer/core@1"];
+        !kept.iter().any(|k| doc["schema"] == *k) && added.iter().any(|id| t.contains(&id.to_string()))
+    };
+    let dropped = |n: &str, t: &str| {
+        let n = n.replace('\\', "/");
+        n.contains("capsuleer-schemas/platform/") || n.ends_with(STEP) || uses(t)
+    };
+    let documents = documents.into_iter().filter(|(n, t)| !dropped(n, t)).map(|(n, t)| {
         let mut doc: Value = serde_json::from_str(&t).unwrap();
         if doc["schema"] == "capsuleer/setting-catalogue@1" {
-            doc["version"] = json!(1);
+            doc["version"] = json!(version);
             doc["settings"].as_array_mut().unwrap().retain(|s| !added.contains(&s["id"]));
         } else if doc["schema"] == "capsuleer/setting-ledger@1" {
             doc["settings"].as_array_mut().unwrap().retain(|id| !added.contains(id));
@@ -1191,13 +1200,15 @@ fn old_world(documents: Vec<(String, String)>) -> Vec<(String, String)> {
             return (n, t);
         }
         (n, doc.to_string())
-    }).collect()
+    }).collect();
+    (documents, version)
 }
-/// The corpus example's step as an old store at version 1 takes it: from 1 to 2, under the migration the world holds.
-fn old_step(mut change: Value) -> Value {
+/// The corpus example's step as the old store takes it: from its version to the next, under the migration the world
+/// holds.
+fn old_step(mut change: Value, version: u64) -> Value {
     let entry = &mut change["catalogues"][0];
-    entry["replaces_version"] = json!(1); entry["version"] = json!(2);
-    for def in entry["add"].as_array_mut().unwrap() { def["since"] = json!(2); }
+    entry["replaces_version"] = json!(version); entry["version"] = json!(version + 1);
+    for def in entry["add"].as_array_mut().unwrap() { def["since"] = json!(version + 1); }
     entry.as_object_mut().unwrap().remove("migration");
     change
 }
@@ -1232,13 +1243,13 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     };
     let read = |file: &str| -> Value { serde_json::from_str(&fs::read_to_string(examples.join("valid").join(file)).unwrap()).unwrap() };
 
-    // The corpus example adds appearance.badge. On an old store's world at version 1 (ticket 2697), which already holds
-    // the step's migration from 1 to 2, it steps from 1 and carries none, so none is added.
-    let old = old_world(Session::with_world(&options).world_documents());
+    // The corpus example adds appearance.badge. On an old store's world a version behind (ticket 2697), which already
+    // holds the step's migration to the shipped version, it steps from there and carries none, so none is added.
+    let (old, version) = old_world(Session::with_world(&options).world_documents());
     let mut session = Session::from_documents(&schema_docs, &index, &document_pairs(&old));
     assert!(session.check_documents(&[], 0).accepted());
     let held = session.save_state(0).unwrap();
-    let mut change = old_step(read("change-set-catalogue-revision.json"));
+    let mut change = old_step(read("change-set-catalogue-revision.json"), version);
     assert!(session.check_change_set("catalogue-save", &change.to_string(), 0).1.is_none(), "a dry run has no token");
     let mut stale = change.clone(); stale["catalogues"][0]["replaces_version"] = json!(7); stale["check_only"] = json!(false);
     let (refused, token) = session.check_change_set("catalogue-save", &stale.to_string(), 0);
@@ -1251,7 +1262,7 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     assert_eq!(session.advance(token.unwrap()), Ok(1));
     let after = parsed(&session);
     let catalogue = &tagged(&after, "capsuleer/setting-catalogue@1")[0].1;
-    assert_eq!(catalogue["version"], 2);
+    assert_eq!(catalogue["version"], version + 1);
     assert_eq!(catalogue["settings"].as_array().unwrap().last().unwrap(), &change["catalogues"][0]["add"][0]);
     assert_eq!(tagged(&after, "capsuleer/setting-ledger@1")[0].1["settings"].as_array().unwrap().last().unwrap(), "appearance.badge");
     assert_eq!(tagged(&after, "capsuleer/migration@1"), tagged(&before, "capsuleer/migration@1"), "the held migration applies; none is added");
