@@ -103,6 +103,42 @@ export function replyPieces(path: string, notOwner?: RegExp): { text: string; at
   return pieces;
 }
 
+/** A background task's notice when it ended: its id, the file its output went to, its status, and when it came. */
+export interface TaskNotice {
+  task: string;
+  file: string;
+  status: string;
+  summary: string;
+  at: string;
+}
+
+/**
+ * Every background task's ending notice in the transcript. Claude Code writes it as a user entry whose text holds a
+ * <task-notification> with <task-id>, <output-file>, <status> and <summary> (checked in this project's transcripts,
+ * 2026-11-23); the command's own tool answer carries only the task id.
+ */
+export function taskNotices(path: string): TaskNotice[] {
+  const out: TaskNotice[] = [];
+  const tag = (text: string, name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(text)?.[1]?.trim() ?? "";
+  for (const line of tail(path)) {
+    if (!line.includes("task-notification")) continue;
+    let entry: Entry;
+    try {
+      entry = JSON.parse(line) as Entry;
+    } catch {
+      continue;
+    }
+    if (entry.type !== "user") continue;
+    const content = entry.message?.content;
+    const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p?.text ?? "").join("\n") : "";
+    for (const block of text.match(/<task-notification>[\s\S]*?<\/task-notification>/g) ?? []) {
+      const task = tag(block, "task-id");
+      if (task) out.push({ task, file: tag(block, "output-file"), status: tag(block, "status"), summary: tag(block, "summary"), at: entry.timestamp ?? "" });
+    }
+  }
+  return out;
+}
+
 export function lastReply(path: string, notOwner?: RegExp): string {
   let texts: string[] = [];
   for (const line of tail(path)) {
