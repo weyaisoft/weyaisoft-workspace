@@ -662,7 +662,7 @@
  "compute-length-out.json": {
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
-  "message": "expected {\"kind\":\"int\",\"min\":0,\"max\":1024,\"unit\":\"count\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}"
+  "message": "expected {\"kind\":\"int\",\"min\":0,\"max\":2499,\"unit\":\"count\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}"
  },
  "compute-map-get-key.json": {
   "code": "T_PORT_TYPE",
