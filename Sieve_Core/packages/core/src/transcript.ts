@@ -1,11 +1,13 @@
 /** Reading Claude Code's session transcript (one JSON entry per line). */
 import { readFileSync } from "node:fs";
+import { authorPatterns, ownerSpoke as sent } from "./author.js";
 
 type Part = { type?: string; text?: string };
 type Entry = {
   type?: string;
   isMeta?: boolean;
   isSidechain?: boolean;
+  isCompactSummary?: boolean;
   timestamp?: string;
   origin?: { kind?: string };
   message?: { content?: string | Part[] };
@@ -21,18 +23,15 @@ function tail(path: string): string[] {
 }
 
 /**
- * The owner's own message: a user entry with text, not a tool result, a meta entry, or a prompt Claude Code sent on its
- * own. A background task's or sub-agent's notice is written as a user entry with origin.kind "task-notification"
- * (checked in this project's transcripts, 2026-11-22); `notOwner` (the readback.not_owner pattern) catches it and
- * another session's message by their text. Found live, 2026-11-21: a sub-agent's notice ended the agent's reply, so the
- * owner's next answer was judged against only what the agent wrote after the notice.
+ * The owner's own message (author.ts): a user entry with text, not a tool result, a meta entry, Claude Code's summary,
+ * or a message of another origin (a background task's or sub-agent's notice has origin.kind "task-notification", checked
+ * in this project's transcripts, 2026-11-22; another session's, a coordinator's or a plugin's message "peer",
+ * "coordinator" or "plugin", 2026-11-23); `notOwner` (the readback.not_owner pattern; the core's when not given) catches
+ * Claude Code's notices and relayed messages by their text. Found live, 2026-11-21: a sub-agent's notice ended the
+ * agent's reply, so the owner's next answer was judged against only what the agent wrote after the notice.
  */
 function ownerSpoke(entry: Entry, notOwner?: RegExp): boolean {
-  if (entry.type !== "user" || entry.isMeta || entry.origin?.kind === "task-notification") return false;
-  const content = entry.message?.content;
-  const text = typeof content === "string" ? content : Array.isArray(content) ? content.filter((p) => p?.type === "text").map((p) => p.text ?? "").join("\n") : "";
-  if (typeof content !== "string" && !(Array.isArray(content) && content.some((p) => p?.type === "text"))) return false;
-  return !notOwner?.test(text);
+  return sent(notOwner ?? authorPatterns().notOwner, entry);
 }
 
 /** The agent's latest words: the last text it wrote, as it stands when a tool call it made after them is running. */

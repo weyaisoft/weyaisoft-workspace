@@ -16,7 +16,7 @@ function ItemRow({ item }: { item: Item }) {
       )}
       {item.source && (
         <div className="muted small-text">
-          {item.source.role}, session {item.source.session}, {item.source.at}
+          {item.author ?? item.source.role}, session {item.source.session}, {item.source.at}
         </div>
       )}
     </li>

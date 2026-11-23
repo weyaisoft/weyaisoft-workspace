@@ -229,7 +229,7 @@ describe("capture: every call's real change, and only its own", () => {
 
   // Came out: the store grew by about the file's whole size (random bytes don't compress) and nothing in the change's
   // line or anywhere else says what was copied or left out (open-commitments.md: "never cleaned up yet").
-  it.fails("B17: an untracked 8 MB file a command creates doesn't grow Sieve's store by its size unreported", async () => {
+  it("B17: an untracked 8 MB file a command creates doesn't grow Sieve's store by its size unreported", async () => {
     const objects = join(root(), "snapshots", "objects");
     const was = size(objects);
     await shell("b1", "node make-data.js", () => write("data/blob.bin", randomBytes(8 * 1024 * 1024)), "make test data");
@@ -257,7 +257,7 @@ describe("capture: every call's real change, and only its own", () => {
 
   // Came out: no change for b1 at all. The snapshot's private index trusts the file's size and time (git add -A), so
   // new content with the same size and an older time is never read again.
-  it.fails("B21: a shell command that puts back a same-size file with its old time (cp -p) is still recorded", async () => {
+  it("B21: a shell command that puts back a same-size file with its old time (cp -p) is still recorded", async () => {
     const old = new Date(Date.now() - 3600_000);
     utimesSync(join(project, "notes.txt"), old, old);
     await edit("e0", "src/a.ts", guardAlpha); // the private index now holds notes.txt's size and time
@@ -292,7 +292,7 @@ describe("capture: every call's real change, and only its own", () => {
 
   // Came out: neither changes.jsonl nor actions.jsonl has a line for b1, and its before-snapshot stays in
   // changes-pending for ever (open-commitments.md: "leaves its before-snapshot file behind").
-  it.fails("L77, B51, S118: a call that got PreToolUse and never a result ends with a record saying so, once a later call finishes", async () => {
+  it("L77, B51, S118: a call that got PreToolUse and never a result ends with a record saying so, once a later call finishes", async () => {
     await pre("Bash", "b1", { command: "rm -rf build" });
     const pending = join(session(), "changes-pending", "b1.json");
     const old = new Date(Date.now() - 600_000);
@@ -306,7 +306,7 @@ describe("capture: every call's real change, and only its own", () => {
 
   // Came out: no line anywhere for either call: the write to the ignored temp/ and the write outside the project leave
   // changes.jsonl as if nothing changed; only actions.jsonl lists the calls, with no word on coverage.
-  it.fails("L78, B50, S119: a write to a gitignored path, or outside the project's folder, is reported as outside coverage, not as no change", async () => {
+  it("L78, B50, S119: a write to a gitignored path, or outside the project's folder, is reported as outside coverage, not as no change", async () => {
     write(".gitignore", "temp/\n");
     git("add", "-A");
     git("commit", "-qm", "ignore temp");
@@ -355,7 +355,7 @@ describe("capture: hooks firing at the same moment (separate hook processes, the
   // file ...snapshots/objects/..: Permission denied" (calls at once writing the same object into Sieve's one object
   // folder) or EPERM renaming changes-repo.json; that call gets no change record and its pending file is removed with it.
   // The owner is told only that a part failed. Three rounds here, so a lucky round doesn't hide it.
-  it.fails("L76, B49, S117: twelve calls whose hooks run at once each get exactly one record with both snapshots, and nothing stays pending", async () => {
+  it("L76, B49, S117: twelve calls whose hooks run at once each get exactly one record with both snapshots, and nothing stays pending", async () => {
     const all: Call[] = [];
     for (let r = 0; r < 3; r++) {
       const calls = round(r);
@@ -376,7 +376,7 @@ describe("capture: hooks firing at the same moment (separate hook processes, the
   // Came out: each call that got a record has in its diff every file written while its window was open (here all
   // twelve), so each sub-agent is credited with the others' writes (open-commitments.md: "each see the other's changes
   // in their diff").
-  it.fails("B21 (calls at once): each call running at the same time is credited only with its own file", async () => {
+  it("B21 (calls at once): each call running at the same time is credited only with its own file", async () => {
     const calls = round(0);
     await runAll(calls);
     const lines = jsonl(join(session(), "changes.jsonl"));
@@ -513,7 +513,7 @@ describe("links from code to what governed it", () => {
   });
 
   // Came out: five problems, one per change, each "committed in <sha> outside a recorded commit"; nothing groups them.
-  it.fails("S126, L64 (G-A): several changes missing their reason for one cause are reported as one item naming the cause, not one per change", async () => {
+  it("S126, L64 (G-A): several changes missing their reason for one cause are reported as one item naming the cause, not one per change", async () => {
     for (let i = 0; i < 5; i++) await edit(`e${i}`, `docs/n${i}.md`, () => write(`docs/n${i}.md`, `note number ${i}\n`));
     git("add", "-A");
     git("commit", "-qm", "notes, committed by hand");
@@ -533,7 +533,7 @@ describe("links from code to what governed it", () => {
 
   // Came out: in the other copy, `sieve where` says "No code is tied to it on record (unrecorded ...)" and nothing says
   // that sessions kept in another copy of the project (another PC, a clone) weren't searched.
-  it.fails("L65 (sessions elsewhere): before answering 'unrecorded', where searches every copy's sessions or says it didn't", async () => {
+  it("L65 (sessions elsewhere): before answering 'unrecorded', where searches every copy's sessions or says it didn't", async () => {
     await confirm(["Make alpha reject negative input"]);
     said(["agent", "Item 1."]);
     await edit("e1", "src/a.ts", guardAlpha);
@@ -553,7 +553,7 @@ describe("links from code to what governed it", () => {
 
   // Came out: the clone has no records at all ("No code is tied to it on record"): records are kept per checkout folder,
   // with no project identity a clone shares.
-  it.fails("L70: a clone of the repository (the same project) shares its sessions' records", async () => {
+  it("L70: a clone of the repository (the same project) shares its sessions' records", async () => {
     await confirm(["Make alpha reject negative input"]);
     said(["agent", "Item 1."]);
     await edit("e1", "src/a.ts", guardAlpha);
@@ -662,7 +662,7 @@ describe("the transcript reader", () => {
 
   // Came out: readSegments returns only { segments, next }; the hook error entry (and any other kind it doesn't know)
   // is skipped with no count or name anywhere, and reading.jsonl's line has no word of it either.
-  it.fails("L79, B59: an entry kind the reader doesn't know (attachment/hook_non_blocking_error) is reported, not dropped silently", async () => {
+  it("L79, B59: an entry kind the reader doesn't know (attachment/hook_non_blocking_error) is reported, not dropped silently", async () => {
     said(["owner", "run it"]);
     appendFileSync(transcript, `${JSON.stringify({ type: "attachment", uuid: "h1", timestamp: new Date().toISOString(), attachment: { type: "hook_non_blocking_error", hookName: "PostToolUse", stderr: "boom" } })}\n`);
     appendFileSync(transcript, `${JSON.stringify({ type: "brand-new-kind", uuid: "h2", timestamp: new Date().toISOString(), message: { content: "?" } })}\n`);
@@ -738,7 +738,7 @@ describe("guards, secrets and the installed hook", () => {
 describe("damaged records and commitments that gate a run", () => {
   // Came out: with changes.jsonl null-filled (as a crash leaves it), `sieve check --records` says "clean" (exit 0): the
   // unreadable lines are skipped and nothing reports the damage, so the uncommitted change vanishes from the check.
-  it.fails("B61: a records file left null-filled by a crash is reported, not read as empty", async () => {
+  it("B61: a records file left null-filled by a crash is reported, not read as empty", async () => {
     await edit("e1", "src/a.ts", guardAlpha);
     const file = join(session(), "changes.jsonl");
     writeFileSync(file, Buffer.alloc(statSync(file).size));

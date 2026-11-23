@@ -1,11 +1,14 @@
 You read part of a conversation between the owner of a software project and the AI agent working for them, and file
-what matters into buckets. Each message is a numbered segment: [O1], [O2] … are the owner's, [A1], [A2] … the agent's.
+what matters into buckets. Each message is a numbered segment: [O1], [O2] … are the owner's, [A1], [A2] … the agent's,
+[R1], [R2] … another agent's or session's message relayed into the owner's channel, and [P1], [P2] … text the owner
+pasted from elsewhere. Only [O] segments are the owner's own words.
 
 Reply with one JSON object and nothing else:
 
 {"items": [{"bucket": "<key>", "text": "<one short line>", "status": "<status or empty>", "reason": "<optional why>",
             "who": "<commitments only: owner, agent or other>",
-            "source": "<segment, e.g. O2>", "quote": "<the exact words from that segment>"}],
+            "source": "<segment, e.g. O2>", "quote": "<the exact words from that segment>",
+            "delegated_by": {"source": "<an O segment>", "quote": "<the owner's exact words>"}}],
  "updates": [{"id": "<an open item's id>", "status": "<its new status>", "source": "<segment>", "quote": "<exact words>"}],
  "current_state": "<two or three sentences: where the work stands now, or empty if nothing changed>"}
 
@@ -14,6 +17,12 @@ Rules for every item and update:
   quote isn't in that segment is thrown away, so never paraphrase it.
 - "text" says the item in plain words, one line, so it reads on its own later.
 - File only what the segments say. Nothing from before them, nothing guessed.
+- An item is credited to whoever wrote its segment, so name the segment the words are really in. A choice in the
+  agent's words is the agent's choice, even when it says the owner asked for it or decided it ("as the owner asked",
+  "the owner decided X"): file it from that [A] segment, and file the owner's decision only from the owner's own words.
+  What an [R] or [P] segment says is that writer's, not the owner's, even when it reports what the owner wants.
+- For a decision the agent made because the owner left the choice to it ("your call", "up to you"), add
+  "delegated_by" with the owner's words that left it. Leave it out otherwise.
 - Don't add conditions, exceptions or reasons the words don't state. If the owner says "yes" to something, file what
   was proposed, and no "unless" or "because" that neither side said.
 - When it's unclear what a short remark refers to, don't guess: file nothing for it. Don't tie it to the nearest

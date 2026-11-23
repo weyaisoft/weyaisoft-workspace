@@ -60,7 +60,8 @@ changes.
   `node packages/cli/dist/sieve.js install` from `hooks.json` and this repo's layer `.sieve/config/hooks.json`: never
   edit the hooks there by hand; the command finds it whether
   the session starts in this folder or one above it, as T3 worktrees do). Build after changing the core, or the hooks
-  keep running the old build. Sieve's state for sessions here is in `.sieve/state/` (not committed).
+  keep running the old build. Sieve's state for sessions here is in `.sieve/state/` (not committed), in the main
+  checkout's folder also for sessions and commands run in a worktree.
 - The core's rules, patterns, settings and instructions are files in `packages/core/config/`. Every pattern carries
   examples it must and must not match, and the tests run them all.
 

@@ -20,15 +20,37 @@
  *    kept in the commit's line (`tied`) and in SemAtlas's links, and readChanges gives the change it.
  * A call working in another checkout of the repository (a git worktree holding the project's folder: checkout.ts) is
  * snapshotted there, with that checkout's own index and SemAtlas map, and its commits are linked the same way; its line
- * names the checkout.
+ * names the checkout. A session opened in a worktree keeps its records with the main checkout's (state.ts), so its own
+ * folder is such a checkout too.
+ *
+ * Capture and records integrity (the reference's faults, group 11; docs/reference-faults.md):
+ * - Hooks running at once lose nothing: snapshots take one lock (they write into one object folder, and two processes
+ *   writing the same object failed with "unable to write file ... Permission denied"), a refused rename is tried again
+ *   (state.ts), and a call whose after-snapshot fails keeps its pending file, so it is closed as unfinished, not lost.
+ * - A file tool's record holds its own file only: files that changed while it ran belong to calls running at the same
+ *   time, or to no call, and are named apart (`elsewhere`). A shell call's record names the calls open at the same time
+ *   (`overlap`), and leaves out the files those file tools wrote.
+ * - A call that got PreToolUse and never a result (refused at the permission prompt, its hook killed) is closed by a
+ *   later call: its line says it is unfinished, with what changed from its start until it was closed.
+ * - Writes Sieve can't see are marked: a file tool's file outside the project's folder or ignored by git, and paths a
+ *   command names there; a command that changed nothing Sieve covers says so.
+ * - A rewrite that keeps the file's size and an older time (cp -p) is still seen: Git for Windows keeps a file's
+ *   creation time as its ctime, so its index trusts size and mtime alone; files whose change time (Node's ctime, NTFS's
+ *   ChangeTime) is after the last snapshot are read again.
+ * - What the store keeps is recorded (`stored`) and can be cleaned (cleanStore, `sieve store --clean`). Binary content
+ *   that isn't already in the repository is left out (`left_out`): its diff would hold no lines, so a short stand-in
+ *   naming its size and git blob id takes its place in the snapshot.
+ * - A commit is linked however the command reached its checkout: a shell call that may change files notes the HEAD of
+ *   every checkout of the repository, and any that moved during the call has its commits linked.
  */
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
-import { addLinks, afterCommit, atlasOn, recordChange, type ChangeUnit, type NewLink } from "../atlas/index.js";
-import { checkoutFor, type Checkout } from "../checkout.js";
+import { appendFileSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { addLinks, afterCommit, atlasOn, checkoutMaps, loadMap, lock, recordChange, type ChangeUnit, type NewLink } from "../atlas/index.js";
+import { checkoutFor, homeProject, projectHeads, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
-import { load, save } from "../state.js";
+import { load, pause, RETRY_MS, save, transient } from "../state.js";
 import { lastAgentText } from "../transcript.js";
 import { changesFiles, itemId, lastReadback, type ReadbackState } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
@@ -90,6 +112,22 @@ export interface Change {
   note?: string;
   /** The project's folder in the other checkout (git worktree) the call worked in; absent for the project itself. */
   checkout?: string;
+  /** A call that got PreToolUse and never a result: why it was closed without one. */
+  unfinished?: string;
+  /** Files that changed while a file tool ran, which aren't its own (other calls at the same time, or none). */
+  elsewhere?: string[];
+  /** Other calls open while this one ran (their changes may be in a shell call's diff). */
+  overlap?: string[];
+  /** Paths the call wrote or named outside what Sieve records: outside the project's folder, or ignored by git. */
+  outside?: { path: string; why: "outside the project" | "ignored by git" }[];
+  /** "unseen": a call that may change files changed nothing inside what Sieve records. */
+  coverage?: string;
+  /** New content the call put in Sieve's snapshot store, by file (bytes as stored). */
+  stored?: { path: string; bytes: number }[];
+  /** Binary content left out of the store (a stand-in takes its place in the snapshot). */
+  left_out?: { path: string; bytes: number; blob: string }[];
+  /** What left_out means, in words. */
+  store_note?: string;
 }
 
 export interface CommitLink {
@@ -111,13 +149,37 @@ export interface CommitLink {
 interface Pending {
   before: string;
   at: string;
-  /** HEAD before a git commit command (null when the repository has no commit yet). */
+  /** The call's tool_use_id (the file's name is a safe form of it). */
+  id?: string;
+  tool?: string;
+  /** A sub-agent's id, when the call is one of its (its transcript is apart). */
+  agent?: string;
+  /** A file tool's file, relative to the checkout's project folder (absent when it is outside it). */
+  file?: string;
+  /** HEAD before a git commit command (null when the repository has no commit yet); records made before heads. */
   head?: string | null;
+  /** A shell call's view of every checkout before it ran: the project's folder in each, and its HEAD. */
+  heads?: Record<string, string | null>;
+  /** The command names a git commit (in its own words), and the project's folder in the checkout it runs in. */
+  commits?: boolean;
+  commitDir?: string;
   /** The other checkout the call works in (absent: the project itself). */
   checkout?: Checkout;
+  /** Other calls open when this one started, with a file tool's file in the same checkout. */
+  open?: { id: string; file?: string }[];
 }
 
 const PENDING = "changes-pending";
+const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
+
+/**
+ * How long a call may go without a result before a later call closes it as unfinished, when the transcript can't say
+ * whether it is still running: the longest a call that takes a snapshot can run. Those are the file tools (instant)
+ * and Bash and PowerShell, whose own timeout is at most 600000 ms (Claude Code's Bash tool: "timeout ... max 600000").
+ * With the transcript, a call is closed as soon as its result is there without its PostToolUse, and never while its
+ * request is there without a result (waiting at the permission prompt, or running).
+ */
+export const UNFINISHED_AFTER_MS = 600_000;
 
 /**
  * The project's repository, found once per session (kept in the session folder). Outside a repository, one note goes
@@ -128,8 +190,16 @@ function repoFor(project: string, root: string, folder: string, now: string): Re
   const known = load<{ project?: string; repo?: Repo | null; noted?: boolean }>(file, {});
   if (known.project === project && known.repo) return known.repo;
   const repo = findRepo(project, root);
+  // The file is only a cache: a failure to write it (another hook writing it at the same moment) loses nothing.
+  const cache = (data: object) => {
+    try {
+      save(file, data);
+    } catch {
+      // looked for again next time
+    }
+  };
   if (repo) {
-    save(file, { project, repo });
+    cache({ project, repo });
     return repo;
   }
   if (!(known.project === project && known.noted)) {
@@ -137,63 +207,195 @@ function repoFor(project: string, root: string, folder: string, now: string): Re
       at: now,
       note: `The project (${project}) is not in a git repository (or git can't be run), so Sieve keeps no exact changes for it.`,
     });
-    save(file, { project, repo: null, noted: true });
+    cache({ project, repo: null, noted: true });
   }
   return null;
 }
 
+/** A binary file whose content a snapshot left out of the store: its stand-in names its size and git blob id. */
+export interface LeftOut {
+  path: string;
+  bytes: number;
+  blob: string;
+}
+
+/** git's own test for binary content: a NUL in the first 8000 bytes (xdiff-interface.c, buffer_is_binary). */
+const FIRST_FEW_BYTES = 8000;
+
+/** The size of a regular file whose start holds a NUL (binary, as git judges it), else null. */
+function binarySize(path: string): number | null {
+  let fd: number | null = null;
+  try {
+    const st = lstatSync(path);
+    if (!st.isFile()) return null;
+    fd = openSync(path, "r");
+    const buffer = Buffer.alloc(Math.min(FIRST_FEW_BYTES, st.size));
+    const n = readSync(fd, buffer, 0, buffer.length, 0);
+    return buffer.subarray(0, n).includes(0) ? st.size : null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) closeSync(fd);
+  }
+}
+
+/** git's failures that come from another process holding a file at that moment (Windows), worth one more try. */
+const transientGit = (error: unknown) =>
+  /unable to write|Permission denied|being used by another process|unable to create '[^']*\.lock'|EBUSY|EPERM|EACCES/i.test(String((error as Error).message));
+
 /**
  * The project's working tree as a git tree id. The index is Sieve's own, kept between calls so unchanged files aren't
- * read again; each call works on its own copy, so calls running at once don't wait on one lock.
+ * read again; each call works on its own copy. Snapshots take one lock while they write (all write into one object
+ * folder), waiting at most until `until` (the hook's own time limit), and then go ahead without it.
  */
-export function snapshot(project: string, root: string, repo: Repo, tag: string, checkout: string | null = null): string {
+export function snapshot(project: string, root: string, repo: Repo, tag: string, checkout: string | null = null, until = Infinity): string {
+  return takeSnapshot(project, root, repo, tag, checkout, until).tree;
+}
+
+export function takeSnapshot(project: string, root: string, repo: Repo, tag: string, checkout: string | null = null, until = Infinity): { tree: string; leftOut: LeftOut[] } {
+  mkdirSync(join(root, "snapshots", "objects"), { recursive: true });
+  const release = lock(root, until, "snapshot-lock");
+  try {
+    const retryUntil = Math.min(until, Date.now() + RETRY_MS);
+    for (;;) {
+      try {
+        return snapshotOnce(project, root, repo, tag, checkout);
+      } catch (error) {
+        if (!transientGit(error) || Date.now() >= retryUntil) throw error;
+        pause(25);
+      }
+    }
+  } finally {
+    release?.();
+  }
+}
+
+function snapshotOnce(project: string, root: string, repo: Repo, tag: string, checkout: string | null): { tree: string; leftOut: LeftOut[] } {
   const store = join(root, "snapshots");
-  mkdirSync(join(store, "objects"), { recursive: true });
   // Each checkout keeps its own index (all share one object folder, so their trees can be compared).
   const shared = join(store, checkout ? `index-${checkout}` : "index");
   const own = join(store, `index.${process.pid}.${tag}`);
+  const start = new Date();
+  // When the shared index was taken (its time is set to the start of the snapshot that wrote it).
+  let since = 0;
   try {
-    if (existsSync(shared)) copyFileSync(shared, own);
+    if (existsSync(shared)) {
+      since = statSync(shared).mtimeMs;
+      copyFileSync(shared, own);
+    }
   } catch {
-    // no copy: this snapshot starts from an empty index, which only makes it slower
+    since = 0; // no copy: this snapshot starts from an empty index, which only makes it slower
   }
   try {
     const env = snapshotEnv(root, repo, own);
     const exclude = repo.exclude ? [`:(exclude)${repo.exclude}`] : [];
-    run(project, ["-c", "core.safecrlf=false", "add", "-A", "--", ".", ...exclude], env);
+    // H: in the index; C: changed by size or time; ?: new, not ignored.
+    const listed = run(project, ["-c", "core.quotepath=false", "ls-files", "-z", "-t", "-c", "-m", "-o", "--exclude-standard", "--", ".", ...exclude], env).split("\0");
+    const tracked: string[] = [];
+    const candidates = new Set<string>();
+    for (const entry of listed) {
+      if (entry.length < 3) continue;
+      const path = entry.slice(2);
+      if (entry[0] === "H" || entry[0] === "S") tracked.push(path);
+      else if (entry[0] === "C" || entry[0] === "?") candidates.add(path);
+    }
+    // Files changed since the last snapshot whatever their size and mtime say (cp -p): read again.
+    const forced: string[] = [];
+    if (since) {
+      for (const path of tracked) {
+        if (candidates.has(path)) continue;
+        try {
+          if (statSync(join(project, path)).ctimeMs >= since) forced.push(path);
+        } catch {
+          // gone: git add -A sees that itself
+        }
+      }
+      if (forced.length) run(project, ["update-index", "-z", "--force-remove", "--stdin"], env, `${forced.join("\0")}\0`);
+    }
+    for (const path of forced) candidates.add(path);
+    // Binary content not already in the repository is left out of the store: a stand-in takes its place.
+    const leftOut: LeftOut[] = [];
+    const binaries = [...candidates].flatMap((path) => {
+      if (path.includes("\n")) return [];
+      const bytes = binarySize(join(project, path));
+      return bytes === null ? [] : [{ path, bytes }];
+    });
+    if (binaries.length) {
+      // Whole paths: hash-object reads --stdin-paths from the repository's top, not from the project's folder.
+      const blobs = run(project, ["hash-object", "--stdin-paths"], env, `${binaries.map((b) => resolve(project, b.path)).join("\n")}\n`).split(/\r?\n/).filter(Boolean);
+      const known = run(project, ["cat-file", "--batch-check"], env, `${blobs.join("\n")}\n`).split(/\r?\n/).filter(Boolean);
+      binaries.forEach((b, i) => {
+        const blob = blobs[i];
+        if (blob && known[i]?.endsWith(" missing")) leftOut.push({ ...b, blob });
+      });
+    }
+    const pathspecs = [".", ...exclude, ...leftOut.map((l) => `:(exclude,literal)${l.path}`)];
+    run(project, ["-c", "core.safecrlf=false", "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul"], env, `${pathspecs.join("\0")}\0`);
+    if (leftOut.length) {
+      const entries = leftOut.map((l) => {
+        const text = `Sieve left out this binary file's content (not kept in its snapshot store): ${l.bytes} bytes, git blob ${l.blob}.\n`;
+        const stand = run(project, ["hash-object", "-w", "--stdin"], env, text).trim();
+        let mode = "100644";
+        try {
+          if (process.platform !== "win32" && statSync(join(project, l.path)).mode & 0o100) mode = "100755";
+        } catch {
+          // the plain mode
+        }
+        return `${mode} ${stand}\t${repo.prefix}${l.path}\0`;
+      });
+      run(project, ["update-index", "-z", "--index-info"], env, entries.join(""));
+    }
     const tree = run(project, ["write-tree", ...(repo.prefix ? [`--prefix=${repo.prefix}`] : [])], env).trim();
     try {
+      utimesSync(own, start, start);
       renameSync(own, shared);
     } catch {
       // another call is reading the shared index: it stays as it was
     }
-    return tree;
+    return { tree, leftOut };
   } finally {
     rmSync(own, { force: true });
   }
 }
 
-function files(project: string, root: string, repo: Repo, before: string, after: string): FileChange[] {
+/** Limits a diff to some paths of the trees (they are the project's folder), or to all but some. */
+const only = (paths: string[]) => paths.map((p) => `:(top,literal)${p}`);
+const allBut = (paths: string[]) => (paths.length ? [":(top)", ...paths.map((p) => `:(top,exclude,literal)${p}`)] : []);
+
+function files(project: string, root: string, repo: Repo, before: string, after: string, limit: string[] = []): (FileChange & { blob: string })[] {
   const env = snapshotEnv(root, repo, join(root, "snapshots", "index"));
-  const words = run(project, ["diff-tree", "-r", "-z", "-M", "--name-status", before, after], env).split("\0");
-  const out: FileChange[] = [];
+  const words = run(project, ["diff-tree", "-r", "-z", "-M", "--raw", "--no-abbrev", before, after, ...(limit.length ? ["--", ...limit] : [])], env).split("\0");
+  const out: (FileChange & { blob: string })[] = [];
   for (let i = 0; i < words.length; ) {
-    const status = words[i++] ?? "";
-    if (!status) continue;
+    const head = words[i++] ?? "";
+    if (!head.startsWith(":")) continue;
+    const [, , , blob = "", status = ""] = head.slice(1).split(" ");
     const letter = status[0] as string;
     if (letter === "R" || letter === "C") {
       const from = words[i++] ?? "";
-      out.push({ path: words[i++] ?? "", status: letter, from });
+      out.push({ path: words[i++] ?? "", status: letter, from, blob });
     } else {
-      out.push({ path: words[i++] ?? "", status: letter });
+      out.push({ path: words[i++] ?? "", status: letter, blob });
     }
   }
   return out;
 }
 
-function diff(project: string, root: string, repo: Repo, before: string, after: string): string {
+function diff(project: string, root: string, repo: Repo, before: string, after: string, limit: string[] = []): string {
   const env = snapshotEnv(root, repo, join(root, "snapshots", "index"));
-  return run(project, ["-c", "core.quotepath=false", "diff-tree", "-r", "-p", "-M", "--no-color", "--no-ext-diff", "--no-textconv", before, after], env);
+  return run(project, ["-c", "core.quotepath=false", "diff-tree", "-r", "-p", "-M", "--no-color", "--no-ext-diff", "--no-textconv", before, after, ...(limit.length ? ["--", ...limit] : [])], env);
+}
+
+/** The new content of a change's files that sits in Sieve's own store (not the repository's), with its stored size. */
+function storedOf(root: string, changed: { path: string; blob: string }[]): { path: string; bytes: number }[] {
+  return changed.flatMap((f) => {
+    if (!/^[0-9a-f]{40,64}$/.test(f.blob) || /^0+$/.test(f.blob)) return [];
+    try {
+      return [{ path: f.path, bytes: statSync(join(root, "snapshots", "objects", f.blob.slice(0, 2), f.blob.slice(2))).size }];
+    } catch {
+      return []; // in the repository's objects, or packed: nothing new kept
+    }
+  });
 }
 
 function head(project: string): string | null {
@@ -210,23 +412,71 @@ function append(path: string, line: object): void {
 }
 
 const safe = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, "_");
+const norm = (p: string) => {
+  const r = resolve(p).replace(/\\/g, "/");
+  return process.platform === "win32" ? r.toLowerCase() : r;
+};
+const isShell = (tool: string) => tool === "Bash" || tool === "PowerShell";
+
+/** The calls whose before-snapshot waits for their result (by their file's safe id). */
+function pendingIds(folder: string): string[] {
+  try {
+    return readdirSync(join(folder, PENDING))
+      .filter((n) => n.endsWith(".json"))
+      .map((n) => n.slice(0, -5));
+  } catch {
+    return [];
+  }
+}
+
+/** A path relative to a folder, when it is inside it (forward slashes); null outside. */
+function inside(base: string, path: string): string | null {
+  const rel = relative(resolve(base), resolve(base, path));
+  return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel.replace(/\\/g, "/") : null;
+}
+
+/** A file tool's file. */
+function fileTarget(tool: string, args: Record<string, unknown>): string | null {
+  if (!FILE_TOOLS.has(tool)) return null;
+  const file = args.file_path ?? args.notebook_path;
+  return typeof file === "string" && file ? file : null;
+}
 
 /** PreToolUse: the tree before a call that can change files. Never stops the call. */
-export function beforeTool(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, now: string): void {
+export function beforeTool(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, now: string, deadlineMs = Infinity): void {
   if (!config.settings.changes?.enabled) return;
   const tool = String(input.tool_name ?? "");
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const id = String(input.tool_use_id ?? "");
   if (!id || !changesFiles(tool, args, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"])) return;
+  const until = Date.now() + deadlineMs;
+  const home = homeProject(project);
   const cwd = String(input.cwd ?? project);
   // A command that commits works where its git commit runs, whatever folder it moves to afterwards.
-  const commit = tool === "Bash" || tool === "PowerShell" ? commandMatch(String(args.command ?? ""), pattern(config, "changes.git_commit"), cwd) : null;
-  const checkout = checkoutFor(project, commit ? commit.dir : placeOf(tool, args, cwd));
-  const repo = repoIn(checkout, project, root, folder, now);
+  const commit = isShell(tool) ? commandMatch(String(args.command ?? ""), pattern(config, "changes.git_commit"), cwd) : null;
+  const checkout = checkoutFor(home, commit ? commit.dir : placeOf(tool, args, cwd));
+  const repo = repoIn(checkout, home, root, folder, now);
   if (!repo) return;
-  const pending: Pending = { before: snapshot(checkout.project, root, repo, safe(id), checkout.key), at: now };
+  // The calls open now, with a file tool's file: what ran at the same time as this one.
+  const open = pendingIds(folder).map((o) => {
+    const other = load<Pending | null>(join(folder, PENDING, `${o}.json`), null);
+    return other?.file && (other.checkout?.key ?? null) === checkout.key ? { id: other.id ?? o, file: other.file } : { id: other?.id ?? o };
+  });
+  const pending: Pending = { before: snapshot(checkout.project, root, repo, safe(id), checkout.key, until), at: now, id, tool };
+  if (typeof input.agent_id === "string" && input.agent_id) pending.agent = input.agent_id;
   if (checkout.key) pending.checkout = checkout;
-  if (commit) pending.head = head(checkout.project);
+  const target = fileTarget(tool, args);
+  const own = target ? inside(checkout.project, resolve(cwd, target)) : null;
+  if (own) pending.file = own;
+  if (open.length) pending.open = open;
+  if (isShell(tool)) {
+    // Every checkout's HEAD, so a commit is linked however the command reaches its checkout (cd "$W", a script).
+    pending.heads = Object.fromEntries(projectHeads(home).map((h) => [norm(h.project), h.head]));
+    if (commit) {
+      pending.commits = true;
+      pending.commitDir = norm(checkout.project);
+    }
+  }
   save(join(folder, PENDING, `${safe(id)}.json`), pending);
 }
 
@@ -237,6 +487,9 @@ function placeOf(tool: string, args: Record<string, unknown>, cwd: string): stri
   if ((tool === "Bash" || tool === "PowerShell") && typeof args.command === "string") return commandDir(args.command, cwd);
   return cwd;
 }
+
+/** Whether another checkout is still a worktree of the project's repository (not removed, nor left as a bare folder). */
+const stillThere = (home: string, checkout: Checkout) => existsSync(checkout.project) && checkoutFor(home, checkout.project).key === checkout.key;
 
 /** The repository as read from the checkout: the project's (found once per session), or another checkout's. */
 function repoIn(checkout: Checkout, project: string, root: string, folder: string, now: string): Repo | null {
@@ -259,54 +512,283 @@ export function afterTool(
   deadlineMs = Infinity,
 ): void {
   if (!config.settings.changes?.enabled) return;
-  const started = Date.now();
+  const until = Date.now() + deadlineMs;
+  const home = homeProject(project);
+  const id = String(input.tool_use_id ?? "");
+  let failure: unknown;
+  let mine: Taken | null = null;
+  try {
+    mine = id ? recordOwn(config, home, root, folder, input, ok, now, until) : null;
+  } catch (error) {
+    failure = error;
+  }
+  // Then the calls that never got a result, whatever happened to this one.
+  try {
+    closeUnfinished(config, home, root, folder, input, id, now, until, mine);
+  } catch (error) {
+    failure ??= error;
+  }
+  if (failure) throw failure;
+}
+
+/** The tree a call's after-snapshot took, in which checkout, and the files its record holds. */
+interface Taken {
+  key: string | null;
+  tree: string;
+  files: string[];
+}
+
+/** Moves a pending file aside for one reader: false when another took it first (or it is gone). */
+function claim(from: string, to: string): boolean {
+  const until = Date.now() + RETRY_MS;
+  for (;;) {
+    try {
+      renameSync(from, to);
+      return true;
+    } catch (error) {
+      if (!transient(error) || Date.now() >= until) return false;
+      pause(5);
+    }
+  }
+}
+
+function recordOwn(config: Config, home: string, root: string, folder: string, input: Record<string, unknown>, ok: boolean, now: string, until: number): Taken | null {
   const id = String(input.tool_use_id ?? "");
   const file = join(folder, PENDING, `${safe(id)}.json`);
-  const pending = id ? load<Pending | null>(file, null) : null;
-  if (!pending) return;
+  const taking = `${file}.taking.${process.pid}`;
+  if (!existsSync(file) || !claim(file, taking)) return null;
+  const pending = load<Pending | null>(taking, null);
+  if (!pending) {
+    rmSync(taking, { force: true });
+    return null;
+  }
   try {
-    const checkout: Checkout = pending.checkout ?? { project, key: null };
-    const repo = repoIn(checkout, project, root, folder, now);
-    if (!repo) return;
-    const here = checkout.project;
-    const after = snapshot(here, root, repo, safe(id), checkout.key);
-    const tool = String(input.tool_name ?? "");
-    const args = (input.tool_input ?? {}) as Record<string, unknown>;
-    if (after !== pending.before) {
-      const line: Record<string, unknown> = { at: now, id, tool, ok };
-      if (checkout.key) line.checkout = here.replace(/\\/g, "/");
-      if (typeof input.agent_id === "string" && input.agent_id) line.agent = { id: input.agent_id, type: input.agent_type ?? null };
-      if (typeof args.description === "string" && args.description) line.action = plainText(redact(config, args.description));
-      line.input = plainText(redact(config, brief(tool, args)));
-      line.before = pending.before;
-      line.after = after;
-      line.files = files(here, root, repo, pending.before, after);
-      const patch = diff(here, root, repo, pending.before, after);
-      line.diff = plainText(redact(config, patch));
-      const tied = itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
-      if (tied) line.for = tied;
-      if (atlasOn(config)) {
-        const session = folder.split(/[\\/]/).pop() ?? "";
-        const items = (tied?.items ?? []).map((i) => i.id ?? itemId(session, tied?.readback_at ?? "", i.number));
-        try {
-          const got = recordChange(config, here, root, repo, { id, at: now, before: pending.before, after, patch }, started + deadlineMs, now, items, checkout.key);
-          if (got.units) line.units = got.units;
-          if (got.note) line.units_note = got.note;
-        } catch (error) {
-          // The change itself is still kept; only its code ids are missing, and it says why.
-          line.units_note = `SemAtlas couldn't take this change's code ids: ${(error as Error).message}`;
+    const got = recordCall(config, home, root, folder, input, ok, now, until, pending);
+    rmSync(taking, { force: true });
+    return got;
+  } catch (error) {
+    // Kept, so a later call closes it as unfinished with what changed: a failed snapshot loses no record.
+    try {
+      renameSync(taking, file);
+    } catch {
+      // stays aside under its taking name
+    }
+    throw error;
+  }
+}
+
+function recordCall(config: Config, home: string, root: string, folder: string, input: Record<string, unknown>, ok: boolean, now: string, until: number, pending: Pending): Taken | null {
+  const id = String(input.tool_use_id ?? "");
+  const checkout: Checkout = pending.checkout ?? { project: home, key: null };
+  // A worktree removed while the call ran (found live, 2026-11-23: its leftover folder was snapshotted as an ignored
+  // folder of the main checkout, and the call's record was lost): an error, so the call is closed as unfinished.
+  if (checkout.key && !stillThere(home, checkout)) throw new Error(`its checkout (${checkout.project}) is gone: it was removed while the call ran`);
+  const repo = repoIn(checkout, home, root, folder, now);
+  if (!repo) return null;
+  const here = checkout.project;
+  const shot = takeSnapshot(here, root, repo, safe(id), checkout.key, until);
+  const after = shot.tree;
+  const tool = String(input.tool_name ?? "");
+  const args = (input.tool_input ?? {}) as Record<string, unknown>;
+  const shell = isShell(tool);
+  // The calls open at the same time as this one: at its start, and now.
+  const openNow = pendingIds(folder)
+    .filter((o) => o !== safe(id))
+    .map((o) => {
+      const other = load<Pending | null>(join(folder, PENDING, `${o}.json`), null);
+      return { id: other?.id ?? o, file: other?.file && (other.checkout?.key ?? null) === checkout.key ? other.file : undefined };
+    });
+  const overlap = [...(pending.open ?? []), ...openNow];
+  const theirs = [...new Set(overlap.flatMap((o) => (o.file ? [o.file] : [])))];
+  const all = after !== pending.before ? files(here, root, repo, pending.before, after) : [];
+  // A file tool changes its own file only; a shell call, anything but what file tools running with it wrote.
+  const target = fileTarget(tool, args);
+  const changed = target ? all.filter((f) => pending.file !== undefined && f.path === pending.file) : all.filter((f) => !theirs.includes(f.path));
+  const limit = target ? only(changed.map((f) => f.path)) : changed.length < all.length ? allBut(theirs) : [];
+  const line: Record<string, unknown> = { at: now, id, tool, ok };
+  if (checkout.key) line.checkout = here.replace(/\\/g, "/");
+  if (typeof input.agent_id === "string" && input.agent_id) line.agent = { id: input.agent_id, type: input.agent_type ?? null };
+  if (typeof args.description === "string" && args.description) line.action = plainText(redact(config, args.description));
+  line.input = plainText(redact(config, brief(tool, args)));
+  const outside = outsideOf(here, String(input.cwd ?? home), tool, args, pending.file, changed.length > 0);
+  if (changed.length) {
+    line.before = pending.before;
+    line.after = after;
+    line.files = changed.map(({ blob: _blob, ...f }) => f);
+    const patch = diff(here, root, repo, pending.before, after, limit);
+    line.diff = plainText(redact(config, patch));
+    const tied = itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
+    if (tied) line.for = tied;
+    const stored = storedOf(root, changed);
+    if (stored.length) line.stored = stored;
+    const left = shot.leftOut.filter((l) => changed.some((f) => f.path === l.path));
+    if (left.length) {
+      line.left_out = left;
+      line.store_note = `Binary content left out of Sieve's snapshot store (no diff shows it; a stand-in names its size and blob): ${left.map((l) => `${l.path} (${l.bytes} bytes)`).join(", ")}.`;
+    }
+    const elsewhere = target ? all.filter((f) => !changed.includes(f)).map((f) => f.path) : [];
+    if (elsewhere.length) line.elsewhere = elsewhere;
+    if (shell && overlap.length) line.overlap = [...new Set(overlap.map((o) => o.id))];
+    if (outside.length) line.outside = outside;
+    if (atlasOn(config)) {
+      const session = folder.split(/[\\/]/).pop() ?? "";
+      const items = (tied?.items ?? []).map((i) => i.id ?? itemId(session, tied?.readback_at ?? "", i.number));
+      try {
+        const got = recordChange(config, here, root, repo, { id, at: now, before: pending.before, after, patch }, until, now, items, checkout.key);
+        if (got.units) line.units = got.units;
+        if (got.note) line.units_note = got.note;
+      } catch (error) {
+        // The change itself is still kept; only its code ids are missing, and it says why.
+        line.units_note = `SemAtlas couldn't take this change's code ids: ${(error as Error).message}`;
+      }
+    }
+    append(join(folder, "changes.jsonl"), line);
+  } else if (outside.length || shell) {
+    // Nothing Sieve covers changed: said, with what the call wrote or named that Sieve can't see.
+    line.coverage = outside.length ? "outside" : "unseen";
+    if (outside.length) line.outside = outside;
+    line.note = outside.length
+      ? `Outside what Sieve records (the project's folder, less paths git ignores), so no change of these is kept: ${outside.map((o) => `${o.path} (${o.why})`).join(", ")}.`
+      : "No change inside what Sieve records (the project's folder, less paths git ignores); a write outside it isn't seen.";
+    append(join(folder, "changes.jsonl"), line);
+  }
+  const said = () => `${String(args.command ?? "")}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
+  if (pending.heads) {
+    // Every checkout whose HEAD moved while the call ran: its new commits are linked. In the checkout where the
+    // command's own git commit runs, all of them (as before); in another (the command reached it through a variable,
+    // or a script), the commits made during the call (a pull's were made elsewhere, before), and without git commit in
+    // the command's words only those that carry this session's changes.
+    for (const h of projectHeads(home)) {
+      const was = pending.heads[norm(h.project)];
+      if (was === undefined || !h.head || h.head === was) continue;
+      const own = pending.commits && pending.commitDir === norm(h.project);
+      linkCommits(config, h.project, root, folder, was, now, said(), until, home, own ? undefined : pending.at, !pending.commits);
+      // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
+      if (atlasOn(config) && h.key === checkout.key) afterCommit(config, here, root, repo, after, until, now, checkout.key);
+    }
+  } else if (pending.head !== undefined) {
+    linkCommits(config, here, root, folder, pending.head, now, said(), until, home);
+    if (atlasOn(config)) afterCommit(config, here, root, repo, after, until, now, checkout.key);
+  }
+  return { key: checkout.key, tree: after, files: changed.map((f) => f.path) };
+}
+
+/** Words of a command that name a path (not options, URLs, variables or the null device). */
+function namedPaths(command: string, dir: string): string[] {
+  const out: string[] = [];
+  for (const raw of command.match(/"[^"\n]*"|'[^'\n]*'|[^\s;&|()<>"']+/g) ?? []) {
+    let word = raw.replace(/^["']|["']$/g, "");
+    if (!word || word.startsWith("-") || word.includes("://") || /[$%=*?{}`]/.test(word)) continue;
+    if (/^(\/dev\/null|nul|\$null)$/i.test(word)) continue;
+    if (!/[\\/]/.test(word) && !word.startsWith("~")) continue;
+    if (word.startsWith("~")) word = join(homedir(), word.slice(1));
+    if (process.platform === "win32") word = word.replace(/^\/([a-z])(?=\/|$)/i, (_, d: string) => `${d.toUpperCase()}:`);
+    out.push(resolve(dir, word));
+  }
+  return [...new Set(out)];
+}
+
+/**
+ * What a call wrote, or a command named, that Sieve's record doesn't cover: outside the checkout's project folder, or
+ * ignored by git there (the snapshot sees neither). A file tool's file is certain; a command's paths are what its words
+ * name. Sieve's own state folder is left out.
+ */
+function outsideOf(here: string, cwd: string, tool: string, args: Record<string, unknown>, own: string | undefined, changed: boolean): { path: string; why: "outside the project" | "ignored by git" }[] {
+  const target = fileTarget(tool, args);
+  const paths = target ? (changed ? [] : [resolve(cwd, target)]) : isShell(tool) ? namedPaths(String(args.command ?? ""), commandDir(String(args.command ?? ""), cwd)) : [];
+  const out: { path: string; why: "outside the project" | "ignored by git" }[] = [];
+  const within: string[] = [];
+  for (const p of paths) {
+    const rel = target && own !== undefined ? own : inside(here, p);
+    if (rel === null) out.push({ path: p.replace(/\\/g, "/"), why: "outside the project" });
+    else if (!/^\.sieve\//.test(rel)) within.push(rel);
+  }
+  if (within.length) {
+    let ignored: string[] = [];
+    try {
+      ignored = run(here, ["check-ignore", "-z", "--stdin"], undefined, `${within.join("\0")}\0`).split("\0").filter(Boolean);
+    } catch {
+      // exit 1: none is ignored
+    }
+    for (const rel of ignored) out.push({ path: rel.replace(/\\/g, "/"), why: "ignored by git" });
+  }
+  return out;
+}
+
+/** Whether a transcript (or a sub-agent's, beside it) holds a call's request, and its result. */
+function seen(transcript: string, agent: string | undefined, id: string, cache: Map<string, string>): { asked: boolean; answered: boolean } {
+  const files = agent && transcript ? [join(transcript.replace(/\.jsonl$/, ""), "subagents", `agent-${agent}.jsonl`), transcript] : [transcript];
+  let asked = false;
+  let answered = false;
+  for (const f of files) {
+    if (!f) continue;
+    if (!cache.has(f)) {
+      try {
+        cache.set(f, readFileSync(f, "utf8"));
+      } catch {
+        cache.set(f, "");
+      }
+    }
+    const text = cache.get(f) as string;
+    asked ||= text.includes(`"id":"${id}"`);
+    answered ||= text.includes(`"tool_use_id":"${id}"`);
+  }
+  return { asked, answered };
+}
+
+/**
+ * Calls that got PreToolUse and never a result: refused at the permission prompt, or their PostToolUse hook killed.
+ * Each is closed once its result is in the transcript without a record, or, when the transcript doesn't show its
+ * request at all, once it is older than any call can run (UNFINISHED_AFTER_MS). Its line says it is unfinished and
+ * holds what changed in its checkout from its start until now, less the files calls recorded since then claimed.
+ */
+function closeUnfinished(config: Config, home: string, root: string, folder: string, input: Record<string, unknown>, ownId: string, now: string, until: number, mine: Taken | null): void {
+  const others = pendingIds(folder).filter((o) => o !== safe(ownId));
+  if (!others.length) return;
+  const transcript = String(input.transcript_path ?? "");
+  const cache = new Map<string, string>();
+  for (const o of others) {
+    const file = join(folder, PENDING, `${o}.json`);
+    const pending = load<Pending | null>(file, null);
+    if (!pending) continue;
+    const id = pending.id ?? o;
+    const age = Date.now() - Date.parse(pending.at);
+    const { asked, answered } = seen(transcript, pending.agent, id, cache);
+    const why = answered
+      ? "its result is in the transcript, but its PostToolUse never came (refused at the permission prompt, or its hook was stopped)"
+      : !asked && age >= UNFINISHED_AFTER_MS
+        ? `no result came for ${Math.round(age / 60000)} minutes, longer than any call can run`
+        : null;
+    if (!why) continue;
+    const closing = `${file}.closing.${process.pid}`;
+    if (!claim(file, closing)) continue;
+    try {
+      const line: Record<string, unknown> = { at: now, id, tool: pending.tool ?? "", ok: false, unfinished: `Closed without a result: ${why}.` };
+      if (pending.agent) line.agent = { id: pending.agent, type: null };
+      const checkout: Checkout = pending.checkout ?? { project: home, key: null };
+      if (checkout.key) line.checkout = checkout.project.replace(/\\/g, "/");
+      try {
+        const repo = !checkout.key || stillThere(home, checkout) ? repoIn(checkout, home, root, folder, now) : null;
+        if (!repo) throw new Error("its checkout is gone");
+        const tree = mine && mine.key === checkout.key ? mine.tree : snapshot(checkout.project, root, repo, `closing-${safe(id)}`, checkout.key, until);
+        // What recorded calls since its start claimed, and this call's own files, aren't its.
+        const claimed = new Set([...(mine && mine.key === checkout.key ? mine.files : []), ...sessionChanges(folder, "").filter((c) => c.at > pending.at && c.id !== id && (c.checkout ?? null) === (line.checkout ?? null)).flatMap((c) => (c.files ?? []).map((f) => f.path))]);
+        const all = tree !== pending.before ? files(checkout.project, root, repo, pending.before, tree) : [];
+        const changed = all.filter((f) => !claimed.has(f.path));
+        line.before = pending.before;
+        line.after = tree;
+        line.files = changed.map(({ blob: _blob, ...f }) => f);
+        if (changed.length) {
+          line.diff = plainText(redact(config, diff(checkout.project, root, repo, pending.before, tree, only(changed.map((f) => f.path)))));
+          line.unfinished += " Its files are what changed from its start until it was closed, which may include changes made outside any call.";
         }
+      } catch (error) {
+        line.unfinished += ` What it changed couldn't be taken: ${(error as Error).message.split("\n")[0]}.`;
       }
       append(join(folder, "changes.jsonl"), line);
+    } finally {
+      rmSync(closing, { force: true });
     }
-    if (pending.head !== undefined) {
-      const said = `${String(args.command ?? "")}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
-      linkCommits(config, here, root, folder, pending.head, now, said, started + deadlineMs, project);
-      // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
-      if (atlasOn(config)) afterCommit(config, here, root, repo, after, started + deadlineMs, now, checkout.key);
-    }
-  } finally {
-    rmSync(file, { force: true });
   }
 }
 
@@ -397,10 +879,28 @@ export function namedReasons(config: Config, root: string, folder: string, text:
   return { readback_at: at, items };
 }
 
-function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project): void {
+/**
+ * Records the commits made in a checkout since `before`. With `madeSince` (the command didn't name a commit in its
+ * own words: a script, or another session's commit seen moving a checkout), a commit is recorded only when it was made
+ * during the call (committed then, with one parent: not brought in by a pull or a merge) and carries changes of this
+ * session. Two records of one commit are read together (records.commitScope).
+ */
+function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project, madeSince?: string, needCarry = !!madeSince): void {
   const after = head(project);
   if (!after || after === before) return;
-  const shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
+  let shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
+  if (madeSince) {
+    // git's commit times are whole seconds: the call's start, rounded down.
+    const from = Math.floor(Date.parse(madeSince) / 1000);
+    const made = new Set(
+      run(project, ["log", "--format=%H %ct %P", before ? `${before}..${after}` : after])
+        .split(/\r?\n/)
+        .map((l) => l.split(" "))
+        .filter(([sha, time, ...parents]) => sha && Number(time) >= from && parents.filter(Boolean).length === 1)
+        .map(([sha]) => sha as string),
+    );
+    shas = shas.filter((s) => made.has(s));
+  }
   const session = folder.split(/[\\/]/).pop() ?? "";
   const done = new Set(readLinks(root).filter((l) => l.session === session).flatMap((l) => l.changes));
   // Only the changes made in the checkout the commit was made in (found live, 2026-11-23: a pull in the main
@@ -413,6 +913,7 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
     const committed = run(project, ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative", commit]).split("\0").filter(Boolean);
     const set = new Set(committed);
     const picked = mine.filter((c) => !done.has(c.id) && (c.files ?? []).some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from))));
+    if (needCarry && !picked.length) continue;
     for (const c of picked) done.add(c.id);
     // Changes with no item take what the commit names.
     const tied: NonNullable<CommitLink["tied"]> = named.items.length
@@ -573,6 +1074,153 @@ export { samePlace };
 /** Every commit linked to its changes' items, oldest first. */
 export function readLinks(root: string): CommitLink[] {
   return jsonLines<CommitLink>(join(root, "links.jsonl"));
+}
+
+// ------------------------------------------------------------------------------------------- integrity
+
+/** The records files the check reads: each session's changes.jsonl, and the commits' and later ties' files. */
+export function recordFiles(root: string): string[] {
+  const out = ["links.jsonl", "ties.jsonl"].map((f) => join(root, f)).filter((f) => existsSync(f));
+  try {
+    for (const d of readdirSync(root, { withFileTypes: true })) {
+      const f = join(root, d.name, "changes.jsonl");
+      if (d.isDirectory() && existsSync(f)) out.push(f);
+    }
+  } catch {
+    // no state yet
+  }
+  return out;
+}
+
+/**
+ * The lines of a records file that can't be read (a crash left null bytes, a line cut short): each is a record the
+ * readers skip, so a check that read past them would call lost work clean (the reference's B61).
+ */
+export function damagedLines(path: string): number[] {
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return [];
+  }
+  const bad: number[] = [];
+  text.split("\n").forEach((line, i) => {
+    if (!line.trim()) return;
+    if (line.includes("\u0000")) return void bad.push(i + 1);
+    try {
+      JSON.parse(line);
+    } catch {
+      bad.push(i + 1);
+    }
+  });
+  return bad;
+}
+
+/** Every records file with unreadable lines, and which. */
+export function damagedRecords(root: string): { file: string; lines: number[] }[] {
+  return recordFiles(root).flatMap((file) => {
+    const lines = damagedLines(file);
+    return lines.length ? [{ file, lines }] : [];
+  });
+}
+
+/**
+ * Moves a records file's unreadable lines into `<file>.damaged` (as JSON strings, each with its line number and when
+ * it was set aside), keeping the readable ones in place; the check then stops naming them. Returns how many moved.
+ */
+export function setAsideDamage(file: string, now = new Date().toISOString()): number {
+  const bad = new Set(damagedLines(file));
+  if (!bad.size) return 0;
+  const lines = readFileSync(file, "utf8").split("\n");
+  const kept = lines.filter((_, i) => !bad.has(i + 1));
+  const aside = lines.flatMap((l, i) => (bad.has(i + 1) ? [`${JSON.stringify({ at: now, line: i + 1, text: l.replace(/\u0000/g, "\\0") })}\n`] : []));
+  appendFileSync(`${file}.damaged`, aside.join(""));
+  const temporary = `${file}.${process.pid}.tmp`;
+  writeFileSync(temporary, kept.join("\n"));
+  renameSync(temporary, file);
+  return bad.size;
+}
+
+/** What Sieve's snapshot store holds: loose objects and their bytes. */
+export function storeSize(root: string): { objects: number; bytes: number } {
+  const dir = join(root, "snapshots", "objects");
+  let objects = 0;
+  let bytes = 0;
+  try {
+    for (const sub of readdirSync(dir)) {
+      if (!/^[0-9a-f]{2}$/.test(sub)) continue;
+      for (const f of readdirSync(join(dir, sub))) {
+        objects++;
+        bytes += statSync(join(dir, sub, f)).size;
+      }
+    }
+  } catch {
+    // no store yet
+  }
+  return { objects, bytes };
+}
+
+/**
+ * Cleans Sieve's snapshot store: every loose object that nothing still needs is removed. Still needed: the trees of
+ * calls waiting for their result, each SemAtlas map's tree and blobs, and the blobs the snapshot indexes hold (an
+ * index trusts that its blobs exist). Trees of recorded changes aren't: a change's line keeps its files and whole diff,
+ * and its tree ids stay as names only. Done under the snapshot lock, so no snapshot is writing meanwhile.
+ */
+export function cleanStore(project: string, root: string, until = Infinity): { objects: number; bytes: number; kept: number } {
+  const home = homeProject(project);
+  const repo = findRepo(home, root);
+  if (!repo) throw new Error(`the project (${home}) is not in a git repository`);
+  const release = lock(root, until, "snapshot-lock");
+  if (!release) throw new Error("a snapshot held the store's lock for the whole time allowed");
+  try {
+    const store = join(root, "snapshots");
+    const trees = new Set<string>();
+    const blobs = new Set<string>();
+    // Calls waiting for their result (under any name a reader moved them to).
+    for (const d of existsSync(root) ? readdirSync(root, { withFileTypes: true }) : []) {
+      const dir = join(root, d.name, PENDING);
+      if (!d.isDirectory() || !existsSync(dir)) continue;
+      for (const f of readdirSync(dir)) {
+        const before = load<{ before?: string }>(join(dir, f), {}).before;
+        if (before) trees.add(before);
+      }
+    }
+    for (const map of [loadMap(root), ...checkoutMaps(root).values()]) {
+      if (!map) continue;
+      trees.add(map.tree);
+      for (const b of [...Object.values(map.files ?? {}), ...Object.values(map.waiting ?? {})]) if (b) blobs.add(b);
+    }
+    for (const f of existsSync(store) ? readdirSync(store) : []) {
+      if (!f.startsWith("index")) continue;
+      const listed = run(home, ["ls-files", "-s", "-z"], snapshotEnv(root, repo, join(store, f))).split("\0");
+      for (const e of listed) {
+        const sha = e.split(" ")[1];
+        if (sha) blobs.add(sha);
+      }
+    }
+    const keep = new Set(blobs);
+    if (trees.size) {
+      const env = snapshotEnv(root, repo, join(store, "index"));
+      const out = run(home, ["rev-list", "--objects", "--no-walk", "--missing=allow-any", "--stdin"], env, `${[...trees].join("\n")}\n`);
+      for (const l of out.split(/\r?\n/)) if (l) keep.add(l.slice(0, l.indexOf(" ") < 0 ? undefined : l.indexOf(" ")));
+    }
+    let objects = 0;
+    let bytes = 0;
+    const dir = join(store, "objects");
+    for (const sub of existsSync(dir) ? readdirSync(dir) : []) {
+      if (!/^[0-9a-f]{2}$/.test(sub)) continue;
+      for (const f of readdirSync(join(dir, sub))) {
+        if (keep.has(sub + f)) continue;
+        const path = join(dir, sub, f);
+        bytes += statSync(path).size;
+        rmSync(path, { force: true });
+        objects++;
+      }
+    }
+    return { objects, bytes, kept: keep.size };
+  } finally {
+    release();
+  }
 }
 
 /** The changes and commits for an approved item, by its number ("2", "#2") or words of its text. */

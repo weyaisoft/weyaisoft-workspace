@@ -13,9 +13,12 @@ npx sieve app          # a local page that shows and configures Sieve
 What it does, at Claude Code's hook moments:
 
 - **Before execution:** a brief of what is still live in the project (goals, open questions, decisions, outstanding
-  work, what went wrong), and the approval read-back: the agent writes each proposal as a read-back of what it will
+  work, what went wrong), each line saying who decided it (the owner, the agent, a relayed message, a paste) and the
+  session and date; and the approval read-back: the agent writes each proposal as a read-back of what it will
   do and what that changes, so the owner's yes confirms it in one round; an answer that changes it is read back
-  again, and nothing changes until the owner says yes.
+  again, and nothing changes until the owner says yes. Only the owner's own words count: another agent's message
+  relayed into the owner's channel, Claude Code's summary or text the owner pasted never confirms anything and is
+  never filed as the owner's.
 - **Before a tool:** the hold on changes while a read-back waits (commands that only read still run), the core rules
   checked by pattern (no secrets written into files; files edited with the edit tools, not shell commands), skills the
   repository doesn't allow stopped, and context on the code about to be edited.

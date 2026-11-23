@@ -10,7 +10,10 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { enableCompileCache } from "node:module";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
+import { authorPatterns, ownerWords } from "./author.js";
+import { homeProject } from "./checkout.js";
 import { loadConfig, pattern, type Config } from "./config.js";
+import { register } from "./copies.js";
 import { startedDirectly } from "./entry.js";
 import { eventParts, extensionPart } from "./extensions.js";
 import { judge, type Offered } from "./judge.js";
@@ -103,12 +106,13 @@ const PARTS: Record<string, Part> = {
     onStart: (c) => readback.onStart(c),
     onPrompt: async (c, folder, input, ctx) => {
       const path = String(input.transcript_path ?? "");
-      // A background task's notice or another session's message is not the owner speaking: it asks for no read-back,
-      // confirms none, and leaves the hold as it is (owner, 2026-11-21); nor does it end the agent's reply.
+      // A background task's notice, another session's or agent's message relayed in, or text the owner only pasted is
+      // not the owner speaking: it asks for no read-back, confirms none, ends none, and leaves the hold as it is (owner,
+      // 2026-11-21 and 2026-11-23); nor does it end the agent's reply. Only the owner's own words are judged.
       const notOwner = pattern(c, "readback.not_owner");
       let before = lastReply(path, notOwner);
-      const prompt = String(input.prompt ?? "");
-      if (notOwner.test(prompt)) return "";
+      const prompt = ownerWords(authorPatterns(c), String(input.prompt ?? ""));
+      if (!prompt) return "";
       // A read-back still waits and the agent's last reply only points back to it (answering a question of the
       // owner's, asking nothing new): the owner's answer is to that read-back (owner, 2026-11-21).
       if (readback.isPending(folder) && !pattern(c, "readback.mark").test(before) && !pattern(c, "readback.asks").test(readback.prose(before))) {
@@ -169,17 +173,18 @@ const PARTS: Record<string, Part> = {
   // approved item it is for, and the items a commit's changes carry. Last before a tool, so a stopped call takes none.
   changes: {
     onTool: (c, folder, input, ctx) => {
-      changes.beforeTool(c, ctx.project, ctx.root, folder, input, new Date().toISOString());
+      changes.beforeTool(c, ctx.project, ctx.root, folder, input, new Date().toISOString(), ctx.deadlineMs);
       return null;
     },
     onAfterTool: (c, folder, input, ok, ctx) => changes.afterTool(c, ctx.project, ctx.root, folder, input, ok, new Date().toISOString(), ctx.deadlineMs),
   },
   // SemAtlas: the map's first build at HEAD (in the background at SessionStart), and before an edit the approved items
   // tied to the code it touches. Its steps after each change and commit ride on the change memory, which has the trees.
+  // The map of the records' own project (the main checkout's folder, also for a session opened in a worktree).
   atlas: {
-    onStart: (c, _folder, _input, ctx) => atlas.onStart(c, ctx.project, ctx.root, new Date().toISOString()),
+    onStart: (c, _folder, _input, ctx) => atlas.onStart(c, homeProject(ctx.project), ctx.root, new Date().toISOString()),
     onTool: (c, folder, input, ctx) => {
-      const text = atlas.beforeTool(c, ctx.project, ctx.root, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, folder, ctx.deadlineMs);
+      const text = atlas.beforeTool(c, homeProject(ctx.project), ctx.root, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, folder, ctx.deadlineMs);
       return text ? { context: text } : null;
     },
   },
@@ -290,6 +295,12 @@ export async function handle(
   }
   const root = stateRoot(project, config.settings.state_dir, env);
   const folder = sessionFolder(root, String(input.session_id ?? ""));
+  // This copy's records, findable from the project's other copies on this machine (copies.ts).
+  try {
+    if (!env.SIEVE_STATE) register(homeProject(project), root, env);
+  } catch {
+    // only a reader's convenience: the event itself is unaffected
+  }
   const texts: string[] = [];
   const plain: string[] = [];
   const problems: string[] = [];

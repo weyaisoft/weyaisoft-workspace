@@ -344,7 +344,9 @@ describe("search", () => {
   // right unit (in the top 15 code units for 21 of 24 questions, 30 of 30 fresh ones); the order and the printing lost it.
   it("lists code first, up to the setting candidates, then the changes, decisions and commits", () => {
     bucket("decisions", [item("d-dddd4444", "Expire old entries hourly")]);
-    const kinds = () => find("expire old entries hourly").map((r) => r.kind);
+    // The config comes between the code candidates and the records by design (search.ts); the shipped rules.json shares
+    // the word "entries" with this question (transcript.kinds, 2026-11-23), so the order is checked without it.
+    const kinds = () => find("expire old entries hourly").map((r) => r.kind).filter((k) => k !== "config");
     settings({ meaning: { candidates: 0 } });
     expect(kinds()[0]).toBe("item");
     settings();

@@ -15,7 +15,16 @@ import {
   baseline,
   changesScope,
   checkRecords,
+  cleanStore,
   commitScope,
+  damagedRecords,
+  elsewhere,
+  homeProject,
+  loadMap,
+  otherCopies,
+  setAsideDamage,
+  stateRoot,
+  storeSize,
   itemLabel,
   prCommits,
   reportLines,
@@ -72,8 +81,10 @@ const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
   "  sieve test      run every pattern's and list's examples, in every layer",
   "  sieve install   write Claude Code's hooks for this project from hooks.json, and the skills Sieve ships into .claude/skills",
-  "  sieve check     validate every file in every layer",
-  "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted (exit 1 when not)",
+  "  sieve check     validate every file in every layer, and warn of transcript entries of kinds the reader doesn't know",
+  "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted, no records file damaged (exit 1 when not); the project's records, from any of its checkouts",
+  "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
+  "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
   "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment)",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
@@ -130,7 +141,7 @@ function install(project: string, env: NodeJS.ProcessEnv, config: Config, print:
     if (shipped.written.length) print(`sieve install: wrote Sieve's skills into .claude/skills: ${shipped.written.join(", ")}.`);
     // Skills this repo doesn't allow: switched off in Claude Code's own settings too (skillOverrides), where it can.
     const home = env.HOME || env.USERPROFILE || homedir();
-    const overrides = installSkillOverrides(project, config, home, env.SIEVE_STATE || resolve(project, config.settings.state_dir));
+    const overrides = installSkillOverrides(project, config, home, stateRoot(project, config.settings.state_dir, env));
     if (overrides.off.length) print(`sieve install: switched off in Claude Code's settings: ${overrides.off.join(", ")} (skillOverrides).`);
     if (overrides.plugin.length) {
       print(`! Not allowed here, but plugin skills can't be switched off in Claude Code's settings (only whole plugins, through /plugin): ${overrides.plugin.join(", ")}. Sieve's hooks stop them.`);
@@ -167,7 +178,14 @@ function check(project: string, env: NodeJS.ProcessEnv, print: Print): number {
  * and nothing is left uncommitted or committed outside a recorded call. Exit 1 when it isn't clean.
  */
 function recordsCheck(project: string, env: NodeJS.ProcessEnv, config: Config, args: string[], print: Print): number {
-  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  // The project's records, whichever checkout the command runs in (state.ts): read against the main checkout's folder.
+  const root = stateRoot(project, config.settings.state_dir, env);
+  const home = homeProject(project);
+  if (args.includes("--set-aside-damage")) {
+    const damaged = damagedRecords(root);
+    for (const d of damaged) print(`sieve check --records: set aside ${setAsideDamage(d.file)} unreadable line${d.lines.length === 1 ? "" : "s"} of ${d.file} in ${d.file}.damaged.`);
+    if (!damaged.length) print("sieve check --records: no records file has unreadable lines.");
+  }
   const value = (flag: string) => (args.indexOf(flag) >= 0 ? (args[args.indexOf(flag) + 1] ?? "") : undefined);
   const pr = value("--pr");
   let scope: Scope;
@@ -177,10 +195,10 @@ function recordsCheck(project: string, env: NodeJS.ProcessEnv, config: Config, a
       print(`sieve check --records: couldn't read pull request ${pr || "(no number)"}'s commits (gh pr view, then this checkout's own).`);
       return 1;
     }
-    scope = commitScope(config, root, shas, project, `pull request ${pr}`);
+    scope = commitScope(config, root, shas, home, `pull request ${pr}`, otherCopies(home, root, env));
   } else {
     const since = value("--since") || baseline(root);
-    scope = changesScope(root, project, readChanges(root).filter((c) => c.at > since), `the changes since ${since}`);
+    scope = changesScope(root, home, readChanges(root).filter((c) => c.at > since), `the changes since ${since}`);
   }
   const report = checkRecords(config, root, scope);
   for (const line of reportLines(report)) print(line);
@@ -258,7 +276,10 @@ function changeLine(change: Change): string {
     ? `\n    code: ${change.units.map((u) => `${u.kind === "file" ? `file ${u.name}` : `${u.name} in ${u.path}`} [${u.id}]${u.gone ? (u.ambiguous ? " (ambiguous since)" : " (gone since)") : ""}`).join(", ")}`
     : "";
   const note = change.units_note ? `\n    code ids: ${change.units_note}` : "";
-  return `${change.at}  ${change.tool}${change.ok ? "" : " (failed)"}${who}  ${what}${files}  -> ${item}${units}${note}`;
+  const unfinished = change.unfinished ? `\n    unfinished: ${change.unfinished}` : "";
+  const outside = change.outside?.length ? `\n    outside what Sieve records: ${change.outside.map((o) => `${o.path} (${o.why})`).join(", ")}` : "";
+  const left = change.left_out?.length ? `\n    left out of the store: ${change.left_out.map((l) => `${l.path} (${l.bytes} bytes, blob ${l.blob})`).join(", ")}` : "";
+  return `${change.at}  ${change.tool}${change.ok || change.unfinished ? "" : " (failed)"}${who}  ${what}${files || "no files"}  -> ${item}${units}${note}${unfinished}${outside}${left}`;
 }
 
 const placeText = (p: { path: string; name: string; kind: string; span: [number, number] }) =>
@@ -266,7 +287,7 @@ const placeText = (p: { path: string; name: string; kind: string; span: [number,
 
 /** The map for where and units, built now when there is none yet (said). */
 function atlasMap(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): AtlasMap | null {
-  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const root = stateRoot(project, config.settings.state_dir, env);
   const got = mapFor(project, root, new Date().toISOString(), config);
   if (got.problem) print(`sieve: ${got.problem}.`);
   if (got.built) print(`(SemAtlas had no map yet, so it built one at HEAD: ${got.built.units} units in ${got.built.files} files, ${got.built.ms} ms.)`);
@@ -281,7 +302,7 @@ function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, q
   // A decision, task or other bucket item (d-1234abcd), or a read-back item (r-1234abcd): the code tied to it, by the
   // exact chain (item -> change -> code id), where that code is now. None on record is "unrecorded", never "nothing".
   if (/^[a-z]-[0-9a-f]{8}$/.test(query.trim())) {
-    const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+    const root = stateRoot(project, config.settings.state_dir, env);
     const q = query.trim();
     const item = q.startsWith("r-") ? null : READ_BUCKETS.flatMap((b) => loadBucket(root, b)).find((i) => i.id === q);
     if (!q.startsWith("r-") && !item) {
@@ -289,16 +310,31 @@ function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, q
       return 1;
     }
     const ids = item ? (item.readback_items ?? []).map((r) => r.id) : [q];
-    const found = codeFor(root, ids);
+    let found = codeFor(root, ids);
+    let from: { map: AtlasMap; project: string } | null = null;
+    // Not on record here: the project's other copies on this machine (a clone, another checkout's records) are searched.
+    const copies = found.length ? [] : otherCopies(homeProject(project), root, env);
+    for (const copy of copies) {
+      const there = codeFor(copy.root, ids);
+      const theirs = loadMap(copy.root);
+      if (there.length && theirs) {
+        found = there;
+        from = { map: theirs, project: copy.project };
+        break;
+      }
+    }
     if (item) print(`${q}: ${item.text}`);
     if (!found.length) {
       print(`  No code is tied to it on record (unrecorded: it carries out no confirmed read-back item with recorded changes). This doesn't mean nothing in the code follows from it; Git's history may show more.`);
+      print(`  ${elsewhere(copies.length)}`);
       return 0;
     }
+    if (from) print(`  (on record in another copy of the project, ${from.project}; where it is in that copy:)`);
+    const there = from?.map ?? map;
     for (const { id, entry, refs } of found) {
-      const w = where(map, id)[0]?.where;
+      const w = where(there, id)[0]?.where;
       // A link whose lines in a unit that is still there were all replaced is history: not where the item's code is now.
-      const states = refs.map((r) => linkState(map, id, r).state);
+      const states = refs.map((r) => linkState(there, id, r).state);
       const history = w?.status === "unit" && states.every((s) => s === "history");
       const at = w && w.status === "unit" ? placeText(w.place) : `${entry.kind} ${entry.name} (${entry.status})`;
       print(`  ${id}: ${history ? `history: the lines it wrote in ${at} are all replaced since` : at}${entry.test ? " (test code)" : ""}`);
@@ -422,7 +458,7 @@ function linkLine(link: CommitLink): string {
 
 /** The recorded changes with their items, or with --item those for one approved item, with diffs and commits. */
 function changes(project: string, env: NodeJS.ProcessEnv, config: Config, item: string | undefined, print: Print): number {
-  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const root = stateRoot(project, config.settings.state_dir, env);
   if (item !== undefined) {
     const found = findChanges(root, item);
     if (!found.changes.length && !found.links.length) {
@@ -438,18 +474,47 @@ function changes(project: string, env: NodeJS.ProcessEnv, config: Config, item: 
     return 0;
   }
   const all = readChanges(root);
-  for (const change of all) print(change.note ? `${change.at}  ${change.note}` : changeLine(change));
+  // A command that changed nothing Sieve covers is counted, not listed; one that named paths it can't see is listed.
+  const unseen = all.filter((c) => c.coverage === "unseen").length;
+  for (const change of all) {
+    if (change.coverage === "unseen") continue;
+    print(change.note ? `${change.at}  ${change.tool ? `${change.tool}  ${change.input ?? ""}: ` : ""}${change.note}` : changeLine(change));
+  }
   const links = readLinks(root);
   for (const link of links) print(linkLine(link));
   const count = all.filter((c) => !c.note).length;
-  print(`sieve changes: ${count} ${count === 1 ? "change" : "changes"}, ${links.length} ${links.length === 1 ? "commit" : "commits"} linked. Diffs for one item: sieve changes --item <number or words>.`);
+  print(
+    `sieve changes: ${count} ${count === 1 ? "change" : "changes"}, ${links.length} ${links.length === 1 ? "commit" : "commits"} linked${unseen ? `; ${unseen} ${unseen === 1 ? "command" : "commands"} changed nothing Sieve records` : ""}. Diffs for one item: sieve changes --item <number or words>.`,
+  );
   return 0;
+}
+
+/** What Sieve's snapshot store holds and what the records say they put there; --clean removes what nothing needs. */
+function store(project: string, env: NodeJS.ProcessEnv, config: Config, args: string[], print: Print): number {
+  const root = stateRoot(project, config.settings.state_dir, env);
+  const size = storeSize(root);
+  const changes = readChanges(root);
+  const stored = changes.reduce((n, c) => n + (c.stored ?? []).reduce((m, s) => m + s.bytes, 0), 0);
+  const left = changes.flatMap((c) => c.left_out ?? []);
+  print(`Sieve's snapshot store (${resolve(root, "snapshots", "objects")}): ${size.objects} objects, ${size.bytes} bytes. The recorded changes put ${stored} bytes of new content there, and left ${left.length} binary file${left.length === 1 ? "" : "s"} out (${left.reduce((n, l) => n + l.bytes, 0)} bytes not kept).`);
+  if (!args.includes("--clean")) {
+    print("sieve store --clean removes what nothing needs any more (the trees of recorded changes: each change's line keeps its files and whole diff).");
+    return 0;
+  }
+  try {
+    const got = cleanStore(project, root);
+    print(`sieve store: removed ${got.objects} objects (${got.bytes} bytes); kept ${got.kept} that the snapshot indexes, SemAtlas's maps and calls waiting for their result still need.`);
+    return 0;
+  } catch (error) {
+    print(`sieve store: nothing removed. ${(error as Error).message}`);
+    return 1;
+  }
 }
 
 /** The Rules bucket, refreshed from the rule files, listed by file. */
 function rules(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): number {
   const home = env.HOME || env.USERPROFILE || homedir();
-  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const root = stateRoot(project, config.settings.state_dir, env);
   const result = refreshRules(project, home, root, new Date().toISOString());
   let file = "";
   for (const rule of result.rules) {
@@ -489,7 +554,7 @@ function skills(project: string, env: NodeJS.ProcessEnv, config: Config, words: 
     return 2;
   }
   const home = env.HOME || env.USERPROFILE || homedir();
-  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const root = stateRoot(project, config.settings.state_dir, env);
   const found = refreshSkills(project, home, root, new Date().toISOString()).skills;
   const settings = skillSettings(config);
   const stats = skillStats(root);
@@ -606,7 +671,7 @@ async function extensionWord(project: string, env: NodeJS.ProcessEnv, word: stri
       print(USAGE);
       return 2;
     }
-    const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+    const root = stateRoot(project, config.settings.state_dir, env);
     return await found.run(args, { project, root, config, print });
   } catch (error) {
     print(`sieve ${word}: ${(error as Error).message}`);
@@ -630,7 +695,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "governs", "atlas", "commitment", "tie-old"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "governs", "atlas", "commitment", "tie-old", "store"].includes(command ?? "")) {
     if (!command) return (print(USAGE), 2);
     // An extension's command gets everything after its word, its own flags included; only --project is Sieve's.
     const own = args.filter((a, i) => a !== "--project" && args[i - 1] !== "--project");
@@ -646,15 +711,16 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     return 1;
   }
   if (command === "check") return recordsCheck(project, env, config, args, print);
+  if (command === "store") return store(project, env, config, args, print);
   if (command === "tie-old") {
-    const got = tieOld(config, env.SIEVE_STATE || resolve(project, config.settings.state_dir), project);
+    const got = tieOld(config, stateRoot(project, config.settings.state_dir, env), project);
     print(`sieve tie-old: tied ${got.changes} change${got.changes === 1 ? "" : "s"} of ${got.commits} old commit${got.commits === 1 ? "" : "s"} to what their messages name, and took ${got.untied} old silent tie${got.untied === 1 ? "" : "s"} to a read-back's only item off changes no commit carried. What no message names stays untied: sieve check --records lists it.`);
     return 0;
   }
   if (command === "commitment") {
     const text = words.slice(2).join(" ").trim();
     if (words[1] !== "add" || !text) return (print(USAGE), 2);
-    const id = addCommitment(env.SIEVE_STATE || resolve(project, config.settings.state_dir), text);
+    const id = addCommitment(stateRoot(project, config.settings.state_dir, env), text);
     print(`sieve commitment: filed ${id} as an open commitment (Commitments & Tasks): ${text}`);
     return 0;
   }
