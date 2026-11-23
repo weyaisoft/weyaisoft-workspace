@@ -13,8 +13,9 @@
  * stay false, and `sieve check` says so if a layer turns it on.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, relative, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Config } from "../config.js";
+import { load, save } from "../state.js";
 import { findRepo } from "../repo.js";
 import { snapshot } from "./changes.js";
 import { checkoutFor } from "../checkout.js";
@@ -161,7 +162,7 @@ const HOW: Record<string, string> = {
 const label = (e: { kind: string; name: string }) => (e.kind === "file" ? `the file ${e.name}` : `${e.kind} ${e.name}`);
 
 /** PreToolUse: the approved items tied to the code an edit is about to touch, as context for the agent; "" when none. */
-export function beforeTool(config: Config, project: string, root: string, tool: string, args: Record<string, unknown>): string {
+export function beforeTool(config: Config, project: string, root: string, tool: string, args: Record<string, unknown>, folder?: string): string {
   if (!atlasOn(config) || !EDITS.has(tool)) return "";
   const target = String(args.file_path ?? args.notebook_path ?? "");
   if (!target) return "";
@@ -198,6 +199,11 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
     const via = (entry.candidates ?? []).find((c) => chosen.has(c));
     if (via) chosen.set(id, { kind: entry.kind, name: entry.name, maybe: { id: via, ...entry } });
   }
+  // Each link is brought in once per session (found live, 2026-11-23: the same links came again at every edit of a
+  // file, burying the work in reminders).
+  const shownFile = folder ? join(folder, "atlas-shown.json") : null;
+  const shown = new Set(shownFile ? load<string[]>(shownFile, []) : []);
+  const fresh: string[] = [];
   const lines: string[] = [];
   for (const [id, what] of chosen) {
     const refs = links[id];
@@ -206,8 +212,11 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
     for (const ref of refs) {
       for (const item of ref.items) {
         const k = `${ref.readback_at}\0${item.number}`;
+        const seenKey = `${id}\0${k}`;
+        if (shown.has(seenKey)) continue;
+        if (!fresh.includes(seenKey)) fresh.push(seenKey);
         const seen = byItem.get(k) ?? { item: `item ${item.number}: "${item.text}"`, readback: ref.readback_at, refs: [] };
-        seen.refs.push(ref);
+        if (!seen.refs.some((r) => r.change === ref.change && r.session === ref.session)) seen.refs.push(ref);
         byItem.set(k, seen);
       }
     }
@@ -220,6 +229,7 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
     }
   }
   if (!lines.length) return "";
+  if (shownFile) save(shownFile, [...shown, ...fresh]);
   const note = matched === "name" ? " (the file has changed since Sieve's map last saw it, so its units were matched to ids by name)" : "";
   return [
     `Sieve (SemAtlas): the code this edit touches in ${path} carries approved work${note}. Keep to it, or tell the owner what changes:`,

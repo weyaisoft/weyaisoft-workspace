@@ -341,6 +341,15 @@ describe("each change records the ids of the units it changed", () => {
     await shell("b1", 'git commit -am "faster"', () => git("commit", "-q", "-am", "faster"));
     expect(map().commit).toBe(git("rev-parse", "HEAD").trim());
   });
+
+  it("names HEAD's commit when a change brings the tree to it without a git commit command (a pull or merge)", async () => {
+    git("checkout", "-q", "-b", "side");
+    change("src/a.ts", "n * 2", "n * 6");
+    git("commit", "-q", "-am", "side");
+    git("checkout", "-q", "-");
+    await shell("b1", "git merge --ff-only side", () => git("merge", "-q", "--ff-only", "side"));
+    expect(map().commit).toBe(git("rev-parse", "HEAD").trim());
+  });
 });
 
 describe("before an edit, the approved items tied to the code being edited", () => {
@@ -390,6 +399,30 @@ describe("before an edit, the approved items tied to the code being edited", () 
     });
     const out = await pre("Edit", "e3", { file_path: join(project, "src/b.ts"), old_string: "return scaled - 1;", new_string: "return scaled;" });
     expect(context(out)).toContain("Make alpha cheaper to run");
+  });
+
+  it("names each change once, however many of its links reach the code being edited", async () => {
+    const links = JSON.parse(readFileSync(join(root(), "atlas", "links.json"), "utf8")) as { ids: Record<string, unknown[]> };
+    for (const id of Object.keys(links.ids)) links.ids[id] = [...links.ids[id]!, ...links.ids[id]!];
+    writeFileSync(join(root(), "atlas", "links.json"), JSON.stringify(links));
+    const out = await pre("Edit", "e2", { file_path: join(project, "src/a.ts"), old_string: "const shifted = doubled + 7;", new_string: "const shifted = doubled + 8;" });
+    const line = context(out).split("\n").find((l) => l.includes("function alpha")) ?? "";
+    expect(line.split("change e1 ").length - 1).toBe(1);
+  });
+
+  it("brings each link in once per session, not again at every edit of the same code", async () => {
+    const at = { file_path: join(project, "src/a.ts"), old_string: "const shifted = doubled + 7;", new_string: "const shifted = doubled + 8;" };
+    expect(context(await pre("Edit", "e2", at))).toContain("Make alpha cheaper to run");
+    expect(await pre("Edit", "e3", at)).toEqual({});
+  });
+
+  it("ties no change to a read-back the owner has moved on from", async () => {
+    writeFileSync(
+      join(session(), "readback.json"),
+      JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?", owner: "yes", at: "2026-11-21T10:00:00.000Z", ended: "2026-11-21T11:00:00.000Z" }] }),
+    );
+    await edit("e2", "src/a.ts", () => change("src/a.ts", "const upper = s.toUpperCase();", "const upper = s;"));
+    expect(changes().find((c) => c.id === "e2")?.for).toBeUndefined();
   });
 
   it("stays quiet for a file outside the project", async () => {

@@ -7,8 +7,9 @@ import type { Config } from "./config.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
 import { parseSkills } from "./skills.js";
 
-export type Decision = "confirm" | "answer" | "question" | "other";
-export const DECISIONS: Decision[] = ["confirm", "answer", "question", "other"];
+/** "aside" (2026-11-23): the owner sets the proposal aside and asks only for work that changes nothing. */
+export type Decision = "confirm" | "answer" | "question" | "other" | "aside";
+export const DECISIONS: Decision[] = ["confirm", "answer", "question", "other", "aside"];
 
 /**
  * The decision the judge gave: its first word when that is one of the four, else the only one of the four its answer

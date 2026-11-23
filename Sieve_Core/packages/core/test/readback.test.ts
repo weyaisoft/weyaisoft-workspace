@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../src/hook.js";
 import { loadConfig } from "../src/config.js";
 import { isPending, onPrompt, readOnly, readOnlyPowerShell } from "../src/parts/readback.js";
-import { judgeInput } from "../src/judge.js";
+import { judgeInput, parseDecision } from "../src/judge.js";
+import { approvedList } from "../src/parts/changes.js";
 
 let project: string;
 let transcript: string;
@@ -235,7 +236,8 @@ describe("the read-back", () => {
       expect(told).not.toContain("Read-back:");
       expect(isPending(folder())).toBe(false);
       const state = JSON.parse(readFileSync(join(folder(), "readback.json"), "utf8"));
-      expect(state.confirmed.at(-1).readback).toBe(SETTLED);
+      // what it carries on is the read-back confirmed earlier, with its items (2026-11-23: it was the agent's report)
+      expect(state.confirmed.at(-1).readback).toBe("Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\nConfirm?");
     });
 
     it("still asks for a read-back when nothing was confirmed earlier", () => {
@@ -347,7 +349,7 @@ describe("when the read-back fires", () => {
   it("has judge-only cases that each name a reply the file has", () => {
     const judgeCases = (CASES as unknown as { judge: Record<string, unknown> }).judge;
     const groups = Object.entries(judgeCases).filter(([, v]) => Array.isArray(v)) as [string, [string, string][]][];
-    expect(groups.map(([k]) => k).sort()).toEqual(["confirms", "fires", "go_ahead_confirms", "go_ahead_not_confirms", "not_confirms", "quiet"]);
+    expect(groups.map(([k]) => k).sort()).toEqual(["aside", "confirms", "fires", "go_ahead_confirms", "go_ahead_not_confirms", "not_aside", "not_confirms", "quiet"]);
     for (const [, list] of groups) for (const [reply, prompt] of list) expect(typeof CASES.replies[reply], `${reply} -> ${prompt}`).toBe("string");
   });
 
@@ -359,6 +361,75 @@ describe("when the read-back fires", () => {
     expect(told).not.toContain("Read-back:\n");
     expect(told).toContain("still waits");
     held(await tool(EDIT));
+  });
+});
+
+// Found live, 2026-11-23. While a read-back waited, notes written to the temp folder were held (a researcher's scratch
+// notes), and a reply holding two read-backs (one Sieve asked for at its top, the proposal at its end) gave every
+// numbered line as an approved item, so work was tied to the wrong one. A read-back confirmed in the morning kept
+// binding the afternoon's unrelated work ("only item"), and a go-ahead filed the agent's report as the read-back. The
+// reference's C8 trial failed on such links: an edit given to whatever was open, not to what governed it.
+describe("what a read-back waits on and binds", () => {
+  const config = () => loadConfig(project, env);
+  const readbackFile = () => join(project, ".sieve", "state", "A", "readback.json");
+  const state = () => JSON.parse(readFileSync(readbackFile(), "utf8")) as { pending: unknown; confirmed: { readback: string; ended?: string }[] };
+
+  it("lets notes into the temp folder, outside the project, through while it waits; the project's files stay held", async () => {
+    agentSaid(QUESTIONS);
+    await say("yes go ahead");
+    const scratch = join(tmpdir(), "sieve-scratch-notes", "notes.md");
+    expect((await tool({ tool_name: "Write", tool_input: { file_path: scratch, content: "x" } })).permissionDecision).toBeUndefined();
+    held(await tool({ tool_name: "Write", tool_input: { file_path: join(project, "notes.md"), content: "x" } }));
+    held(await tool(EDIT));
+  });
+
+  it("takes the approved items from the reply's last read-back only", () => {
+    const reply = [
+      "Read-back:",
+      "1. The old plan: on hold.",
+      "",
+      "The analysis:",
+      "1. First finding.",
+      "2. Second finding.",
+      "",
+      "Read-back:",
+      "1. Fix the faults.",
+      "2. Build the chain.",
+      "Confirm?",
+    ].join("\n");
+    expect(approvedList(config(), reply).map((i) => i.text)).toEqual(["Fix the faults.", "Build the chain."]);
+  });
+
+  it("stops binding work once the owner moves on to something else, but not on a yes", async () => {
+    agentSaid("Read-back:\n1. Redesign the app.\nConfirm?");
+    await say("yes");
+    expect(state().confirmed.at(-1)?.ended).toBeUndefined();
+    agentSaid("The redesign is merged.");
+    await say("the apps not open");
+    expect(state().confirmed.at(-1)?.ended).toBeTruthy();
+  });
+
+  it("asks for no read-back, and holds nothing, when the owner sets the proposal aside to ask for work that changes nothing", () => {
+    const folder = join(project, ".sieve", "state", "A");
+    mkdirSync(folder, { recursive: true });
+    const proposal = "Read-back:\n1. Build the meaning extension.\n2. Widen the slot.\nConfirm?";
+    onPrompt(config(), folder, QUESTIONS, "1 yes", "2026-11-23T10:00:00.000Z", "answer");
+    const told = onPrompt(config(), folder, proposal, "take a step back and analyse the repo first", "2026-11-23T10:05:00.000Z", "aside");
+    expect(told).not.toContain("Read-back:");
+    expect(told).toMatch(/set .*aside/i);
+    expect(isPending(folder)).toBe(false);
+  });
+
+  it("knows the judge's word for it", () => {
+    expect(parseDecision("aside")).toBe("aside");
+    expect(config().instructions("judge-readback")).toMatch(/^aside:/m);
+  });
+
+  it("keeps the confirmed read-back's own items when the owner gives a go-ahead on it", () => {
+    mkdirSync(join(project, ".sieve", "state", "A"), { recursive: true });
+    writeFileSync(readbackFile(), JSON.stringify({ pending: null, confirmed: [{ readback: "Read-back:\n1. Build the chain.\nConfirm?", owner: "yes", at: "2026-11-23T10:00:00.000Z" }] }));
+    onPrompt(config(), join(project, ".sieve", "state", "A"), "Item 1 is half done; the tests come next.", "carry on", "2026-11-23T11:00:00.000Z", "confirm");
+    expect(state().confirmed.at(-1)?.readback).toBe("Read-back:\n1. Build the chain.\nConfirm?");
   });
 });
 

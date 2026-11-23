@@ -768,7 +768,9 @@
         "remote",
         "describe",
         "shortlog",
-        "tag"
+        "tag",
+        "ls-tree",
+        "cat-file"
       ],
       "find_forbidden": [
         "-delete",
@@ -792,7 +794,13 @@
         "cd packages/core && grep -rn hold src | head",
         "cd \"D:/Projects/x\" && ls; cat a.json 2>/dev/null",
         "gh pr view 408 --json state,title",
-        "gh pr checks 408"
+        "gh pr checks 408",
+        "ssh linux-host \"git -C <workspace>/memory-like-a-sieve show reference-2026-11-20:stages/link-plan.md | sed -n '1,200p'\"",
+        "ssh -o ConnectTimeout=5 linux-host \"ls <workspace>\"",
+        "ssh linux-host ls <workspace>",
+        "git ls-tree -r --name-only reference-2026-11-20",
+        "git cat-file -p HEAD",
+        "sed -n '10,20p' src/a.ts"
       ],
       "must_hold": [
         "echo x > app/cache.py",
@@ -813,7 +821,17 @@
         "gh pr merge 408",
         "gh pr create --title x",
         "gh api -X POST repos/x/y/issues",
-        "gh pr"
+        "gh pr",
+        "ssh linux-host",
+        "ssh linux-host \"rm -rf /tmp/x\"",
+        "ssh linux-host \"cat a > b\"",
+        "ssh linux-host \"git -C /repo push\"",
+        "ssh -t linux-host",
+        "sed --in-place=.bak 's/a/b/' f.py",
+        "sed -n 's/a/b/w out.txt' f.py",
+        "sed -n '1p;w out.txt' f.py",
+        "ssh -f linux-host \"sleep 100\"",
+        "ssh -L 8080:localhost:80 linux-host"
       ],
       "git_listing": [
         "branch",

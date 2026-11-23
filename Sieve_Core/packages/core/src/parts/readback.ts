@@ -5,14 +5,27 @@
  * Anything other than a plain yes asks for it again. The patterns and the read-only list are in rules.json, each with
  * the examples it must keep to.
  */
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config, type ReadOnlyList, type ReadOnlyPowerShellList } from "../config.js";
 import type { Decision } from "../judge.js";
 import { load, save } from "../state.js";
 
 export interface ReadbackState {
   pending: { owner: string; at: string } | null;
-  confirmed: { readback: string; owner: string; at: string }[];
+  /**
+   * `ended`: when the owner moved on from it (a message that was neither a yes nor a go-ahead): from then on it binds
+   * no change to its items (found live, 2026-11-23: a morning's read-back bound the afternoon's unrelated work).
+   */
+  confirmed: { readback: string; owner: string; at: string; ended?: string }[];
+}
+
+/** The reply's last read-back, from its "Read-back:" mark on (the whole reply when it has none). */
+export function lastReadback(config: Config, reply: string): string {
+  const lines = reply.split("\n");
+  const mark = pattern(config, "readback.mark");
+  for (let i = lines.length - 1; i >= 0; i--) if (mark.test(lines[i] as string)) return lines.slice(i).join("\n");
+  return reply;
 }
 
 const EDIT_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
@@ -64,7 +77,7 @@ function plainYes(config: Config, text: string): boolean {
 export function approvedItems(config: Config, readback: string): number {
   const item = pattern(config, "readback.item");
   const open = pattern(config, "readback.item_open");
-  return readback.split("\n").filter((line) => item.test(line) && !open.test(line)).length;
+  return lastReadback(config, readback).split("\n").filter((line) => item.test(line) && !open.test(line)).length;
 }
 
 /** Whether the owner has confirmed a read-back earlier in this session. */
@@ -115,11 +128,24 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
   if (does === "confirm" && !shown && !goAhead) does = "answer";
   if (does === "other" && shown) does = "answer";
   if (does === "confirm") {
-    state.confirmed.push({ readback: before, owner: prompt, at: now });
+    // A go-ahead carries on the read-back already confirmed: its items, not the agent's report, are what it approves.
+    const readback = goAhead ? (state.confirmed.at(-1)?.readback ?? before) : before;
+    state.confirmed.push({ readback, owner: prompt, at: now });
     save(file(folder), { ...state, pending: null });
     if (goAhead) return "The owner gave the go-ahead on work they already confirmed. Do that work now, exactly as it was confirmed; ask for no further read-back.";
     const several = approvedItems(config, before) > 1 ? " Several items are approved: when you report, say which item (by its number) each change is for." : "";
     return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several}`;
+  }
+  // Anything else moves on from the read-back last confirmed: it binds no later change.
+  const last = state.confirmed.at(-1);
+  if (last && !last.ended) {
+    last.ended = now;
+    save(file(folder), state);
+  }
+  // Set aside for work that changes nothing (the judge only): nothing to read back yet, and nothing held.
+  if (does === "aside") {
+    if (state.pending) save(file(folder), { ...state, pending: null });
+    return "The owner set your proposal aside for now and asked for work that changes nothing: do that. What you proposed is not approved; when you propose it again, write the read-back again.";
   }
   // A read-back already waiting stays held while the owner asks.
   if (does === "question") return state.pending ? STILL_WAITS : "";
@@ -137,11 +163,24 @@ export function onStart(config: Config): string {
 }
 
 /** PreToolUse: the reason to hold this call while a read-back waits, or null. */
-export function onTool(config: Config, folder: string, tool: string, input: Record<string, unknown>): string | null {
+export function onTool(config: Config, folder: string, tool: string, input: Record<string, unknown>, project?: string): string | null {
   if (!config.settings.readback.enabled) return null;
   const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
   if (!state.pending) return null;
+  // Notes written into the temp folder, outside the project, change nothing the read-back is about (found live,
+  // 2026-11-23: a researcher's scratch notes were held).
+  if (project && EDIT_TOOLS.has(tool) && scratchFile(String(input.file_path ?? input.notebook_path ?? ""), project)) return null;
   return changesFiles(tool, input, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"]) ? HOLD : null;
+}
+
+/** A file in the system's temp folder that isn't inside the project. */
+function scratchFile(path: string, project: string): boolean {
+  if (!path || !isAbsolute(path)) return false;
+  const inside = (dir: string) => {
+    const rel = relative(resolve(dir), resolve(path));
+    return !!rel && !rel.startsWith("..") && !isAbsolute(rel);
+  };
+  return inside(tmpdir()) && !inside(project);
 }
 
 /** Whether a call can change files. A PowerShell command counts as a change unless `ps` is given and it only reads. */
@@ -221,6 +260,15 @@ export function readOnly(command: string, list: ReadOnlyList): boolean {
     if (!program) continue;
     if (program === "git") {
       if (!gitReadOnly(args, list)) return false;
+    } else if (program === "ssh") {
+      // The command run on the other machine is checked by the same rules (found live, 2026-11-23: reading the
+      // reference repository over ssh was held). No command (a login), background, forwarding or control: held.
+      const remote = sshCommand(args);
+      if (remote === null || !readOnly(remote, list)) return false;
+    } else if (program === "sed") {
+      // sed only prints unless it edits in place or its script writes (w, W) or runs (e) something.
+      if (args.some((a) => /^-[a-zA-Z]*i|^--in-place/.test(a))) return false;
+      if (args.some((a) => !a.startsWith("-") && /(?:^|[;{}\n]|\/[a-zA-Z0-9]*)\s*[wWe](?:\s|$)/.test(a))) return false;
     } else if (program === "gh") {
       if (!ghReadOnly(args, list)) return false;
     } else if (program === "find") {
@@ -238,6 +286,22 @@ export function readOnly(command: string, list: ReadOnlyList): boolean {
     }
   }
   return true;
+}
+
+/** ssh's options that take a value, and those that make it more than one command run and done. */
+const SSH_VALUE = new Set(["-b", "-c", "-E", "-e", "-F", "-I", "-i", "-J", "-l", "-m", "-o", "-p", "-Q", "-S", "-B"]);
+const SSH_NOT_ONE_COMMAND = /^-[a-zA-Z]*[fNLRDOWwMs]/;
+
+/** The command an ssh call runs on the other machine, or null when it runs none, or does more (see above). */
+function sshCommand(args: string[]): string | null {
+  let i = 0;
+  for (; i < args.length && (args[i] as string).startsWith("-"); i++) {
+    const a = args[i] as string;
+    if (SSH_NOT_ONE_COMMAND.test(a)) return null;
+    if (SSH_VALUE.has(a)) i++;
+  }
+  const command = args.slice(i + 1).join(" ").trim();
+  return i < args.length && command ? command : null;
 }
 
 /** gh: only the subcommand-and-action pairs the list names ("pr view"); `gh api` and anything else is held. */
