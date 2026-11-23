@@ -670,13 +670,33 @@
   Opus 5.5 then GPT-6 Luna; and a `review` role for code reviews, GPT-6.2 Sol high, falling back to Opus 5.5 high then
   Sonnet 5.5 high.)
 
-## Faults the old system hit (to become test examples here)
+- ~~Should SemAtlas be kept as a separate component, or left inside the core?~~ Inside the core (owner, 2026-11-23,
+  d-2aab4ebc): "left inside but it needs to be scalable, and able to be corrected with a clear seperation of concerns.
+  schema'd, structured and easily evaluated". Read back and confirmed as: one job (code identity) behind one
+  interface; a versioned schema for everything it stores, checked on read and write; corrections recorded with who
+  and why, respected by later answers; one command scoring it on a labelled case set, run with the tests; no caps,
+  measured on a large repo. It replaces the plan to move SemAtlas out as an extension (`docs/design/core-config.md`,
+  rewritten when the fixes are made).
+- Where does each other group of faults below get fixed: the core, SemAtlas, an extension, or a combination? The
+  owner asked to decide it (2026-11-23); the agent's suggestions are in `docs/reference-faults.md`. Open.
 
-From `memory-like-a-sieve/stages/core-recheck.md` (tag `reference-2026-11-20`):
-- a refusal ("...will tell you whether the tests pass") read as a claim that tests pass;
-- a detail reported lost after compaction when it sat inside a longer word with punctuation ("cache_key(user_id, page)");
-- a passing fallback test run (`pytest || unittest`, pytest missing) recorded as "did not run";
-- a general go-ahead ("Now implement it") read as approving a choice the owner had left to the agent;
-- a one-off instruction ("for this urgent sign-off...") stored as replacing a standing decision;
-- an answer given before the tool calls dropped at Stop, so a correct answer was sent back;
-- a trailing colon cut from a stored choice.
+## Faults the old system hit: the audit (2026-11-23)
+
+This section used to list seven faults from the reference's recheck "to become test examples here"; they never did,
+and the reference's faults recurred. The owner confirmed an audit: every fault recorded in the reference becomes a test
+against Sieve as it is now, before anything new is built, with nothing fixed in the same step. Done:
+
+- [x] Three readers extracted every recorded fault from the reference (`stages/link-plan.md`; the rechecks, gap notes,
+      read-back, SemAtlas outbox and status records; the stage records, CLAUDE.md, SCHEMA.md, the experiments and the
+      old tests): 306 faults, L, B and S ids.
+- [x] Four agents wrote one test per fault in `packages/core/test/reference-faults/` (218 tests, through Sieve's real
+      functions and hook entry, each naming its ids) and ran the model judgements live through Sieve's own judge and
+      reading pass, three runs per case. A test marked `it.fails` is a fault Sieve still has: each was also run
+      unmarked to show it fails on its own assertion, not on its setup. The whole suite runs: 980 tests.
+- [x] Result, in `docs/reference-faults.md`, every fault under one of eleven shared causes with its evidence: of 310
+      rows, **119 present and 12 needing a part Sieve doesn't have**, 142 absent, 30 faults of the reference's way of
+      working, 7 not applicable. Six more faults were found live while the audit ran (listed there under their
+      groups), among them the done check reading descriptions and proposals as claims of done (three times), and the
+      hold and the done check locking each other.
+- [ ] The owner decides where each group is fixed (above). Nothing is fixed until then.
+- [ ] Each fix takes its fault's `it.fails` off, with tests on other wordings and cases, as the project's rules say.
