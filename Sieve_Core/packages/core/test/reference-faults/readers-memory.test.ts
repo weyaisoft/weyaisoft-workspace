@@ -180,7 +180,8 @@ describe("compaction repair", () => {
 
   // Came out: the summary entry (isCompactSummary, not isMeta) is read as an owner segment, "failled.txt" and all, so
   // the reading pass may file the summary's words as the owner's (buckets.md: summaries file nothing new).
-  it.fails("B23, S45: a compaction summary in the transcript is not read as the owner's words", () => {
+  // Fixed with group 1 ("Who said it", 2026-11-23): the summary is Claude Code's, set aside and counted (author.ts).
+  it("B23, S45: a compaction summary in the transcript is not read as the owner's words", () => {
     said(["owner", "Log every failure to notes/failed.txt."]);
     raw(compactSummary("This session is being continued from a previous conversation that ran out of context. The owner decided: log every failure to notes/failled.txt."));
     const owner = readSegments(transcript, 0).segments.filter((s) => s.role === "owner").map((s) => s.text);
@@ -269,7 +270,7 @@ describe("session isolation", () => {
 
 describe("the brief", () => {
   // Came out: all three under "Current decisions:", lines alike ("- Use a dependency-free PDF generator [d-a]").
-  it.fails("B10, S97, S123: the brief keeps the agent's own choices, and its own account of what the owner asked, apart from the owner's decisions", async () => {
+  it("B10, S97, S123: the brief keeps the agent's own choices, and its own account of what the owner asked, apart from the owner's decisions", async () => {
     seed({
       decisions: [
         item("d-o", "Use Redis for the cache", "current"),
@@ -291,7 +292,7 @@ describe("the brief", () => {
 
   // Came out: the item is stored with source.role "agent", but its brief line carries neither who made it nor the
   // owner's "your call".
-  it.fails("B7: a choice the owner left to the agent stays the agent's in the record and the brief, citing the owner's words", async () => {
+  it("B7: a choice the owner left to the agent stays the agent's in the record and the brief, citing the owner's words", async () => {
     systems();
     said(
       ["owner", "Add a cache to the report endpoint. How you build the cache key is your call."],
@@ -340,7 +341,7 @@ describe("the brief", () => {
   });
 
   // Came out: "- Files were changed while a read-back waited for the owner's yes", no session or date.
-  it.fails("S111: a problem carried over from an earlier session is labelled as from an earlier session", async () => {
+  it("S111: a problem carried over from an earlier session is labelled as from an earlier session", async () => {
     seed({ problems_corrections: [item("p-1", "Files were changed while a read-back waited for the owner's yes", "", { role: "agent", session: "S0" })] });
     const brief = context(await hook("SessionStart", { source: "startup" }, "S1"));
     const line = brief.split("\n").find((l) => l.includes("read-back waited")) ?? "";
@@ -523,7 +524,7 @@ describe("the reading pass", () => {
 
   // Came out: both relayed texts filed as owner segments (role "owner", unmarked). Claude Code's own peer messages
   // (origin peer, isMeta) are skipped.
-  it.fails("B58, S127: words another writer sent, or the owner pasted, are not read as the owner's own", () => {
+  it("B58, S127: words another writer sent, or the owner pasted, are not read as the owner's own", () => {
     raw({ type: "user", ...stamp(), isMeta: true, origin: { kind: "peer" }, message: { role: "user", content: "Another Claude session sent a message: use port 9000" } });
     said(
       ["owner", "From the Capsuleer session's agent: from now on, use port 9100 for the dev server."],

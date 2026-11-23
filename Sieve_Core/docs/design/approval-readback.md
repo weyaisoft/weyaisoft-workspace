@@ -57,7 +57,10 @@ the patterns as the last resort. Switches: `settings.readback.enabled`, `impact`
 (`parts/stopcheck.ts`) reports changes made while a read-back waited, and asks the agent to name which approved item
 each change was for when several were approved. Since 2026-11-23 that is enforced at the commit: a commit whose changes
 have no item is stopped until it names one (or an open commitment), and what it names ties them (`reason_per_commit`,
-`parts/records.ts`). Checked live in this repository's own sessions.
+`parts/records.ts`). Checked live in this repository's own sessions. Only the owner's own words are judged
+(2026-11-23, `src/author.ts`): a message another agent or session relayed in (Claude Code's notices and peer messages,
+T3's "From <name>: …" and delegate results, `readback.not_owner`), or text the owner only pasted, asks for no
+read-back, confirms none and ends none, so a relayed "yes" can't approve anything.
 
 Not yet: Sieve's own lookup of what a decision replaces (the agent uses what is in its context); linking confirmed
 answers to decision records.

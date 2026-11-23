@@ -44,7 +44,9 @@ export {
 export { layersOf } from "./examples.js";
 export { sessionFolder, stateRoot } from "./state.js";
 export { startedDirectly } from "./entry.js";
-export { loadBucket, type BucketItem } from "./reading.js";
+export { loadBucket, readSegments, type BucketItem, type Segment, type Segments } from "./reading.js";
+export { AUTHOR_LABEL, authorOf, type Author } from "./author.js";
+export { unrecognisedEntries } from "./check.js";
 export { findChanges, itemLabel, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";
 export { addCommitment, baseline, changesScope, checkRecords, commitScope, prCommits, reportLines, ruleOn, tieOld, type Report, type Scope } from "./parts/records.js";
 export { codeFor, loadMap, locate, type AtlasMap, type ChangeUnit, type Entry as AtlasEntry, type Where } from "./atlas/map.js";

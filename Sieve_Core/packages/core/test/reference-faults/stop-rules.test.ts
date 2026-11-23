@@ -942,7 +942,7 @@ describe("reading the transcript", () => {
 
   // Came out: readSegments returned only { segments, next }: the made-up kind's words were dropped with no count or
   // report of an unrecognised kind.
-  fails("S1: newer kinds are read or set aside, and an unknown kind is counted as unrecognised, never dropped silently", () => {
+  it("S1: newer kinds are read or set aside, and an unknown kind is counted as unrecognised, never dropped silently", () => {
     const path = file([
       { type: "user", uuid: "u1", message: { role: "user", content: "add the cache" } },
       { type: "session-owner", uuid: "u2", owner: "x" },

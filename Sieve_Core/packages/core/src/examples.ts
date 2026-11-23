@@ -3,6 +3,7 @@
  * "Testing it"). This runs them all over the merged layers, so a change in any layer shows at once what it breaks,
  * including a change that breaks the core's own examples. `sieve test` prints the result.
  */
+import { knownKind, type KindsList } from "./author.js";
 import type { Config, Pattern, ReadOnlyList, ReadOnlyPowerShellList } from "./config.js";
 import { readOnly, readOnlyPowerShell } from "./parts/readback.js";
 
@@ -20,6 +21,8 @@ const LIST_CHECKS: Record<string, (list: never, item: string, lists: Config["rul
   // PowerShell runs the programs, git and gh commands of readback.read_only as well, so its check reads both lists.
   "readback.read_only_powershell": (list: ReadOnlyPowerShellList, command: string, lists) =>
     readOnlyPowerShell(command, list, lists["readback.read_only"]),
+  // The transcript entry kinds the reader knows (author.ts): a kind passes when it is listed.
+  "transcript.kinds": (list: KindsList, kind: string) => knownKind(list, kind),
 };
 
 export function layersOf(config: Config, prefix: string): string[] {
