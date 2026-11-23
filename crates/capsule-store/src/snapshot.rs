@@ -191,7 +191,8 @@ pub fn call(request: &Value) -> Result<Outcome, String> {
     let unit = |r: Result<(), String>| r.map(|_| Value::Null);
     let outcome: Result<Value, String> = match op {
         // Writes: each refusal leaves the function to throw, which keeps nothing.
-        "apply_change_set" => apply_change_set(s, &arg::<String>(args, "name")?, &arg::<String>(args, "change_set")?, &mut NoMeter).map(|_| Value::Null),
+        // Its outcome (the report, and for a catalogue step what it widened and moved), which the refresh prints.
+        "apply_change_set" => apply_change_set(s, &arg::<String>(args, "name")?, &arg::<String>(args, "change_set")?, &mut NoMeter).map(Value::String),
         "apply_command" => apply_command(s, &arg::<String>(args, "name")?, &arg::<String>(args, "change_set")?, &arg::<String>(args, "profile")?,
             &arg::<String>(args, "requests")?, &mut NoMeter).map(|_| Value::Null),
         // The maker undoing: a person by profile, or an agent (maker "agent") by its id in profile.

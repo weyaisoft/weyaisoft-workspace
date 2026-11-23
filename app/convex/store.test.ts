@@ -160,7 +160,9 @@ test('an edit, an undo, a command, its settling and live state keep exactly the 
 test('a refused change set, command or undo keeps nothing, and the refusal names the store\'s reason', async () => {
   const t = await loaded()
   const edit = await widthChange(t, 'owner', 1111)
-  await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
+  // A kept set gives the store's outcome, its checker's report, which the refresh prints for a catalogue step.
+  const outcome = await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
+  expect(JSON.parse(outcome)).toMatchObject({ refusals: [] })
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   const before = await rowsOf(t)
   const stale = await widthChange(t, 'owner', 1222, 0)
