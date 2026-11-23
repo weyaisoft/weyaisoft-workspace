@@ -463,6 +463,14 @@
             built API: evidence 42 runs, 16 failed, 10 unreadable, 1 shown as claimed; end-of-turn checks start at 0
             (counted from this change on); guards 0 stops, true (no session here has a `guards.json` yet). 30 ms.
             Not done: `sieve extensions` in the CLI doesn't print them; numbers are totals, not per day or per session.
+      - [x] 5. The slot widened (owner approved, 2026-11-23, item 3 of the meaning-search plan). `extension.json`
+            `commands` adds CLI words (`sieve <word> ...` runs the function in the code's `commands` while the extension
+            is on; `sieve extensions` lists them); `answers` names the questions it answers, its own (named after it,
+            for other parts to ask with `askExtensions`) or the core's (`CORE_QUESTIONS`). The first core question is
+            the reading pass's `reading.filed`: after filing, the new items are offered to the extensions, and an
+            answer saying which earlier items one may be the same as is kept on it as `related`, labelled with the
+            extension (a guess, never a replacement; only between items that exist). One that fails changes nothing.
+            Tests: extensions (3), reading (1), CLI (1).
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

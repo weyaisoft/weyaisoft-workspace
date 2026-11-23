@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkConfig, explainConfig } from "../src/check.js";
 import { layers, loadConfig } from "../src/config.js";
-import { eventParts, extensionMetrics, findExtensions, writeExtensionSwitch } from "../src/extensions.js";
+import { askExtensions, eventParts, extensionCommand, extensionMetrics, findExtensions, writeExtensionSwitch } from "../src/extensions.js";
 import { handle } from "../src/hook.js";
 import { installHooks, plannedHooks } from "../src/install.js";
 import { layersOf } from "../src/examples.js";
@@ -232,6 +232,53 @@ describe("the extension slot", () => {
     expect((await extensionMetrics(loadConfig(project, env), "STATE")).demo).toEqual({ metrics: [{ name: "fine", value: 1 }], problem: expect.stringMatching(/bad/) });
     demo({ metrics: "other.counts" });
     expect(findExtensions(project, env).find((e) => e.name === "demo")?.problems.join("\n")).toMatch(/other\.counts.*must start with "demo\."/);
+  });
+
+  // The slot widened (2026-11-23, item 3 of the approved plan): an extension can add CLI commands, answer questions
+  // other parts ask by name, and answer the core's own questions, the first being the reading pass's "reading.filed".
+  it("runs a switched-on extension's own command, and none while it is off", async () => {
+    const code = [
+      "export const parts = { 'demo.note': {}, 'demo.guard': {}, 'demo.sub': {} };",
+      "export const commands = { 'demo.find': (args, ctx) => { ctx.print(`found ${args.join(' ')} in ${ctx.root}`); return 0; } };",
+    ].join("\n");
+    ext = join(project, "ext-cmd");
+    demo({ commands: { find: "demo.find" } }, code);
+    repoFile("settings.json", { extensions: { demo: { enabled: false, path: ext } } });
+    expect(await extensionCommand(loadConfig(project, env), "find")).toBeNull();
+    on();
+    expect(checkConfig(project, env).problems).toEqual([]);
+    const lines: string[] = [];
+    const cmd = await extensionCommand(loadConfig(project, env), "find");
+    expect(cmd?.extension).toBe("demo");
+    expect(await cmd!.run(["the", "cache"], { project, root: "STATE", config: loadConfig(project, env), print: (l) => lines.push(l) })).toBe(0);
+    expect(lines).toEqual(["found the cache in STATE"]);
+  });
+
+  it("asks every switched-on extension that answers a question, and keeps one's failure from the rest", async () => {
+    const code = [
+      "export const parts = { 'demo.note': {}, 'demo.guard': {}, 'demo.sub': {} };",
+      "export const answers = { 'reading.filed': (c, root, input) => input.items.map((i) => ({ id: i.id, related: [{ id: 'd-old', why: 'same words' }] })) };",
+    ].join("\n");
+    ext = join(project, "ext-ask");
+    demo({ answers: ["reading.filed"] }, code);
+    on();
+    expect(checkConfig(project, env).problems).toEqual([]);
+    const got = await askExtensions(loadConfig(project, env), "STATE", "reading.filed", { items: [{ id: "d-new" }] });
+    expect(got).toEqual([{ extension: "demo", answer: [{ id: "d-new", related: [{ id: "d-old", why: "same words" }] }] }]);
+    expect(await askExtensions(loadConfig(project, env), "STATE", "nobody.asks", {})).toEqual([]);
+    ext = join(project, "ext-ask-2");
+    demo({ answers: ["reading.filed"] }, "export const parts = {};\nexport const answers = { 'reading.filed': () => { throw new Error('broken'); } };\n");
+    on();
+    expect((await askExtensions(loadConfig(project, env), "STATE", "reading.filed", {}))[0]?.problem).toMatch(/broken/);
+  });
+
+  it("checks that commands and answers are named after the extension, or are the core's questions", () => {
+    demo({ commands: { find: "other.find" }, answers: ["other.search", "reading.filed", "demo.search"] });
+    on();
+    const problems = findExtensions(project, env).find((e) => e.name === "demo")?.problems.join("\n") ?? "";
+    expect(problems).toMatch(/other\.find.*must start with "demo\."/);
+    expect(problems).toMatch(/other\.search/);
+    expect(problems).not.toMatch(/answer "reading\.filed"|answer "demo\.search"/);
   });
 
   it("lists the extensions it knows, on or off, with where each was switched", () => {

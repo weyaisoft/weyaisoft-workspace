@@ -4,11 +4,18 @@ export { runExamples, type ExampleResult } from "./examples.js";
 export { checkConfig, explainConfig, type CheckResult, type ExplainLine } from "./check.js";
 export { handle, type HookContext, type HookInput, type HookOutput, type Part } from "./hook.js";
 export {
+  askExtensions,
+  CORE_QUESTIONS,
   eventParts,
+  extensionCommand,
+  extensionCommands,
   extensionMetrics,
   findExtensions,
   SHIPPED_EXTENSIONS,
   writeExtensionSwitch,
+  type AnswerPart,
+  type CommandContext,
+  type CommandPart,
   type Extension,
   type Manifest,
   type Metric,

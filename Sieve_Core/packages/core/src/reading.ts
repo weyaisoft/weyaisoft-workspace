@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, closeSync, mkdirSync, openSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "./config.js";
+import { askExtensions } from "./extensions.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
 import { approvedList } from "./parts/changes.js";
 import { itemId, type ReadbackState } from "./parts/readback.js";
@@ -58,6 +59,8 @@ export interface BucketItem {
   history: { at: string; status: string; session: string; quote?: string }[];
   /** The confirmed read-back items it carries out (its words are that item's), by their lasting ids (readback.itemId). */
   readback_items?: { id: string; readback_at: string; number: number }[];
+  /** Earlier items an extension says it may be the same as ("reading.filed"): a guess, labelled with who said it. */
+  related?: { id: string; why: string; by: string }[];
 }
 
 type Content = string | { type?: string; text?: string }[];
@@ -270,6 +273,24 @@ export async function readingPass(
   }
   function loadBucketCached(key: string): BucketItem[] {
     return items(key);
+  }
+  // The extensions answering "reading.filed" say which earlier items a new one may be the same as: kept as a labelled
+  // guess on the item (never a replacement), and only between items that exist. One that fails changes nothing.
+  const fresh = [...changed.values()].flat().filter((i) => i.history.length === 1 && i.history[0]!.at === now && i.source.at === now);
+  if (fresh.length) {
+    const all = new Map(READ_BUCKETS.flatMap((b) => items(b)).map((i) => [i.id, i]));
+    const said = await askExtensions(config, root, "reading.filed", { session, items: fresh.map((i) => ({ id: i.id, text: i.text, quote: i.quote })) });
+    for (const { extension, answer } of said) {
+      if (!Array.isArray(answer)) continue;
+      for (const a of answer as { id?: unknown; related?: unknown }[]) {
+        const item = typeof a?.id === "string" ? fresh.find((i) => i.id === a.id) : undefined;
+        if (!item || !Array.isArray(a.related)) continue;
+        for (const r of a.related as { id?: unknown; why?: unknown }[]) {
+          if (typeof r?.id !== "string" || r.id === item.id || !all.has(r.id)) continue;
+          item.related = [...(item.related ?? []), { id: r.id, why: typeof r.why === "string" ? r.why : "", by: extension }];
+        }
+      }
+    }
   }
   for (const [key, list] of changed) if (list.length || filed || updated) save(bucketFile(root, key), { items: list });
   const state = typeof answer.current_state === "string" ? answer.current_state.trim() : "";
