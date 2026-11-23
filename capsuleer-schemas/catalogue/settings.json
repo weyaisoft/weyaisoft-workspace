@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 15,
+ "version": 16,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -19,7 +19,7 @@
    "label_key": "setting.logic.wait_timeout_ms.label",
    "since": 1,
    "help_key": "setting.logic.wait_timeout_ms.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.wait_timeout_ms.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.wait_timeout_ms.evidence" } }
   },
   {
    "id": "logic.effect_timeout_ms",
@@ -38,7 +38,7 @@
    "label_key": "setting.logic.effect_timeout_ms.label",
    "since": 1,
    "help_key": "setting.logic.effect_timeout_ms.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.effect_timeout_ms.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.effect_timeout_ms.evidence" } }
   },
   {
    "id": "logic.call_timeout_ms",
@@ -57,7 +57,7 @@
    "label_key": "setting.logic.call_timeout_ms.label",
    "since": 1,
    "help_key": "setting.logic.call_timeout_ms.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.call_timeout_ms.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.call_timeout_ms.evidence" } }
   },
   {
    "id": "logic.queue_length",
@@ -65,10 +65,10 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 4096,
+    "max": 2940,
     "unit": "count"
    },
-   "default": 64,
+   "default": 873,
    "scopes": [
     "system",
     "shared"
@@ -76,7 +76,7 @@
    "label_key": "setting.logic.queue_length.label",
    "since": 1,
    "help_key": "setting.logic.queue_length.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.queue_length.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.queue_length.evidence" } }
   },
   {
    "id": "logic.step_budget",
@@ -84,10 +84,10 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 1000000,
+    "max": 198568,
     "unit": "count"
    },
-   "default": 10000,
+   "default": 19856,
    "scopes": [
     "system",
     "shared"
@@ -95,7 +95,7 @@
    "label_key": "setting.logic.step_budget.label",
    "since": 1,
    "help_key": "setting.logic.step_budget.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.step_budget.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.step_budget.evidence" } }
   },
   {
    "id": "logic.time_budget_ms",
@@ -103,7 +103,7 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 60000,
+    "max": 10000,
     "unit": "ms"
    },
    "default": 1000,
@@ -114,7 +114,7 @@
    "label_key": "setting.logic.time_budget_ms.label",
    "since": 1,
    "help_key": "setting.logic.time_budget_ms.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.time_budget_ms.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.time_budget_ms.evidence" } }
   },
   {
    "id": "logic.memory_bytes",
@@ -122,10 +122,10 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 268435456,
+    "max": 79906987,
     "unit": "count"
    },
-   "default": 16777216,
+   "default": 4994186,
    "scopes": [
     "system",
     "shared"
@@ -133,7 +133,7 @@
    "label_key": "setting.logic.memory_bytes.label",
    "since": 1,
    "help_key": "setting.logic.memory_bytes.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.memory_bytes.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.memory_bytes.evidence" } }
   },
   {
    "id": "logic.value_bytes",
@@ -141,10 +141,10 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 16777216,
+    "max": 39953648,
     "unit": "count"
    },
-   "default": 1048576,
+   "default": 2497103,
    "scopes": [
     "system",
     "shared"
@@ -152,7 +152,7 @@
    "label_key": "setting.logic.value_bytes.label",
    "since": 1,
    "help_key": "setting.logic.value_bytes.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.value_bytes.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.value_bytes.evidence" } }
   },
   {
    "id": "logic.chain_steps",
@@ -160,10 +160,10 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 10000000,
+    "max": 198568,
     "unit": "count"
    },
-   "default": 100000,
+   "default": 19856,
    "scopes": [
     "system",
     "shared"
@@ -171,7 +171,7 @@
    "label_key": "setting.logic.chain_steps.label",
    "since": 1,
    "help_key": "setting.logic.chain_steps.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.chain_steps.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.chain_steps.evidence" } }
   },
   {
    "id": "logic.chain_length",
@@ -179,10 +179,10 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 1024,
+    "max": 66189,
     "unit": "count"
    },
-   "default": 64,
+   "default": 6618,
    "scopes": [
     "system",
     "shared"
@@ -190,7 +190,7 @@
    "label_key": "setting.logic.chain_length.label",
    "since": 1,
    "help_key": "setting.logic.chain_length.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.chain_length.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.chain_length.evidence" } }
   },
   {
    "id": "logic.min_period_ms",
@@ -208,7 +208,7 @@
    "label_key": "setting.logic.min_period_ms.label",
    "since": 1,
    "help_key": "setting.logic.min_period_ms.help",
-   "limit": { "section": "runs", "evidence": { "kind": "unproven", "measure_key": "setting.logic.min_period_ms.measure" } }
+   "limit": { "section": "runs", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.min_period_ms.evidence" } }
   },
   {
    "id": "logic.queue_policy",
@@ -2436,17 +2436,17 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 5000,
+    "max": 2383,
     "unit": "count"
    },
-   "default": 500,
+   "default": 804,
    "scopes": [
     "system"
    ],
    "label_key": "setting.logic.max_nodes.label",
    "since": 1,
    "help_key": "setting.logic.max_nodes.help",
-   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_nodes.measure" } }
+   "limit": { "section": "program_size", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.max_nodes.evidence" } }
   },
   {
    "id": "logic.max_depth",
@@ -2454,7 +2454,7 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 16,
+    "max": 64,
     "unit": "count"
    },
    "default": 4,
@@ -2464,7 +2464,7 @@
    "label_key": "setting.logic.max_depth.label",
    "since": 1,
    "help_key": "setting.logic.max_depth.help",
-   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_depth.measure" } }
+   "limit": { "section": "program_size", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.max_depth.evidence" } }
   },
   {
    "id": "logic.max_fan_in",
@@ -2472,7 +2472,7 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 256,
+    "max": 512,
     "unit": "count"
    },
    "default": 32,
@@ -2482,7 +2482,7 @@
    "label_key": "setting.logic.max_fan_in.label",
    "since": 1,
    "help_key": "setting.logic.max_fan_in.help",
-   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_fan_in.measure" } }
+   "limit": { "section": "program_size", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.max_fan_in.evidence" } }
   },
   {
    "id": "logic.max_fan_out",
@@ -2490,7 +2490,7 @@
    "value_type": {
     "kind": "int",
     "min": 1,
-    "max": 256,
+    "max": 512,
     "unit": "count"
    },
    "default": 32,
@@ -2500,7 +2500,7 @@
    "label_key": "setting.logic.max_fan_out.label",
    "since": 1,
    "help_key": "setting.logic.max_fan_out.help",
-   "limit": { "section": "program_size", "evidence": { "kind": "unproven", "measure_key": "setting.logic.max_fan_out.measure" } }
+   "limit": { "section": "program_size", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.logic.max_fan_out.evidence" } }
   },
   {
    "id": "settings.cog_visible",
@@ -2705,46 +2705,46 @@
   {
    "id": "data.list_items",
    "group": "data",
-   "value_type": { "kind": "int", "min": 1, "max": 249999, "unit": "count" },
-   "default": 2499,
+   "value_type": { "kind": "int", "min": 1, "max": 49641, "unit": "count" },
+   "default": 4963,
    "scopes": ["system"],
    "label_key": "setting.data.list_items.label",
    "help_key": "setting.data.list_items.help",
    "since": 15,
-   "limit": { "section": "data_sizes", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/list-measurements.md", "checked": "2026-11-21", "note_key": "setting.data.list_items.evidence" } }
+   "limit": { "section": "data_sizes", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.data.list_items.evidence" } }
   },
   {
    "id": "data.text_bytes",
    "group": "data",
-   "value_type": { "kind": "int", "min": 1, "max": 16384, "unit": "count" },
-   "default": 16384,
+   "value_type": { "kind": "int", "min": 1, "max": 39953648, "unit": "count" },
+   "default": 2497103,
    "scopes": ["system"],
    "label_key": "setting.data.text_bytes.label",
    "help_key": "setting.data.text_bytes.help",
    "since": 15,
-   "limit": { "section": "data_sizes", "evidence": { "kind": "unproven", "measure_key": "setting.data.text_bytes.measure" } }
+   "limit": { "section": "data_sizes", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.data.text_bytes.evidence" } }
   },
   {
    "id": "data.file_bytes",
    "group": "data",
-   "value_type": { "kind": "int", "min": 1, "max": 1048576, "unit": "count" },
-   "default": 1048576,
+   "value_type": { "kind": "int", "min": 1, "max": 16777216, "unit": "count" },
+   "default": 1120748,
    "scopes": ["system"],
    "label_key": "setting.data.file_bytes.label",
    "help_key": "setting.data.file_bytes.help",
    "since": 15,
-   "limit": { "section": "data_sizes", "evidence": { "kind": "unproven", "measure_key": "setting.data.file_bytes.measure" } }
+   "limit": { "section": "data_sizes", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.data.file_bytes.evidence" } }
   },
   {
    "id": "data.folder_files",
    "group": "data",
-   "value_type": { "kind": "int", "min": 1, "max": 1000, "unit": "count" },
-   "default": 1000,
+   "value_type": { "kind": "int", "min": 1, "max": 43487, "unit": "count" },
+   "default": 2717,
    "scopes": ["system"],
    "label_key": "setting.data.folder_files.label",
    "help_key": "setting.data.folder_files.help",
    "since": 15,
-   "limit": { "section": "data_sizes", "evidence": { "kind": "unproven", "measure_key": "setting.data.folder_files.measure" } }
+   "limit": { "section": "data_sizes", "evidence": { "kind": "measured", "ref": "evidence/BRN-0161/budget-measurements.md", "checked": "2026-11-23", "note_key": "setting.data.folder_files.evidence" } }
   }
  ]
 }

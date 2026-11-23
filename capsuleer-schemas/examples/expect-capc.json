@@ -117,7 +117,7 @@
  "catalogue-version-no-migration.json": {
   "code": "E_CATALOGUE_MIGRATION",
   "path": ".version",
-  "message": "setting catalogue is at version 16 but has no migration from 15 to 16"
+  "message": "setting catalogue is at version 17 but has no migration from 16 to 17"
  },
  "change-set-bad-capsule.json": {
   "code": "R_UNKNOWN_NAME",
@@ -132,7 +132,7 @@
  "change-set-catalogue-add-since.json": {
   "code": "R_CATALOGUE_ADD_SINCE",
   "path": ".catalogues[0].add[0]",
-  "message": "setting appearance.badge is since 1, not the new version 16"
+  "message": "setting appearance.badge is since 1, not the new version 17"
  },
  "change-set-catalogue-core.json": {
   "code": "R_CATALOGUE_CORE",
@@ -142,12 +142,12 @@
  "change-set-catalogue-migration-held.json": {
   "code": "R_CATALOGUE_MIGRATION_HELD",
   "path": ".catalogues[0].migration",
-  "message": "the world already holds the setting catalogue's migration from 14 to 15"
+  "message": "the world already holds the setting catalogue's migration from 15 to 16"
  },
  "change-set-catalogue-migration-step.json": {
   "code": "R_CATALOGUE_MIGRATION_STEP",
   "path": ".catalogues[0].migration",
-  "message": "the migration must move the setting catalogue from 15 to 16"
+  "message": "the migration must move the setting catalogue from 16 to 17"
  },
  "change-set-catalogue-migration-target.json": {
   "code": "R_UNKNOWN_NAME",
@@ -157,7 +157,7 @@
  "change-set-catalogue-new.json": {
   "code": "R_CATALOGUE_NEW",
   "path": ".catalogues[0]",
-  "message": "there is no new setting catalogue; replaces_version must name the held version 15"
+  "message": "there is no new setting catalogue; replaces_version must name the held version 16"
  },
  "change-set-catalogue-revise-group.json": {
   "code": "R_CATALOGUE_REVISE_GROUP",
@@ -182,7 +182,7 @@
  "change-set-catalogue-stale.json": {
   "code": "R_CATALOGUE_REPLACES_VERSION",
   "path": ".catalogues[0].replaces_version",
-  "message": "setting catalogue replaces version 16, held version 15"
+  "message": "setting catalogue replaces version 17, held version 16"
  },
  "change-set-catalogue-twice.json": {
   "code": "R_CATALOGUE_TWICE",
@@ -197,7 +197,7 @@
  "change-set-catalogue-version-skip.json": {
   "code": "R_CATALOGUE_NEXT_VERSION",
   "path": ".catalogues[0].version",
-  "message": "setting catalogue has version 17, expected 16"
+  "message": "setting catalogue has version 18, expected 17"
  },
  "change-set-component-unraised.json": {
   "code": "R_COMPONENT_UNRAISED",
@@ -372,7 +372,7 @@
  "codes-catalogue-no-migration.json": {
   "code": "R_CATALOGUE_MIGRATION_MISSING",
   "path": ".catalogues[0]",
-  "message": "the setting catalogue's step from 15 to 16 needs a migration, and the world holds none"
+  "message": "the setting catalogue's step from 16 to 17 needs a migration, and the world holds none"
  },
  "codes-delete-wrong-revision.json": {
   "code": "R_DELETE_REVISION",
@@ -1682,7 +1682,7 @@
  "migration-gap.json": {
   "code": "E_MIGRATION_GAP",
   "path": ".from_version",
-  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 15"
+  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 16"
  },
  "migration-step.json": {
   "code": "E_MIGRATION_STEP",
@@ -2397,32 +2397,32 @@
  "run-chain-length-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.chain_length",
-  "message": "integer outside declared bounds: 1025 is outside 1..1024"
+  "message": "integer outside declared bounds: 66190 is outside 1..66189"
  },
  "run-chain-length-low.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.chain_length",
-  "message": "integer outside declared bounds: 0 is outside 1..1024"
+  "message": "integer outside declared bounds: 0 is outside 1..66189"
  },
  "run-chain-steps-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.chain_steps",
-  "message": "integer outside declared bounds: 10000001 is outside 1..10000000"
+  "message": "integer outside declared bounds: 198569 is outside 1..198568"
  },
  "run-chain-steps-low.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.chain_steps",
-  "message": "integer outside declared bounds: 0 is outside 1..10000000"
+  "message": "integer outside declared bounds: 0 is outside 1..198568"
  },
  "run-memory-bytes-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.memory_bytes",
-  "message": "integer outside declared bounds: 268435457 is outside 1..268435456"
+  "message": "integer outside declared bounds: 79906988 is outside 1..79906987"
  },
  "run-memory-bytes-low.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.memory_bytes",
-  "message": "integer outside declared bounds: 0 is outside 1..268435456"
+  "message": "integer outside declared bounds: 0 is outside 1..79906987"
  },
  "run-p-timer-period.json": {
   "code": "L_PERIOD",
@@ -2467,12 +2467,12 @@
  "run-queue-length-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.queue_length",
-  "message": "integer outside declared bounds: 4097 is outside 0..4096"
+  "message": "integer outside declared bounds: 2941 is outside 0..2940"
  },
  "run-queue-length-low.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.queue_length",
-  "message": "integer outside declared bounds: -1 is outside 0..4096"
+  "message": "integer outside declared bounds: -1 is outside 0..2940"
  },
  "run-queue-policy.json": {
   "code": "T_VALUE",
@@ -2507,12 +2507,12 @@
  "run-step-budget-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.step_budget",
-  "message": "integer outside declared bounds: 1000001 is outside 1..1000000"
+  "message": "integer outside declared bounds: 198569 is outside 1..198568"
  },
  "run-step-budget-low.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.step_budget",
-  "message": "integer outside declared bounds: 0 is outside 1..1000000"
+  "message": "integer outside declared bounds: 0 is outside 1..198568"
  },
  "run-step-worst-case.json": {
   "code": "L_STEP_BUDGET",
@@ -2527,12 +2527,12 @@
  "run-time-budget-ms-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.time_budget_ms",
-  "message": "integer outside declared bounds: 60001 is outside 1..60000"
+  "message": "integer outside declared bounds: 10001 is outside 1..10000"
  },
  "run-time-budget-ms-low.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.time_budget_ms",
-  "message": "integer outside declared bounds: 0 is outside 1..60000"
+  "message": "integer outside declared bounds: 0 is outside 1..10000"
  },
  "run-use-depth.json": {
   "code": "L_DEPTH_LIMIT",
@@ -2542,12 +2542,12 @@
  "run-value-bytes-high.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.value_bytes",
-  "message": "integer outside declared bounds: 16777217 is outside 1..16777216"
+  "message": "integer outside declared bounds: 39953649 is outside 1..39953648"
  },
  "run-value-bytes-low.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.values.logic.value_bytes",
-  "message": "integer outside declared bounds: 0 is outside 1..16777216"
+  "message": "integer outside declared bounds: 0 is outside 1..39953648"
  },
  "run-wait-kind.json": {
   "code": "L_WAIT_KIND",

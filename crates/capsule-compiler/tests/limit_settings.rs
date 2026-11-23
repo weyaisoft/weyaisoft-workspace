@@ -88,14 +88,14 @@ fn a_second_platform_settings_is_refused() {
 
 #[test]
 fn a_list_or_text_declared_above_the_worlds_limit_is_refused_naming_it() {
-    // Passes: at the limit's default (2,499 items, 16,384 bytes), and naming the limit itself.
-    for vt in [list(json!(2499)), list(json!({"limit":"data.list_items"})), text(json!(16384)), text(json!({"limit":"logic.value_bytes"}))] {
+    // Passes: at the limit's default (4,963 items, 2,497,103 bytes), and naming the limit itself.
+    for vt in [list(json!(4963)), list(json!({"limit":"data.list_items"})), text(json!(2497103)), text(json!({"limit":"logic.value_bytes"}))] {
         let report = check(&docs(), &[change(vec![declaring(vt.clone())])]);
         assert!(report.accepted(), "{vt}: {:?}", reasons(&report));
     }
     // Refused: one past it, naming the limit and its value in this world.
-    for (vt, field, limit, most) in [(list(json!(2500)), "max_items", "data.list_items", "2499"),
-                                     (text(json!(16385)), "max_bytes", "data.text_bytes", "16384")] {
+    for (vt, field, limit, most) in [(list(json!(4964)), "max_items", "data.list_items", "4963"),
+                                     (text(json!(2497104)), "max_bytes", "data.text_bytes", "2497103")] {
         let report = check(&docs(), &[change(vec![declaring(vt)])]);
         let refusal = refused_at(&report, "T_LIMIT", "tx.idea", &format!(".state_fields.picks.{field}"));
         assert!(refusal.message.contains(limit) && refusal.message.contains(most), "{}", refusal.message);
@@ -118,14 +118,14 @@ fn a_use_each_over_more_items_than_the_list_limit_is_refused() {
     };
     assert!(each(4).accepted(), "{:?}", reasons(&each(4)));
     // Past data.list_items, which the schema's removed ceiling of 1,024 no longer stands in for, it is refused naming it.
-    let report = each(2500);
+    let report = each(4964);
     let refusal = refused_at(&report, "T_LIMIT", "typeops.p.each", ".logic.op.max_items");
-    assert!(refusal.message.contains("data.list_items, which is 2499"), "{}", refusal.message);
+    assert!(refusal.message.contains("data.list_items, which is 4963"), "{}", refusal.message);
 }
 
 #[test]
 fn catalogue_15_marks_the_limits_with_their_section_and_evidence() {
-    let catalogue = read("catalogue/settings.json");
+    let catalogue = read("catalogue/releases/settings-15.json");
     let settings = catalogue["settings"].as_array().unwrap();
     let limits: Vec<&Value> = settings.iter().filter(|s| s["limit"].is_object()).collect();
     assert_eq!(limits.len(), 19, "15 run budgets and 4 data limits");
@@ -145,5 +145,37 @@ fn catalogue_15_marks_the_limits_with_their_section_and_evidence() {
         let before = old["settings"].as_array().unwrap().iter().find(|s| s["id"] == d["id"]).unwrap();
         assert_eq!((&d["value_type"], &d["default"], &d["scopes"]), (&before["value_type"], &before["default"], &before["scopes"]));
         assert_eq!(d["limit"]["evidence"]["kind"], "unproven");
+    }
+}
+
+/// REQ-0010 point 6 step 6: catalogue 16 sets each limit from evidence/BRN-0161/budget-measurements.md under Rule B (the
+/// owner's choice, 23 Nov 2026), its default and ceiling the Rule B column; data.list_items moves with logic.step_budget
+/// under its own rule; the timeouts and the shortest period keep their ranges. Each minimum is catalogue 15's.
+#[test]
+fn catalogue_16_sets_every_limit_from_its_measurement() {
+    let catalogue = read("catalogue/settings.json");
+    assert_eq!(catalogue["version"], 16);
+    let before = read("catalogue/releases/settings-15.json");
+    let get = |c: &Value, id: &str| c["settings"].as_array().unwrap().iter().find(|s| s["id"] == id).unwrap().clone();
+    let rule_b: [(&str, Option<(i64, i64)>); 19] = [
+        ("logic.time_budget_ms", Some((1000, 10000))), ("logic.step_budget", Some((19856, 198568))),
+        ("logic.chain_steps", Some((19856, 198568))), ("logic.chain_length", Some((6618, 66189))),
+        ("logic.queue_length", Some((873, 2940))), ("logic.memory_bytes", Some((4994186, 79906987))),
+        ("logic.value_bytes", Some((2497103, 39953648))), ("logic.max_nodes", Some((804, 2383))),
+        ("logic.max_depth", Some((4, 64))), ("logic.max_fan_in", Some((32, 512))), ("logic.max_fan_out", Some((32, 512))),
+        ("data.text_bytes", Some((2497103, 39953648))), ("data.file_bytes", Some((1120748, 16777216))),
+        ("data.folder_files", Some((2717, 43487))), ("data.list_items", Some((4963, 49641))),
+        ("logic.min_period_ms", None), ("logic.wait_timeout_ms", None), ("logic.effect_timeout_ms", None), ("logic.call_timeout_ms", None),
+    ];
+    let limits = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["limit"].is_object()).count();
+    assert_eq!(limits, rule_b.len());
+    for (id, range) in rule_b {
+        let (now, was) = (get(&catalogue, id), get(&before, id));
+        let (default, most) = range.unwrap_or((was["default"].as_i64().unwrap(), was["value_type"]["max"].as_i64().unwrap()));
+        assert_eq!((now["default"].as_i64(), now["value_type"]["max"].as_i64()), (Some(default), Some(most)), "{id}");
+        assert_eq!(now["value_type"]["min"], was["value_type"]["min"], "{id}");
+        assert_eq!(now["limit"]["evidence"], json!({"kind":"measured","ref":"evidence/BRN-0161/budget-measurements.md",
+            "checked":"2026-11-23","note_key":format!("setting.{id}.evidence")}), "{id}");
+        assert!(read("catalogue/text.en-GB.json")["entries"][format!("setting.{id}.evidence")].is_string(), "{id}");
     }
 }

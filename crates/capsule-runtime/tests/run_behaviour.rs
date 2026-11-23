@@ -34,7 +34,7 @@ fn notify(docs: &[(String, Json)], id: &str, undo: Option<&str>) -> Json {
 /// go, tell (a notice whose undo is another), hold (the wait under test, whose catch-all exit ends the run), then,
 /// for a script that writes, keep (sets done to what seen held), then end. `op` is the script op.
 fn image(op: Json, hold: Json, writes: bool) -> Image {
-    image_timed(op, hold, writes, 60_000)
+    image_timed(op, hold, writes, 10_000)
 }
 /// The same, with the script's logic.time_budget_ms at `time_budget`.
 fn image_timed(op: Json, hold: Json, writes: bool, time_budget: u64) -> Image {

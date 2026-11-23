@@ -85,10 +85,10 @@ fn refused(store: &mut MemoryStore, setting: &str, value: Value, reasons: &[&str
 #[test]
 fn a_world_value_outside_its_range_is_refused_with_the_range() {
     let mut store = loaded();
-    refused(&mut store, "data.list_items", json!(250000), &["T_VALUE platform.settings", "250000 is outside 1..249999"]);
-    refused(&mut store, "logic.step_budget", json!(0), &["T_VALUE platform.settings", "0 is outside 1..1000000"]);
-    set_limit(&mut store, "data.list_items", json!(249999)).unwrap();
-    assert_eq!(capsule(&store, "platform.settings")["values"]["data.list_items"], 249999);
+    refused(&mut store, "data.list_items", json!(49642), &["T_VALUE platform.settings", "49642 is outside 1..49641"]);
+    refused(&mut store, "logic.step_budget", json!(0), &["T_VALUE platform.settings", "0 is outside 1..198568"]);
+    set_limit(&mut store, "data.list_items", json!(49641)).unwrap();
+    assert_eq!(capsule(&store, "platform.settings")["values"]["data.list_items"], 49641);
 }
 
 #[test]

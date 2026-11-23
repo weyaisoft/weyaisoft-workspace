@@ -46,7 +46,7 @@
           "logic.time_budget_ms": 1000,
           "logic.memory_bytes": 16777216,
           "logic.value_bytes": 1048576,
-          "logic.chain_steps": 10000001,
+          "logic.chain_steps": 198569,
           "logic.chain_length": 64,
           "logic.queue_policy": "refuse",
           "logic.max_nodes": 4,

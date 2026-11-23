@@ -311,7 +311,7 @@ fn the_catalogue_chain_length_default_limits_a_finite_fanout() {
     let image = compiled(&declarations(Some(64)));
     let input = input(None,None,false);
     resolved(&image,&input,"logic.chain_length",64);
-    resolved(&image,&input,"logic.chain_steps",100000);
+    resolved(&image,&input,"logic.chain_steps",19856);
     let (runs,errors) = batch(&image,&input);
     assert!(errors.is_empty());
     stopped(&runs,64);

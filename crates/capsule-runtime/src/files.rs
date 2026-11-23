@@ -285,7 +285,7 @@ pub(crate) fn write(vt: &Json, csv: &Json, items: &[Value], limits: &Limits) -> 
 #[cfg(test)]
 mod tests {
     /// The catalogue defaults, as a world holding no platform.settings values reads them.
-    const LIMITS: Limits = Limits { file_bytes: 1_048_576, refused_items: 1000, reason_bytes: 200 };
+    const LIMITS: Limits = Limits { file_bytes: 1_120_748, refused_items: 1000, reason_bytes: 200 };
     use super::*;
 
     fn vt() -> Json {

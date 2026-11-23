@@ -1312,7 +1312,7 @@ mod timeouts {
     fn declarations(kind: Kind, explicit: Option<u64>, own: Option<u64>, world: Option<u64>, catch: Option<&str>, finally: bool) -> Vec<(String, Json)> {
         let mut docs = compiler_support::base();
         let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":1}), None);
-        script["values"] = json!({"logic.time_budget_ms":60000});
+        script["values"] = json!({"logic.time_budget_ms":10000});
         let mut op = match kind {
             Kind::Wait => json!({"name":"wait","event":"gesture.press"}),
             Kind::Call => json!({"name":"use","component":"qa.timeout_child","revision":1}),

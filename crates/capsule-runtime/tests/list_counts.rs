@@ -40,7 +40,7 @@ fn known(n: usize) -> Json {
 fn a_list_past_1024_items_is_counted_in_full() {
     let image = image(None);
     for n in [1024, 1025, 2000, 2499] {
-        assert_eq!(counted(&image, n), known(n), "{n} items, data.list_items at its default 2,499");
+        assert_eq!(counted(&image, n), known(n), "{n} items, within data.list_items' default 4,963");
     }
 }
 

@@ -40,9 +40,6 @@
             "max_effects": 2
           }
         },
-        "values": {
-          "logic.time_budget_ms": 30000
-        },
         "flow": [
           {
             "from": "runcancel.job.go",

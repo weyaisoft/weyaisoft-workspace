@@ -28,7 +28,7 @@ fn image(op: Json) -> Image {
     let mut docs = compiler_support::base();
     let home = || Some(json!({"capsule":SCRIPT,"host":"steps"}));
     let mut script = compiler_support::probe_capsule(&docs, "script", SCRIPT, Some(json!({"name":"script","max_effects":0})), None);
-    script["values"] = json!({"logic.time_budget_ms":60000});
+    script["values"] = json!({"logic.time_budget_ms":10000});
     script["flow"] = json!([edge(GO,WORK), edge(WORK,END)]);
     let caps = vec![script,
         compiler_support::probe_capsule(&docs, "step", GO, Some(json!({"name":"trigger","on":"call"})), home()),

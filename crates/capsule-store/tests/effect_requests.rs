@@ -148,8 +148,8 @@ fn a_runs_file_save_waits_for_approval_without_a_change_set() {
         (json!([{"effect":"save_file","ports":{}}]), "takes exactly its ports"),
         (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":42,"hash":"A".repeat(64)}}}]), "doesn't fit"),
         (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":-1,"hash":"a".repeat(64)}}}]), "doesn't fit"),
-        // Core 35 names the size's ceiling data.file_bytes (REQ-0010); one past its 1 MiB default is still refused.
-        (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":1_048_577,"hash":"a".repeat(64)}}}]), "doesn't fit"),
+        // Core 35 names the size's ceiling data.file_bytes (REQ-0010); one past its default (1,120,748) is still refused.
+        (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":1_120_749,"hash":"a".repeat(64)}}}]), "doesn't fit"),
         (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","size":1,"hash":"a".repeat(64)}}}]), "doesn't fit"),
         (json!([{"effect":"save_file","ports":{"file":{"name":"a.csv","type":"text/csv","size":1,"hash":"a".repeat(64),"path":"C:/x"}}}]), "doesn't fit"),
         (json!([]), "at least one"),

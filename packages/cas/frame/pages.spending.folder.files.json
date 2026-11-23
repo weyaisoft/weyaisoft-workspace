@@ -62,7 +62,9 @@
             "size"
           ]
         },
-        "max_items": 1000
+        "max_items": {
+          "limit": "data.folder_files"
+        }
       }
     }
   ],

@@ -116,8 +116,72 @@ fn a_test_file_longer_than_data_file_bytes_is_refused_naming_the_setting() {
         let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
         Session::new(&image, "en-GB").run_test("cas.tests.spending.open")
     };
-    let over = run(1_048_577);
+    let over = run(1_120_749);
     assert_eq!(over["status"], "refused", "{over}");
-    assert!(over["refusal"]["reason"].as_str().unwrap().contains("more than data.file_bytes (1048576)"), "{over}");
-    assert_ne!(run(1_048_576)["status"], "refused");
+    assert!(over["refusal"]["reason"].as_str().unwrap().contains("more than data.file_bytes (1120748)"), "{over}");
+    assert_ne!(run(1_120_748)["status"], "refused");
+}
+
+/// A script that reads the CSV a person opened into records of an id and a body, as many as data.list_items allows, and
+/// keeps them (evidence/BRN-0161/budget-measurements.md's CSV case).
+fn csv_reader() -> Image {
+    let mut docs = compiler_support::base();
+    let probe = |docs: &[(String, Json)], ty: &str, id: &str, op: Json| compiler_support::probe_capsule(docs, ty, id, Some(op), Some(json!({"capsule":"qa.csv","host":"steps"})));
+    let row = json!({"kind":"object","fields":{"id":{"kind":"int","min":1,"max":1000000,"unit":"count"},
+        "body":{"kind":"text","max_bytes":1024,"format":"plain"}},"required":["id","body"]});
+    let rows = json!({"kind":"list","item":row,"max_items":{"limit":"data.list_items"}});
+    let mut caps = vec![
+        probe(&docs, "step", "qa.csv.opened", json!({"name":"trigger","on":"event","ref":"file.opened","from":["qa.csv"]})),
+        probe(&docs, "rule", "qa.csv.read", json!({"name":"csv_read","value_type":rows})),
+        probe(&docs, "step", "qa.csv.keep", json!({"name":"set","variable":"qa.csv.rows"})),
+        probe(&docs, "step", "qa.csv.end", json!({"name":"return"})),
+        probe(&docs, "variable", "qa.csv.rows", json!({"name":"variable","value_type":rows,"value":[],"lifetime":"session","audience":"shared"})),
+    ];
+    let mut script = compiler_support::probe_capsule(&docs, "script", "qa.csv", Some(json!({"name":"script","max_effects":0,"files":["read"]})), None);
+    script["flow"] = json!([{"from":"qa.csv.opened","exit":"next","to":"qa.csv.keep"},{"from":"qa.csv.keep","exit":"next","to":"qa.csv.end"}]);
+    script["wires"] = json!([{"from":{"capsule":"qa.csv.opened","port":"file"},"to":{"capsule":"qa.csv.read","port":"file"}},
+        {"from":{"capsule":"qa.csv.read","port":"records"},"to":{"capsule":"qa.csv.keep","port":"value"}}]);
+    caps.push(script);
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+    Image::load(&compiler_support::emit(&docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)))).unwrap()
+}
+/// A CSV of exactly `bytes` bytes: a header, rows of an id and a body padding each to 1 KB, and a last shorter row.
+fn csv_of(bytes: usize) -> String {
+    let mut text = String::from("id,body\n");
+    let mut id = 0;
+    while text.len() < bytes {
+        id += 1;
+        let head = format!("{id},");
+        let body = (bytes - text.len() - head.len() - 1).min(1023 - head.len());
+        text.push_str(&head);
+        text.push_str(&"b".repeat(body));
+        text.push('\n');
+    }
+    assert_eq!(text.len(), bytes);
+    text
+}
+/// One read of the CSV with `budgets` as the script's stored values: the run's failure code and the rows it kept.
+fn read_csv(image: &Image, text: &str, budgets: &[(&str, u64)]) -> (Option<String>, usize) {
+    let mut inputs = Inputs::new().at(AT).json("qa.csv.opened", "capsule", json!("qa.csv"))
+        .json("qa.csv.opened", "file", json!({"name":"rows.csv","type":"text/csv","size":text.len(),"hash":sha(text)})).file(text);
+    for (id, value) in budgets { inputs = inputs.stored("override", "qa.csv", id, json!(value)); }
+    let mut session = Session::new(image, "en-GB");
+    let (run, _) = session.run_in_chain("qa.csv", "qa.csv.opened", &inputs, None, false).unwrap();
+    let code = match &run.failure { Some(Runtime::Error { code, .. }) => Some(code.clone()), _ => None };
+    (code, shared(&session, "qa.csv.rows").as_array().map_or(0, Vec::len))
+}
+
+/// Issue 1005: catalogue 15's two 1 MiB defaults disagreed, so a CSV at data.file_bytes' default read into records over
+/// logic.value_bytes' default and was refused value_size. Catalogue 16's Rule B defaults keep a file's records inside the
+/// value budget: a CSV of data.file_bytes' default (1,120,748 bytes) reads whole at every default.
+#[test]
+fn a_csv_at_data_file_bytes_default_reads_whole_within_the_value_budget() {
+    let image = csv_reader();
+    let text = csv_of(1_120_748);
+    let rows = text.lines().count() - 1;
+    assert_eq!(read_csv(&image, &text, &[]), (None, rows));
+    // Catalogue 15's defaults (its run budgets as stored values; its file default, 1 MiB, as the file's size): refused.
+    let old = csv_of(1_048_576);
+    let fifteen = [("logic.value_bytes", 1_048_576), ("logic.memory_bytes", 16_777_216), ("logic.step_budget", 10_000)];
+    assert_eq!(read_csv(&image, &old, &fifteen), (Some("value_size".to_string()), 0));
 }

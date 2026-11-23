@@ -39,7 +39,7 @@ const MEMORY: &str = "logic.memory_bytes";
 const VALUE: &str = "logic.value_bytes";
 /// The run budgets' catalogue ceilings (capsuleer-schemas/catalogue/settings.json); their defaults apply when no value
 /// is given.
-const CEILINGS: [(&str, u64); 4] = [(STEP_BUDGET, 1_000_000), (TIME_BUDGET, 60_000), (MEMORY, 268_435_456), (VALUE, 16_777_216)];
+const CEILINGS: [(&str, u64); 4] = [(STEP_BUDGET, 198_568), (TIME_BUDGET, 10_000), (MEMORY, 79_906_987), (VALUE, 39_953_648)];
 
 /// The five cases: each an owner the host runs (a program it evaluates, or a script it runs) and the per-item work.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -374,13 +374,13 @@ fn the_figures_are_the_budgets_own_thresholds() {
             }
         }
     }
-    // 1,024 sets of 1 KB make a list over the 1 MiB default value size: refused there, by the shipped runtime, at 1,024
-    // items and so inside today's list limit, as the figures say.
+    // 1,024 sets of 1 KB make a list over 1 MiB, which catalogue 15's default value size refused; catalogue 16's default
+    // (2,497,103 bytes, Rule B) holds it, so the shipped runtime runs it at its defaults, as the figures say.
     let list = items(1024, 1024);
     let figures = run(&Image::load_past_ceilings(&widened(Op::Map, 1024)).unwrap(), Op::Map, &list, Budgets::None);
-    assert!(figures.largest_value > 1_048_576);
+    assert!(figures.largest_value > 1_048_576 && figures.largest_value <= 2_497_103, "{}", figures.largest_value);
     let stock = run(&Image::load(compiled(Op::Map)).unwrap(), Op::Map, &list, Budgets::Defaults);
-    assert_eq!(stock.refused.as_deref(), Some("value_size"));
+    assert_ne!(stock.refused.as_deref(), Some("value_size"));
     // A list past its declared size is refused by the shipped loader's image and accepted by a widened one.
     let longer = items(COMPILED + 1, 74);
     assert!(run(&Image::load(compiled(Op::Map)).unwrap(), Op::Map, &longer, Budgets::None).refused.is_some());
