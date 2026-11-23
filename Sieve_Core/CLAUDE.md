@@ -35,7 +35,7 @@ changes.
    owner's choice per repo, suggestions, measuring: `sieve skills`), and skill checks for any skill in any repo, the
    first being the documents check (`docs_current` with the `keep-docs-current` skill Sieve ships, a warning at
    commit, pull request and publish, and at the end of a turn); the change record (`sieve changes`, `sieve
-   where`, `sieve units`); the records rules (a commit whose changes have no reason, a merge whose records aren't
+   where`, `sieve units`, `sieve governs`; SemAtlas's corrections and labelled cases: `sieve atlas`); the records rules (a commit whose changes have no reason, a merge whose records aren't
    clean, and a reply saying work is done before its records are clean are stopped: `sieve check --records`, `sieve
    commitment add`); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
    stopped call goes through once only after the owner confirms a read-back naming its `guard-` id), and `meaning`

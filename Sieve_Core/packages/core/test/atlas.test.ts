@@ -1,4 +1,4 @@
-// SemAtlas in the core (docs/design/core-config.md, "SemAtlas as an extension" and "Making decision-to-code robust",
+// SemAtlas in the core (docs/design/core-config.md, "SemAtlas" and "Making decision-to-code robust",
 // steps 4-5). Every unit gets a lasting id; the map, in the state folder, follows it through each recorded change and
 // says where it is now, or that it is ambiguous or lost, plainly. Each change records the ids it touched; before an
 // edit, the approved items tied to the units being edited are brought in. The cases come from the reference's lessons
@@ -381,8 +381,11 @@ describe("before an edit, the approved items tied to the code being edited", () 
     const [c] = changes();
     const id = itemId("A", "2026-11-21T10:00:00.000Z", 1);
     expect(c?.for?.items).toEqual([{ id, number: 1, text: "Make alpha cheaper to run" }]);
-    const links = JSON.parse(readFileSync(join(root(), "atlas", "links.json"), "utf8")) as { ids: Record<string, { items: { id?: string }[] }[]> };
-    expect(Object.values(links.ids).flat().every((ref) => ref.items.every((i) => i.id === id))).toBe(true);
+    // SemAtlas keeps the item's id and the change's, never the item's words (they are in the change record, above).
+    const links = JSON.parse(readFileSync(join(root(), "atlas", "links.json"), "utf8")) as { schema: string; ids: Record<string, { item: string; change: string }[]> };
+    expect(links.schema).toBe("sieve-atlas-links/2");
+    expect(Object.values(links.ids).flat().length).toBeGreaterThan(0);
+    expect(Object.values(links.ids).flat().every((ref) => ref.item === id && ref.change === "e1")).toBe(true);
     expect(c?.units?.map((u) => u.name)).toEqual(["alpha"]);
   });
 
@@ -405,9 +408,14 @@ describe("before an edit, the approved items tied to the code being edited", () 
     expect(text).toMatch(/2026-11-21T10:00:00/);
   });
 
-  it("stays quiet for an edit in a unit no approved item is tied to", async () => {
+  // Was "stays quiet": silence for a unit no item is tied to read the same as "nothing governs" (the audit's L48). It
+  // now brings in no item, and says what governs the unit is unknown: its code was written outside recorded sessions.
+  it("brings in no item for an edit in a unit no approved item is tied to, and says what governs it is unknown", async () => {
     const out = await pre("Edit", "e2", { file_path: join(project, "src/a.ts"), old_string: "const upper = s.toUpperCase();", new_string: "const upper = s;" });
-    expect(out).toEqual({});
+    const text = context(out);
+    expect(text).not.toContain("Make alpha cheaper to run");
+    expect(text).not.toMatch(/carries approved work/);
+    expect(text).toMatch(/function beta .*no recorded item governs it.*unknown.*written outside recorded sessions/);
   });
 
   it("brings it in for a whole-file Write", async () => {

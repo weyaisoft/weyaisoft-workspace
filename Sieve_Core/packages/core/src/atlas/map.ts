@@ -1,20 +1,24 @@
 /**
- * SemAtlas's map (docs/design/core-config.md, "SemAtlas as an extension"; "Making decision-to-code robust", step 4).
+ * SemAtlas's map (docs/design/core-config.md, "SemAtlas"). Reached by the rest of the core only through atlas/index.ts.
  *
- * Every unit (units.ts) and every file has a lasting id. The map, in the state folder (atlas/map.json), says where each
- * id is at the tree it was last moved to: a unit (its place), ambiguous (the ids of the units that may be it, and why)
- * or lost (its last place, and why). It is built once at HEAD, then moved forward one step per recorded change (the
- * change memory's before and after trees) and after each commit, reading only the files that step changed. Per change,
- * not per commit, because the reference's link work showed the contract alone loses an edit followed by a move (M4's
- * EM case). Changes made outside any call (the owner's own edits) are folded into the next step.
+ * Every unit (units.ts) and every file has a lasting id. The map, in the state folder (atlas/map.json, schema.ts), says
+ * where each id is at the tree it was last moved to: a unit (its place), ambiguous (the ids of the units that may be it,
+ * and why) or lost (its last place, and why). It is built once at HEAD, then moved forward one step per recorded change
+ * (the change memory's before and after trees) and after each commit, reading only the files that step changed. Per
+ * change, not per commit, because the reference's link work showed the contract alone loses an edit followed by a move
+ * (M4's EM case). Changes made outside any call (the owner's own edits) are folded into the next step. Commits brought
+ * in by one recorded call (a pull, a fast-forward merge) are stepped through one by one, along the first parents, for
+ * the same reason (the audit's L5); a merge commit's side branch is one step.
  *
  * Ids are 12 hex digits of sha1(tree, path, kind, name, place among same-named units), as the reference minted them
  * (sha1 of revision, path and name), so a map rebuilt at the same tree gives the same ids. Nothing is written into
  * any source file.
  *
  * Each change gets the ids of the units its changed lines are in (the innermost unit; the file's id for a line outside
- * any unit, and for a file added, deleted or renamed). A change tied to an approved item adds the link to
- * atlas/links.json, so the items tied to a unit can be found before it is edited (parts/atlas.ts).
+ * any unit that holds more than spaces, and for a file added, deleted or renamed), with how many lines it wrote in each.
+ * The map keeps where each line came from (lines.ts): which recorded change last wrote it, or none. A link (an item tied
+ * to a code id through a change) covers that change's lines in the unit; when they are all replaced, the link is
+ * history (linkState).
  *
  * The map is changed by one process at a time (atlas/lock, holding the pid; a lock whose process is gone is taken
  * over). A hook waits for it within its own time limit (hooks.json, claude_code); past that the step is left to the
@@ -28,62 +32,36 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pattern, type Config } from "../config.js";
-import { itemId } from "../parts/readback.js";
 import { run, snapshotEnv, type Repo } from "../repo.js";
-import { load, save } from "../state.js";
+import { save } from "../state.js";
+import { loadCorrections, respectLinks } from "./corrections.js";
 import { key, resolve, type Answer } from "./identity.js";
-import { languageOf, unitsOf, type Unit } from "./units.js";
+import { changedLines, originsIn, trackLines, type PatchFile } from "./lines.js";
+import {
+  LINKS_SCHEMA,
+  linksProblems,
+  MAP_SCHEMA,
+  mapProblems,
+  readLinks as parseLinks,
+  readMap,
+  SchemaError,
+  type AtlasMap,
+  type Correction,
+  type Entry,
+  type Link,
+  type Move,
+  type Place,
+} from "./schema.js";
+import { languageOf, unitsOf, type Parsed, type Unit } from "./units.js";
 
-export const SCHEMA = "sieve-atlas/1";
+export type { AtlasMap, Entry, Link, Move, Place } from "./schema.js";
+export { changedLines, type PatchFile } from "./lines.js";
+
 /** git's empty tree (the id of a tree with nothing in it): the map of a repository with no commit yet starts from it. */
 export const EMPTY_TREE = createHash("sha1").update("tree 0\0").digest("hex");
-
-export interface Place {
-  path: string;
-  name: string;
-  kind: string;
-  span: [number, number];
-}
-
-export interface Move {
-  at: string;
-  tree: string;
-  from: { path: string; name: string };
-  to: { path: string; name: string };
-  why: string;
-}
-
-export interface Entry extends Place {
-  status: "unit" | "ambiguous" | "lost";
-  /** The tree it was first given an id at, and when. */
-  since: string;
-  since_at: string;
-  /** The ids of the units that may be it, when ambiguous. */
-  candidates?: string[];
-  why?: string;
-  /** The ambiguous id this unit was given an id for, as one of its candidates. */
-  from?: string;
-  /** Test code (pattern atlas.test_path). */
-  test?: true;
-  history?: Move[];
-}
-
-export interface AtlasMap {
-  schema: string;
-  tree: string;
-  commit: string | null;
-  built?: { at: string; tree: string; commit: string | null; ms: number; units: number; files: number };
-  /** Every file at the tree, with its blob. */
-  files: Record<string, string>;
-  /** For another checkout's map (a git worktree): the project's folder in it. */
-  checkout?: string;
-  /** Files that didn't parse at the last step: the blob of their last version that did ("" for none). */
-  waiting?: Record<string, string>;
-  ids: Record<string, Entry>;
-}
 
 export interface ChangeUnit {
   id: string;
@@ -94,18 +72,17 @@ export interface ChangeUnit {
   /** No longer a unit after the change: lost (or ambiguous). */
   gone?: true;
   ambiguous?: true;
+  /** How many lines the change wrote in it (lines holding more than spaces); 0 when it only took lines out. */
+  added?: number;
 }
 
-export interface LinkRef {
-  session: string;
-  /** The tool call id of the change. */
+/** A link to make: an item tied to code ids through a recorded change (with the lines it wrote in each, when known). */
+export interface NewLink {
+  ids: string[];
+  item: string;
   change: string;
-  tool: string;
   at: string;
-  readback_at: string;
-  how: string;
-  /** Approved items, and open commitments (kind "commitment", number 0, id c-...) a commit tied the change to. */
-  items: { id?: string; number: number; text: string; kind?: "commitment" }[];
+  wrote?: Record<string, number>;
 }
 
 export const atlasOn = (config: Config) => config.settings.atlas?.enabled === true;
@@ -124,9 +101,42 @@ const checkoutsDir = (root: string) => join(atlasDir(root), "checkouts");
 const mapFile = (root: string, checkout: string | null = null) => (checkout ? join(checkoutsDir(root), checkout, "map.json") : join(atlasDir(root), "map.json"));
 const linksFile = (root: string) => join(atlasDir(root), "links.json");
 
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new SchemaError(file, [`it isn't JSON: ${(error as Error).message}`]);
+  }
+}
+
+/** The map on disk, checked (and migrated from an earlier schema): null when there is none; throws when it doesn't fit. */
+export function readMapFile(root: string, checkout: string | null = null, now = new Date().toISOString()): AtlasMap | null {
+  const file = mapFile(root, checkout);
+  if (!existsSync(file)) return null;
+  return readMap(file, readJson(file), now);
+}
+
+/**
+ * The map, with the corrections on record applied (in memory): null when there is none or it doesn't fit its schema (the
+ * next writer rebuilds it and says why: ensureMap).
+ */
 export function loadMap(root: string, checkout: string | null = null): AtlasMap | null {
-  const map = load<AtlasMap | null>(mapFile(root, checkout), null);
-  return map && map.schema === SCHEMA && map.ids ? map : null;
+  let map: AtlasMap | null;
+  try {
+    map = readMapFile(root, checkout);
+  } catch {
+    return null;
+  }
+  if (map) applyCorrections(map, safeCorrections(root), new Date().toISOString());
+  return map;
+}
+
+function safeCorrections(root: string): Correction[] {
+  try {
+    return loadCorrections(root);
+  } catch {
+    return []; // a corrections file that doesn't fit is reported by the commands that read it (sieve atlas corrections)
+  }
 }
 
 /** The other checkouts' maps, by checkout key. */
@@ -140,22 +150,38 @@ export function checkoutMaps(root: string): Map<string, AtlasMap> {
   return out;
 }
 
-export function loadLinks(root: string): Record<string, LinkRef[]> {
-  return load<{ ids?: Record<string, LinkRef[]> }>(linksFile(root), {}).ids ?? {};
+/**
+ * The links, by code id, as the corrections have them ({} when there are none). Throws SchemaError when the file doesn't
+ * fit its schema: links are never dropped or rewritten unread.
+ */
+export function loadLinks(root: string): Record<string, Link[]> {
+  const file = linksFile(root);
+  if (!existsSync(file)) return {};
+  return respectLinks(parseLinks(file, readJson(file)).ids, safeCorrections(root));
 }
 
-/**
- * The code tied to read-back items (by their lasting ids, readback.itemId), with the links that tie it: the exact join
- * from an approved item (or a bucket item that carries one out) to code ids, and through the map to where that code is
- * now. Links kept before items had ids are matched by the same id, worked out from their session, time and number.
- */
-export function codeFor(root: string, itemIds: string[], links: Record<string, LinkRef[]> = loadLinks(root)): { id: string; entry: Entry; refs: LinkRef[] }[] {
+/** The links on disk as stored (migrated, not corrected): for writing them back. */
+function storedLinks(root: string): Record<string, Link[]> {
+  const file = linksFile(root);
+  if (!existsSync(file)) return {};
+  return parseLinks(file, readJson(file)).ids;
+}
+
+function saveLinks(root: string, ids: Record<string, Link[]>): void {
+  const value = { schema: LINKS_SCHEMA, ids };
+  const problems = linksProblems(value);
+  if (problems.length) throw new SchemaError(linksFile(root), problems);
+  save(linksFile(root), value);
+}
+
+/** The code tied to items (by their lasting ids): the exact join from an item to code ids, and the links that tie it. */
+export function codeFor(root: string, itemIds: string[], links: Record<string, Link[]> = loadLinks(root)): { id: string; entry: Entry; refs: Link[] }[] {
   const wanted = new Set(itemIds);
   const map = loadMap(root);
   if (!map || !wanted.size) return [];
-  const out: { id: string; entry: Entry; refs: LinkRef[] }[] = [];
+  const out: { id: string; entry: Entry; refs: Link[] }[] = [];
   for (const [id, refs] of Object.entries(links)) {
-    const hits = refs.filter((r) => r.items.some((i) => wanted.has(i.id ?? itemId(r.session, r.readback_at, i.number))));
+    const hits = refs.filter((r) => wanted.has(r.item));
     const entry = map.ids[id];
     if (hits.length && entry) out.push({ id, entry, refs: hits });
   }
@@ -173,7 +199,7 @@ function log(root: string, line: object): void {
 
 // ---------------------------------------------------------------------------------------------------- git
 
-interface Raw {
+export interface Raw {
   status: string;
   path: string;
   from?: string;
@@ -181,10 +207,34 @@ interface Raw {
   newBlob: string;
 }
 
+/** What a step of the map reads from git (and, when stepping through many trees, the units it parsed already). */
+export interface Reads {
+  diff(from: string, to: string): Raw[];
+  texts(blobs: string[]): Map<string, string | null>;
+  parse?(path: string, blob: string, text: string): Parsed;
+}
+
 const ZERO = /^0+$/;
 
+function parseRaw(words: string[], at: { i: number }, until: (word: string) => boolean): Raw[] {
+  const out: Raw[] = [];
+  while (at.i < words.length && !until(words[at.i] as string)) {
+    const head = words[at.i++] ?? "";
+    if (!head.startsWith(":")) continue;
+    const [, , oldBlob = "", newBlob = "", status = ""] = head.slice(1).split(" ");
+    const letter = status[0] ?? "M";
+    if (letter === "R" || letter === "C") {
+      const fromPath = words[at.i++] ?? "";
+      out.push({ status: letter, from: fromPath, path: words[at.i++] ?? "", oldBlob, newBlob });
+    } else {
+      out.push({ status: letter, path: words[at.i++] ?? "", oldBlob, newBlob });
+    }
+  }
+  return out;
+}
+
 /** git reads for the map, with Sieve's own object folder (snapshots live there) and the repository's as alternates. */
-export class AtlasGit {
+export class AtlasGit implements Reads {
   private env: NodeJS.ProcessEnv;
   constructor(
     readonly project: string,
@@ -206,12 +256,54 @@ export class AtlasGit {
     } catch {
       return null;
     }
+    return { commit, tree: this.treeOf(commit) ?? EMPTY_TREE };
+  }
+
+  /** The project's folder's tree in a commit; null when the commit isn't there, EMPTY_TREE when the folder isn't in it. */
+  treeOf(commit: string): string | null {
+    return this.treesOf([commit])[0] ?? null;
+  }
+
+  /** The project folder's tree in each commit, read in one git call. */
+  treesOf(commits: string[]): (string | null)[] {
+    if (!commits.length) return [];
     const prefix = this.repo.prefix.replace(/\/$/, "");
+    const asked = commits.map((c) => (prefix ? `${c}:${prefix}` : `${c}^{tree}`));
+    const out = this.git(["cat-file", "--batch-check"], `${asked.join("\n")}\n`).split(/\r?\n/);
+    return commits.map((c, i) => {
+      const line = out[i] ?? "";
+      const m = /^([0-9a-f]{40,64}) tree /.exec(line);
+      if (m) return m[1] as string;
+      // The commit is there but the folder isn't in it yet.
+      return prefix && line.endsWith("missing") && this.hasCommit(c) ? EMPTY_TREE : null;
+    });
+  }
+
+  private hasCommit(commit: string): boolean {
     try {
-      return { commit, tree: this.git(["rev-parse", prefix ? `${commit}:${prefix}` : `${commit}^{tree}`]).trim() };
+      this.git(["cat-file", "-e", `${commit}^{commit}`]);
+      return true;
     } catch {
-      return { commit, tree: EMPTY_TREE }; // the project's folder isn't in that commit yet
+      return false;
     }
+  }
+
+  /**
+   * The commits from `from` (not included) to `to` along first parents, oldest first; null when `from` isn't on that
+   * line (a reset, a rebase, another branch checked out).
+   */
+  chain(from: string, to: string): string[] | null {
+    if (from === to) return [];
+    let out: string;
+    try {
+      out = this.git(["rev-list", "--first-parent", "--reverse", "--parents", `${from}..${to}`]);
+    } catch {
+      return null;
+    }
+    const rows = out.split(/\r?\n/).filter(Boolean).map((l) => l.split(" "));
+    if (!rows.length || rows[0]?.[1] !== from) return null;
+    for (let i = 1; i < rows.length; i++) if (rows[i]?.[1] !== rows[i - 1]?.[0]) return null;
+    return rows.map((r) => r[0] as string);
   }
 
   private excluded(path: string): boolean {
@@ -261,20 +353,70 @@ export class AtlasGit {
 
   diff(from: string, to: string): Raw[] {
     const words = this.git(["diff-tree", "-r", "-z", "-M", "--raw", from, to]).split("\0");
-    const out: Raw[] = [];
-    for (let i = 0; i < words.length; ) {
-      const head = words[i++] ?? "";
-      if (!head.startsWith(":")) continue;
-      const [, , oldBlob = "", newBlob = "", status = ""] = head.slice(1).split(" ");
-      const letter = status[0] ?? "M";
-      if (letter === "R" || letter === "C") {
-        const fromPath = words[i++] ?? "";
-        out.push({ status: letter, from: fromPath, path: words[i++] ?? "", oldBlob, newBlob });
-      } else {
-        out.push({ status: letter, path: words[i++] ?? "", oldBlob, newBlob });
+    return this.keep(parseRaw(words, { i: 0 }, () => false));
+  }
+
+  /** The raw diffs of many pairs of trees, in one git call (diff-tree --stdin). */
+  diffs(pairs: [string, string][]): Map<string, Raw[]> {
+    const out = new Map<string, Raw[]>();
+    const todo = pairs.filter(([a, b]) => a !== b);
+    for (const [a, b] of pairs) if (a === b) out.set(`${a} ${b}`, []);
+    if (!todo.length) return out;
+    const text = this.git(["diff-tree", "--stdin", "-r", "-z", "-M", "--raw"], `${todo.map(([a, b]) => `${a} ${b}`).join("\n")}\n`);
+    // Each pair's output starts with "<tree> <tree>\n", then its entries, NUL-separated.
+    const header = /^([0-9a-f]{40,64}) ([0-9a-f]{40,64})\n/;
+    const words = text.split("\0");
+    const at = { i: 0 };
+    while (at.i < words.length) {
+      const word = words[at.i] as string;
+      const m = header.exec(word);
+      if (!m) {
+        at.i++;
+        continue;
       }
+      words[at.i] = word.slice(m[0].length);
+      out.set(`${m[1]} ${m[2]}`, this.keep(parseRaw(words, at, (w) => header.test(w))));
     }
-    return out.filter((r) => !this.excluded(r.path) && !(r.from && this.excluded(r.from)));
+    for (const [a, b] of todo) if (!out.has(`${a} ${b}`)) out.set(`${a} ${b}`, []);
+    return out;
+  }
+
+  /** The patch between two trees (no context lines): for moving line origins through a step outside recorded calls. */
+  patch(from: string, to: string): string {
+    return this.git(["-c", "core.quotepath=false", "diff-tree", "-r", "-p", "-U0", "-M", "--no-color", "--no-ext-diff", "--no-textconv", from, to]);
+  }
+
+  private keep(raw: Raw[]): Raw[] {
+    return raw.filter((r) => !this.excluded(r.path) && !(r.from && this.excluded(r.from)));
+  }
+}
+
+/**
+ * Reads for stepping through many trees: their diffs fetched in one git call up front; each step's code texts read when
+ * it runs (one git call per step that changed code), so only one step's texts are held at a time. Measured on django's
+ * last 1,000 commits: reading every step's texts up front peaked at 1 GB.
+ */
+class Prefetched implements Reads {
+  /** Units parsed in this step and the one before: a step's after-version is the next step's before-version. */
+  private now = new Map<string, Parsed>();
+  private last = new Map<string, Parsed>();
+  constructor(
+    private git: AtlasGit,
+    private diffsByPair: Map<string, Raw[]>,
+  ) {}
+  diff(from: string, to: string): Raw[] {
+    this.last = this.now;
+    this.now = new Map();
+    return this.diffsByPair.get(`${from} ${to}`) ?? this.git.diff(from, to);
+  }
+  texts(blobs: string[]): Map<string, string | null> {
+    return this.git.texts(blobs);
+  }
+  parse(path: string, blob: string, text: string): Parsed {
+    const k = `${path}\0${blob}`;
+    const got = this.now.get(k) ?? this.last.get(k) ?? unitsOf(path, text);
+    this.now.set(k, got);
+    return got;
   }
 }
 
@@ -350,7 +492,7 @@ export function adoptFromCheckouts(git: AtlasGit, root: string): Adopt {
 /** The map at a tree: every file and every unit in the code files gets an id. */
 export function buildMap(git: AtlasGit, tree: string, commit: string | null, now: string): AtlasMap {
   const started = performance.now();
-  const map: AtlasMap = { schema: SCHEMA, tree, commit, files: tree === EMPTY_TREE ? {} : git.files(tree), ids: {} };
+  const map: AtlasMap = { schema: MAP_SCHEMA, tree, commit, files: tree === EMPTY_TREE ? {} : git.files(tree), ids: {}, lines: {}, lines_since: now };
   const code = Object.entries(map.files).filter(([path]) => languageOf(path));
   const texts = git.texts(code.map(([, blob]) => blob));
   let units = 0;
@@ -379,7 +521,9 @@ function index(map: AtlasMap): Map<string, Located[]> {
   const out = new Map<string, Located[]>();
   for (const [id, entry] of Object.entries(map.ids)) {
     if (entry.status !== "unit") continue;
-    out.set(entry.path, [...(out.get(entry.path) ?? []), { id, entry }]);
+    const here = out.get(entry.path);
+    if (here) here.push({ id, entry });
+    else out.set(entry.path, [{ id, entry }]);
   }
   return out;
 }
@@ -392,16 +536,23 @@ export function fileId(map: AtlasMap, path: string): string | null {
 
 /** The ids of each unit parsed from a file, matched to the map's entries at its path: by name and span, else by name and order. */
 export function idsFor(map: AtlasMap, path: string, units: Unit[], at = index(map)): { unit: Unit; ids: string[] }[] {
-  const here = (at.get(path) ?? []).filter((l) => l.entry.kind !== "file");
+  // By name, so a file of thousands of units isn't scanned once per unit (measured on django: its test modules).
+  const byName = new Map<string, Located[]>();
+  for (const l of at.get(path) ?? []) {
+    if (l.entry.kind === "file") continue;
+    const same = byName.get(l.entry.name);
+    if (same) same.push(l);
+    else byName.set(l.entry.name, [l]);
+  }
   const used = new Set<string>();
   const out = units.map((unit) => {
-    const exact = here.filter((l) => l.entry.name === unit.name && l.entry.span[0] === unit.span[0] && l.entry.span[1] === unit.span[1]);
+    const exact = (byName.get(unit.name) ?? []).filter((l) => l.entry.span[0] === unit.span[0] && l.entry.span[1] === unit.span[1]);
     for (const l of exact) used.add(l.id);
     return { unit, ids: exact.map((l) => l.id) };
   });
   for (const item of out) {
     if (item.ids.length) continue;
-    const next = here.filter((l) => l.entry.name === item.unit.name && !used.has(l.id)).sort((a, b) => a.entry.span[0] - b.entry.span[0])[0];
+    const next = (byName.get(item.unit.name) ?? []).filter((l) => !used.has(l.id)).sort((a, b) => a.entry.span[0] - b.entry.span[0])[0];
     if (next) {
       used.add(next.id);
       item.ids = [next.id];
@@ -435,7 +586,7 @@ function moveTo(entry: Entry, path: string, name: string, kind: string, span: [n
 }
 
 /** Moves the map forward from its tree to `to`, reading only the files that changed (and those still waiting to parse). */
-export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string, adopt?: Adopt): Step {
+export function advance(git: Reads, map: AtlasMap, to: string, now: string, adopt?: Adopt): Step {
   const step: Step = { from: map.tree, to, before: new Map(), after: new Map(), fileBefore: new Map(), broken: new Set(), raw: [] };
   const waiting = map.waiting ?? {};
   if (map.tree === to && !Object.keys(waiting).length) return step;
@@ -465,14 +616,15 @@ export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string, a
   }
   const at = index(map);
   for (const path of new Set([...beforeBlobs.keys(), ...afterBlobs.keys(), ...gone])) {
-    const id = fileId(map, path);
+    const id = at.get(path)?.find((l) => l.entry.kind === "file")?.id;
     if (id) step.fileBefore.set(path, id);
   }
   const code = (m: Map<string, string>) => [...m].filter(([path]) => languageOf(path));
   const texts = git.texts([...code(beforeBlobs), ...code(afterBlobs)].map(([, blob]) => blob));
   const parse = (path: string, blob: string) => {
     const text = texts.get(blob);
-    return typeof text === "string" ? unitsOf(path, text) : null;
+    if (typeof text !== "string") return null;
+    return git.parse ? git.parse(path, blob, text) : unitsOf(path, text);
   };
 
   // After: the units of each changed code file; a file that doesn't parse waits, its ids untouched.
@@ -507,7 +659,12 @@ export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string, a
   const parentAt = new Map<string, { path: string; name: string } | null>();
   for (const { path, unit, ids } of stored) {
     const parent = unit.parent ? parentAt.get(key(path, unit.parent)) : undefined;
-    const answer = resolve({ path, name: unit.name, short: unit.short, body: unit.body, ...(unit.nth ? { nth: unit.nth } : {}), ...(parent ? { parentAt: parent } : {}) }, known, afterUnits, replaced);
+    const answer = resolve(
+      { path, name: unit.name, short: unit.short, kind: unit.kind, ...(unit.head !== undefined ? { head: unit.head } : {}), body: unit.body, ...(unit.nth ? { nth: unit.nth } : {}), ...(parent ? { parentAt: parent } : {}) },
+      known,
+      afterUnits,
+      replaced,
+    );
     for (const id of ids) answers.set(id, answer);
     parentAt.set(key(path, unit.name), answer.status === "unit" ? { path: answer.found.path, name: answer.found.unit.name } : null);
   }
@@ -516,7 +673,10 @@ export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string, a
   for (const [id, answer] of answers) {
     if (answer.status !== "unit") continue;
     const { path, unit } = answer.found;
-    moveTo(map.ids[id] as Entry, path, unit.name, unit.kind, unit.span, to, now, answer.why);
+    const entry = map.ids[id] as Entry;
+    moveTo(entry, path, unit.name, unit.kind, unit.span, to, now, answer.why);
+    // A continuation the rule doesn't confirm (a rewrite) says so where the id is asked about.
+    if (/rewritten|not confirmed/.test(answer.why)) entry.why = answer.why;
     claim(unit, id);
   }
   for (const [id, answer] of answers) {
@@ -583,6 +743,38 @@ export function advance(git: AtlasGit, map: AtlasMap, to: string, now: string, a
   return step;
 }
 
+/**
+ * Moves the map through several trees in turn (the commits a pull brought in), their diffs and code texts read up front
+ * in one git call each. The step returned spans them all: each file's units before its first change and after its last.
+ */
+export function stepThrough(git: AtlasGit, map: AtlasMap, trees: string[], now: string, adopt?: Adopt): Step {
+  const path = [map.tree, ...trees].filter((t, i, all) => i === 0 || t !== all[i - 1]);
+  const pairs: [string, string][] = path.slice(1).map((t, i) => [path[i] as string, t]);
+  const reads = new Prefetched(git, git.diffs(pairs));
+  const whole: Step = { from: map.tree, to: map.tree, before: new Map(), after: new Map(), fileBefore: new Map(), broken: new Set(), raw: [] };
+  for (const [, to] of pairs) {
+    const step = advance(reads, map, to, now, adopt);
+    for (const [p, units] of step.before) if (!whole.before.has(p)) whole.before.set(p, units);
+    for (const [p, units] of step.after) whole.after.set(p, units);
+    for (const [p, id] of step.fileBefore) if (!whole.fileBefore.has(p)) whole.fileBefore.set(p, id);
+    whole.broken = step.broken;
+    whole.raw.push(...step.raw);
+    whole.to = to;
+  }
+  return whole;
+}
+
+/**
+ * A step made outside any recorded call (folded in before the next change, after a commit, before an edit or a
+ * command): ids move as in any step, and the lines it wrote are "" (written outside recorded sessions).
+ */
+export function fold(git: AtlasGit, map: AtlasMap, to: string, now: string, adopt?: Adopt): Step {
+  const from = map.tree;
+  const step = advance(git, map, to, now, adopt);
+  if (from !== to && step.raw.some((r) => map.lines[r.path] || (r.from && map.lines[r.from]))) trackLines(map, git.patch(from, to), "");
+  return step;
+}
+
 // ------------------------------------------------------------------------------------------- where is it
 
 export type Where =
@@ -599,11 +791,12 @@ export function locate(map: AtlasMap, id: string): Where {
   if (!entry) return { status: "unknown", id, why: "the map has no such id" };
   if (entry.status === "unit") {
     const waits = map.waiting?.[entry.path] !== undefined;
+    const why = waits ? "its file doesn't parse yet (mid-edit): this is its last known place" : entry.why;
     return {
       status: "unit",
       id,
       place: placeOf(entry),
-      ...(waits ? { why: "its file doesn't parse yet (mid-edit): this is its last known place" } : {}),
+      ...(why ? { why } : {}),
       ...(entry.history ? { history: entry.history } : {}),
     };
   }
@@ -624,67 +817,83 @@ export function locate(map: AtlasMap, id: string): Where {
   return { status: "ambiguous", id, place: placeOf(entry), candidates, why: entry.why ?? "" };
 }
 
+// ------------------------------------------------------------------------------------------- line origins
+
+/** The spans of the units (not files) the map holds as units in a file now. */
+function unitSpans(map: AtlasMap, path: string): [number, number][] {
+  return Object.values(map.ids)
+    .filter((e) => e.status === "unit" && e.kind !== "file" && e.path === path)
+    .map((e) => e.span);
+}
+
+/**
+ * Where the lines of a code id came from: for a unit its span, for a file's own id its lines outside any unit. Counts by
+ * origin (a recorded change's id, or "" for written outside recorded sessions); null when the id isn't a unit now.
+ */
+export function origins(map: AtlasMap, id: string): { origins: Map<string, number>; lines: number } | null {
+  const entry = map.ids[id];
+  if (!entry || entry.status !== "unit") return null;
+  if (entry.kind === "file") {
+    const spans = unitSpans(map, entry.path);
+    const blob = map.files[entry.path];
+    const total = blob ? lineCount(map, entry.path) : 0;
+    const got = originsIn(map, entry.path, 1, total, (line) => spans.some(([a, b]) => line >= a && line <= b));
+    return { origins: got, lines: [...got.values()].reduce((a, b) => a + b, 0) };
+  }
+  const got = originsIn(map, entry.path, entry.span[0], entry.span[1]);
+  return { origins: got, lines: entry.span[1] - entry.span[0] + 1 };
+}
+
+/** How many lines of a file the line origins know of (the file's length is past the last kept run otherwise). */
+function lineCount(map: AtlasMap, path: string): number {
+  return (map.lines[path] ?? []).reduce((a, [, n]) => a + n, 0);
+}
+
+/** The lines of a code id (its span, or for a file its lines outside units) that a change wrote. */
+export function coveredLines(map: AtlasMap, id: string, change: string): number[] {
+  const entry = map.ids[id];
+  if (!entry || entry.status !== "unit") return [];
+  const runs = map.lines[entry.path] ?? [];
+  const out: number[] = [];
+  let line = 1;
+  const spans = entry.kind === "file" ? unitSpans(map, entry.path) : [];
+  for (const [tag, n] of runs) {
+    for (let i = 0; i < n; i++, line++) {
+      if (tag !== change) continue;
+      if (entry.kind === "file" ? spans.some(([a, b]) => line >= a && line <= b) : line < entry.span[0] || line > entry.span[1]) continue;
+      out.push(line);
+    }
+  }
+  return out;
+}
+
+/**
+ * What a link covers now: "live" (some of the lines its change wrote are still in the unit), "history" (all replaced
+ * since: by later recorded changes, named, or outside recorded sessions), "removal" (its change only took lines out:
+ * it stays while the unit does), "untracked" (made before lines were kept: what it covers isn't on record), or "gone"
+ * (the id isn't a unit now: where it is, is locate's answer).
+ */
+export type LinkState =
+  | { state: "live"; covered: number[]; wrote: number }
+  | { state: "history"; wrote: number; by: string[] }
+  | { state: "removal" }
+  | { state: "untracked" }
+  | { state: "gone" };
+
+export function linkState(map: AtlasMap, id: string, link: Link, changedAt: (change: string) => string | undefined = () => undefined): LinkState {
+  const entry = map.ids[id];
+  if (!entry || entry.status !== "unit") return { state: "gone" };
+  if (link.wrote === undefined) return { state: "untracked" };
+  if (link.wrote === 0) return { state: "removal" };
+  const covered = coveredLines(map, id, link.change);
+  if (covered.length) return { state: "live", covered, wrote: link.wrote };
+  // Who replaced them: recorded changes made after it that have lines there now; none means outside recorded sessions.
+  const now = origins(map, id)?.origins ?? new Map<string, number>();
+  const by = [...now.keys()].filter((tag) => tag && tag !== link.change && (changedAt(tag) ?? link.at) >= link.at);
+  return { state: "history", wrote: link.wrote, by };
+}
+
 // ------------------------------------------------------------------------------------------- per change
-
-export interface PatchFile {
-  from: string | null;
-  to: string | null;
-  status: string;
-  /** Line numbers removed (old side) and added (new side). */
-  old: number[];
-  added: number[];
-}
-
-/** The changed line numbers of each file in a git patch. */
-export function changedLines(patch: string): PatchFile[] {
-  const files: PatchFile[] = [];
-  let file: PatchFile | null = null;
-  let o = 0;
-  let n = 0;
-  const path = (text: string) => {
-    const t = text.replace(/\t$/, "");
-    const unquoted = t.startsWith('"') ? (JSON.parse(t) as string) : t;
-    return unquoted === "/dev/null" ? null : unquoted.replace(/^[ab]\//, "");
-  };
-  for (const line of patch.split("\n")) {
-    if (line.startsWith("diff --git ")) {
-      file = { from: null, to: null, status: "M", old: [], added: [] };
-      files.push(file);
-      const m = /^diff --git "?a\/(.+?)"? "?b\/(.+?)"?$/.exec(line);
-      if (m) {
-        file.from = m[1] ?? null;
-        file.to = m[2] ?? null;
-      }
-      continue;
-    }
-    if (!file) continue;
-    if (line.startsWith("new file mode")) file.status = "A";
-    else if (line.startsWith("deleted file mode")) file.status = "D";
-    else if (line.startsWith("rename from ")) {
-      file.status = "R";
-      file.from = line.slice(12);
-    } else if (line.startsWith("rename to ")) file.to = line.slice(10);
-    else if (line.startsWith("--- ")) file.from = path(line.slice(4));
-    else if (line.startsWith("+++ ")) file.to = path(line.slice(4));
-    else if (line.startsWith("@@")) {
-      const m = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
-      if (m) {
-        o = Number(m[1]);
-        n = Number(m[2]);
-      }
-    } else if (line.startsWith("-")) file.old.push(o++);
-    else if (line.startsWith("+")) file.added.push(n++);
-    else if (line.startsWith(" ")) {
-      o++;
-      n++;
-    }
-  }
-  for (const f of files) {
-    if (f.status === "A") f.from = null;
-    if (f.status === "D") f.to = null;
-  }
-  return files;
-}
 
 function innermost(units: { unit: Unit; ids: string[] }[], line: number): { unit: Unit; ids: string[] } | null {
   let best: { unit: Unit; ids: string[] } | null = null;
@@ -697,8 +906,11 @@ function innermost(units: { unit: Unit; ids: string[] }[], line: number): { unit
 
 function changeUnits(map: AtlasMap, step: Step, patch: string): { units: ChangeUnit[]; note?: string } {
   const ids: string[] = [];
-  const add = (id: string | null | undefined) => {
-    if (id && !ids.includes(id)) ids.push(id);
+  const added = new Map<string, number>();
+  const add = (id: string | null | undefined, wrote = 0) => {
+    if (!id) return;
+    if (!ids.includes(id)) ids.push(id);
+    added.set(id, (added.get(id) ?? 0) + wrote);
   };
   const waiting: string[] = [];
   for (const f of changedLines(patch)) {
@@ -706,13 +918,16 @@ function changeUnits(map: AtlasMap, step: Step, patch: string): { units: ChangeU
     const after = f.to ? (step.after.get(f.to) ?? []) : [];
     const before = f.from ? (step.before.get(f.from) ?? []) : [];
     for (const line of f.added) {
+      // A line of spaces carries no code: outside a unit it puts nothing on the file's id (the audit's L51: the blank
+      // line before a new function tied the whole file to its item).
+      const text = f.addedText.get(line) ?? "";
       const u = f.to && !step.broken.has(f.to) ? innermost(after, line) : null;
-      if (u?.ids.length) u.ids.forEach(add);
-      else if (f.to) add(fileId(map, f.to));
+      if (u?.ids.length) u.ids.forEach((id) => add(id, text.trim() ? 1 : 0));
+      else if (f.to && text.trim()) add(fileId(map, f.to), 1);
     }
     for (const line of f.old) {
       const u = f.from ? innermost(before, line) : null;
-      if (u?.ids.length) u.ids.forEach(add);
+      if (u?.ids.length) u.ids.forEach((id) => add(id));
       else if (f.from) add(step.fileBefore.get(f.from));
     }
     if (f.status !== "M" || (!f.added.length && !f.old.length)) {
@@ -729,6 +944,7 @@ function changeUnits(map: AtlasMap, step: Step, patch: string): { units: ChangeU
       path: e.path,
       ...(e.status !== "unit" ? { gone: true as const } : {}),
       ...(e.status === "ambiguous" ? { ambiguous: true as const } : {}),
+      added: added.get(id) ?? 0,
     };
   });
   const note = waiting.length ? `${waiting.join(", ")} ${waiting.length === 1 ? "doesn't" : "don't"} parse yet (mid-edit): the ids of the units in it wait until it does` : undefined;
@@ -783,31 +999,87 @@ export function lock(root: string, until: number, name = "lock"): (() => void) |
   }
 }
 
+// ------------------------------------------------------------------------------------------- corrections
+
+/**
+ * Applies the corrections on record that this map hasn't applied yet (corrections.ts says what each kind does). One
+ * that can't apply now (an id the map doesn't have) waits, and is tried again at the next load.
+ */
+export function applyCorrections(map: AtlasMap, corrections: Correction[], now: string): string[] {
+  const done = new Set(map.corrected ?? []);
+  const applied: string[] = [];
+  for (const c of corrections) {
+    if (done.has(c.id)) continue;
+    const said = `corrected by ${c.who} (${c.id}, ${c.at}): ${c.why}`;
+    const entry = map.ids[c.code];
+    if (c.kind === "unlink") {
+      applied.push(c.id);
+      continue;
+    }
+    if (!entry) continue;
+    if (c.kind === "is") {
+      const target = map.ids[c.unit];
+      if (!target || target.status !== "unit" || c.unit === c.code) continue;
+      moveTo(entry, target.path, target.name, target.kind, target.span, map.tree, now, said);
+      entry.why = said;
+      Object.assign(target, { status: "lost", why: `${said}; this code is ${c.code}` });
+      delete target.candidates;
+    } else if (c.kind === "lost") {
+      if (entry.status === "unit") {
+        const place = { ...entry, span: [...entry.span] as [number, number] };
+        const id = mint(map, map.tree, place.path, place.kind, place.name, 0);
+        map.ids[id] = { status: "unit", path: place.path, name: place.name, kind: place.kind, span: place.span, since: map.tree, since_at: now, why: `given its own id when ${c.code} was ${said}` };
+      }
+      Object.assign(entry, { status: "lost", why: said });
+      delete entry.candidates;
+    }
+    applied.push(c.id);
+  }
+  if (applied.length) map.corrected = [...done, ...applied];
+  return applied;
+}
+
 // ----------------------------------------------------------------------------------------------- entry points
 
 /** The lock of a checkout's map (the main checkout's is "lock"). */
 export const mapLock = (checkout: string | null) => (checkout ? `lock-${checkout}` : "lock");
 
 /**
- * The map, built at HEAD when there is none (or it can't be read); the note says when it was rebuilt. Another
- * checkout's first map is a copy of the main checkout's, when there is one, so the code already there keeps its ids;
- * the next step moves it to that checkout's tree.
+ * The map, built at HEAD when there is none (or it doesn't fit its schema: the file is kept beside it, and the note says
+ * what was wrong). Another checkout's first map is a copy of the main checkout's, when there is one, so the code already
+ * there keeps its ids; the next step moves it to that checkout's tree. Corrections are applied.
  */
 export function ensureMap(git: AtlasGit, root: string, now: string, checkout: string | null = null): { map: AtlasMap; note?: string; built?: boolean } {
-  const map = loadMap(root, checkout);
-  if (map) return { map };
-  if (checkout) {
+  let problem: string | null = null;
+  try {
+    const map = readMapFile(root, checkout, now);
+    if (map) {
+      applyCorrections(map, safeCorrections(root), now);
+      return { map };
+    }
+  } catch (error) {
+    problem = (error as Error).message;
+    const file = mapFile(root, checkout);
+    try {
+      renameSync(file, `${file}.invalid-${now.replace(/[:.]/g, "-")}`);
+    } catch {
+      // it stays; the rebuilt map is saved over it
+    }
+  }
+  if (checkout && !problem) {
     const main = loadMap(root);
     if (main) return { map: { ...main, built: undefined, checkout: git.project.replace(/\\/g, "/") } as AtlasMap };
   }
-  const unreadable = existsSync(mapFile(root, checkout));
   const head = git.head();
   const built = buildMap(git, head?.tree ?? EMPTY_TREE, head?.commit ?? null, now);
+  applyCorrections(built, safeCorrections(root), now);
   log(root, { at: now, event: "build", tree: built.tree, ms: built.built?.ms, units: built.built?.units, files: built.built?.files });
-  return { map: built, built: true, ...(unreadable ? { note: "the map couldn't be read, so it was rebuilt at HEAD (ids minted at the same tree come out the same)" } : {}) };
+  return { map: built, built: true, ...(problem ? { note: `the map was refused (${problem}), so it was rebuilt at HEAD and the refused file kept beside it` } : {}) };
 }
 
 export function saveMap(root: string, map: AtlasMap, checkout: string | null = null): void {
+  const problems = mapProblems(map);
+  if (problems.length) throw new SchemaError(mapFile(root, checkout), problems);
   save(mapFile(root, checkout), map);
 }
 
@@ -828,19 +1100,35 @@ export function buildOnce(config: Config, project: string, root: string, repo: R
 }
 
 /**
+ * The commits a change brought in, as trees to step through: when the map's commit was HEAD's before the change (its tree
+ * the change's before-tree) and HEAD moved forward along first parents by more than one commit. Null otherwise.
+ */
+function broughtIn(git: AtlasGit, map: AtlasMap, before: string): string[] | null {
+  if (!map.commit || map.tree !== before) return null;
+  const head = git.head();
+  if (!head || head.commit === map.commit) return null;
+  if (git.treeOf(map.commit) !== before) return null;
+  const chain = git.chain(map.commit, head.commit);
+  if (!chain || chain.length < 2) return null;
+  const trees = git.treesOf(chain);
+  return trees.every((t): t is string => !!t) ? trees : null;
+}
+
+/**
  * A recorded change: the map moves forward to the change's after-tree (first to its before-tree, when changes were made
- * outside any call), and the change gets the ids of the units it changed. A change tied to approved items adds the
- * links. Waits for the map's lock until `until`.
+ * outside any call; through each commit, when the change brought several in), the change's lines get its id, and the
+ * change gets the ids of the units it changed. Links for items it was tied to are added. Waits for the map's lock until
+ * `until`.
  */
 export function recordChange(
   config: Config,
   project: string,
   root: string,
   repo: Repo,
-  change: { before: string; after: string; patch: string },
+  change: { id: string; at: string; before: string; after: string; patch: string },
   until: number,
   now: string,
-  link?: LinkRef,
+  items: string[] = [],
   checkout: string | null = null,
 ): { units?: ChangeUnit[]; note?: string } {
   if (!atlasOn(config)) return {};
@@ -851,19 +1139,23 @@ export function recordChange(
     const git = new AtlasGit(project, root, repo);
     const { map, note } = ensureMap(git, root, now, checkout);
     const adopt = checkout ? undefined : adoptFromCheckouts(git, root);
-    if (map.tree !== change.before) advance(git, map, change.before, now, adopt);
-    const step = advance(git, map, change.after, now, adopt);
+    if (map.tree !== change.before) fold(git, map, change.before, now, adopt);
+    const commits = broughtIn(git, map, change.before);
+    const step = commits ? stepThrough(git, map, [...commits, change.after], now, adopt) : advance(git, map, change.after, now, adopt);
+    trackLines(map, change.patch, change.id);
     const got = changeUnits(map, step, change.patch);
     // A change that brings the tree to HEAD's (a pull or merge, with no git commit command) names HEAD's commit.
     const head = git.head();
     if (head && head.tree === map.tree) map.commit = head.commit;
     markTests(config, map);
     saveMap(root, map, checkout);
-    if (link && got.units.length) {
-      const busy = addLinks(root, [{ ids: [...new Set(got.units.map((u) => u.id))], link }], until);
+    if (items.length && got.units.length) {
+      const ids = [...new Set(got.units.map((u) => u.id))];
+      const wrote = Object.fromEntries(got.units.map((u) => [u.id, u.added ?? 0]));
+      const busy = addLinks(root, items.map((item) => ({ ids, item, change: change.id, at: change.at, wrote })), until);
       if (busy) got.note = [got.note, busy].filter(Boolean).join("; ");
     }
-    log(root, { at: now, event: "change", ...(checkout ? { checkout } : {}), from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
+    log(root, { at: now, event: "change", ...(checkout ? { checkout } : {}), from: step.from, to: step.to, ...(commits ? { commits: commits.length } : {}), files: step.raw.length, ms: Math.round(performance.now() - started) });
     const notes = [note, got.note].filter(Boolean).join("; ");
     return { units: got.units, ...(notes ? { note: notes } : {}) };
   } finally {
@@ -873,29 +1165,41 @@ export function recordChange(
 
 /**
  * Links added under the code ids given (a change tied to its items as it is made, or later by the commit that carried
- * it). Links are shared by every checkout's map, so they have a lock of their own; a note when it stayed busy.
+ * it). Links are shared by every checkout's map, so they have a lock of their own; a note when it stayed busy. A link
+ * already there (same item and change on the id) is kept as it is.
  */
-export function addLinks(root: string, refs: { ids: string[]; link: LinkRef }[], until: number): string | undefined {
+export function addLinks(root: string, links: NewLink[], until: number): string | undefined {
   const done = lock(root, until, "lock-links");
   if (!done) return "the links were busy for the hook's whole time limit, so this change's link to its item wasn't kept";
   try {
-    const all = loadLinks(root);
-    for (const { ids, link } of refs) for (const id of ids) all[id] = [...(all[id] ?? []), link];
-    save(linksFile(root), { schema: SCHEMA, ids: all });
+    const all = storedLinks(root);
+    for (const l of links) {
+      for (const id of l.ids) {
+        const list = (all[id] ??= []);
+        if (list.some((x) => x.item === l.item && x.change === l.change)) continue;
+        const wrote = l.wrote?.[id];
+        list.push({ item: l.item, change: l.change, at: l.at, ...(wrote !== undefined ? { wrote } : {}) });
+      }
+    }
+    saveLinks(root, all);
     return undefined;
   } finally {
     done();
   }
 }
 
-/** Takes out the links made by the given changes in the given way (how); a note when the links stayed busy. */
-export function removeLinks(root: string, changes: Set<string>, how: string, until: number): string | undefined {
+/** Takes out the links made through the given changes (for the given items only, when named); a note when busy. */
+export function removeLinks(root: string, changes: Set<string>, items: Set<string> | null, until: number): string | undefined {
   const done = lock(root, until, "lock-links");
   if (!done) return "the links were busy for the hook's whole time limit, so these links weren't taken out";
   try {
-    const all = loadLinks(root);
-    for (const [id, refs] of Object.entries(all)) all[id] = refs.filter((r) => !(changes.has(r.change) && r.how === how));
-    save(linksFile(root), { schema: SCHEMA, ids: all });
+    const all = storedLinks(root);
+    for (const [id, refs] of Object.entries(all)) {
+      const kept = refs.filter((r) => !(changes.has(r.change) && (!items || items.has(r.item))));
+      if (kept.length) all[id] = kept;
+      else delete all[id];
+    }
+    saveLinks(root, all);
     return undefined;
   } finally {
     done();
@@ -911,11 +1215,40 @@ export function afterCommit(config: Config, project: string, root: string, repo:
     const started = performance.now();
     const git = new AtlasGit(project, root, repo);
     const { map } = ensureMap(git, root, now, checkout);
-    const step = advance(git, map, tree, now, checkout ? undefined : adoptFromCheckouts(git, root));
+    const step = fold(git, map, tree, now, checkout ? undefined : adoptFromCheckouts(git, root));
     map.commit = git.head()?.commit ?? map.commit;
     markTests(config, map);
     saveMap(root, map, checkout);
     log(root, { at: now, event: "commit", ...(checkout ? { checkout } : {}), commit: map.commit, from: step.from, to: step.to, files: step.raw.length, ms: Math.round(performance.now() - started) });
+  } finally {
+    release();
+  }
+}
+
+/**
+ * The map caught up to a tree (the working tree's snapshot) outside any recorded call: built at HEAD first when there
+ * is none. For the commands, and before an edit of a file the map last saw in another version. Null when the map was
+ * busy until `until`.
+ */
+export function catchUp(
+  config: Config | null,
+  project: string,
+  root: string,
+  repo: Repo,
+  tree: () => string,
+  now: string,
+  until = Infinity,
+  checkout: string | null = null,
+): { map: AtlasMap; built?: AtlasMap["built"]; note?: string } | null {
+  const release = lock(root, until, mapLock(checkout));
+  if (!release) return null;
+  try {
+    const git = new AtlasGit(project, root, repo);
+    const got = ensureMap(git, root, now, checkout);
+    fold(git, got.map, tree(), now, checkout ? undefined : adoptFromCheckouts(git, root));
+    if (config) markTests(config, got.map);
+    saveMap(root, got.map, checkout);
+    return { map: got.map, ...(got.built ? { built: got.map.built } : {}), ...(got.note ? { note: got.note } : {}) };
   } finally {
     release();
   }

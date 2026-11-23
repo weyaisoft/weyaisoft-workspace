@@ -1,0 +1,249 @@
+{
+ "schema": "sieve-atlas-cases/1",
+ "about": "SemAtlas's labelled cases (src/atlas/eval.ts, `sieve atlas eval`). Each is a short history and the answer a person gave for one unit at its end. File cases: each step writes the files given over the step before (null deletes one). History cases: commits of this repository (Sieve_Core inside the weyaisoft-workspace monorepo), by their short ids, stepped through along first parents. Ids stay under 40 characters (a longer one reads as a secret to Sieve's no_secrets rule).",
+ "cases": [
+  {
+   "id": "U0-nothing-moved",
+   "source": "reference M2 case U0",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n", "notes.txt": "notes\n" },
+    { "notes.txt": "notes 2\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "src/a.ts", "name": "alpha" }
+  },
+  {
+   "id": "E1-one-line-edited",
+   "source": "reference faults-A.md L3 (a)",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 11;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "src/a.ts", "name": "alpha" }
+  },
+  {
+   "id": "L4-rewritten-same-first-line",
+   "source": "reference faults-A.md L4 (RB)",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function alpha(n: number): number {\n  if (n < 0) throw new Error(\"negative\");\n  const out = (n * 2 + 7) * 3;\n  return out - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "src/a.ts", "name": "alpha" }
+  },
+  {
+   "id": "L12-unrelated-same-name",
+   "source": "reference faults-A.md L12 (probe NR)",
+   "steps": [
+    { "src/a.ts": "export function beta(s: string): string {\n  const upper = s.toUpperCase();\n  const trimmed = upper.trim();\n  return `<${trimmed}>`;\n}\n" },
+    { "src/a.ts": "export function beta(rows: number[]): number {\n  let max = -Infinity;\n  for (const r of rows) if (r > max) max = r;\n  return max;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "beta" },
+   "expect": { "status": "lost" }
+  },
+  {
+   "id": "L12-python-unrelated-same-name",
+   "source": "reference faults-A.md L12, another language",
+   "steps": [
+    { "m.py": "def load(path):\n    with open(path) as f:\n        rows = f.readlines()\n    return [r.strip() for r in rows]\n" },
+    { "m.py": "def load(url, timeout=5):\n    response = fetch(url, timeout)\n    response.raise_for_status()\n    return response.json()\n" }
+   ],
+   "ask": { "path": "m.py", "name": "load" },
+   "expect": { "status": "lost" }
+  },
+  {
+   "id": "L19-rename-in-place",
+   "source": "reference faults-A.md L19 (changed_pixels to is_change), body unchanged",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function is_change(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "src/a.ts", "name": "is_change" }
+  },
+  {
+   "id": "L19-light-rename",
+   "source": "reference faults-A.md L19, one of four lines edited",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function is_change(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 2;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "src/a.ts", "name": "is_change" }
+  },
+  {
+   "id": "L19-python-light-rename",
+   "source": "reference faults-A.md L19, in Python, beside another function",
+   "steps": [
+    { "px.py": "def changed_pixels(a, b):\n    diff = abs(a - b)\n    mask = diff > 12\n    count = mask.sum()\n    return count\n\n\ndef other(x):\n    return x + 1\n" },
+    { "px.py": "def is_change(a, b):\n    diff = abs(a - b)\n    mask = diff > 16\n    count = mask.sum()\n    return count\n\n\ndef other(x):\n    return x + 1\n" }
+   ],
+   "ask": { "path": "px.py", "name": "changed_pixels" },
+   "expect": { "status": "unit", "path": "px.py", "name": "is_change" }
+  },
+  {
+   "id": "L1-replaced-by-other-function",
+   "source": "reference faults-A.md L1 (RP)",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function omega(n: number): number {\n  const shifted = n - 7;\n  if (shifted < 0) return 0;\n  return scaled - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "lost" }
+  },
+  {
+   "id": "L1-replacement-keeps-docstring",
+   "source": "reference faults-A.md L1 (RP2)",
+   "steps": [
+    { "m.py": "def run(job):\n    \"\"\"Run one job and report it.\"\"\"\n    job.prepare()\n    result = job.execute()\n    return result\n" },
+    { "m.py": "def other(job):\n    \"\"\"Run one job and report it.\"\"\"\n    job.prepare()\n    log(job)\n    return None\n" }
+   ],
+   "ask": { "path": "m.py", "name": "run" },
+   "expect": { "status": "lost" }
+  },
+  {
+   "id": "L2-replacement-reuses-3-of-5",
+   "source": "reference faults-A.md L2",
+   "steps": [
+    { "m.py": "def pipeline(x):\n    a = load(x)\n    b = clean(a)\n    c = score(b)\n    d = rank(c)\n    return d\n" },
+    { "m.py": "def shortcut(x):\n    a = load(x)\n    b = clean(a)\n    c = score(b)\n    return fallback(c)\n" }
+   ],
+   "ask": { "path": "m.py", "name": "pipeline" },
+   "expect": { "status": "lost" }
+  },
+  {
+   "id": "L2-replacement-reuses-4-of-5",
+   "source": "reference faults-A.md L2",
+   "steps": [
+    { "n.py": "def flow(x):\n    a = load(x)\n    b = clean(a)\n    c = score(b)\n    d = rank(c)\n    return d\n" },
+    { "n.py": "def other_flow(x):\n    a = load(x)\n    b = clean(a)\n    c = score(b)\n    d = rank(c)\n    return None\n" }
+   ],
+   "ask": { "path": "n.py", "name": "flow" },
+   "expect": { "status": "lost" }
+  },
+  {
+   "id": "L3-split-in-two",
+   "source": "reference faults-A.md L3 (b), SP",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 11;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 11;\n  return alphaTail(shifted);\n}\n\nexport function alphaTail(shifted: number): number {\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "ambiguous", "candidates": ["src/a.ts alpha", "src/a.ts alphaTail"] }
+  },
+  {
+   "id": "R2-moved-to-a-new-file",
+   "source": "reference M2 case R2",
+   "steps": [
+    { "src/a.ts": "import { log } from \"./log\";\n\nexport function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "import { log } from \"./log\";\n", "src/b.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "src/b.ts", "name": "alpha" }
+  },
+  {
+   "id": "L14-moved-into-two-copies",
+   "source": "reference faults-A.md L14 (CPN, control CPX)",
+   "steps": [
+    { "src/a.ts": "export function beta(s: string): string {\n  const upper = s.toUpperCase();\n  const trimmed = upper.trim();\n  return `<${trimmed}>`;\n}\n" },
+    { "src/a.ts": "export const x = 1;\n", "src/b.ts": "export function beta(s: string): string {\n  const upper = s.toUpperCase();\n  const trimmed = upper.trim();\n  return `<${trimmed}>`;\n}\n", "src/c.ts": "export function beta(s: string): string {\n  const upper = s.toUpperCase(); // Example\n  const trimmed = upper.trim();\n  return `<${trimmed}>`;\n}\n", "src/d.ts": "export function beta(s: string): string {\n  const parts = s.split(',');\n  return parts.join(';');\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "beta" },
+   "expect": { "status": "ambiguous", "candidates": ["src/b.ts beta", "src/c.ts beta"] }
+  },
+  {
+   "id": "L23-deleted-then-copy-elsewhere",
+   "source": "reference faults-A.md L23",
+   "steps": [
+    { "src/a.ts": "export function beta(s: string): string {\n  const upper = s.toUpperCase();\n  const trimmed = upper.trim();\n  return `<${trimmed}>`;\n}\n" },
+    { "src/a.ts": "export const x = 1;\n" },
+    { "src/z.ts": "export function gamma(s: string): string {\n  const upper = s.toUpperCase();\n  const trimmed = upper.trim();\n  return `<${trimmed}>`;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "beta" },
+   "expect": { "status": "lost" }
+  },
+  {
+   "id": "L5-edited-then-moved-renamed",
+   "source": "reference faults-A.md L5 (EM)",
+   "steps": [
+    { "src/a.ts": "export function beta(s: string): string {\n  const upper = s.toUpperCase();\n  const trimmed = upper.trim();\n  return `<${trimmed}>`;\n}\n" },
+    { "src/a.ts": "export function beta(s: string): string {\n  const upper = s.toLocaleUpperCase();\n  const trimmed = upper.trimEnd();\n  return `<${trimmed}>`;\n}\n" },
+    { "src/a.ts": "export const x = 1;\n", "src/c.ts": "export function shout(s: string): string {\n  const upper = s.toLocaleUpperCase();\n  const trimmed = upper.trimEnd();\n  return `<${trimmed}>`;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "beta" },
+   "expect": { "status": "unit", "path": "src/c.ts", "name": "shout" }
+  },
+  {
+   "id": "L8-renamed-and-edited-at-once",
+   "source": "reference faults-A.md L8",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function first(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 8;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "src/a.ts", "name": "first" }
+  },
+  {
+   "id": "L9-first-line-and-body-changed",
+   "source": "reference faults-A.md L9 (SE)",
+   "steps": [
+    { "c.py": "class Corpus:\n    def load(self, path):\n        self.path = path\n        self.rows = []\n\n    def count(self):\n        total = len(self.rows)\n        return total\n" },
+    { "c.py": "class Corpus(Profile):\n    def load(self, path):\n        self.path = path\n        self.rows = []\n\n    def count(self):\n        total = len(self.rows) + self.extra\n        return total\n" }
+   ],
+   "ask": { "path": "c.py", "name": "Corpus" },
+   "expect": { "status": "unit", "path": "c.py", "name": "Corpus" }
+  },
+  {
+   "id": "L13-moved-away-reinstalled",
+   "source": "reference faults-A.md L13 (the owner's D1)",
+   "steps": [
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": null, "archive/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 7;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" },
+    { "src/a.ts": "export function alpha(n: number): number {\n  const doubled = n * 2;\n  const shifted = doubled + 70;\n  const scaled = shifted * 3;\n  return scaled - 1;\n}\n" }
+   ],
+   "ask": { "path": "src/a.ts", "name": "alpha" },
+   "expect": { "status": "unit", "path": "archive/a.ts", "name": "alpha" }
+  },
+  {
+   "id": "self-rename-carriedHere",
+   "source": "Sieve_Core history, commit 757ec91b7b: records.ts untiedHere renamed to carriedHere with one line edited (checked by hand: same function, new name)",
+   "commits": ["0878ded2c405", "757ec91b7b9c"],
+   "prefix": "Sieve_Core",
+   "ask": { "path": "packages/core/src/parts/records.ts", "name": "untiedHere" },
+   "expect": { "status": "unit", "path": "packages/core/src/parts/records.ts", "name": "carriedHere" }
+  },
+  {
+   "id": "self-move-findRepo",
+   "source": "Sieve_Core history, commit c35b7cc9a1: findRepo moved from parts/changes.ts to the new repo.ts (checked by hand: the same body)",
+   "commits": ["0a7cfee83f35", "c35b7cc9a148"],
+   "prefix": "Sieve_Core",
+   "ask": { "path": "packages/core/src/parts/changes.ts", "name": "findRepo" },
+   "expect": { "status": "unit", "path": "packages/core/src/repo.ts", "name": "findRepo" }
+  },
+  {
+   "id": "self-move-snapshotEnv",
+   "source": "Sieve_Core history, commit c35b7cc9a1: snapshotEnv moved from parts/changes.ts to repo.ts",
+   "commits": ["0a7cfee83f35", "c35b7cc9a148"],
+   "prefix": "Sieve_Core",
+   "ask": { "path": "packages/core/src/parts/changes.ts", "name": "snapshotEnv" },
+   "expect": { "status": "unit", "path": "packages/core/src/repo.ts", "name": "snapshotEnv" }
+  },
+  {
+   "id": "self-carriedHere-to-main",
+   "source": "Sieve_Core history: carriedHere from its rename (757ec91b7b) to main at 360f0858, through every first-parent commit between",
+   "commits": ["757ec91b7b9c", "360f08584c9a"],
+   "prefix": "Sieve_Core",
+   "ask": { "path": "packages/core/src/parts/records.ts", "name": "carriedHere" },
+   "expect": { "status": "unit", "path": "packages/core/src/parts/records.ts", "name": "carriedHere" }
+  },
+  {
+   "id": "self-blobId-to-main",
+   "source": "Sieve_Core history: atlas/map.ts blobId from SemAtlas's first commit (c35b7cc9a1) to main at 360f0858, 64 first-parent commits",
+   "commits": ["c35b7cc9a148", "360f08584c9a"],
+   "prefix": "Sieve_Core",
+   "ask": { "path": "packages/core/src/atlas/map.ts", "name": "blobId" },
+   "expect": { "status": "unit", "path": "packages/core/src/atlas/map.ts", "name": "blobId" }
+  }
+ ]
+}

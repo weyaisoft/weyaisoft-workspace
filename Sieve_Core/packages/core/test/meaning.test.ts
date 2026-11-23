@@ -570,7 +570,10 @@ describe("before an edit", () => {
     await edit("e1", "src/store.ts", () => change("src/store.ts", "const shelf = new Map<string, string>();", "const shelf = new Map<string, string>(); // named"));
     bucket("decisions", [item("d-dddd4444", "Drop expired entries")]);
     const text = context(await pre("Edit", "e2", at(inDropOld)));
-    expect(text).toMatch(/carries approved work/); // SemAtlas brings the file's link
+    // The file's link covers only the line its change wrote (outside any unit): it isn't brought in for this unit
+    // (the audit's Appendix B, reverse question by file), and the guess still comes.
+    expect(text).not.toMatch(/carries approved work/);
+    expect(text).not.toContain("Name the shelf");
     expect(text).toMatch(/possibly related[\s\S]*d-dddd4444/);
   });
 });

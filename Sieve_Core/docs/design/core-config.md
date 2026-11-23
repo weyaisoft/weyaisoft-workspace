@@ -260,39 +260,112 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
   without a reason as one problem naming the commit; and reports a recorded commit carrying files no recorded change
   holds (work written where Sieve didn't look).
 
-## SemAtlas as an extension: new repos addressed from the start
+## SemAtlas: code identity, behind one interface (owner, 2026-11-23, d-2aab4ebc)
 
-SemAtlas gives every piece of code (a function, a class) a lasting id and can say where that id is now, or that it is
-ambiguous or lost (its identity contract, `sa_identity.py`, stdlib Python, passed M3). It also builds a map for search
-by meaning (model calls). Today Sieve uses it only after the fact, in experiments, from pinned copies.
+SemAtlas gives every piece of code (a function, a class, a method; and every file) a lasting id and says where that id
+is now, or that it is ambiguous or lost, and why. It is code inside the core (`packages/core/src/atlas/`), switched by
+`settings.atlas.enabled`; the part `atlas` (`parts/atlas.ts`) and the change memory use it. The owner's decision
+(2026-11-23, confirmed read-back) set the standard it was rebuilt to before its faults (group 9 of
+`docs/reference-faults.md`) were fixed on it:
 
-In the design it plugs in through the extension slot, named in `settings.json` and `hooks.json`, switchable per repo.
-(As built, 2026-11-21, it is code inside the core, the part `atlas`, switched by `settings.atlas.enabled`; it isn't an
-extension in the sense of "4. Extending it", which came later, on 2026-11-22.)
+**One job: code identity.** SemAtlas keeps the units and their ids, where each id is now (or that it is ambiguous or
+lost), which items link to an id, and what part of the unit each link covers. Reasons, approvals, item status and who
+wrote what are not SemAtlas's: they are the change record's (`parts/changes.ts`: what each change was, how it was tied)
+and the buckets' (each item's words and later status). A link stores only an item's lasting id (a read-back item
+`r-...`, a commitment `c-...`, any bucket item), the change's id, when, and how many lines of the unit the change
+wrote. The rest of the core reaches SemAtlas only through one module, `atlas/index.ts`; nothing outside `src/atlas`
+imports another file in it, and nothing in it imports the change record, the read-backs or the buckets
+(`test/atlas-standard.test.ts` checks both).
+
+**Schemas.** Everything it stores has a versioned schema (`atlas/schema.ts`), checked on every read and every write:
+the map (`atlas/map.json`, `sieve-atlas-map/2`), the links (`atlas/links.json`, `sieve-atlas-links/2`) and the
+corrections (`atlas/corrections.json`, `sieve-atlas-corrections/1`). Files an earlier version wrote (`sieve-atlas/1`,
+before 2026-11-23) are migrated when read: a link that held an item's words and how it was tied becomes one link per
+item, by its lasting id (worked out from session, time and number where the old record had no id). A file that doesn't
+fit is refused, saying what is wrong: links are never dropped or written over unread; a refused map is kept beside
+the map rebuilt at HEAD (ids minted at the same tree come out the same), and the next answer says so.
+
+**Correctable.** A wrong id or link is put right by a recorded correction, who made it, why and when, which later
+answers respect: `sieve atlas correct is <code id> <unit id> --why ...` (the code id is the unit that now has the
+other id: a rename SemAtlas lost, a wrong AMBIGUOUS), `sieve atlas correct lost <code id> --why ...` (the code id
+isn't the unit it was given to; the unit there gets its own id) and `sieve atlas correct unlink <code id> <item or
+change> --why ...`; `sieve atlas corrections` lists them. The map applies each correction once and records that it did;
+a map rebuilt from nothing, or started for another checkout, applies them again, and links are read through them.
+Nothing is fixed by editing SemAtlas's files by hand.
+
+**Easily evaluated.** A labelled case set, `packages/core/config/atlas-cases.json` (schema `sieve-atlas-cases/1`): each
+case is a short history (file versions, or commits of this repository by their short ids) and the answer a person gave
+for one unit at its end. 25 cases: the reference's identity faults (faults-A.md L1-L23: rename in place, rename with a
+light edit, replacement reusing lines, unrelated code under the name, split, copies, edit then move, the owner's D1 and
+D2) and five from this repository's history (a rename in place with a line edited, two functions moved to a new file,
+two units followed through 64 first-parent merges to main). `sieve atlas eval` scores them (exit 1 when any is wrong;
+a history case whose commits aren't in the repository it runs in is "not available", never right), and it runs with
+the tests. Now: 25 of 25.
+
+**Scalable.** No caps. Measured on the Ubuntu PC (16 cores) on two large repositories, each built at a commit and
+stepped through the 1,000 first-parent commits after it one by one (as a pull bringing them in is followed), then line
+origins moved through the whole span's diff as one recorded change (2026-11-23, the branch's build):
+
+| Repository (shallow clone, 1,500 commits) | At build | Build | Map | 1,000 commits stepped | Line origins through the span | Peak memory |
+|---|---|---|---|---|---|---|
+| django (Python; 2,943 code files) | 7,104 files, 46,977 ids | 1.0 s | 11.5 MB | 28.8 s, 29 ms a commit (4,077 file changes) | 5.3 MB diff: read 0.2 s, moved 0.06 s; 1,309 files kept | 780 MB |
+| vscode (TypeScript; 16,466 code files) | 21,626 files, 210,382 ids | 20.9 s | 57.8 MB | 329 s, 330 ms a commit (8,998 file changes) | 30.7 MB diff: read 1.0 s, moved 0.24 s; 3,934 files kept | 2.7 GB |
+
+The first run found three faults of scale and they were fixed: each unit rescanned its whole file, the index copied
+arrays as it grew, and every stepped commit's code texts were read up front (django: 108 ms a commit and a 1 GB peak
+before; vscode didn't finish in 10.6 minutes, at 3.5 GB, and was stopped). What is left: a step's time is mostly
+parsing the TypeScript files it changed, before and after (vscode's are large); reusing the previous step's parse of
+the same version was added afterwards and is not measured yet (the Ubuntu PC was then at load 87 with 1 GB free, from
+other work, so the run was stopped rather than timed). The peak is the build, which reads every code file's text in one
+git call; a recorded change reads only its own files. In use here, the before-edit context on this repo's real state
+takes about 330 ms (250 ms before the rebuild: it now also reads the read-backs and buckets for each item's words and
+status).
+
+**How it works.**
 
 | Hook moment | What happens |
 |---|---|
-| First session in a new repo (SessionStart) | Sieve registers the repo (its id, as the capture hook does now) and SemAtlas maps it at HEAD: an id for every unit. Run once, in the background, never blocking the session. |
-| After tool (PostToolUse) | Each edit the capture hook records gets the unit id of the place it changed, at that moment. Tasks and decisions are then tied to code ids from the start, instead of rebuilt later. (Per change, because the link work showed the contract alone loses an edit followed by a move.) |
-| After a commit | SemAtlas moves its map forward to the new commit. |
-| Before tool (PreToolUse) | When the agent is about to edit a unit, Sieve brings in the decisions and tasks tied to that unit's id. This is the payoff for the core aim: the right decisions in context when they matter. |
-| When asked "where is X now" | SemAtlas locates the id: the current place, or "ambiguous"/"lost", said plainly. |
+| First session in a repo (SessionStart, background) | The map at HEAD: an id for every unit and file. Once per repository, never blocking the session. |
+| After tool (PostToolUse) | The change memory hands each recorded change's trees and diff to SemAtlas: the map moves to the after-tree (changes made outside any call are folded in first, and commits the call brought in, such as a pull, are stepped through one by one along first parents), the lines the change wrote are marked as its own, and the change gets the ids of the units it changed, with how many lines it wrote in each. A line outside any unit (a module constant) puts the file's own id on the change; a line of spaces puts nothing. |
+| After a commit | The map moves to the commit; a change the commit ties to an item gets its links then. |
+| Before tool (PreToolUse) | Before an edit, what governs the code it touches (below). |
+| When asked | `sieve where <id or name>`: where an id is now, or ambiguous or lost, and why; for an item id, where its code is now, a link whose lines are all gone said as history. `sieve governs <unit, id or file:line>`: what governs code, and where its lines came from. `sieve units <file>`. |
 
-Search by meaning is not a switch in the core: it is the extension `meaning` (below, and in "4. Extending it"),
-off in a new repo, because its descriptions cost model calls to write and keep current.
+*The identity rule* (`atlas/identity.ts`, rewritten from the reference's contract) follows a unit through each step: in
+place by name, else by its body elsewhere (a move), else ambiguous (copies, splits) or lost, always with the reason.
+Two rules were added (2026-11-23): place and name alone don't continue a unit (a unit there continues it only when it
+keeps more than half its body, or has the same first line apart from the name, said "rewritten", or keeps at least
+30%, said "not confirmed"; otherwise it is unrelated code that took the name, L12); and a rename in place, where a new
+unit in the same file of the same kind holds the old body lightly edited (every old line there in order, as it was or
+with at most a quarter of its characters changed, and the old lines most of the new body), continues it (L19). A
+replacement reusing most lines but changing others outright (L2) is not one.
 
-**What is proven and what isn't:** the identity contract passed its own test (M3); per-change ids agreed with Sieve's
-link on every labelled link (C10 design work). But the last full trial (C10) was inconclusive, and its "where is it
-now" answers were weak, so the before-tool step above is untested.
+*Line origins* (`atlas/lines.ts`): the map keeps, for every file a recorded change wrote, which change last wrote each
+line, or none. A link covers its change's lines in the unit; once they are all replaced, the link is history, naming
+the recorded changes that replaced them, or saying they were replaced outside recorded sessions. A change that only
+took lines out covers none and stays with the unit. A link made before lines were kept (from the old records) has no
+lines on record and is shown as before.
 
-**Built in TypeScript in the core (2026-11-21; `packages/core/src/atlas/`, `parts/atlas.ts`):** the identity rule
-rewritten from the contract, the map at HEAD in a background SessionStart hook, ids per recorded change, the map moved
-forward per change and per commit, the before-edit context, `sieve where` and `sieve units`. Proven by tests in real
-git repositories, not by a trial on real work: rename, move, file rename, class rename, edit-then-move (per change;
-one jump loses it, as M4 found), copy, two copies and split (ambiguous), delete and rename-with-rewrite (lost),
-same-named units, D1, a file mid-edit; and the before-edit context bringing in the approved item tied to a unit,
-also after the unit moved. Still untested: a live session receiving that context, and whether it helps (the C10
-question). Measurements are in `docs/open-commitments.md`.
+*Before an edit* (`parts/atlas.ts`, which brings SemAtlas's answers together with the change record and the buckets):
+the items linked to the touched units (their parents, and ids a unit there may be) whose work the code still carries,
+first; then history: items whose lines there are all gone, and items the buckets say the owner dropped, rejected or
+superseded (a bucket item that is the item, or carries it out); for a touched unit with no link, whether its code was
+written in recorded sessions at all ("unknown: written outside recorded sessions", or which recorded changes touched it
+before lines were kept). An item with no bucket item carrying it is said to have no later status on record: Sieve
+can't tell whether the owner has since dropped or replaced it (the reading pass files those statuses; until it has,
+nothing reverses an item, and that is said, not left silent). A link on the file's own id comes only for an edit of
+the lines it covers or of the whole file. Each thing said comes once per session (again when a link turns to
+history). A project with no links yet gets nothing.
+
+Search by meaning is not a switch in the core: it is the extension `meaning` (below, and in "4. Extending it"), off in
+a new repo, because its descriptions cost model calls to write and keep current.
+
+**What is proven and what isn't:** the faults the reference recorded for following code (group 9) pass as tests,
+with tests on other languages, shapes and wordings, and the labelled cases score 25 of 25; on a copy of this repo's
+real state, the old map and links load (1,111 link records became 1,408 links, one per item), and the before-edit
+context and `sieve governs` answer on real files. Not proven: a live trial of whether the before-edit context helps
+(the C10 question); and item status depends on the reading pass tying its items to read-back items, which on this
+repo's records it has done for none of 51 decisions and 65 tasks (`docs/reference-faults.md`, group 10).
 
 **Search by meaning, as the extension `meaning` (owner approved, 2026-11-23, item 4 of the meaning-search plan).**
 SemAtlas's method on Sieve's ids: the batch model describes each unit in plain words (what it does, inputs, outputs,

@@ -438,7 +438,7 @@ describe("links from code to what governed it", () => {
   // Came out: the before-edit context says the code "carries approved work: Make alpha reject negative input ... Keep
   // to it" with no word that another author has since rewritten alpha in a commit no recorded session made (it notes
   // only that "the file has changed since Sieve's map last saw it").
-  it.fails("L71: code another tool or person rewrote outside recorded sessions isn't offered as a Claude task's approved work without saying so", async () => {
+  it("L71: code another tool or person rewrote outside recorded sessions isn't offered as a Claude task's approved work without saying so", async () => {
     await confirm(["Make alpha reject negative input"]);
     said(["agent", "Item 1."]);
     await edit("e1", "src/a.ts", guardAlpha);
@@ -456,7 +456,7 @@ describe("links from code to what governed it", () => {
 
   // Came out: the before-edit context for check_expiry brings in item 1 (the grace line's change) through the file's own
   // id: a one-line module constant is no unit, so the change was put on the file, and every unit of the file takes it.
-  it.fails("Appendix B (reverse question by file, Python): an item tied to a module-level line isn't brought in for another unit of the same file", async () => {
+  it("Appendix B (reverse question by file, Python): an item tied to a module-level line isn't brought in for another unit of the same file", async () => {
     write("auth/expiry.py", "GRACE = 30\n\n\ndef check_expiry(token, now):\n    limit = token.issued + token.ttl\n    return now <= limit\n");
     git("add", "-A");
     git("commit", "-qm", "expiry");
@@ -468,7 +468,7 @@ describe("links from code to what governed it", () => {
   });
 
   // Came out: the same in TypeScript: item 1 comes in for checkExpiry by the file's id.
-  it.fails("Appendix B (reverse question by file, TypeScript): an item tied to a one-line constant isn't brought in for a function beside it", async () => {
+  it("Appendix B (reverse question by file, TypeScript): an item tied to a one-line constant isn't brought in for a function beside it", async () => {
     write("src/expiry.ts", "export const GRACE = 30;\n\nexport function checkExpiry(issued: number, ttl: number, now: number): boolean {\n  const limit = issued + ttl;\n  return now <= limit;\n}\n");
     git("add", "-A");
     git("commit", "-qm", "expiry");
@@ -481,6 +481,10 @@ describe("links from code to what governed it", () => {
 
   // Came out: after the owner confirmed taking the cache back out, another session editing alpha is still told alpha
   // "carries approved work: Cache alpha's result ... Keep to it", unmarked.
+  // Still present (lead's review of #456, 2026-11-23): the before-edit context now adds "no later status is on record,
+  // check before keeping to it" to every link, which matched the old assertion's words without knowing of the reversal.
+  // A note shown on every link is no mechanism. The reversal is in the owner's confirmed read-back; until something ties
+  // it to the earlier item (group 10), the item isn't shown as reversed.
   it.fails("Appendix B (supersession): an approval the owner later reversed isn't brought in as approved work to keep to", async () => {
     await confirm(["Cache alpha's result"]);
     said(["agent", "Item 1: the cache."]);
@@ -488,7 +492,9 @@ describe("links from code to what governed it", () => {
     await commit("c1", "cache alpha (item 1)");
     await owner("Actually no cache in alpha after all.");
     await confirm(["Take the cache back out of alpha: caching alpha is dropped"]);
-    const out = context(await beforeEdit("x1", "src/a.ts", "const scaled = shifted * 3;"));    expect(!out.includes("Cache alpha's result") || /reversed|dropped|superseded|withdrawn|replaced/i.test(out.split("Cache alpha's result")[1] ?? "")).toBe(true);
+    const out = context(await beforeEdit("x1", "src/a.ts", "const scaled = shifted * 3;"));
+    const after = (out.split("Cache alpha's result")[1] ?? "").replace(/no later status is on record[^.\n]*/gi, "");
+    expect(!out.includes("Cache alpha's result") || /reversed|dropped|superseded|withdrawn|replaced/i.test(after)).toBe(true);
   });
 
   // Came out: e1, made before any read-back existed, is tied to item 1 by the commit (how "commit"), with no note that

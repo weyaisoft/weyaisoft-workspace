@@ -5,7 +5,6 @@
  * Anything other than a plain yes asks for it again. The patterns and the read-only list are in rules.json, each with
  * the examples it must keep to.
  */
-import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config, type ReadOnlyList, type ReadOnlyPowerShellList } from "../config.js";
@@ -21,13 +20,8 @@ export interface ReadbackState {
   confirmed: { readback: string; owner: string; at: string; ended?: string }[];
 }
 
-/**
- * A confirmed read-back item's lasting id (2026-11-23): the session, when the read-back was confirmed and the item's
- * number identify it, so changes, links and bucket items can name it, also for records kept before ids existed.
- */
-export function itemId(session: string, readbackAt: string, number: number): string {
-  return `r-${createHash("sha1").update(`${session}\0${readbackAt}\0${number}`).digest("hex").slice(0, 8)}`;
-}
+/** A confirmed read-back item's lasting id (ids.ts). */
+export { itemId } from "../ids.js";
 
 /** The reply's last read-back, from its "Read-back:" mark on (the whole reply when it has none). */
 export function lastReadback(config: Config, reply: string): string {

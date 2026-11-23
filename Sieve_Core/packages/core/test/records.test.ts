@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadLinks } from "../src/atlas/map.js";
+import { itemId } from "../src/ids.js";
 import { loadConfig } from "../src/config.js";
 import { handle } from "../src/hook.js";
 import { readChanges, readLinks } from "../src/parts/changes.js";
@@ -110,9 +111,10 @@ describe("a commit ties its changes to the item or commitment it names", () => {
     const [link] = readLinks(root());
     expect(link?.items.map((i) => i.number)).toEqual([2]);
     expect(link?.without_item).toBeUndefined();
+    // SemAtlas's link names the item by its lasting id; its words are the change record's (above).
     const refs = Object.values(loadLinks(root())).flat().filter((r) => r.change === "e1");
     expect(refs.length).toBeGreaterThan(0);
-    expect(refs[0]?.items.map((i) => i.text)).toEqual(["The setting: yes."]);
+    expect([...new Set(refs.map((r) => r.item))]).toEqual([itemId("R", "2026-11-23T10:00:00.000Z", 2)]);
   });
 
   it("ties to an open commitment the agent's words before the commit name, with no read-back at all", async () => {
@@ -234,7 +236,8 @@ describe("commits recorded before the rules tie by their messages", () => {
     const config = loadConfig(project, env);
     expect(tieOld(config, root(), project)).toEqual({ commits: 1, changes: 1, untied: 0 });
     expect(changes()[0]?.for).toMatchObject({ how: "commit message, tied later", items: [{ number: 2, text: "The setting: yes." }] });
-    expect(Object.values(loadLinks(root())).flat().some((r) => r.change === "e-o1" && r.how === "commit message, tied later")).toBe(true);
+    // How it was tied is the change record's (above); SemAtlas's link names the item and the change.
+    expect(Object.values(loadLinks(root())).flat().some((r) => r.change === "e-o1" && r.item === itemId("R", "2026-11-23T10:00:00.000Z", 2))).toBe(true);
     // Run again: nothing more to tie.
     expect(tieOld(config, root(), project)).toEqual({ commits: 0, changes: 0, untied: 0 });
   });

@@ -1,4 +1,4 @@
-// SemAtlas's units (docs/design/core-config.md, "SemAtlas as an extension"): the pieces of code that get lasting ids.
+// SemAtlas's units (docs/design/core-config.md, "SemAtlas"): the pieces of code that get lasting ids.
 // TypeScript and JavaScript are read by the TypeScript compiler; Python by a small parser of its own; any other file
 // has no units and gets a file-level id only. A unit's body is its lines after the one that names it, trimmed, so a
 // rename leaves the body as it was (the reference's identity contract, sa_identity.py, does the same with Python's def

@@ -16,10 +16,9 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../config.js";
-import { codeFor, type Entry } from "../../atlas/map.js";
+import { codeFor, type Entry } from "../../atlas/index.js";
 import { liveLinks } from "../../parts/atlas.js";
 import { readChanges, readLinks } from "../../parts/changes.js";
-import { itemId } from "../../parts/readback.js";
 import { loadBucket, READ_BUCKETS, type BucketItem } from "../../reading.js";
 import { currentUnits, loadStore, meaningDir, type Description } from "./describe.js";
 import { Bm25, settings, terms, tokens } from "./words.js";
@@ -165,7 +164,7 @@ export function itemDocs(c: Config, root: string, buckets: string[] = READ_BUCKE
     const ties = new Set((item.readback_items ?? []).map((t) => t.id));
     const links = ties.size
       ? code
-          .filter(({ refs }) => refs.some((r) => r.items.some((i) => ties.has(i.id ?? itemId(r.session, r.readback_at, i.number)))))
+          .filter(({ refs }) => refs.some((r) => ties.has(r.item)))
           .map(({ id, entry }) => ({ id, where: entryWhere(entry), ...(entry.status !== "unit" ? { note: entry.status } : {}) }))
       : [];
     docs.push({

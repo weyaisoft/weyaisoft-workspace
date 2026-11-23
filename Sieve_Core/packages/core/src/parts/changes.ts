@@ -46,7 +46,7 @@
 import { appendFileSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
-import { addLinks, afterCommit, atlasOn, checkoutMaps, loadMap, lock, recordChange, type ChangeUnit } from "../atlas/map.js";
+import { addLinks, afterCommit, atlasOn, checkoutMaps, loadMap, lock, recordChange, type ChangeUnit, type NewLink } from "../atlas/index.js";
 import { checkoutFor, homeProject, projectHeads, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
@@ -632,9 +632,9 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     if (outside.length) line.outside = outside;
     if (atlasOn(config)) {
       const session = folder.split(/[\\/]/).pop() ?? "";
-      const link = tied?.items.length ? { session, change: id, tool, at: now, readback_at: tied.readback_at, how: tied.how, items: tied.items } : undefined;
+      const items = (tied?.items ?? []).map((i) => i.id ?? itemId(session, tied?.readback_at ?? "", i.number));
       try {
-        const got = recordChange(config, here, root, repo, { before: pending.before, after, patch }, until, now, link, checkout.key);
+        const got = recordChange(config, here, root, repo, { id, at: now, before: pending.before, after, patch }, until, now, items, checkout.key);
         if (got.units) line.units = got.units;
         if (got.note) line.units_note = got.note;
       } catch (error) {
@@ -936,12 +936,24 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
     if (tied.length && atlasOn(config)) {
       const refs = tied.flatMap((t) => {
         const c = picked.find((p) => p.id === t.change);
-        const ids = [...new Set((c?.units ?? []).map((u) => u.id))];
-        return c && ids.length ? [{ ids, link: { session, change: c.id, tool: c.tool, at: c.at, readback_at: t.readback_at, how: "commit", items: t.items } }] : [];
+        return c ? linksFor(c, t.items, t.readback_at) : [];
       });
       if (refs.length) addLinks(root, refs, until);
     }
   }
+}
+
+/**
+ * SemAtlas's links for a recorded change tied to items afterwards (by its commit, or by an old commit's message): one
+ * per item, by its lasting id, on the code ids the change touched when it was made, with the lines it wrote in each
+ * (when the change's record has them).
+ */
+export function linksFor(c: Change, items: ItemRef[], readbackAt: string): NewLink[] {
+  const ids = [...new Set((c.units ?? []).map((u) => u.id))];
+  if (!ids.length) return [];
+  const known = (c.units ?? []).every((u) => u.added !== undefined);
+  const wrote = known ? Object.fromEntries((c.units ?? []).map((u) => [u.id, u.added ?? 0])) : undefined;
+  return items.map((i) => ({ ids, item: i.id ?? itemId(c.session, readbackAt, i.number), change: c.id, at: c.at, ...(wrote ? { wrote } : {}) }));
 }
 
 // ------------------------------------------------------------------------------------------------ reading

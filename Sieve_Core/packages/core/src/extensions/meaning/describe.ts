@@ -15,7 +15,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pattern, type Config } from "../../config.js";
-import { blobId, loadMap, type AtlasMap } from "../../atlas/map.js";
+import { blobId, loadMap, type AtlasMap } from "../../atlas/index.js";
 import { callRole, type CallOptions, type RoleResult } from "../../models.js";
 import { unitsHere } from "../../parts/atlas.js";
 import { load, save } from "../../state.js";

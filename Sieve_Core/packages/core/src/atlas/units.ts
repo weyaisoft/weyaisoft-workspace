@@ -1,5 +1,5 @@
 /**
- * SemAtlas's units: the pieces of code that get lasting ids (docs/design/core-config.md, "SemAtlas as an extension").
+ * SemAtlas's units: the pieces of code that get lasting ids (docs/design/core-config.md, "SemAtlas").
  *
  * - TypeScript and JavaScript (.ts .tsx .mts .cts .js .jsx .mjs .cjs) are read with the TypeScript compiler's parser:
  *   functions, classes and their methods, constructors, getters, setters and function-valued properties, functions
@@ -35,6 +35,12 @@ export interface Unit {
   /** First and last line, 1-based, inclusive. */
   span: [number, number];
   body: string[];
+  /**
+   * The line(s) that name it, trimmed and joined: its first line up to the line its name ends on ("export function
+   * alpha(n: number): number {"). Compared without the name, it tells a rewrite under the same signature from unrelated
+   * code that took the name (identity.ts). Absent on units made by hand (tests): no evidence either way.
+   */
+  head?: string;
   /** The parent's qualified name, for a unit inside another. */
   parent?: string;
   /** Present only when other units in the file have the same name. */
@@ -71,6 +77,15 @@ function bodyOf(lines: string[], from: number, to: number): string[] {
     if (line) out.push(line);
   }
   return out;
+}
+
+function headOf(lines: string[], from: number, to: number): string {
+  const out: string[] = [];
+  for (let i = from; i <= to; i++) {
+    const line = (lines[i - 1] ?? "").trim();
+    if (line) out.push(line);
+  }
+  return out.join(" ");
 }
 
 function lineList(text: string): string[] {
@@ -126,7 +141,8 @@ function typescriptUnits(path: string, text: string): { units: Unit[]; broken: b
     const end = line(node.getEnd());
     const header = nameNode ? line(nameNode.getEnd()) : start;
     const full = parent ? `${parent}.${name}` : name;
-    const unit: Unit = { name: full, short: name, kind, span: [start, end], body: bodyOf(lines, header + 1, end), ...(parent ? { parent } : {}) };
+    const head = headOf(lines, start, header);
+    const unit: Unit = { name: full, short: name, kind, span: [start, end], body: bodyOf(lines, header + 1, end), head, ...(parent ? { parent } : {}) };
     units.push(unit);
     return unit;
   };
@@ -262,7 +278,7 @@ function pythonUnits(text: string): Unit[] {
     const short = match[2] as string;
     const kind = match[1] === "class" ? "class" : parent ? "method" : "function";
     const name = parent ? `${parent.unit.name}.${short}` : short;
-    const unit: Unit = { name, short, kind, span: [number, number], body: [], ...(parent ? { parent: parent.unit.name } : {}) };
+    const unit: Unit = { name, short, kind, span: [number, number], body: [], head: stripped, ...(parent ? { parent: parent.unit.name } : {}) };
     open.push({ unit, indent, isFunction: match[1] === "def", last: number });
   });
   close(-1);

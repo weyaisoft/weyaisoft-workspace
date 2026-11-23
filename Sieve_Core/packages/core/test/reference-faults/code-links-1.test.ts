@@ -207,10 +207,10 @@ describe("following a unit through recorded changes", () => {
     expect(locate(map(), beta)).toMatchObject({ status: "unit", place: { path: "src/c.ts", name: "shout" } });
   });
 
-  // Two commits brought in by one recorded command (a pull, or a fast-forward merge of a branch) are folded into one
-  // jump (map.ts advances tree to tree), so the edit-then-move case the per-change step exists for is lost again.
-  // Came out: LOST ("no unit has its name in its place, its body, or its name with most of its body").
-  it.fails("L5: an edit and a later renaming move, made in two commits that one pull brings in, are still located", async () => {
+  // Two commits brought in by one recorded command (a pull, or a fast-forward merge of a branch) were folded into one
+  // jump, so the edit-then-move case the per-change step exists for was lost again. Fixed: the map steps through the
+  // commits one by one (map.ts, stepCommits).
+  it("L5: an edit and a later renaming move, made in two commits that one pull brings in, are still located", async () => {
     const beta = idOf("src/a.ts", "beta");
     git("checkout", "-q", "-b", "side");
     change("src/a.ts", "const upper = s.toUpperCase();", "const upper = s.toLocaleUpperCase();");
@@ -327,8 +327,9 @@ describe("following a unit through recorded changes", () => {
     expect(map().ids[profile]?.from).toBeUndefined();
   });
 
-  // Came out: UNIT at src/a.ts beta, why "same place and name": the unrelated new beta takes the deleted beta's id, unflagged.
-  it.fails("L12: a unit deleted and unrelated code added under the same name in the same place is not continued (or is flagged not confirmed)", async () => {
+  // Came out: UNIT at src/a.ts beta, why "same place and name": the unrelated new beta took the deleted beta's id,
+  // unflagged. Fixed: place and name alone don't continue a unit (identity.ts).
+  it("L12: a unit deleted and unrelated code added under the same name in the same place is not continued (or is flagged not confirmed)", async () => {
     const beta = idOf("src/a.ts", "beta");
     const unrelated = ["export function beta(rows: number[]): number {", "  let max = -Infinity;", "  for (const r of rows) if (r > max) max = r;", "  return max;", "}"].join("\n");
     await edit("e1", "src/a.ts", () => change("src/a.ts", BETA, unrelated));
@@ -417,9 +418,9 @@ describe("following a unit through recorded changes", () => {
     expect(locate(map(), alpha)).toMatchObject({ status: "unit", place: { name: "is_change" } });
   });
 
-  // Came out: LOST: renamed with one of four body lines edited has neither its name nor its exact body, the only two
-  // ways identity.ts repairs a unit that left its place.
-  it.fails("L19: a function renamed in place with its body lightly edited (1 of 4 lines) is still linked", async () => {
+  // Came out: LOST: renamed with one of four body lines edited had neither its name nor its exact body, the only two
+  // ways identity.ts repaired a unit that left its place. Fixed: a rename in place (identity.ts, renamedInPlace).
+  it("L19: a function renamed in place with its body lightly edited (1 of 4 lines) is still linked", async () => {
     const alpha = idOf("src/a.ts", "alpha");
     await edit("e1", "src/a.ts", () => change("src/a.ts", ALPHA, ALPHA.replace("function alpha", "function is_change").replace("return scaled - 1;", "return scaled - 2;")));
     expect(locate(map(), alpha)).toMatchObject({ status: "unit", place: { name: "is_change" } });

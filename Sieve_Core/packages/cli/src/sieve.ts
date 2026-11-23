@@ -33,6 +33,13 @@ import {
   startedDirectly,
   checkConfig,
   codeFor,
+  correct,
+  corrections,
+  findRepo,
+  governs,
+  linkState,
+  runEval,
+  type Correction,
   loadBucket,
   READ_BUCKETS,
   defaultProbe,
@@ -95,6 +102,12 @@ const USAGE = [
   "  sieve changes --item <number or words>   the code changes (with diffs, and the code ids they touched) and commits for one approved item",
   "  sieve where <code id | name>   where a unit of code is now (SemAtlas), or that it is ambiguous or lost, and why",
   "  sieve units <file>             the file's units (functions, classes, methods...) with their code ids",
+  "  sieve governs <unit | code id | file[:line]>   what governs code: the items linked to it whose work it carries, history, and where its lines came from (unknown: written outside recorded sessions)",
+  "  sieve atlas correct is <code id> <unit id> --why <why>   a code id is the unit that now has the other id (recorded, with who and when)",
+  "  sieve atlas correct lost <code id> --why <why>           a code id isn't the unit it was given to",
+  "  sieve atlas correct unlink <code id> <item or change id> --why <why>   a link is wrong",
+  "  sieve atlas corrections        list the corrections on record",
+  "  sieve atlas eval               score SemAtlas on its labelled cases (exit 1 when any is wrong)",
   "The project is --project, else SIEVE_PROJECT, else CLAUDE_PROJECT_DIR, else this folder.",
 ].join("\n");
 
@@ -317,9 +330,14 @@ function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, q
       return 0;
     }
     if (from) print(`  (on record in another copy of the project, ${from.project}; where it is in that copy:)`);
-    for (const { id, entry } of found) {
-      const w = where(from?.map ?? map, id)[0]?.where;
-      print(`  ${id}: ${w && w.status === "unit" ? placeText(w.place) : `${entry.kind} ${entry.name} (${entry.status})`}${entry.test ? " (test code)" : ""}`);
+    const there = from?.map ?? map;
+    for (const { id, entry, refs } of found) {
+      const w = where(there, id)[0]?.where;
+      // A link whose lines in a unit that is still there were all replaced is history: not where the item's code is now.
+      const states = refs.map((r) => linkState(there, id, r).state);
+      const history = w?.status === "unit" && states.every((s) => s === "history");
+      const at = w && w.status === "unit" ? placeText(w.place) : `${entry.kind} ${entry.name} (${entry.status})`;
+      print(`  ${id}: ${history ? `history: the lines it wrote in ${at} are all replaced since` : at}${entry.test ? " (test code)" : ""}`);
     }
     return 0;
   }
@@ -366,6 +384,71 @@ function unitsCommand(project: string, env: NodeJS.ProcessEnv, config: Config, f
   const own = Object.entries(map.ids).find(([, e]) => e.kind === "file" && e.status === "unit" && e.path === path)?.[0];
   print(`sieve units: ${units.length} ${units.length === 1 ? "unit" : "units"} in ${path}${own ? `; the file's own id is ${own}` : ""}.`);
   return 0;
+}
+
+/** `sieve governs <unit | id | file[:line]>`: what governs code, and where its lines came from. */
+function governsCommand(project: string, env: NodeJS.ProcessEnv, config: Config, query: string, print: Print): number {
+  const map = atlasMap(project, env, config, print);
+  if (!map) return 1;
+  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const lines = governs(config, project, root, map, query);
+  for (const line of lines) print(line);
+  return lines.length === 1 && lines[0]?.startsWith("No unit") ? 1 : 0;
+}
+
+/** `sieve atlas correct | corrections | eval`: SemAtlas's corrections, and its score on the labelled cases. */
+function atlasCommand(project: string, env: NodeJS.ProcessEnv, config: Config, words: string[], args: string[], print: Print): number {
+  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const [what, kind, a, b] = words;
+  if (what === "eval") {
+    const result = runEval(project);
+    for (const w of result.wrong) print(`✗ ${w.id} (${w.source}): expected ${w.expected}, got ${w.got}`);
+    for (const u of result.unavailable) print(`- ${u.id}: not available (${u.why})`);
+    const run = result.cases - result.unavailable.length;
+    print(`sieve atlas eval: ${result.right.length} of ${run} cases right${result.unavailable.length ? `, ${result.unavailable.length} not available here` : ""}.`);
+    return result.wrong.length ? 1 : 0;
+  }
+  if (what === "corrections") {
+    let list: Correction[];
+    try {
+      list = corrections(root);
+    } catch (error) {
+      print(`sieve atlas: ${(error as Error).message}`);
+      return 1;
+    }
+    for (const c of list) {
+      const said = c.kind === "is" ? `${c.code} is ${c.unit}` : c.kind === "lost" ? `${c.code} is lost` : `${c.code} unlinked from ${c.item ?? c.change}`;
+      print(`${c.id} ${c.at} by ${c.who}: ${said}: ${c.why}`);
+    }
+    print(`sieve atlas: ${list.length} ${list.length === 1 ? "correction" : "corrections"} on record.`);
+    return 0;
+  }
+  if (what !== "correct" || !kind || !a) return (print(USAGE), 2);
+  const whyAt = args.indexOf("--why");
+  const why = whyAt >= 0 ? (args[whyAt + 1] ?? "") : "";
+  const whoAt = args.indexOf("--who");
+  const who = whoAt >= 0 ? (args[whoAt + 1] ?? "") : env.SIEVE_WHO || env.USERNAME || env.USER || "unknown";
+  if (!why.trim()) {
+    print("sieve atlas correct: say why with --why (a correction is recorded with who made it, why and when).");
+    return 2;
+  }
+  const repo = findRepo(project, root);
+  if (!repo) {
+    print(`sieve atlas: ${project} is not in a git repository.`);
+    return 1;
+  }
+  try {
+    let made: Correction;
+    if (kind === "is" && b) made = correct(project, root, repo, { who, why, kind: "is", code: a, unit: b });
+    else if (kind === "lost") made = correct(project, root, repo, { who, why, kind: "lost", code: a });
+    else if (kind === "unlink" && b) made = correct(project, root, repo, { who, why, kind: "unlink", code: a, ...(/^[a-z]-[0-9a-f]{8}$/.test(b) ? { item: b } : { change: b }) });
+    else return (print(USAGE), 2);
+    print(`sieve atlas: recorded ${made.id} (${made.kind} ${made.code}, by ${made.who}). Later answers respect it.`);
+    return 0;
+  } catch (error) {
+    print(`sieve atlas: ${(error as Error).message}`);
+    return 1;
+  }
 }
 
 function linkLine(link: CommitLink): string {
@@ -603,7 +686,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   const portAt = args.indexOf("--port");
   const itemAt = args.indexOf("--item");
   const item = itemAt >= 0 ? (args[itemAt + 1] ?? "") : undefined;
-  const words = args.filter((a, i) => !a.startsWith("--") && !["--project", "--remote", "--port", "--item"].includes(args[i - 1] ?? ""));
+  const words = args.filter((a, i) => !a.startsWith("--") && !["--project", "--remote", "--port", "--item", "--why", "--who"].includes(args[i - 1] ?? ""));
   const [command, prefix = ""] = words;
   if (command === "app") return app(project, env, portAt >= 0 ? (args[portAt + 1] ?? "") : undefined, print);
   if (command === "setup") {
@@ -612,7 +695,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "commitment", "tie-old", "store"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "governs", "atlas", "commitment", "tie-old", "store"].includes(command ?? "")) {
     if (!command) return (print(USAGE), 2);
     // An extension's command gets everything after its word, its own flags included; only --project is Sieve's.
     const own = args.filter((a, i) => a !== "--project" && args[i - 1] !== "--project");
@@ -644,12 +727,14 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   if (command === "explain") return explain(config, prefix, print);
   if (command === "rules") return rules(project, env, config, print);
   if (command === "skills") return skills(project, env, config, words.slice(1), print);
-  if (command === "where" || command === "units") {
+  if (command === "atlas") return atlasCommand(project, env, config, words.slice(1), args, print);
+  if (command === "where" || command === "units" || command === "governs") {
     const arg = words.slice(1).join(" ");
     if (!arg) {
       print(USAGE);
       return 2;
     }
+    if (command === "governs") return governsCommand(project, env, config, arg, print);
     return command === "where" ? whereCommand(project, env, config, arg, print) : unitsCommand(project, env, config, arg, print);
   }
   if (command === "changes") {
