@@ -1132,7 +1132,8 @@ a person's wait (the owner's choice, 23 Nov 2026: time 10 s at most and 1 s by d
 marks each measured: the run budgets and data sizes take that file's Rule B column, `data.list_items` moves with
 `logic.step_budget` under its own rule (1 to 49,641, default 4,963), and the three timeouts and `logic.min_period_ms`
 keep their ranges. `logic.time_budget_ms` counts a run's working time: the recorded clock's advance while it waits (a
-wait, an awaited event, an effect's completion or a call) is not counted, and the timeouts bound the waiting.
+wait, an awaited event or an effect's completion) is not counted, and the timeouts bound the waiting; a called
+script's own work counts.
 `setting-migration-16.json` maps the shipped values over a new ceiling to it (Lifts' 200,000 steps, the old ceilings the
 run-rules example and CAS's showcase and run-cancel scripts declared), so a store holding them steps to 16; any other
 value outside its new range refuses the step with its range, and the store stays at 15.

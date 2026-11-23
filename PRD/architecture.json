@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 22,
+  "revision": 23,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -223,8 +223,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "REQ-0010 step 6's ranges and the time budget as working time are reflected in points 3, 5 and 11"
+          "reviewed_revision": 7,
+          "review_note": "REQ-0010 revision 7 only corrects the time budget's wording (a called script's work counts); nothing here changes."
         }
       ],
       "history": [

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 164,
+  "revision": 165,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1783,8 +1783,8 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "REQ-0010 step 6's ranges: the check's figures follow catalogue 16"
+          "reviewed_revision": 7,
+          "review_note": "REQ-0010 revision 7 only corrects the time budget's wording (a called script's work counts); nothing here changes."
         }
       ],
       "history": [

@@ -43,7 +43,7 @@
   "setting.logic.step_budget.label": "Steps a run may take",
   "setting.logic.step_budget.help": "Maximum executed steps in one run. Default 19856; allowed 1 to 198568.",
   "setting.logic.time_budget_ms.label": "Time a run may take",
-  "setting.logic.time_budget_ms.help": "Maximum working time of one run on its recorded clock; time spent waiting (a wait, an awaited event, effect or call) is not counted, the timeouts bound it. Default 1000; allowed 1 to 10000.",
+  "setting.logic.time_budget_ms.help": "Maximum working time of one run on its recorded clock; time spent waiting (a wait, an awaited event or an effect's completion) is not counted, the timeouts bound it; a called script's own work counts. Default 1000; allowed 1 to 10000.",
   "setting.logic.memory_bytes.label": "Memory a run may hold",
   "setting.logic.memory_bytes.help": "Maximum live run memory, in bytes. Default 4994186; allowed 1 to 79906987.",
   "setting.logic.value_bytes.label": "Largest single value",
