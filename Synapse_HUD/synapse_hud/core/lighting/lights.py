@@ -464,7 +464,7 @@ class Lights:
                 try:
                     listed = route.driver.find()
                     route.relist = False
-                    found +=[{**d, "route": route.driver.route} for d in listed]
+                    found += [{**d, "route": route.driver.route} for d in listed]
                     self.fixed.update({d["id"]: d.get("fixed") for d in found})
                     if route.opened is not None and now - route.opened < self.timing["settle_s"] and \
                             (not listed or len(listed) > route.count):
@@ -487,9 +487,9 @@ class Lights:
     def _rescan(self, route, rows, listed, now):
         """A route that can rescan (OpenRGB) and did not list a device the owner has on asks for a rescan, at most
         lighting_timing's rescans times since it opened, at a listing at least rescan_s after it opened and after its
-        last rescan (listings come find_s apart, soon_s while it settles). Each of
-        its devices is painted again once the route lists again, as detection empties OpenRGB's list and makes each one
-        anew (an old device object's index may then be another device's). Returns whether it asked."""
+        last rescan (listings come find_s apart, soon_s while it settles). Each of its devices is painted again once the
+        route lists again, as detection empties OpenRGB's list and makes each one anew (an old device object's index
+        may then be another device's). Returns whether it asked."""
         if not hasattr(route.driver, "rescan") or route.rescans >= self.timing["rescans"] or now < route.rescan_due:
             return False
         here = {d["id"] for d in listed}
