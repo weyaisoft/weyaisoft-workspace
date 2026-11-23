@@ -436,6 +436,8 @@
             the task's notice is in the transcript (at each owner message and at Stop), from the output file the notice
             names, judged by the summary line as any run is; a claim written before the notice came is reported as
             made while the run was still running. The claimed list and the numbers use the recorded result too.
+            Also fixed (same day, test first): a file written outside the project (a pull request's text in scratch)
+            counted as a change to the code after the last run; only the project's files count now.
             Not done: changes made by shell commands aren't counted (only file tools); a sub-agent's own claims aren't
             checked (no SubagentStop part); claims outside the patterns pass; how often reports are right in real
             sessions is not yet measured.
