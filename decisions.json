@@ -35,6 +35,27 @@
         "PRD/prd.json",
         "PRD/architecture.json"
       ]
+    },
+    {
+      "date": "2026-11-23",
+      "text": "REQ-0010 step 7, the document shapes (point 5f): a cap stays only with proof on file or a named mechanism it protects, written beside it in evidence/BRN-0161/caps-reasons.md; a taste number, protecting nothing, is removed. Kept at today's values, in four groups: one capsule must fit one database record (D10, S1, S7, S8, S9, S13 entries, S19, D9's 2,000 characters); checking cost grows faster than size (S10's states, actions, transitions and regions, R14); nesting depth (S10's 8, S20's 64); whole catalogues load in one store call (S2, D9's 20,000 entries, S14, S15, S16, S18). Removed (group 5): D3, D5, D6, every D11 identifier length, every D19 renderer-contract prop cap, S11's menu depth and sizes, S12's bindings, chord steps, held keys and long press ceiling, S13's name length, and every S17 theme and design maximum but opacity's percentage. Step 7's measurement run of 30 survey rows was stopped; its store figures count as proof on file (evidence/BRN-0161/caps-proof.csv). The 6 count rows of point 5g are unchanged. The grouping is the orchestrator's, an agent decision, not the owner's.",
+      "why": "The owner, 23 Nov 2026: \"my rules was no limits without proof they are needed. I did not say go out and find that proof\", and: \"there might not be proof but the logic to why the caps were added might be protecting something.\" So no measuring campaign is run to find proof; a cap whose reason is a mechanism (Convex's 1 MiB document holding a capsule's whole body, a machine's state space, recursion depth, one store call of at most 20 s and 256 MiB loading a whole catalogue) keeps protecting it, and a number nothing depends on goes. No new limit replaces a removed one.",
+      "files": [
+        "evidence/BRN-0161/caps-reasons.md",
+        "evidence/BRN-0161/caps-proof.csv",
+        "capsuleer-schemas/schemas/value-types.schema.json",
+        "capsuleer-schemas/schemas/capsule.schema.json",
+        "capsuleer-schemas/schemas/renderer-contracts.json",
+        "capsuleer-schemas/schemas/menu.schema.json",
+        "capsuleer-schemas/schemas/keymap.schema.json",
+        "capsuleer-schemas/schemas/theme.schema.json",
+        "capsuleer-schemas/schemas/design.schema.json",
+        "crates/capsule-compiler/src/policy.rs",
+        "app/src/menu.tsx",
+        "app/src/keys.ts",
+        "app/src/layouts.tsx",
+        "app/src/theme.ts"
+      ]
     }
   ]
 }
