@@ -21,6 +21,8 @@ import cas from '../cas-image.json'
 
 const run = vi.hoisted(() => vi.fn())
 vi.mock('./map-operations', () => ({ runOperation: run }))
+const undo = vi.hoisted(() => vi.fn())
+vi.mock('./store', async original => ({ ...await original<typeof import('./store')>(), undoChangeSet: undo }))
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
@@ -32,6 +34,7 @@ vi.mock('./bar-runtime', async () => {
 beforeEach(async () => {
   live.reset()
   run.mockReset()
+  undo.mockReset()
   vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
   vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}] as unknown as DOMRectList)
@@ -134,7 +137,7 @@ test('a value past the range is refused with the range and nothing changes; one 
   expect(row(LIST)).not.toHaveAttribute('data-world')
 })
 
-test('an accepted change is one set_setting by the person, with a line saying so, whose Undo runs the person\'s undo', async () => {
+test('an accepted change is one set_setting by the person, with a line saying so, whose Undo undoes that change\'s revision', async () => {
   run.mockResolvedValue({ content: [{ type: 'text', text: '{"revision": 15}' }] })
   render(<ImageView image={image()} pageId={SETTINGS} store={store} />)
   fireEvent.click(within(row('logic.step_budget')).getByRole('button', { expanded: false }))
@@ -151,7 +154,9 @@ test('an accepted change is one set_setting by the person, with a line saying so
   expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: PLATFORM, setting: 'logic.step_budget', value: 20000 },
     undefined, 'en-GB', expect.any(Function))
   await act(async () => { fireEvent.click(within(notice).getByRole('button', { name: say('cas.limit.undo') })) })
-  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'undo', {}, undefined, 'en-GB'))
+  // The revision set_setting reported, not the person's last change: a fold or a bar opened since is not the one undone.
+  await waitFor(() => expect(undo).toHaveBeenCalledWith(store.address, 15))
+  expect(run).not.toHaveBeenCalledWith(store.address, 'undo', expect.anything(), undefined, 'en-GB')
 })
 
 test('a refused value in another row keeps the line of the change accepted before it, with its Undo', async () => {
@@ -200,4 +205,21 @@ test('the Map lists platform.settings beside the apps; its card counts the evide
   for (const label of full) expect(card).toHaveTextContent(label)
   fireEvent.click(within(card).getByRole('button', { name: say('cas.limit.map.open') }))
   expect(document.querySelector('[data-limits="panel"]')).not.toBeNull()
+})
+
+test('the Map offers no Move or Delete for platform.settings, which Settings\' Platform limits section binds to', () => {
+  render(<ImageView image={image()} pageId={MAP} store={store} />)
+  const map = document.querySelector<HTMLElement>('[data-capsule-id="cas.pages.map.tree"]')!
+  fireEvent.click(within(map).getByRole('button', { name: say('cas.map.views.canvas') }))
+  const pick = (id: string) => {
+    const box = map.querySelector<HTMLElement>(`[data-map-canvas-box="${id}"]`)!
+    fireEvent.pointerDown(box)
+    fireEvent.focus(box)
+    return map.querySelector<HTMLElement>('.map-canvas-actions')!
+  }
+  // An app keeps them; the world's Platform settings has neither.
+  expect(pick('cas.app').querySelector('[data-map-canvas-delete]')).not.toBeNull()
+  const toolbar = pick(PLATFORM)
+  expect(toolbar.querySelector('[data-map-canvas-delete]')).toBeNull()
+  expect(toolbar.querySelector('[data-map-canvas-move]')).toBeNull()
 })

@@ -1517,9 +1517,10 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
           style={{ left: chosen.x, top: Math.max(0, chosen.y - 40) }} onPointerDown={event => event.stopPropagation()}>
           <button type="button" data-focus-stop="" data-map-canvas-open="" disabled={!opens(chosen.box.id)} onClick={() => go(chosen.box.id)}><Glyph>{OPEN}</Glyph>
             {say('cas.map.canvas.open')}</button>
-          {store && <button type="button" data-focus-stop="" data-map-canvas-move="" aria-expanded={moving === chosen.box.id}
+          {/* The world's Platform settings is never moved or deleted from here: Settings' Platform limits section binds to it. */}
+          {store && chosen.box.id !== PLATFORM && <button type="button" data-focus-stop="" data-map-canvas-move="" aria-expanded={moving === chosen.box.id}
             onClick={() => setMoving(moving === chosen.box.id ? undefined : chosen.box.id)}><Glyph>{MOVE}</Glyph>{say('cas.map.canvas.move')}</button>}
-          {store && <button type="button" className="map-canvas-delete" data-focus-stop="" data-map-canvas-delete=""
+          {store && chosen.box.id !== PLATFORM && <button type="button" className="map-canvas-delete" data-focus-stop="" data-map-canvas-delete=""
             onClick={() => { void remove(chosen.box) }}><Glyph>{TRASH}</Glyph>{say('cas.map.canvas.delete')}</button>}
         </div>}
         {chosen && !dragging && moving === chosen.box.id && moveCard(chosen)}

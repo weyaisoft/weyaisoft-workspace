@@ -158,7 +158,7 @@ export interface SettingEdits {
   // leaves at the foot of the page, with Undo and History. Both live here, so a live update's redraw keeps them.
   opened?: string
   open: (field?: string) => void
-  notice?: { field: string; text: string; value: number }
+  notice?: { field: string; text: string; value: number; revision?: number }
   // Each limit's accepted value, shown until the store's next image carries it (an own value of platform.settings comes
   // with the image the store emits after the change), then let go.
   accepted: ReadonlyMap<string, number>
@@ -167,7 +167,8 @@ export interface SettingEdits {
   // change set the store judges. A refusal is worded by explain from the store's report (its refusals' JSON); an
   // accepted change leaves its notice.
   setLimit: (field: BoundSetting, value: number, explain: (report: string | undefined, message: string) => string, accepted: string) => void
-  // Undoes the person's last change (the notice's), through the same operation the Map's Undo runs.
+  // Undoes the notice's change: the store's undo of the revision set_setting reported, so a later change of the person's
+  // (a fold, a bar opened) is not the one undone; without a revision, the person's last change, as the Map's Undo does.
   undoLast: (field: BoundSetting) => void
 }
 export interface Spoken { refusal: { text: string; turn: number }; added: { text: string; turn: number } }
@@ -291,14 +292,20 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       if (result.isError) throw Error(explain(report, result.content[0]?.text ?? ''))
       setAccepted(previous => new Map(previous).set(field.field, value))
       setOpened(open => open === field.field ? undefined : open)
-      setNotice({ field: field.field, text: accepted, value })
+      let revision: unknown
+      try { revision = (JSON.parse(result.content[0]?.text ?? '') as { revision?: unknown }).revision } catch { revision = undefined }
+      setNotice({ field: field.field, text: accepted, value, ...Number.isInteger(revision) && { revision: revision as number } })
     }),
-    undoLast: field => write(field, undefined, '', async snapshot => {
-      setNotice(undefined)
-      setAccepted(previous => without(previous, field.field))
-      const result = await runOperation(snapshot.address, 'undo', {}, undefined, field.locale ?? 'en-GB')
-      if (result.isError) throw Error(result.content[0]?.text ?? '')
-    }),
+    undoLast: field => {
+      const revision = notice?.field === field.field ? notice.revision : undefined
+      write(field, undefined, '', async snapshot => {
+        setNotice(undefined)
+        setAccepted(previous => without(previous, field.field))
+        if (revision !== undefined) return undoChangeSet(snapshot.address, revision)
+        const result = await runOperation(snapshot.address, 'undo', {}, undefined, field.locale ?? 'en-GB')
+        if (result.isError) throw Error(result.content[0]?.text ?? '')
+      })
+    },
     type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
     take: field => {
       const text = typing.current.get(field.field)
