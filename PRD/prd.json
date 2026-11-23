@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 27,
+  "revision": 35,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -434,8 +434,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The staged plan."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0118",
@@ -471,8 +471,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 0."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         }
       ],
       "history": [
@@ -514,8 +514,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 1."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0138",
@@ -540,10 +540,10 @@
     },
     {
       "id": "REQ-0014",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Stage 2: the agent harness inside CAS",
-      "description": "1. A chat capsule in the world where a person types to the agent and reads its replies; the agent's loop, memory and log are capsules of existing types (BRN-0151, BRN-0152), in the Agent group beside its Skills and Tools. 2. The model call is the only thing outside the world: it is a stage 1 outside call to the owner's CLIProxyAPI on his subscription, never a provider API key; the model is confirmed with the owner before this stage starts (suggested Opus 5.5). 3. The agent acts by running its own tool scripts in the runtime, the same 26 the agent tool offers Claude Code today, so each action is a checked change listed in History and undoable. 4. The agent sees what it built with the same sight operations. 5. It can read and change its own skills and tools (REQ-0007), and a change to them reaches its next turn. 6. Nothing here needs Claude Code or the MCP server, which keep working as they do.",
+      "description": "1. A chat capsule in the world where a person types to the agent and reads its replies; the agent's loop, memory and log are capsules of existing types (BRN-0151, BRN-0152), in the Agent group beside its Skills and Tools. 2. The model call is the only thing outside the world: it is a stage 1 outside call to the owner's CLIProxyAPI on his subscription, never a provider API key; the model is Opus 5.5 at high effort (owner, 23 Nov). 3. The agent acts by running its own tool scripts in the runtime, the same 26 the agent tool offers Claude Code today, so each action is a checked change listed in History and undoable. 4. The agent sees what it built with the same sight operations. 5. It can read and change its own skills and tools (REQ-0007), and a change to them reaches its next turn. 6. Nothing here needs Claude Code or the MCP server, which keep working as they do.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0111",
@@ -569,8 +569,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 2."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0121",
@@ -589,6 +589,10 @@
         {
           "revision": 1,
           "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        },
+        {
+          "revision": 2,
+          "summary": "owner, 23 Nov: \"yes opus 5.5 on high\"."
         }
       ],
       "evidence": []
@@ -624,8 +628,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 3."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0118",
@@ -636,8 +640,8 @@
         {
           "id": "REQ-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The agent that builds on a branch."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         }
       ],
       "history": [
@@ -679,8 +683,8 @@
         {
           "id": "BRN-0162",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stage 4."
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
         },
         {
           "id": "BRN-0118",

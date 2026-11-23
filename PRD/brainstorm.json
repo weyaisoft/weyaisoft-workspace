@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 28,
+  "revision": 29,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -2455,10 +2455,10 @@
     },
     {
       "id": "BRN-0162",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "A staged plan to the final goal: tests green, outside calls, the harness in CAS, branches, people join",
-      "description": "owner, 23 Nov, after asking why the build is so narrow against the plans (\"make a staged plan to implement this the way its final goal dictates it ... this project is making 0 fucking progress\"), approved with \"yes\" the orchestrator's plan built from BRN-0118 and BRN-0121: stage 0 main passes its tests; stage 1 outside calls and secrets; stage 2 the agent harness inside CAS; stage 3 branches of the world with diff, promote and discard; stage 4 people watch and join over his Tailscale network. One stage at a time, each a requirement at its smallest complete size with one reviewer; review findings outside a stage go to triage; no records-only or evidence-only PRs unless a stage needs one; a stage is done only when its check works end to end. The harness's model is suggested as Opus 5.5 through his CLIProxyAPI and is confirmed with him before stage 2 starts. Replaces BRN-0156's order (the harness waits).",
+      "description": "owner, 23 Nov, after asking why the build is so narrow against the plans (\"make a staged plan to implement this the way its final goal dictates it ... this project is making 0 fucking progress\"), approved with \"yes\" the orchestrator's plan built from BRN-0118 and BRN-0121: stage 0 main passes its tests; stage 1 outside calls and secrets; stage 2 the agent harness inside CAS; stage 3 branches of the world with diff, promote and discard; stage 4 people watch and join over his Tailscale network. One stage at a time, each a requirement at its smallest complete size with one reviewer; review findings outside a stage go to triage; no records-only or evidence-only PRs unless a stage needs one; a stage is done only when its check works end to end. The harness's model is Opus 5.5 at high effort through his CLIProxyAPI (confirmed 23 Nov: \"yes opus 5.5 on high\"). Replaces BRN-0156's order (the harness waits).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0118",
@@ -2492,6 +2492,10 @@
         {
           "revision": 1,
           "summary": "The owner approved the staged plan on 23 Nov (\"yes\")."
+        },
+        {
+          "revision": 2,
+          "summary": "owner confirmed the harness model on 23 Nov."
         }
       ],
       "evidence": []
