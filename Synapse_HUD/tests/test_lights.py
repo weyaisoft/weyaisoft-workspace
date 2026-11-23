@@ -321,10 +321,14 @@ class WorkerTests(Base):
     def test_rescans_stop_at_their_limit_and_wait_rescan_s_between(self):
         self.rescan_route()
         timing = self.values()["lighting_timing"]
-        for _ in range(12):  # Listed every soon_s while it settles: the first rescan_s after it opened, then none.
-            self.now[0] += timing["soon_s"]
-            self.step()
+        self.now[0] += timing["find_s"]  # 1030: past rescan_s since it opened at 1000.
+        self.step()
+        self.now[0] += timing["soon_s"]  # 1032: listed soon, still missing, but rescan_s has not passed.
+        self.step()
         self.assertEqual(self.rescans(), 1)
+        self.now[0] = 1030 + timing["rescan_s"]  # Listed soon again: rescan_s after the first.
+        self.step()
+        self.assertEqual(self.rescans(), 2)
         for _ in range(6):
             self.now[0] += timing["find_s"]
             self.step()
