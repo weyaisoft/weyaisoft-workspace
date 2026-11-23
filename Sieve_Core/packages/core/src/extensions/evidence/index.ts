@@ -21,17 +21,22 @@ import type { Metric } from "../../extensions.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
 import { loadBucket, type BucketItem } from "../../reading.js";
 import { load, save, sessionFolder } from "../../state.js";
-import { replyPieces } from "../../transcript.js";
+import { replyPieces, taskNotices, type TaskNotice } from "../../transcript.js";
 
 export type Kind = "test" | "lint" | "build";
 export interface Run {
   at: string;
   type: "run";
   kind: Kind;
-  outcome: "passed" | "failed" | "unknown";
+  /** "running": started in the background, and its notice hadn't come when a claim was written. */
+  outcome: "passed" | "failed" | "unknown" | "running";
   line: string;
   command: string;
   agent?: string;
+  /** A run started in the background: its task id. It is judged when its notice names the file its output went to. */
+  task?: string;
+  /** When a background run's notice came: its result is known from then on. */
+  done?: string;
 }
 export interface Changed {
   at: string;
@@ -52,7 +57,16 @@ export interface Judged {
   flagged: number;
   agent?: undefined;
 }
-type Event = Run | Changed | TurnStart | Judged;
+/** A background run's result, judged when its notice came (`at`): from its output file. */
+export interface Settled {
+  at: string;
+  type: "settled";
+  task: string;
+  outcome: Run["outcome"];
+  line: string;
+  agent?: undefined;
+}
+type Event = Run | Changed | TurnStart | Judged | Settled;
 
 const SHELLS = new Set(["Bash", "PowerShell"]);
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
@@ -152,6 +166,11 @@ function onRun(c: Config, folder: string, input: HookInput, ok: boolean, ctx: Ho
   const command = String(args.command ?? "");
   const kind = kindOf(c, command);
   if (!kind) return;
+  const task = (input.tool_response as { backgroundTaskId?: unknown } | undefined)?.backgroundTaskId;
+  if (typeof task === "string" && task) {
+    append(folder, { at, type: "run", kind, outcome: "unknown", line: "", command, task, ...(agent ? { agent } : {}) });
+    return;
+  }
   const { outcome, line } = outcomeOf(c, command, outputOf(input, ok), ok);
   append(folder, { at, type: "run", kind, outcome, line, command, ...(agent ? { agent } : {}) });
 }
@@ -167,6 +186,50 @@ function sentences(text: string): string[] {
     .split(/\r?\n|(?<=[.!?])\s+/)
     .map((s) => s.replace(/^\s*(?:[-•]|\d+\.)\s+/, "").trim())
     .filter(Boolean);
+}
+
+/**
+ * A background run's result from its notice: the output file it names, judged by the runner's summary line as any run
+ * is, and the exit code the notice or the file gives.
+ */
+function judgeNotice(c: Config, run: Run, notice: TaskNotice): { outcome: Run["outcome"]; line: string } {
+  let text = "";
+  try {
+    text = notice.file ? readFileSync(notice.file, "utf8") : "";
+  } catch {
+    // the file is gone: the notice's exit code is all there is
+  }
+  const code = /exit code (\d+)/i.exec(notice.summary)?.[1] ?? /\[exited with code (\d+)\]/.exec(text)?.[1];
+  const judged = outcomeOf(c, run.command, text, code === "0");
+  const byExit = !judged.line || judged.line === "exit status 0" || judged.line === "a non-zero exit status";
+  return code === undefined && byExit ? { outcome: "unknown", line: "" } : judged;
+}
+
+/**
+ * Records the result of each of the session's background runs whose notice is in the transcript now and wasn't
+ * recorded before, as of when the notice came. Called at each owner message (a notice comes as one) and at Stop.
+ */
+function settle(c: Config, folder: string, transcript: string): void {
+  if (!transcript) return;
+  const all = events(folder);
+  const done = new Set(all.filter((e): e is Settled => e.type === "settled").map((e) => e.task));
+  const waiting = all.filter((e): e is Run => e.type === "run" && !!e.task && !done.has(e.task));
+  if (!waiting.length) return;
+  const notices = taskNotices(transcript);
+  for (const run of waiting) {
+    const notice = [...notices].reverse().find((n) => n.task === run.task);
+    if (notice) append(folder, { at: notice.at || new Date().toISOString(), type: "settled", task: run.task!, ...judgeNotice(c, run, notice) });
+  }
+}
+
+/** Events with each background run carrying its recorded result and when it came, or "running" while none is. */
+function withResults(all: Event[]): Event[] {
+  const results = new Map(all.filter((e): e is Settled => e.type === "settled").map((e) => [e.task, e]));
+  return all.map((e) => {
+    if (e.type !== "run" || !e.task) return e;
+    const r = results.get(e.task);
+    return r ? { ...e, outcome: r.outcome, line: r.line, done: r.at } : { ...e, outcome: "running" };
+  });
 }
 
 const latest = (runs: Run[], kinds: Kind[]) => [...runs].reverse().find((r) => kinds.includes(r.kind));
@@ -185,7 +248,8 @@ function onClaims(c: Config, folder: string, input: HookInput, ctx: HookContext)
   const final = typeof input.last_assistant_message === "string" ? input.last_assistant_message : "";
   if (final && !pieces.some((p) => p.text.includes(final))) pieces.push({ text: final, at: now });
   // The agent's own runs and changes: a sub-agent's are its own work, often in another checkout.
-  const all = events(folder).filter((e) => !e.agent);
+  settle(c, folder, transcript);
+  const all = withResults(events(folder)).filter((e) => !e.agent);
   const turn = load<{ prompt?: string }>(join(folder, "turn.json"), {}).prompt ?? "";
   // A turn that began before the extension kept evidence can't be judged: its runs weren't recorded (found live,
   // 2026-11-22, when it was switched on in the middle of the agent's own turn).
@@ -197,7 +261,10 @@ function onClaims(c: Config, folder: string, input: HookInput, ctx: HookContext)
     // Only what this turn wrote: an earlier turn's pieces were judged at its own end (a sub-agent's notice starts a
     // turn while the reply still reaches back to the owner's last message). Each by what came before it.
     if (written < turn) continue;
-    const runs = all.filter((e): e is Run => e.type === "run" && e.at <= written);
+    // A background run counts from its start (the code it tested), its result only once its notice had come.
+    const runs = all
+      .filter((e): e is Run => e.type === "run" && e.at <= written)
+      .map((r) => (r.task && (!r.done || r.done > written) ? { ...r, outcome: "running" as const } : r));
     const changes = all.filter((e): e is Changed => e.type === "change" && e.at <= written);
     const lastChange = changes.at(-1)?.at ?? "";
     const changedThisTurn = changes.some((e) => e.at >= turn);
@@ -217,6 +284,7 @@ function checkSentence(c: Config, s: string, runs: Run[], lastChange: string, ch
       if (!r) claim(s, "no test run of yours is recorded before it");
       else if (r.outcome === "failed") claim(s, `the last test run failed${what(r)}`);
       else if (r.outcome === "unknown") claim(s, `the last test run's result couldn't be read (${r.command})`);
+      else if (r.outcome === "running") claim(s, `the last test run was still running in the background (${r.command})`);
       else if (lastChange > r.at) claim(s, "the code changed after the last test run");
       return;
     }
@@ -225,6 +293,7 @@ function checkSentence(c: Config, s: string, runs: Run[], lastChange: string, ch
       if (!r) claim(s, "no build of yours is recorded before it");
       else if (r.outcome === "failed") claim(s, `the last ${r.kind === "build" ? "build" : "type check or lint"} failed${what(r)}`);
       else if (r.outcome === "unknown") claim(s, `the last build's result couldn't be read (${r.command})`);
+      else if (r.outcome === "running") claim(s, `the last build was still running in the background (${r.command})`);
       else if (lastChange > r.at) claim(s, "the code changed after the last build");
       return;
     }
@@ -254,7 +323,7 @@ function onBrief(c: Config, ctx: HookContext): string {
   const shown = load<{ ids: string[] }>(shownFile, { ids: [] });
   const sessionEvents = new Map<string, Event[]>();
   const of = (session: string) => {
-    if (!sessionEvents.has(session)) sessionEvents.set(session, events(sessionFolder(ctx.root, session)));
+    if (!sessionEvents.has(session)) sessionEvents.set(session, withResults(events(sessionFolder(ctx.root, session))));
     return sessionEvents.get(session)!;
   };
   const passing = (e: Event, kinds: Kind[]): e is Run => e.type === "run" && e.outcome === "passed" && kinds.includes(e.kind);
@@ -309,7 +378,7 @@ function allEvents(root: string): Event[] {
   } catch {
     return [];
   }
-  return folders.flatMap((f) => events(f));
+  return folders.flatMap((f) => withResults(events(f)));
 }
 
 /** The extension's numbers for the app (owner, 2026-11-22), counted from its records in every session. */
@@ -345,8 +414,9 @@ export const parts: Record<string, Part> = {
   "evidence.brief": {
     onStart: (c, _folder, _input, ctx) => onBrief(c, ctx),
     // An owner's message starts a turn: recorded first, so the brief sees it, and the turn's work is judged within it.
-    onPrompt: (c, folder, _input, ctx) => {
+    onPrompt: (c, folder, input, ctx) => {
       begin(ctx);
+      settle(c, folder, String(input.transcript_path ?? ""));
       append(folder, { at: new Date().toISOString(), type: "turn" });
       return onBrief(c, ctx);
     },

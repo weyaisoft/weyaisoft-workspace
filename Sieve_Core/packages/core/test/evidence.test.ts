@@ -253,6 +253,44 @@ describe("claims at the end of a turn", () => {
     expect(await stop("Done.")).not.toMatch(/evidence/i);
   });
 
+  // Found live, 2026-11-23: a test run started in the background answers the tool with only its task id; its output
+  // goes to a file named in the task's notice when it ends. Two passing runs (717 of 717) were reported as unreadable.
+  const background = (id: string, command = "npm test 2>&1 | Select-Object -Last 8") =>
+    event({ hook_event_name: "PostToolUse", tool_name: "PowerShell", tool_input: { command, run_in_background: true }, tool_response: { stdout: "", stderr: "", backgroundTaskId: id } });
+  const finished = (id: string, output: string, code = 0) => {
+    const file = join(project, `${id}.output`);
+    writeFileSync(file, `${output}\n\n[exited with code ${code}]\n`);
+    const notice = `<task-notification>\n<task-id>${id}</task-id>\n<output-file>${file}</output-file>\n<status>completed</status>\n<summary>Background command "Run the tests" completed (exit code ${code})</summary>\n</task-notification>`;
+    appendFileSync(transcript, `${JSON.stringify({ type: "user", timestamp: new Date().toISOString(), origin: { kind: "task-notification" }, message: { role: "user", content: notice } })}\n`);
+  };
+
+  it("judges a run started in the background by its output file, once its notice has come", async () => {
+    on();
+    await prompt();
+    appendFileSync(transcript, `${JSON.stringify({ type: "user", message: { role: "user", content: "go on" } })}\n`);
+    await background("b1");
+    await tick();
+    finished("b1", VITEST_PASSED);
+    await tick();
+    said("All 12 tests pass.");
+    expect(await stop("Merged.")).not.toMatch(/evidence/i);
+    await prompt();
+    await background("b2");
+    await tick();
+    finished("b2", VITEST_FAILED, 1);
+    await tick();
+    said("All tests pass.");
+    expect(await stop("Merged.")).toMatch(/last test run failed: Tests {2}1 failed/);
+  });
+
+  it("says a background run was still running when the claim was written", async () => {
+    on();
+    await prompt();
+    await background("b3");
+    await tick();
+    expect(await stop("All tests pass.")).toMatch(/still running in the background/);
+  });
+
   it("is switched off by its own setting", async () => {
     on({ claims: false });
     await prompt();

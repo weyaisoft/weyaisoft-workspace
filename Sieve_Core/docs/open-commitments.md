@@ -431,6 +431,11 @@
             what this turn wrote); and a quoted "tests pass" was read as a claim (quotes are taken out). Also in the
             slot: a stale build hid edited source in tests (the source now loads when it is newer than the build).
             Replayed on this session after the fix: no report and nothing listed.
+            Fixed 2026-11-23 (found live; test first): a test run started in the background answers the tool with only
+            its task id, so two passing runs (717 of 717) were reported as unreadable. Its result is now recorded when
+            the task's notice is in the transcript (at each owner message and at Stop), from the output file the notice
+            names, judged by the summary line as any run is; a claim written before the notice came is reported as
+            made while the run was still running. The claimed list and the numbers use the recorded result too.
             Not done: changes made by shell commands aren't counted (only file tools); a sub-agent's own claims aren't
             checked (no SubagentStop part); claims outside the patterns pass; how often reports are right in real
             sessions is not yet measured.
