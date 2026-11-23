@@ -153,4 +153,7 @@ node crates/capsule-runtime-wasm/measure.mjs --wasm temp/target-measure/wasm32-u
 `measure.mjs` runs every case `tests/list_measure.rs` wrote to the cases folder, in a fresh instance
 each time, timing the `capr_call` the app's `src/runtime.ts` makes. Each case's steps, byte figures
 and outcomes must equal the native run's, or it lists the differences and exits 1. It writes
-`wasm.json` and `table.md` there.
+`wasm.json` and `table.md` there. With `--set budgets` it runs the budget cases' plans instead
+(`budgets.json`, written with `LIST_MEASURE_SET=budgets`), recording each call's time, how much the
+module's memory grew and the image's open, and writes `budgets-wasm.json`; it fails the same way
+unless each case ends as natively.
