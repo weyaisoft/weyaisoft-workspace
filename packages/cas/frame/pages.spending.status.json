@@ -50,7 +50,9 @@
       "direction": "in",
       "value_type": {
         "kind": "text",
-        "max_bytes": 200,
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
         "format": "plain"
       }
     }

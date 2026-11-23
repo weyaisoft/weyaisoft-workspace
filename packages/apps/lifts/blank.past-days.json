@@ -53,7 +53,9 @@
          },
          "lift": {
           "kind": "text",
-          "max_bytes": 256,
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
           "format": "plain"
          },
          "weight": {
@@ -1727,7 +1729,9 @@
          },
          "lift": {
           "kind": "text",
-          "max_bytes": 256,
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
           "format": "plain"
          },
          "weight": {

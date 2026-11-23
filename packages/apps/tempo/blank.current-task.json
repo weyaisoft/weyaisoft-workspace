@@ -31,7 +31,9 @@
    "name": "variable",
    "value_type": {
     "kind": "text",
-    "max_bytes": 1024,
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
     "format": "plain"
    },
    "value": "Quarterly report charts",
@@ -45,7 +47,9 @@
    "direction": "out",
    "value_type": {
     "kind": "text",
-    "max_bytes": 1024,
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
     "format": "plain"
    }
   }

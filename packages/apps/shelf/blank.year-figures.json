@@ -305,7 +305,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -315,7 +317,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -341,7 +345,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -351,7 +357,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -361,7 +369,9 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": {
+     "limit": "data.list_items"
+    },
     "unit": "count"
    }
   },
@@ -381,12 +391,16 @@
       },
       "title": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "author": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "pages": {
@@ -421,7 +435,9 @@
       },
       "note": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },
@@ -459,12 +475,16 @@
       },
       "title": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "author": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       },
       "pages": {
@@ -499,7 +519,9 @@
       },
       "note": {
        "kind": "text",
-       "max_bytes": 1024,
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
        "format": "plain"
       }
      },

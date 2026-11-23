@@ -10,7 +10,10 @@
     "kind": "system",
     "id": "capsuleer"
   },
-  "home": { "capsule": "shop.app", "host": "logic" },
+  "home": {
+    "capsule": "shop.app",
+    "host": "logic"
+  },
   "text": {
     "title_key": "cas.pages.shop.list_script.title",
     "help_key": "cas.pages.shop.list_script.help",
@@ -50,7 +53,9 @@
     "picked": {
       "value_type": {
         "kind": "text",
-        "max_bytes": 256,
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
         "format": "plain"
       },
       "default": "",
