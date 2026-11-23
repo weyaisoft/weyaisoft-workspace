@@ -7,18 +7,22 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../src/hook.js";
 import type { Post } from "../src/models.js";
+import { itemId } from "../src/parts/readback.js";
 
 let project: string;
 let transcript: string;
 let env: NodeJS.ProcessEnv;
 let calls: { model: string; user: string; system: string }[];
 
+let entryCount = 0;
 function said(...entries: [string, string][]): void {
-  const lines = entries.map(([who, text]) =>
-    who === "owner"
-      ? { type: "user", message: { role: "user", content: text } }
-      : { type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } },
-  );
+  const lines = entries.map(([who, text]) => {
+    const n = ++entryCount;
+    const stamp = { uuid: `u${n}`, timestamp: `2026-11-23T10:00:${String(n).padStart(2, "0")}.000Z` };
+    return who === "owner"
+      ? { type: "user", ...stamp, message: { role: "user", content: text } }
+      : { type: "assistant", ...stamp, message: { role: "assistant", content: [{ type: "text", text }] } };
+  });
   appendFileSync(transcript, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
 }
 
@@ -85,6 +89,41 @@ describe("the reading pass", () => {
 
   // Found live (2026-11-21): the agent's suggestion that the owner may revoke a token was filed as the agent's work,
   // because whose task it is was taken from who said it.
+  // The exact chain (2026-11-23, item 2 of the approved plan): each item records the message it came from (its id and
+  // when it was said, not when the pass ran), and an item that carries out a confirmed read-back's item is tied to
+  // that item's id, so the changes and code tied to the item can be found by lookup. The reference's C8 lesson: tie to
+  // what governed the work, exactly, and keep broad words ("merge it") from spreading to everything.
+  it("records the message each item came from: its id and when it was said", async () => {
+    said(["owner", "ok use redis for the cache"], ["agent", "I'll add the cache module and its tests. Should I rename reports.py?"]);
+    await stop(proxy(JSON.stringify(ITEMS)));
+    const decision = bucket("decisions")[0];
+    expect(decision.source.message).toBe(`u${entryCount - 1}`);
+    expect(decision.source.said_at).toBe(`2026-11-23T10:00:${String(entryCount - 1).padStart(2, "0")}.000Z`);
+  });
+
+  it("ties an item to the confirmed read-back item it carries out, and not on a few words", async () => {
+    const readback = "Read-back:\n1. Use Redis for the cache, with a 60 second expiry.\n2. Merge it.\nConfirm?";
+    const at = "2026-11-23T09:59:00.000Z";
+    mkdirSync(join(project, ".sieve", "state", "S"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "S", "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback, owner: "yes", at }] }));
+    said(["agent", readback], ["owner", "yes"]);
+    const answer = {
+      items: [
+        { bucket: "decisions", text: "Use Redis for the cache with a 60 second expiry", status: "current", source: "A1", quote: "Use Redis for the cache, with a 60 second expiry" },
+        { bucket: "decisions", text: "Merge it", status: "current", source: "A1", quote: "Merge it." },
+        { bucket: "knowledge_facts", text: "Redis is in use", status: "established", source: "A1", quote: "Use Redis" },
+      ],
+      updates: [],
+      current_state: "",
+    };
+    await stop(proxy(JSON.stringify(answer)));
+    const [redis, merge] = bucket("decisions");
+    expect(redis.readback_items).toEqual([{ id: itemId("S", at, 1), readback_at: at, number: 1 }]);
+    expect(merge.readback_items).toEqual([{ id: itemId("S", at, 2), readback_at: at, number: 2 }]);
+    // a few words out of a longer item are not that item
+    expect(bucket("knowledge_facts")[0].readback_items).toBeUndefined();
+  });
+
   it("keeps whose task a commitment is apart from who said it", async () => {
     said(["agent", "Published. You can revoke the npm token whenever you like. I'll update the README next."]);
     const answer = {

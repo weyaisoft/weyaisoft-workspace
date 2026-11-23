@@ -297,8 +297,17 @@
         build (the installed background command was run by hand and built the map; Claude Code's docs say PreToolUse
         takes additionalContext); the cost per change with the monorepo as the project (its 6.9 MB map is read and
         written whole each step).
-      - Not done: decisions and tasks from the reading pass's buckets aren't tied to code ids (only the read-back's
-        approved items are); changes recorded before SemAtlas carry no ids; tests aren't told apart from the code
+      - The exact chain (2026-11-23, item 2 of the approved plan): every confirmed read-back item has a lasting id
+        (`r-` + 8 hex of its session, confirmation time and number; worked out the same way for older records), carried
+        on each change's item and in `atlas/links.json`. The reading pass ties a bucket item of any kind to the confirmed
+        read-back items its words are (its quote lies in the item's line and covers at least half of it, or holds the
+        whole line), as `readback_items`, so `sieve where d-1234abcd` follows decision -> item -> change -> code id to
+        where that code is now; with no tie it says "unrecorded", never "nothing governs" (the reference's M7-3). Each
+        bucket item also records the transcript message its words came from and when they were said
+        (`source.message`, `source.said_at`; `source.at` stays the pass's time). Not done: items filed before this carry
+        no ties; work done under a standing rule with no read-back stays unrecorded; who sent a pasted or relayed
+        message isn't told apart (the reference's C10 owner-row problems).
+      - Not done (before the chain above): decisions and tasks from the reading pass's buckets weren't tied to code ids; changes recorded before SemAtlas carry no ids; tests aren't told apart from the code
         they test (C10's Q14); a unit renamed and rewritten in one call is LOST, and so is a unit under two body lines
         renamed and moved in one call (the rule's own limits); Python syntax errors aren't detected (a broken Python
         file is read as best it can); functions inside functions aren't units; other languages have file ids only.

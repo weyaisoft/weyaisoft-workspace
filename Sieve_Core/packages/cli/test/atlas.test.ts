@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { handle } from "sieve-core";
+import { handle, itemId } from "sieve-core";
 import { run } from "../src/sieve.js";
 
 let project: string;
@@ -73,6 +73,23 @@ describe("sieve where", () => {
     expect(byId.out).toContain(`${id}: function first in src/b.ts, lines 1-4`);
     expect(byId.out).toMatch(/was alpha in src\/a\.ts/);
     expect((await sieve("where", "first")).out).toContain(id);
+  });
+
+  it("finds the code tied to a decision, through the read-back item it carries out; says 'unrecorded' when none is", async () => {
+    await sieve("units", "src/a.ts");
+    const at = "2026-11-23T10:00:00.000Z";
+    mkdirSync(join(project, ".sieve", "state", "S"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "S", "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "Read-back:\n1. Make alpha triple.\nConfirm?", owner: "yes", at }] }));
+    await edit("e1", "src/a.ts", () => write("src/a.ts", readFileSync(join(project, "src/a.ts"), "utf8").replace("n * 2", "n * 3")));
+    mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+    const decision = { id: "d-1234abcd", text: "Make alpha triple", status: "current", source: { session: "S", role: "agent", at }, history: [], readback_items: [{ id: itemId("S", at, 1), readback_at: at, number: 1 }] };
+    const loose = { id: "d-9999ffff", text: "Keep it simple", status: "current", source: { session: "S", role: "owner", at }, history: [] };
+    writeFileSync(join(project, ".sieve", "state", "buckets", "decisions.json"), JSON.stringify({ items: [decision, loose] }));
+    const tied = await sieve("where", "d-1234abcd");
+    expect(tied.code).toBe(0);
+    expect(tied.out).toMatch(/function alpha in src\/a\.ts/);
+    const none = await sieve("where", "d-9999ffff");
+    expect(none.out).toMatch(/unrecorded/i);
   });
 
   it("says ambiguous and lost plainly, with the reason", async () => {

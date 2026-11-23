@@ -31,6 +31,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pattern, type Config } from "../config.js";
+import { itemId } from "../parts/readback.js";
 import { run, snapshotEnv, type Repo } from "../repo.js";
 import { load, save } from "../state.js";
 import { key, resolve, type Answer } from "./identity.js";
@@ -103,7 +104,7 @@ export interface LinkRef {
   at: string;
   readback_at: string;
   how: string;
-  items: { number: number; text: string }[];
+  items: { id?: string; number: number; text: string }[];
 }
 
 export const atlasOn = (config: Config) => config.settings.atlas?.enabled === true;
@@ -140,6 +141,24 @@ export function checkoutMaps(root: string): Map<string, AtlasMap> {
 
 export function loadLinks(root: string): Record<string, LinkRef[]> {
   return load<{ ids?: Record<string, LinkRef[]> }>(linksFile(root), {}).ids ?? {};
+}
+
+/**
+ * The code tied to read-back items (by their lasting ids, readback.itemId), with the links that tie it: the exact join
+ * from an approved item (or a bucket item that carries one out) to code ids, and through the map to where that code is
+ * now. Links kept before items had ids are matched by the same id, worked out from their session, time and number.
+ */
+export function codeFor(root: string, itemIds: string[]): { id: string; entry: Entry; refs: LinkRef[] }[] {
+  const wanted = new Set(itemIds);
+  const map = loadMap(root);
+  if (!map || !wanted.size) return [];
+  const out: { id: string; entry: Entry; refs: LinkRef[] }[] = [];
+  for (const [id, refs] of Object.entries(loadLinks(root))) {
+    const hits = refs.filter((r) => r.items.some((i) => wanted.has(i.id ?? itemId(r.session, r.readback_at, i.number))));
+    const entry = map.ids[id];
+    if (hits.length && entry) out.push({ id, entry, refs: hits });
+  }
+  return out;
 }
 
 function log(root: string, line: object): void {

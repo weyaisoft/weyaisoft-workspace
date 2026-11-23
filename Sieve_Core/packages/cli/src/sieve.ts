@@ -13,6 +13,9 @@ import {
   answer,
   startedDirectly,
   checkConfig,
+  codeFor,
+  loadBucket,
+  READ_BUCKETS,
   defaultProbe,
   detect,
   explainConfig,
@@ -222,6 +225,29 @@ function atlasMap(project: string, env: NodeJS.ProcessEnv, config: Config, print
 function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, query: string, print: Print): number {
   const map = atlasMap(project, env, config, print);
   if (!map) return 1;
+  // A decision, task or other bucket item (d-1234abcd), or a read-back item (r-1234abcd): the code tied to it, by the
+  // exact chain (item -> change -> code id), where that code is now. None on record is "unrecorded", never "nothing".
+  if (/^[a-z]-[0-9a-f]{8}$/.test(query.trim())) {
+    const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+    const q = query.trim();
+    const item = q.startsWith("r-") ? null : READ_BUCKETS.flatMap((b) => loadBucket(root, b)).find((i) => i.id === q);
+    if (!q.startsWith("r-") && !item) {
+      print(`No bucket item ${q} on record.`);
+      return 1;
+    }
+    const ids = item ? (item.readback_items ?? []).map((r) => r.id) : [q];
+    const found = codeFor(root, ids);
+    if (item) print(`${q}: ${item.text}`);
+    if (!found.length) {
+      print(`  No code is tied to it on record (unrecorded: it carries out no confirmed read-back item with recorded changes). This doesn't mean nothing in the code follows from it; Git's history may show more.`);
+      return 0;
+    }
+    for (const { id, entry } of found) {
+      const w = where(map, id)[0]?.where;
+      print(`  ${id}: ${w && w.status === "unit" ? placeText(w.place) : `${entry.kind} ${entry.name} (${entry.status})`}${entry.test ? " (test code)" : ""}`);
+    }
+    return 0;
+  }
   const found = where(map, query);
   if (!found.length) {
     print(`No code id or unit named "${query}" in SemAtlas's map.`);

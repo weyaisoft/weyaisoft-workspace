@@ -20,14 +20,14 @@
  * names the checkout.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterCommit, atlasOn, recordChange, type ChangeUnit } from "../atlas/map.js";
 import { checkoutFor, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText } from "../transcript.js";
-import { changesFiles, lastReadback, type ReadbackState } from "./readback.js";
+import { changesFiles, itemId, lastReadback, type ReadbackState } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
 import { commandDir } from "./rulecheck.js";
 
@@ -40,6 +40,8 @@ export interface FileChange {
 }
 
 export interface ItemRef {
+  /** The item's lasting id (readback.itemId), on records made from 2026-11-23. */
+  id?: string;
   number: number;
   text: string;
 }
@@ -325,8 +327,9 @@ function itemFor(config: Config, folder: string, description: string, transcript
   // A read-back the owner has moved on from binds nothing: a wrong link is worse than none (the reference's C8 trial
   // failed on edits given to whatever was open, not to what governed them).
   if (!last || last.ended) return undefined;
-  const approved = approvedList(config, last.readback);
   const at = last.at;
+  const session = basename(folder);
+  const approved = approvedList(config, last.readback).map((i) => ({ id: itemId(session, at, i.number), ...i }));
   if (approved.length === 1) return { readback_at: at, how: "only item", items: approved };
   if (!approved.length) return { readback_at: at, how: "unnumbered", items: [] };
   // The call's description names its item(s); else the agent's words before the call, where the item it names last is
