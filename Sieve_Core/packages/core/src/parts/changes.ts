@@ -20,7 +20,7 @@
  * names the checkout.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { afterCommit, atlasOn, recordChange, type ChangeUnit } from "../atlas/map.js";
 import { checkoutFor, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
@@ -400,6 +400,65 @@ function jsonLines<T>(path: string): T[] {
 
 function sessionChanges(folder: string, session: string): Change[] {
   return jsonLines<Change>(join(folder, "changes.jsonl")).map((c) => ({ ...c, session }));
+}
+
+/** A diff's added ("+") or removed ("-") lines that hold a word, trimmed (not its file headers). */
+export const diffLines = (diff: string | undefined, sign: "+" | "-"): string[] =>
+  (diff ?? "")
+    .split("\n")
+    .filter((l) => l.startsWith(sign) && !l.startsWith(sign.repeat(3)))
+    .map((l) => l.slice(1).trim())
+    .filter((l) => /[A-Za-z]/.test(l));
+
+/**
+ * The changes that only undo: every line they add, an earlier change in the same checkout (a git worktree) took out,
+ * or they take out too (a line git's diff shows moved, not new). Found live, 2026-11-23: an attempt undone by a recorded
+ * command left the undo tied to the attempt's item, and the lines it put back are the main checkout's own; one of them
+ * was unchanged, shown taken out and added again.
+ */
+export function undoes(changes: Change[]): Set<string> {
+  const out = new Set<string>();
+  const removed = new Map<string, Set<string>>();
+  for (const c of changes) {
+    if (!c.checkout) continue;
+    const gone = removed.get(c.checkout) ?? new Set<string>();
+    const taken = new Set(diffLines(c.diff, "-"));
+    const fresh = diffLines(c.diff, "+").filter((l) => !taken.has(l));
+    if (fresh.length && fresh.every((l) => gone.has(l))) out.add(c.id);
+    for (const l of taken) gone.add(l);
+    removed.set(c.checkout, gone);
+  }
+  return out;
+}
+
+const samePlace = (a: string, b: string) => {
+  const norm = (p: string) => resolve(p).replace(/\\/g, "/").replace(/\/+$/, "");
+  return process.platform === "win32" ? norm(a).toLowerCase() === norm(b).toLowerCase() : norm(a) === norm(b);
+};
+
+/**
+ * Whether a recorded change's work is in the code the checkout at `here` (its project folder) has. A change made in
+ * that checkout is, and so is one made in the project itself (a worktree starts from it) or one with no record; one made
+ * in another checkout (a git worktree) only once some line it added, holding a word, is in its files here: work tried in
+ * a worktree and thrown away never reached the main checkout, though every checkout's map shares the ids its links are
+ * kept by (found live, 2026-11-23). Some line, not every one: work that landed and was edited since still counts.
+ */
+export function workIsHere(change: Pick<Change, "checkout" | "files" | "diff"> | undefined, here: string, undoes = false): boolean {
+  if (!change?.checkout || samePlace(change.checkout, here)) return true;
+  // An undo (only lines an earlier change in its checkout took out) is no work for an item elsewhere.
+  if (undoes) return false;
+  const added = diffLines(change.diff, "+");
+  if (!added.length) return true;
+  const text = (change.files ?? [])
+    .map((f) => {
+      try {
+        return readFileSync(join(here, f.path), "utf8");
+      } catch {
+        return "";
+      }
+    })
+    .join("\n");
+  return added.some((l) => text.includes(l));
 }
 
 /** Every recorded change in every session under the state folder, oldest first. */

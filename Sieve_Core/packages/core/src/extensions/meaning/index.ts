@@ -22,10 +22,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../config.js";
-import { atlasOn, loadLinks, loadMap } from "../../atlas/map.js";
+import { atlasOn, loadMap } from "../../atlas/map.js";
 import type { CommandContext, Metric } from "../../extensions.js";
 import type { HookContext, Part } from "../../hook.js";
-import { isEdit, touchedBy, type Here } from "../../parts/atlas.js";
+import { isEdit, liveLinks, touchedBy, type Here } from "../../parts/atlas.js";
 import { load, save } from "../../state.js";
 import { describeAll, loadStore, meaningDir, tally } from "./describe.js";
 import { describedText, itemDocs, logGuess, relatedItems, search, type Result } from "./search.js";
@@ -57,7 +57,7 @@ function beforeEdit(c: Config, folder: string, tool: string, args: Record<string
   if (!s.before_edit || !atlasOn(c) || !isEdit(tool)) return "";
   const found = touchedBy(ctx.project, ctx.root, tool, args);
   if (!found || !found.touched.length) return "";
-  const links = loadLinks(ctx.root);
+  const links = liveLinks(ctx.root, found.project);
   // Where SemAtlas's exact links speak for a unit (its own ids, its parents', an ambiguous id it may be), no guess. A
   // link on the file alone doesn't count: it says the file changed under an item, not that this unit is governed.
   const linked = (u: Here) => {

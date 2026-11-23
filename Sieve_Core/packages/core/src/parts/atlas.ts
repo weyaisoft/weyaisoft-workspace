@@ -17,7 +17,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Config } from "../config.js";
 import { load, save } from "../state.js";
 import { findRepo } from "../repo.js";
-import { snapshot } from "./changes.js";
+import { readChanges, snapshot, undoes, workIsHere } from "./changes.js";
 import { checkoutFor } from "../checkout.js";
 import {
   adoptFromCheckouts,
@@ -169,6 +169,8 @@ export const isEdit = (tool: string) => EDITS.has(tool);
 /** What an edit is about to touch: the file's units now, those it touches, and the ids whose links apply to them. */
 export interface Touched {
   path: string;
+  /** The project's folder in the checkout the edit is in (the project itself, or a git worktree). */
+  project: string;
   map: AtlasMap;
   matched: "map" | "name";
   units: Here[];
@@ -214,16 +216,34 @@ export function touchedBy(project: string, root: string, tool: string, args: Rec
     const via = (entry.candidates ?? []).find((c) => chosen.has(c));
     if (via) chosen.set(id, { kind: entry.kind, name: entry.name, maybe: { id: via, ...entry } });
   }
-  return { path, map, matched, units, touched, chosen };
+  return { path, project: checkout.project, map, matched, units, touched, chosen };
 }
 
 /** PreToolUse: the approved items tied to the code an edit is about to touch, as context for the agent; "" when none. */
+/**
+ * The links whose change's work is in the code the checkout at `here` has (changes.ts, workIsHere): every checkout's map
+ * shares the ids links are kept by, so a worktree's link reaches the others at once, though its work may never land.
+ */
+export function liveLinks(root: string, here: string): Record<string, LinkRef[]> {
+  const links = loadLinks(root);
+  if (!Object.keys(links).length) return links;
+  const all = readChanges(root);
+  const changes = new Map(all.map((c) => [c.id, c]));
+  const undo = undoes(all);
+  const live: Record<string, LinkRef[]> = {};
+  for (const [id, refs] of Object.entries(links)) {
+    const kept = refs.filter((r) => workIsHere(changes.get(r.change), here, undo.has(r.change)));
+    if (kept.length) live[id] = kept;
+  }
+  return live;
+}
+
 export function beforeTool(config: Config, project: string, root: string, tool: string, args: Record<string, unknown>, folder?: string): string {
   if (!atlasOn(config) || !EDITS.has(tool)) return "";
-  const links = loadLinks(root);
-  if (!Object.keys(links).length) return "";
+  if (!Object.keys(loadLinks(root)).length) return "";
   const found = touchedBy(project, root, tool, args);
   if (!found) return "";
+  const links = liveLinks(root, found.project);
   const { path, matched, chosen } = found;
   // Each link is brought in once per session (found live, 2026-11-23: the same links came again at every edit of a
   // file, burying the work in reminders).

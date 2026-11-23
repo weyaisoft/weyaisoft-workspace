@@ -148,12 +148,12 @@ export function loadLinks(root: string): Record<string, LinkRef[]> {
  * from an approved item (or a bucket item that carries one out) to code ids, and through the map to where that code is
  * now. Links kept before items had ids are matched by the same id, worked out from their session, time and number.
  */
-export function codeFor(root: string, itemIds: string[]): { id: string; entry: Entry; refs: LinkRef[] }[] {
+export function codeFor(root: string, itemIds: string[], links: Record<string, LinkRef[]> = loadLinks(root)): { id: string; entry: Entry; refs: LinkRef[] }[] {
   const wanted = new Set(itemIds);
   const map = loadMap(root);
   if (!map || !wanted.size) return [];
   const out: { id: string; entry: Entry; refs: LinkRef[] }[] = [];
-  for (const [id, refs] of Object.entries(loadLinks(root))) {
+  for (const [id, refs] of Object.entries(links)) {
     const hits = refs.filter((r) => r.items.some((i) => wanted.has(i.id ?? itemId(r.session, r.readback_at, i.number))));
     const entry = map.ids[id];
     if (hits.length && entry) out.push({ id, entry, refs: hits });

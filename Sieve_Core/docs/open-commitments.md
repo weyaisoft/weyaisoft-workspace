@@ -236,7 +236,17 @@
       snapshotted there with its own index, its line names it (`checkout`), its commits are linked, and SemAtlas keeps
       a map per worktree (`atlas/checkouts/`, started as a copy of the main checkout's). When the work comes back by a
       merge or pull, the main checkout's map keeps the ids the worktree gave new code (same path, kind, name and body),
-      so links made in the worktree still hold; shown failing without that step. Tests: `worktrees.test.ts` (7).
+      so links made in the worktree still hold; shown failing without that step. Tests: `worktrees.test.ts` (9).
+      Work thrown away in a worktree (found live, 2026-11-23: the before-edit context and `sieve find` named an
+      abandoned meaning attempt as approved work behind the main checkout's search code, because every checkout's map
+      shares the ids links are kept by): a link from another checkout's change now counts in a checkout only once some
+      line the change added is in its files there (`changes.ts::workIsHere`, used by the before-edit context, the
+      meaning extension's before-edit guesses and the items `sieve find` ties to code); a change in a worktree that
+      only puts back what earlier changes there took out (an undo, such as `git checkout --`; a line git shows taken
+      out and added again is a move, not new) counts in no other checkout (`undoes`). On the real records: 412 refs
+      to 388; of the 24 dropped, 22 are the abandoned attempt, one the judge wording rewritten before its merge (#440),
+      one a check file never merged; one change in all the records is taken for an undo, the one that was.
+      Tests: `worktrees.test.ts` (2), `changes.test.ts` (2).
       Not yet: `sieve where` reads only the main checkout's map (code only in a worktree is found after it comes back);
       code changed in both checkouts before a merge gets a new id in the main checkout; maps of removed worktrees are
       kept (they are what the main checkout adopts from).
