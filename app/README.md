@@ -977,7 +977,12 @@ reads, so it shows as it would on that day; its timers still run. Steps are `cli
 saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
 document order, and `parent`, the drawn capsule it is drawn in or null) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit
 writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names
-must be unique, and so must box map names. `"pickers": false` on a visit takes away the browser's file pickers, so the
+must be unique, and so must box map names. A `time` step (a name) times how long the page's runtime took to open its
+image, in the browser: a visit with one times each `open` call to the runtime module with the page's clock, waits for the
+first to return and writes `<name>.time.json`, with each open's `ms` and `request_bytes` in order and
+`since_navigation_ms`, the time from the page's navigation to the step. An image that draws no capsule needs
+`"ready": null` on its visit. `crates/capsule-runtime-wasm/measure.mjs --open` times the same call in Node (issue 1004).
+Timing names must be unique. `"pickers": false` on a visit takes away the browser's file pickers, so the
 app opens a file through its file input (which `choose` drives) and saves one as a download.
 
 Called from a test, `shots()` (exported) also takes `store: { origin, answer }`: every store call the page makes to

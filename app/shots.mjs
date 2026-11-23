@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag', 'scroll', 'dblclick', 'release']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'time', 'resize', 'drag', 'scroll', 'dblclick', 'release']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -72,6 +72,7 @@ export async function options(argv, cwd = process.cwd()) {
       if ('button' in step && (kind[0] !== 'click' || !['left', 'right', 'middle'].includes(step.button)))
         throw Error(`${visit.name}: button goes on a click step and is left, right or middle: ${JSON.stringify(step)}`)
       if (kind[0] === 'boxes' && !NAME.test(step.boxes)) throw Error(`${visit.name}: box map names are letters, digits, - _ or .`)
+      if (kind[0] === 'time' && !NAME.test(step.time)) throw Error(`${visit.name}: timing names are letters, digits, - _ or .`)
       if (kind[0] === 'resize') step.resize = size(step.resize)
       if ((kind[0] === 'dblclick' || kind[0] === 'drag') && step.at !== undefined && !(Array.isArray(step.at) && step.at.length === 2 && step.at.every(Number.isFinite)))
         throw Error(`${visit.name}: a dblclick or drag step's at is the pixels across and down from the first match's top left: [700, 300]`)
@@ -88,6 +89,10 @@ export async function options(argv, cwd = process.cwd()) {
     for (const map of visit.steps.filter(step => 'boxes' in step).map(step => step.boxes)) {
       if (names.has(`boxes:${map}`)) throw Error(`two box maps are named ${map}`)
       names.add(`boxes:${map}`)
+    }
+    for (const timing of visit.steps.filter(step => 'time' in step).map(step => step.time)) {
+      if (names.has(`time:${timing}`)) throw Error(`two timings are named ${timing}`)
+      names.add(`time:${timing}`)
     }
   }
   return { out: resolve(cwd, found['--out']), url: found['--url'], image, timeout, visits }
@@ -111,6 +116,7 @@ async function step(page, entry, out, timeout) {
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
   else if ('boxes' in entry) await boxes(page, entry.boxes, out, timeout)
+  else if ('time' in entry) await time(page, entry.time, out, timeout)
   else if ('resize' in entry) await page.setViewportSize(entry.resize)
   else if ('drag' in entry) {
     const box = await page.locator(entry.drag).first().boundingBox()
@@ -145,6 +151,36 @@ async function boxes(page, name, out, timeout) {
   })
   const path = join(out, `${name}.boxes.json`)
   await writeFile(path, `${JSON.stringify({ page: page.url(), ...map }, null, 1)}\n`)
+  console.log(path)
+}
+
+// Issue 1004: how long the page's runtime took to open its image, timed in the page. Before the page loads, a visit with
+// a time step wraps the runtime module's capr_call (src/runtime.ts calls it for every request) so each call whose request
+// is an open is timed with the page's clock, as crates/capsule-runtime-wasm/measure.mjs times it in Node. The step waits
+// for the first open to return and writes <name>.time.json: each open's ms and request bytes, in order, and the ms from
+// the page's navigation to the step.
+function timeOpens() {
+  const opens = window.capsuleShotsOpens = [], instantiate = WebAssembly.instantiate, head = new TextDecoder()
+  const timed = instance => {
+    const { capr_call: call, memory } = instance.exports
+    if (typeof call !== 'function') return instance
+    return { exports: { ...instance.exports, capr_call(pointer, length) {
+      if (!head.decode(new Uint8Array(memory.buffer, pointer, Math.min(length, 12))).startsWith('{"op":"open"')) return call(pointer, length)
+      const started = performance.now(), result = call(pointer, length)
+      opens.push({ ms: performance.now() - started, request_bytes: length })
+      return result
+    } } }
+  }
+  WebAssembly.instantiate = async (...args) => {
+    const made = await instantiate(...args)
+    return made instanceof WebAssembly.Instance ? timed(made) : { ...made, instance: timed(made.instance) }
+  }
+}
+async function time(page, name, out, timeout) {
+  await page.waitForFunction(() => window.capsuleShotsOpens?.length > 0, null, { timeout })
+  const timing = await page.evaluate(() => ({ since_navigation_ms: performance.now(), opens: window.capsuleShotsOpens }))
+  const path = join(out, `${name}.time.json`)
+  await writeFile(path, `${JSON.stringify({ page: page.url(), ...timing }, null, 1)}\n`)
   console.log(path)
 }
 
@@ -208,6 +244,7 @@ export async function shots({ out, url, image, timeout, visits, store }, run) {
     // choose step drives) and saves one as a download, both of which a headless browser can do.
     if (visit.pickers === false)
       await context.addInitScript(() => { delete window.showOpenFilePicker; delete window.showSaveFilePicker })
+    if (visit.steps.some(entry => 'time' in entry)) await context.addInitScript(timeOpens)
     try {
       // A visit's clock fixes the time the page reads (Date.now and new Date), so it shows as on that day; timers still run.
       if (visit.clock !== undefined) await context.clock.setFixedTime(new Date(visit.clock))
