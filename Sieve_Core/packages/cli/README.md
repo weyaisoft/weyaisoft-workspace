@@ -24,6 +24,11 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve changes [--item <number or words>]`: the recorded changes with the approved item each was for and the linked
   commits, or one item's code changes.
 - `sieve where <code id | name>`, `sieve units <file>`: where a unit of code is now, and a file's units with their ids.
+- `sieve governs <unit | code id | file[:line]>`: what governs code: the items linked to it whose work it carries, history
+  (items whose lines there are all replaced, or that the owner took back), and where its lines came from (unknown when
+  written outside recorded sessions).
+- `sieve atlas correct is|lost|unlink ... --why <why>`: put a wrong SemAtlas id or link right, recorded with who, why and
+  when; `sieve atlas corrections` lists them; `sieve atlas eval` scores SemAtlas on its labelled cases.
 - A switched-on extension can add its own commands (`sieve extensions` lists them), getting every argument after its
   word: the extension `meaning` adds `sieve find "<question>" [--all]`, ranked guesses by word match over the code's
   descriptions, the buckets, the changes and the commits.

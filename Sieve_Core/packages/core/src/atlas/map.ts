@@ -55,7 +55,7 @@ import {
   type Move,
   type Place,
 } from "./schema.js";
-import { languageOf, unitsOf, type Unit } from "./units.js";
+import { languageOf, unitsOf, type Parsed, type Unit } from "./units.js";
 
 export type { AtlasMap, Entry, Link, Move, Place } from "./schema.js";
 export { changedLines, type PatchFile } from "./lines.js";
@@ -207,10 +207,11 @@ export interface Raw {
   newBlob: string;
 }
 
-/** What a step of the map reads from git. */
+/** What a step of the map reads from git (and, when stepping through many trees, the units it parsed already). */
 export interface Reads {
   diff(from: string, to: string): Raw[];
   texts(blobs: string[]): Map<string, string | null>;
+  parse?(path: string, blob: string, text: string): Parsed;
 }
 
 const ZERO = /^0+$/;
@@ -396,15 +397,26 @@ export class AtlasGit implements Reads {
  * last 1,000 commits: reading every step's texts up front peaked at 1 GB.
  */
 class Prefetched implements Reads {
+  /** Units parsed in this step and the one before: a step's after-version is the next step's before-version. */
+  private now = new Map<string, Parsed>();
+  private last = new Map<string, Parsed>();
   constructor(
     private git: AtlasGit,
     private diffsByPair: Map<string, Raw[]>,
   ) {}
   diff(from: string, to: string): Raw[] {
+    this.last = this.now;
+    this.now = new Map();
     return this.diffsByPair.get(`${from} ${to}`) ?? this.git.diff(from, to);
   }
   texts(blobs: string[]): Map<string, string | null> {
     return this.git.texts(blobs);
+  }
+  parse(path: string, blob: string, text: string): Parsed {
+    const k = `${path}\0${blob}`;
+    const got = this.now.get(k) ?? this.last.get(k) ?? unitsOf(path, text);
+    this.now.set(k, got);
+    return got;
   }
 }
 
@@ -611,7 +623,8 @@ export function advance(git: Reads, map: AtlasMap, to: string, now: string, adop
   const texts = git.texts([...code(beforeBlobs), ...code(afterBlobs)].map(([, blob]) => blob));
   const parse = (path: string, blob: string) => {
     const text = texts.get(blob);
-    return typeof text === "string" ? unitsOf(path, text) : null;
+    if (typeof text !== "string") return null;
+    return git.parse ? git.parse(path, blob, text) : unitsOf(path, text);
   };
 
   // After: the units of each changed code file; a file that doesn't parse waits, its ids untouched.

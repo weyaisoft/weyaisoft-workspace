@@ -1,4 +1,4 @@
-// SemAtlas in the core (docs/design/core-config.md, "SemAtlas as an extension" and "Making decision-to-code robust",
+// SemAtlas in the core (docs/design/core-config.md, "SemAtlas" and "Making decision-to-code robust",
 // steps 4-5). Every unit gets a lasting id; the map, in the state folder, follows it through each recorded change and
 // says where it is now, or that it is ambiguous or lost, plainly. Each change records the ids it touched; before an
 // edit, the approved items tied to the units being edited are brought in. The cases come from the reference's lessons

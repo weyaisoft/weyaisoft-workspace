@@ -347,7 +347,13 @@ function describe(ctx: Context, id: string, what: { kind: string; name: string; 
 function outsideWords(ctx: Context, id: string): string {
   const before = (ctx.touched.get(id) ?? []).filter((c) => (ctx.changes.get(c)?.at ?? "") < ctx.map.lines_since);
   if (!before.length) return "written outside recorded sessions (before Sieve's records, or by someone else)";
-  return `not written by a recorded change since Sieve began keeping lines (${ctx.map.lines_since}); before that, recorded change${before.length === 1 ? "" : "s"} ${before.join(", ")} touched it, tied to no item`;
+  const tied = before.filter((c) => ctx.changes.get(c)?.for?.items.length);
+  const untied = before.filter((c) => !tied.includes(c));
+  const said = [
+    ...(tied.length ? [`${tied.join(", ")} (tied to ${tied.length === 1 ? "an item" : "items"})`] : []),
+    ...(untied.length ? [`${untied.join(", ")} (tied to no item)`] : []),
+  ];
+  return `not written by a recorded change since Sieve began keeping lines (${ctx.map.lines_since}); before that, recorded change${before.length === 1 ? "" : "s"} ${said.join(" and ")} touched it`;
 }
 
 /** For a unit with no link: whether its code was written in recorded sessions, in words; null when nothing is unknown. */

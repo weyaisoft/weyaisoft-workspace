@@ -151,7 +151,7 @@ describe("versioned schemas", () => {
     writeFileSync(join(root(), "atlas", "map.json"), JSON.stringify(m));
     await new Promise((r) => setTimeout(r, 5));
     const { text } = await sieve("governs", "beta");
-    expect(text).toMatch(/Its lines: none by a recorded change; 5 not written by a recorded change since Sieve began keeping lines \([^)]+\); before that, recorded change e1 touched it, tied to no item/);
+    expect(text).toMatch(/Its lines: none by a recorded change; 5 not written by a recorded change since Sieve began keeping lines \([^)]+\); before that, recorded change e1 \(tied to no item\) touched it/);
     expect(text).not.toMatch(/written outside recorded sessions/);
   });
 

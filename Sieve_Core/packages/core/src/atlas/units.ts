@@ -1,5 +1,5 @@
 /**
- * SemAtlas's units: the pieces of code that get lasting ids (docs/design/core-config.md, "SemAtlas as an extension").
+ * SemAtlas's units: the pieces of code that get lasting ids (docs/design/core-config.md, "SemAtlas").
  *
  * - TypeScript and JavaScript (.ts .tsx .mts .cts .js .jsx .mjs .cjs) are read with the TypeScript compiler's parser:
  *   functions, classes and their methods, constructors, getters, setters and function-valued properties, functions

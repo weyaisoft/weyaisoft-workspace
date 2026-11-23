@@ -1,5 +1,5 @@
 // `sieve where`, `sieve units` and the code ids in `sieve changes --item` (SemAtlas; docs/design/core-config.md,
-// "SemAtlas as an extension"). Real temp git repository; the changes go through the core's hooks as they do live.
+// "SemAtlas"). Real temp git repository; the changes go through the core's hooks as they do live.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
