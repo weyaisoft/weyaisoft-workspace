@@ -23,6 +23,10 @@ use capsule_runtime::{Chain, Effect, Emit, Image, Inputs, LiveReport, LiveState,
 use serde_json::{json, Value as Json};
 use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop};
 
+// The module's allocator grows memory ahead of need, so opening an image grows in line with it (issue 1004).
+#[cfg(target_arch = "wasm32")]
+mod grow;
+
 pub const ACCEPTED: u8 = 0;
 pub const REFUSED: u8 = 1;
 pub const BAD_REQUEST: u8 = 2;

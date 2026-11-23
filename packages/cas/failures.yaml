@@ -1145,3 +1145,10 @@ failures:
     status: closed
     fix: 'PR 1006: the trial resolves the catalogue''s limit-named signatures again after a setting catalogue step too (resolve.rs, after catalogues_revised), as it does when platform.settings changes'
     test: {file: crates/capsule-store/tests/catalogue_widen.rs, name: a_catalogue_step_widens_the_stores_joined_copies_and_lists_the_values_it_maps}
+  - id: FAIL-0144
+    date: '2026-11-23'
+    kind: platform_code
+    what_failed: 'Opening an image in the browser''s runtime grew with the square of the image (issue #1004): E1''s 500, 2,000 and 5,000 nodes opened in 0.38 s, 6.0 s and 66.0 s, CAS''s image in 10.7 s. Rust''s WebAssembly allocator grew the module''s memory by only what each allocation lacked, 5,850 times for 5,000 nodes, and V8 12.4 (Ubuntu''s Node 22.22.1, which measured BRN-0161) answered the growth with full garbage collections of the page''s heap, which holds the parsed image: 1,330 of them in that one open. V8 14.6 (the pinned Node 26.13.0) collects nothing on growth and opens the same images in line with their size without the change.'
+    concerns: {code: crates/capsule-runtime-wasm/src/grow.rs}
+    status: open
+    test: {file: app/runtime-open.test.mjs, name: 'opening an image twice the size takes about twice as long, not four times'}
