@@ -4815,6 +4815,9 @@ export namespace value_types {
 
   export interface RuntimeUnknown {
     state: RuntimeUnknownState;
+    /**
+     * Why it is unknown: at most the world's data.text_bytes in bytes, which an error_reason port names (core 36, issue 985); the runtime cuts a longer one and says so.
+     */
     reason: string;
   }
 
@@ -4826,6 +4829,9 @@ export namespace value_types {
      * An id from the errors catalogue; the reason explains this particular failure.
      */
     code: Token;
+    /**
+     * Why it failed: at most the world's data.text_bytes in bytes, which an error_reason port names (core 36, issue 985); the runtime cuts a longer one and says so.
+     */
     reason: string;
   }
 
