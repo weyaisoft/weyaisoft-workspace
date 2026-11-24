@@ -23,6 +23,7 @@ import type { AppImage } from './image'
 import { personStore } from './map-operations'
 import { loadRuntime, type Runtime } from './runtime'
 import { loadWorldRevision, type StoreAddress } from './store'
+import { said } from './words'
 import { agentGroupOf, homeOf, prompt, reply, runTools, TURN_EFFECTS } from '../../scripts/agent-tool/harness.ts'
 import type { Image } from '../../scripts/agent-tool/capsules.ts'
 import type { Camera, Taken } from '../../scripts/agent-tool/sight.ts'
@@ -73,12 +74,12 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
   }
   const take = (effect: HandedEffect) => {
     const { runtime, address, image } = now.current
-    if (effect.run === undefined || !runtime?.complete) { now.current.notice(`${effect.action}: no live run waits for it`); return }
+    if (effect.run === undefined || !runtime?.complete) { now.current.notice(said('cas.agent.reason.no_run', { action: effect.action })); return }
     const fail = (reason: string) => { runtime.complete!(effect.run!, effect.step, { error_code: 'agent_failed', error_reason: reason }) }
     // Only the agent's own loop: a step of a script inside an Agent group.
     const script = homeOf(image as unknown as Image, effect.step)
-    if (!script || !agentGroupOf(image as unknown as Image, script)) { fail(`${effect.step} isn't a step of a script in an Agent group, so its ${effect.action} wasn't carried out.`); return }
-    if (!address) { fail('The app has no store to read the agent from.'); return }
+    if (!script || !agentGroupOf(image as unknown as Image, script)) { fail(said('cas.agent.reason.not_in_group', { step: effect.step, action: effect.action })); return }
+    if (!address) { fail(said('cas.agent.reason.no_store')); return }
     const store = personStore(address)
     void (async () => {
       let outputs: Awaited<ReturnType<typeof prompt>> | Awaited<ReturnType<typeof reply>>
@@ -92,14 +93,14 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
             reply_body: known(effect, 'reply_body') as string | undefined, problem: known(effect, 'problem') as string | undefined })
       } catch (error) { fail((error as Error).message || String(error)); return }
       const refused = now.current.runtime?.complete?.(effect.run!, effect.step, outputs)
-      if (refused !== undefined) { fail(`The agent's ${effect.action} answer wasn't taken: ${refused}`); return }
+      if (refused !== undefined) { fail(said('cas.agent.reason.not_taken', { action: effect.action, reason: refused })); return }
       if (!('done' in outputs) || outputs.done) return
       // The model asked for tools: the turn's run has ended and kept the answer, so the tools run now, between turns, each
       // by its tool script; then the next turn starts with their results.
       let results: unknown[]
       try { results = await runTools(store, { runtime: await runtimeNow(), camera: pageCamera(address) }, agent, outputs.conversation) }
       catch (error) {
-        now.current.notice(`${agent}: its tools couldn't be run: ${(error as Error).message || String(error)}`)
+        now.current.notice(said('cas.agent.reason.tools_failed', { agent, reason: (error as Error).message || String(error) }))
         results = []
       }
       await caughtUp(address)

@@ -1201,3 +1201,9 @@ failures:
     status: closed
     fix: 'PR 1031: add_secret and add_call, capsules in packages/agent''s Tools group, reaching existing stores through AGENT_ADDITIONS'
     test: {file: app/convex/outside-calls.test.ts, name: 'an approved call sends the secret in its header, its answer goes back to the script, and the value shows nowhere'}
+  - id: FAIL-0151
+    date: '2026-11-24'
+    kind: platform_code
+    what_failed: 'REQ-0014 (PR 1044): the app''s side of the agent harness wrote its fail reasons and notices as English in code (agent-effects.ts: no live run, not a step of an Agent script, no store, the answer not taken, the tools not run), against BRN-0124, so no-english.test.ts failed on main (issue #1050).'
+    concerns: {code: app/src/agent-effects.ts}
+    status: open
