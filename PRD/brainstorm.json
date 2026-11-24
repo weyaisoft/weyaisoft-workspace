@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 29,
+  "revision": 31,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -1928,10 +1928,10 @@
     },
     {
       "id": "BRN-0146",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "The blank world shows only the first capsule",
-      "description": "A blank world holds the first capsule and nothing else on screen: no CAS sidebar, command line or rail. The agent builds everything else. Agent-made choice (orchestrator, wwud, 14 Nov), not the owner's.",
+      "description": "A blank world holds the first capsule and nothing else on screen: no CAS sidebar, command line or rail. The agent builds everything else. Agent-made choice (orchestrator, wwud, 14 Nov), not the owner's. Changed 24 Nov for REQ-0014 (stage 2, PR 1044): the Agent's chat is drawn beside every page in every world, the blank world included, so a person can type to the in-world agent; the blank world otherwise still starts with only the first capsule. Agent-made change (orchestrator), not the owner's.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0118",
@@ -1950,6 +1950,10 @@
         {
           "revision": 1,
           "summary": "Decided by the orchestrator when the owner said wwud on 14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "REQ-0014 (stage 2) puts the agent's chat in the world so a person can talk to it; agent-made change, orchestrator, 24 Nov."
         }
       ],
       "evidence": []
@@ -2124,10 +2128,10 @@
     },
     {
       "id": "BRN-0152",
-      "revision": 2,
+      "revision": 3,
       "kind": "decision",
       "title": "Harness tools and skills are built from existing capsule types",
-      "description": "The agent is a group capsule; each skill is a text capsule in its Skills group; each tool is a script whose interface in ports are its inputs, started by its call trigger, with one effect step that does the operation, then a return. The operations are catalogued effects on the engine's change handler (core 29), not a new capsule type and not the command-order actions, which write a person's own layer: change reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set). There is one write effect per change operation of the agent tool, with its arguments as inputs (free-shaped ones as JSON text), and list_types, tree, positions and screenshot as read effects that each raise a catalogued result event (types.listed, tree.read, positions.read, screenshot.taken) the script waits on and wires to its return; create raises capsule.created with the new id. The agent tool runs change effects; the app runs none and says so. The agent tool builds its tool list and instructions from these capsules, and the agent changes them through checked, undoable change sets. Routines, memory, the room, the log, the runner and the harness page come later. Agent-made choice (orchestrator, wwud, 16 Nov).",
+      "description": "The agent is a group capsule; each skill is a text capsule in its Skills group; each tool is a script whose interface in ports are its inputs, started by its call trigger, with one effect step that does the operation, then a return. The operations are catalogued effects on the engine's change handler (core 29), not a new capsule type and not the command-order actions, which write a person's own layer: change reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set). There is one write effect per change operation of the agent tool, with its arguments as inputs (free-shaped ones as JSON text), and list_types, tree, positions and screenshot as read effects that each raise a catalogued result event (types.listed, tree.read, positions.read, screenshot.taken) the script waits on and wires to its return; create raises capsule.created with the new id. The agent tool runs change effects; the app runs none and says so. The agent tool builds its tool list and instructions from these capsules, and the agent changes them through checked, undoable change sets. Routines, memory, the room, the log, the runner and the harness page come later. Agent-made choice (orchestrator, wwud, 16 Nov). Changed 24 Nov for REQ-0014 (stage 2, PR 1044): with no Claude Code in the loop, the app itself runs the in-world agent's loop effects (agent_prompt, agent_reply) and its tool scripts, only for a script inside an Agent group, through the same checked change-set path. Agent-made change (orchestrator), not the owner's.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0121",
@@ -2156,6 +2160,10 @@
         {
           "revision": 2,
           "summary": "How a tool does its operation settled by a proof run with the real compiler: catalogue effects on a new change handler (core 29), since an effect named rename came back R_UNKNOWN_NAME, the handler list was closed (S_ENUM) and effects return no value; result events carry what read effects and create give back. Built in IMP-0006."
+        },
+        {
+          "revision": 3,
+          "summary": "REQ-0014 (stage 2) has no Claude Code to run the tool scripts; agent-made change, orchestrator, 24 Nov."
         }
       ],
       "evidence": [
