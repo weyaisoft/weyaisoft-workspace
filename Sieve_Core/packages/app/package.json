@@ -1,6 +1,6 @@
 {
   "name": "sieve-app",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "UNLICENSED",
   "description": "A local web app that displays and configures Sieve for one project: started by `sieve app`.",
   "type": "module",
@@ -12,7 +12,7 @@
     "build:ui": "tsc -p tsconfig.ui.json && vite build"
   },
   "dependencies": {
-    "sieve-core": "0.1.1"
+    "sieve-core": "0.2.0"
   },
   "devDependencies": {
     "@fontsource-variable/recursive": "5.3.0",
