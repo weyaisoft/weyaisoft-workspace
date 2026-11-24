@@ -273,15 +273,51 @@ describe("a pull is no one's work, and a commit carries only changes made in its
     expect(check([headOf(fx.project)])).toMatchObject({ clean: true });
   });
 
-  it("and a pull with an edit in the same call isn't only a pull: its change stays work", async () => {
+  // Found live 2026-11-24: `git pull && npm install`, npm rewriting the lock file, made the whole pull reasonless work
+  // (fourteen pulled files, and a merge commit elsewhere then "carried" them). The call's own files are its work; the
+  // files the pull brought, as HEAD now has them, are no one's.
+  it("and a pull with an edit in the same call: the edit is the call's work, the pulled files are no one's", async () => {
     put(other, "notes.txt", "notes, merged on GitHub\n");
     gitIn(tree, "commit", "-qam", "merged elsewhere");
     await call(fx, "Bash", "p1", { command: "git pull -q --ff-only && echo more >> extra.txt" }, () => {
       gitIn(fx.project, "merge", "--ff-only", "-q", "work");
       put(fx.project, "extra.txt", "more\n");
     });
-    expect(changeOf(fx, "p1")?.pull).toBeUndefined();
+    const c = changeOf(fx, "p1");
+    expect(c?.pull).toBeUndefined();
+    expect(c?.files.map((f) => f.path)).toEqual(["extra.txt"]);
+    expect(c?.pulled).toMatchObject({ to: headOf(fx.project), files: ["notes.txt"] });
+    expect(c?.diff).not.toContain("merged on GitHub");
     expect(sessionProblems()).toContain("extra.txt");
+    expect(sessionProblems()).not.toContain("notes.txt");
+  });
+
+  it("and a file the pull brought that the call then changed again is the call's work, the rest the pull's", async () => {
+    put(other, "notes.txt", "notes, merged on GitHub\n");
+    put(other, "src/a.ts", twoInA);
+    gitIn(tree, "commit", "-qam", "merged elsewhere");
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only && npm install" }, () => {
+      gitIn(fx.project, "merge", "--ff-only", "-q", "work");
+      put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 3;\n}\n");
+    });
+    const c = changeOf(fx, "p1");
+    expect(c?.files.map((f) => f.path)).toEqual(["src/a.ts"]);
+    expect(c?.pulled?.files).toEqual(["notes.txt"]);
+    // committed with a reason, the call's own work is clean, and nothing asks a reason for the pulled file
+    await call(fx, "Bash", "c1", { command: `git commit -qam "a adds three (${reason})"` }, () => gitIn(fx.project, "commit", "-qam", `a adds three (${reason})`));
+    expect(carried(headOf(fx.project))).toEqual(["p1"]);
+    expect(check([headOf(fx.project)])).toMatchObject({ clean: true });
+  });
+
+  it("but a call with no pull keeps all its files, and a pull with nothing else stays a whole pull", async () => {
+    await call(fx, "Bash", "s1", { command: "echo more >> extra.txt" }, () => put(fx.project, "extra.txt", "more\n"));
+    expect(changeOf(fx, "s1")?.files.map((f) => f.path)).toEqual(["extra.txt"]);
+    expect(changeOf(fx, "s1")?.pulled).toBeUndefined();
+    put(other, "notes.txt", "notes, merged on GitHub\n");
+    gitIn(tree, "commit", "-qam", "merged elsewhere");
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only" }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    expect(changeOf(fx, "p1")?.pull).toBeTruthy();
+    expect(changeOf(fx, "p1")?.pulled).toBeUndefined();
   });
 
   it("with no reflog kept, a pull of commits made before the call is still marked by their time", async () => {
@@ -429,6 +465,34 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     const again = await repair();
     expect(again.text).toContain("0 changes marked as pulls");
     expect(again.text).toContain("0 changes taken off");
+  });
+
+  it("old records: a call that was partly a pull has its pulled files taken off its work, and only its own file asks a reason", async () => {
+    put(other, "notes.txt", "notes, merged on GitHub\n");
+    gitIn(tree, "commit", "-qam", "merged elsewhere");
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only && npm install" }, () => {
+      gitIn(fx.project, "merge", "--ff-only", "-q", "work");
+      put(fx.project, "extra.txt", "more\n");
+    });
+    // As the record was written before calls were split: every file the call's work, no pulled part.
+    const file = join(fx.root, "A", "changes.jsonl");
+    const old = readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => {
+      const c = JSON.parse(l) as Change;
+      if (c.pulled) {
+        c.files = [...c.files, ...c.pulled.files.map((path) => ({ path, status: "M" }))];
+        delete c.pulled;
+      }
+      return JSON.stringify(c);
+    });
+    writeFileSync(file, `${old.join("\n")}\n`);
+    expect(changeOf(fx, "p1")?.files.map((f) => f.path).sort()).toEqual(["extra.txt", "notes.txt"]);
+
+    expect((await repair()).code).toBe(0);
+    expect(changeOf(fx, "p1")?.pulled).toMatchObject({ to: headOf(fx.project), files: ["notes.txt"] });
+    expect(changeOf(fx, "p1")?.files.map((f) => f.path)).toEqual(["extra.txt"]);
+    expect(changeOf(fx, "p1")?.pull).toBeUndefined();
+    expect(sessionProblems()).not.toContain("notes.txt");
+    expect(sessionProblems()).toContain("extra.txt");
   });
 
   // The test above failed 2 runs in 3 on main (2026-11-24): the reflog keeps whole seconds, and when the next commit
