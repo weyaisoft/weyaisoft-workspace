@@ -147,7 +147,9 @@
       ],
       "statuses": [
         "established",
-        "assumption"
+        "assumption",
+        "retracted",
+        "outdated"
       ],
       "sources": [
         "owner",

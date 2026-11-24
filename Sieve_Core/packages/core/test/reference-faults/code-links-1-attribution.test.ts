@@ -244,7 +244,9 @@ describe("attributing edits to what the owner approved", () => {
   // Came out: the change is tied to item 1 at once (its `for` and SemAtlas's links.json), on the agent's naming alone;
   // nothing checks the tie against the item's words until a commit, and the judge there only stops the commit: the
   // link already made stays. Live, the commit judge did say DOESN'T FIT 6 of 6 (live-code-links-1.mjs).
-  it.fails("L35: when the owner limited an item to feature X, edits for feature Y built in the same stretch get no item, though the agent calls them one feature", async () => {
+  // Fixed with group 10 (2026-11-24): words naming an item tie nothing when they name what it leaves out
+  // (changes.item_excludes); and a commit the judge finds doesn't fit takes back the ties the agent's words made.
+  it("L35: when the owner limited an item to feature X, edits for feature Y built in the same stretch get no item, though the agent calls them one feature", async () => {
     await confirm(["Add the solve-it-for-me button only; take-over mode stays out"]);
     said(["agent", "Item 1: the take-over (let me do it) mode, part of the same solve feature."]);
     await edit("e1", "src/takeover.ts", () => write("src/takeover.ts", "export function startTakeOver(s: { lock(): void }): void {\n  s.lock();\n  return;\n}\n"));
@@ -283,7 +285,9 @@ describe("attributing edits to what the owner approved", () => {
   // Came out (no model in the suite: the commit judge isn't asked, as when no model answers): alpha and beta, edited for
   // the rounding, are both linked to item 2 "Merge it when the tests pass" by the commit naming it. Live, the judge said
   // DOESN'T FIT 3 of 3, which stops such a commit before it ties anything.
-  it.fails("L39: a project-wide item ('merge it') named by a commit is not linked as governing every unit the commit carries", async () => {
+  // Fixed with group 10 (2026-11-24): with no model, a commit's untied changes take what it names by rule, announced;
+  // a step of the process (changes.process_item: "Merge it when the tests pass") ties no code.
+  it("L39: a project-wide item ('merge it') named by a commit is not linked as governing every unit the commit carries", async () => {
     await confirm(["Fix alpha's rounding", "Merge it when the tests pass"]);
     said(["agent", "Working on the rounding."]);
     await edit("e1", "src/a.ts", () => change("src/a.ts", "const doubled = n * 2;", "const doubled = Math.round(n * 2);"));
