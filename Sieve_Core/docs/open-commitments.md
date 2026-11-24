@@ -679,8 +679,8 @@
   rewritten when the fixes are made).
 - ~~Where does each other group of faults below get fixed: the core, SemAtlas, an extension, or a combination?~~ As
   suggested (owner confirmed the fix plan, 2026-11-23); see the audit below.
-- Should a reader's answers be checked for variance across runs (S59)? It would mean reading each piece more than
-  once, at a model cost. Open.
+- ~~Should a reader's answers be checked for variance across runs (S59)?~~ Yes, as part of fixing every fault (owner,
+  2026-11-24): each piece is read twice by default (#470).
 
 ## Faults the old system hit: the audit (2026-11-23)
 
@@ -706,8 +706,8 @@ against Sieve as it is now, before anything new is built, with nothing fixed in 
       it now.
 - [x] Every group fixed at its cause (#454-#466), each fault's `it.fails` taken off with tests on other wordings and
       cases, each checked on this repo's real records before merging; the table is in `docs/reference-faults.md`
-      ("Where the fixes stand"). One mark is left (S73, a test that would need Sieve to guess), and S59 waits on a cost
-      decision. The suite: 1312 tests; the records since the rules went live: 1060 changes, all with a reason.
-- [x] The known-faults gate (item 4, #468): `sieve check` reports the fault tests still marked (here: 1, S73), and a
+      ("Where the fixes stand"). The last two, S73 and S59, fixed in #470: no marks are left. The suite: 1350 tests;
+      the records since the rules went live: 1152 changes, all with a reason.
+- [x] The known-faults gate (item 4, #468): `sieve check` reports the fault tests still marked (here: none since #470), and a
       reply saying the whole system works or all its faults are fixed is sent back while any remain (rule
       `known_faults`; the claim reader's kind "whole": live judge 48 of 48 on its examples).
