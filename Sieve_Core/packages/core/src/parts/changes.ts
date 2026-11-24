@@ -1621,6 +1621,19 @@ export function relinkTied(root: string): number {
 }
 
 /** The changes repairPulls marked as pulls, by id, with the move each one was. */
+/**
+ * Every change the records hold as a pull, marked when it was made or repaired since: its id, with the files it pulled
+ * (null for a whole pull). What SemAtlas's line record must not credit to anyone (atlas untagPulls).
+ */
+export function pullChanges(root: string): Map<string, Set<string> | null> {
+  const out = new Map<string, Set<string> | null>();
+  for (const c of readChanges(root)) {
+    if (c.pull) out.set(c.id, null);
+    else if (c.pulled) out.set(c.id, new Set(c.pulled.files));
+  }
+  return out;
+}
+
 function repairedPulls(root: string): Map<string, { from: string; to: string }> {
   return new Map([...activeRepairs(root).values()].flatMap((r) => (r.pull ? [[r.change, r.pull] as const] : [])));
 }

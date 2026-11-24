@@ -496,7 +496,10 @@ back word for word in another (a function moved into a new file, a block moved d
 In such a step a line also takes the change another checkout's map says wrote the same text in the same file: a
 worktree's work merged or pulled into the main checkout keeps its recorded changes' lines (found live 2026-11-24: they
 had all read "replaced outside recorded sessions"). A fold reads the other checkouts' maps only when commits came in
-outside a recorded call (HEAD isn't the commit the map knows); reading them all took about 210 ms here.
+outside a recorded call (HEAD isn't the commit the map knows); reading them all took about 210 ms here. A change the
+records hold as a pull (marked when made, or repaired since by `sieve tie-old`) is credited with no lines: tie-old takes
+its tags off the line record of every checkout's map (found live 2026-11-24: 316,926 lines in 78 maps were credited to
+120 such changes, so Sieve said one of them "wrote 27 of its 27 lines" of code it never touched).
 A recorded change still owns every line it puts in.
 
 *Before an edit* (`parts/atlas.ts`, which brings SemAtlas's answers together with the change record and the buckets):

@@ -35,6 +35,8 @@ import {
   tieOld,
   repairPulls,
   relinkTied,
+  pullChanges,
+  untagPulls,
   type Scope,
   startedDirectly,
   checkConfig,
@@ -769,6 +771,10 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     const got = tieOld(config, root, project);
     print(`sieve tie-old: tied ${got.changes} change${got.changes === 1 ? "" : "s"} of ${got.commits} old commit${got.commits === 1 ? "" : "s"} to what their messages name, and took ${got.untied} old silent tie${got.untied === 1 ? "" : "s"} to a read-back's only item off changes no commit carried. What no message names stays untied: sieve check --records lists it.`);
     if (config.settings.atlas?.enabled) {
+      // A pull writes no one's lines: the line record of every checkout's map loses what it still credits to one.
+      const pulls = pullChanges(root);
+      const untagged = untagPulls(root, pulls);
+      print(`sieve tie-old: ${untagged} line${untagged === 1 ? "" : "s"} of ${pulls.size} pull${pulls.size === 1 ? "" : "s"} taken off SemAtlas's line record (a pull is no one's work).`);
       const relinked = relinkTied(root);
       print(`sieve tie-old: ${relinked} tied change${relinked === 1 ? "'s" : "s'"} missing SemAtlas links restored.`);
     }
