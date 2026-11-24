@@ -708,5 +708,6 @@ against Sieve as it is now, before anything new is built, with nothing fixed in 
       cases, each checked on this repo's real records before merging; the table is in `docs/reference-faults.md`
       ("Where the fixes stand"). One mark is left (S73, a test that would need Sieve to guess), and S59 waits on a cost
       decision. The suite: 1312 tests; the records since the rules went live: 1060 changes, all with a reason.
-- [ ] The known-faults gate (item 4): `sieve check` reports the fault tests still marked, and a reply saying Sieve
-      works or all its faults are fixed is sent back while any remain. Being built.
+- [x] The known-faults gate (item 4, #468): `sieve check` reports the fault tests still marked (here: 1, S73), and a
+      reply saying the whole system works or all its faults are fixed is sent back while any remain (rule
+      `known_faults`; the claim reader's kind "whole": live judge 48 of 48 on its examples).
