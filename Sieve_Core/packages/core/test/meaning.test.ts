@@ -474,6 +474,32 @@ describe("sieve find", () => {
     return { code, out: lines.join("\n") };
   }
 
+  // The records' answer is printed first (owner, 2026-11-24, r-761c15ba): search put it first, and the printout, which
+  // groups results by kind, printed the code first anyway (found on this repo's records the same day).
+  it("prints a decision with a recorded link to code first, under its own heading, when it is the best match", async () => {
+    await edit("e1", "src/store.ts", () => change("src/store.ts", "let gone = 0;", "let gone = 0; // hourly"));
+    bucket("decisions", [item("d-cccc3333", "Old entries are dropped every hour", { source: { session: "A", role: "agent", at: "t", said_at: "t" }, work: { changes: ["e1"], how: "turn", from: null, to: "t" } })]);
+    const { out } = await sieveFind("old", "entries", "dropped", "every", "hour");
+    const lines = out.split("\n");
+    const onRecord = lines.findIndex((l) => l.startsWith("On record:"));
+    expect(onRecord).toBeGreaterThan(0);
+    expect(lines[onRecord + 1]).toMatch(/decision d-cccc3333/);
+    expect(lines[onRecord + 2]).toMatch(/recorded link to src\/store\.ts::dropOld/);
+    expect(onRecord).toBeLessThan(lines.findIndex((l) => l.startsWith("Code, best word match first")));
+    // shown once
+    expect(lines.filter((l) => l.includes("decision d-cccc3333"))).toHaveLength(1);
+  });
+
+  it("prints an item's linked code best match first, whole files after the units", async () => {
+    await edit("e1", "src/store.ts", () => change("src/store.ts", "let gone = 0;", "let gone = 0; // hourly"));
+    await edit("e2", "src/store.ts", () => change("src/store.ts", "shelf.set(key, value);", "shelf.set(key, value); // keep"));
+    bucket("decisions", [item("d-cccc3333", "Values are kept, and old entries are dropped every hour", { source: { session: "A", role: "agent", at: "t", said_at: "t" }, work: { changes: ["e2", "e1"], how: "turn", from: null, to: "t" } })]);
+    const { out } = await sieveFind("old", "entries", "dropped", "every", "hour");
+    const line = out.split("\n").find((l) => l.trimStart().startsWith("recorded link to"))!;
+    expect(line.indexOf("dropOld")).toBeGreaterThan(-1);
+    expect(line.indexOf("dropOld")).toBeLessThan(line.indexOf("keepFor"));
+  });
+
   it("prints ranked results, each marked as a guess with its matched words", async () => {
     const { code, out } = await sieveFind("memoize", "lookups");
     expect(code).toBe(0);

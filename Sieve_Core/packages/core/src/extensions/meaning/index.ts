@@ -115,7 +115,10 @@ function printed(r: Result): string[] {
       ...(r.text ? [`        does: ${r.text}`] : ["        (not described yet)"]),
       ...(r.names?.length ? [`        also called: ${r.names.join("; ")}`] : []),
     ];
-  if (r.kind === "item") return [head(`${KIND_WORD(r)} ${r.id} [${r.status ?? ""}]: "${r.text ?? ""}"`), `        ${r.where}`];
+  // Its linked code in search's order (the units the question's words reach best first, then the rest, then whole files
+  // and gone code), not in the order the links were recorded.
+  if (r.kind === "item")
+    return [head(`${KIND_WORD(r)} ${r.id} [${r.status ?? ""}]: "${r.text ?? ""}"`), `        ${r.links?.length ? `recorded link to ${r.links.map((l) => `${l.where}${l.note ? ` (${l.note})` : ""}`).join("; ")}` : r.where}`];
   if (r.kind === "config")
     return [
       head(`${r.id} (${r.where})`),
@@ -151,9 +154,16 @@ function find(args: string[], ctx: CommandContext): number {
     return 0;
   }
   ctx.print(`Sieve (meaning): guesses by word match for "${question}". Each is a pointer to look at, not an answer and not a recorded link.`);
+  // search() puts first a bucket item with a recorded link to code when it is the best match of all: printed first,
+  // under its own heading, and not again with the background.
+  const lead = results[0]?.kind === "item" && results[0].links?.length ? results[0] : null;
+  if (lead) {
+    ctx.print(`On record: the best match is ${KIND_WORD(lead) === "decision" ? "a decision" : `an item (${KIND_WORD(lead)})`} with a recorded link to the code that carried it out (its own words matched by word search; the link is recorded).`);
+    for (const l of printed(lead)) ctx.print(l);
+  }
   const code = results.filter((r) => r.kind === "unit");
   const config = results.filter((r) => r.kind === "config");
-  const background = results.filter((r) => r.kind !== "unit" && r.kind !== "config");
+  const background = results.filter((r) => r.kind !== "unit" && r.kind !== "config" && r !== lead);
   const codeShown = all ? code : code.slice(0, s.candidates);
   const configShown = all ? config : config.slice(0, s.show);
   const backgroundShown = all ? background : background.slice(0, s.show);
@@ -169,7 +179,7 @@ function find(args: string[], ctx: CommandContext): number {
     ctx.print(`Background: past changes, decisions and commits with the same words.`);
     for (const r of backgroundShown) for (const l of printed(r)) ctx.print(l);
   }
-  const shown = codeShown.length + configShown.length + backgroundShown.length;
+  const shown = (lead ? 1 : 0) + codeShown.length + configShown.length + backgroundShown.length;
   if (shown < results.length) ctx.print(`Showing ${shown} of ${results.length}; --all shows every one.`);
   for (const l of undescribed) ctx.print(l);
   return 0;
