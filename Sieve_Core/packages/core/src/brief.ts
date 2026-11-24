@@ -4,8 +4,8 @@
  * outstanding work, and what went wrong. The whole brief when a session starts (or before its first message if it
  * had none); before each later owner message only what is new since the last brief. Settled items (answered,
  * superseded, rejected, completed, dropped) are left out. Rules aren't repeated: Claude Code already loads the files.
- * Each section lists its items by who wrote them, each line with its session and date (see `lines` below), and says
- * when an item is unsure: not every reading of the pass filed it (S59).
+ * Each section lists its items by who wrote them, each line with its session and date (see `lines` below). Items still
+ * marked unsure (the readings of the pass, and the tie-break reading, didn't agree on them) are left out (see `live`).
  */
 import { basename, join } from "node:path";
 import { AUTHOR_LABEL, authorOf, type Author } from "./author.js";
@@ -44,9 +44,7 @@ function line(s: Section, i: BucketItem, session: string): string {
   const said = i.source?.said_at || i.source?.at || "";
   const when = [i.source?.session === session ? "this session" : i.source?.session ? `session ${shortSession(i.source.session)}` : "", said.slice(0, 10)].filter(Boolean).join(", ");
   const handed = i.delegation && authorOf(i) === "agent" ? `the owner left this choice to the agent: "${i.delegation.quote}"` : "";
-  // Not every reading of the pass filed it, or made its last change (S59): shown, so it isn't taken as settled.
-  const unsure = i.unsure ? `unsure: ${i.unsure}` : "";
-  const meta = [unsure, handed, when].filter(Boolean).join("; ");
+  const meta = [handed, when].filter(Boolean).join("; ");
   return `- ${i.text}${i.reason ? ` (because ${i.reason})` : ""}${s.ids ? ` [${i.id}]` : ""}${meta ? ` (${meta})` : ""}`;
 }
 
@@ -66,10 +64,14 @@ function lines(s: Section, items: BucketItem[], session: string): string[] {
  */
 const stateLine = (state: BucketItem) => `Where things stand: ${state.text} (the reading pass's summary of what was said, not checked against runs or records: verify before relying on it)`;
 
-/** Every live item, by section, with the current state. */
+/**
+ * Every live item, by section, with the current state. An item still marked unsure is left out (owner, 2026-11-24,
+ * r-a655753a: "Anything still split stays out of the brief, but is kept in the app and records as unsure"): the readings
+ * and the tie-break reading didn't agree on it, or on its last status change. Compaction repair keeps to the same items.
+ */
 export function live(root: string): { state: BucketItem | null; sections: { section: Section; items: BucketItem[] }[] } {
   const state = loadBucket(root, "current_state")[0] ?? null;
-  return { state: state?.text ? state : null, sections: SECTIONS.map((section) => ({ section, items: loadBucket(root, section.bucket).filter(section.live) })) };
+  return { state: state?.text ? state : null, sections: SECTIONS.map((section) => ({ section, items: loadBucket(root, section.bucket).filter((i) => section.live(i) && !i.unsure) })) };
 }
 
 /** The whole brief: every live item (the hook saves it to a file if it is past Claude Code's limit). */

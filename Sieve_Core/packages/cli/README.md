@@ -9,8 +9,9 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   (settings `known_faults.paths`), it prints how many are still marked as known failures (`it.fails(`,
   `test.fails(`, or a local alias) and names each, listed, not failed; `--records` prints the same line after its
   report. Where the reading pass has read pieces more than once (settings `reading.runs`), it prints how often its
-  readings disagreed: of the items and status changes they filed between them, how many not every reading made
-  (filed and marked unsure; each is in the reading log).
+  readings disagreed: of the items and status changes they filed between them, how many not every reading made; and,
+  where a tie-break reading was asked about those (settings `reading.tiebreak`), how many it settled and how many stay
+  split (filed and marked unsure, shown in the app, left out of the brief; each is in the reading log).
 - `sieve check --records [--since <time> | --pr <number>]`: whether the recorded work is clean: every committed change
   has a reason (an approved item or an open commitment) and SemAtlas's links, every commit its record and its work on
   record, nothing is left uncommitted or committed outside a recorded call, and no records file is damaged. The changes

@@ -40,7 +40,9 @@ The last two, fixed in #470 (no marks are left; `sieve check` shows no known fau
   12 of 12 links over four wordings, 0 false links for 9 unrelated goals.
 - **S59** (a reader's answer varies across runs, unreported): each piece is read twice by default (`reading.runs`);
   what only one reading files is filed marked unsure, and every disagreement is logged and counted by `sieve check`.
-  Real use: 27 of 45 items disagreed, so many items show as unsure.
+  Real use: 27 of 45 items disagreed, so many items show as unsure. Since 2026-11-24 (r-a655753a), a disagreement
+  goes to one more reading on just the disputed items, and two of three decides; what stays split is kept unsure, out
+  of the brief (on the same real turns: 18 of 24 disputed items settled, 6 still split).
 - The Appendix B "supersession" test passed after #456 only because a note had been added to every link; it was marked
   again (a note on every link is no mechanism) and fixed for real in #462.
 

@@ -423,13 +423,15 @@ describe("reading each piece twice (S59)", () => {
     expect(calls[0]!.user).toContain("[O1] ok use redis for the cache");
   });
 
-  it("with three readings, what two of them file is unsure, '2 of 3'", async () => {
+  // With three readings and the tie-break (2026-11-24, r-a655753a), the tie-break reading is a fourth vote: a 2-2 split
+  // stays split, so what two of three file and the fourth leaves out is still unsure.
+  it("with three readings, what two of them file is unsure, '2 of 3', when the tie-break reading doesn't settle it", async () => {
     runs(3);
     said(["owner", "Add a /health endpoint."]);
     const task = { bucket: "commitments_tasks", text: "Add a /health endpoint", status: "outstanding", who: "agent", source: "O1", quote: "Add a /health endpoint" };
-    await stop(proxy(read([task]), read([task]), read([])));
-    expect(calls).toHaveLength(3);
-    expect(bucket("commitments_tasks")[0].unsure).toBe("filed by 2 of 3 readings");
+    await stop(proxy(read([task]), read([task]), read([]), JSON.stringify({ answers: { I1: "leave out" } })));
+    expect(calls).toHaveLength(4);
+    expect(bucket("commitments_tasks")[0].unsure).toMatch(/^filed by 2 of 3 readings; the tie-break reading said leave out/);
   });
 
   it("with one reading switched on (runs 1), one call is made and nothing is marked unsure", async () => {
@@ -462,5 +464,222 @@ describe("reading each piece twice (S59)", () => {
     expect(readingLine(result.reading!)).toMatch(/disagreed on 1 of 3 items \(33%\)/);
     runs(0);
     expect(checkConfig(project, env).problems.join("\n")).toMatch(/settings\.reading\.runs .*whole number/);
+  });
+});
+
+// The tie-break reading (owner, 2026-11-24, read-back item 2, r-a655753a): "when the two readings disagree, run a third
+// reading on just the disputed items. An item is filed if two of the three readings agree on it. Anything still split
+// stays out of the brief, but is kept in the app and records as unsure. The extra model calls only happen on
+// disagreements." The model is scripted: the two readings, then the tie-break call's answer.
+describe("the tie-break reading on disputed items", () => {
+  const settings = (reading: object = {}) => writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ reading }));
+  const log = () => readFileSync(join(project, ".sieve", "state", "reading.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+  const read = (items: object[], updates: object[] = []) => JSON.stringify({ items, updates, current_state: "" });
+  const tie = (answers: Record<string, string>) => JSON.stringify({ answers });
+  const brief = async () => {
+    const out = await handle({ hook_event_name: "SessionStart", session_id: "T", transcript_path: transcript, cwd: project, source: "startup" } as never, env, async () => ({ status: 500, body: null }));
+    return String((out.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext ?? "");
+  };
+  const seed = (key: string, items: object[]) => {
+    mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "buckets", `${key}.json`), JSON.stringify({ items }));
+  };
+  const health = { bucket: "commitments_tasks", text: "Add a /health endpoint", status: "outstanding", who: "agent", source: "O1", quote: "Add a /health endpoint" };
+  const misses = { bucket: "commitments_tasks", text: "Log cache misses", status: "outstanding", who: "agent", source: "O1", quote: "log cache misses" };
+  beforeEach(() => settings());
+
+  it("makes no third call when the readings agree", async () => {
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    await stop(proxy(read([health, misses]), read([misses, health]), tie({ I1: "leave out" })));
+    expect(calls).toHaveLength(2);
+    expect(bucket("commitments_tasks").map((t: { unsure?: string }) => t.unsure)).toEqual([undefined, undefined]);
+    expect(log().readings.tiebreak).toBeUndefined();
+  });
+
+  it("files an item only one reading filed, not unsure, when the third reading files it too (2 of 3); the call asks about just that item", async () => {
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    const out = await stop(proxy(read([health, misses]), read([health]), tie({ I1: "outstanding" })));
+    expect(calls).toHaveLength(3);
+    // A focused call: its own instructions first (so it isn't taken for a reading), the same conversation, and only the
+    // disputed candidate.
+    expect(calls[2]!.system).toMatch(/^You settle/);
+    expect(calls[2]!.system).toContain(calls[0]!.system);
+    expect(calls[2]!.user).toContain("[O1] Add a /health endpoint, and log cache misses.");
+    expect(calls[2]!.user).toMatch(/I1\. .*commitments_tasks.*log cache misses/s);
+    expect(calls[2]!.user).not.toMatch(/I2\./);
+    expect(calls[2]!.user).not.toMatch(/Add a \/health endpoint"/);
+    // Not what the readers answered (measured live: shown "the readers filed it as", it filed 21 of 22 disputed items;
+    // not shown, 12 of 21; three blind readings' majority filed 7 of 22).
+    expect(calls[2]!.user).not.toMatch(/filed it as|readers? (filed|gave|said)/i);
+    const tasks = bucket("commitments_tasks");
+    expect(tasks.map((t: { text: string; unsure?: string }) => [t.text, t.unsure])).toEqual([
+      ["Add a /health endpoint", undefined],
+      ["Log cache misses", undefined],
+    ]);
+    // (The on-stop check reports the outstanding tasks; the reading pass announces nothing.)
+    expect(String(out.systemMessage ?? "")).not.toMatch(/reading pass|tie-break/);
+    const t = log().readings.tiebreak;
+    expect(t).toMatchObject({ asked: 1, answered: true, items: 1, updates: 0, settled: 1, filed: 1, left_out: 0, still_split: 0 });
+    expect(t.decided[0]).toMatchObject({ id: "I1", text: "Log cache misses", said: "outstanding", decision: "filed as outstanding", votes: ["outstanding", "not filed", "outstanding"] });
+    expect(typeof t.ms).toBe("number");
+    // The disagreement itself is still logged and counted as before.
+    expect(log().readings).toMatchObject({ items: 2, agreed: 1 });
+  });
+
+  it("leaves out an item only one reading filed when the third reading leaves it out too (2 of 3)", async () => {
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    const out = await stop(proxy(read([health, misses]), read([health]), tie({ I1: "leave out" })));
+    expect(bucket("commitments_tasks").map((t: { text: string }) => t.text)).toEqual(["Add a /health endpoint"]);
+    expect(String(out.systemMessage ?? "")).not.toMatch(/reading pass|tie-break/);
+    expect(log().filed).toBe(1);
+    expect(log().dropped).toBe(0);
+    expect(log().readings.tiebreak).toMatchObject({ settled: 1, filed: 0, left_out: 1, still_split: 0 });
+    expect(log().readings.tiebreak.decided[0]).toMatchObject({ decision: "left out" });
+  });
+
+  it("settles a status the two readings gave differently: filed with the status two of three gave, in the words of the reading that gave it", async () => {
+    // The owner's words: an agent's fact with no tool result would be an assumption either way (the next test).
+    said(["owner", "The export finishes in 40 seconds on the test data."]);
+    await stop(
+      proxy(
+        read([{ bucket: "knowledge_facts", text: "The export takes 40 seconds on the test data", status: "established", source: "O1", quote: "finishes in 40 seconds" }]),
+        read([{ bucket: "knowledge_facts", text: "Export takes 40 s (unchecked)", status: "assumption", source: "O1", quote: "The export finishes in 40 seconds" }]),
+        tie({ I1: "assumption" }),
+      ),
+    );
+    expect(calls[2]!.user).toMatch(/I1\. .*knowledge_facts.*established, assumption, retracted, outdated/s);
+    const facts = bucket("knowledge_facts");
+    expect(facts).toHaveLength(1);
+    expect(facts[0]).toMatchObject({ text: "Export takes 40 s (unchecked)", status: "assumption", quote: "The export finishes in 40 seconds" });
+    expect(facts[0].unsure).toBeUndefined();
+  });
+
+  // Found on the live measurement (2026-11-24): two of three still split were an agent's fact a reading gave as an
+  // assumption and the tie-break reading as established, which Sieve files as an assumption anyway (B68, S66).
+  it("compares votes as the item would be filed: an agent's fact with no tool result in its turn is an assumption whoever says established", async () => {
+    said(["agent", "The export finishes in 40 seconds on the test data."]);
+    await stop(
+      proxy(
+        read([{ bucket: "knowledge_facts", text: "The export takes 40 seconds on the test data", status: "assumption", source: "A1", quote: "finishes in 40 seconds" }]),
+        read([]),
+        tie({ I1: "established" }),
+      ),
+    );
+    const fact = bucket("knowledge_facts")[0];
+    expect([fact.status, fact.unsure]).toEqual(["assumption", undefined]);
+    expect(log().readings.tiebreak.decided[0]).toMatchObject({ decision: "filed as assumption", said: "established", votes: ["assumption", "not filed", "assumption"] });
+  });
+
+  it("keeps what is still split filed and unsure, out of the brief and in the records the app reads", async () => {
+    said(["owner", "The export finishes in 40 seconds on the test data."], ["owner", "Use port 9000."]);
+    const port = { bucket: "decisions", text: "Use port 9000", status: "current", source: "O2", quote: "Use port 9000" };
+    await stop(
+      proxy(
+        read([{ bucket: "knowledge_facts", text: "The export takes 40 seconds on the test data", status: "established", source: "O1", quote: "finishes in 40 seconds" }, port]),
+        read([{ bucket: "knowledge_facts", text: "Export takes 40 s", status: "assumption", source: "O1", quote: "The export finishes in 40 seconds" }, port]),
+        tie({ I1: "leave out" }),
+      ),
+    );
+    const fact = bucket("knowledge_facts")[0];
+    // Filed as the first reading has it.
+    expect(fact.text).toBe("The export takes 40 seconds on the test data");
+    expect(fact.status).toBe("established");
+    expect(fact.unsure).toMatch(/different statuses \(established, assumption\); the tie-break reading said leave out/);
+    expect(log().readings.tiebreak).toMatchObject({ settled: 0, still_split: 1 });
+    expect(log().readings.tiebreak.split[0]).toMatchObject({ id: "I1", said: "leave out", votes: ["established", "assumption", "not filed"] });
+    // The brief: the agreed decision is there, the split fact isn't (a fact isn't briefed, so a split task stands in).
+    const decision = bucket("decisions")[0];
+    expect(await brief()).toContain(decision.id);
+    // A still-split task: kept in the bucket, unsure, and left out of the brief.
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    await stop(proxy(read([health, misses]), read([health]), tie({ I1: "completed" })));
+    const task = bucket("commitments_tasks").find((t: { text: string }) => t.text === "Log cache misses");
+    expect(task.unsure).toMatch(/^filed by 1 of 2 readings; the tie-break reading said completed/);
+    const text = await brief();
+    expect(text).toContain("Add a /health endpoint");
+    expect(text).not.toContain("Log cache misses");
+    expect(text).not.toContain(task.id);
+  });
+
+  it("settles a status change only one reading made: applied when the third makes it too, not applied when it doesn't", async () => {
+    const q = (id: string, text: string) => ({ id, text, status: "open", source: { session: "S0", role: "agent", at: "t" }, history: [] });
+    seed("questions", [q("q-port0001", "Which port?"), q("q-name0001", "Rename reports.py?"), q("q-logs0001", "Keep the logs?")]);
+    said(["owner", "8080. And yes, rename it. Logs: whatever."]);
+    await stop(
+      proxy(
+        read([], [{ id: "q-port0001", status: "answered", source: "O1", quote: "8080" }, { id: "q-name0001", status: "answered", source: "O1", quote: "yes, rename it" }]),
+        read([], [{ id: "q-port0001", status: "answered", source: "O1", quote: "8080." }, { id: "q-logs0001", status: "answered", source: "O1", quote: "Logs: whatever" }]),
+        tie({ U1: "answered", U2: "unchanged" }),
+      ),
+    );
+    expect(calls[2]!.user).toMatch(/U1\. q-name0001 \(questions, now open\): "Rename reports\.py\?"\. Statuses it can take: open, answered, needs_revisiting\./);
+    expect(calls[2]!.user).toMatch(/U2\. q-logs0001 .*Keep the logs\?/s);
+    expect(calls[2]!.user).not.toMatch(/q-port0001/);
+    // Not the changes the readers proposed, so the tie-break reading decides on its own.
+    expect(calls[2]!.user.split("Candidates:")[1]).not.toMatch(/proposed|rename it|whatever/i);
+    const [port, name, logs] = bucket("questions");
+    expect([port.status, port.unsure]).toEqual(["answered", undefined]);
+    expect([name.status, name.unsure]).toEqual(["answered", undefined]);
+    expect(name.history.at(-1).unsure).toBeUndefined();
+    expect([logs.status, logs.unsure, logs.history]).toEqual(["open", undefined, []]);
+    expect(log().readings.tiebreak).toMatchObject({ asked: 2, items: 0, updates: 2, settled: 2, still_split: 0 });
+    expect(log().updated).toBe(2);
+  });
+
+  it("settles a status change the readings made differently: the status two of three set is applied", async () => {
+    seed("commitments_tasks", [{ id: "c-docs0001", text: "Update the README", status: "outstanding", who: "agent", source: { session: "S0", role: "agent", at: "t" }, history: [] }]);
+    said(["owner", "Forget the README for now."]);
+    await stop(
+      proxy(
+        read([], [{ id: "c-docs0001", status: "completed", source: "O1", quote: "Forget the README" }]),
+        read([], [{ id: "c-docs0001", status: "dropped", source: "O1", quote: "Forget the README" }]),
+        tie({ U1: "dropped" }),
+      ),
+    );
+    const task = bucket("commitments_tasks")[0];
+    expect(task.status).toBe("dropped");
+    expect(task.unsure).toBeUndefined();
+    expect(task.history.map((h: { status: string }) => h.status)).toEqual(["dropped"]);
+  });
+
+  it("when the tie-break reading fails, the disputed items stay unsure as before, and the owner is told", async () => {
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    const out = await stop(proxy(read([health, misses]), read([health]), 500, 500));
+    expect(bucket("commitments_tasks")[1].unsure).toBe("filed by 1 of 2 readings");
+    expect(String(out.systemMessage)).toContain("the tie-break reading on 1 disputed item failed");
+    expect(log().readings.tiebreak).toMatchObject({ asked: 1, answered: false, settled: 0, still_split: 1 });
+  });
+
+  it("an answer that misses a candidate or gives a status the bucket doesn't take goes to the fallback model", async () => {
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    await stop(proxy(read([health, misses]), read([health]), tie({ I1: "maybe" }), tie({ I1: "outstanding" })));
+    expect(calls).toHaveLength(4);
+    expect(calls[3]!.model).toBe("b");
+    expect(bucket("commitments_tasks")[1].unsure).toBeUndefined();
+  });
+
+  it("with the tie-break switched off (reading.tiebreak false), no third call is made and disputed items are unsure", async () => {
+    settings({ tiebreak: false });
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    await stop(proxy(read([health, misses]), read([health]), tie({ I1: "outstanding" })));
+    expect(calls).toHaveLength(2);
+    expect(bucket("commitments_tasks")[1].unsure).toBe("filed by 1 of 2 readings");
+    expect(log().readings.tiebreak).toBeUndefined();
+  });
+
+  it("sieve check counts what the tie-break readings settled and what stays split, and refuses a tiebreak that isn't true or false", async () => {
+    const { checkConfig, readingLine } = await import("../src/check.js");
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    await stop(proxy(read([health, misses]), read([health]), tie({ I1: "leave out" })));
+    said(["owner", "Use port 9000, and add a /metrics page."]);
+    // Each pass reads only what is new, so its first owner message is O1 again.
+    const port = { bucket: "decisions", text: "Use port 9000", status: "current", source: "O1", quote: "Use port 9000" };
+    const metrics = { bucket: "commitments_tasks", text: "Add a /metrics page", status: "outstanding", who: "agent", source: "O1", quote: "add a /metrics page" };
+    await stop(proxy(read([port, metrics]), read([]), tie({ I1: "current", I2: "completed" })));
+    const r = checkConfig(project, env).reading!;
+    expect(r).toMatchObject({ passes: 2, items: 4, unsure: 3, tiebreaks: 2, tiebreakCalls: 2, disputed: 3, settled: 2, stillSplit: 1 });
+    expect(readingLine(r)).toMatch(/a tie-break reading settled 2 of 3 disputed items and status changes \(67%\); 1 still split, kept unsure and out of the brief/);
+    settings({ tiebreak: "yes" });
+    expect(checkConfig(project, env).problems.join("\n")).toMatch(/settings\.reading\.tiebreak .*true or false/);
   });
 });

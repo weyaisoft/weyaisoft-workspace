@@ -41,6 +41,15 @@ export interface ReadingAgreement {
   unsure: number;
   updates: number;
   updatesUnsure: number;
+  /**
+   * The tie-break readings (reading.ts, settings reading.tiebreak): passes that asked one, the model calls they made,
+   * the disputed items and status changes they were asked about, how many they settled, and how many stayed split.
+   */
+  tiebreaks: number;
+  tiebreakCalls: number;
+  disputed: number;
+  settled: number;
+  stillSplit: number;
   /** When the first and last such pass ran. */
   since: string;
   last: string;
@@ -57,10 +66,13 @@ export function readingAgreement(root: string): ReadingAgreement | undefined {
   } catch {
     return undefined;
   }
-  const out: ReadingAgreement = { passes: 0, items: 0, unsure: 0, updates: 0, updatesUnsure: 0, since: "", last: "" };
+  const out: ReadingAgreement = { passes: 0, items: 0, unsure: 0, updates: 0, updatesUnsure: 0, tiebreaks: 0, tiebreakCalls: 0, disputed: 0, settled: 0, stillSplit: 0, since: "", last: "" };
   for (const line of text.split("\n")) {
     if (!line.trim()) continue;
-    let entry: { at?: string; readings?: { answered?: number; items?: number; agreed?: number; updates?: number; updates_agreed?: number } };
+    let entry: {
+      at?: string;
+      readings?: { answered?: number; items?: number; agreed?: number; updates?: number; updates_agreed?: number; tiebreak?: { asked?: number; calls?: number; settled?: number; still_split?: number } };
+    };
     try {
       entry = JSON.parse(line) as typeof entry;
     } catch {
@@ -73,6 +85,13 @@ export function readingAgreement(root: string): ReadingAgreement | undefined {
     out.unsure += (r.items ?? 0) - (r.agreed ?? 0);
     out.updates += r.updates ?? 0;
     out.updatesUnsure += (r.updates ?? 0) - (r.updates_agreed ?? 0);
+    if (r.tiebreak) {
+      out.tiebreaks++;
+      out.tiebreakCalls += r.tiebreak.calls ?? 0;
+      out.disputed += r.tiebreak.asked ?? 0;
+      out.settled += r.tiebreak.settled ?? 0;
+      out.stillSplit += r.tiebreak.still_split ?? 0;
+    }
     if (entry.at && (!out.since || entry.at < out.since)) out.since = entry.at;
     if (entry.at && entry.at > out.last) out.last = entry.at;
   }
@@ -82,7 +101,10 @@ export function readingAgreement(root: string): ReadingAgreement | undefined {
 /** The agreement as one line for a report. */
 export function readingLine(r: ReadingAgreement): string {
   const pct = (a: number, b: number) => (b ? ` (${Math.round((a / b) * 100)}%)` : "");
-  return `${r.passes} reading ${r.passes === 1 ? "pass was" : "passes were"} read more than once (${r.since.slice(0, 10)} to ${r.last.slice(0, 10)}); the readings disagreed on ${r.unsure} of ${r.items} items${pct(r.unsure, r.items)} and ${r.updatesUnsure} of ${r.updates} status changes${pct(r.updatesUnsure, r.updates)}, filed and marked unsure (each is in reading.jsonl).`;
+  const tie = r.tiebreaks
+    ? `; a tie-break reading settled ${r.settled} of ${r.disputed} disputed items and status changes${pct(r.settled, r.disputed)}; ${r.stillSplit} still split, kept unsure and out of the brief (${r.tiebreakCalls} extra ${r.tiebreakCalls === 1 ? "call" : "calls"} in ${r.tiebreaks} ${r.tiebreaks === 1 ? "pass" : "passes"})`
+    : ", filed and marked unsure";
+  return `${r.passes} reading ${r.passes === 1 ? "pass was" : "passes were"} read more than once (${r.since.slice(0, 10)} to ${r.last.slice(0, 10)}); the readings disagreed on ${r.unsure} of ${r.items} items${pct(r.unsure, r.items)} and ${r.updatesUnsure} of ${r.updates} status changes${pct(r.updatesUnsure, r.updates)}${tie} (each is in reading.jsonl).`;
 }
 
 /** The rule files' rules that no core or switched-on extension rule enforces (rules.ts, `enforces`). */
@@ -252,6 +274,11 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   const runs = config.settings.reading?.runs;
   if (runs !== undefined && (!Number.isInteger(runs) || runs < 1)) {
     problems.push(`settings.reading.runs (${config.origin["settings.reading.runs"] ?? "core"}): must be a whole number, 1 or more, not ${JSON.stringify(runs)}`);
+  }
+  // The tie-break reading on disputed items (reading.ts): on or off.
+  const tiebreak = config.settings.reading?.tiebreak;
+  if (tiebreak !== undefined && typeof tiebreak !== "boolean") {
+    problems.push(`settings.reading.tiebreak (${config.origin["settings.reading.tiebreak"] ?? "core"}): must be true or false, not ${JSON.stringify(tiebreak)}`);
   }
   const sources = Object.keys(config.buckets.sources ?? {});
   for (const [key, bucket] of Object.entries(config.buckets.buckets ?? {})) {

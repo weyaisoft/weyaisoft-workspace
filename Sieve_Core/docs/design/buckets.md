@@ -215,8 +215,8 @@ is allowed). Two readings file the same item when it is in the same bucket, from
 overlap the other's (or one's line holds the other's). What every reading files is filed once, as the first reading
 has it. What only some file is still filed, marked unsure (`unsure`: "filed by 1 of 2 readings"), and so is an item the
 readings give different statuses; a status change only some make is applied and marked unsure on the item and in its
-history, and one where another reading sets the item to a different status is left out and logged. The brief and the
-app show unsure items as unsure. Every pass logs its readings in `reading.jsonl` (asked, answered, each call's time,
+history, and one where another reading sets the item to a different status is left out and logged (unless the
+tie-break below settles them). The app shows unsure items as unsure. Every pass logs its readings in `reading.jsonl` (asked, answered, each call's time,
 the wall time, items and status changes between them, how many all agreed on, and each disagreement with the readings
 that made it); `sieve check` counts the disagreements over every pass read more than once. If a reading fails, what
 the others read is filed and the owner is told it rests on fewer readings.
@@ -228,6 +228,63 @@ disagreement was an item set that differed (one reading files a fact or a questi
 the other files as one), not the same item in other words left unmatched. Cost: twice the calls (16 against 8 for the
 same turns) and twice the input tokens; the wall time rose 10% (84.7 s against 77.2 s in all), as the two readings run
 side by side.
+
+### The tie-break reading on disputed items (as built, 2026-11-24)
+
+The owner approved it on 2026-11-24 (read-back item 2, `r-a655753a`): "when the two readings disagree, run a third
+reading on just the disputed items. An item is filed if two of the three readings agree on it. Anything still split
+stays out of the brief, but is kept in the app and records as unsure. The extra model calls only happen on
+disagreements." It refines the reading twice above without replacing it.
+
+- **When.** Only when the readings disagree: an item only some file, an item they give different statuses, a status
+  change only some make, or one they make to different statuses. A change to the status an item already has (an update
+  naming only `carries`) is no status change. No disagreement, no extra call. Settings `reading.tiebreak` (true; false
+  files disputed items unsure without it, as before).
+- **What it is asked.** One call, by the batch role, under its own instructions (`instructions/reading-tiebreak.md`)
+  followed by the readers' own instructions and buckets: the same conversation, and only the disputed candidates. Each
+  disputed item (`I1` …) with its bucket, the segment and words it was filed from, and the statuses its bucket takes:
+  file with which status, or leave out. Each item whose status change was disputed (`U1` …) with its status now and the
+  statuses it can take: which status, or unchanged. It is never shown what the readings answered (the statuses they
+  gave, the changes they proposed): shown that, it agreed with it (measured below). An answer that misses a candidate or gives a status that can't be is refused, so the role's fallback is asked.
+- **How it decides.** The tie-break reading is one more vote, and what more than half of all the votes give decides
+  (with two readings, two of three): an item is filed with that status, in the words of the first reading that gave it,
+  not unsure; or left out; a status change is made, not unsure, or not made. Still split (each vote different, or with
+  three readings a two-two split) or no answer: as before, filed marked unsure, and the `unsure` text adds what the
+  tie-break reading said.
+- **The brief** leaves out every item still marked unsure, and so does compaction repair, which keeps to the brief's
+  items (`brief.ts::live`). The app and the bucket files keep them, shown as unsure. Items marked unsure before the
+  tie-break existed are left out of the brief too.
+- **The log.** Each pass's `readings` in `reading.jsonl` keeps the readings' own agreement as before (`agreed`,
+  `updates_agreed`, each disagreement), and a `tiebreak` entry: how many candidates were asked (items, status changes),
+  whether it answered, its calls and time, the model, how many it settled (filed, left out, changed, unchanged) and how
+  many stay split, and for each candidate what it said and every vote. `sieve check` adds to its reading line how many
+  disputed items and status changes a tie-break reading settled, how many stay split, and the extra calls.
+
+Measured on real use (2026-11-24, the same 8 owner turns as above, by the same owner-message indices and with the same
+entry counts, each pass on a fresh copy of this repo's buckets; batch role Sonnet 5.5 at medium effort; scratch
+`tiebreak/live.mjs`):
+
+| | before (main) | after |
+|---|---|---|
+| items the two readings disagreed on | 15 of 25 (60%) | 24 of 31 (77%) |
+| status changes they disagreed on | 0 of 0 | 3 of 3 (each to the status the item already had: no change, not asked) |
+| settled by the tie-break reading | none: all 15 filed unsure, shown in the brief | 18 of 24: 11 filed, 7 left out |
+| still split (unsure, out of the brief) | 15 | 6 |
+| model calls | 16 | 22 (one more in each of the 6 passes with a disagreement; none in the other 2) |
+| wall time, all 8 passes | 94.0 s | 133.1 s (the tie-break calls 40.6 s, after the readings) |
+
+The readings' own disagreement varies from run to run (60% and 77% here, 60% in the first measurement): the readings
+are unchanged. Five of the six still split are facts the agent stated with a tool result in their turn, one reading
+saying assumption and the tie-break reading established; the sixth a question one reading filed as answered and the
+tie-break reading as open.
+
+Shown what the readings answered, the third reading agreed with it. The first build listed each candidate with "the
+readers filed it as ...": it settled 22 of 22 and filed 21. Without that line, on the same turns, it filed 12 and left
+out 7 of 21; and three readings with no tie-break, as a blind control, would have filed only 7 of their 22 disputed
+items by majority (7 filed by two of three, 15 by one). So the tie-break reading is never shown the readings' answers.
+And votes are compared as the item would be filed: two of the first build's three splits were an agent's fact with no
+tool result in its turn, given as an assumption by one reading and as established by the tie-break reading, which Sieve
+files as an assumption either way.
 
 ## Where entries may come from
 
