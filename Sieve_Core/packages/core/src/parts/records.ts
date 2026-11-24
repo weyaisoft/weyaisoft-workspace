@@ -194,6 +194,25 @@ function subjectOf(dir: string, sha: string): string {
 }
 
 /**
+ * A merge commit that is exactly git's own automatic merge of its parents: it brings work in and adds none, so it
+ * needs no record (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree made one, and
+ * merge_when_clean stopped the pull request over it). A merge whose tree differs from that (a conflict resolved by
+ * hand, an edit made in the merge) is work of its own and still needs its record.
+ */
+function plainMerge(dir: string, sha: string): boolean {
+  try {
+    const parents = run(dir, ["show", "-s", "--format=%P", sha]).trim().split(/\s+/).filter(Boolean);
+    if (parents.length !== 2) return false;
+    const tree = run(dir, ["show", "-s", "--format=%T", sha]).trim();
+    // --write-tree exits 1 on a conflict, so run() throws and the merge counts as its own work.
+    const auto = run(dir, ["merge-tree", "--write-tree", parents[0]!, parents[1]!]).trim().split(/\r?\n/)[0];
+    return Boolean(tree) && auto === tree;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The scope of some commits: each needs its record, and the changes their records carry are checked. A commit with
  * two records (two calls saw it made: changes.linkCommits) is read with both. A commit this copy has no record of is
  * looked for in the records of the project's other copies on this machine (`copies`, copies.ts).
@@ -216,7 +235,7 @@ export function commitScope(_config: Config, root: string, shas: string[], proje
       found = sources.flatMap((s) => s.links.filter((l) => l.commit === sha).map((l) => ({ l, s })));
     }
     if (!found.length) {
-      scope.unrecorded.push({ commit: sha, subject: subjectOf(project, sha) });
+      if (!plainMerge(project, sha)) scope.unrecorded.push({ commit: sha, subject: subjectOf(project, sha) });
       continue;
     }
     const covered = new Set<string>();
