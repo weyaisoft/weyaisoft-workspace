@@ -602,15 +602,30 @@ function onBrief(c: Config, ctx: HookContext): { context: string; owner: string 
     shown.ids.push(t.id);
   }
   const checkable = pattern(c, "evidence.checkable_fact");
+  const factFails = pattern(c, "evidence.fact_fails");
+  const factPasses = pattern(c, "evidence.fact_passes");
   for (const f of loadBucket(ctx.root, "knowledge_facts")) {
     if (f.status !== "established" || shown.ids.includes(f.id) || !checkable.test(f.text)) continue;
     const set = settledAt(f, "established");
     if (!set || set.at < since) continue;
     const turn = turnOf(set.session, set.at, set.said);
     if (!turn) continue;
-    const last = turn.filter((e): e is Run => e.type === "run").at(-1);
-    if (last && last.outcome === "passed") continue;
-    lines.push(`- fact: ${f.text} [${f.id}] (${last ? `the last run before it ${last.outcome === "failed" ? "failed" : "couldn't be read"}` : "no run in its turn"})`);
+    // What the fact claims decides what backs it (found by the audit of 2026-11-24: "`sieve check` now reports one
+    // fault test" was listed, though the run in its turn printed exactly that): a claim that something fails, a failed
+    // run in its turn; that something passes, the last run passing; any other fact about runs, a run in its turn that
+    // finished (its output was there to read).
+    const runs = turn.filter((e): e is Run => e.type === "run");
+    const last = runs.at(-1);
+    let why = "";
+    if (factFails.test(f.text)) {
+      if (!runs.some((r) => r.outcome === "failed")) why = runs.length ? "no run in its turn failed" : "no run in its turn";
+    } else if (factPasses.test(f.text)) {
+      if (!last || last.outcome !== "passed") why = last ? `the last run before it ${last.outcome === "failed" ? "failed" : "couldn't be read"}` : "no run in its turn";
+    } else if (!runs.some((r) => r.outcome !== "running" && r.outcome !== "not_run")) {
+      why = runs.length ? "no run in its turn finished" : "no run in its turn";
+    }
+    if (!why) continue;
+    lines.push(`- fact: ${f.text} [${f.id}] (${why})`);
     shown.ids.push(f.id);
   }
   if (!lines.length) return "";

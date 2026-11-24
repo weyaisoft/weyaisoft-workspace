@@ -446,6 +446,41 @@ describe("work marked done on words alone", () => {
     expect(context(await prompt())).not.toMatch(/on words alone/);
   });
 
+  // Found by the audit of 2026-11-24 (03:38): "`sieve check` now reports one fault test" was listed as on words alone,
+  // though the run in its turn printed exactly that: every fact about tests needed a passing run. A claim of passing
+  // needs a passing run; a claim of failing, a failing one; any other fact about runs, a run that finished in its turn.
+  it("judges a fact by what it claims: passing needs a pass, failing a failure, a report any finished run", async () => {
+    on();
+    await prompt();
+    await ran("node packages/cli/dist/sieve.js check | tail -1", "Known faults: 1 test is still marked as a known failure (S73)");
+    await ran("npx vitest run", VITEST_FAILED, false);
+    await new Promise((r) => setTimeout(r, 5));
+    const at = new Date().toISOString();
+    bucket("knowledge_facts", [
+      item("k-r", "`sieve check` now reports one fault test", "established", at),
+      item("k-f", "One test fails on main", "established", at),
+      item("k-p", "All 12 tests pass on main", "established", at),
+    ]);
+    const said = context(await prompt());
+    expect(said).toContain("All 12 tests pass on main [k-p]");
+    expect(said).not.toMatch(/k-r|k-f/);
+  });
+
+  it("still lists a report fact with no run in its turn, and a failing claim when the run passed", async () => {
+    on();
+    await prompt();
+    await ran("npx vitest run", VITEST_PASSED);
+    await new Promise((r) => setTimeout(r, 5));
+    const at = new Date().toISOString();
+    bucket("knowledge_facts", [item("k-f2", "Two tests fail on main", "established", at)]);
+    expect(context(await prompt())).toContain("Two tests fail on main [k-f2]");
+    await prompt();
+    await new Promise((r) => setTimeout(r, 5));
+    const later = new Date().toISOString();
+    bucket("knowledge_facts", [item("k-r2", "The build reports 3 warnings", "established", later)]);
+    expect(context(await prompt())).toContain("The build reports 3 warnings [k-r2]");
+  });
+
   // Found live (2026-11-22): a task finished before the extension was switched on was listed, because its completion
   // time is when the reading pass filed it, and a sub-agent's changes in another checkout made it look like code work.
   it("judges a task only by the turn its work was done in, seen whole, and only by the agent's own changes", async () => {

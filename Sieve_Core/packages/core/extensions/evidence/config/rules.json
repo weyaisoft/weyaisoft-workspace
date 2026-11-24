@@ -106,6 +106,20 @@
       "flags": "i",
       "must_match": ["All 569 tests pass on main", "The suite passes with the lock", "The build is clean"],
       "must_not_match": ["The owner prefers short replies", "Sieve's state for sessions is in .sieve/state"]
+    },
+    "evidence.fact_fails": {
+      "what": "A fact about runs that claims something fails: a failed run in its turn backs it (not a passing one).",
+      "regex": "\\b(?:[1-9]\\d*|one|two|three|four|five|some|several|many) (?:\\w+ )?(?:tests? |checks? )?(?:fail|fails|failing|failed)\\b|\\b(?:is|are|still) (?:failing|broken|red)\\b|\\b(?:build|suite|lint|type ?check|CI) (?:fails|failed|is broken)\\b",
+      "flags": "i",
+      "must_match": ["One test fails on main", "Two tests fail on main", "3 tests failing in the reading suite", "The build fails on Windows", "The suite is failing", "CI fails on the lint step"],
+      "must_not_match": ["All 12 tests pass on main", "No tests fail", "0 failed", "The build is clean", "`sieve check` now reports one fault test", "The build reports 3 warnings"]
+    },
+    "evidence.fact_passes": {
+      "what": "A fact about runs that claims something passes: the last run in its turn passing backs it.",
+      "regex": "\\b(?:pass(?:es|ed|ing)?|green|clean|succeed(?:s|ed)?|no (?:tests? |checks? )?(?:fail(?:s|ures?)?|errors?))\\b",
+      "flags": "i",
+      "must_match": ["All 569 tests pass on main", "The suite passes with the lock", "The build is clean", "CI is green", "No tests fail", "The type check succeeds"],
+      "must_not_match": ["`sieve check` now reports one fault test", "The build reports 3 warnings", "One test fails on main"]
     }
   },
   "lists": {}
