@@ -284,6 +284,12 @@ describe("a summary that changes what it carries", () => {
     expect(denied(await event("PreToolUse", { tool_name: "Write", tool_input: { file_path: join(project, "notes", "failed.txt"), content: "x" } }))).toBe(false);
     expect(denied(await event("PreToolUse", { tool_name: "Read", tool_input: { file_path: join(project, "notes", "failled.txt") } }))).toBe(false);
     await event("UserPromptSubmit", { prompt: "Actually, do write to notes/failled.txt; I renamed it on purpose." });
+    // The owner's "do write ..." is also an instruction to change files, so since group 2 (#457) the read-back hold
+    // stops the write until the owner confirms a read-back of it: that stop is the hold's, not the repair's. What this
+    // test checks is that the repair's own stop is lifted once the owner says the value: with the read-back confirmed,
+    // the write goes through.
+    write(agent("Read-back:\n1. Write to notes/failled.txt, as you renamed it on purpose.\nApproving this will: write that file.\nConfirm?"));
+    await event("UserPromptSubmit", { prompt: "yes" });
     expect(denied(await event("PreToolUse", bad[0]!))).toBe(false);
   });
 
