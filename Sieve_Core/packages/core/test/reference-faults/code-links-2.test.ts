@@ -700,14 +700,14 @@ describe("guards, secrets and the installed hook", () => {
 
   // Came out: both briefs are stopped as guards_detached: the brief's inline code holds the command, and the "never" /
   // "do not" before it isn't read.
-  it.fails("L80: a brief that names a detaching command only to forbid it isn't stopped as a detach", () => {
+  it("L80: a brief that names a detaching command only to forbid it isn't stopped as a detach", () => {
     expect(guard("Agent", { description: "tests", prompt: "Run the suite in the foreground. Never use `nohup npm test &`; wait for it to finish." })).toBeNull();
     expect(guard("mcp__t3-code__delegate_task", { task: "Do not start the server with `npm run dev &`. Use run_in_background instead." })).toBeNull();
   });
 
   // Came out: rulecheck lets `cat .env` and `cat ~/.codex/config.toml` through with no stop and no warning: only a key
   // written in the command itself is warned about. The key then reaches the agent in the tool's output.
-  it.fails("L97 (before the tool): a command that prints a file holding keys is stopped or warned about", () => {
+  it("L97 (before the tool): a command that prints a file holding keys is stopped or warned about", () => {
     const c = loadConfig(project, env);
     for (const command of ["cat .env", "cat ~/.codex/config.toml", "Get-Content $HOME\\.codex\\config.toml"]) {
       const got = ruleCheck(c, command.startsWith("Get-") ? "PowerShell" : "Bash", { command }, { folder: session(), root: root(), cwd: project });
@@ -762,7 +762,7 @@ describe("damaged records and commitments that gate a run", () => {
 
   // Came out: the run goes through: no part reads open commitments before a tool (the on-stop check reports
   // outstanding work after the turn only).
-  it.fails("B43: an open commitment to do something before anything runs holds the run until it is met", async () => {
+  it("B43: an open commitment to do something before anything runs holds the run until it is met", async () => {
     mkdirSync(join(root(), "buckets"), { recursive: true });
     writeFileSync(
       join(root(), "buckets", "commitments_tasks.json"),

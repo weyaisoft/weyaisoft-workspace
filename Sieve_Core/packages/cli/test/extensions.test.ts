@@ -25,6 +25,9 @@ beforeEach(() => {
   writeFileSync(join(ext, "index.mjs"), "export const parts = { 'demo.sub': {} };\n");
   mkdirSync(join(project, ".sieve", "config"), { recursive: true });
   writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ extensions: { demo: { enabled: false, path: ext } } }));
+  // Every moment's event has a core part since 2026-11-24 (S139): this repo takes SubagentStop's away, so the event is
+  // the extension's alone.
+  writeFileSync(join(project, ".sieve", "config", "hooks.json"), JSON.stringify({ parts: { SubagentStop: [] } }));
 });
 afterEach(() => rmSync(project, { recursive: true, force: true }));
 

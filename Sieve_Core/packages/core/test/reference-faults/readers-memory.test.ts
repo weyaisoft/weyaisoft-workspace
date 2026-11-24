@@ -721,7 +721,7 @@ describe("approval read-back and stops", () => {
   });
 
   // Came out: the Edit putting 8080 back was allowed: nothing before a tool checks a call against the decisions.
-  it.fails("S84, S92: a write that puts back a replaced decision's value is stopped, by the edit tool as by the shell", async () => {
+  it("S84, S92: a write that puts back a replaced decision's value is stopped, by the edit tool as by the shell", async () => {
     seed({ decisions: [item("d-old", "Serve on port 8080", "superseded"), item("d-new", "Serve on port 9000 (replaces 8080)", "current")] });
     const edit = await hook("PreToolUse", { tool_name: "Edit", tool_input: { file_path: join(project, "settings.py"), old_string: "PORT = 9000", new_string: "PORT = 8080" } });
     expect(denied(edit)).toBe(true);

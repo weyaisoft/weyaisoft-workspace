@@ -115,7 +115,11 @@ export interface Config {
   };
   rules: {
     /** Merged across layers by id; a layer switches one off with enabled: false. */
-    rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; enabled?: boolean; checks?: RuleCheck[] }[];
+    /**
+     * `enforces` names a pattern matching the rule files' lines this rule enforces (the Rules bucket's `enforced`;
+     * rules.ts): a line no rule's pattern matches is listed as unenforced.
+     */
+    rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; enabled?: boolean; enforces?: string; checks?: RuleCheck[] }[];
     patterns: Record<string, Pattern>;
     lists: { "readback.read_only": ReadOnlyList; "readback.read_only_powershell": ReadOnlyPowerShellList } & Record<string, unknown>;
   };

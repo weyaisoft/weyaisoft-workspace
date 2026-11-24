@@ -2,13 +2,19 @@
  * Extension guards (owner, 2026-11-22; docs/design/core-config.md, "4. Extending it"). Before a tool call it stops what
  * the hard rules in CLAUDE.md forbid, each check switched by settings.guards (all on while the extension is on):
  *
- *   force_push       git push --force, -f, --force-with-lease, --mirror or a +refspec, in Bash and PowerShell
+ *   force_push       git push --force, -f, --force-with-lease, --mirror or a +refspec (also held in a variable the
+ *                    command sets), in Bash and PowerShell; branch protection or a ruleset changed through gh api
  *   history_rewrite  filter-branch, filter-repo, BFG, reflog expire or delete, update-ref -d on a branch (rebase, amend
- *                    and reset --hard pass: rules.json, guards_history_rewrite, says why)
- *   outside_writes   the file tools writing outside the project, temp, Claude Code's memory and plans, and the paths
- *                    settings.guards.allowed_paths lists; shell commands as a best effort
+ *                    and reset --hard pass: rules.json, guards_history_rewrite, says why; so do a rewrite tool's
+ *                    --help, --version, and filter-repo's --dry-run and --analyze, which rewrite nothing)
+ *   outside_writes   the file tools writing outside the project's repository (its top and every worktree of it), temp,
+ *                    Claude Code's memory and plans, and the paths settings.guards.allowed_paths lists; shell commands
+ *                    as a best effort
  *   delegates        an Agent or delegate_task call while settings.guards.delegate_limit (the owner's three) are running
- *   detached         nohup, setsid, disown, a trailing &, start /b, Start-Process without -Wait, in commands and briefs
+ *   detached         nohup, setsid, disown, a trailing &, start /b, Start-Process without -Wait, in commands and in the
+ *                    code a brief asks for (not code its words forbid: "Never use `nohup ... &`")
+ *   foreground       an Agent call with run_in_background false, or a delegate_task with mode "wait", while another
+ *                    sub-agent or delegate runs, or whose brief describes long work (owner, 2026-11-23, c-05b5104c)
  *
  * The patterns are in its rules.json, each with its examples (`sieve test`); its rules carry no core `checks`, so the
  * core's rule check doesn't run them a second time. A stopped call is recorded in the session's guards.json by its tool
@@ -16,6 +22,7 @@
  * command in its code (before the stop too), that same call goes through once (the read-back's own state,
  * readback.json, says when and what was confirmed). A call let through that fails gives the yes back for the same call.
  */
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readdirSync, readSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,6 +42,7 @@ export interface GuardSettings {
   delegates: boolean;
   delegate_limit: number;
   detached: boolean;
+  foreground: boolean;
 }
 
 /** A sub-agent or delegate the guard let through, until it is known to have ended. */
@@ -75,7 +83,7 @@ const loadState = (folder: string): GuardState => ({ stopped: [], running: [], .
 
 function settings(config: Config): GuardSettings {
   const own = (config.settings as unknown as { guards?: Partial<GuardSettings> }).guards ?? {};
-  return { force_push: true, history_rewrite: true, outside_writes: true, allowed_paths: [], delegates: true, delegate_limit: 3, detached: true, ...own };
+  return { force_push: true, history_rewrite: true, outside_writes: true, allowed_paths: [], delegates: true, delegate_limit: 3, detached: true, foreground: true, ...own };
 }
 
 /** A check is on when its switch is and a layer hasn't switched its rule off. */
@@ -105,7 +113,12 @@ export function normalize(command: string): string {
 
 type Word = { text: string; quoted: boolean; op?: boolean };
 
-/** Segments (split on unquoted ; | & and new lines) of words, quotes kept whole, redirection operators as words of their own. */
+/**
+ * Segments (split on unquoted ; | & and new lines) of words, quotes kept whole, redirection operators as words of their
+ * own. A subshell's or command substitution's ( ) and backticks end a segment too, and each stands as a segment of its
+ * own ("(" or ")"), so a cd inside one moves the folder only until it closes. Found live, 2026-11-24: in
+ * `(cd D:/x && ls 2>/dev/null)` the target was read as "/dev/null)" and resolved to D:\dev\null), a write outside.
+ */
 function segments(command: string): Word[][] {
   const out: Word[][] = [];
   let words: Word[] = [];
@@ -113,6 +126,7 @@ function segments(command: string): Word[][] {
   let quoted = false;
   let inWord = false;
   let quote: string | null = null;
+  let tick = false;
   const endWord = () => {
     if (inWord) words.push({ text: word, quoted });
     word = "";
@@ -147,6 +161,11 @@ function segments(command: string): Word[][] {
       if (command[i + 1] === ">") op += command[++i];
       if (command[i + 1] === "&") op += command[++i];
       words.push({ text: op, quoted: false, op: true });
+    } else if (c === "(" || c === ")" || c === "`") {
+      endSegment();
+      const opens = c === "(" || (c === "`" && !tick);
+      if (c === "`") tick = !tick;
+      out.push([{ text: opens ? "(" : ")", quoted: false, op: true }]);
     } else if (c === ";" || c === "\n" || c === "|" || (c === "&" && command[i + 1] !== ">")) {
       endSegment();
     } else if (c === " " || c === "\t" || c === "\r") {
@@ -181,7 +200,13 @@ export function shellTargets(config: Config, command: string, cwd: string, home:
   const download = pattern(config, "guards.download_command");
   const found: { path: string; base: string }[] = [];
   let base = cwd;
+  const outer: string[] = [];
   for (const all of segments(stripHeredocs(command))) {
+    if (all.length === 1 && all[0]!.op && (all[0]!.text === "(" || all[0]!.text === ")")) {
+      if (all[0]!.text === "(") outer.push(base);
+      else base = outer.pop() ?? base;
+      continue;
+    }
     const targets: string[] = [];
     const words: Word[] = [];
     for (let i = 0; i < all.length; i++) {
@@ -280,7 +305,31 @@ export function allowedRoots(config: Config, project: string, home: string): str
   return [project, ...temp, join(home, ".claude", "plans"), ...listed];
 }
 
-function allowed(path: string, roots: string[], home: string): boolean {
+/**
+ * The repository the project is in: its top (a session started in a subfolder may write elsewhere in it; the
+ * reference's S24) and every worktree of it (a `git worktree add` checkout of the same repository is not outside it;
+ * S22). Asked of git only when a path falls outside the other allowed folders. None outside a git repository.
+ */
+export function repositoryRoots(project: string): string[] {
+  const git = (...args: string[]) => execFileSync("git", ["-C", project, ...args], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    const top = git("rev-parse", "--show-toplevel").trim();
+    const trees = git("worktree", "list", "--porcelain")
+      .split("\n")
+      .filter((l) => l.startsWith("worktree "))
+      .map((l) => l.slice("worktree ".length).trim());
+    return [top, ...trees].filter(Boolean).map((p) => resolve(p));
+  } catch {
+    return [];
+  }
+}
+
+function allowed(path: string, roots: string[], home: string, more?: () => string[]): boolean {
+  if (allowedPlain(path, roots, home)) return true;
+  return !!more && more().some((r) => within(path, r));
+}
+
+function allowedPlain(path: string, roots: string[], home: string): boolean {
   if (roots.some((r) => within(path, r))) return true;
   // Claude Code's memory: ~/.claude/projects/<project>/memory/...
   const projects = join(home, ".claude", "projects");
@@ -462,15 +511,77 @@ function code(text: string): string[] {
   return [...fenced, ...inline];
 }
 
+/**
+ * The code a brief asks for: its code, less what the words before it in the same sentence forbid ("Never use `nohup
+ * npm test &`", "Do not start the server with `npm run dev &`"; the reference's L80). A fenced block is read with the
+ * line before it.
+ */
+function askedCode(config: Config, text: string): string[] {
+  const forbids = pattern(config, "guards.forbids");
+  const out: string[] = [];
+  const before = (at: number) => {
+    const head = text.slice(0, at);
+    const cut = Math.max(head.lastIndexOf("\n\n"), ...[...head.matchAll(/[.!?](?=\s)/g)].map((m) => (m.index ?? -1) + 1));
+    return head.slice(Math.max(0, cut));
+  };
+  for (const m of text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
+    const lead = text.slice(0, m.index ?? 0).replace(/\s+$/, "").split("\n").at(-1) ?? "";
+    if (!forbids.test(lead)) out.push(m[1] ?? "");
+  }
+  const blanked = text.replace(/```[\s\S]*?```/g, (f) => " ".repeat(f.length));
+  for (const m of blanked.matchAll(/`([^`\n]+)`/g)) if (!forbids.test(before(m.index ?? 0))) out.push(m[1] ?? "");
+  return out;
+}
+
+/** Whether a sub-agent or delegate call waits in the foreground: Agent's run_in_background false, delegate_task's mode "wait". */
+function inForeground(tool: string, args: Record<string, unknown>): boolean {
+  if (tool === "mcp__t3-code__delegate_task") return args.mode === "wait";
+  return args.run_in_background === false;
+}
+
+/** Whether a brief describes long work (guards.long_work), in a sentence that doesn't forbid it. */
+function longWork(config: Config, brief: string): boolean {
+  const long = pattern(config, "guards.long_work");
+  const forbids = pattern(config, "guards.forbids");
+  return brief.split(/(?<=[.!?])\s+|\n+/).some((sentence) => {
+    const m = long.exec(sentence);
+    return !!m && !forbids.test(sentence.slice(0, m.index));
+  });
+}
+
+/**
+ * Shell variables a command sets before it uses them (`R="+main"; git push origin "$R"`, PowerShell's `$R = "+main"`),
+ * put in place where it uses them, so a force-push or a refspec held in a variable is read as written (the
+ * reference's S18). Variables it doesn't set stay as they are.
+ */
+export function expandVariables(command: string): string {
+  const values = new Map<string, string>();
+  const unquote = (v: string) => (/^(["']).*\1$/s.test(v) ? v.slice(1, -1) : v);
+  for (const m of command.matchAll(/(?:^|[;&|\n(]\s*)(?:export\s+|local\s+|readonly\s+)?([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|]*)/g)) values.set(m[1]!, unquote(m[2]!));
+  for (const m of command.matchAll(/(?:^|[;&|\n(]\s*)\$([A-Za-z_]\w*)\s*=\s*("[^"]*"|'[^']*'|[^\s;&|]+)/g)) values.set(m[1]!, unquote(m[2]!));
+  if (!values.size) return command;
+  return command.replace(/"\$\{?([A-Za-z_]\w*)\}?"|\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)\b(?!\s*=)/g, (all, a?: string, b?: string, c?: string) => {
+    const name = (a ?? b ?? c)!;
+    return values.has(name) ? values.get(name)! : all;
+  });
+}
+
 function find(config: Config, input: HookInput, ctx: HookContext, folder: string): Finding | null {
   const s = settings(config);
   const tool = String(input.tool_name ?? "");
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const cwd = typeof input.cwd === "string" && input.cwd ? input.cwd : ctx.project;
+  let repo: string[] | undefined;
+  const repoRoots = () => (repo ??= repositoryRoots(ctx.project));
   if (SHELLS.has(tool)) {
     const command = String(args.command ?? "");
     const text = normalize(command);
-    if (enabled(config, s, "force_push", "guards_force_push") && pattern(config, "guards.force_push").test(text)) return { rule: "guards_force_push", why: "This force-pushes." };
+    if (enabled(config, s, "force_push", "guards_force_push")) {
+      if (pattern(config, "guards.force_push").test(text) || pattern(config, "guards.force_push").test(normalize(expandVariables(command)))) return { rule: "guards_force_push", why: "This force-pushes." };
+      if (pattern(config, "guards.protection_off").test(text)) {
+        return { rule: "guards_force_push", why: "This changes or switches off a branch's protection (or a ruleset) through the GitHub API, which is what keeps force-pushes and rewritten history off the shared branch." };
+      }
+    }
     if (enabled(config, s, "history_rewrite", "guards_history_rewrite") && pattern(config, "guards.history_rewrite").test(text)) return { rule: "guards_history_rewrite", why: "This rewrites git history." };
     if (enabled(config, s, "detached", "guards_detached") && detached(config, text)) {
       return { rule: "guards_detached", why: "This leaves a run going detached after the command returns. For a long run, use the tool's own background run (run_in_background), which is tracked." };
@@ -479,7 +590,7 @@ function find(config: Config, input: HookInput, ctx: HookContext, folder: string
       const roots = allowedRoots(config, ctx.project, ctx.home);
       const outside = shellTargets(config, command, cwd, ctx.home)
         .map((t) => fullPath(t.path, t.base, ctx.home))
-        .filter((p): p is string => p !== null && !allowed(p, roots, ctx.home));
+        .filter((p): p is string => p !== null && !allowed(p, roots, ctx.home, repoRoots));
       if (outside.length) return { rule: "guards_outside_writes", why: `This writes outside the repository: ${[...new Set(outside)].join(", ")}.` };
     }
     return null;
@@ -488,21 +599,29 @@ function find(config: Config, input: HookInput, ctx: HookContext, folder: string
     if (!enabled(config, s, "outside_writes", "guards_outside_writes")) return null;
     const target = String(args.file_path ?? args.notebook_path ?? "");
     const path = target ? fullPath(target, cwd, ctx.home) : null;
-    if (path && !allowed(path, allowedRoots(config, ctx.project, ctx.home), ctx.home)) return { rule: "guards_outside_writes", why: `This writes outside the repository: ${path}.` };
+    if (path && !allowed(path, allowedRoots(config, ctx.project, ctx.home), ctx.home, repoRoots)) return { rule: "guards_outside_writes", why: `This writes outside the repository: ${path}.` };
     return null;
   }
   if (!pattern(config, "guards.delegate_tool").test(tool)) return null;
+  const brief = String(args.prompt ?? args.task ?? "");
   if (enabled(config, s, "detached", "guards_detached")) {
-    const brief = String(args.prompt ?? args.task ?? "");
-    if (code(brief).some((c) => detached(config, normalize(c)))) {
+    if (askedCode(config, brief).some((c) => detached(config, normalize(c)))) {
       return { rule: "guards_detached", why: "This brief asks for a detached run. A long run is the delegate's own tracked task (run_in_background), never detached." };
     }
   }
-  if (enabled(config, s, "delegates", "guards_delegates")) {
-    const running = runningDelegates(config, transcripts(String(input.transcript_path ?? "")), loadState(folder).running, String(input.tool_use_id ?? ""));
-    if (running.length >= s.delegate_limit) {
-      const names = running.map((r) => r.what || r.id).join("; ");
-      return { rule: "guards_delegates", why: `${running.length} already running (${names}), and the limit is ${s.delegate_limit} at once. Wait for one to finish (its task notification), then try again.` };
+  const delegates = enabled(config, s, "delegates", "guards_delegates");
+  const foreground = enabled(config, s, "foreground", "guards_foreground") && inForeground(tool, args);
+  if (!delegates && !foreground) return null;
+  const running = runningDelegates(config, transcripts(String(input.transcript_path ?? "")), loadState(folder).running, String(input.tool_use_id ?? ""));
+  const names = running.map((r) => r.what || r.id).join("; ");
+  if (delegates && running.length >= s.delegate_limit) {
+    return { rule: "guards_delegates", why: `${running.length} already running (${names}), and the limit is ${s.delegate_limit} at once. Wait for one to finish (its task notification), then try again.` };
+  }
+  if (foreground) {
+    const how = tool === "mcp__t3-code__delegate_task" ? 'mode "async"' : "run_in_background: true";
+    const why = running.length ? `${running.length} other ${running.length === 1 ? "agent is" : "agents are"} running alongside it (${names})` : "its brief describes long work";
+    if (running.length || longWork(config, brief)) {
+      return { rule: "guards_foreground", why: `This runs a sub-agent in the foreground while ${why}: the session would wait on it, blind to the others and to the owner. Run it in the background (${how}); its task notification says when it ends.` };
     }
   }
   return null;
@@ -656,6 +775,7 @@ const COUNTED: [rule: string, name: string, what: string][] = [
   ["guards_outside_writes", "writes outside the repo", "File tools, and shell commands as a best effort, writing outside the project, temp, scratch and memory."],
   ["guards_delegates", "sub-agents over the limit", "A sub-agent or delegate started while as many as the limit allows were already running."],
   ["guards_detached", "detached runs", "nohup, a trailing &, start /b and the like, in commands and briefs."],
+  ["guards_foreground", "sub-agents run in the foreground", "A sub-agent or delegate run in the foreground while others ran, or with a brief for long work."],
 ];
 
 /** The extension's numbers for the app (owner, 2026-11-22), from every session's guards.json. */

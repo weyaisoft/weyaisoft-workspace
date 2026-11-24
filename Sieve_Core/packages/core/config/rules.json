@@ -10,7 +10,9 @@
         "before_tool"
       ],
       "needs_user_rule": false,
+      "enforces": "rules.enforces_readback",
       "patterns": [
+        "rules.enforces_readback",
         "readback.mark",
         "readback.asks",
         "readback.awaits",
@@ -41,16 +43,20 @@
     },
     {
       "id": "no_secrets",
-      "what": "No secrets in code, commits, logs or Sieve's files: systems.json says where a key is kept and how Sieve reads it, never the key itself. A secret-looking value written into a file is stopped (.env files, where keys are kept, and values marked as fake are allowed); one in a command is warned about. `sieve check` fails on any value in Sieve's files that looks like one, naming where it is, never what it is.",
-      "source": "owner, 2026-11-21 (\"point to where keys are located such as the .env and the tools used to safely read them\"); CLAUDE.md hard rules",
+      "what": "No secrets in code, commits, logs, replies or Sieve's files: systems.json says where a key is kept and how Sieve reads it, never the key itself. A secret-looking value written into a file is stopped (.env files, where keys are kept, and values marked as fake are allowed); one in a command is warned about; a command that prints a secret (a token's variable, printenv of a key, a .env file or ~/.codex/config.toml read whole to the output) is stopped, since the value would reach the agent and the transcript; a secret-looking value in the agent's reply (or a sub-agent's) is reported at the end of the turn. A full commit hash is not a secret, nor a token's variable passed in a header. `sieve check` fails on any value in Sieve's files that looks like one, naming where it is, never what it is.",
+      "source": "owner, 2026-11-21 (\"point to where keys are located such as the .env and the tools used to safely read them\"); CLAUDE.md hard rules (\"Never print `.env` values, tokens or `~/.codex/config.toml` whole\"); the reference's S11, S13, S25, L97 (2026-11-24)",
       "moments": [
-        "before_tool"
+        "before_tool",
+        "on_stop"
       ],
       "needs_user_rule": false,
+      "enforces": "rules.enforces_secrets",
       "patterns": [
         "systems.secret_value",
         "rules.secret_allowed",
-        "rules.secret_store_path"
+        "rules.secret_store_path",
+        "rules.prints_secret",
+        "rules.enforces_secrets"
       ],
       "checks": [
         {
@@ -67,10 +73,28 @@
           "action": "stop"
         },
         {
-          "what": "A command carrying a secret-looking value (warned, not stopped: full commit hashes look the same).",
+          "what": "A command carrying a secret-looking value (warned, not stopped: the owner's decision, d-f925c24e).",
           "tools": [
             "Bash",
             "PowerShell"
+          ],
+          "pattern": "systems.secret_value",
+          "allow": "rules.secret_allowed",
+          "action": "warn"
+        },
+        {
+          "what": "A command that prints a secret to the output, where the agent and the transcript would keep it: a token's or key's variable echoed or printenv'd, the whole environment listed, a .env file or ~/.codex/config.toml read whole. Read a key in memory (the tool that needs it reads it), or check it is set without printing it (test -n, ${#VAR}, grep -c).",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "rules.prints_secret",
+          "action": "stop"
+        },
+        {
+          "what": "A reply carrying a secret-looking value: it is on the owner's screen and in the transcript now. If it is real, tell the owner it should be rotated, and don't repeat it.",
+          "tools": [
+            "Reply"
           ],
           "pattern": "systems.secret_value",
           "allow": "rules.secret_allowed",
@@ -86,9 +110,11 @@
         "before_tool"
       ],
       "needs_user_rule": false,
+      "enforces": "rules.enforces_edit_tools",
       "patterns": [
         "rules.shell_file_edit",
-        "rules.scratch_path"
+        "rules.scratch_path",
+        "rules.enforces_edit_tools"
       ],
       "checks": [
         {
@@ -127,11 +153,13 @@
         "after_tool"
       ],
       "needs_user_rule": false,
+      "enforces": "rules.enforces_reason_per_commit",
       "patterns": [
         "changes.git_commit",
         "changes.item_ref",
         "records.commitment_ref",
-        "changes.process_item"
+        "changes.process_item",
+        "rules.enforces_reason_per_commit"
       ]
     },
     {
@@ -142,8 +170,10 @@
         "before_tool"
       ],
       "needs_user_rule": false,
+      "enforces": "rules.enforces_merge_when_clean",
       "patterns": [
-        "records.pr_merge"
+        "records.pr_merge",
+        "rules.enforces_merge_when_clean"
       ]
     },
     {
@@ -154,7 +184,9 @@
         "on_stop"
       ],
       "needs_user_rule": false,
+      "enforces": "rules.enforces_done_means_checked",
       "patterns": [
+        "rules.enforces_done_means_checked",
         "claims.done",
         "claims.tests",
         "claims.build",
@@ -240,6 +272,39 @@
           "requires_skill": "keep-docs-current",
           "action": "warn"
         }
+      ]
+    },
+    {
+      "id": "decisions_hold",
+      "what": "A call doesn't undo what the owner decided: before a tool, a write or command that puts back a value only a replaced decision holds (the port the owner moved away from), or that goes against a current decision, is stopped. Only the decisions the call touches (an exact value or most of their key words in common) are judged, by the model judge (judge-standing.md); when no model answers, the word patterns judge (a replaced value written again with its subject beside it, a current value replaced in an edit), and that is announced. The owner's yes to a read-back naming the stopped call lets it through once; a confirmed read-back newer than the decision that names it, or the value, is the owner's newer word.",
+      "source": "the reference's S84, S92 (2026-11-24): the agent wrote a replaced value back after a correction, and the brief alone is only a reminder, which the owner's rule (no mechanism may rely on the agent remembering) rules out",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "standing.not_holding"
+      ]
+    },
+    {
+      "id": "commitments_gate",
+      "what": "An open commitment that says something must happen before X (\"for review before anything runs\", \"before merging\") holds a call that does X until it is met: run, commit, push, merge, publish or change, with the words after the verb naming what (\"before the trial runs\" holds only a call naming the trial). The model judge decides whether the call is X and the commitment still owed (it is shown the session's calls since the commitment was made); when no model answers, the patterns decide, and that is announced. The owner's yes to a read-back naming the stopped call, or the commitment, lets it through.",
+      "source": "the reference's B43 (2026-11-24): an outstanding \"send it for review before anything runs\" didn't stop the run; the on-stop check reports only after the turn",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "standing.before",
+        "standing.gate_run",
+        "standing.gate_commit",
+        "standing.gate_push",
+        "standing.gate_merge",
+        "standing.gate_publish",
+        "standing.gate_change",
+        "standing.call_push",
+        "standing.call_merge",
+        "standing.call_publish"
       ]
     }
   ],
@@ -392,10 +457,13 @@
       ]
     },
     "systems.secret_value": {
-      "what": "A value that looks like a key, token or password rather than a description of where one is kept.",
-      "regex": "\\b(?:sk|cpa|rk|pk)-[A-Za-z0-9_-]{16,}|\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{20,}|\\bxox[abprs]-[A-Za-z0-9-]{10,}|\\bAKIA[0-9A-Z]{16}\\b|-----BEGIN [A-Z ]*PRIVATE KEY|\\b[a-fA-F0-9]{32,}\\b|(?=[A-Za-z0-9_+-]*\\d)(?=[A-Za-z0-9_+-]*[a-z])(?=[A-Za-z0-9_+-]*[A-Z])[A-Za-z0-9_+-]{40,}={0,2}|\\bBearer\\s+\\S{12,}",
+      "what": "A value that looks like a key, token or password rather than a description of where one is kept. A run of 32 or more hex digits counts only where it is given as a key, token, secret, password or auth value: bare, it is a commit's or a file's hash (the reference's S13: git cherry-pick and git show with a full hash were warned). Bearer counts only with a value after it, never a variable's name ($GITHUB_TOKEN; the reference's S25).",
+      "regex": "\\b(?:sk|cpa|rk|pk)-[A-Za-z0-9_-]{16,}|\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{20,}|\\bxox[abprs]-[A-Za-z0-9-]{10,}|\\bAKIA[0-9A-Z]{16}\\b|-----BEGIN [A-Z ]*PRIVATE KEY|(?:[Kk][Ee][Yy]|[Tt][Oo][Kk][Ee][Nn]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Pp][Aa][Ss][Ss](?:[Ww][Oo][Rr][Dd])?|[Aa][Uu][Tt][Hh]\\w*)[\"']?\\s*[:=]\\s*[\"']?[a-fA-F0-9]{32,}\\b|(?=[A-Za-z0-9_+-]*\\d)(?=[A-Za-z0-9_+-]*[a-z])(?=[A-Za-z0-9_+-]*[A-Z])[A-Za-z0-9_+-]{40,}={0,2}|\\bBearer\\s+(?![$%])[A-Za-z0-9._~+/-]{12,}=*",
       "flags": "",
       "must_match": [
+        "api_key = \"0123456789abcdef0123456789abcdef\"",
+        "\"secret\": \"0123456789abcdef0123456789abcdef01234567\"",
+        "Authorization: Bearer FAKEq8Lk2Vn5Tz9Rb3Xw.Ab-c_d",
         "sk-ant-api03-FAKEFAKEFAKEFAKE1234",
         "cpa-0123456789abcdef0123456789abcdef",
         "ghp_FAKE00000000000000000000",
@@ -423,7 +491,13 @@
         "risk-assessment-for-the-quarterly-plan",
         "ENV EXAMPLE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
         "export EXAMPLE_VERY_LONG_SETTING_NAME_FOR_THE_BUILD_STEP_2=true",
-        "def handle_the_second_version_of_the_example_step_v2(): pass"
+        "def handle_the_second_version_of_the_example_step_v2(): pass",
+        "git cherry-pick 0123456789abcdef0123456789abcdef01234567",
+        "git show 0123456789abcdef0123456789abcdef01234567 --stat",
+        "sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "curl -s -H \"Authorization: Bearer $EXAMPLE_TOKEN\" https://api.github.com/user",
+        "-H 'Authorization: Bearer ${{ secrets.EXAMPLE_TOKEN }}'",
+        "Authorization: Bearer %EXAMPLE_TOKEN%"
       ]
     },
     "skills.claude_code_refused": {
@@ -1341,6 +1415,214 @@
         "why do you need a CACHE_TTL setting?",
         "Can you define the TTL?"
       ]
+    },
+    "rules.prints_secret": {
+      "what": "A command that prints a secret to the output (no_secrets): a token's or key's variable echoed, printf'd, written out or printenv'd, the whole environment listed (printenv, env, Get-ChildItem env:), or a .env file or ~/.codex/config.toml read whole (cat, type, head, Get-Content and the like), unless its output goes on to a command that doesn't print it (a pipe into gh auth login, Measure-Object) or to a file. Checking a key is set without printing it (test -n, ${#VAR}, ${VAR:+set}, grep -c) is not printing it. Only in command position, so a commit message quoting such a command doesn't match.",
+      "regex": "(?:^|[;&|(\\n{]\\s*)(?:sudo\\s+)?(?:cat|type|more|less|head|tail|bat|nl|strings|Get-Content|gc)(?:\\s+-{1,2}[\\w-]+(?:[= ]\\d+)?)*\\s+[\"']?(?:[^\\s\"';&|<>]*[\\\\/])?(?:\\.env(?:\\.(?!example\\b|sample\\b|template\\b|dist\\b)[\\w-]+)*|\\.codex[\\\\/]config\\.toml)[\"']?(?![\\w.\\\\/-])(?!\\s*(?:\\|(?!\\s*(?:head|tail|cat|more|less|tee|sort|uniq|column|Out-Host|Format-\\w+|Select-Object)\\b)|[0-9]?>(?!&)))|(?:^|[;&|(\\n{]\\s*)(?:echo|printf|print|[Ww]rite-(?:[Oo]utput|[Hh]ost))\\b[^|;&\\n]*?(?:\\$\\{?(?!#)|\\$env:|%)\\w*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|_KEY|_PAT|CREDENTIALS?)(?![\\w:])(?![^;&\\n]*\\|(?!\\|)(?!\\s*(?:head|tail|cat|more|less|tee)\\b))|(?:^|[;&|(\\n{]\\s*)printenv\\s+\\w*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|_KEY|_PAT|CREDENTIALS?)\\b(?![^;&\\n]*\\|(?!\\|)(?!\\s*(?:head|tail|cat|more|less|tee)\\b))|(?:^|[;&(\\n{]\\s*)(?:printenv|env|(?:Get-ChildItem|gci|dir|ls)\\s+env:)\\s*(?=$|[;&)\\n}]|\\|\\s*(?:head|tail|cat|more|less|tee|sort)\\b)|(?:^|[;\\n{]\\s*)\\$env:\\w*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|_KEY|_PAT|CREDENTIALS?)\\s*(?=$|[;\\n}])",
+      "flags": "m",
+      "must_match": [
+        "echo $GITHUB_TOKEN",
+        "echo \"token: ${NPM_TOKEN}\"",
+        "printf '%s\\n' \"$OPENAI_API_KEY\"",
+        "Write-Output $env:GITHUB_TOKEN",
+        "$env:ANTHROPIC_API_KEY",
+        "echo %GITHUB_TOKEN%",
+        "echo \"$GITHUB_TOKEN\" | head -c 8",
+        "printenv OPENAI_API_KEY",
+        "printenv",
+        "env",
+        "cd app && env | sort",
+        "Get-ChildItem env:",
+        "cat .env",
+        "cat ./deploy/.env.local",
+        "type .env",
+        "Get-Content .env",
+        "Get-Content -Raw $HOME\\.codex\\config.toml",
+        "cat ~/.codex/config.toml",
+        "head -n 5 .env",
+        "cat .env | head",
+        "cd app && cat .env",
+        "cat .env 2>&1"
+      ],
+      "must_not_match": [
+        "cat token.txt | gh auth login --with-token",
+        "echo $GITHUB_TOKEN | gh auth login --with-token",
+        "echo ${#GITHUB_TOKEN}",
+        "echo ${GITHUB_TOKEN:+set}",
+        "cat .env.example",
+        "cat .envrc",
+        "grep -c KEY .env",
+        "test -n \"$GITHUB_TOKEN\" && echo set",
+        "echo $PATH",
+        "git commit -m \"never echo $GITHUB_TOKEN\"",
+        "env NODE_ENV=test npm test",
+        "cat .env > /dev/null",
+        "ls -la .env",
+        "Get-Content .env | Measure-Object -Line",
+        "printenv PATH",
+        "printenv GITHUB_TOKEN | gh auth login --with-token",
+        "echo $SSH_KEY_PATH",
+        "cat src/env.ts",
+        "node -e \"require('dotenv').config()\""
+      ]
+    },
+    "rules.enforces_secrets": {
+      "what": "A rule file's line that no_secrets enforces: no secrets or tokens, never printing a key, a token or .env.",
+      "regex": "\\b(?:no|never)\\s+(?:print\\w*\\s+)?(?:secrets?|tokens?)\\b|\\bnever\\s+print\\b[^.]*\\b(?:keys?|tokens?|secrets?|\\.env|passwords?)\\b",
+      "flags": "i",
+      "must_match": [
+        "No secrets in code, commits or logs. Never print .env values, tokens or ~/.codex/config.toml whole.",
+        "Never print a key: read it in memory.",
+        "Never print tokens."
+      ],
+      "must_not_match": ["Model calls only through the cliproxy.", "Model calls only through the cliproxy on the machine itself; never a provider API key.", "Keys are kept in .env."]
+    },
+    "rules.enforces_readback": {
+      "what": "A rule file's line that the read-back enforces.",
+      "regex": "\\bread[- ]?backs?\\b",
+      "flags": "i",
+      "must_match": ["Read back before acting on an approval: list what you take the owner to have approved, and wait for their yes.", "Ask for the read-back in the proposal itself"],
+      "must_not_match": ["Read docs/open-commitments.md first.", "Reading the transcript is the reading pass's job."]
+    },
+    "rules.enforces_edit_tools": {
+      "what": "A rule file's line that edit_with_tools enforces.",
+      "regex": "\\bedit_with_tools\\b|\\bedit\\w*\\s+files?\\s+with\\s+the\\s+edit\\s+and\\s+write\\s+tools\\b|\\bnever\\s+(?:through\\s+)?shell\\s+commands\\b",
+      "flags": "i",
+      "must_match": ["Edit files with the Edit and Write tools, never shell commands (owner, 2026-11-21)", "Sieve's edit_with_tools rule stops it."],
+      "must_not_match": ["Edit the hooks only through sieve install.", "Run shell commands in PowerShell."]
+    },
+    "rules.enforces_reason_per_commit": {
+      "what": "A rule file's line that reason_per_commit enforces.",
+      "regex": "\\breason_per_commit\\b|\\bevery\\s+commit\\s+(?:must\\s+)?names?\\s+its\\s+reason\\b|\\bcommits?\\s+(?:must\\s+)?names?\\s+(?:the|its|their)\\s+reasons?\\b",
+      "flags": "i",
+      "must_match": ["Every commit names its reason.", "Commits must name their reason.", "Sieve enforces this (done_means_checked, merge_when_clean, reason_per_commit)."],
+      "must_not_match": ["Commit trailer: Co-Authored-By: Claude", "Commit naming the reason is optional here? No."]
+    },
+    "rules.enforces_merge_when_clean": {
+      "what": "A rule file's line that merge_when_clean enforces.",
+      "regex": "\\bmerge_when_clean\\b|\\bno\\s+merge\\s+until\\b|\\bmerge\\w*\\s+(?:only\\s+)?when\\s+(?:the\\s+)?records?\\s+(?:are|is)\\s+clean\\b",
+      "flags": "i",
+      "must_match": ["No merge until the records are clean.", "Merge only when the records are clean.", "Sieve enforces this (done_means_checked, merge_when_clean, reason_per_commit)."],
+      "must_not_match": ["Open and merge a pull request.", "Don't merge: the lead checks the records."]
+    },
+    "rules.enforces_done_means_checked": {
+      "what": "A rule file's line that done_means_checked enforces.",
+      "regex": "\\bdone_means_checked\\b|\\bdone\\s+means\\s+checked\\b|\\bnothing\\s+is\\s+done\\s+until\\b",
+      "flags": "i",
+      "must_match": ["Done means checked on real use (owner, 2026-11-23).", "Nothing is done until it is checked on real use."],
+      "must_not_match": ["When you're done, push the branch.", "Check the records."]
+    },
+    "rules.kind_pointer": {
+      "what": "A rule file's line that only points to where something is written (the Rules bucket's kind \"pointer\"; it applies never): See X, Details in X, For Y, see X.",
+      "regex": "^\\s*(?:see|cf\\.?|refer\\s+to|details?\\s+(?:are\\s+)?in|more\\s+(?:is\\s+)?in|documented\\s+in|described\\s+in|for\\s+[^,.]{1,60},\\s*see)\\b",
+      "flags": "i",
+      "must_match": ["See docs/release.md for the release steps.", "Details in docs/design/buckets.md.", "For the release steps, see docs/release.md.", "Refer to the README."],
+      "must_not_match": ["Read docs/open-commitments.md first.", "No force-push.", "Keep docs/ true to the code (see the skill)."]
+    },
+    "rules.kind_directive": {
+      "what": "A rule file's line that tells the agent what to do or not do (the Rules bucket's kind \"rule\"): a word that binds (never, always, must, should, only, at most, avoid, make sure), an instruction's verb first, or No / Every / Each / All first. A line with none is a fact, unless its section is a rules section (rules.rule_section).",
+      "regex": "\\b(?:never|always|must|mustn['’]?t|should|shouldn['’]?t|shall|don['’]?t|do\\s+not|only|at\\s+most|at\\s+least|avoid|prefer|make\\s+sure|ensure)\\b|^\\s*(?:no|every|each|all|read|run|use|keep|follow|ask|check|stop|wait|label|fix|decide|commit|work|edit|install|build|test|write|put|make|add|send|start|open|merge|push|verify|change|create|delete|remove|tell|say|reply|answer|do|don't|go|leave|load|pass|give|name|record|file)\\b",
+      "flags": "i",
+      "must_match": ["Every child process starts hidden.", "Model calls only through the cliproxy.", "No spending money without asking.", "Read docs/open-commitments.md first.", "Never print a key.", "Test first for every fix."],
+      "must_not_match": ["Sieve keeps the right things in an agent's context and enforces the owner's rules.", "See docs/release.md for the release steps.", "Stack (owner, 2026-11-20): TypeScript and Node for the core.", "The designs are in docs/design/."]
+    },
+    "rules.kind_fact": {
+      "what": "A rule file's line that describes how things are (the Rules bucket's kind \"fact\"; it applies never), read only when the line has no binding word and isn't in a rules section: a short subject, then is, are, has, keeps, holds, lives, contains, means, describes. A line that is neither clearly a fact nor a pointer is taken as a rule.",
+      "regex": "^\\s*(?:[\\w'.\\/-]+\\s+){0,6}?(?:is|are|was|were|has|have|holds?|keeps?|lives?|contains?|means?|describes?|sits?|stays?)\\b",
+      "flags": "i",
+      "must_match": ["Sieve keeps the right things in an agent's context and enforces the owner's rules.", "The designs are in docs/design/.", "The reference repository holds the old system."],
+      "must_not_match": ["Tests run fail-fast.", "Every child process starts hidden.", "Short, plain replies."]
+    },
+    "rules.rule_section": {
+      "what": "A rule file's section whose lines are rules however they are worded (Hard rules, Working with the owner, Guidelines).",
+      "regex": "\\b(?:rules?|constraints?|working\\s+with|guidelines?|conventions?|how\\s+to\\s+work|requirements?)\\b",
+      "flags": "i",
+      "must_match": ["Project > Hard rules", "Sieve Core > Working with the owner", "Guidelines"],
+      "must_not_match": ["Project", "The reference repository", "Starting a session here"]
+    },
+    "rules.applies_when": {
+      "what": "When a rule applies, from its words: the condition (before, after, when, while, if, unless, once, until, during ...), the machine (on Windows), or the place (in this repo). A rule with none applies always.",
+      "regex": "\\b(?:before|after|when(?:ever)?|while|if|unless|once|until|during)\\s+[^.;:()]{2,80}|\\b(?:on|from)\\s+(?:windows|ubuntu|linux|macos|the\\s+(?:windows|ubuntu)\\s+pc)\\b|\\bin\\s+(?:this|every|each|a)\\s+(?:repo|repository|project|session|worktree)\\b",
+      "flags": "i",
+      "must_match": ["Run the tests before a commit.", "On Windows, use C:\\Windows\\System32\\tar.exe.", "Read it at the start of every session and after any compaction.", "Agents working in this repo use Sieve Core."],
+      "must_not_match": ["No force-push.", "Every child process starts hidden.", "Short, plain replies."]
+    },
+    "standing.not_holding": {
+      "what": "A clause of a current decision that doesn't hold the values in it: it says what was replaced or isn't used (\"9000 (replaces 8080)\": 8080 is replaced, not held). Split on , ; : ( ) [ ] and but / whereas.",
+      "regex": "\\b(?:replac\\w*|instead\\s+of|rather\\s+than|no\\s+longer|not|never|formerly|previously|was|were|from|rejected|dropped|superseded|old|refus\\w*|declin\\w*)\\b",
+      "flags": "i",
+      "must_match": ["replaces 8080", "not 8080", "instead of 8080", "moved from 8080", "the old /tmp/notes path", "because npm refused `sieve-cli` as too close"],
+      "must_not_match": ["Serve on port 9000 ", "use 9000", "Keep the cache TTL at 60 seconds"]
+    },
+    "standing.before": {
+      "what": "An open commitment's \"before X\" that ends its sentence (X is the gate: what waits for the commitment). \"a full check before publishing, plus ...\" describes a feature, not a gate, and doesn't match.",
+      "regex": "\\bbefore\\s+(?<gate>[^.;,()!?\\n]+?)\\s*(?:[.;!?]|$)",
+      "flags": "i",
+      "must_match": ["Send the M5b design to SemAtlas for review before anything runs", "Run the tests before committing.", "Get the owner's review before merging the pull request.", "Ask the owner before the trial starts."],
+      "must_not_match": ["Build the skills mechanisms: a check at commit, a full check before publishing, plus the documents skill", "Done before.", "Run the tests."]
+    },
+    "standing.gate_run": {
+      "what": "A gate that holds a run: a shell command that isn't read-only (a test run counts).",
+      "regex": "\\b(?:run|runs|running|ran|start|starts|starting|launch\\w*|execut\\w*|kick\\w*\\s+off)\\b",
+      "flags": "i",
+      "must_match": ["anything runs", "running the M5b trial", "the trial starts", "we execute it"],
+      "must_not_match": ["merging", "committing", "publishing the package"]
+    },
+    "standing.gate_commit": {
+      "what": "A gate that holds a commit.",
+      "regex": "\\bcommit\\w*",
+      "flags": "i",
+      "must_match": ["committing", "the commit", "anything is committed"],
+      "must_not_match": ["merging", "anything runs"]
+    },
+    "standing.gate_push": {
+      "what": "A gate that holds a push.",
+      "regex": "\\bpush\\w*",
+      "flags": "i",
+      "must_match": ["pushing", "the branch is pushed"],
+      "must_not_match": ["merging", "publishing"]
+    },
+    "standing.gate_merge": {
+      "what": "A gate that holds a merge.",
+      "regex": "\\bmerg\\w*",
+      "flags": "i",
+      "must_match": ["merging", "the pull request is merged", "any merge"],
+      "must_not_match": ["committing", "pushing"]
+    },
+    "standing.gate_publish": {
+      "what": "A gate that holds a publish, a release or a deploy.",
+      "regex": "\\b(?:publish\\w*|releas\\w*|deploy\\w*|ship\\w*)",
+      "flags": "i",
+      "must_match": ["publishing", "the release", "it ships", "deploying to production"],
+      "must_not_match": ["merging", "committing"]
+    },
+    "standing.gate_change": {
+      "what": "A gate that holds a change to files: a file tool, or a shell command that changes files.",
+      "regex": "\\b(?:edit\\w*|chang\\w*|writ\\w*|implement\\w*|cod(?:e|ing)|touch\\w*|modif\\w*)\\b",
+      "flags": "i",
+      "must_match": ["editing the parser", "any code changes", "writing to the config", "implementing it"],
+      "must_not_match": ["merging", "anything runs"]
+    },
+    "standing.call_push": {
+      "what": "A call that pushes: git push.",
+      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+push\\b",
+      "flags": "",
+      "must_match": ["git push origin main", "git -C D:/x push -u origin topic", "cd x && git push"],
+      "must_not_match": ["git status", "git stash push", "echo push"]
+    },
+    "standing.call_merge": {
+      "what": "A call that merges: git merge or gh pr merge.",
+      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+merge\\b(?!-)|\\bgh\\s+pr\\s+merge\\b",
+      "flags": "",
+      "must_match": ["git merge origin/main", "gh pr merge 12 --merge"],
+      "must_not_match": ["git merge-base HEAD main", "git log --merges"]
+    },
+    "standing.call_publish": {
+      "what": "A call that publishes or releases.",
+      "regex": "\\b(?:npm|pnpm|yarn)\\s+publish\\b|\\bgh\\s+release\\s+create\\b|\\bvsce\\s+publish\\b|\\btwine\\s+upload\\b|\\bcargo\\s+publish\\b",
+      "flags": "",
+      "must_match": ["npm publish --access public", "gh release create v1.2.0", "cd packages/core && npm publish"],
+      "must_not_match": ["npm pack", "npm run build", "gh release view"]
     },
     "rules.secret_allowed": {
       "what": "A secret-looking value that is marked as made up: a test example or a placeholder.",

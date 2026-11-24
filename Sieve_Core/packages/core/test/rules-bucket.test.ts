@@ -109,7 +109,8 @@ describe("the Rules bucket", () => {
     expect(result.changed).toBe(true);
     const b = bucket();
     expect(b.rules.map((r: { text: string }) => r.text)).toEqual(["No force-push or history rewrite.", "Tests run fail-fast."]);
-    expect(b.rules[1]).toMatchObject({ file: join(project, "CLAUDE.md"), line: 3, section: "App", applies: null, moments: null });
+    // Each rule's kind and when it applies are filled since 2026-11-24 (S12); nothing enforces this one (S35).
+    expect(b.rules[1]).toMatchObject({ file: join(project, "CLAUDE.md"), line: 3, section: "App", kind: "rule", applies: "always", moments: null, enforced: [] });
   });
 
   it("changes only when a rule file changes, and keeps a record of each change", () => {

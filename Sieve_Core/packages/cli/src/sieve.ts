@@ -83,7 +83,7 @@ const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
   "  sieve test      run every pattern's and list's examples, in every layer",
   "  sieve install   write Claude Code's hooks for this project from hooks.json, and the skills Sieve ships into .claude/skills",
-  "  sieve check     validate every file in every layer, and warn of transcript entries of kinds the reader doesn't know",
+  "  sieve check     validate every file in every layer, list the rules nothing enforces and events no part runs at, and warn of transcript entries of kinds the reader doesn't know",
   "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted, no records file damaged (exit 1 when not); the project's records, from any of its checkouts",
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
@@ -94,7 +94,7 @@ const USAGE = [
   "  sieve setup questions                  list the questions left",
   "  sieve setup answer <path> <value>      record the owner's answer (JSON, or text)",
   "  sieve setup skip <path>                record that the owner skipped it",
-  "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads",
+  "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads: each one's kind, when it applies, and what enforces it",
   "  sieve skills    list every skill Claude Code can load here, whether this repo allows it, and what happened with each",
   "  sieve skills on|off <name>   allow or stop one skill in this repo (then sieve install)",
   "  sieve extensions   list the extensions Sieve knows (optional parts outside the core), and whether each is on here",
@@ -165,6 +165,12 @@ function check(project: string, env: NodeJS.ProcessEnv, print: Print): number {
   const result = checkConfig(project, env);
   for (const warning of result.warnings) print(`! ${warning}`);
   for (const problem of result.problems) print(`✗ ${problem}`);
+  // Listed, not failed: what Sieve doesn't check (the reference's S35 and S139).
+  if (result.unhandled?.length) print(`- No part of Sieve runs at: ${result.unhandled.join(", ")} (an event a hook moment names).`);
+  if (result.unenforced?.length) {
+    print(`- ${result.unenforced.length} ${result.unenforced.length === 1 ? "rule" : "rules"} in the rule files no part of Sieve enforces (Claude Code loads them; nothing checks them):`);
+    for (const r of result.unenforced) print(`    ${r.file}:${r.line}  ${r.text}`);
+  }
   const layers = `layers: ${result.layers.join(", ")}`;
   if (!result.problems.length) {
     print(`sieve check: every file is valid (${layers}).`);
@@ -517,17 +523,26 @@ function store(project: string, env: NodeJS.ProcessEnv, config: Config, args: st
 function rules(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): number {
   const home = env.HOME || env.USERPROFILE || homedir();
   const root = stateRoot(project, config.settings.state_dir, env);
-  const result = refreshRules(project, home, root, new Date().toISOString());
+  const result = refreshRules(project, home, root, new Date().toISOString(), config);
   let file = "";
   for (const rule of result.rules) {
     if (rule.file !== file) {
       file = rule.file;
       print(file);
     }
-    print(`  ${rule.line}  ${rule.section ? `[${rule.section}] ` : ""}${rule.text}`);
+    // Each line's kind, when it applies, and what enforces it (S12, S35): a rule nothing enforces says so.
+    const how =
+      rule.kind === "rule"
+        ? ` (${rule.applies && rule.applies !== "always" ? `applies ${rule.applies}; ` : ""}${rule.enforced.length ? `enforced by ${rule.enforced.join(", ")}` : "not enforced"})`
+        : ` (${rule.kind})`;
+    print(`  ${rule.line}  ${rule.section ? `[${rule.section}] ` : ""}${rule.text}${how}`);
   }
   const files = new Set(result.rules.map((r) => r.file)).size;
-  print(`sieve rules: ${result.rules.length} ${result.rules.length === 1 ? "rule" : "rules"} in ${files} ${files === 1 ? "file" : "files"}.`);
+  const rulesOnly = result.rules.filter((r) => r.kind === "rule");
+  const unenforced = rulesOnly.filter((r) => !r.enforced.length).length;
+  print(
+    `sieve rules: ${result.rules.length} ${result.rules.length === 1 ? "line" : "lines"} in ${files} ${files === 1 ? "file" : "files"}: ${rulesOnly.length} ${rulesOnly.length === 1 ? "rule" : "rules"}, ${unenforced} not enforced by any part of Sieve; ${result.rules.length - rulesOnly.length} pointers or facts.`,
+  );
   return 0;
 }
 

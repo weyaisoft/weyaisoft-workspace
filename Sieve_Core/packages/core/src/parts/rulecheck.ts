@@ -36,6 +36,9 @@ export function texts(tool: string, input: Record<string, unknown>): string[] {
     case "Bash":
     case "PowerShell":
       return [str(input.command)];
+    // Not a tool: the agent's (or a sub-agent's) reply, checked at Stop and SubagentStop by the checks naming "Reply".
+    case "Reply":
+      return [str(input.text)];
     default:
       return [];
   }
@@ -115,14 +118,16 @@ export function commandDir(command: string, cwd: string): string {
 /**
  * The command with what it only quotes blanked out: heredoc and here-string bodies and quoted strings become spaces
  * of the same length, so a match found in it is in the command's own words, at the same place as in the command.
- * Found live, 2026-11-23: a commitment's quoted text naming "gh pr merge" was stopped as a merge.
+ * Found live, 2026-11-23: a commitment's quoted text naming "gh pr merge" was stopped as a merge. A quoted string may
+ * span lines, as in the shell (found live, 2026-11-24: a multi-line `node -e "..."` was read inside); new lines in it
+ * stay, so a match's line is the same.
  */
 export function maskQuoted(command: string): string {
   const blank = (s: string) => s.replace(/[^\n]/g, " ");
   return command
     .replace(/(<<-?\s*(['"]?)(\w+)\2[^\n]*\n)([\s\S]*?)(\n[ \t]*\3[ \t]*(?:\n|$))/g, (_m, head: string, _q, _tag, body: string, end: string) => head + blank(body) + end)
     .replace(/(@(['"])\r?\n)([\s\S]*?)(\r?\n\2@)/g, (_m, head: string, _q, body: string, end: string) => head + blank(body) + end)
-    .replace(/"(?:[^"\\\n]|\\.)*"|'[^'\n]*'/g, (m) => `${m[0]}${blank(m.slice(1, -1))}${m[m.length - 1]}`);
+    .replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, (m) => `${m[0]}${blank(m.slice(1, -1))}${m[m.length - 1]}`);
 }
 
 /**

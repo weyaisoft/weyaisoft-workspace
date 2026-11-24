@@ -20,12 +20,15 @@ What it does, at Claude Code's hook moments:
   relayed into the owner's channel, Claude Code's summary or text the owner pasted never confirms anything and is
   never filed as the owner's.
 - **Before a tool:** the hold on changes while a read-back waits (commands that only read, and test runs, still run), the core rules
-  checked by pattern (no secrets written into files; files edited with the edit tools, not shell commands), skills the
-  repository doesn't allow stopped, and context on the code about to be edited.
+  checked by pattern (no secrets written into files or printed by a command; files edited with the edit tools, not
+  shell commands), a call that puts back a decision the owner replaced, goes against a current one, or does what an
+  open commitment says must wait ("before anything runs"), judged by the model and stopped until the owner's yes,
+  skills the repository doesn't allow stopped, and context on the code about to be edited. The same core stops deny a
+  call at the permission dialog.
 - **After a tool:** a record of every call and of exactly what it changed, tied to the approved item it was for, with
   lasting ids for the code it touched.
 - **On stop and compaction:** what was said is filed into buckets by a model through the local cliproxy; changes made
-  without approval and promises left undone are reported; what a compaction summary dropped, changed or reversed is
+  without approval, promises left undone, and a secret in the agent's or a sub-agent's reply are reported; what a compaction summary dropped, changed or reversed is
   brought back as the record has it, and a write that uses the summary's wrong value is stopped. In a one-shot
   `claude -p` run, where the background stop work never starts, it runs at session end.
 - **Skills:** which skills a repository allows (`sieve skills on|off <name>`), a suggestion when one fits the owner's
@@ -40,8 +43,9 @@ What it does, at Claude Code's hook moments:
   claim reader: the model judge, the patterns as the last fallback) against the test, build, lint and check runs
   (judged by the runner's own summary line; each run knows what it covers and where it ran), reports the ones the runs
   don't back, and lists work marked done with no passing run behind it, to the owner as well as the agent; and `guards`, which stops a force-push, a history rewrite, a write
-  outside the repository (temp, Claude Code's memory and listed paths allowed), more than three sub-agents or
-  delegates at once, and a detached run, before the tool runs. The owner's yes to a read-back naming a stopped call
+  outside the repository (its worktrees, temp, Claude Code's memory and listed paths allowed), more than three
+  sub-agents or delegates at once, a sub-agent run in the foreground beside others or for long work, and a detached
+  run, before the tool runs. The owner's yes to a read-back naming a stopped call
   lets that one call through, and stands again if that call fails. And `meaning`, search by meaning: the batch model describes each unit of code in plain
   words (in the background), and word search over those descriptions, the code, the buckets, the changes and the
   commits gives ranked guesses: `sieve find "<question>"`, the decisions and tasks that may be related to code about

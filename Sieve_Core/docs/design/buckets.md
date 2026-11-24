@@ -64,7 +64,12 @@ shows which version of the file was in force at each point.
 choosing to add or change a rule is a Decision. Neither is a rule until it is written into the file.
 **Example:** "No force-push or history rewrite." (from the global `CLAUDE.md` loaded in the sample session)
 **Also recorded for each rule** (decided by the owner): when it applies, and which of the four hook moments checks it
-(before execution, before tool, after tool, on stop). (The fields are kept for each rule; nothing fills them yet.)
+(before execution, before tool, after tool, on stop). (As built, 2026-11-24, `src/rules.ts`, by the `rules.*` patterns
+in `rules.json`: each line's kind, a rule, a pointer to where something is written, or a fact; a pointer or a fact
+applies never, a rule always or under the condition its words give ("before a commit", "on Windows"); a line that is
+neither clearly a pointer nor clearly a fact counts as a rule. What enforces it: each core or switched-on extension
+rule whose `enforces` pattern matches its words, and the moments come from those. A rule nothing enforces is listed as
+unenforced by `sieve rules` and `sieve check`: Claude Code loads it, and nothing checks it.)
 
 ### 2. Goals & Requirements
 **Belongs:** what must be true at the end: an aim, something the system must do, or what success looks like.

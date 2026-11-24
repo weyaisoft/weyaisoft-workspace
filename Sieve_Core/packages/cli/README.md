@@ -3,7 +3,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve test`: run every pattern's and list's examples over the merged layers (core, user, repo).
 - `sieve install`: write Claude Code's hooks for the project from `hooks.json`, and the skills Sieve ships into
   `.claude/skills`.
-- `sieve check`: validate every file in every layer, and warn of transcript entries of kinds the reader doesn't know
+- `sieve check`: validate every file in every layer, list the rule files' rules no part of Sieve enforces and any hook
+  event no part runs at (listed, not failed), and warn of transcript entries of kinds the reader doesn't know
   (counted in the reading log, never read; `transcript.kinds` in `rules.json`).
 - `sieve check --records [--since <time> | --pr <number>]`: whether the recorded work is clean: every committed change
   has a reason (an approved item or an open commitment) and SemAtlas's links, every commit its record and its work on
@@ -25,7 +26,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
 - `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list
   the questions left; `sieve setup questions`, `sieve setup answer <path> <value>`, `sieve setup skip <path>`.
-- `sieve rules`: the rules Sieve reads from CLAUDE.md and the files it loads.
+- `sieve rules`: the rules Sieve reads from CLAUDE.md and the files it loads, each with its kind (a pointer or a fact
+  never applies), when it applies, and what part of Sieve enforces it, or "not enforced".
 - `sieve skills`: every skill Claude Code can load here, whether this repo allows it, and what happened with each;
   `sieve skills on|off <name>` allows or stops one (then `sieve install`).
 - `sieve extensions`: the extensions Sieve knows (optional parts outside the core), and whether each is on here;

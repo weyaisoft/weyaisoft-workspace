@@ -68,7 +68,29 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   Skills Sieve ships are in `config/skills/` and `sieve install` copies them into the repo's `.claude/skills` (a copy
   without Sieve's mark is the owner's and is left alone; a skill the repo doesn't allow isn't copied). Every skill
   check starts off in a new repo except `docs_current`, the documents check with the `keep-docs-current` skill, which
-  warns.
+  warns. A check may name the tool `Reply` (2026-11-24): it reads the agent's last reply at Stop and a sub-agent's at
+  SubagentStop, and reports (a reply can't be unsaid): `no_secrets` reports a secret-looking value there. `no_secrets`
+  also stops a command that prints a secret (a token's variable echoed or printenv'd, the whole environment listed, a
+  `.env` or `~/.codex/config.toml` read whole), and no longer takes a bare 32+ hex run (a commit hash) or `Bearer
+  $VARIABLE` for a secret. At PermissionRequest the same stops deny the permission (part `rulecheck`): a call that
+  reaches the permission dialog without a PreToolUse decision (a part that failed or ran out of time) isn't put to the
+  owner. A rule's `enforces` names a pattern for the rule files' lines it enforces (the Rules bucket's `enforced`).
+- **Decisions and commitments before a tool (2026-11-24; the reference's S84, S92, B43; `src/parts/standing.ts`, run
+  by the `readback` part after the hold):** a call that puts back a value only a replaced decision holds, or that goes
+  against a current decision (`decisions_hold`), and a call that does what an open commitment's "before X" holds back
+  (`commitments_gate`: run, commit, push, merge, publish or change, with the words after the verb naming what), is
+  stopped. Only what the call touches is judged: a replaced decision's value written with its subject beside it (a
+  number or version only with one of the decision's words on its line, or the current value in the call too); a
+  current decision's value that an edit, or a Write over the file, takes out, or a command names, with its subject;
+  one line of the call holding most of its key words; a commitment whose gate the call does. A command that only
+  reads, and the prose a command carries (a commit message, a heredoc), touch nothing. The judge role decides
+  (`judge-standing.md`; it is shown the session's calls since a commitment was made, to tell whether it was met);
+  when no model answers, the patterns do (a replaced value written again, a current value replaced on a line of the
+  same shape, a gate's call), and the stop says so. Measured on this repo's 9,300 real tool calls (2026-11-24): 2%
+  touch something (one judge call each, about 2 s); the live judge stopped none of 60 such real calls, and stopped
+  all of the fault cases, 3 runs of 3. The owner's yes to a read-back naming the stopped call (`standing-` and 8 hex
+  digits) lets it through once; a confirmed read-back newer than the item that names its id, or the value put back, is
+  the owner's newer word, and the call passes. A value compaction repair already stops is left to it.
 - **A new kind of check:** a part in `packages/core/src/parts/`, added to the hook's parts (`PARTS` in `src/hook.ts`)
   and then named in `hooks.json`, which can only name parts that exist (`sieve check`). This needs code.
 
@@ -121,16 +143,23 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     lines and a question never go to the judge. One reading per text per turn is kept, so the checks at one Stop share
     a call.
   - **guards** (owner approved, 2026-11-22; the hard rules in CLAUDE.md): before a tool call it stops a force-push
-    (`--force`, `-f` in a flag group, `--force-with-lease`, `--mirror`, a `+refspec`, `gh api` forcing a ref; after
-    `cd`, `&&`, `;` and with `git -C`); a history rewrite (`filter-branch`, `filter-repo`, BFG, `reflog expire` or
-    `delete`, `update-ref -d` on a branch); a write outside the project (the file tools by their path; shell commands
-    by their redirections and the common writing commands, `cd` and `Set-Location` followed in order); an Agent or
-    T3 `delegate_task` call while three are running; and a detached run (`nohup`, `setsid`, `disown`, `screen -dm`,
-    `tmux new -d` always; a single `&`, `start /b` or `Start-Process` without `-Wait` unless the same command waits for
-    it), also in the code of a sub-agent's or delegate's brief. Rebase, `commit --amend` and `reset --hard` pass: they
-    move only this checkout's branch, publishing the result needs a force-push (stopped), and the old commits stay in
-    the reflog (whose clearing is stopped). Writes may go to the project, the system's temp folder (Claude Code's
-    scratchpad is in it), `~/.claude/projects/*/memory/` and `~/.claude/plans/`, and `guards.allowed_paths`. Running
+    (`--force`, `-f` in a flag group, `--force-with-lease`, `--mirror`, a `+refspec`, also one held in a variable the
+    same command sets, `gh api` forcing a ref; after `cd`, `&&`, `;` and with `git -C`) and a branch's protection or a
+    ruleset changed through `gh api`; a history rewrite (`filter-branch`, `filter-repo`, BFG, `reflog expire` or
+    `delete`, `update-ref -d` on a branch; their `--help` and `--version`, and filter-repo's `--dry-run` and
+    `--analyze`, pass); a write outside the repository (the file tools by their path; shell commands by their
+    redirections and the common writing commands, `cd` and `Set-Location` followed in order, a subshell's or command
+    substitution's `cd` only until it closes); an Agent or T3 `delegate_task` call while three are running; a sub-agent
+    run in the foreground (Agent's `run_in_background: false`, `delegate_task`'s `mode: "wait"`) while another runs or
+    when its brief describes long work (`guards.long_work`; owner, 2026-11-23, c-05b5104c), told to run it in the
+    background; and a detached run (`nohup`, `setsid`, `disown`, `screen -dm`, `tmux new -d` always; a single `&`,
+    `start /b` or `Start-Process` without `-Wait` unless the same command waits for it), also in the code a sub-agent's
+    or delegate's brief asks for (not code its words forbid: "Never use `nohup ... &`"). Rebase, `commit --amend` and
+    `reset --hard` pass: they move only this checkout's branch, publishing the result needs a force-push (stopped), and
+    the old commits stay in the reflog (whose clearing is stopped). Writes may go to the project's repository (its top,
+    also for a session started in a subfolder, and every `git worktree` of it, asked of git only for a path outside
+    the rest), the system's temp folder (Claude Code's scratchpad is in it), `~/.claude/projects/*/memory/` and
+    `~/.claude/plans/`, and `guards.allowed_paths`. Running
     sub-agents and delegates are counted from the session's transcript and its sub-agents' (a background launch runs
     until Claude Code's `<task-notification>` or T3's "Delegated task ... [status]" names it), plus the calls the guard
     let through whose result hasn't come (foreground agents, parallel calls). A stopped call is kept in the session's
@@ -141,7 +170,7 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     succeeds spends it. A stop says plainly why no earlier yes counts (none named the id or the exact command, or the
     yes was used by a call that succeeded). Settings
     `guards.force_push`, `history_rewrite`, `outside_writes`, `allowed_paths`, `delegates`, `delegate_limit` (3, the
-    owner's rule), `detached`; a layer may also switch a rule off. Its rules carry no core `checks`, so `rulecheck`
+    owner's rule), `detached`, `foreground`; a layer may also switch a rule off. Its rules carry no core `checks`, so `rulecheck`
     doesn't run its patterns again. Not caught: a relative path after a `cd` the guard can't resolve (a variable),
     writes by programs it doesn't know (`git clone` into another folder, `npm install -g`, a script's own writes),
     PowerShell's backtick-escaped quotes (read as plain quotes), `Win32_Process Create` and

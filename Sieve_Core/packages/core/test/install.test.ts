@@ -73,7 +73,9 @@ describe("installing Sieve's hooks", () => {
     install();
     const settings = read();
     expect(settings.permissions).toEqual({ allow: ["Bash(ls)"] });
-    expect(settings.hooks.SubagentStop).toEqual([other]);
+    // SubagentStop has Sieve's own hook too since 2026-11-24 (a sub-agent's reply checked): the other one stays beside it.
+    expect(settings.hooks.SubagentStop).toContainEqual(other);
+    expect(sieveCommands("SubagentStop")).toHaveLength(1);
     expect(settings.hooks.Stop).toContainEqual(other);
     // Stop has two of Sieve's: its async parts, and the done check the session waits for (--foreground, 2026-11-23).
     expect(sieveCommands("Stop")).toHaveLength(2);

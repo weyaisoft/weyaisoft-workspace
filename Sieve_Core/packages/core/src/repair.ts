@@ -148,7 +148,7 @@ function stem(word: string): string {
 }
 
 /** A text's content words, stemmed, with its exact values taken out (they are checked whole). */
-function words(text: string): string[] {
+export function words(text: string): string[] {
   let rest = text;
   for (const { value } of exactValues(text)) rest = rest.split(value).join(" ");
   return (rest.toLowerCase().match(/[a-z0-9_]+/g) ?? []).filter((w) => w.length >= 3 && !STOP.has(w)).map(stem);
@@ -186,7 +186,7 @@ export interface Lost {
 }
 
 /** The words that carry an item: its general verbs ("use", "set", "keep") only when it has nothing else. */
-function keyWords(text: string): string[] {
+export function keyWords(text: string): string[] {
   const all = words(text);
   return all.some((w) => !GENERIC.has(w)) ? all.filter((w) => !GENERIC.has(w)) : all;
 }
@@ -574,6 +574,15 @@ export function onPrompt(config: Config, root: string, folder: string, prompt: s
     }
   }
   return deliver(root, folder);
+}
+
+/**
+ * The values a write may not use after a compaction (this agent's and the main agent's records): the decisions and
+ * commitments check (standing.ts) leaves these to onTool, whose reason names the compaction that brought them back.
+ */
+export function stoppedValues(folder: string, agent?: string): string[] {
+  const records = agent ? [read(folder, agent), read(folder)] : [read(folder)];
+  return records.flatMap((r) => (r.wrong ?? []).map((w) => w.value));
 }
 
 const WRITES = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "PowerShell"]);
