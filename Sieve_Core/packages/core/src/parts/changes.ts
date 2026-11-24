@@ -98,6 +98,11 @@ export interface ChangeFor {
 
 export interface Change {
   at: string;
+  /**
+   * A shell call's checkout HEAD when the call began (null in a repository with no commit yet): git's times are whole
+   * seconds, so this tells a commit made in the call's own second before it from one made after (records.ts).
+   */
+  head?: string | null;
   session: string;
   id: string;
   tool: string;
@@ -551,10 +556,25 @@ function pullOf(here: string, root: string, repo: Repo, was: string | null | und
 function pullAfter(dir: string, root: string, repo: Repo, c: Change, moves: Move[]): { from: string; to: string } | null {
   const end = Math.floor(Date.parse(c.at) / 1000);
   const bound = Math.floor((Date.parse(c.at) - UNFINISHED_AFTER_MS) / 1000);
-  const i = moves.findIndex((m) => m.time <= end);
-  const now = moves[i];
-  if (!now || now.time < bound) return null; // HEAD didn't move while the call could have run
   const paths = c.files.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]));
+  // HEAD at the call's end is the newest move at or before that second. The reflog keeps whole seconds, so a commit
+  // made in the checkout in the very second the call ended may have come just after it (found 2026-11-24: the test of
+  // this repair failed 2 runs in 3 when the next commit fell in that second). Such a move is tried as HEAD at the end
+  // first, then passed over; a commit that really was the call's work still stops the mark, since the change's files
+  // then aren't as the earlier HEAD has them.
+  for (let i = moves.findIndex((m) => m.time <= end); i >= 0 && i < moves.length; i++) {
+    const now = moves[i] as Move;
+    if (now.time < bound) return null; // HEAD didn't move while the call could have run
+    const found = pullFrom(dir, root, repo, c, moves, i, bound, paths);
+    if (found) return found;
+    if (!(now.time === end && madeHere(dir, now))) return null;
+  }
+  return null;
+}
+
+/** pullAfter's search from HEAD at the call's end (`moves[i]`) back through the moves the call could have spanned. */
+function pullFrom(dir: string, root: string, repo: Repo, c: Change, moves: Move[], i: number, bound: number, paths: string[]): { from: string; to: string } | null {
+  const now = moves[i] as Move;
   for (let j = i + 1; j < moves.length; j++) {
     if (madeHere(dir, moves[j - 1] as Move)) return null;
     const was = moves[j] as Move;
@@ -909,6 +929,7 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     line.diff = plainText(redact(config, patch));
     // A shell call whose whole change is its checkout's HEAD moving to commits made elsewhere (a pull): no work.
     const was = pending.heads ? pending.heads[norm(here)] : pending.head;
+    if (was !== undefined) line.head = was;
     const pulled = shell ? pullOf(here, root, repo, was, head(here), pending.at, pending.before, after, changed.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]))) : null;
     if (pulled) line.pull = pulled;
     const tied = pulled ? undefined : itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
