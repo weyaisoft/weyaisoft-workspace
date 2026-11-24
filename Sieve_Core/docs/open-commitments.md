@@ -624,7 +624,14 @@
             17; second set 19, 11, 26. The second set gets worse either way, so it stays unmerged, as the call-based
             ranking did (d-0cd7a94a), and p-f24d9498 stays open. Found on the way: each `sieve find` here took 13-20 s
             at 0ef1695e, nearly all in `liveLinks` (a link whose change came from another checkout reads its files again
-            for every ref); not fixed here.
+            for every ref); fixed in #505 (each change checked once, each file read once: 7.1-7.4 s to 1.1 s on main's
+            records, same output). Also found by that agent: a switch to a branch that doesn't descend from the one
+            before was recorded as work, and the next commit carried main's changes; fixed in #506 (any move of HEAD
+            with no work committed, the files as the two HEADs have them, is no one's work; a reset too). Measured
+            again 2026-11-24 on a copy of the records after #506: first set right first 8/24, top five 14, the right
+            unit among the first 15 code units 20, printed 22; second set 18/30, top five 27. Decision questions 0/4
+            right first (1 in the top five), past-change questions 0/3: p-f24d9498 still open. Code is listed before
+            the records by design, so a recorded decision can only help through the code's own ranking.
 - [x] Rules and enforcement against work called done that wasn't (owner, 2026-11-23: "there needs to be new rules and
       enforcement to prevent these failings"; confirmed read-back items 1-3). Found that day: of 329 changes since noon,
       about 250 were tied to no approved item (a change was tied only when the agent named its item before each edit,
