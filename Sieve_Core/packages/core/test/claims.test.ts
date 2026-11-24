@@ -267,6 +267,26 @@ describe("what a run is, covers, and where it ran", () => {
     expect(folderOf("npm test", here, 0)).toBe(here);
   });
 
+  // Found by the audit of 2026-11-24: `cd /d/Projects/...` (Git Bash's spelling of D:\Projects) was recorded as
+  // D:\d\Projects\..., a folder that doesn't exist, for 36 of the day's test runs, which were then ignored.
+  it("reads Git Bash's drive paths (/d/...) on Windows as the drive's folder", () => {
+    const win = folderOf("cd /d/Projects/x && npm test", "C:\\w", 1, "win32");
+    expect(win.replace(/\\/g, "/")).toMatch(/^D:\/Projects\/x$/i);
+    expect(folderOf("cd /c/Users/me/repo; npx vitest run", "D:\\w", 1, "win32").replace(/\\/g, "/")).toMatch(/^C:\/Users\/me\/repo$/i);
+    // Not on other systems, and not a longer first name.
+    expect(folderOf("cd /data/x && npm test", "/home/me", 1, "linux")).toBe("/data/x");
+    expect(folderOf("cd /d/x && npm test", "/home/me", 1, "linux")).toBe("/d/x");
+  });
+
+  it("finds a test run inside a loop or a condition", () => {
+    const c = ev();
+    expect(kindOf(c, "for i in 1 2 3; do npx vitest run packages/core/test/evidence.test.ts; done")).toBe("test");
+    expect(kindOf(c, "if true; then npm test; fi")).toBe("test");
+    expect(kindOf(c, "while true; do\n  npm test\ndone")).toBe("test");
+    expect(kindOf(c, "echo do npm test")).toBeNull();
+    expect(kindOf(c, "for f in a b; do npm run build; done")).toBe("build");
+  });
+
   it("reads a missing runner on Windows as never run, and a chained command's traceback after a pass as not the tests'", () => {
     const c = ev();
     expect(outcomeOf(c, "pytest -q", "'pytest' is not recognized as an internal or external command,\noperable program or batch file.", false).outcome).toBe("not_run");

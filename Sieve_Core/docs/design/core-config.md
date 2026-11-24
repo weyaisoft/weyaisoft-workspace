@@ -114,8 +114,11 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   (`answers`: its own, which other parts ask with `askExtensions`, or the core's `CORE_QUESTIONS`; the reading pass asks
   `reading.filed` with the items it just filed, and keeps each answer's "may be the same as" as `related` on the item).
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
-    command in command position that runs tests, lints, builds or a project's checks (`gh pr checks`, a validate
-    script, `sieve check`; quoted text and heredoc bodies taken out first; a runner asked for `--help` runs nothing) is
+    command in command position (also after a loop's or condition's `do`, `then`, `else`; found by the audit of
+    2026-11-24: a run in a `for ... do` loop went unrecorded) that runs tests, lints, builds or a project's checks
+    (`gh pr checks`, a validate script, `sieve check`; quoted text and heredoc bodies taken out first; a runner asked
+    for `--help` runs nothing; the folder it ran in follows each `cd`, with Git Bash's `/d/...` read as `D:\` on
+    Windows) is
     judged by the runner's own summary line before its exit status, which a pipe, a `;` or a `||` can hide; with no
     summary line the exit status decides only when it is the runner's, else the outcome is unknown. A runner that never
     started (a missing module or command) is neither a pass nor a fail; a chained command's own error after the tests'
