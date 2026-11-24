@@ -14,7 +14,8 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
 1. **After every approval or answer, the agent reads back what it takes the owner to be approving.** It lists each
    question with the answer it will act on, and asks the owner to confirm before acting. This happens every time, not
    only when a "yes" is vague or covers several questions. (Since 2026-11-22: a plain instruction that takes up
-   something the agent offered and changes nothing needs no read-back, and insisting on a waiting read-back confirms
+   something the agent offered and changes nothing needs no read-back, nor (since 2026-11-24) putting off something
+   the agent reported or offered when no read-back waits, and insisting on a waiting read-back confirms
    it; and once the owner has confirmed a read-back in the session, a go-ahead on work the agent reports already
    confirmed ("say build it when you want it made", then "build it") confirms too, with no fresh read-back; see
    `judge.md`.) **Since 2026-11-22 (owner: "why cant the readback be part of the initial response"), the read-back

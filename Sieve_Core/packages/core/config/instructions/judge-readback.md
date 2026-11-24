@@ -40,5 +40,10 @@ other: anything else: a new instruction that doesn't respond to anything the age
   words, and changes nothing in the project or outside it: starting, opening, showing, running or checking something
   ("start it" after "tell me to start it and I will"). There is nothing in it to misread. An instruction that would
   change files, commit, publish, delete or send something, or that adds conditions to the offer, is answer.
+  Also other: when the agent's last reply is not a read-back, a plain instruction to put off, pause, hold off on or skip
+  one thing the agent reported, offered or was about to do ("defer npm for now", "leave the publish for now", "hold off
+  on merging until I've looked"), that asks for nothing else. Putting something off changes nothing. If the same
+  message also asks for something that changes files, commits, publishes, deletes or sends, it is answer; and when the
+  last reply is a read-back, putting off one of its items ("park item 2") changes what was read back, so it is answer.
 
 Judge the owner's words against the agent's reply. Reply with the one word only.
