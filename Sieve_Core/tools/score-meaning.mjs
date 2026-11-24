@@ -2,8 +2,10 @@
 //   words   - BM25 over the code alone: each unit's name split into words, its path, and the words in its body.
 //   meaning - the meaning extension's search (loaded from the built core), with --meaning.
 // Usage: node tools/score-meaning.mjs <Sieve_Core folder> [--meaning] [--show] [--dist <another Sieve_Core folder>]
-//          [--questions <file>] [--lists <out.md>]
+//          [--questions <file>] [--lists <out.md>] [--state <state folder>]
 //   --dist scores another checkout's build (a worktree's) on this folder's code, records and descriptions.
+//   --state reads the records and descriptions from another state folder (a copy of .sieve/state): search notes each
+//   question in its state folder's log, so scoring on a copy leaves the checkout's own state as it was.
 //   --questions scores another question set (tools/meaning-heldout.json) with the same rules.
 //   --lists writes, per question, the code `sieve find` lists first (no answers), for an agent to pick from: how often
 //   it picks the right unit is the other half of the measure (the meaning arm also says how often it is in that list).
@@ -111,7 +113,7 @@ if (flags.includes("--meaning")) {
   const mod = await import(pathToFileURL(join(dist, "extensions", "meaning", "index.js")).href);
   const { loadConfig } = await import(pathToFileURL(join(dist, "config.js")).href);
   const config = loadConfig(project, process.env);
-  const root = join(project, ".sieve", "state");
+  const root = flag("--state") ?? join(project, ".sieve", "state");
   // A result points at code: a unit by its "path::name (lines a-b)", an item or change by the code it links to. A
   // result pointing at no unit (a commit, an item with no recorded code) is passed over: it names no code to grade.
   const unitOf = (where) => /^(.+?::[^\s]+)(?: \(lines \d+-\d+\))?$/.exec(where ?? "")?.[1] ?? null;

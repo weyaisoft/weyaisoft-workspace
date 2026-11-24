@@ -19,8 +19,10 @@ export interface Settings {
   test_weight: number;
   definition_weight: number;
   definition_kinds: string[];
+  own_weight: number;
   candidates: number;
   fields: boolean;
+  history: boolean;
   related_ratio: number;
   show: number;
   stopwords: string[];
@@ -38,8 +40,10 @@ export function settings(c: Config): Settings {
     test_weight: 0.5,
     definition_weight: 0.5,
     definition_kinds: ["interface", "type", "enum", "variable", "namespace"],
+    own_weight: 0.5,
     candidates: 15,
     fields: true,
+    history: true,
     related_ratio: 0.6,
     show: 10,
     stopwords: [],
@@ -110,19 +114,34 @@ export class Bm25 {
   /**
    * Adds a document in fields (BM25F: Robertson, Zaragoza and Taylor): a term's count in each field is normalised by
    * that field's length against its own average, then summed and saturated once, so a long field (a function's code)
-   * doesn't dilute a short one (its description). Its number.
+   * doesn't dilute a short one (its description). A field may be given as counts (stem -> count, which may be a
+   * fraction: a commit's words count 1/n for each of the n units it changed); its length is the sum of its counts. Its
+   * number.
    */
-  addFields(fields: string[][]): number {
-    const n = this.add(fields.flat());
-    const doc = this.docs[n]!;
-    doc.fields = fields.map((stems) => {
+  addFields(fields: (string[] | Map<string, number>)[]): number {
+    const counted = fields.map((field) => {
+      if (field instanceof Map) return { tf: field, length: [...field.values()].reduce((a, b) => a + b, 0) };
       const tf = new Map<string, number>();
-      for (const t of stems) tf.set(t, (tf.get(t) ?? 0) + 1);
-      return { tf, length: stems.length };
+      for (const t of field) tf.set(t, (tf.get(t) ?? 0) + 1);
+      return { tf, length: field.length };
     });
-    fields.forEach((stems, f) => (this.fieldTotals[f] = (this.fieldTotals[f] ?? 0) + stems.length));
+    const tf = new Map<string, number>();
+    for (const field of counted) for (const [t, k] of field.tf) if (k > 0) tf.set(t, (tf.get(t) ?? 0) + k);
+    const length = counted.reduce((a, f) => a + f.length, 0);
+    // How rare a word is (df): a word in the document's own words counts it once; a word held only through counts
+    // counts its count, at most once. A commit's words are copied to each of its n units at 1/n, so together they count
+    // as the one text they are; counted once per unit, they made every word of a big commit look common (measured,
+    // 2026-11-24: every unit then held nearly every word of a question, and the right unit lost its lead).
+    const own = new Set<string>();
+    fields.forEach((field) => {
+      if (!(field instanceof Map)) for (const t of field) own.add(t);
+    });
+    for (const [t, k] of tf) this.df.set(t, (this.df.get(t) ?? 0) + (own.has(t) ? 1 : Math.min(1, k)));
+    this.docs.push({ tf, length, fields: counted });
+    this.total += length;
+    counted.forEach((field, f) => (this.fieldTotals[f] = (this.fieldTotals[f] ?? 0) + field.length));
     this.fielded++;
-    return n;
+    return this.docs.length - 1;
   }
 
   constructor(

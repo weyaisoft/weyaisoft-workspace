@@ -410,6 +410,95 @@ describe("search", () => {
     expect(pattern).toBeDefined();
   });
 
+  // Found 2026-11-23 (p-dbf4bc64): the search's own code (the meaning extension, and the script that scores it) holds the
+  // words every question about code shares, because searching code for questions is what it is about ("token",
+  // "documents", "commit", "changes", "stored"), so it took places among the first code results of questions about
+  // other code. It now ranks like test code: its score times `meaning.own_weight`, by the pattern meaning.own_code.
+  it("ranks the search's own code below other code for the same words, by the pattern meaning.own_code and the setting own_weight", async () => {
+    write("src/ledger.ts", ["export function closeLedgerDay(rows: number[]): number {", "  const total = rows.reduce((a, b) => a + b, 0);", "  return total;", "}", ""].join("\n"));
+    const own = ["export function ledgerDayDocs(rows: number[]): number[] {", "  const closeLedgerDay = rows.map((day) => day);", "  return closeLedgerDay.filter((day) => day > 0);", "}", ""].join("\n");
+    write("packages/core/src/extensions/meaning/ledger.ts", own);
+    write("tools/score-meaning.mjs", own.replace(/: number\[\]/g, "").replace(": number", "").replace("ledgerDayDocs", "ledgerDayScore"));
+    git("add", "-A");
+    git("commit", "-q", "-m", "ledger");
+    rmSync(join(root(), "atlas"), { recursive: true, force: true });
+    const same = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, { does: "Closes a ledger day.", names: [], questions: [] }]));
+    answers["src/ledger.ts"] = same;
+    answers["packages/core/src/extensions/meaning/ledger.ts"] = same;
+    answers["tools/score-meaning.mjs"] = same;
+    await startBg();
+    const order = () => find("close the ledger day").filter((r) => r.kind === "unit").map((r) => r.where.split(" ")[0]);
+    settings({ meaning: { own_weight: 1 } });
+    expect(order()[0]).not.toBe("src/ledger.ts::closeLedgerDay");
+    settings();
+    expect(order().slice(0, 3)).toEqual(["src/ledger.ts::closeLedgerDay", expect.stringMatching(/ledgerDay(Docs|Score)$/), expect.stringMatching(/ledgerDay(Docs|Score)$/)]);
+    // still found: a question about the search itself reaches its code
+    expect(order()).toContain("packages/core/src/extensions/meaning/ledger.ts::ledgerDayDocs");
+  });
+
+  // Found 2026-11-23 (p-f24d9498): every question about a decision or a past change missed, because the records they
+  // need are older than the exact chain from items to code (nothing ties them to code), and most past work came as merge
+  // lumps. Git's history is the chain every repo has: each commit's message, and the lines it added to files that hold no
+  // code (the documents written with it), are words about the units its added lines are in, as the field `history`.
+  describe("the history of the code (git commits)", () => {
+    const commit = (message: string) => {
+      git("add", "-A");
+      git("commit", "-q", "-m", message);
+    };
+    const rebuild = async () => {
+      rmSync(join(root(), "atlas"), { recursive: true, force: true });
+      await startBg();
+    };
+    const units = (q: string) => find(q).filter((r) => r.kind === "unit").map((r) => r.where.split(" ")[0]);
+
+    it("gives each unit the words of the commits that changed it, so a question about past work finds that code", async () => {
+      change("src/report.ts", "total ${sum}", "sum ${sum}");
+      commit("Totals no longer drift when a ledger is reopened after midnight\n\nThe carried-over rows were counted twice.");
+      await rebuild();
+      expect(read("src/report.ts") + JSON.stringify(descriptions())).not.toMatch(/midnight|drift|reopen/i);
+      expect(units("where did the fix go for totals that drifted once a ledger was reopened past midnight")[0]).toBe("src/report.ts::renderTotals");
+      expect(units("which code changed when reopening after midnight made the ledger drift")[0]).toBe("src/report.ts::renderTotals");
+      settings({ meaning: { history: false } });
+      expect(units("which code changed when reopening after midnight made the ledger drift")).not.toContain("src/report.ts::renderTotals");
+    });
+
+    it("takes the lines a commit added to its documents as words about the code it changed", async () => {
+      write("docs/notes.md", "# Notes\n\nReopened ledgers no longer drift after midnight: carried-over rows count once.\n");
+      change("src/report.ts", "total ${sum}", "sum ${sum}");
+      commit("fix");
+      await rebuild();
+      expect(units("reopened ledgers drift after midnight")[0]).toBe("src/report.ts::renderTotals");
+    });
+
+    it("weighs a commit's words by how many units it changed, so one that touched many speaks less for each", async () => {
+      change("src/store.ts", "let gone = 0;", "let gone = 0; // nightly");
+      commit("Evict stale rows nightly");
+      change("src/store.ts", "shelf.set(key, value);", "shelf.set(key, value); // nightly");
+      change("src/report.ts", "total ${sum}", "sum ${sum}");
+      commit("Evict stale rows nightly, and tidy");
+      await rebuild();
+      expect(units("evict stale rows nightly").slice(0, 3)).toEqual(["src/store.ts::dropOld", expect.anything(), expect.anything()]);
+    });
+
+    it("leaves out a commit's trailers and merges, and counts a commit that only took lines out of a unit", async () => {
+      change("src/report.ts", "total ${sum}", "sum ${sum}");
+      commit("Tidy totals\n\nCo-Authored-By: Somebody Else <zebra@example.com>");
+      git("checkout", "-q", "-b", "side");
+      change("src/store.ts", "let gone = 0;", "let gone = 0; // side");
+      commit("side work");
+      git("checkout", "-q", "-");
+      change("src/report.ts", "sum ${sum}", "sum: ${sum}");
+      commit("main work");
+      git("merge", "-q", "--no-ff", "-m", "Merge quokka branch", "side");
+      change("src/store.ts", "  shelf.set(`${key}:at`, String(Date.now()));\n", "");
+      commit("Drop the walrus timestamp");
+      await rebuild();
+      expect(units("zebra example somebody")).toEqual([]);
+      expect(units("quokka")).toEqual([]);
+      expect(units("walrus timestamp")[0]).toBe("src/store.ts::keepFor");
+    });
+  });
+
   it("marks every result as a guess", () => {
     bucket("decisions", [item("d-cccc3333", "Expire old entries")]);
     const all = find("expire old entries lookups");

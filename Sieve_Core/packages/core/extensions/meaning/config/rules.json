@@ -1,0 +1,25 @@
+{
+  "rules": [],
+  "patterns": {
+    "meaning.own_code": {
+      "what": "A project path holding the search's own code: this extension's source and the script that scores it, where Sieve's own repository keeps them. Its score is multiplied by meaning.own_weight, as test code's is by test_weight. Found 2026-11-23 (p-dbf4bc64): searching code for questions is what that code is about, so it holds the words every question about code shares (token, documents, commit, changes, stored) and took places among the first code results for questions about other code: 8 of 24 questions (tools/meaning-questions.json) and 9 of 30 (tools/meaning-heldout.json), above the right unit for 4 and 3.",
+      "source": "extension meaning; problems bucket p-dbf4bc64 (2026-11-23)",
+      "regex": "(?:^|/)packages/core/src/extensions/meaning/|(?:^|/)tools/score-meaning\\.mjs$",
+      "must_match": [
+        "packages/core/src/extensions/meaning/search.ts",
+        "packages/core/src/extensions/meaning/words.ts",
+        "Sieve_Core/packages/core/src/extensions/meaning/index.ts",
+        "tools/score-meaning.mjs"
+      ],
+      "must_not_match": [
+        "packages/core/src/extensions/guards/index.ts",
+        "packages/core/src/atlas/map.ts",
+        "src/meaning/search.ts",
+        "tools/score-judge.mjs",
+        "tools/meaning-questions.json",
+        "packages/core/test/meaning.test.ts"
+      ]
+    }
+  },
+  "lists": {}
+}

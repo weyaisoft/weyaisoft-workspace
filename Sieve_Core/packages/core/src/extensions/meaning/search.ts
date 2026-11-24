@@ -1,26 +1,30 @@
 /**
  * Search by meaning (SemAtlas's method on Sieve's ids): BM25 over one index of four kinds of documents.
  *
- * - unit: its name, its path, its description (describe.ts) and the identifiers in its code as the file is now;
+ * - unit: its name, its path, its description (describe.ts), the identifiers in its code as the file is now, and its
+ *   history: the words of the git commits that changed it (history.ts; `meaning.history`);
  * - bucket item (every bucket the reading pass fills): its text, quote and reason, carrying the code its recorded links
  *   tie it to (SemAtlas's exact chain: its read-back items -> changes -> code ids, codeFor);
  * - recorded change: its action, its input, its files and the identifiers on its diff's added and removed lines,
  *   carrying the units it touched;
  * - linked commit: its subject and files.
  *
- * Test code ranks lower (`meaning.test_weight`): the reference's C10 named a test as where the work lives. Every result
+ * Test code ranks lower (`meaning.test_weight`): the reference's C10 named a test as where the work lives. So does the
+ * search's own code (the pattern meaning.own_code, `meaning.own_weight`): it holds the words every question about code
+ * shares. Every result
  * is a pointer marked as a guess (`guess: true`), never an answer or a link: SemAtlas's own ranking put the right unit
  * first for only 3 of 11 questions (in the top five for 9), and word search can't reach every question. An empty
  * result means unknown, never "nothing governs".
  */
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Config } from "../../config.js";
+import { pattern, type Config } from "../../config.js";
 import { codeFor, type Entry } from "../../atlas/index.js";
 import { liveLinks } from "../../parts/atlas.js";
 import { readChanges, readLinks } from "../../parts/changes.js";
 import { loadBucket, READ_BUCKETS, type BucketItem } from "../../reading.js";
 import { currentUnits, loadStore, meaningDir, type Description } from "./describe.js";
+import { commitHistory } from "./history.js";
 import { Bm25, settings, terms, tokens } from "./words.js";
 
 export interface Link {
@@ -54,8 +58,8 @@ export interface Result {
 
 interface Doc {
   stems: string[];
-  /** A unit's words in fields (name, path and description; code), scored apart (`meaning.fields`). */
-  fields?: string[][];
+  /** A unit's words in fields (name, path and description; code; its history as counts), scored apart (`meaning.fields`). */
+  fields?: (string[] | Map<string, number>)[];
   /** What the document's score is multiplied by: test_weight for test code, definition_weight for a definition. */
   weight: number;
   /** A unit's ids, old and new: how a change's or an item's links find the unit's own score. */
@@ -71,10 +75,32 @@ const entryWhere = (e: Entry) => (e.kind === "file" ? e.path : unitWhere(e.path,
 /** A description's words, for the index. */
 export const describedText = (d: Description | undefined) => (d ? [d.does, d.inputs, d.outputs, d.effects, ...d.names, ...d.questions].join("\n") : "");
 
+/**
+ * Each unit's history (history.ts): the words of the commits that changed it, each commit's counting 1/n for each of
+ * the n units it changed, by "path::name".
+ */
+function historyOf(c: Config, project: string, root: string): Map<string, Map<string, number>> {
+  const out = new Map<string, Map<string, number>>();
+  for (const commit of commitHistory(project, root)) {
+    if (!commit.units.length) continue;
+    const share = 1 / commit.units.length;
+    const words = tokens(c, commit.text);
+    for (const unit of commit.units) {
+      const counts = out.get(unit) ?? new Map<string, number>();
+      for (const w of words) counts.set(w, (counts.get(w) ?? 0) + share);
+      out.set(unit, counts);
+    }
+  }
+  return out;
+}
+
 function unitDocs(c: Config, root: string, project: string): Doc[] {
   const store = loadStore(root);
   const s = settings(c);
   const defines = new Set(s.definition_kinds);
+  const own = pattern(c, "meaning.own_code");
+  // The history is a field of its own, so it needs fields.
+  const history = s.fields && s.history ? historyOf(c, project, root) : new Map<string, Map<string, number>>();
   const docs: Doc[] = [];
   for (const file of currentUnits(c, project, root).files) {
     const lines = file.text.replace(/\r\n?/g, "\n").split("\n");
@@ -83,10 +109,11 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
       const code = lines.slice(u.span[0] - 1, u.span[1]).join("\n");
       const said = [...tokens(c, u.name), ...tokens(c, file.path), ...tokens(c, describedText(d))];
       const body = tokens(c, code);
+      const past = history.get(`${file.path}::${u.name}`) ?? new Map<string, number>();
       docs.push({
         stems: [...said, ...body],
-        ...(s.fields ? { fields: [said, body] } : {}),
-        weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1),
+        ...(s.fields ? { fields: s.history ? [said, body, past] : [said, body] } : {}),
+        weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1) * (own.test(file.path) ? s.own_weight : 1),
         ids: u.ids,
         code,
         result: {
