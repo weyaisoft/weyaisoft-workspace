@@ -10,7 +10,9 @@
 // (scripts/agent-tool/harness.ts); agent_reply reads the model's answer and runs each tool it asks for by running that
 // tool's script from the Agent's Tools group in a runtime session of its own (scripts/agent-tool/capsules.ts callTool,
 // as the MCP server does), each change a checked change set made by the agent, through the store at the page's address
-// with its access key. The run's step then takes the effect's answer, or fails with agent_failed and the reason.
+// with its access key. The run's step then takes the effect's answer, or fails with agent_failed and the reason. While the
+// model asks for tools (agent_reply gives done false), the next turn starts here, by raising agent.continued for the
+// Agent once the turn's run has ended, so the loop is one run a turn, each keeping what it learnt.
 // Screenshots and positions go to the local handler beside the store (POST /__cas/sight, app/agent-server.mjs), which
 // takes them with app/shots.mjs as the agent tool's camera does.
 import { useRef } from 'react'
@@ -71,7 +73,10 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
             { agent, memory, status: known(effect, 'status') as number | undefined, reply_body: known(effect, 'reply_body') as string | undefined,
               problem: known(effect, 'problem') as string | undefined })
         const refused = now.current.runtime?.complete?.(effect.run!, effect.step, outputs)
-        if (refused !== undefined) fail(`The agent's ${effect.action} answer wasn't taken: ${refused}`)
+        if (refused !== undefined) { fail(`The agent's ${effect.action} answer wasn't taken: ${refused}`); return }
+        // The model asked for tools and they ran: once this turn's run has ended and kept its memory, the loop takes the
+        // next turn (agent.continued; a run still under way queues it until it ends).
+        if ('done' in outputs && outputs.done === false) setTimeout(() => now.current.runtime?.raise?.('agent.continued', { capsule: agent }), 0)
       } catch (error) { fail((error as Error).message || String(error)) }
     })()
   }

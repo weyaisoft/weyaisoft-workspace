@@ -8178,9 +8178,9 @@
   },
   {
    "id": "agent.continued",
-   "purpose": "An agent's loop raises it when the model asked for tools in its last turn, so the next turn starts once this one has ended and kept what it learnt.",
+   "purpose": "The app raises it when the model asked for tools in an agent's last turn (agent_reply gave done false), once that turn's run has ended and kept what it learnt, so the agent's loop takes its next turn.",
    "raised_by": [
-    "logic"
+    "engine"
    ],
    "payload": [
     {
@@ -10339,11 +10339,14 @@
     {
      "name": "body",
      "value_type": {
-      "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
-      "format": "plain"
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
      },
      "purpose": "The request's body, JSON text for POST /v1/messages."
     },

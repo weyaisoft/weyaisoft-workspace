@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.loop.goes_on.title",
     "intent": "Starts the next turn once the last one's tools have run.",
-    "description": "agent.continued, which the loop raises while the model asks for tools, starts a run with no new words."
+    "description": "agent.continued, which the app raises when the model asked for tools in the last turn, starts a run with no new words."
   },
   "home": {
     "capsule": "agent.claude.loop",

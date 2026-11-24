@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.loop.title",
     "intent": "Take one turn of the agent each time the person speaks or its tools have run.",
-    "description": "On a message from the chat, or when the last turn's tools ran: builds the turn's request from the agent's skills, tools and memory, asks the model through the proxy (an outside call the person approves), runs the tools the model asks for, keeps the conversation and shows the chat and log; while the model asks for tools it takes another turn."
+    "description": "On a message from the chat, or when the last turn's tools ran: builds the turn's request from the agent's skills, tools and memory, asks the model through the proxy (an outside call the person approves), runs the tools the model asks for, keeps the conversation and shows the chat and log. While the model asks for tools, the app starts the next turn."
   },
   "home": {
     "capsule": "agent.claude",
@@ -25,7 +25,7 @@
   "logic": {
     "op": {
       "name": "script",
-      "max_effects": 3
+      "max_effects": 5
     }
   },
   "flow": [
@@ -229,7 +229,7 @@
     {
       "from": {
         "capsule": "agent.claude.loop.ask",
-        "port": "memory"
+        "port": "conversation"
       },
       "to": {
         "capsule": "agent.claude.loop.read",
@@ -240,6 +240,16 @@
       "from": {
         "capsule": "agent.claude.loop.call",
         "port": "status"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.status_given",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.status_given",
+        "port": "out"
       },
       "to": {
         "capsule": "agent.claude.loop.read",
@@ -250,6 +260,16 @@
       "from": {
         "capsule": "agent.claude.loop.call",
         "port": "reply_body"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.body_given",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.body_given",
+        "port": "out"
       },
       "to": {
         "capsule": "agent.claude.loop.read",
@@ -260,6 +280,16 @@
       "from": {
         "capsule": "agent.claude.loop.call",
         "port": "error_reason"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.problem_given",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.problem_given",
+        "port": "out"
       },
       "to": {
         "capsule": "agent.claude.loop.read",
@@ -294,36 +324,6 @@
       "to": {
         "capsule": "agent.claude.loop.note",
         "port": "value"
-      }
-    },
-    {
-      "from": {
-        "capsule": "agent.claude.loop.read",
-        "port": "done"
-      },
-      "to": {
-        "capsule": "agent.claude.loop.more",
-        "port": "in"
-      }
-    },
-    {
-      "from": {
-        "capsule": "agent.claude.loop.more",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "agent.claude.loop.goes",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "capsule": "agent.claude.loop.agent",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "agent.claude.loop.goes",
-        "port": "capsule"
       }
     }
   ],
