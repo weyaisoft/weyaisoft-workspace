@@ -18,6 +18,10 @@
     "what": "The claim reader (claims.ts), which the done check (done_means_checked) and the evidence extension ask whether the agent's reply claims tests pass, a build is clean, or work is done. judge: the judge role reads it wherever a model is set up (owner, 2026-11-23, the fix plan's item 3); the patterns (rules.json claims.*) only when no model answers or none is set up, which every report built on them says. false: the patterns always.",
     "judge": true
   },
+  "known_faults": {
+    "what": "The known-faults gate (owner, 2026-11-23, the fix plan's read-back item 4; rule known_faults). paths: the folders or files of tests (relative to the project folder) whose known-failure marks count: a test call at the start of a line written it.fails(, test.fails(, or a local alias of either (const fails = ... it.fails, then fails(); not one in a comment, a string or prose. sieve check prints how many remain and names each; at the end of a turn, a reply claiming the whole system works or that all its faults are fixed (the claim reader's kind whole) is sent back once while any remain. Empty, the default: off.",
+    "paths": []
+  },
   "readback": {
     "enabled": true,
     "impact": true,

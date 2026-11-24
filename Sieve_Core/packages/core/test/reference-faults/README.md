@@ -6,6 +6,10 @@ stays until the fault is really fixed, and comes off with the fix, which also ad
 Each test names the fault ids it covers: L (the link trials), B (the rechecks and gap notes), S (the stage records and
 old tests). Every fault, its verdict, evidence and group are in `docs/reference-faults.md`.
 
+This repo's layer names this folder in settings `known_faults.paths`, so `sieve check` counts the marks still here
+(`it.fails(`, `test.fails(`, or the local alias `fails(`) and names each, and a reply saying Sieve works, or that all
+its faults are fixed, is sent back while any remain (the rule `known_faults`, `docs/design/core-config.md`).
+
 | File | Faults |
 |---|---|
 | `code-links-1.test.ts`, `code-links-1-attribution.test.ts` | following code to where it is now, tying edits to items, what governs a unit (L1-L59) |

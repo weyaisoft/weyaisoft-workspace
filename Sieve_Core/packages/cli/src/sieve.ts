@@ -19,6 +19,9 @@ import {
   commitScope,
   damagedRecords,
   elsewhere,
+  faultPaths,
+  faultsLine,
+  knownFaults,
   homeProject,
   loadMap,
   otherCopies,
@@ -83,7 +86,7 @@ const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
   "  sieve test      run every pattern's and list's examples, in every layer",
   "  sieve install   write Claude Code's hooks for this project from hooks.json, and the skills Sieve ships into .claude/skills",
-  "  sieve check     validate every file in every layer, list the rules nothing enforces and events no part runs at, and warn of transcript entries of kinds the reader doesn't know",
+  "  sieve check     validate every file in every layer, list the rules nothing enforces and events no part runs at, warn of transcript entries of kinds the reader doesn't know, and count the tests still marked as known failures in the paths settings known_faults.paths names",
   "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted, no records file damaged (exit 1 when not); the project's records, from any of its checkouts",
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
@@ -171,6 +174,8 @@ function check(project: string, env: NodeJS.ProcessEnv, print: Print): number {
     print(`- ${result.unenforced.length} ${result.unenforced.length === 1 ? "rule" : "rules"} in the rule files no part of Sieve enforces (Claude Code loads them; nothing checks them):`);
     for (const r of result.unenforced) print(`    ${r.file}:${r.line}  ${r.text}`);
   }
+  // The known-faults count (owner, 2026-11-23, item 4), where the repo names paths: listed, not failed.
+  if (result.faults) print(`- Known faults: ${faultsLine(result.faults)}`);
   const layers = `layers: ${result.layers.join(", ")}`;
   if (!result.problems.length) {
     print(`sieve check: every file is valid (${layers}).`);
@@ -210,6 +215,8 @@ function recordsCheck(project: string, env: NodeJS.ProcessEnv, config: Config, a
   }
   const report = checkRecords(config, root, scope);
   for (const line of reportLines(report)) print(line);
+  // The known-faults count beside the records (owner, 2026-11-23, item 4): listed, not part of whether they're clean.
+  if (faultPaths(config).length) print(`Known faults: ${faultsLine(knownFaults(config, project))}`);
   return report.clean ? 0 : 1;
 }
 

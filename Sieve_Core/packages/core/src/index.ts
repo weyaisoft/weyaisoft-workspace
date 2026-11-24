@@ -65,6 +65,7 @@ export {
   type ItemRef,
 } from "./parts/changes.js";
 export { homeProject } from "./checkout.js";
+export { faultPaths, faultsLine, knownFaults, marksIn, type KnownFaults, type Mark } from "./faults.js";
 export { elsewhere, otherCopies, register, type Copy } from "./copies.js";
 export { addCommitment, baseline, changesScope, checkRecords, commitScope, prCommits, reportLines, ruleOn, tieOld, type Report, type Scope } from "./parts/records.js";
 export {

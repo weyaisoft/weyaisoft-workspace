@@ -92,6 +92,23 @@ describe("sieve check", () => {
     expect(code).toBe(0);
     expect(out).toContain("rules.lists.readback.read_only.programs (repo): removes head, tail");
   });
+
+  // The known-faults gate (owner, 2026-11-23, the fix plan's read-back item 4).
+  it("prints how many tests are still marked as known failures, and names each, where the repo names their paths", () => {
+    mkdirSync(join(project, "test", "faults"), { recursive: true });
+    writeFileSync(
+      join(project, "test", "faults", "a.test.ts"),
+      'const fails = process.env.RAW ? it : it.fails;\nit.fails("S73: one", () => {});\nfails("B4, B5: two", () => {});\nit("S1: fixed", () => {});\n',
+    );
+    expect(sieve("check").out).not.toContain("Known faults");
+    layerFile("repo", "settings.json", { known_faults: { paths: ["test/faults"] } });
+    const { code, out } = sieve("check");
+    expect(code).toBe(0);
+    expect(out).toContain("- Known faults: 2 tests are still marked as a known failure (in test/faults): S73 (test/faults/a.test.ts:2); B4, B5 (test/faults/a.test.ts:3).");
+    expect(sieve("check", "--records").out).toContain("Known faults: 2 tests are still marked as a known failure");
+    writeFileSync(join(project, "test", "faults", "a.test.ts"), 'it("S73: one", () => {});\n');
+    expect(sieve("check").out).toContain("- Known faults: no test is marked as a known failure (in test/faults).");
+  });
 });
 
 describe("sieve explain", () => {

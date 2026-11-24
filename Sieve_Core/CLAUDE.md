@@ -40,7 +40,9 @@ changes.
    commit, pull request and publish, and at the end of a turn); the change record (`sieve changes`, `sieve
    where`, `sieve units`, `sieve governs`; SemAtlas's corrections and labelled cases: `sieve atlas`); the records rules (a commit whose changes have no reason, a merge whose records aren't
    clean, and a reply saying work is done before its records are clean are stopped: `sieve check --records`, `sieve
-   commitment add`); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
+   commitment add`); the known-faults gate (`sieve check` counts the tests still marked as known failures in the paths
+   a repo names, `known_faults.paths`; a reply saying the whole system works or all its faults are fixed is sent back
+   while any remain); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
    stopped call goes through once only after the owner confirms a read-back naming its `guard-` id or the exact
    command, and again if that call fails), and `meaning`
    (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the

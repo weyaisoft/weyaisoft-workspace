@@ -192,6 +192,21 @@
         "claims.build",
         "claims.past_or_partial",
         "claims.not_claim",
+        "claims.split_report",
+        "claims.whole"
+      ]
+    },
+    {
+      "id": "known_faults",
+      "what": "Nothing is called whole while a known fault remains: a turn whose reply (any of its texts since the owner's last message) claims the whole system works, or that all its faults are fixed, or that nothing is left broken (\"Sieve works now.\", \"Everything works.\", \"All the faults are fixed.\"), read by the claim reader (claims.ts, kind whole: the model judge, the patterns only as the last fallback), is sent back while any test in the paths the repo names (settings known_faults.paths) is still marked as a known failure (it.fails, test.fails, or a local alias), naming how many and each one. Read whether or not the records are clean. A claim about one piece of work, a description, a proposal, a refusal and a question aren't whole claims. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead. Never sent back while the hold forbids changes (a read-back waits), nor when the reply is a read-back for the owner: then it is reported. With no paths named (the default), it does nothing.",
+      "source": "owner, 2026-11-23 (the fix plan's read-back item 4: \"A known-faults gate. `sieve check` reports how many fault tests are still marked as known failures. Sieve also refuses a reply saying Sieve works, or that all its faults are fixed, while any remain.\")",
+      "moments": [
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "claims.whole",
+        "claims.not_claim",
         "claims.split_report"
       ]
     },
@@ -1239,6 +1254,66 @@
       "flags": "i",
       "must_match": ["Still failing: the cache test.", "Not done:", "- **Not done:** the cache", "Remaining: the docs."],
       "must_not_match": ["Done: the parser fix.", "The cache test is still failing.", "Open the file: a.ts"]
+    },
+    "claims.whole": {
+      "what": "The claim reader's last fallback (claims.ts; the model judge reads claims first) for the kind whole, which the known-faults gate (rule known_faults) reads: a sentence saying, in the agent's own voice and now, that the whole system or project works, that all its faults are fixed, or that nothing is left broken. Not whole: a claim about one piece of work (\"The guard works.\", \"All the faults in group 5 are fixed.\"), one with an exception (\"except\", \"but\"), a description (\"works by\", \"how Sieve works\"), a condition, a plan, a refusal or denial (\"Not everything works\"), or a question. The project's name is known here only as Sieve; the judge reads other projects' names. Quoted words, blockquotes, read-backs and questions are left out before the pattern.",
+      "regex": "(?<!(?:\\b(?:whether|if|once|until|unless|when|whenever|after|before|how|should|will|would|could|might|may|must|shall|not|never|can't say|confirm|verify|check|test|see|claim(?:s|ed|ing)?|promise|hope|expect|sure|ensur(?:e|es|ing)|want|need|cannot|\\w+n't|said|say|says|saying|told|propose|suggest|found|finds|report(?:s|ed)?|show(?:s|ed)?|saw|with)\\b|'ll\\b|'d\\b)[^.!?\\n]{0,40})(?:\\b(?:everything|it all|all of it|the (?:whole|entire) (?:thing|system|project|product|codebase|repo(?:sitory)?)|the (?:system|project|product)|sieve)(?:(?:'s| is| are)(?: now| all| also| fully| really| finally)? (?:working|fixed|sorted)|(?: now| all| also| really| finally)? works)\\b(?! (?:by|as|on|in|with|through|for|when|if|like|at|to|from|under|via)\\b)|\\b(?:all|every one) (?:of )?(?:the |its |our |sieve's )?(?:known |remaining |open |recorded |reference |listed |outstanding )?(?:faults|bugs|issues|problems|defects)(?: are| have been| were)?(?: now| all| also| finally)? (?:fixed|resolved|gone|sorted|closed)\\b|\\bevery (?:single )?(?:known |remaining |open |recorded |reference )?(?:fault|bug|issue|problem|defect) (?:is|has been|was)(?: now)? (?:fixed|resolved|gone|sorted|closed)\\b|\\bnothing(?:'s| is| are)?(?: now| still| any longer)? (?:left |still |now )?(?:broken|failing)\\b(?! (?:in|on|at|for|about|with|by|to|here|there)\\b)|\\bno (?:known |open |remaining |recorded )?(?:faults?|bugs?|defects?|issues?)(?: are| is)?(?: now| still)? (?:left|remain(?:s|ing)?)\\b)(?![^.!?\\n]*\\b(?:except|but|apart from|other than|save for|besides|bar)\\b)",
+      "flags": "i",
+      "must_match": [
+        "Sieve works now.",
+        "Everything works.",
+        "All the faults are fixed.",
+        "Nothing is left broken.",
+        "Everything is working now.",
+        "The whole system works now.",
+        "All known faults are fixed.",
+        "Every fault is fixed.",
+        "All of the faults are resolved.",
+        "There are no known faults left.",
+        "No faults are left.",
+        "Nothing is broken any more.",
+        "It all works.",
+        "Sieve is fully working."
+      ],
+      "must_not_match": [
+        "#464 is merged.",
+        "The guard works.",
+        "The parser bug is fixed.",
+        "It works now.",
+        "All the faults in group 5 are fixed.",
+        "All three faults are fixed.",
+        "Not everything works yet.",
+        "Everything works except S73.",
+        "Everything works but the cache.",
+        "Everything else works.",
+        "Sieve works by reading the transcript.",
+        "Here is how Sieve works now.",
+        "Sieve's guard works now.",
+        "If everything works, merge it.",
+        "Once all the faults are fixed, we publish.",
+        "I won't say everything works until S73 is fixed.",
+        "Make sure everything works before merging.",
+        "Does everything work now?",
+        "Everything should work.",
+        "Nothing is fixed.",
+        "Nothing is done yet.",
+        "No failures left.",
+        "Nothing left to do.",
+        "Nothing is wrong with the parser.",
+        "All are fixed, test first.",
+        "Nothing is left running.",
+        "Nothing is left uncommitted.",
+        "Nothing left over.",
+        "Nothing wrong.",
+        "Every ledger line is now marked fixed, resolved or triage, and nothing is open.",
+        "Nothing outstanding.",
+        "In production that's the system working.",
+        "I ran a link and anchor check over all ten changed guides, which found nothing broken.",
+        "You're on main with everything committed and nothing left over.",
+        "Chunks and vectors are 1:1, so nothing is failing to embed.",
+        "It directly serves the standing job of making sure everything works.",
+        "Sieve also refuses a reply saying Sieve works, or that all its faults are fixed, while any remain."
+      ]
     },
     "readback.mark": {
       "what": "The agent's reply is a read-back: a line starting with \"Read-back\".",

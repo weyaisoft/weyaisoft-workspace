@@ -15,5 +15,8 @@
   },
   "guards": {
     "allowed_paths": ["D:\\scratch", "/tmp/claude-1000"]
+  },
+  "known_faults": {
+    "paths": ["packages/core/test/reference-faults"]
   }
 }
