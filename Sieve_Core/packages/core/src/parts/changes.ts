@@ -41,7 +41,10 @@
  *   that isn't already in the repository is left out (`left_out`): its diff would hold no lines, so a short stand-in
  *   naming its size and git blob id takes its place in the snapshot.
  * - A commit is linked however the command reached its checkout: a shell call that may change files notes the HEAD of
- *   every checkout of the repository, and any that moved during the call has its commits linked.
+ *   every checkout of the repository, and any that moved during the call has its commits linked (in a checkout the
+ *   command's git commit didn't run in, only those its reflog says were made there).
+ * - A pull is no one's work: a shell call's change that is wholly its checkout's HEAD moving forward to commits made
+ *   elsewhere is marked `pull` (pullOf); no commit carries it and it needs no reason.
  */
 import { appendFileSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -131,6 +134,11 @@ export interface Change {
   left_out?: { path: string; bytes: number; blob: string }[];
   /** What left_out means, in words. */
   store_note?: string;
+  /**
+   * The change is wholly its checkout's HEAD moving forward during the call to commits made elsewhere (a pull, or a
+   * fast-forward merge): HEAD from `from` to `to`. No work of its own, so it needs no reason, and no commit carries it.
+   */
+  pull?: { from: string; to: string };
 }
 
 export interface CommitLink {
@@ -411,6 +419,75 @@ function head(project: string): string | null {
   }
 }
 
+/**
+ * git's words for a move of HEAD that made a commit in the checkout (a reflog subject): a commit (also an amend, an
+ * initial commit, a merge's commit), a merge made here, a cherry-pick, a revert, a patch applied, a commit a rebase
+ * replayed. Not made here: a pull's or a merge's fast-forward, a reset, a checkout. git writes these words itself, in
+ * English whatever the language it speaks (refs.c, builtin/*.c: reflog messages are never translated).
+ */
+const MADE_HERE = /^(commit|cherry-pick|revert|am)\b|^(pull|rebase)\b[^:]*\((pick|continue|squash|fixup|reword|edit)\)|: Merge made by/;
+
+/**
+ * HEAD's moves in a checkout during a call, newest first, from the checkout's own reflog (each git worktree keeps its
+ * own): back to the move that brought HEAD to `was` (HEAD when the call started), and never before the call's start.
+ * The reflog's times are whole seconds, so a move in the second the call started is told apart by `was`: the moves
+ * before it (a commit made just before the call) end there. Null when the reflog holds none: git keeps none there
+ * (core.logAllRefUpdates off), or HEAD didn't move.
+ */
+function headMoves(dir: string, since: string, was: string | null): { sha: string; what: string }[] | null {
+  const from = Math.floor(Date.parse(since) / 1000);
+  let out = "";
+  try {
+    out = run(dir, ["log", "-g", "--date=unix", "--format=%H%x09%gd%x09%gs", "HEAD"]);
+  } catch {
+    return null;
+  }
+  const moves: { sha: string; what: string }[] = [];
+  for (const line of out.split(/\r?\n/)) {
+    const [sha = "", at = "", ...what] = line.split("\t");
+    const time = Number(/\{(\d+)\}/.exec(at)?.[1]);
+    if (!sha || !Number.isFinite(time)) continue;
+    if (time < from || sha === was) break;
+    moves.push({ sha, what: what.join("\t") });
+  }
+  return moves.length ? moves : null;
+}
+
+/** A commit's tree of the project's folder (the tree a snapshot is compared with). */
+const treeOf = (repo: Repo, sha: string) => (repo.prefix ? `${sha}:${repo.prefix.replace(/\/+$/, "")}` : `${sha}^{tree}`);
+
+/**
+ * Whether a call's change in a checkout is wholly that checkout's HEAD moving forward during the call, from `was` to
+ * `now`, to commits made elsewhere: a pull, or a fast-forward merge. Every file the change touched is, before, as `was`
+ * has it and, after, as `now` has it; `now` descends from `was`; and no commit was made in the checkout meanwhile (its
+ * reflog; with none kept, every commit brought in is older than the call). Found live, 2026-11-24: pulls of merged pull
+ * requests, and a long call during which one was pulled, were taken as reasonless work.
+ */
+function pullOf(here: string, root: string, repo: Repo, was: string | null | undefined, now: string | null, start: string, before: string, after: string, paths: string[]): { from: string; to: string } | null {
+  if (!was || !now || was === now || !paths.length) return null;
+  try {
+    run(here, ["merge-base", "--is-ancestor", was, now]);
+  } catch {
+    return null; // not a fast-forward (or git can't tell)
+  }
+  const moves = headMoves(here, start, was);
+  if (moves) {
+    if (moves.some((m) => MADE_HERE.test(m.what))) return null;
+  } else {
+    const from = Math.floor(Date.parse(start) / 1000);
+    const times = run(here, ["log", "--format=%ct", `${was}..${now}`]).split(/\r?\n/).filter(Boolean);
+    if (times.some((t) => Number(t) >= from)) return null;
+  }
+  try {
+    const limit = only(paths);
+    if (files(here, root, repo, before, treeOf(repo, was), limit).length) return null;
+    if (files(here, root, repo, after, treeOf(repo, now), limit).length) return null;
+  } catch {
+    return null;
+  }
+  return { from: was, to: now };
+}
+
 function append(path: string, line: object): void {
   mkdirSync(join(path, ".."), { recursive: true });
   appendFileSync(path, `${JSON.stringify(line)}\n`);
@@ -622,7 +699,11 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     line.files = changed.map(({ blob: _blob, ...f }) => f);
     const patch = diff(here, root, repo, pending.before, after, limit);
     line.diff = plainText(redact(config, patch));
-    const tied = itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
+    // A shell call whose whole change is its checkout's HEAD moving to commits made elsewhere (a pull): no work.
+    const was = pending.heads ? pending.heads[norm(here)] : pending.head;
+    const pulled = shell ? pullOf(here, root, repo, was, head(here), pending.at, pending.before, after, changed.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]))) : null;
+    if (pulled) line.pull = pulled;
+    const tied = pulled ? undefined : itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
     if (tied) line.for = tied;
     const stored = storedOf(root, changed);
     if (stored.length) line.stored = stored;
@@ -639,7 +720,7 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
       const session = folder.split(/[\\/]/).pop() ?? "";
       const items = (tied?.items ?? []).map((i) => i.id ?? itemId(session, tied?.readback_at ?? "", i.number));
       try {
-        const got = recordChange(config, here, root, repo, { id, at: now, before: pending.before, after, patch }, until, now, items, checkout.key);
+        const got = recordChange(config, here, root, repo, { id, at: now, before: pending.before, after, patch, pull: !!pulled }, until, now, items, checkout.key);
         if (got.units) line.units = got.units;
         if (got.note) line.units_note = got.note;
       } catch (error) {
@@ -878,7 +959,7 @@ export function namedReasons(config: Config, root: string, folder: string, text:
 /**
  * Records the commits made in a checkout since `before`. With `madeSince` (the command didn't name a commit in its
  * own words: a script, or another session's commit seen moving a checkout), a commit is recorded only when it was made
- * during the call (committed then, with one parent: not brought in by a pull or a merge) and carries changes of this
+ * in that checkout during the call (its reflog: not brought in by a pull or a fast-forward) and carries changes of this
  * session. Two records of one commit are read together (records.commitScope).
  */
 function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project, madeSince?: string, needCarry = !!madeSince): void {
@@ -886,23 +967,30 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
   if (!after || after === before) return;
   let shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
   if (madeSince) {
-    // git's commit times are whole seconds: the call's start, rounded down.
+    // Made in this checkout during the call: by its reflog (each worktree keeps its own), where HEAD's moves say a
+    // commit was made here, not brought by a pull or a fast-forward merge of a commit another checkout made meanwhile
+    // (found live, 2026-11-24: a worktree's commit, pulled into the main checkout during a long call, was linked
+    // there and carried the main checkout's changes). With no reflog kept: committed during the call (git's times are
+    // whole seconds: the call's start, rounded down), with one parent.
+    const moves = headMoves(project, madeSince, before);
     const from = Math.floor(Date.parse(madeSince) / 1000);
     const made = new Set(
-      run(project, ["log", "--format=%H %ct %P", before ? `${before}..${after}` : after])
-        .split(/\r?\n/)
-        .map((l) => l.split(" "))
-        .filter(([sha, time, ...parents]) => sha && Number(time) >= from && parents.filter(Boolean).length === 1)
-        .map(([sha]) => sha as string),
+      moves
+        ? moves.filter((m) => MADE_HERE.test(m.what)).map((m) => m.sha)
+        : run(project, ["log", "--format=%H %ct %P", before ? `${before}..${after}` : after])
+            .split(/\r?\n/)
+            .map((l) => l.split(" "))
+            .filter(([sha, time, ...parents]) => sha && Number(time) >= from && parents.filter(Boolean).length === 1)
+            .map(([sha]) => sha as string),
     );
     shas = shas.filter((s) => made.has(s));
   }
+  if (!shas.length) return;
   const session = folder.split(/[\\/]/).pop() ?? "";
   const done = new Set(readLinks(root).filter((l) => l.session === session).flatMap((l) => l.changes));
   // Only the changes made in the checkout the commit was made in (found live, 2026-11-23: a pull in the main
-  // checkout, to the same files, was carried and tied by a worktree's commit).
-  const mine = sessionChanges(folder, session).filter((c) => !c.note && c.id && samePlace(c.checkout ?? main, project));
-  const named: { readback_at: string; items: ItemRef[]; note?: string } = said ? namedReasons(config, root, folder, said) : { readback_at: "", items: [] };
+  // checkout, to the same files, was carried and tied by a worktree's commit), and no pull: it is no one's work.
+  const mine = sessionChanges(folder, session).filter((c) => !c.note && !c.pull && c.id && samePlace(c.checkout ?? main, project));
   const sameItem = (a: { readback_at: string } & ItemRef, b: { readback_at: string } & ItemRef) =>
     a.kind === "commitment" || b.kind === "commitment" ? a.id === b.id : a.readback_at === b.readback_at && a.number === b.number;
   for (const commit of shas) {
@@ -911,6 +999,10 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
     const picked = mine.filter((c) => !done.has(c.id) && (c.files ?? []).some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from))));
     if (needCarry && !picked.length) continue;
     for (const c of picked) done.add(c.id);
+    // What the commit names: the command and the agent's words before it, and the commit's own message (a script's
+    // commit, or one seen made by another call, names its reason there and nowhere else).
+    const message = run(project, ["show", "-s", "--format=%B", commit]);
+    const named: { readback_at: string; items: ItemRef[]; note?: string } = namedReasons(config, root, folder, `${said}\n${message}`);
     // Changes with no item take what the commit names.
     const tied: NonNullable<CommitLink["tied"]> = named.items.length
       ? picked.filter((c) => !c.for?.items.length).map((c) => ({ change: c.id, readback_at: named.readback_at, items: named.items }))
