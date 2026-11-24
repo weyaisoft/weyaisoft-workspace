@@ -385,7 +385,8 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
   a change a commit's record carried is taken off it when it is a pull, or was made in a checkout whose reflog shows
   that commit never made there. Only checkouts still worktrees of the repository are read (a removed worktree's folder
   left inside the main checkout would read the main checkout's reflog). Each run works from the records as written and
-  withdraws its earlier repairs it no longer finds; a merge recorded with no files (before merges were read against
+  withdraws its earlier repairs it no longer finds where it can still look (a repair of a change made in a worktree
+  since removed stays: its reflog can't be read, which says nothing against it); a merge recorded with no files (before merges were read against
   their first parent) gets the session's changes made in its checkout since the work committed there before it,
   touching its files and carried by no other record; tie-old's untie of a change no commit carried holds only while
   that is so; and a committed change with a reason and code ids but no SemAtlas link to it gets its links back.

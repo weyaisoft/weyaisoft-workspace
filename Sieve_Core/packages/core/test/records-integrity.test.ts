@@ -386,6 +386,24 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
   };
   const repair = () => output(["tie-old", "--project", fx.project], fx.env);
 
+  // Found 2026-11-24 on a copy of this repo's records: a run of tie-old withdrew 18 repairs it had made while their
+  // worktrees existed, because a removed worktree's reflog isn't read. What can't be read any more is no evidence
+  // against a repair: it stays.
+  it("old records: a repair stays when the worktree its change was made in has since been removed", async () => {
+    await workThere("2");
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "commit", "-qam", "main moves on");
+    await call(fx, "Bash", "g1", { command: `cd ${w()} && git merge --no-edit main` }, () => gitIn(tree, "merge", "-q", "--no-edit", "main"));
+    unmark();
+    expect((await repair()).code).toBe(0);
+    expect(changeOf(fx, "g1")?.pull).toBeTruthy();
+    gitIn(fx.repo, "worktree", "remove", "--force", tree);
+    const again = await repair();
+    expect(again.code).toBe(0);
+    expect(again.text).not.toMatch(/[1-9]\d* (earlier )?repairs? withdrawn/);
+    expect(changeOf(fx, "g1")?.pull).toBeTruthy();
+  });
+
   it("Bash: `git merge main` in a worktree, with no conflict, is marked a pull and needs no reason", async () => {
     await workThere("2");
     put(fx.project, "notes.txt", "notes from main\n");
