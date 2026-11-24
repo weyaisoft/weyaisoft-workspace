@@ -224,6 +224,7 @@ pub fn call(request: &Value) -> Result<Outcome, String> {
         "lasting" => Ok(json!(lasting_values(s, arg::<Option<String>>(args, "profile")?.as_deref()))),
         "live_history_as_of" => live_history_as_of(s, &arg::<String>(args, "capsule")?, arg(args, "time_ms")?, &arg::<String>(args, "profile")?).map(|v| json!(v)),
         "effect_requests" => Ok(json!(effect_requests(s, &arg::<String>(args, "profile")?, arg(args, "since_ms")?))),
+        "effect_request" => Ok(json!(effect_request(s, &arg::<String>(args, "profile")?, arg(args, "id")?))),
         "client_world" => client_world(s, arg::<Option<String>>(args, "profile")?.as_deref()).map(Value::String),
         _ => return Err(format!("no store call is called {op}")),
     };

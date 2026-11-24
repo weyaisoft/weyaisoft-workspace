@@ -532,13 +532,15 @@ class CasRefreshTests(unittest.TestCase):
         revision = host.revision
         output = self.restart()
         changes = self.saved_changes()
+        # The Agent is drawn as soon as its chat is in, before the chat skill comes.
         self.assertEqual([change["intent"] for change in changes],
-                         [f"Add {root} to the agent from packages/agent" for root in roots] + ["Draw the Agent for its chat from packages/agent"])
+                         [f"Add {root} to the agent from packages/agent" for root in roots[:2]] + ["Draw the Agent for its chat from packages/agent",
+                          f"Add {roots[2]} to the agent from packages/agent"])
         self.assertEqual([change["base_world_revision"] for change in changes], [revision + n for n in range(4)])
-        for name, change in zip(names, changes):
-            self.assertEqual(change, dev_store.agent_addition(name, changes[0]["base_world_revision"] + names.index(name), self.package))
+        for name, at in zip(names, (0, 1, 3)):
+            self.assertEqual(changes[at], dev_store.agent_addition(name, revision + at, self.package))
         package = lambda id: json.loads((Path(self.package) / dev_store.AGENT / f"{id}.json").read_text(encoding="utf-8"))
-        self.assertEqual({put["capsule"]["id"]: put["capsule"].get("values") for put in changes[3]["put"]},
+        self.assertEqual({put["capsule"]["id"]: put["capsule"].get("values") for put in changes[2]["put"]},
                          {id: package(id).get("values") for id in dev_store.AGENT_SHOWN})
         self.assertNotIn("values", host.capsules["agent.claude"], "the Agent is drawn")
         self.assertEqual(host.capsules["agent.claude.skills"]["values"], {"placement.order": 1, "placement.shown": False})
@@ -566,7 +568,7 @@ class CasRefreshTests(unittest.TestCase):
         # The person moved the Tools group: it keeps their order and stays drawn; the others take the new values.
         host.capsules["agent.claude.tools"]["values"] = {"placement.order": 7}
         self.restart()
-        shown = self.saved_changes()[-1]
+        (shown,) = [change for change in self.saved_changes() if change["intent"].startswith("Draw the Agent")]
         self.assertEqual(sorted(put["capsule"]["id"] for put in shown["put"]), ["agent.claude", "agent.claude.skills"])
         self.assertEqual(host.capsules["agent.claude.tools"]["values"], {"placement.order": 7})
 

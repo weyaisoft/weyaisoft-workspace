@@ -81,14 +81,16 @@ export function chatOf(image: Image, group: string, messages: Message[], note?: 
   return rows
 }
 
-// What a tool's result says in a line: its refusal, else the change it made (its revision and intent), else its start.
+// What a tool's result says in a line: its refusal with the reasons, else the change it made (its revision and intent),
+// else the read's result.
 function outcomeOf(result: Block | undefined): string {
   // Asked for in the model's last reply and not run yet: the app runs it next (a turn cut short answers it as refused).
   if (!result) return 'running'
   const content = typeof result.content === 'string' ? result.content
     : Array.isArray(result.content) ? result.content.filter((b: Block) => b?.type === 'text').map((b: Block) => b.text).join('\n') : ''
   const line = (text: string) => text.length > 300 ? `${text.slice(0, 300)}…` : text
-  if (result.is_error) return `Refused: ${line(content.split('\n')[0] ?? '')}`
+  // A refusal's first line only says the store refused; its reasons follow it.
+  if (result.is_error) return `Refused: ${line(content.replace(/\s+/g, ' ').trim())}`
   try {
     const reply = JSON.parse(content)
     if (reply && typeof reply === 'object' && typeof reply.intent === 'string') return `${reply.revision !== undefined ? `Revision ${reply.revision}: ` : ''}${line(reply.intent)}`

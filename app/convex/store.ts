@@ -20,7 +20,9 @@ interface Done { result: unknown; writes: Record<string, unknown>[]; tables?: Re
 // One store call on this transaction's rows, at its time, without its writes: a refusal throws a ConvexError.
 async function callStore(ctx: QueryCtx | MutationCtx, op: string, args: Record<string, unknown>,
   options: { profile?: string; echo?: boolean }): Promise<Done> {
-  const tables = await readTables(ctx.db, op, options.profile)
+  // settle_request and effect_request name the one request they read (tables.ts readTables).
+  const one = (op === 'settle_request' || op === 'effect_request') && typeof args.id === 'number' ? args.id : undefined
+  const tables = await readTables(ctx.db, op, options.profile, one)
   const reply = storeCall({ op, args, tables, now_ms: Date.now(), echo: options.echo === true })
   // The module's linear memory after the call, for the limits scripts/cas.py sets (ISOLATE_MAX_ARRAY_BUFFER_TOTAL_SIZE).
   console.log(`STORE_CALL ${JSON.stringify({ op, memory: reply.memory, refused: reply.status === 'refused' })}`)
@@ -97,6 +99,9 @@ export const live_history_as_of = query({ args: { ...KEY, capsule: v.string(), t
   handler: (ctx, args) => read(ctx, 'live_history_as_of', args, args.profile) })
 export const effect_requests = query({ args: { ...KEY, profile: v.string(), since_ms: v.number() },
   handler: (ctx, args) => read(ctx, 'effect_requests', args, args.profile) })
+// REQ-0014: one of the profile's requests by id, or null; the local handler reads the request it carries out so.
+export const effect_request = query({ args: { ...KEY, profile: v.string(), id: v.number() },
+  handler: (ctx, args) => read(ctx, 'effect_request', args, args.profile) })
 export const client_world = query({ args: { ...KEY, profile: optional }, handler: (ctx, args) => read(ctx, 'client_world', args) })
 
 // The three reads that are one row as kept (lib.rs app_image, world_revision and store_audit return the row): read here.

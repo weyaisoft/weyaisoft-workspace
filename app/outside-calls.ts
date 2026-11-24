@@ -52,9 +52,10 @@ export function withhold(text: string, secret: string | undefined): string {
 
 interface Request { id: number; effect: string; state: string; ports: Json }
 async function requestOf(store: Store, profile: string, id: number): Promise<Request> {
-  const rows = await store.query('effect_requests', { profile, since_ms: 0 }) as Json[]
-  const row = Array.isArray(rows) ? rows.find(r => r?.id === id) : undefined
-  if (!row) throw new Refused(`${profile} has no effect request ${id}.`, 404)
+  // That request alone (REQ-0014): an agent's model calls each keep a whole conversation, so every request the profile
+  // made would soon be more than one read may return.
+  const row = await store.query('effect_request', { profile, id }) as Json | null
+  if (!row || row.id !== id) throw new Refused(`${profile} has no effect request ${id}.`, 404)
   if (!(CALLS as readonly string[]).includes(row.effect)) throw new Refused(`Effect request ${id} is a ${row.effect}, not an outside call.`, 400)
   return { id, effect: row.effect, state: row.state, ports: JSON.parse(row.ports) }
 }
