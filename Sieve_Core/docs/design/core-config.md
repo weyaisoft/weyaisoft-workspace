@@ -264,7 +264,9 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
 - *The check.* `sieve check --records` reports a records file with unreadable lines (null bytes, a cut line) as a
   problem, never as clean (`--set-aside-damage` moves those lines to `<file>.damaged`); reports one commit's changes
   without a reason as one problem naming the commit; and reports a recorded commit carrying files no recorded change
-  holds (work written where Sieve didn't look).
+  holds (work written where Sieve didn't look). A merge commit with no record that is exactly git's own automatic
+  merge of its parents (`git merge-tree --write-tree` gives its tree) adds no work and needs no record; a merge with a
+  conflict resolved by hand or an edit of its own still does (2026-11-24).
 
 ## SemAtlas: code identity, behind one interface (owner, 2026-11-23, d-2aab4ebc)
 
