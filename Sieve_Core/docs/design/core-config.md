@@ -97,7 +97,8 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
 - **An extension (owner, 2026-11-22):** optional work outside the core, switched on or off per repo. Built
   (`src/extensions.ts`): an extension is a folder with `extension.json` (`name`, `what`, `main`, and `parts` (and
   `background`) by event, each part named `<name>.<part>`), its code (`main`, a module exporting `parts` in the hook's
-  Part shape; `source`, if given, is loaded instead while `main` isn't built, since the tests run on the source), and `config/` with its own `settings.json` (keys of its own; it may not change the core's), `rules.json`
+  Part shape; `source`, if given, is loaded instead while `main` isn't built, and, only when Sieve itself runs from its source as
+  the tests do, while it is newer than `main`; a built Sieve always runs `main` once it exists), and `config/` with its own `settings.json` (keys of its own; it may not change the core's), `rules.json`
   and `instructions/`. Sieve ships some in `packages/core/extensions/`; another is named by `path` (relative to the
   project in the repo's layer, to SIEVE_HOME in the user's). `settings.json` `extensions.<name>.enabled` switches one
   in any layer; a new repo starts with every one off. While one is on, its `config/` is a layer after the core's (so
@@ -116,8 +117,11 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   the on-stop check asks `stopcheck.delegated` with `{ session, folder, transcript_path }`, and each answer lists the
   sub-agents and delegates still running as `{ id, what, brief, files? }`, which **guards** gives, below).
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
-    command in command position that runs tests, lints, builds or a project's checks (`gh pr checks`, a validate
-    script, `sieve check`; quoted text and heredoc bodies taken out first; a runner asked for `--help` runs nothing) is
+    command in command position (also after a loop's or condition's `do`, `then`, `else`; found by the audit of
+    2026-11-24: a run in a `for ... do` loop went unrecorded) that runs tests, lints, builds or a project's checks
+    (`gh pr checks`, a validate script, `sieve check`; quoted text and heredoc bodies taken out first; a runner asked
+    for `--help` runs nothing; the folder it ran in follows each `cd`, with Git Bash's `/d/...` read as `D:\` on
+    Windows) is
     judged by the runner's own summary line before its exit status, which a pipe, a `;` or a `||` can hide; with no
     summary line the exit status decides only when it is the runner's, else the outcome is unknown. A runner that never
     started (a missing module or command) is neither a pass nor a fail; a chained command's own error after the tests'

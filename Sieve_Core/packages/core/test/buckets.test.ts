@@ -16,10 +16,14 @@ const STATUSES: Record<string, string[]> = {
   goals_requirements: ["current", "dropped"],
   questions: ["open", "answered", "needs_revisiting"],
   decisions: ["current", "superseded", "rejected"],
-  commitments_tasks: ["outstanding", "completed", "dropped"],
+  // Tasks got deferred on 2026-11-24 (an audit of real use: a task the owner put off stood as outstanding work).
+  commitments_tasks: ["outstanding", "completed", "dropped", "deferred"],
   // Facts got retracted and outdated on 2026-11-24, with the fix plan the owner confirmed on 2026-11-23 (group 4, the
   // reference's S65 and S68): a fact shown false couldn't be withdrawn, nor one no longer true marked so.
   knowledge_facts: ["established", "assumption", "retracted", "outdated"],
+  // Problems got open, fixed and retracted on 2026-11-24 (an audit of real use: fixed problems stayed in every brief and
+  // in compaction repair, as no problem could be settled). One filed before then has no status and counts as open.
+  problems_corrections: ["open", "fixed", "retracted"],
 };
 
 let project = "";
@@ -52,6 +56,14 @@ describe("the buckets", () => {
 
   it("carry exactly the approved status values, and the others none", () => {
     for (const key of KEYS) expect(buckets[key]!.statuses, key).toEqual(STATUSES[key] ?? []);
+  });
+
+  it("name a default status only where it is one of their own: problems are open until settled", () => {
+    for (const key of KEYS) {
+      const d = buckets[key]!.default_status;
+      if (d !== undefined) expect(buckets[key]!.statuses, key).toContain(d);
+    }
+    expect(buckets.problems_corrections!.default_status).toBe("open");
   });
 
   it("are filled from the sources the design allows: only rule files fill Rules, and rule files fill nothing else", () => {

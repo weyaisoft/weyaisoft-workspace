@@ -53,9 +53,18 @@ Rules for every item and update:
   the commit or merge went through), or when the agent's reply itself is the work (an answer, a report, a summary). A
   [T] segment that shows a failure, or no [T] segment at all, leaves code work outstanding, whatever the agent says.
 - Use a status only from the bucket's list; buckets without statuses take "". A new fact is "established" or
-  "assumption"; "retracted" and "outdated" are for updates.
+  "assumption"; "retracted" and "outdated" are for updates. A new problem is "open" (or "fixed" when the same
+  segments show it fixed).
 - Use "updates" when the segments settle or reopen an item on record listed below: a question answered, a commitment
-  completed or dropped, a decision superseded, a goal dropped. Don't file a new item for it as well. Settled items can
+  completed or dropped, a decision superseded, a goal dropped, a problem fixed. Don't file a new item for it as well.
+- A problem on record is "fixed" when the segments show the fix: the owner says it is fixed or gone, or a [T] segment
+  shows the fix went in (the pull request merged, the test that showed it now passing). The agent saying it is fixed,
+  with no [T] segment in its turn, leaves it "open". A problem shown not to have been one (a misreading, a false alarm)
+  is "retracted". A correction or lesson about how to work stays "open": it is what was learned.
+- When the owner puts a task off ("hold off on publishing for now", "that can wait until next month", "not yet"),
+  update it to "deferred"; when the owner takes it up again ("go ahead and publish now"), back to "outstanding". Only
+  the owner's [O] words defer a task or take one up again; the agent leaving something for later doesn't. If the
+  owner's words are also a decision ("defer publishing"), file the decision and update the task. Settled items can
   be reopened: a question answered before that the owner raises again is "needs_revisiting"; a task marked completed
   whose result the owner rejects ("that's not what I wanted") is "outstanding" again; a fact shown false is
   "retracted", and one that was true but no longer is ("we moved off Node 18") is "outdated". Give the id exactly as

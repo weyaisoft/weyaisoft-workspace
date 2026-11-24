@@ -267,6 +267,26 @@ describe("what a run is, covers, and where it ran", () => {
     expect(folderOf("npm test", here, 0)).toBe(here);
   });
 
+  // Found by the audit of 2026-11-24: `cd /d/Projects/...` (Git Bash's spelling of D:\Projects) was recorded as
+  // D:\d\Projects\..., a folder that doesn't exist, for 36 of the day's test runs, which were then ignored.
+  it("reads Git Bash's drive paths (/d/...) on Windows as the drive's folder", () => {
+    const win = folderOf("cd /d/Projects/x && npm test", "C:\\w", 1, "win32");
+    expect(win.replace(/\\/g, "/")).toMatch(/^D:\/Projects\/x$/i);
+    expect(folderOf("cd /c/Users/me/repo; npx vitest run", "D:\\w", 1, "win32").replace(/\\/g, "/")).toMatch(/^C:\/Users\/me\/repo$/i);
+    // Not on other systems, and not a longer first name.
+    expect(folderOf("cd /data/x && npm test", "/home/me", 1, "linux")).toBe("/data/x");
+    expect(folderOf("cd /d/x && npm test", "/home/me", 1, "linux")).toBe("/d/x");
+  });
+
+  it("finds a test run inside a loop or a condition", () => {
+    const c = ev();
+    expect(kindOf(c, "for i in 1 2 3; do npx vitest run packages/core/test/evidence.test.ts; done")).toBe("test");
+    expect(kindOf(c, "if true; then npm test; fi")).toBe("test");
+    expect(kindOf(c, "while true; do\n  npm test\ndone")).toBe("test");
+    expect(kindOf(c, "echo do npm test")).toBeNull();
+    expect(kindOf(c, "for f in a b; do npm run build; done")).toBe("build");
+  });
+
   it("reads a missing runner on Windows as never run, and a chained command's traceback after a pass as not the tests'", () => {
     const c = ev();
     expect(outcomeOf(c, "pytest -q", "'pytest' is not recognized as an internal or external command,\noperable program or batch file.", false).outcome).toBe("not_run");
@@ -275,6 +295,25 @@ describe("what a run is, covers, and where it ran", () => {
     expect(outcomeOf(c, "pytest -q && python stop.py", "1 failed, 7 passed in 0.1s\nnpm ERR! code 1", false).outcome).toBe("failed");
     // The runner's own npm error with nothing after the runner is the tests' failure.
     expect(outcomeOf(c, "npm test", "npm ERR! Test failed.", false).outcome).toBe("failed");
+  });
+
+  // Found by the audit of 2026-11-24 (05:02:56): `npm run build >/dev/null 2>&1; echo build $?` printed `build 0`, yet
+  // the build was "couldn't be read": the `;` hides the runner's exit status from the hook, but the echo prints it.
+  it("reads the runner's exit status from an echo of $? right after it", () => {
+    const c = ev();
+    expect(outcomeOf(c, "npm run build >/dev/null 2>&1; echo build $?", "build 0", true)).toMatchObject({ outcome: "passed", line: "build 0" });
+    expect(outcomeOf(c, "cd pkg && npm run build > /dev/null 2>&1; echo \"build exit $?\"", "build exit 2", true).outcome).toBe("failed");
+    expect(outcomeOf(c, "npx vitest run --reporter dot >/dev/null 2>&1\necho tests:$?", "tests:0", true).outcome).toBe("passed");
+    // Not when another command ran between them: its $? isn't the runner's.
+    expect(outcomeOf(c, "npm run build >/dev/null 2>&1; ls dist; echo build $?", "index.js\nbuild 0", true).outcome).toBe("unknown");
+    // Not when the printed line isn't there.
+    expect(outcomeOf(c, "npm run build >/dev/null 2>&1; echo build $?", "", true).outcome).toBe("unknown");
+  });
+
+  it("reads Sieve's own checks' summary lines", () => {
+    const c = ev();
+    expect(outcomeOf(c, "node packages/cli/dist/sieve.js check 2>&1 | tail -3", "sieve check: every file is valid (layers: core, repo).", true).outcome).toBe("passed");
+    expect(outcomeOf(c, "node packages/cli/dist/sieve.js check --records --pr 12 | tail -2", "Records of pull request 12: clean. 3 committed changes, 3 with a reason", true).outcome).toBe("passed");
   });
 
   it("knows a project's checks, and that a runner asked for help runs nothing", () => {

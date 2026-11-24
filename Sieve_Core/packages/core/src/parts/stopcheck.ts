@@ -265,6 +265,7 @@ function fileProblem(root: string, session: string, now: string, text: string): 
   const path = join(root, "buckets", "problems_corrections.json");
   const items = loadBucket(root, "problems_corrections");
   const id = `p-${createHash("sha1").update(`${text}\n${session}\n${now}`).digest("hex").slice(0, 8)}`;
-  const item: BucketItem = { id, text, status: "", source: { session, role: "sieve", at: now }, history: [{ at: now, status: "", session }] };
+  // Open until a reading pass settles it (problems' statuses, 2026-11-24).
+  const item: BucketItem = { id, text, status: "open", source: { session, role: "sieve", at: now }, history: [{ at: now, status: "open", session }] };
   save(path, { items: [...items, item] });
 }
