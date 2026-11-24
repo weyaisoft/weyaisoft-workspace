@@ -10268,7 +10268,7 @@
   },
   {
    "id": "agent_prompt",
-   "purpose": "Builds one turn's request to the model in the Anthropic Messages API's shape from the agent's own capsules, read afresh from the store: the Skills group's text as its instructions, the Tools group's scripts as its tools (each tool's name, intent, description and input ports), and the conversation so far with the person's new words. Run by the app for a script in an Agent group; gives back the request's body, the conversation with the new words and the chat to show.",
+   "purpose": "Builds one turn's request to the model, in the Messages API's shape, from the agent's own capsules read afresh: its Skills group's text as instructions, its Tools group's scripts as tools, and the conversation so far with the person's new words. The app runs it for a script in an Agent group.",
    "handler": "change",
    "ports": [
     {
@@ -10395,7 +10395,7 @@
   },
   {
    "id": "agent_reply",
-   "purpose": "Reads the model's answer to a turn: adds it to the conversation and runs each tool it asks for by running that tool's script from the Agent's Tools group, as the agent tool does, so each change is a checked change set listed in History; the tools' results join the conversation. Run by the app for a script in an Agent group; gives back the conversation, the chat and the log to show, and whether the agent is done.",
+   "purpose": "Reads the model's answer to a turn into the conversation and runs each tool it asks for by running that tool's script from the Agent's Tools group, each change a checked change set listed in History. The app runs it for a script in an Agent group; it gives the conversation, chat, log and whether the agent is done.",
    "handler": "change",
    "ports": [
     {
