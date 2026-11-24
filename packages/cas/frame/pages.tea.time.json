@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.tea.time.title",
+    "help_key": "cas.pages.tea.time.help",
     "intent": "Set the time left beside its words.",
     "description": "A plain group: the large countdown, then the words saying what it counts."
   },

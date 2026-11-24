@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.tea.steep_card.title",
+    "help_key": "cas.pages.tea.steep_card.help",
     "intent": "Hold the countdown and its controls in one large card.",
     "description": "The steep card: the time left, then Steep for a minute and the pots made."
   },

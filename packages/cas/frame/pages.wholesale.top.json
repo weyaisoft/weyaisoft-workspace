@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.wholesale.top.title",
+    "help_key": "cas.pages.wholesale.top.help",
     "intent": "Put the month's summary beside the revenue chart.",
     "description": "A plain group of two columns: the summary card and the revenue chart."
   },

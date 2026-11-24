@@ -11,7 +11,8 @@
     "id": "capsuleer"
   },
   "text": {
-    "title_key": "expenses.header.how.title"
+    "title_key": "expenses.header.how.title",
+    "help_key": "expenses.header.how.help"
   },
   "home": {
     "capsule": "expenses.header",
