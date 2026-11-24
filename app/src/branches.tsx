@@ -2,8 +2,9 @@
 // REQ-0015: the branches of the world, at the top of History (src/history.tsx), so the Agent's chat, which holds a History,
 // shows the agent's branch with Promote and Discard. Each open branch is one row: whose it is, how many changes it holds
 // and the revision it began at, then what it changes as a diff against the shared world now (the store's branch_diff:
-// capsules made, changed and deleted, stored values and text), or why it can't be promoted as it stands (a conflict names
-// the capsules). Show draws the whole app on that branch, as it would look, and the person can work on it there (the app
+// capsules made, changed and deleted, stored values, themes, types, the person's own state, lasting values and text), or
+// why it can't be promoted as it stands (a conflict names the capsules). What the diff withholds (a step only a CAS release
+// makes, someone else's own values, a kind of change it can't show) is said as why, and Promote isn't offered (issue 1056). Show draws the whole app on that branch, as it would look, and the person can work on it there (the app
 // saves every change on it); Back to the shared world draws the shared world again. Promote applies the branch to the
 // shared world, each change a revision listed below it in History and undoable there; Discard drops it. Both are the
 // store's checked operations: a refusal shows its reasons on the row and nothing is written. New branch opens one of the
@@ -40,8 +41,20 @@ export function diffLines(diff: BranchDiff, word?: Word): string[] {
     ...diff.values.map(v => saidIn(word, `cas.branch.diff.value.${v.change}`, { setting: v.setting, capsule: named(v.title, v.capsule),
       value: v.secret ? saidIn(word, 'cas.branch.diff.secret') : shortValue(v.value) })),
     ...(diff.themes ?? []).map(t => saidIn(word, `cas.branch.diff.theme.${t.change}`, { theme: named(t.title, t.id) })),
+    ...(diff.types ?? []).map(t => saidIn(word, `cas.branch.diff.type.${t.change}`, { type: named(t.title, t.id), version: t.version })),
+    ...(diff.state ?? []).map(s => saidIn(word, `cas.branch.diff.state.${s.change}`, { field: s.field, capsule: named(s.title, s.capsule),
+      value: s.secret ? saidIn(word, 'cas.branch.diff.secret') : shortValue(s.value) })),
+    ...(diff.lasting ?? []).map(l => saidIn(word, `cas.branch.diff.lasting.${l.change}`, { variable: named(l.title, l.variable),
+      whose: saidIn(word, l.scope === 'world' ? 'cas.branch.diff.lasting.world' : 'cas.branch.diff.lasting.person'),
+      value: l.secret ? saidIn(word, 'cas.branch.diff.secret') : shortValue(l.value) })),
     ...diff.text.map(t => saidIn(word, `cas.branch.diff.text.${t.change}`, { key: t.key, value: t.value ?? '' })),
   ]
+}
+/** What a branch's diff withholds, in words: each is why Promote refuses it. */
+export function withheldLines(diff: BranchDiff, word?: Word): string[] {
+  return (diff.withheld ?? []).map(w => saidIn(word, w.reason === 'personal' ? 'cas.branch.withheld.personal'
+    : w.reason === 'release' && (w.kind === 'catalogues' || w.kind === 'schemas') ? `cas.branch.withheld.${w.kind}` : 'cas.branch.withheld.unknown',
+  { n: w.change, kind: w.kind }))
 }
 
 interface Read { key: string; diff?: BranchDiff; error?: string }
@@ -71,8 +84,8 @@ export function Branches({ address, word, locale, revision, refresh }: { address
   const act = async (branch: BranchSummary, action: 'promote' | 'discard') => {
     if (busy.has(branch.id) && !busy.get(branch.id)!.error) return
     // Promote applies what the person was shown: the store refuses a branch that has had more saved on it since.
-    const seen = reads.get(branch.id)?.diff?.branch.changes
-    if (action === 'promote' && seen === undefined) return
+    const shown = reads.get(branch.id)?.diff, seen = shown?.branch.changes
+    if (action === 'promote' && (seen === undefined || (shown?.withheld?.length ?? 0) > 0)) return
     setBusy(previous => new Map(previous).set(branch.id, {}))
     setOutcome(undefined)
     const name = branchLabel(branch, word)
@@ -110,7 +123,7 @@ export function Branches({ address, word, locale, revision, refresh }: { address
       {list.map(branch => {
         const name = branchLabel(branch, word), read = reads.get(branch.id), state = busy.get(branch.id)
         const shown = view.shown === branch.id, refused = read?.diff?.refused ?? undefined
-        const lines = read?.diff ? diffLines(read.diff, word) : []
+        const lines = read?.diff ? diffLines(read.diff, word) : [], withheld = read?.diff ? withheldLines(read.diff, word) : []
         return <li key={branch.id} className="branch-entry" data-branch={branch.id} aria-current={shown ? 'true' : undefined}>
           <div className="branch-line">
             <span className="branch-name">{name}</span>
@@ -122,7 +135,7 @@ export function Branches({ address, word, locale, revision, refresh }: { address
                 ? <button type="button" className="reset-link" data-focus-stop="" onClick={() => view.show(undefined)}>{saidIn(word, 'cas.branch.back')}</button>
                 : <button type="button" className="reset-link" data-focus-stop="" aria-label={saidIn(word, 'cas.branch.show.label', { branch: name })}
                   onClick={() => view.show(branch.id)}>{saidIn(word, 'cas.branch.show')}</button>}
-              <button type="button" className="history-undo branch-promote" data-focus-stop="" disabled={branch.changes === 0 || !read?.diff || refused !== undefined}
+              <button type="button" className="history-undo branch-promote" data-focus-stop="" disabled={branch.changes === 0 || !read?.diff || refused !== undefined || withheld.length > 0}
                 aria-label={saidIn(word, 'cas.branch.promote.label', { branch: name })} aria-busy={!!state && state.error === undefined}
                 onClick={() => { void act(branch, 'promote') }}>{saidIn(word, 'cas.branch.promote')}</button>
               <button type="button" className="history-undo" data-focus-stop="" aria-label={saidIn(word, 'cas.branch.discard.label', { branch: name })}
@@ -134,6 +147,7 @@ export function Branches({ address, word, locale, revision, refresh }: { address
           {read?.diff && !refused && (lines.length
             ? <ul className="branch-diff" aria-label={saidIn(word, 'cas.branch.diff.label', { branch: name })}>{lines.map((line, n) => <li key={n}>{line}</li>)}</ul>
             : <p className="history-note">{saidIn(word, 'cas.branch.diff.empty')}</p>)}
+          {withheld.map((line, n) => <p key={`withheld-${n}`} className="history-refusal" role="alert">{line}</p>)}
           {refused !== undefined && <p className="history-refusal" role="alert">{saidIn(word, 'cas.branch.refused', { reason: refusalWords(refused) })}</p>}
           {state?.error !== undefined && <p className="history-refusal" role="alert">{saidIn(word, 'cas.branch.failed', { reason: state.error })}</p>}
         </li>

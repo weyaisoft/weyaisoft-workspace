@@ -1209,3 +1209,11 @@ failures:
     status: closed
     fix: 'PR 1055: the five messages say their words from the text catalogue (cas.agent.reason.*), with their fills'
     test: {file: app/src/no-english.test.ts, name: 'no English words in app code outside tests (BRN-0124)'}
+  - id: FAIL-0152
+    date: '2026-11-24'
+    kind: platform_code
+    what_failed: 'REQ-0015 (issue #1056): a branch''s diff listed capsules, stored values, themes and text, but Promote also applied the types, setting catalogue steps, schema moves, person state and lasting values its change sets carried, and another person''s personal values, none of them listed; and a value made confidential only in the branch''s world wasn''t hidden, as the replayed copy held no image.'
+    concerns: {code: crates/capsule-store/src/branch.rs}
+    status: closed
+    fix: 'PR 1059: BRANCH_WRITES names how each kind of write the change-set schema carries is shown; the diff lists types, the reader''s own person state and lasting values, and withholds release steps, another person''s own values and any kind it doesn''t name, which promote refuses; hidden values read the branch''s own emitted image and secret capsules'
+    test: {file: crates/capsule-store/tests/branches.rs, name: each_kind_of_write_is_listed_in_the_diff_or_refused_at_promote}
