@@ -16,7 +16,7 @@ import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { loadRuntime, type LiveReply, type Runtime } from '../src/runtime'
-import { StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { readWorld, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
 import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { call, Refused, secretState, setSecret, WITHHELD, type Options, type Vault } from '../outside-calls'
 import { api } from './_generated/api'
@@ -253,6 +253,26 @@ test('a refused call and a failed one come back as errors the script catches, an
   expect(leaks(JSON.stringify(ended))).toBe(false)
   expect(leaks(await storeDump(world.t))).toBe(false)
   session.close()
+})
+
+test('a second secret capsule naming the same handle can neither set nor use the first one\'s value', async () => {
+  // Another script's secret, copied from the first with its own id but the first's handle, its own users and title.
+  const world = await built()
+  const other = await runTool(world.store, { ...OPTIONS, runtime }, 'add_script', { name: 'Other', intent: 'Another script.',
+    description: 'Another script with a secret of its own.', attach_to: 'blank.first', steps: [] })
+  const otherScript = JSON.parse(other.content[0].text).script
+  const twinId = `${otherScript}.twin`
+  const now = await readWorld(world.store)
+  const original = now.capsules.get(world.secret)!
+  const base = now.revision
+  await world.store.mutation('apply_change_set', { name: 'twin', change_set: JSON.stringify({ schema: 'capsuleer/change-set@1', id: 'twin',
+    made_by: { kind: 'person', id: 'mia' }, intent: 'Add a twin secret', base_world_revision: base, check_only: false, delete: [], text: {}, state: [],
+    put: [{ capsule: { ...original, id: twinId, revision: 1, home: { capsule: otherScript, host: 'steps' },
+      logic: { op: { ...original.logic.op, users: [{ kind: 'person', id: 'mia' }] } } }, replaces_revision: null }] }) })
+  const { options } = handler(world, echo)
+  await setSecret(options, 'owner', world.secret, 1, VALUE).catch(() => {})
+  await expect(secretState(options, 'mia', twinId)).rejects.toThrow(/same key store handle/)
+  await expect(setSecret(options, 'mia', twinId, 1, 'made-up-replacement')).rejects.toThrow(/same key store handle/)
 })
 
 test('the leak checks catch the value wherever it is planted', async () => {

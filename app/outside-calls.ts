@@ -67,6 +67,11 @@ async function secretOf(store: Store, capsule: string): Promise<SecretCapsule> {
   const declared = image?.capsules?.[capsule]?.declaration
   const op = declared?.logic?.op
   if (!declared || op?.name !== 'secret') throw new Refused(`${capsule} isn't a secret capsule in this world.`, 400)
+  // The vault keeps a value by handle, which a capsule's author picks: a second secret capsule naming the same handle would
+  // reach the first's value under its own title, users and effects, so a handle two secret capsules share is refused.
+  const twin = Object.entries(image.capsules as Record<string, Json>).find(([id, c]) => id !== capsule
+    && c?.declaration?.logic?.op?.name === 'secret' && c.declaration.logic.op.handle === op.handle)
+  if (twin) throw new Refused(`${capsule} and ${twin[0]} name the same key store handle, so neither may be set or used.`, 409)
   const title = image?.text?.['en-GB']?.[declared.text?.title_key]?.text ?? capsule
   return { capsule, revision: declared.revision, handle: op.handle, users: op.users ?? [], effects: op.effects ?? [], title }
 }
