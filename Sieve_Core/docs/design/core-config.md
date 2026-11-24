@@ -211,7 +211,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     its description. Test code's score is multiplied by
     `meaning.test_weight` (0.5: the reference's C10 named a test as the work), and a definition's (a unit of
     `meaning.definition_kinds`: a type, an interface, a constant) by `meaning.definition_weight` (0.5), so the function
-    that does the work ranks first. A change or an item lists the code it links to best first for the question (then
+    that does the work ranks first; the search's own code (the pattern `meaning.own_code`: this extension's source and
+    the script that scores it) by `meaning.own_weight` (0.5), since searching code for questions is what it is about
+    and it holds the words every question about code shares. A change or an item lists the code it links to best first for the question (then
     the other units, then a whole file or gone code). Every result says `guess: true`. Code comes first:
     `meaning.candidates` (15) units, then the changes, decisions and commits, then the rest of the code.
     `sieve find "<question>" [--all]` prints the code (each unit with its first line, description and other names)

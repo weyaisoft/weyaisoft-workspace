@@ -8,14 +8,15 @@
  *   carrying the units it touched;
  * - linked commit: its subject and files.
  *
- * Test code ranks lower (`meaning.test_weight`): the reference's C10 named a test as where the work lives. Every result
- * is a pointer marked as a guess (`guess: true`), never an answer or a link: SemAtlas's own ranking put the right unit
+ * Test code ranks lower (`meaning.test_weight`): the reference's C10 named a test as where the work lives. So does the
+ * search's own code (the pattern meaning.own_code, `meaning.own_weight`): it holds the words every question about code
+ * shares. Every result is a pointer marked as a guess (`guess: true`), never an answer or a link: SemAtlas's own ranking put the right unit
  * first for only 3 of 11 questions (in the top five for 9), and word search can't reach every question. An empty
  * result means unknown, never "nothing governs".
  */
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Config } from "../../config.js";
+import { pattern, type Config } from "../../config.js";
 import { codeFor, type Entry } from "../../atlas/index.js";
 import { liveLinks } from "../../parts/atlas.js";
 import { readChanges, readLinks } from "../../parts/changes.js";
@@ -56,7 +57,10 @@ interface Doc {
   stems: string[];
   /** A unit's words in fields (name, path and description; code), scored apart (`meaning.fields`). */
   fields?: string[][];
-  /** What the document's score is multiplied by: test_weight for test code, definition_weight for a definition. */
+  /**
+   * What the document's score is multiplied by: test_weight for test code, definition_weight for a definition,
+   * own_weight for the search's own code.
+   */
   weight: number;
   /** A unit's ids, old and new: how a change's or an item's links find the unit's own score. */
   ids?: string[];
@@ -75,6 +79,7 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
   const store = loadStore(root);
   const s = settings(c);
   const defines = new Set(s.definition_kinds);
+  const own = pattern(c, "meaning.own_code");
   const docs: Doc[] = [];
   for (const file of currentUnits(c, project, root).files) {
     const lines = file.text.replace(/\r\n?/g, "\n").split("\n");
@@ -86,7 +91,7 @@ function unitDocs(c: Config, root: string, project: string): Doc[] {
       docs.push({
         stems: [...said, ...body],
         ...(s.fields ? { fields: [said, body] } : {}),
-        weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1),
+        weight: (u.test ? s.test_weight : 1) * (defines.has(u.kind) ? s.definition_weight : 1) * (own.test(file.path) ? s.own_weight : 1),
         ids: u.ids,
         code,
         result: {
