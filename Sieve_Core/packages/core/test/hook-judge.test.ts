@@ -121,8 +121,9 @@ describe("the read-back with the judge", () => {
     expect(context(second)).toContain("Read-back:");
   });
 
+  // On by default in the core (owner, 2026-11-23, read-back item 3); a layer can switch it off.
   it("calls no model while the judge is switched off", async () => {
-    layer({}, { judge: { model: "a", effort: null } });
+    layer({ readback: { judge: false } }, { judge: { model: "a", effort: null } });
     agentSaid(QUESTIONS);
     const out = await say("yes go ahead", proxy({ a: "other" }));
     expect(asked).toEqual([]);

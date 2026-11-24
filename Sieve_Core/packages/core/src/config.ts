@@ -38,6 +38,14 @@ export interface ReadOnlyList {
   gh?: string[];
   must_pass: string[];
   must_hold: string[];
+  /**
+   * Test runs ("npm test"): the hold lets them through while a read-back waits, unless one since it began changed files
+   * (readback.onTool); they still count as changes for the change record. Each is the command's opening words.
+   */
+  test_runs?: string[];
+  /** Commands the hold lets through as test runs, and commands it still holds. */
+  tests_pass?: string[];
+  tests_hold?: string[];
 }
 
 /** PowerShell commands that only look: cmdlets with these verbs, and these commands and keywords. */

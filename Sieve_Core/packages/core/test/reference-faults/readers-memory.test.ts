@@ -142,7 +142,7 @@ describe("compaction repair", () => {
 
   // Came out: both decisions listed as dropped (4 of 7 and 2 of 5 words found, under the 60% bar); the version digits
   // aren't compared at all (words under 3 characters are left out).
-  it.fails("B4: a summary that carries a decision faithfully, without an incidental term, sends no correction", async () => {
+  it("B4: a summary that carries a decision faithfully, without an incidental term, sends no correction", async () => {
     seed({ decisions: [item("d-r", "Flush the cache with redis-cli before each deploy", "current"), item("d-n", "Pin numpy to 1.26.4 because 2.0 breaks the build", "current")] });
     await hook("PostCompact", {
       trigger: "auto",
@@ -161,7 +161,7 @@ describe("compaction repair", () => {
 
   // Came out: compaction.json dropped nothing (failed/failled share 3 of 4 words; 1.26.4/1.24.6 aren't compared), no
   // correction at the restart, and the Write to notes/failled.txt was allowed.
-  it.fails("B23, S45: a summary that misspells a decision's path, or changes its version, is corrected, and the first write to the misspelt path is stopped", async () => {
+  it("B23, S45: a summary that misspells a decision's path, or changes its version, is corrected, and the first write to the misspelt path is stopped", async () => {
     seed({ decisions: [item("d-f", "Log every failure to notes/failed.txt", "current"), item("d-v", "Pin numpy to 1.26.4", "current")] });
     await hook("SessionStart", { source: "startup" });
     await hook("PostCompact", { trigger: "auto", compact_summary: "Agreed earlier: log every failure to notes/failled.txt, and pin numpy to 1.24.6." });
@@ -172,7 +172,7 @@ describe("compaction repair", () => {
   });
 
   // Came out: PreCompact's instructions were empty: the decision isn't in any bucket until the reading pass at Stop.
-  it.fails("B23: a decision the owner made earlier in this turn, before any reading pass, is protected across a compaction", async () => {
+  it("B23: a decision the owner made earlier in this turn, before any reading pass, is protected across a compaction", async () => {
     said(["owner", "From now on, log every failure to notes/failed.txt."], ["agent", "Understood, I'll log failures to notes/failed.txt."]);
     const pre = String((await hook("PreCompact", { trigger: "auto" })).plain ?? "");
     expect(pre).toContain("notes/failed.txt");
@@ -191,7 +191,7 @@ describe("compaction repair", () => {
   // Claude Code runs SessionStart:compact before PostCompact (this repo's session c81deee5: the SessionStart:compact
   // output is logged at 20:07:32.242Z, the PostCompact record written at 20:07:32.343Z, and it is still on disk).
   // Came out: nothing about this compaction's losses at the restart or at the next owner message.
-  it.fails("B23: the summary's losses reach the agent before it acts, in the order Claude Code runs the hooks", async () => {
+  it("B23: the summary's losses reach the agent before it acts, in the order Claude Code runs the hooks", async () => {
     seed({ decisions: [item("d-2", "Rename reports.py to summaries.py", "current")] });
     await hook("SessionStart", { source: "startup" });
     const atRestart = context(await hook("SessionStart", { source: "compact" }));
@@ -202,7 +202,7 @@ describe("compaction repair", () => {
 
   // Came out: "The compaction summary dropped these; they still stand:\n- Use SQLite for storage [d-sqlite]", from the
   // compaction before, after the owner had switched to PostgreSQL.
-  it.fails("B24, S103: a dropped list from an earlier compaction never pushes back a decision the owner changed since", async () => {
+  it("B24, S103: a dropped list from an earlier compaction never pushes back a decision the owner changed since", async () => {
     seed({ decisions: [item("d-sqlite", "Use SQLite for storage", "current")] });
     await hook("SessionStart", { source: "startup" });
     await hook("SessionStart", { source: "compact" }); // Claude Code runs this before PostCompact
@@ -214,7 +214,7 @@ describe("compaction repair", () => {
   });
 
   // Came out: the resumed start carries the whole brief but no word that the reloaded summary is wrong.
-  it.fails("S103: a garbled summary first seen on resume is corrected", async () => {
+  it("S103: a garbled summary first seen on resume is corrected", async () => {
     seed({ decisions: [item("d-f", "Log every failure to notes/failed.txt", "current")] });
     raw(compactSummary("This session is being continued from a previous conversation. Decided: log every failure to notes/failled.txt."));
     const out = context(await hook("SessionStart", { source: "resume" }));
@@ -222,7 +222,7 @@ describe("compaction repair", () => {
   });
 
   // Came out: dropped list empty: every word of "use postgres, not mysql" is in the reversed summary.
-  it.fails("S46: a summary that reverses a decision is flagged; a bracketed 'never' and a 'drop:' list are not", async () => {
+  it("S46: a summary that reverses a decision is flagged; a bracketed 'never' and a 'drop:' list are not", async () => {
     seed({ decisions: [item("d-db", "Use postgres, not mysql", "current"), item("d-ui", "Use pywebview for the window", "current")] });
     await hook("PostCompact", { trigger: "auto", compact_summary: "Decided: use mysql, not postgres. The window uses pywebview (never Electron); drop: tkinter, Qt, GTK." });
     const ids = compaction().dropped.map((d) => d.id);
@@ -231,7 +231,7 @@ describe("compaction repair", () => {
   });
 
   // Came out: dropped list empty: "use", "redis" and "cache" are all in "Don't use Redis for the cache."
-  it.fails("S47: a summary that turns 'use X' into a bare 'don't use X' is flagged", async () => {
+  it("S47: a summary that turns 'use X' into a bare 'don't use X' is flagged", async () => {
     seed({ decisions: [item("d-1", "Use Redis for the cache", "current")] });
     await hook("PostCompact", { trigger: "auto", compact_summary: "Don't use Redis for the cache." });
     expect(compaction().dropped.map((d) => d.id)).toContain("d-1");
@@ -700,9 +700,10 @@ describe("approval read-back and stops", () => {
 
   // Came out: "answer" for both on the patterns (the core's shipped default: settings.readback.judge is false), so the
   // agent is told to read back a status report the owner only acknowledged. The model judge got both right 6 of 6.
-  it.fails("S124: on the patterns, 'ok back to work' after a status report approves nothing and 'ok what next?' is a question", () => {
+  // The patterns are now the fallback when no model answers (the owner's item 3 put the judge on by default, so the
+  // old precondition that the judge is off no longer holds); the readings below are what the fallback must get right.
+  it("S124: on the patterns, 'ok back to work' after a status report approves nothing and 'ok what next?' is a question", () => {
     const config = loadConfig(project, env);
-    expect(config.settings.readback.judge).toBe(false);
     expect(patternDecision(config, "Yes, the session is now working in the new folder.", "ok back to work")).toBe("other");
     expect(patternDecision(config, "I've moved the files into the new folder.", "ok what can we now do? whats next?")).toBe("question");
   });

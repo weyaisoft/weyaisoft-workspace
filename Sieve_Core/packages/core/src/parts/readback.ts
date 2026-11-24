@@ -5,23 +5,150 @@
  * Anything other than a plain yes asks for it again. The patterns and the read-only list are in rules.json, each with
  * the examples it must keep to.
  */
+import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config, type ReadOnlyList, type ReadOnlyPowerShellList } from "../config.js";
+import { itemId } from "../ids.js";
 import type { Decision } from "../judge.js";
 import { load, save } from "../state.js";
 
+/**
+ * A read-back the owner confirmed. Its items stay approved until they are replaced by a later confirmed read-back, or
+ * the owner withdraws them (owner, 2026-11-23: a question after a confirmed plan had ended it, and every commit naming
+ * "item 5" was refused though the work was item 5). An owner's question, thanks or other message doesn't end them, and
+ * several confirmed read-backs can be open at once.
+ */
+export interface Confirmed {
+  readback: string;
+  owner: string;
+  at: string;
+  /**
+   * When it stopped approving anything, with `ended_why`. Records made until 2026-11-23 carry an `ended` with no
+   * `ended_why`: stamped when the owner sent any other message, the rule the owner overruled; such a read-back is open.
+   */
+  ended?: string;
+  ended_why?: "replaced" | "withdrawn";
+  /** The confirmed read-back (its `at`) that replaced it. */
+  replaced_by?: string;
+  /** Items the owner withdrew from it, and when. */
+  withdrawn?: { number: number; at: string }[];
+}
+
 export interface ReadbackState {
   pending: { owner: string; at: string } | null;
+  confirmed: Confirmed[];
   /**
-   * `ended`: when the owner moved on from it (a message that was neither a yes nor a go-ahead): from then on it binds
-   * no change to its items (found live, 2026-11-23: a morning's read-back bound the afternoon's unrelated work).
+   * The owner's latest new request (a message that asks for something new: not a yes, a question, thanks or a
+   * carry-on). A change made after it is tied to an item of an earlier read-back only by a commit naming the item,
+   * not by the agent's words before the change (the reference's L38: edits for a new request were given to the
+   * older open item the agent named).
    */
-  confirmed: { readback: string; owner: string; at: string; ended?: string }[];
+  request?: { owner: string; at: string };
 }
 
 /** A confirmed read-back item's lasting id (ids.ts). */
 export { itemId } from "../ids.js";
+
+/** An approved item: its number and words, and the item it is a step of (readback.item_parent), when it says so. */
+export interface Approved {
+  number: number;
+  text: string;
+  parent?: number;
+}
+
+/** The items a read-back approves: its numbered lines, less those it marks still open, with number and text. */
+export function approvedList(config: Config, readback: string): Approved[] {
+  const item = pattern(config, "readback.item");
+  const open = pattern(config, "readback.item_open");
+  const parent = pattern(config, "readback.item_parent");
+  // Only the reply's last read-back: a reply may hold an earlier one, or numbered lists, above the one confirmed.
+  const list: Approved[] = lastReadback(config, readback)
+    .split("\n")
+    .filter((line) => item.test(line) && !open.test(line))
+    .map((line) => {
+      const text = line
+        .replace(/^[ \t>*_]*\d+[.)]\s+/, "")
+        .replace(/\*\*|__/g, "")
+        .trim();
+      const of = Number(parent.exec(text)?.slice(1).find(Boolean));
+      return { number: Number(/\d+/.exec(line)?.[0]), text, ...(of ? { parent: of } : {}) };
+    });
+  // A parent is another item of the same read-back; anything else names none.
+  for (const i of list) if (i.parent !== undefined && (i.parent === i.number || !list.some((p) => p.number === i.parent))) delete i.parent;
+  return list;
+}
+
+/** Whether a confirmed read-back still approves its items at `asOf` (now when absent). */
+export function isOpen(r: Confirmed, asOf?: string): boolean {
+  if (asOf && r.at > asOf) return false;
+  return !(r.ended && r.ended_why && (!asOf || r.ended <= asOf));
+}
+
+/** A confirmed read-back's items still approved at `asOf`: its items less those the owner withdrew by then. */
+export function openItems(config: Config, r: Confirmed, asOf?: string): Approved[] {
+  const gone = new Set((r.withdrawn ?? []).filter((w) => !asOf || w.at <= asOf).map((w) => w.number));
+  return approvedList(config, r.readback).filter((i) => !gone.has(i.number));
+}
+
+/** An item a text names, resolved to the confirmed read-back it is in. */
+export interface NamedItem extends Approved {
+  id: string;
+  readback_at: string;
+}
+
+export interface Resolved {
+  items: NamedItem[];
+  /** Numbers no open read-back approves. */
+  stray: number[];
+  /** Numbers only read-backs confirmed before `since` approve (the owner made a new request after them). */
+  older: { number: number; readback_at: string }[];
+  /** How an ambiguous number was settled, for the record. */
+  notes: string[];
+}
+
+/**
+ * The approved items a text names by number ("item 5") or by lasting id (r-...), among the session's open confirmed
+ * read-backs at `asOf`. A number in several of them is the latest one's, and the record says so (owner, 2026-11-23);
+ * an item's lasting id names exactly one. With `since`, read-backs confirmed before it don't take numbers (they go to
+ * `older`). Each item brings the items it is a step of (readback.item_parent).
+ */
+export function resolveItems(config: Config, folder: string, numbers: number[], ids: string[], options: { asOf?: string; since?: string } = {}): Resolved {
+  const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
+  const session = basename(folder);
+  const open = (state.confirmed ?? []).filter((r) => isOpen(r, options.asOf)).map((r) => ({ r, items: openItems(config, r, options.asOf) }));
+  const out: Resolved = { items: [], stray: [], older: [], notes: [] };
+  const add = (r: Confirmed, i: Approved, list: Approved[], seen = new Set<number>()) => {
+    const id = itemId(session, r.at, i.number);
+    if (!out.items.some((x) => x.id === id)) out.items.push({ ...i, id, readback_at: r.at });
+    const parent = i.parent !== undefined && !seen.has(i.parent) ? list.find((p) => p.number === i.parent) : undefined;
+    if (parent) add(r, parent, list, seen.add(i.number));
+  };
+  const wanted = new Set(ids.map((x) => x.toLowerCase()));
+  for (const { r, items } of open) for (const i of items) if (wanted.has(itemId(session, r.at, i.number))) add(r, i, items);
+  for (const n of numbers) {
+    const having = open.filter((o) => o.items.some((i) => i.number === n));
+    const recent = options.since ? having.filter((o) => o.r.at >= options.since!) : having;
+    const latest = recent.at(-1);
+    if (!latest) {
+      if (having.length) out.older.push({ number: n, readback_at: having.at(-1)!.r.at });
+      else out.stray.push(n);
+      continue;
+    }
+    if (recent.length > 1) out.notes.push(`item ${n} is in ${recent.length} open read-backs; taken from the latest, confirmed ${latest.r.at}`);
+    add(latest.r, latest.items.find((i) => i.number === n)!, latest.items);
+  }
+  return out;
+}
+
+/** Whether a later confirmed read-back replaces an earlier one: it carries every item the earlier still approves, or says it replaces it. */
+function replaces(config: Config, later: Confirmed, earlier: Confirmed): boolean {
+  const words = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const now = new Set(approvedList(config, later.readback).map((i) => words(i.text)));
+  const before = openItems(config, earlier);
+  if (before.length && before.every((i) => now.has(words(i.text)))) return true;
+  return pattern(config, "readback.replaces").test(prose(lastReadback(config, later.readback)));
+}
 
 /** The reply's last read-back, from its "Read-back:" mark on (the whole reply when it has none). */
 export function lastReadback(config: Config, reply: string): string {
@@ -65,15 +192,32 @@ export const STILL_WAITS =
   "The owner asked a question; answer it. The earlier answer still waits for the owner to confirm your read-back, " +
   "so changes stay held until they do.";
 
-/** The owner's message only asks: a question of their own, with nothing in it that answers or chooses. */
+/**
+ * The owner's message only asks: a question of their own, with nothing in it that answers or chooses. An opening
+ * acknowledgement ("ok what's next?") is no answer (the reference's S124).
+ */
 function ownerOnlyAsks(config: Config, prompt: string): boolean {
-  const text = prompt.trim();
+  const text = prompt.trim().replace(pattern(config, "readback.owner_ack"), "");
   return pattern(config, "readback.owner_asks").test(text) && !pattern(config, "readback.owner_answers").test(text);
 }
 
-function plainYes(config: Config, text: string): boolean {
+/** Content words of a text (four letters or more), for telling whether a yes's words are about the read-back. */
+const content = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}_]{4,}/gu) ?? []);
+
+/**
+ * The owner's whole message is a plain yes to the read-back: a yes, with nothing after it, or only words that carry it
+ * on (readback.yes_continues: "go ahead and do it", "wire it in") or that are about the read-back's own items. A yes
+ * followed by a new request ("ok, add retries to fetch()") is not a yes to a read-back about something else (the
+ * reference's S131).
+ */
+function plainYes(config: Config, text: string, readback = ""): boolean {
   const said = text.replace(/\s+/g, " ").trim();
-  return pattern(config, "readback.plain_yes").test(said) && !pattern(config, "readback.not_plain_yes").test(said);
+  const yes = pattern(config, "readback.plain_yes").exec(said);
+  if (!yes || pattern(config, "readback.not_plain_yes").test(said)) return false;
+  const rest = said.slice(yes.index + yes[0].length).replace(/^[\s,.;:!-]+/, "").trim();
+  if (!/[\p{L}\p{N}]/u.test(rest) || pattern(config, "readback.yes_continues").test(rest)) return true;
+  const about = content(lastReadback(config, readback));
+  return [...content(rest)].some((w) => about.has(w));
 }
 
 /** How many numbered items a read-back approves: its numbered lines, less those it marks still open. */
@@ -98,17 +242,64 @@ export function isPending(folder: string): boolean {
  * or none of these. The judge (judge.ts) gives the same four when a model reads it instead.
  */
 export function patternDecision(config: Config, before: string, prompt: string): Decision {
-  if (pattern(config, "readback.mark").test(before) && plainYes(config, prompt)) return "confirm";
+  if (pattern(config, "readback.mark").test(before) && plainYes(config, prompt, before)) return "confirm";
   // The owner asking a question of their own is not an answer, whatever the agent's last reply asked (old fault,
   // 2026-11-20: "whats in claude.md so far?" was read back as an approval).
   if (ownerOnlyAsks(config, prompt)) return "question";
   const said = prompt.replace(/\s+/g, " ").trim();
+  // An owner reporting what they did on their side ("the keys are now in my .env") prompts work, so it is read back
+  // like an answer (the reference's L41, S132: such a statement was "other", and the edits it led to had no reason).
   const answering =
     pattern(config, "readback.mark").test(before) ||
     pattern(config, "readback.asks").test(prose(before)) ||
     pattern(config, "readback.awaits").test(prose(before)) ||
-    pattern(config, "readback.approves").test(said);
+    pattern(config, "readback.approves").test(said) ||
+    pattern(config, "readback.owner_reports").test(said);
   return answering ? "answer" : "other";
+}
+
+/** The item numbers a text names, by each mention in order (changes.item_ref: "item 2", "for 1 and 3", "#4"). */
+export function itemNumbers(config: Config, text: string): number[][] {
+  const ref = pattern(config, "changes.item_ref");
+  const all = new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`);
+  return [...text.matchAll(all)].map((m) => (m[0].match(/\d+/g) ?? []).map(Number));
+}
+
+/** The lasting item ids (r-...) a text names. */
+export function itemIds(text: string): string[] {
+  return [...new Set((text.match(/\br-[0-9a-f]{8}\b/gi) ?? []).map((s) => s.toLowerCase()))];
+}
+
+/** The items of the latest open read-back that a withdrawal names, or all of them ("cancel that"). */
+function withdraw(config: Config, state: ReadbackState, prompt: string, now: string): string {
+  const open = state.confirmed.filter((r) => isOpen(r));
+  const numbers = itemNumbers(config, prompt).flat();
+  if (!open.length) return "";
+  if (!numbers.length) {
+    const last = open.at(-1)!;
+    last.ended = now;
+    last.ended_why = "withdrawn";
+    return `The owner withdrew the read-back they confirmed ${last.at}: its items are no longer approved, and nothing may be tied to them from now on.`;
+  }
+  const done: number[] = [];
+  for (const n of numbers) {
+    const r = open.filter((o) => openItems(config, o).some((i) => i.number === n)).at(-1);
+    if (!r) continue;
+    (r.withdrawn ??= []).push({ number: n, at: now });
+    done.push(n);
+  }
+  return done.length ? `The owner withdrew item${done.length > 1 ? "s" : ""} ${done.join(", ")}: no longer approved, and nothing may be tied to ${done.length > 1 ? "them" : "it"} from now on.` : "";
+}
+
+/** The items' lasting ids, when an item number is in more than one open read-back, so the agent can name the one meant. */
+function idsWhenAmbiguous(config: Config, folder: string, state: ReadbackState, latest: Confirmed): string {
+  const others = state.confirmed.filter((r) => r !== latest && isOpen(r));
+  const mine = openItems(config, latest);
+  const shared = mine.filter((i) => others.some((r) => openItems(config, r).some((o) => o.number === i.number)));
+  if (!shared.length) return "";
+  const session = basename(folder);
+  const list = mine.map((i) => `item ${i.number} = ${itemId(session, latest.at, i.number)}`).join(", ");
+  return ` Another confirmed read-back is still open with the same item numbers: "item N" now means this read-back's item N; to name an item of the other one, use its id. This one's ids: ${list}.`;
 }
 
 /**
@@ -124,37 +315,60 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
   const shown = pattern(config, "readback.mark").test(before);
   let does = decision ?? patternDecision(config, before, prompt);
   // A yes with no read-back to confirm answers whatever was asked; after a read-back, anything but a yes or a
-  // question of the owner's own asks for the read-back again. One exception, from the judge only: a go-ahead on work
-  // the agent reports the owner already confirmed (found live, 2026-11-22: a fourth read-back was asked for), which
-  // needs a read-back confirmed earlier in this session.
-  const goAhead = does === "confirm" && !shown && decision === "confirm" && state.confirmed.length > 0;
-  if (does === "confirm" && !shown && !goAhead) does = "answer";
+  // question of the owner's own asks for the read-back again. The exception is a go-ahead on work already confirmed,
+  // with a confirmed read-back still open (d-956c63e3): from the judge, when the agent reports the work confirmed and
+  // waiting for the word (found live, 2026-11-22: a fourth read-back was asked for); and, whatever the judge or the
+  // patterns said, a message that only says to resume or carry on (readback.resume; found live, 2026-11-23: after the
+  // owner interrupted running work, "continue" was read as an answer and changes were held until a second confirm).
+  const open = state.confirmed.filter((r) => isOpen(r));
+  const resume = !shown && open.length > 0 && pattern(config, "readback.resume").test(prompt.trim());
+  const goAhead = !shown && open.length > 0 && ((does === "confirm" && decision === "confirm") || resume);
+  if (goAhead) {
+    // It carries on the confirmed read-backs as they stand: nothing is added to them, and the agent's words name
+    // their items again, as before any new request the owner made since.
+    const { request: _passed, ...rest } = state;
+    save(file(folder), { ...rest, pending: null });
+    return "The owner gave the go-ahead on work they already confirmed. Do that work now, exactly as it was confirmed; ask for no further read-back. It approves nothing new: anything you proposed since that read-back still needs its own.";
+  }
+  if (does === "confirm" && !shown) does = "answer";
   if (does === "other" && shown) does = "answer";
   if (does === "confirm") {
-    // A go-ahead carries on the read-back already confirmed: its items, not the agent's report, are what it approves.
-    const readback = goAhead ? (state.confirmed.at(-1)?.readback ?? before) : before;
-    state.confirmed.push({ readback, owner: prompt, at: now });
+    const readback = before;
+    const entry: Confirmed = { readback, owner: prompt, at: now };
+    // A read-back whose items this one carries again, or that it says it replaces, is replaced; any other stays open.
+    for (const r of open) {
+      if (!replaces(config, entry, r)) continue;
+      r.ended = now;
+      r.ended_why = "replaced";
+      r.replaced_by = now;
+    }
+    state.confirmed.push(entry);
     save(file(folder), { ...state, pending: null });
-    if (goAhead) return "The owner gave the go-ahead on work they already confirmed. Do that work now, exactly as it was confirmed; ask for no further read-back.";
     const several = approvedItems(config, before) > 1 ? " Several items are approved: when you report, say which item (by its number) each change is for." : "";
-    return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several} If their message also asks something, answer that as well.`;
+    return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several}${idsWhenAmbiguous(config, folder, state, entry)} If their message also asks something, answer that as well.`;
   }
-  // Anything else moves on from the read-back last confirmed: it binds no later change.
-  const last = state.confirmed.at(-1);
-  if (last && !last.ended) {
-    last.ended = now;
-    save(file(folder), state);
+  // Nothing else ends a confirmed read-back, except the owner withdrawing it (owner, 2026-11-23). A withdrawal is read
+  // only when no read-back is shown or waiting: then "cancel that" is about the answer being read back.
+  const said: string[] = [];
+  if (!shown && !state.pending && pattern(config, "readback.owner_withdraws").test(prompt.trim())) {
+    const told = withdraw(config, state, prompt, now);
+    if (told) said.push(told);
   }
+  // A new request from the owner: changes after it are tied to an earlier read-back's items only by a commit.
+  const request = (does === "other" || does === "answer") && !said.length && !pattern(config, "readback.owner_no_request").test(prompt.trim());
+  if (request) state.request = { owner: prompt, at: now };
+  if (request || said.length) save(file(folder), state);
+  const tell = (text: string) => [...said, text].filter(Boolean).join("\n\n");
   // Set aside for work that changes nothing (the judge only): nothing to read back yet, and nothing held.
   if (does === "aside") {
     if (state.pending) save(file(folder), { ...state, pending: null });
-    return "The owner set your proposal aside for now and asked for work that changes nothing: do that. What you proposed is not approved; when you propose it again, write the read-back again.";
+    return tell("The owner set your proposal aside for now and asked for work that changes nothing: do that. What you proposed is not approved; when you propose it again, write the read-back again.");
   }
   // A read-back already waiting stays held while the owner asks.
-  if (does === "question") return state.pending ? STILL_WAITS : "";
-  if (does === "other") {
+  if (does === "question") return tell(state.pending ? STILL_WAITS : "");
+  if (does === "other" || said.length) {
     if (state.pending) save(file(folder), { ...state, pending: null });
-    return "";
+    return tell("");
   }
   save(file(folder), { ...state, pending: { owner: prompt, at: now } });
   return instructions(config);
@@ -173,7 +387,44 @@ export function onTool(config: Config, folder: string, tool: string, input: Reco
   // Notes written into the temp folder, outside the project, change nothing the read-back is about (found live,
   // 2026-11-23: a researcher's scratch notes were held).
   if (project && EDIT_TOOLS.has(tool) && scratchFile(String(input.file_path ?? input.notebook_path ?? ""), project)) return null;
-  return changesFiles(tool, input, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"]) ? HOLD : null;
+  const list = config.rules.lists["readback.read_only"];
+  const ps = config.rules.lists["readback.read_only_powershell"];
+  if (!changesFiles(tool, input, list, ps)) return null;
+  // A test run passes too (owner, 2026-11-23: the hold is on changes; running tests in a way that writes nothing that
+  // is tracked passes), until one run since the read-back began is on record as having changed files: then the runs
+  // here do write, and wait like any change. The change record (changes.ts) still snapshots each run.
+  if (!changesFiles(tool, input, list, ps, true)) {
+    const wrote = sessionLines(folder).find((c) => c.at >= state.pending!.at && (c.files ?? []).length && (c.tool === "Bash" || c.tool === "PowerShell") && testRun(c.tool, c.input ?? "", list, ps));
+    if (!wrote) return null;
+    return `${HOLD}\nTest runs wait too: one since the read-back began changed files (${(wrote.files ?? []).map((f) => f.path).join(", ")}).`;
+  }
+  return HOLD;
+}
+
+/** Whether a shell command only reads and runs tests (readback.read_only's test_runs), with at least one test run. */
+function testRun(tool: string, command: string, list: ReadOnlyList, ps: ReadOnlyPowerShellList): boolean {
+  const input = { command };
+  return changesFiles(tool, input, list, ps) && !changesFiles(tool, input, list, ps, true);
+}
+
+/** The session's change records (changes.jsonl), as far as the hold needs them. */
+function sessionLines(folder: string): { at: string; tool?: string; input?: string; files?: { path: string }[] }[] {
+  let text = "";
+  try {
+    text = readFileSync(join(folder, "changes.jsonl"), "utf8");
+  } catch {
+    return [];
+  }
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .flatMap((l) => {
+      try {
+        return [JSON.parse(l)];
+      } catch {
+        return [];
+      }
+    });
 }
 
 /** A file in the system's temp folder that isn't inside the project. */
@@ -186,11 +437,14 @@ function scratchFile(path: string, project: string): boolean {
   return inside(tmpdir()) && !inside(project);
 }
 
-/** Whether a call can change files. A PowerShell command counts as a change unless `ps` is given and it only reads. */
-export function changesFiles(tool: string, input: Record<string, unknown>, list: ReadOnlyList, ps?: ReadOnlyPowerShellList): boolean {
+/**
+ * Whether a call can change files. A PowerShell command counts as a change unless `ps` is given and it only reads.
+ * With `tests`, a test run (readback.read_only's test_runs) counts as reading, for the hold only.
+ */
+export function changesFiles(tool: string, input: Record<string, unknown>, list: ReadOnlyList, ps?: ReadOnlyPowerShellList, tests = false): boolean {
   if (EDIT_TOOLS.has(tool)) return true;
-  if (tool === "Bash") return !readOnly(String(input.command ?? ""), list);
-  if (tool === "PowerShell") return !ps || !readOnlyPowerShell(String(input.command ?? ""), ps, list);
+  if (tool === "Bash") return !readOnly(String(input.command ?? ""), list, tests);
+  if (tool === "PowerShell") return !ps || !readOnlyPowerShell(String(input.command ?? ""), ps, list, tests);
   return false;
 }
 
@@ -245,10 +499,22 @@ function parse(command: string): string[][] | null {
 
 const SAFE_TARGET = /^(?:\/dev\/(?:null|stdout|stderr)|&\d)$/;
 
-export function readOnly(command: string, list: ReadOnlyList): boolean {
+/** Words of the shell's own that only shape what runs: the command after them is what is checked. */
+const SHELL_OPENERS = new Set(["if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"]);
+const SHELL_CLOSERS = new Set(["fi", "done", "esac", "}"]);
+
+/**
+ * Whether a shell command only reads. With `tests`, a test run (list.test_runs) counts as reading too: the hold lets
+ * it through (onTool), while the change record still treats it as a change.
+ */
+export function readOnly(command: string, list: ReadOnlyList, tests = false): boolean {
   const segments = parse(command);
   if (segments === null) return false;
   for (let words of segments) {
+    // A loop or a condition (found live, 2026-11-23: `for f in */x.json; do grep -c ... "$f"; done` was held): its
+    // keywords run nothing, `for x in ...` only names the words, and the commands inside are checked as any other.
+    while (words.length && SHELL_OPENERS.has(words[0] as string)) words = words.slice(1);
+    if (words[0] === "for" && words[2] === "in") continue;
     // redirections: only into /dev/null or another stream
     for (let i = 0; i < words.length; i++) {
       const redirect = /^(\d*|&)>>?(.*)$/.exec(words[i] as string);
@@ -257,17 +523,24 @@ export function readOnly(command: string, list: ReadOnlyList): boolean {
       if (!SAFE_TARGET.test(target)) return false;
     }
     words = words.filter((w, i) => !/^(\d*|&)>>?/.test(w) && !(i > 0 && /^(\d*|&)>>?$/.test(words[i - 1] as string)));
-    words = words.filter((w) => !/^</.test(w));
+    // input redirections, with the file a lone "<" reads from (`done < list.txt`)
+    words = words.filter((w, i) => !/^</.test(w) && !(i > 0 && /^<+$/.test(words[i - 1] as string)));
+    if (words.length === 1 && SHELL_CLOSERS.has(words[0] as string)) continue;
     while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0] as string)) words = words.slice(1);
     const [program, ...args] = words;
     if (!program) continue;
+    if (tests && (list.test_runs ?? []).some((t) => startsWith(words, t))) continue;
     if (program === "git") {
       if (!gitReadOnly(args, list)) return false;
     } else if (program === "ssh") {
       // The command run on the other machine is checked by the same rules (found live, 2026-11-23: reading the
       // reference repository over ssh was held). No command (a login), background, forwarding or control: held.
       const remote = sshCommand(args);
-      if (remote === null || !readOnly(remote, list)) return false;
+      if (remote === null || !readOnly(remote, list, tests)) return false;
+    } else if (AWK.has(program)) {
+      // awk only prints unless its program writes or runs something (found live, 2026-11-23: a grep over a scratch
+      // file piped into awk was held while a read-back waited).
+      if (!awkReadOnly(args)) return false;
     } else if (program === "sed") {
       // sed only prints unless it edits in place or its script writes (w, W) or runs (e) something.
       if (args.some((a) => /^-[a-zA-Z]*i|^--in-place/.test(a))) return false;
@@ -289,6 +562,38 @@ export function readOnly(command: string, list: ReadOnlyList): boolean {
     }
   }
   return true;
+}
+
+/** Whether a command's words open with these words (a test run's opening, as test_runs lists it). */
+function startsWith(words: string[], opening: string): boolean {
+  const want = opening.split(/\s+/).filter(Boolean);
+  return want.length > 0 && want.every((w, i) => words[i] === w);
+}
+
+const AWK = new Set(["awk", "gawk", "mawk", "nawk"]);
+/** awk's options that take a value. */
+const AWK_VALUE = new Set(["-F", "-v", "--field-separator", "--assign"]);
+
+/**
+ * Whether an awk call only reads: no program from a file (-f, unseen), no in-place edit, and a program that neither
+ * prints into a file or a command (print > f, print | "cmd"), reads from a command ("cmd" | getline), nor calls
+ * system(). Its strings are taken out first, so a "|" or ">" printed as text is no write.
+ */
+function awkReadOnly(args: string[]): boolean {
+  let i = 0;
+  for (; i < args.length && (args[i] as string).startsWith("-"); i++) {
+    const a = args[i] as string;
+    if (a === "--") {
+      i++;
+      break;
+    }
+    if (/^-(?:f|i|E)|^--(?:file|include|exec|in-?place)/.test(a)) return false;
+    if (AWK_VALUE.has(a)) i++;
+  }
+  const program = args[i];
+  if (program === undefined) return false;
+  const code = program.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/\|\|/g, " ");
+  return !/\||\bsystem\s*\(|\bprintf?\b[^;}\n]*>/.test(code);
 }
 
 /** ssh's options that take a value, and those that make it more than one command run and done. */
@@ -399,7 +704,7 @@ function parsePowerShell(command: string): PsWord[][] | null {
 
 const PS_SAFE_TARGET = /^(?:\$null|&\d)$/i;
 
-export function readOnlyPowerShell(command: string, ps: ReadOnlyPowerShellList, list: ReadOnlyList): boolean {
+export function readOnlyPowerShell(command: string, ps: ReadOnlyPowerShellList, list: ReadOnlyList, tests = false): boolean {
   const segments = parsePowerShell(command);
   if (segments === null) return false;
   const verbs = new Set(ps.verbs.map((v) => v.toLowerCase()));
@@ -430,7 +735,7 @@ export function readOnlyPowerShell(command: string, ps: ReadOnlyPowerShellList, 
     if (verb && verbs.has(verb)) continue;
     // a program (or an alias such as ls or cat) that readback.read_only allows, checked the same way
     const text = words.map((w) => (w.quoted ? `'${w.text.replace(/'/g, "")}'` : w.text.replace(/[\\]/g, "/"))).join(" ");
-    if (!readOnly(text, list)) return false;
+    if (!readOnly(text, list, tests)) return false;
   }
   return true;
 }

@@ -21,8 +21,16 @@
         "readback.owner_answers",
         "readback.item",
         "readback.item_open",
+        "readback.item_parent",
         "readback.names_item",
-        "readback.not_owner"
+        "readback.not_owner",
+        "readback.yes_continues",
+        "readback.owner_ack",
+        "readback.owner_reports",
+        "readback.owner_withdraws",
+        "readback.owner_no_request",
+        "readback.replaces",
+        "readback.resume"
       ],
       "lists": [
         "readback.read_only",
@@ -677,6 +685,154 @@
         "2. Open the cache: yes, approved."
       ]
     },
+    "readback.item_parent": {
+      "what": "A read-back item that says it is a step of another item (\"(a step of item 1)\", \"part of 2\"): a change for it is also for that item (the reference's L36: items were a flat list, so the step's work never reached the item it served).",
+      "source": "reference-2026-11-20 (faults L36); owner, 2026-11-23",
+      "regex": "\\b(?:step|part|sub-?task|sub-?item|piece|stage|phase)\\s+(?:of|for|in|under)\\s+(?:item\\s*)?#?(\\d+)\\b",
+      "flags": "i",
+      "must_match": [
+        "Capability registration for the coordinator server (a step of item 1)",
+        "Wire the routes (part of 2)",
+        "The schema: sub-task of item #3"
+      ],
+      "must_not_match": [
+        "Part of the cache work",
+        "Step 3 of the migration",
+        "Run it in two steps"
+      ]
+    },
+    "readback.replaces": {
+      "what": "A read-back saying it replaces an earlier read-back or plan: once confirmed, the earlier one's items are no longer approved. (One that repeats all the earlier one's items replaces it too, without saying so.)",
+      "source": "owner, 2026-11-23 (a confirmed read-back's items stay approved until done, replaced by a later confirmed read-back, or withdrawn)",
+      "regex": "\\b(?:replaces?|supersedes?|instead of|in place of)\\s+(?:the\\s+|my\\s+|that\\s+|your\\s+)?(?:earlier|previous|last|old|first|other)\\s+(?:read-?back|plan|items?|approval)\\b",
+      "flags": "i",
+      "must_match": [
+        "This replaces the earlier read-back.",
+        "Approving this will: supersede my previous plan.",
+        "Do this instead of the last plan."
+      ],
+      "must_not_match": [
+        "Approving this will: replace the earlier decision to use 9000.",
+        "It replaces the old cache module.",
+        "The earlier read-back is still open."
+      ]
+    },
+    "readback.resume": {
+      "what": "The owner's whole message only says to resume or carry on (\"continue\", \"carry on\", \"keep going\", \"resume\", \"go on then\"): with a confirmed read-back still open and no new read-back shown, it is a go-ahead on that confirmed work, which goes straight through with no fresh read-back, whatever the agent's last reply asked (found live, 2026-11-23: after the owner interrupted running work, their \"continue\" was read as an answer and every change was held until a second confirm). It approves nothing new.",
+      "source": "owner, 2026-11-22 (d-956c63e3: a go-ahead on work already confirmed goes straight through); found live, 2026-11-23",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|yes|yeah|yep|right|alright|sure|fine|please|then|so|just|now)\\b[\\s,.!-]*)*(?:continue|carry on|keep going|keep at it|go on|resume|crack on|proceed|get (?:back to|on with) (?:it|work|the work)|back to (?:it|work)|restart (?:it|them|the work)|pick (?:it|up) (?:up|where you left off)|carry on where you left off)(?:\\s+(?:then|please|now|with (?:it|that|the work|what you were doing)|where you left off))*\\W*$",
+      "flags": "i",
+      "must_match": [
+        "continue",
+        "ok carry on",
+        "keep going!",
+        "resume please",
+        "just continue",
+        "go on then",
+        "continue where you left off"
+      ],
+      "must_not_match": [
+        "continue with the rename instead",
+        "continue, but skip item 2",
+        "don't continue",
+        "continue had to restart the proxy",
+        "should you continue?",
+        "carry on with the new cache"
+      ]
+    },
+    "readback.yes_continues": {
+      "what": "What may follow the yes in a plain yes (readback.plain_yes): words that carry the yes on (\"go ahead and do it\", \"proceed in the order you recommend\") or point back to what was read back (\"wire it in\"). Words that ask for something new instead (\"ok, add retries to fetch()\") make it no yes to the read-back, unless they share words with its items (the reference's S131).",
+      "source": "reference-2026-11-20 (faults S131); owner, 2026-11-23 (read-back item 3: the pattern fallback must stop doing the wrong thing)",
+      "regex": "^(?:(?:and|then|so|please)\\s+)*(?:go ahead|go for it|do it|do that|proceed|carry on|continue|crack on|start|begin|get going|go on|thanks?|thank you|cheers|sounds good|looks good|perfect|great|all of (?:it|them)|both|yes|yep|yeah|ok(?:ay)?|sure|confirm(?:ed)?|approved?|agreed|correct|right|to (?:all|both|everything|each)|as (?:you )?(?:said|proposed|planned|listed|suggested|recommend(?:ed)?))\\b|\\b(?:it|that|this|them|those|these|each one)\\b",
+      "flags": "i",
+      "must_match": [
+        "confirmed",
+        "to all 3",
+        "to all",
+        "go ahead and do it",
+        "wire it in",
+        "proceed in the order you reccomend, stopping to report after each one",
+        "please do that",
+        "thanks"
+      ],
+      "must_not_match": [
+        "add retries to fetch()",
+        "rename the cache module",
+        "use Redis"
+      ]
+    },
+    "readback.owner_ack": {
+      "what": "An acknowledgement opening the owner's message (\"ok\", \"thanks,\", \"right.\"), taken off before reading whether the rest only asks: \"ok what can we now do? whats next?\" is a question, not an answer (the reference's S124).",
+      "source": "reference-2026-11-20 (faults S124)",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|k|thanks|thank you|cool|great|nice|right|alright|got it|i see|fair enough|understood)\\b[\\s,.!:;-]*)+",
+      "flags": "i",
+      "must_match": [
+        "ok what can we now do? whats next?",
+        "thanks, why is it slow?",
+        "right. where does it live?"
+      ],
+      "must_not_match": [
+        "what can we do?",
+        "okayish, but explain first",
+        "rightly so"
+      ]
+    },
+    "readback.owner_reports": {
+      "what": "The owner reports something they did or set up on their side (\"the keys are now in my .env\", \"I've restarted the proxy\"): it prompts work, so it is read back like an answer, and the read-back's items are what the work that follows is tied to (the reference's L41 and S132: such a statement was neither a yes nor an answer, and the edits after it had no reason).",
+      "source": "reference-2026-11-20 (faults L41, S132); owner, 2026-11-23",
+      "regex": "\\b(?:is|are)\\s+now\\s+(?:in|set|there|done|added|installed|available|configured|running|fixed|created|enabled|working|up)\\b|\\bi(?:'ve| have)?\\s+(?:just\\s+|now\\s+|already\\s+)?(?:added|put|set up|set|created|installed|restarted|fixed|updated|changed|moved|deleted|removed|uploaded|enabled|disabled|configured|merged|pushed|rotated|renamed|granted)\\b",
+      "flags": "i",
+      "must_match": [
+        "JWT_ISSUER and JWT_SECRET are now in my .env",
+        "I've added the token to .env",
+        "the proxy is now running again",
+        "i restarted the cliproxy"
+      ],
+      "must_not_match": [
+        "add the keys to .env",
+        "the build failed",
+        "is it running now?",
+        "i want the keys in .env"
+      ]
+    },
+    "readback.owner_withdraws": {
+      "what": "The owner withdraws what they confirmed: the whole latest open read-back (\"cancel that\", \"scrap the plan\") or the items it names (\"drop item 2\"). Read only when no read-back is shown or waiting. Withdrawn items are no longer approved, and nothing is tied to them after.",
+      "source": "owner, 2026-11-23 (a confirmed read-back's items stay approved until done, replaced, or withdrawn by the owner)",
+      "regex": "^\\W*(?:(?:no|ok(?:ay)?|actually|wait|sorry),?\\s+)*(?:(?:cancel|scrap|drop|abandon|withdraw|forget(?:\\s+about)?|stop\\s+working\\s+on|undo|revoke)\\s+(?:that|this|it|the (?:plan|read-?back|approval|whole thing|lot)|everything|all (?:of )?(?:it|that|them)|items?\\s*#?\\d+(?:\\s*(?:,|and|&)\\s*#?\\d+)*)|don'?t do (?:that|this|it|items?\\s*#?\\d+(?:\\s*(?:,|and|&)\\s*#?\\d+)*))\\b(?!\\s+(?:again|anymore|any more|next time|without|in future))",
+      "flags": "i",
+      "must_match": [
+        "cancel that",
+        "no, scrap the plan",
+        "drop item 2",
+        "actually, don't do item 3",
+        "forget about it"
+      ],
+      "must_not_match": [
+        "cancel the old cron job",
+        "drop the cache table",
+        "stop asking me questions",
+        "don't do that again without asking"
+      ]
+    },
+    "readback.owner_no_request": {
+      "what": "An owner message that only acknowledges, thanks or carries on (\"thanks!\", \"ok back to work\"): no new request, so the work that follows still belongs to the read-back items it names. Any other owner message that is neither a yes nor a question is a new request: after it, the agent's words tie a change only to items confirmed since (a commit naming an earlier item still ties it).",
+      "source": "owner, 2026-11-23; reference-2026-11-20 (faults L38, L44)",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|k|thanks|thank you|thx|ty|cheers|cool|great|nice|good|perfect|awesome|brilliant|excellent|lovely|got it|i see|right|alright|sure|fine|yes|yep|yeah|noted|understood|lol|wow|(?:so|very) much|a lot|(?:get )?back to work|carry on|continue|go on|keep going|crack on|proceed|go ahead|well done|good job|nice work|great work)\\b[\\s,.!:;)-]*)+\\W*$",
+      "flags": "i",
+      "must_match": [
+        "thanks!",
+        "ok",
+        "ok back to work",
+        "great, carry on",
+        "thank you so much"
+      ],
+      "must_not_match": [
+        "thanks, now look at the logs",
+        "ok, add retries to fetch()",
+        "the apps not open",
+        "Now render the HTML text in the overlay as well"
+      ]
+    },
     "readback.names_item": {
       "what": "The agent's reply says which approved item a change was for: \"for 2\", \"item 1\", \"#3\", or a numbered report.",
       "regex": "\\b(?:item|for|re:?)\\s*#?\\d+\\b|#\\d+\\b|^[ \\t>*_]*\\d+[.):]\\s",
@@ -959,9 +1115,11 @@
     },
     "readback.awaits": {
       "what": "The agent's reply waits for the owner's say without a question mark: a proposal or a choice left open.",
-      "regex": "\\b(?:until you (?:say|confirm|approve|decide|tell me)|let me know (?:if|whether|which|what|when|how)|(?:shall|should) i\\b|want me to\\b|if you (?:approve|agree|confirm|want|prefer|like)|your call\\b|up to you\\b|say (?:go|the word|yes)\\b|i (?:propose|suggest|recommend)\\b|i'?d (?:suggest|recommend|propose)\\b|waiting (?:for|on) your)",
+      "regex": "\\b(?:until you (?:say|confirm|approve|decide|tell me)|let me know (?:if|whether|which|what|when|how|once)|tell me (?:when|if|once|whether|which|what)\\b|ping me (?:when|once)\\b|(?:shall|should) i\\b|want me to\\b|if you (?:approve|agree|confirm|want|prefer|like)|your call\\b|up to you\\b|say (?:go|the word|yes)\\b|i (?:propose|suggest|recommend)\\b|i'?d (?:suggest|recommend|propose)\\b|waiting (?:for|on) your)",
       "flags": "i",
       "must_match": [
+        "Tell me when they are there.",
+        "Let me know once the keys are in .env.",
         "The design is open until you say go.",
         "Let me know if you want the TTL constant too.",
         "I propose we split the module in two.",
@@ -974,14 +1132,18 @@
         "I added the cache module and the tests pass.",
         "You said to use Redis, so I did.",
         "The suggestion box in the UI now saves drafts.",
-        "Recommended settings are in the README."
+        "Recommended settings are in the README.",
+        "They told me when it broke."
       ]
     },
     "readback.approves": {
-      "what": "The owner's message opens as an approval, a go-ahead, or a choice handed to the agent.",
-      "regex": "^\\W*(?:yes|yep|yeah|yup|y|ok(?:ay)?|sure|go ahead|go for it|do it|approved?|agreed|fine|proceed|carry on|sounds good|let'?s do (?:it|that)|you decide|your call|up to you|all of them|both|now (?:implement|build|do|add|make|write) it)\\b",
+      "what": "The owner's message opens as an approval, a go-ahead, or a choice handed to the agent. \"ok\", \"sure\" or \"fine\" approves on its own or before a go-ahead; followed by anything else it only acknowledges (\"ok back to work\" after a status report approves nothing: the reference's S124).",
+      "source": "owner, 2026-11-20; reference-2026-11-20 (faults S124)",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|sure|fine)\\W*$|(?:(?:ok(?:ay)?|sure|fine)\\b[\\s,.!-]*)?(?:yes|yep|yeah|yup|y|go ahead|go for it|do it|approved?|agreed|proceed|carry on|sounds good|let'?s do (?:it|that)|you decide|your call|up to you|all of them|both|now (?:implement|build|do|add|make|write) it)\\b)",
       "flags": "i",
       "must_match": [
+        "ok",
+        "okay, go for it",
         "yes go ahead",
         "Yes, but only 2",
         "ok proceed",
@@ -996,16 +1158,20 @@
         "add a docstring to app/cache.py",
         "yesterday's run failed",
         "okayish, but explain first",
-        "bother"
+        "bother",
+        "ok back to work",
+        "ok, add retries to fetch()"
       ]
     },
     "readback.plain_yes": {
-      "what": "The owner's whole message is a plain yes (checked with readback.not_plain_yes).",
-      "regex": "^\\W*(?:yes|yep|yeah|yup|y|ok(?:ay)?|sure|go ahead|go for it|do it|confirmed?|approved?|correct|that'?s (?:right|it|fine|correct)|fine|proceed|please do|all good|looks (?:good|right))\\b",
+      "what": "The owner's whole message is a plain yes (checked with readback.not_plain_yes). \"confirm\" itself is one (found 2026-11-23: the pattern read \"confirmed?\" as confirme + d, so the owner's usual \"confirm\" was no yes when no model answered).",
+      "regex": "^\\W*(?:yes|yep|yeah|yup|y|ok(?:ay)?|sure|go ahead|go for it|do it|confirm(?:ed)?|approved?|correct|that'?s (?:right|it|fine|correct)|fine|proceed|please do|all good|looks (?:good|right))\\b",
       "flags": "i",
       "must_match": [
         "yes",
         "Yes.",
+        "confirm",
+        "Confirm",
         "confirmed",
         "that's right",
         "Looks good, go ahead"
@@ -1180,7 +1346,38 @@
         "test",
         "[",
         "type",
-        "ps"
+        "ps",
+        "read"
+      ],
+      "test_runs": [
+        "npm test",
+        "npm run test",
+        "npm t",
+        "npx vitest run",
+        "vitest run",
+        "npx jest",
+        "yarn test",
+        "pnpm test",
+        "pytest",
+        "python -m pytest",
+        "python3 -m pytest",
+        "go test",
+        "cargo test",
+        "dotnet test",
+        "node --test"
+      ],
+      "tests_pass": [
+        "npm test",
+        "cd packages/core && npm test 2>&1 | tail -20",
+        "npx vitest run test/readback.test.ts",
+        "pytest -q tests/test_cache.py",
+        "go test ./..."
+      ],
+      "tests_hold": [
+        "npm test > out.txt",
+        "npm run test:update",
+        "npm test && git commit -am x",
+        "npm install && npm test"
       ],
       "gh": [
         "pr view",
@@ -1210,7 +1407,11 @@
         "shortlog",
         "tag",
         "ls-tree",
-        "cat-file"
+        "cat-file",
+        "check-ignore",
+        "merge-base",
+        "rev-list",
+        "for-each-ref"
       ],
       "find_forbidden": [
         "-delete",
@@ -1240,7 +1441,14 @@
         "ssh linux-host ls <workspace>",
         "git ls-tree -r --name-only reference-2026-11-20",
         "git cat-file -p HEAD",
-        "sed -n '10,20p' src/a.ts"
+        "sed -n '10,20p' src/a.ts",
+        "cd \"C:/Users/me/AppData/Local/Temp/claude/x/scratchpad\" && grep \"| PRESENT\\|| MISSING\" results.md | awk -F'|' '{print $2 \"|\" $3 \"|\" substr($5,1,220)}'; head -20 results.md | grep -n \"^|\" | head -3",
+        "awk '$3 > 100 || $3 < 0 { n++ } END { print n }' data.txt",
+        "for f in */readback.json; do echo \"$f\"; grep -c '\"readback\":' \"$f\"; done",
+        "if test -f a.json; then cat a.json; fi",
+        "while read line; do echo \"$line\"; done < list.txt",
+        "cd \"D:/Projects/x\" && ls -la .env 2>&1 | cut -c1-60; git check-ignore -v .env; grep -c \"^NPM_TOKEN=\" .env 2>/dev/null",
+        "git merge-base HEAD origin/main && git rev-list --count HEAD"
       ],
       "must_hold": [
         "echo x > app/cache.py",
@@ -1271,7 +1479,15 @@
         "sed -n 's/a/b/w out.txt' f.py",
         "sed -n '1p;w out.txt' f.py",
         "ssh -f linux-host \"sleep 100\"",
-        "ssh -L 8080:localhost:80 linux-host"
+        "ssh -L 8080:localhost:80 linux-host",
+        "awk '{ print $1 > \"out.txt\" }' a.txt",
+        "awk '{ print | \"sh\" }' cmds.txt",
+        "awk 'BEGIN { system(\"rm -rf dist\") }'",
+        "awk -i inplace '{ print }' a.txt",
+        "awk -f prog.awk a.txt",
+        "for f in *.ts; do rm \"$f\"; done",
+        "if true; then touch x; fi",
+        "npm test"
       ],
       "git_listing": [
         "branch",

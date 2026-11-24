@@ -88,8 +88,8 @@ export interface Part {
   onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | ForBoth | Promise<string | ForBoth>;
   /** At PreCompact: instructions for the compaction summary (written as plain text). */
   onPreCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
-  /** At PostCompact, with the summary. */
-  onPostCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => void;
+  /** At PostCompact, with the summary. It may call models, whose announcements the hook passes on. */
+  onPostCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => void | Promise<void>;
   /** At SessionEnd. Claude Code discards what SessionEnd hooks say (hooks.md, "SessionEnd"), so it returns nothing. */
   onEnd?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<void>;
 }
@@ -226,11 +226,22 @@ const PARTS: Record<string, Part> = {
     },
   },
   // The brief: what is still live in the buckets, whole at the start, then only what is new.
-  // Compaction repair: what must survive, what the summary dropped, re-sent when the session starts again.
+  // Compaction repair: what must survive (with the owner's words not yet filed), what the summary dropped, changed or
+  // reversed, delivered at the restart or before the agent's next call or with the owner's next message, whichever
+  // comes first; a write using a value the summary got wrong is stopped.
   repair: {
-    onPreCompact: (_c, _folder, _input, ctx) => repair.beforeCompaction(ctx.root),
-    onPostCompact: (_c, folder, input, ctx) => repair.afterCompaction(ctx.root, folder, String(input.compact_summary ?? ""), new Date().toISOString()),
-    onStart: (_c, folder, input) => repair.onStart(folder, String(input.source ?? "")),
+    onPreCompact: (c, folder, input, ctx) => repair.beforeCompaction(c, ctx.root, folder, String(input.transcript_path ?? ""), new Date().toISOString(), agentOf(input)),
+    onPostCompact: async (c, folder, input, ctx) => {
+      const call = await repair.afterCompaction(c, ctx.root, folder, String(input.compact_summary ?? ""), new Date().toISOString(), models(ctx), agentOf(input));
+      if (call) ctx.calls.push(call);
+    },
+    onStart: async (c, folder, input, ctx) => {
+      const { text, call } = await repair.onStart(c, ctx.root, folder, String(input.source ?? ""), String(input.transcript_path ?? ""), new Date().toISOString(), models(ctx), agentOf(input));
+      if (call) ctx.calls.push(call);
+      return text;
+    },
+    onPrompt: (c, folder, input, ctx) => repair.onPrompt(c, ctx.root, folder, String(input.prompt ?? "")),
+    onTool: (_c, folder, input, ctx) => repair.onTool(ctx.root, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, agentOf(input)),
   },
   brief: {
     onStart: (_c, folder, _input, ctx) => brief.onStart(ctx.root, folder, new Date().toISOString()),
@@ -273,6 +284,11 @@ function takeKept(root: string): Kept[] {
   const kept = load<{ items: Kept[] }>(keptFile(root), { items: [] }).items;
   if (kept.length) save(keptFile(root), { items: [] });
   return kept;
+}
+
+/** Where a part's model calls go, within the hook's time. */
+function models(ctx: HookContext) {
+  return { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post };
 }
 
 /** A sub-agent's id, when the call is one of its. */
@@ -379,7 +395,7 @@ export async function handle(
         const text = part.onPreCompact(config, folder, input, ctx);
         if (text) plain.push(text);
       } else if (event === "PostCompact" && part.onPostCompact) {
-        part.onPostCompact(config, folder, input, ctx);
+        await part.onPostCompact(config, folder, input, ctx);
       } else if (event === "SessionStart" && part.onStart) {
         const text = await part.onStart(config, folder, input, ctx);
         if (text && typeof text === "object") {
@@ -442,8 +458,10 @@ export async function handle(
   const fit = (text: string, name: string) => whole(config, folder, event, name, text);
   // PreCompact's output is read as plain instructions for the summary, not JSON.
   if (plain.length) out.plain = fit(plain.join("\n\n"), "plain");
-  // Stop takes no hookSpecificOutput; its (background) systemMessage reaches the agent on the next turn as well.
-  if (texts.length && event !== "Stop") out.hookSpecificOutput = { hookEventName: event, additionalContext: fit(texts.join("\n\n"), "context") };
+  // Stop takes no hookSpecificOutput; its (background) systemMessage reaches the agent on the next turn as well. Nor do
+  // PreCompact and PostCompact (hooks.md lists no additionalContext for them): what PostCompact announces goes to the
+  // owner as a system message, and to the agent with the compaction's correction (repair.ts).
+  if (texts.length && event !== "Stop" && event !== "PreCompact" && event !== "PostCompact") out.hookSpecificOutput = { hookEventName: event, additionalContext: fit(texts.join("\n\n"), "context") };
   const failed = problems.length ? [`Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`] : [];
   if (said.length || failed.length || reports.length) out.systemMessage = fit([...said, ...reports, ...failed].join("\n"), "message");
   return out;

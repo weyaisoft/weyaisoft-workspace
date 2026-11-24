@@ -135,7 +135,11 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     until Claude Code's `<task-notification>` or T3's "Delegated task ... [status]" names it), plus the calls the guard
     let through whose result hasn't come (foreground agents, parallel calls). A stopped call is kept in the session's
     `guards.json` by its tool and a hash of its input (`guard-` and 8 hex digits); once the owner confirms a read-back
-    naming that id, later than the stop (`readback.json`), the same call goes through once. Settings
+    naming that id, later than the stop (`readback.json`), or naming the exact shell command in its code (inline or a
+    fenced block, before the stop too), the same call goes through once, while that read-back is open. A call let
+    through that fails (PostToolUseFailure) gives the yes back, so exactly the same call goes through again; one that
+    succeeds spends it. A stop says plainly why no earlier yes counts (none named the id or the exact command, or the
+    yes was used by a call that succeeded). Settings
     `guards.force_push`, `history_rewrite`, `outside_writes`, `allowed_paths`, `delegates`, `delegate_limit` (3, the
     owner's rule), `detached`; a layer may also switch a rule off. Its rules carry no core `checks`, so `rulecheck`
     doesn't run its patterns again. Not caught: a relative path after a `cd` the guard can't resolve (a variable),
@@ -209,7 +213,9 @@ matching words or meaning. The core should record the link when the change is ma
    its items. (Until 2026-11-23, when only one item was approved, plain code tied every change to it; that tied
    unrelated work, such as hook code to "Create the .env for the npm token", so now a change is tied only when
    something names its item, and every commit names its reason, checked by the judge.) The agent says which item the change
-   is for (in the call's description), and Sieve checks that the item exists and is approved.
+   is for (in the call's description), and Sieve checks that the item exists and is approved. Since 2026-11-23 a
+   confirmed read-back stays open until replaced or withdrawn, several can be open, and an item that is a step of
+   another brings it with it (`approval-readback.md`, "How long an approval lasts").
 3. **The commit carries them.** Sieve adds the item ids to the commit message, so the link survives in Git and anyone
    can see it. (Built 2026-11-21 as a record only: each commit and its items go into `.sieve/state/links.jsonl`; the
    brief for the work said not to rewrite the agent's command or install git hooks.) Since 2026-11-23 (owner: "there
@@ -276,7 +282,9 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
 - *The check.* `sieve check --records` reports a records file with unreadable lines (null bytes, a cut line) as a
   problem, never as clean (`--set-aside-damage` moves those lines to `<file>.damaged`); reports one commit's changes
   without a reason as one problem naming the commit; and reports a recorded commit carrying files no recorded change
-  holds (work written where Sieve didn't look).
+  holds (work written where Sieve didn't look). A merge commit with no record that is exactly git's own automatic
+  merge of its parents (`git merge-tree --write-tree` gives its tree) adds no work and needs no record; a merge with a
+  conflict resolved by hand or an edit of its own still does (2026-11-24).
 
 ## SemAtlas: code identity, behind one interface (owner, 2026-11-23, d-2aab4ebc)
 
