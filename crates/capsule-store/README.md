@@ -30,10 +30,13 @@ The store's entry points, each a Convex mutation or query with the same argument
 - Mutations: `apply_change_set(name, change_set)`, `apply_command(name, change_set, profile, requests)`,
   `undo_change_set(revision, profile)`, `rollback_capsules(revision, capsules, change_set)`,
   `record_live_state(profile, capsule, record, retention, fresh)`, `settle_request(id, profile, state, reason)`,
-  `load_world_batch(batch, finish)` and `adopt_shipped_core()`.
+  `load_world_batch(batch, finish)` and `adopt_shipped_core()`; and the branches' (below): `branch_open(profile,
+  maker?)`, `branch_apply(branch, name, change_set)`, `branch_undo(branch, revision, profile, maker?)`,
+  `promote_branch(branch, profile)` and `discard_branch(branch, profile, maker?)`.
 - Queries: `rollback_plan`, `history`, `setting_values`, `setting_values_as_of`, `setting_values_as_of_time`,
-  `image_as_of`, `person_state`, `lasting`, `live_history_as_of`, `effect_requests`, `client_world`, and the row
-  reads `app_image`, `read_world_revision` and `read_store_audit`.
+  `image_as_of`, `person_state`, `lasting`, `live_history_as_of`, `effect_requests`, `client_world`, the branches'
+  `branches`, `read_branch_revision(branch)`, `branch_read(branch, op, args)` and `branch_diff(branch, locale, person)`,
+  and the row reads `app_image`, `read_world_revision` and `read_store_audit`.
 - Every mutation and query above but `read_world_revision`, which holds the revisions only, also takes `key`, the
   store's access key, and refuses a call without it or with another: Convex answers a call from any web page (its CORS
   allows every origin, with no setting to narrow it). `scripts/dev_store.py` derives the key from the admin key, sets
@@ -57,6 +60,34 @@ original JSON string. The compiler checks before any writes. A refusal gives its
 changes. A saving call writes every put, delete, locale entry, stored setting value (`set`) and reset, person-state
 write (`state`) and reset (`state_reset`), themes and catalogue steps, logs the change set, and advances the world
 revision once, all in one transaction. `check_only: true` returns the same verdict with no writes.
+
+### Branches of the world (REQ-0015)
+
+A branch (`src/branch.rs`, the `branch` table) is a run of change sets held apart from the shared world: who made it,
+the shared revision it began at, and its change sets in order. Nothing models the world a second time: the world as a
+branch has it is the shared world now with the branch's change sets replayed on a copy of its rows (`branch_world`),
+each rebased on the copy's revision and checked by the compiler as any change set is. The shared world is never written
+by a branch until a person promotes it.
+
+- `branch_open` opens a branch for a person (by profile) or an agent (`maker: "agent"`) at the shared revision now.
+- `branch_apply` checks a change set against the branch's world (its `base_world_revision` is the branch's revision,
+  `read_branch_revision`) and keeps it on the branch when accepted; only the branch's maker, as the change set's
+  `made_by` says, changes it. `branch_undo` undoes a change on the branch as `undo_change_set` would, keeping the undo
+  on the branch, so a branch's revisions only rise.
+- `branch_read(branch, op, args)` answers the shared world's reads (`app_image`, emitted from the branch's rows;
+  `setting_values`, `client_world`, `history`, the branch's changes over the shared world's; `person_state`, `lasting`)
+  for the branch's world. `branch_diff` gives what the branch changes against the shared world now: each capsule made,
+  changed (the fields and own setting values that differ) or deleted, each stored value set, changed or removed that
+  the reader may read (a secret's never), and each text entry added or changed, titled in the locale.
+- `promote_branch` is a person's only. It checks the branch again against the shared world, then applies each change
+  set through `apply_change_set`, in order, each a revision of its own in History with its maker, so each is undoable
+  like any other; then the branch is dropped. `discard_branch` drops a branch; its maker discards it, and a person an
+  agent's. Neither writes anything else.
+- A branch whose base moved is checked again every time it is read, written or promoted: a capsule, stored value or
+  text entry the branch touches that a change set saved since the branch began also touched is a conflict, refused
+  (`R_BRANCH_CONFLICT`) naming each capsule and the revision that changed it; a change that no longer fits for another
+  reason is refused with the compiler's reasons led by which change it was (`R_BRANCH_REPLAY`). A refusal writes
+  nothing. `tests/branches.rs` proves each, and `app/convex/store.test.ts` that Convex keeps exactly the module's rows.
 
 `setting_values(capsule, person)` returns every non-personal stored value plus only that person's own personal values,
 optionally narrowed to one capsule. A call with no person returns no personal values (REQ-0022).
