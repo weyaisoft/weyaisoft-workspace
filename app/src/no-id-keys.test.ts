@@ -19,6 +19,7 @@ const sources = Object.entries(import.meta.glob<string>(['./**/*.{ts,tsx,js,mjs}
 const ALLOWED: Record<string, string> = {
   'cas.file_save': 'src/dialog.tsx: a file save is approved only by the platform\'s own capsule, so an app\'s capsule with the file_save target never stands in for it',
   'cas.redraw': 'src/redraw.tsx: the redraw banner\'s platform capsules (cas.redraw and cas.redraw.*) are added to an older image that lacks them',
+  'platform.settings': 'src/image.ts: the world\'s value of each platform limit is read from the platform\'s own capsule (ARC-0007 point 1), the one place a limit is set, so an app\'s capsule never stands in for it',
 }
 
 // A capsule id has a namespace (cas.header, menus.default). A bare word (fields, header, cells, rooms) is only the id of a

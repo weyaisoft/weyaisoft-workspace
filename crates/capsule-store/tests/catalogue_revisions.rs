@@ -31,15 +31,20 @@ fn old(ships: Option<u64>) -> MemoryStore { old_without(ships, &[]) }
 /// `t`. That is a valid example naming one of them, found from the shipped catalogue so an example added with a later
 /// setting needs no list here, or one of the platform's own capsules (PR 755), which a store gains through a refresh set
 /// of their own only once no catalogue step is due, as they may use what it adds (scripts/dev_store.py platform_capsules).
+/// An example that bounds a size by a named limit (`{"limit": "logic.value_bytes"}`) was never held either: no setting was a
+/// limit before version 15, though a limit such as logic.value_bytes has been a setting since version 1.
 fn never_held(later: &[Value]) -> impl Fn(&str, &str) -> bool {
     let quoted: Vec<String> = later.iter().map(|id| format!("\"{}\"", id.as_str().unwrap())).collect();
+    let limits: Vec<String> = shipped("catalogue/settings.json")["settings"].as_array().unwrap().iter()
+        .filter(|s| s.get("limit").is_some()).map(|s| s["id"].as_str().unwrap().to_string()).collect();
     move |n, t| {
         let n = n.replace('\\', "/");
-        n.contains("/platform/") || (n.contains("examples/valid/") && quoted.iter().any(|id| t.contains(id.as_str())))
+        n.contains("/platform/") || (n.contains("examples/valid/") && (quoted.iter().any(|id| t.contains(id.as_str()))
+            || limits.iter().any(|id| t.contains(&format!("\"limit\": \"{id}\"")) || t.contains(&format!("\"limit\":\"{id}\"")))))
     }
 }
-/// The themes #629 (goal 28f) added after owner's store, which held only dark (ticket 2697).
-const LATER_THEMES: [&str; 2] = ["themes/market.json", "themes/steeped.json"];
+/// The themes #629 (goal 28f) and #659 (lined) added after owner's store, which held only dark (ticket 2697).
+const LATER_THEMES: [&str; 3] = ["themes/market.json", "themes/steeped.json", "themes/lined.json"];
 /// The old store, less any source whose name ends with one of `without`: owner's lacks themes/light.json (ticket 2697).
 fn old_without(ships: Option<u64>, without: &[&str]) -> MemoryStore {
     // The corpus change set that steps from version 2, and the example themes owner's store never held (goal 22b).
@@ -58,12 +63,36 @@ fn old_without(ships: Option<u64>, without: &[&str]) -> MemoryStore {
         } else if doc["schema"] == "capsuleer/setting-ledger@1" {
             doc["settings"].as_array_mut().unwrap().retain(|id| !added.contains(id));
             doc.as_object_mut().unwrap().remove("versions");
+        } else if n.replace('\\', "/").ends_with("catalogue/core.json") {
+            old_core(&mut doc, &added);
         } else {
             return (n.to_string(), t.to_string());
         }
         (n.to_string(), doc.to_string())
     }).collect();
     load(sources, ships)
+}
+/// The core an old store held names no setting its catalogue lacks and no platform limit: the compiler refuses a type's
+/// policy that names an unknown setting, and a size bound that names a setting which is no limit (none was a limit before
+/// version 15). So the policy entries for `ids`, the settings the old catalogue lacks (placement.map_position since 14,
+/// the data limits since 15), are not in it, and every bound that names a limit is the fixed number the shipped catalogue
+/// gives that setting as its default.
+fn old_core(core: &mut Value, ids: &[Value]) {
+    fn fixed(value: &mut Value, defaults: &std::collections::BTreeMap<String, Value>) {
+        if let Some(limit) = value.as_object().filter(|o| o.len() == 1).and_then(|o| o.get("limit")).and_then(|l| l.as_str()) {
+            *value = defaults[limit].clone();
+        } else if let Some(object) = value.as_object_mut() {
+            object.values_mut().for_each(|v| fixed(v, defaults));
+        } else if let Some(array) = value.as_array_mut() {
+            array.iter_mut().for_each(|v| fixed(v, defaults));
+        }
+    }
+    let defaults = shipped("catalogue/settings.json")["settings"].as_array().unwrap().iter()
+        .map(|s| (s["id"].as_str().unwrap().to_string(), s["default"].clone())).collect();
+    for ty in core["types"].as_array_mut().unwrap() {
+        if let Some(policy) = ty["policy"].as_object_mut() { policy.retain(|k, _| !ids.contains(&json!(k))); }
+    }
+    fixed(core, &defaults);
 }
 fn shipped(file: &str) -> Value {
     serde_json::from_str(embedded::WITH_EXAMPLES.iter().find(|(n, _)| n.replace('\\', "/").ends_with(file)).unwrap().1).unwrap()
@@ -337,7 +366,7 @@ fn image(store: &MemoryStore) -> Value { serde_json::from_str(&store.image.as_re
 /// themes, and a restarted store holds light.
 #[test]
 fn a_theme_the_world_lacks_saves_as_a_row_of_its_own_and_the_next_emit_carries_it() {
-    let mut store = loaded(&["themes/light.json", LATER_THEMES[0], LATER_THEMES[1], "examples/valid/theme-follow-and-rules.json",
+    let mut store = loaded(&["themes/light.json", LATER_THEMES[0], LATER_THEMES[1], LATER_THEMES[2], "examples/valid/theme-follow-and-rules.json",
         "examples/valid/theme-blueprint.json"], None);
     emit_app_image(&mut store).unwrap();
     assert_eq!(image(&store)["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark"]);
@@ -406,7 +435,7 @@ fn a_change_sets_theme_failing_a_frame_pair_writes_nothing() {
 /// at emit on the sign-off's store copy; since goal 1 (appearance.theme refers to a held theme) it emits dark alone.
 #[test]
 fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
-    let mut store = old_without(Some(2), &["themes/light.json", LATER_THEMES[0], LATER_THEMES[1]]);
+    let mut store = old_without(Some(2), &["themes/light.json", LATER_THEMES[0], LATER_THEMES[1], LATER_THEMES[2]]);
     let values = store.settings.clone();
     let mut step = themes_set(0, json!([]));
     step["catalogues"] = json!([{"catalogue":"setting_catalogue","replaces_version":1,"version":2,"add":added_at(2),"revise":[]}]);
@@ -430,7 +459,7 @@ fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
 /// shipped themes in the same set - passes the release check with no test hook, and the store then emits both themes.
 #[test]
 fn an_old_stores_first_refresh_step_with_the_shipped_themes_passes_the_release_check() {
-    let mut store = old_without(None, &["themes/light.json", LATER_THEMES[0], LATER_THEMES[1]]);
+    let mut store = old_without(None, &["themes/light.json", LATER_THEMES[0], LATER_THEMES[1], LATER_THEMES[2]]);
     let mut step = refresh_step(&store);
     step["themes"] = json!([shipped("themes/light.json")]);
     apply(&mut store, &step).unwrap_or_else(|e| panic!("the refresh's first step with light: {e}"));
@@ -791,6 +820,8 @@ fn the_refreshs_released_steps_are_accepted_one_after_another() {
         } else if doc["schema"] == "capsuleer/setting-ledger@1" {
             doc["settings"].as_array_mut().unwrap().retain(|id| early_ids.contains(id));
             doc.as_object_mut().unwrap().remove("versions");
+        } else if n.replace('\\', "/").ends_with("catalogue/core.json") {
+            old_core(&mut doc, &after_2);
         } else {
             return (n.to_string(), t.to_string());
         }
