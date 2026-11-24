@@ -18,6 +18,8 @@ export interface PatchFile {
   old: number[];
   added: number[];
   addedText: Map<number, string>;
+  /** Each removed line's text (old side). */
+  oldText: Map<number, string>;
 }
 
 /** The changed line numbers of each file in a git patch. */
@@ -34,7 +36,7 @@ export function changedLines(patch: string): PatchFile[] {
   let inHunk = false;
   for (const line of patch.split("\n")) {
     if (line.startsWith("diff --git ")) {
-      file = { from: null, to: null, status: "M", old: [], added: [], addedText: new Map() };
+      file = { from: null, to: null, status: "M", old: [], added: [], addedText: new Map(), oldText: new Map() };
       files.push(file);
       inHunk = false;
       const m = /^diff --git "?a\/(.+?)"? "?b\/(.+?)"?$/.exec(line);
@@ -63,7 +65,10 @@ export function changedLines(patch: string): PatchFile[] {
         inHunk = true;
       }
     } else if (!inHunk) continue;
-    else if (line.startsWith("-")) file.old.push(o++);
+    else if (line.startsWith("-")) {
+      file.oldText.set(o, line.slice(1));
+      file.old.push(o++);
+    }
     else if (line.startsWith("+")) {
       file.addedText.set(n, line.slice(1));
       file.added.push(n++);
@@ -100,8 +105,8 @@ export function compress(tags: string[]): Run[] {
   return runs;
 }
 
-/** The origins after one file's diff: kept lines keep theirs, added lines get `tag`. */
-function step(old: string[], f: PatchFile, tag: string): string[] {
+/** The origins after one file's diff: kept lines keep theirs, added lines get `tag` (or what `carry` gives a moved one). */
+function step(old: string[], f: PatchFile, tag: string, carry?: (text: string | undefined) => string): string[] {
   const removed = new Set(f.old);
   const added = new Set(f.added);
   const lastOld = Math.max(old.length, ...f.old, 0);
@@ -111,7 +116,7 @@ function step(old: string[], f: PatchFile, tag: string): string[] {
   let n = 1;
   for (;;) {
     if (added.has(n)) {
-      out.push(tag);
+      out.push(carry ? carry(f.addedText.get(n)) : tag);
       n++;
     } else if (removed.has(o)) o++;
     else if (o > lastOld && n > lastNew) break;
@@ -129,15 +134,32 @@ function step(old: string[], f: PatchFile, tag: string): string[] {
  * outside any recorded call (`tag` "").
  */
 export function trackLines(map: AtlasMap, patch: string, tag: string): void {
-  for (const f of changedLines(patch)) {
+  const files = changedLines(patch);
+  // Outside any recorded call (a pull of commits made elsewhere, a commit folded in), a line taken out in one place and
+  // put back word for word in another (in this file or another) was moved, not written: it keeps its origin. Found
+  // 2026-11-24: a pulled commit that moved a function into a new file left none of the lines a recorded change had
+  // written in it, so the change's item no longer reached the function. A recorded change's own lines stay its own.
+  const moved = new Map<string, string[]>();
+  if (!tag) {
+    for (const f of files) {
+      const was = f.from ? expand(map.lines[f.from]) : [];
+      for (const line of f.old) {
+        const text = (f.oldText.get(line) ?? "").trim();
+        const origin = was[line - 1] ?? "";
+        if (origin && /[A-Za-z]/.test(text)) moved.set(text, [...(moved.get(text) ?? []), origin]);
+      }
+    }
+  }
+  const carry = (text: string | undefined) => moved.get((text ?? "").trim())?.shift() ?? "";
+  for (const f of files) {
     const old = f.from ? map.lines[f.from] : undefined;
     if (f.from && (f.status === "R" || f.status === "D")) delete map.lines[f.from];
     if (!f.to) continue;
-    if (!old && !tag) {
+    if (!old && !tag && !moved.size) {
       delete map.lines[f.to];
       continue;
     }
-    const runs = compress(step(expand(old), f, tag));
+    const runs = compress(step(expand(old), f, tag, tag ? undefined : carry));
     if (runs.length) map.lines[f.to] = runs;
     else delete map.lines[f.to];
   }

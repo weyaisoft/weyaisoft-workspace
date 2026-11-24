@@ -258,9 +258,17 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
   keeping the snapshot indexes' blobs, SemAtlas's maps and the trees of calls still waiting. No size limit is set.
 - *A commit is linked however the command reaches its checkout.* A shell call that may change files notes every
   checkout's HEAD; any that moved during the call has its commits linked: in the checkout where the command's own git
-  commit runs, all of them; in another (`W=...; cd "$W" && git commit`, a script that commits), those made during the
-  call (a pull's commits were made before, elsewhere), and without git commit in the command's words only those that
-  carry the session's changes.
+  commit runs, all of them; in another (`W=...; cd "$W" && git commit`, a script that commits), those made in that
+  checkout during the call, as its own reflog says (not a pull's or a fast-forward's, whose commits were made
+  elsewhere, also when another checkout made them meanwhile; with no reflog kept, those committed during the call with
+  one parent), and without git commit in the command's words only those that carry the session's changes. A commit
+  carries only changes made in its own checkout, and its untied changes take the reasons its command, the agent's
+  words before it, or its own message name.
+- *A pull is no one's work.* A shell call's change that is wholly its checkout's HEAD moving forward to commits made
+  elsewhere (a pull, a fast-forward merge; also a long call during which one was pulled) is marked `pull` (from, to):
+  every file it touched was as the old HEAD had it before and is as the new HEAD has it after, and the checkout's
+  reflog shows no commit made there meanwhile. No commit carries it, it takes no item, and the records check asks no
+  reason for it. A call that pulls and also edits, or commits its own edit, stays work.
 - *The check.* `sieve check --records` reports a records file with unreadable lines (null bytes, a cut line) as a
   problem, never as clean (`--set-aside-damage` moves those lines to `<file>.damaged`); reports one commit's changes
   without a reason as one problem naming the commit; and reports a recorded commit carrying files no recorded change
@@ -352,7 +360,10 @@ replacement reusing most lines but changing others outright (L2) is not one.
 line, or none. A link covers its change's lines in the unit; once they are all replaced, the link is history, naming
 the recorded changes that replaced them, or saying they were replaced outside recorded sessions. A change that only
 took lines out covers none and stays with the unit. A link made before lines were kept (from the old records) has no
-lines on record and is shown as before.
+lines on record and is shown as before. A pull's lines (a change marked `pull`) were written by the commits it brought
+in, so they are no one's, like a step outside any recorded call; in such a step a line taken out in one place and put
+back word for word in another (a function moved into a new file, a block moved down) keeps the change that wrote it.
+A recorded change still owns every line it puts in.
 
 *Before an edit* (`parts/atlas.ts`, which brings SemAtlas's answers together with the change record and the buckets):
 the items linked to the touched units (their parents, and ids a unit there may be) whose work the code still carries,

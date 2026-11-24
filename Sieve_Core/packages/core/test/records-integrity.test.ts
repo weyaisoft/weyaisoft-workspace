@@ -11,7 +11,7 @@ import { loadConfig } from "../src/config.js";
 import { otherCopies, register } from "../src/copies.js";
 import { handle, type HookOutput } from "../src/hook.js";
 import { cleanStore, readChanges, readLinks, storeSize, UNFINISHED_AFTER_MS, type Change } from "../src/parts/changes.js";
-import { changesScope, checkRecords, commitScope } from "../src/parts/records.js";
+import { addCommitment, changesScope, checkRecords, commitScope, sessionScope } from "../src/parts/records.js";
 import { stateRoot } from "../src/state.js";
 import { run as cli } from "../../cli/src/sieve.js";
 
@@ -169,6 +169,145 @@ describe("a commit is recorded however the command reaches its checkout (found l
     const sha = gitIn(tree, "rev-parse", "HEAD").trim();
     const report = checkRecords(loadConfig(fx.project, fx.env), fx.root, commitScope(loadConfig(fx.project, fx.env), fx.root, [sha], fx.project));
     expect(report.problems.join("\n")).toContain("has no record");
+  });
+});
+
+describe("a pull is no one's work, and a commit carries only changes made in its own checkout (found live, 2026-11-24)", () => {
+  // As live (commit 6c562925): a sub-agent committed in a worktree while another call of the session ran long; the
+  // lead merged its pull request and pulled it into the main checkout before that call ended. The long call saw the main
+  // checkout's HEAD move to a commit made during it, and the commit carried the main checkout's pulls of the day.
+  let tree: string;
+  let other: string;
+  let reason: string;
+  beforeEach(() => {
+    tree = join(fx.project, "temp", "wt");
+    gitIn(fx.repo, "worktree", "add", "-q", "-b", "work", tree);
+    other = join(tree, "proj");
+    reason = addCommitment(fx.root, "Make sure everything Sieve does works");
+  });
+  const w = () => other.replace(/\\/g, "/");
+  const main = () => fx.project.replace(/\\/g, "/");
+  const twoInA = "export function a(n: number): number {\n  return n + 2;\n}\n";
+  const workThere = (id: string) => call(fx, "Edit", id, { file_path: join(other, "src", "a.ts"), old_string: "1", new_string: "2" }, () => put(other, "src/a.ts", twoInA));
+  const commitThere = (id: string, message: string, tool = "Bash") =>
+    call(fx, tool, id, { command: tool === "Bash" ? `cd ${w()} && git add -A && git commit -qm "${message}"` : `Set-Location ${other}; git add -A; git commit -qm "${message}"` }, () => {
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-qm", message);
+    });
+  const headOf = (dir: string) => gitIn(dir, "rev-parse", "HEAD").trim();
+  const carried = (sha: string) => readLinks(fx.root).filter((l) => l.commit === sha).flatMap((l) => l.changes);
+  const check = (shas: string[]) => {
+    const config = loadConfig(fx.project, fx.env);
+    return checkRecords(config, fx.root, commitScope(config, fx.root, shas, fx.project));
+  };
+  const sessionProblems = () => checkRecords(loadConfig(fx.project, fx.env), fx.root, sessionScope(fx.root, join(fx.root, "A"), fx.project, "2000-01-01")).problems.join("\n");
+  // Work in the main checkout on the same file, put back: changes made there, which no worktree commit holds.
+  const triedInMain = async () => {
+    await call(fx, "Edit", "m1", { file_path: join(fx.project, "src", "a.ts"), old_string: "1", new_string: "9" }, () =>
+      put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 9;\n}\n"),
+    );
+    await call(fx, "Bash", "m2", { command: "git checkout -- src/a.ts" }, () => gitIn(fx.project, "checkout", "--", "src/a.ts"));
+  };
+
+  it("Bash: a pull in the main checkout during a long call, of a commit a worktree made meanwhile, isn't carried by that commit", async () => {
+    await triedInMain();
+    await pre(fx, "Bash", "long", { command: "cd /tmp/scratch && timeout 580 node donecheck-real.mjs 2>&1 | tail -5" }, { agent_id: "sub1", agent_type: "general-purpose" });
+    await workThere("e1");
+    await commitThere("c1", `a adds two (${reason})`);
+    const sha = headOf(tree);
+    await call(fx, "Bash", "p1", { command: `gh pr merge 7 --merge && cd ${main()} && git pull -q --ff-only` }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    await post(fx, "Bash", "long", { command: "cd /tmp/scratch && timeout 580 node donecheck-real.mjs 2>&1 | tail -5" }, { agent_id: "sub1", agent_type: "general-purpose" });
+    expect(headOf(fx.project)).toBe(sha);
+    expect(carried(sha)).toEqual(["e1"]);
+    // Both main-checkout changes are the pull: no work, so they need no reason.
+    expect(changeOf(fx, "p1")?.pull).toMatchObject({ to: sha });
+    expect(changeOf(fx, "long")?.pull).toMatchObject({ to: sha });
+    expect(check([sha])).toMatchObject({ clean: true });
+    expect(sessionProblems()).not.toMatch(/\bp1\b|\blong\b/);
+  });
+
+  it("PowerShell: a real pull from the origin during a long call, the commit made in the worktree meanwhile", async () => {
+    const bare = mkdtempSync(join(tmpdir(), "sieve-integrity-origin-"));
+    made.push(bare);
+    gitIn(bare, "init", "-q", "--bare");
+    gitIn(fx.repo, "remote", "add", "origin", bare);
+    gitIn(fx.repo, "push", "-q", "origin", "main");
+    await triedInMain();
+    const long = { command: "Set-Location C:\\scratch; node measure.mjs | Select-Object -Last 3" };
+    await pre(fx, "PowerShell", "long", long);
+    await workThere("e1");
+    await commitThere("c1", `a adds two (${reason})`, "PowerShell");
+    const sha = headOf(tree);
+    gitIn(tree, "push", "-q", "origin", "work:main");
+    await call(fx, "PowerShell", "p1", { command: `gh pr merge 8 --merge; Set-Location ${fx.project}; git pull -q --ff-only origin main` }, () => gitIn(fx.project, "pull", "-q", "--ff-only", "origin", "main"));
+    await post(fx, "PowerShell", "long", long);
+    expect(headOf(fx.project)).toBe(sha);
+    expect(carried(sha)).toEqual(["e1"]);
+    expect(changeOf(fx, "p1")?.pull).toMatchObject({ from: expect.any(String), to: sha });
+    expect(changeOf(fx, "long")?.pull).toMatchObject({ to: sha });
+    expect(check([sha])).toMatchObject({ clean: true });
+  });
+
+  it("the call's own pull is marked, needs no reason, and a later commit in that checkout touching the same file doesn't carry it", async () => {
+    // A commit made elsewhere (GitHub's merge, an hour before), brought in by the call.
+    put(other, "notes.txt", "notes, merged on GitHub\n");
+    gitIn(tree, "commit", "-qam", "merged elsewhere");
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only" }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    expect(changeOf(fx, "p1")?.pull).toBeTruthy();
+    expect(changeOf(fx, "p1")?.for).toBeUndefined();
+    await call(fx, "Edit", "m1", { file_path: join(fx.project, "notes.txt"), old_string: "notes", new_string: "notes!" }, () => put(fx.project, "notes.txt", "notes, merged on GitHub, and more\n"));
+    await call(fx, "Bash", "c1", { command: `git commit -qam "more notes (${reason})"` }, () => gitIn(fx.project, "commit", "-qam", `more notes (${reason})`));
+    expect(carried(headOf(fx.project))).toEqual(["m1"]);
+    expect(check([headOf(fx.project)])).toMatchObject({ clean: true });
+    expect(sessionProblems()).not.toMatch(/\bp1\b/);
+  });
+
+  it("but a command that edits a file and commits it itself made that commit: its change is work, carried by its commit", async () => {
+    await call(fx, "Bash", "s1", { command: `sed -i s/1/3/ src/a.ts && git commit -qam "a adds three (${reason})"` }, () => {
+      put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 3;\n}\n");
+      gitIn(fx.project, "commit", "-qam", `a adds three (${reason})`);
+    });
+    expect(changeOf(fx, "s1")?.pull).toBeUndefined();
+    expect(carried(headOf(fx.project))).toEqual(["s1"]);
+    expect(check([headOf(fx.project)])).toMatchObject({ clean: true });
+  });
+
+  it("and a pull with an edit in the same call isn't only a pull: its change stays work", async () => {
+    put(other, "notes.txt", "notes, merged on GitHub\n");
+    gitIn(tree, "commit", "-qam", "merged elsewhere");
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only && echo more >> extra.txt" }, () => {
+      gitIn(fx.project, "merge", "--ff-only", "-q", "work");
+      put(fx.project, "extra.txt", "more\n");
+    });
+    expect(changeOf(fx, "p1")?.pull).toBeUndefined();
+    expect(sessionProblems()).toContain("extra.txt");
+  });
+
+  it("with no reflog kept, a pull of commits made before the call is still marked by their time", async () => {
+    gitIn(fx.repo, "config", "core.logAllRefUpdates", "false");
+    put(other, "notes.txt", "notes, merged on GitHub\n");
+    gitIn(tree, "add", "-A");
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "merged elsewhere"], {
+      cwd: tree,
+      windowsHide: true,
+      env: { ...process.env, GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z", GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z" },
+    });
+    rmSync(join(fx.repo, ".git", "logs"), { recursive: true, force: true });
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only" }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    expect(existsSync(join(fx.repo, ".git", "logs", "HEAD"))).toBe(false);
+    expect(changeOf(fx, "p1")?.pull).toBeTruthy();
+  });
+
+  it("a commit naming an open commitment in its own message ties its untied changes, though the command's words don't name it", async () => {
+    await workThere("e1");
+    await call(fx, "Bash", "s1", { command: "node tools/ship.js" }, () => {
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-qm", `a adds two (${reason})`);
+    });
+    const link = readLinks(fx.root).find((l) => l.commit === headOf(tree));
+    expect(link?.changes).toEqual(["e1"]);
+    expect(link?.tied?.map((t) => [t.change, t.items.map((i) => i.id)])).toEqual([["e1", [reason]]]);
+    expect(check([headOf(tree)])).toMatchObject({ clean: true });
   });
 });
 
