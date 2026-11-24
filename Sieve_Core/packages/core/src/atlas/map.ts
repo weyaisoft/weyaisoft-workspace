@@ -41,7 +41,7 @@ import { run, snapshotEnv, type Repo } from "../repo.js";
 import { save } from "../state.js";
 import { loadCorrections, respectLinks } from "./corrections.js";
 import { key, MIN_BODY, MOST, resolve, share, type Answer } from "./identity.js";
-import { changedLines, originsIn, trackLines, type PatchFile } from "./lines.js";
+import { changedLines, originsByText, originsIn, trackLines, type Elsewhere, type PatchFile } from "./lines.js";
 import {
   LINKS_SCHEMA,
   linksProblems,
@@ -554,6 +554,45 @@ export function adoptFromCheckouts(git: AtlasGit, root: string, self: string | n
   };
 }
 
+/**
+ * The line origins other checkouts keep for a file (lines.ts, Elsewhere): every other checkout's map (the main
+ * checkout's among them, for a worktree's), read only when a step outside recorded calls meets a file, each file's text
+ * read once. A fresh copy each time, since a step takes each origin once.
+ */
+export function originsFromCheckouts(git: AtlasGit, root: string, self: string | null = null): Elsewhere {
+  let others: AtlasMap[] | null = null;
+  const byFile = new Map<string, Map<string, string[]>>();
+  return (path) => {
+    if (!others) {
+      const main = self ? loadMap(root) : null;
+      others = [...(main ? [main] : []), ...[...checkoutMaps(root)].filter(([key]) => key !== self).map(([, map]) => map)];
+    }
+    const out = new Map<string, string[]>();
+    for (const other of others) {
+      const blob = other.files[path];
+      if (!blob || !other.lines[path]?.length) continue;
+      const key = `${blob}\n${JSON.stringify(other.lines[path])}`;
+      if (!byFile.has(key)) {
+        const text = git.texts([blob]).get(blob);
+        byFile.set(key, typeof text === "string" ? originsByText(text, other.lines[path]) : new Map());
+      }
+      for (const [line, tags] of byFile.get(key)!) out.set(line, [...(out.get(line) ?? []), ...tags]);
+    }
+    return out.size ? out : undefined;
+  };
+}
+
+/**
+ * The other checkouts' origins for a fold, only when commits came in since the map last moved (HEAD isn't the commit it
+ * knows: a merge or pull outside a recorded call), the one way another checkout's work arrives in a fold. Reading every
+ * checkout's map took 200-222 ms here (windows-host, 2026-11-24, 70 checkout maps, 40 MB; scratch time-maps.mjs), so a
+ * fold of plain edits made outside recorded calls doesn't pay it.
+ */
+function originsIfCommitsCame(git: AtlasGit, map: AtlasMap, root: string, checkout: string | null): Elsewhere | undefined {
+  const head = git.head()?.commit;
+  return head && head !== map.commit ? originsFromCheckouts(git, root, checkout) : undefined;
+}
+
 /** The map at a tree: every file and every unit in the code files gets an id. */
 export function buildMap(git: AtlasGit, tree: string, commit: string | null, now: string): AtlasMap {
   const started = performance.now();
@@ -835,12 +874,15 @@ export function stepThrough(git: AtlasGit, map: AtlasMap, trees: string[], now: 
 
 /**
  * A step made outside any recorded call (folded in before the next change, after a commit, before an edit or a
- * command): ids move as in any step, and the lines it wrote are "" (written outside recorded sessions).
+ * command): ids move as in any step, and the lines it wrote are "" (written outside recorded sessions), unless another
+ * checkout's map says which recorded change wrote them (`elsewhere`: a worktree's work merged here outside a recorded
+ * call).
  */
-export function fold(git: AtlasGit, map: AtlasMap, to: string, now: string, adopt?: Adopt): Step {
+export function fold(git: AtlasGit, map: AtlasMap, to: string, now: string, adopt?: Adopt, elsewhere?: Elsewhere): Step {
   const from = map.tree;
   const step = advance(git, map, to, now, adopt);
-  if (from !== to && step.raw.some((r) => map.lines[r.path] || (r.from && map.lines[r.from]))) trackLines(map, git.patch(from, to), "");
+  const kept = (path: string | null | undefined) => !!path && (!!map.lines[path] || !!elsewhere?.(path));
+  if (from !== to && step.raw.some((r) => kept(r.path) || kept(r.from))) trackLines(map, git.patch(from, to), "", elsewhere);
   return step;
 }
 
@@ -1208,11 +1250,13 @@ export function recordChange(
     const git = new AtlasGit(project, root, repo);
     const { map, note } = ensureMap(git, root, now, checkout);
     const adopt = adoptFromCheckouts(git, root, checkout);
-    if (map.tree !== change.before) fold(git, map, change.before, now, adopt);
+    const elsewhere = originsFromCheckouts(git, root, checkout);
+    if (map.tree !== change.before) fold(git, map, change.before, now, adopt, originsIfCommitsCame(git, map, root, checkout));
     const commits = broughtIn(git, map, change.before);
     const step = commits ? stepThrough(git, map, [...commits, change.after], now, adopt) : advance(git, map, change.after, now, adopt);
-    // A pull's lines (changes.pullOf) were written elsewhere, by the commits it brought in: not the call's.
-    trackLines(map, change.patch, change.pull ? "" : change.id);
+    // A pull's lines (changes.pullOf) were written elsewhere, by the commits it brought in: not the call's; where another
+    // checkout's recorded changes wrote them (a worktree's branch merged here), theirs.
+    trackLines(map, change.patch, change.pull ? "" : change.id, change.pull ? elsewhere : undefined);
     const got = changeUnits(map, step, change.patch);
     // A change that brings the tree to HEAD's (a pull or merge, with no git commit command) names HEAD's commit.
     const head = git.head();
@@ -1285,7 +1329,7 @@ export function afterCommit(config: Config, project: string, root: string, repo:
     const started = performance.now();
     const git = new AtlasGit(project, root, repo);
     const { map } = ensureMap(git, root, now, checkout);
-    const step = fold(git, map, tree, now, adoptFromCheckouts(git, root, checkout));
+    const step = fold(git, map, tree, now, adoptFromCheckouts(git, root, checkout), originsIfCommitsCame(git, map, root, checkout));
     map.commit = git.head()?.commit ?? map.commit;
     markTests(config, map);
     saveMap(root, map, checkout);
@@ -1315,7 +1359,7 @@ export function catchUp(
   try {
     const git = new AtlasGit(project, root, repo);
     const got = ensureMap(git, root, now, checkout);
-    fold(git, got.map, tree(), now, adoptFromCheckouts(git, root, checkout));
+    fold(git, got.map, tree(), now, adoptFromCheckouts(git, root, checkout), originsIfCommitsCame(git, got.map, root, checkout));
     if (config) markTests(config, got.map);
     saveMap(root, got.map, checkout);
     return { map: got.map, ...(got.built ? { built: got.map.built } : {}), ...(got.note ? { note: got.note } : {}) };

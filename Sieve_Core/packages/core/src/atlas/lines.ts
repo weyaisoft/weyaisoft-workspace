@@ -130,10 +130,34 @@ function step(old: string[], f: PatchFile, tag: string, carry?: (text: string | 
 }
 
 /**
+ * What other checkouts of the repository say wrote the lines of a file: for each line's text (trimmed), the origins
+ * their maps keep for it in their version of that file, in order. Undefined when none keeps any for the path.
+ */
+export type Elsewhere = (path: string) => Map<string, string[]> | undefined;
+
+/** The texts of a version of a file (lines, CRLF read as LF) and its origins: each written line's text to its origins. */
+export function originsByText(text: string, runs: Run[] | undefined): Map<string, string[]> {
+  const tags = expand(runs);
+  const out = new Map<string, string[]>();
+  text.replace(/\r\n?/g, "\n").split("\n").forEach((line, i) => {
+    const tag = tags[i] ?? "";
+    const key = line.trim();
+    if (tag && /[A-Za-z]/.test(key)) out.set(key, [...(out.get(key) ?? []), tag]);
+  });
+  return out;
+}
+
+/**
  * Moves the map's line origins through a patch (git's diff of one step): a recorded change's (`tag` its id), or one made
  * outside any recorded call (`tag` "").
+ *
+ * Outside a recorded call, a line not moved from elsewhere in the patch takes the origin another checkout's map keeps for
+ * the same text in the same file (`elsewhere`): work done in a git worktree comes back to the main checkout by a merge
+ * or pull, which no recorded call here wrote, and its lines are the worktree's recorded changes' (found live
+ * 2026-11-24: after a merge every line a worktree's changes wrote read "written outside recorded sessions", so their
+ * links counted as history). The same path only: the same text typed into another file is not that work.
  */
-export function trackLines(map: AtlasMap, patch: string, tag: string): void {
+export function trackLines(map: AtlasMap, patch: string, tag: string, elsewhere?: Elsewhere): void {
   const files = changedLines(patch);
   // Outside any recorded call (a pull of commits made elsewhere, a commit folded in), a line taken out in one place and
   // put back word for word in another (in this file or another) was moved, not written: it keeps its origin. Found
@@ -150,15 +174,19 @@ export function trackLines(map: AtlasMap, patch: string, tag: string): void {
       }
     }
   }
-  const carry = (text: string | undefined) => moved.get((text ?? "").trim())?.shift() ?? "";
   for (const f of files) {
     const old = f.from ? map.lines[f.from] : undefined;
     if (f.from && (f.status === "R" || f.status === "D")) delete map.lines[f.from];
     if (!f.to) continue;
-    if (!old && !tag && !moved.size) {
+    const there = tag ? undefined : elsewhere?.(f.to);
+    if (!old && !tag && !moved.size && !there?.size) {
       delete map.lines[f.to];
       continue;
     }
+    const carry = (text: string | undefined) => {
+      const key = (text ?? "").trim();
+      return moved.get(key)?.shift() ?? there?.get(key)?.shift() ?? "";
+    };
     const runs = compress(step(expand(old), f, tag, tag ? undefined : carry));
     if (runs.length) map.lines[f.to] = runs;
     else delete map.lines[f.to];

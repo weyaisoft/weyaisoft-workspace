@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { expand } from "../src/atlas/lines.js";
 import { loadMap, type AtlasMap } from "../src/atlas/map.js";
 import { checkoutKey } from "../src/checkout.js";
 import { handle } from "../src/hook.js";
@@ -189,6 +190,49 @@ describe("ids across checkouts", () => {
     expect(idIn(mainMap(), "src/a.ts", "gamma")).toEqual([made]);
     const out = await pre("Edit", "e2", { file_path: join(project, "src/a.ts"), old_string: "return kept.length * 2;", new_string: "return kept.length;" });
     expect(context(out)).toContain("Add gamma to count the parts");
+  });
+
+  // Found live 2026-11-24: ids came back with a worktree's work, but the lines did not: after the merge every line the
+  // worktree's recorded changes wrote read "written outside recorded sessions", so the link counted as history.
+  const originsOf = (map: AtlasMap, path: string, text: string) => {
+    const lines = read(project, path).split("\n");
+    const tags = expand(map.lines[path]);
+    return lines.map((l, i) => [l, tags[i] ?? ""] as const).filter(([l]) => l.includes(text)).map(([, t]) => t);
+  };
+  async function gammaInWorktree(): Promise<void> {
+    confirmed("I take you to approve:\n1. Add gamma to count the parts\n\nShall I go ahead?");
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: adding gamma." }] } })}\n`);
+    await edit("e1", other(), "src/a.ts", () => write(other(), "src/a.ts", `${ALPHA}\n\n${GAMMA}\n`));
+    gitIn(tree(), "commit", "-q", "-am", "gamma");
+    write(project, "src/b.ts", "export const b = 1;\n");
+    git("add", "-A");
+    git("commit", "-q", "-m", "b");
+  }
+
+  it("keeps which recorded change wrote each line when a worktree's branch is merged by a recorded command", async () => {
+    await gammaInWorktree();
+    await shell("b1", "git merge --no-edit work", () => git("merge", "-q", "--no-edit", "work"));
+    expect(originsOf(mainMap(), "src/a.ts", "kept")).toEqual(["e1", "e1"]);
+    expect(originsOf(mainMap(), "src/a.ts", "doubled + 7")).toEqual([""]);
+    const out = await pre("Edit", "e2", { file_path: join(project, "src/a.ts"), old_string: "return kept.length * 2;", new_string: "return kept.length;" });
+    expect(context(out)).not.toContain("replaced since");
+  });
+
+  it("keeps them too when the merge was made outside any recorded call and folded in before the next edit", async () => {
+    await gammaInWorktree();
+    git("merge", "-q", "--no-edit", "work");
+    await pre("Edit", "e2", { file_path: join(project, "src/a.ts"), old_string: "return kept.length * 2;", new_string: "return kept.length;" });
+    expect(originsOf(mainMap(), "src/a.ts", "kept")).toEqual(["e1", "e1"]);
+  });
+
+  it("doesn't give a worktree's origin to a line the main checkout wrote itself outside recorded sessions", async () => {
+    await gammaInWorktree();
+    // The same line, typed in the main checkout outside any recorded call, and committed there: not the worktree's work.
+    write(project, "src/c.ts", "  const kept = parts.filter(Boolean);\n");
+    git("add", "-A");
+    git("commit", "-q", "-m", "c");
+    await shell("b1", "git merge --no-edit work", () => git("merge", "-q", "--no-edit", "work"));
+    expect(expand(mainMap().lines["src/c.ts"])).toEqual([]);
   });
 
   it("brings in, before an edit in a worktree, the approved items tied to that code in the main checkout", async () => {
