@@ -91,6 +91,39 @@ describe("the read-back", () => {
     ]) held(await tool(call));
   });
 
+  // Found live, 2026-11-24: a background sub-agent building work the owner had already confirmed was held by a read-back
+  // the main conversation was waiting on (about something else), and told to "reply with the read-back", which a
+  // sub-agent can't get confirmed; it polled the state file to wait. A sub-agent already at work before the read-back
+  // began carries earlier work and isn't held; one started after it could be carrying the unconfirmed answer, so it is,
+  // and it is told what it can do.
+  it("doesn't hold a sub-agent already at work before the read-back began; holds one started after, telling it what it can do", async () => {
+    const as = (agent: string, call: object) => ({ ...call, agent_id: agent, agent_type: "general-purpose" });
+    agentSaid(QUESTIONS);
+    expect((await tool(as("early", bash("git status")))).permissionDecision).toBeUndefined();
+    await say("yes go ahead");
+    expect((await tool(as("early", EDIT))).permissionDecision).toBeUndefined();
+    expect((await tool(as("early", bash("npm run build")))).permissionDecision).toBeUndefined();
+    const late = await tool(as("late", EDIT));
+    expect(late.permissionDecision).toBe("deny");
+    expect(late.permissionDecisionReason).toMatch(/sub-agent/i);
+    expect(late.permissionDecisionReason).not.toContain("Reply with the read-back");
+    // The main conversation is held as before.
+    held(await tool(EDIT));
+  });
+
+  // Found by the audit of 2026-11-24: what the judge decided on each owner message wasn't kept anywhere (only the latest
+  // request in readback.json), so whether each was right could only be guessed from what the agent was told.
+  it("logs each owner message's decision: what decided it, the category, and whether a read-back then waits", async () => {
+    agentSaid(QUESTIONS);
+    await say("what does option 2 cost?");
+    await say("yes go ahead");
+    const lines = readFileSync(join(project, ".sieve", "state", "A", "judged.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatchObject({ owner: "what does option 2 cost?", by: "patterns", waits: false });
+    expect(lines[1]).toMatchObject({ owner: "yes go ahead", by: "patterns", waits: true });
+    for (const l of lines) expect(typeof l.at).toBe("string");
+  });
+
   it("lets changes through after a plain yes to the read-back, and keeps what was confirmed", async () => {
     agentSaid(QUESTIONS);
     await say("yes go ahead");

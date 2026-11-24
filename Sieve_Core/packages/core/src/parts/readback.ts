@@ -5,7 +5,7 @@
  * Anything other than a plain yes asks for it again. The patterns and the read-only list are in rules.json, each with
  * the examples it must keep to.
  */
-import { readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config, type ReadOnlyList, type ReadOnlyPowerShellList } from "../config.js";
@@ -289,6 +289,11 @@ export const HOLD =
   "The owner's answer hasn't been confirmed yet (their read-back rule): change nothing until it is. " +
   'Reply with the read-back (start it with a line "Read-back:") and wait for the owner\'s yes.';
 
+/** The hold as a sub-agent started after the read-back began is told it: it can't get the owner's yes itself. */
+export const SUBAGENT_HOLD =
+  "This change waits for the owner to confirm a read-back in the main conversation, which a sub-agent can't do. " +
+  "Make no change that depends on it: finish what you can by reading, and say in your report which change waits for that confirmation.";
+
 const file = (folder: string) => join(folder, "readback.json");
 
 /** The reply's prose: code blocks, inline code and quotations taken out, so a "?" in them asks nothing. */
@@ -431,6 +436,21 @@ function idsWhenAmbiguous(config: Config, folder: string, state: ReadbackState, 
  * when none is given). Returns the text for the agent, or "".
  */
 export function onPrompt(config: Config, folder: string, before: string, prompt: string, now: string, decision?: Decision): string {
+  const told = decidePrompt(config, folder, before, prompt, now, decision);
+  // Each decision is logged (found by the audit of 2026-11-24: only the latest request was kept, so whether each owner
+  // message was judged right could only be guessed): what decided it, its category, and whether a read-back then waits.
+  if (config.settings.readback.enabled) {
+    try {
+      mkdirSync(folder, { recursive: true });
+      appendFileSync(join(folder, "judged.jsonl"), `${JSON.stringify({ at: now, owner: prompt, by: decision ? "judge" : "patterns", category: decision ?? patternDecision(config, before, prompt), waits: isPending(folder), told: told.slice(0, 200) })}\n`);
+    } catch {
+      // The log is for audits; a failed write changes nothing the owner sees.
+    }
+  }
+  return told;
+}
+
+function decidePrompt(config: Config, folder: string, before: string, prompt: string, now: string, decision?: Decision): string {
   const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
   if (!config.settings.readback.enabled) {
     if (state.pending) save(file(folder), { ...state, pending: null });
@@ -507,10 +527,26 @@ export function onStart(config: Config): string {
 }
 
 /** PreToolUse: the reason to hold this call while a read-back waits, or null. */
-export function onTool(config: Config, folder: string, tool: string, input: Record<string, unknown>, project?: string): string | null {
+export function onTool(config: Config, folder: string, tool: string, input: Record<string, unknown>, project?: string, agent?: string, now = new Date().toISOString()): string | null {
   if (!config.settings.readback.enabled) return null;
+  // When each sub-agent was first seen at work (found live, 2026-11-24: a sub-agent building confirmed work was held by
+  // a read-back the main conversation began waiting on later). One already at work before the read-back began carries
+  // earlier work and isn't held; one first seen after it is (it may carry the unconfirmed answer). A sub-agent first
+  // seen late is held, the cautious way round.
+  let since: string | undefined;
+  if (agent) {
+    const seenFile = join(folder, "agents-seen.json");
+    const seen = load<Record<string, string>>(seenFile, {});
+    if (!seen[agent]) {
+      seen[agent] = now;
+      save(seenFile, seen);
+    }
+    since = seen[agent];
+  }
   const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
   if (!state.pending) return null;
+  if (since && since < state.pending.at) return null;
+  const hold = agent ? SUBAGENT_HOLD : HOLD;
   // Notes written into the temp folder, outside the project, change nothing the read-back is about (found live,
   // 2026-11-23: a researcher's scratch notes were held).
   if (project && EDIT_TOOLS.has(tool) && scratchFile(String(input.file_path ?? input.notebook_path ?? ""), project)) return null;
@@ -523,9 +559,9 @@ export function onTool(config: Config, folder: string, tool: string, input: Reco
   if (!changesFiles(tool, input, list, ps, true)) {
     const wrote = sessionLines(folder).find((c) => c.at >= state.pending!.at && (c.files ?? []).length && (c.tool === "Bash" || c.tool === "PowerShell") && testRun(c.tool, c.input ?? "", list, ps));
     if (!wrote) return null;
-    return `${HOLD}\nTest runs wait too: one since the read-back began changed files (${(wrote.files ?? []).map((f) => f.path).join(", ")}).`;
+    return `${hold}\nTest runs wait too: one since the read-back began changed files (${(wrote.files ?? []).map((f) => f.path).join(", ")}).`;
   }
-  return HOLD;
+  return hold;
 }
 
 /** Whether a shell command only reads and runs tests (readback.read_only's test_runs), with at least one test run. */
@@ -578,9 +614,9 @@ export function changesFiles(tool: string, input: Record<string, unknown>, list:
 // ---------------------------------------------------------------------------------------------- shell commands
 
 /** Split a command line into segments (on ; && || | & and new lines) and words, keeping quoted text whole. Returns
- * null for anything not understood (command substitution, an unclosed quote), which is then held. */
+ * null for anything not understood (an unclosed quote), which is then held. Substitutions are lifted out before
+ * (liftSubstitutions); what is left of them is quoted text. */
 function parse(command: string): string[][] | null {
-  if (/`|\$\(|<\(|>\(/.test(command)) return null;
   const segments: string[][] = [];
   let words: string[] = [];
   let word = "";
@@ -624,6 +660,74 @@ function parse(command: string): string[][] | null {
   return segments;
 }
 
+/**
+ * The command with each substitution replaced by a plain word, and the commands they run (outermost first; those
+ * inside them are lifted when each is checked in turn). Arithmetic (`$((...))`) runs nothing. Nothing is substituted
+ * inside single quotes. Null when a substitution isn't closed.
+ */
+function liftSubstitutions(command: string): { outer: string; inner: string[] } | null {
+  const inner: string[] = [];
+  let outer = "";
+  let single = false;
+  let double = false;
+  /** The index just past the ")" closing the group opened before `from`, or -1. */
+  const closing = (from: number): number => {
+    let depth = 1;
+    let q: string | null = null;
+    for (let j = from; j < command.length; j++) {
+      const c = command[j] as string;
+      if (q) {
+        if (c === q) q = null;
+        else if (c === "\\" && q === '"') j++;
+        continue;
+      }
+      if (c === "\\") j++;
+      else if (c === "'" || c === '"') q = c;
+      else if (c === "(") depth++;
+      else if (c === ")" && --depth === 0) return j + 1;
+    }
+    return -1;
+  };
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i] as string;
+    if (single) {
+      if (c === "'") single = false;
+      outer += c;
+      continue;
+    }
+    if (c === "\\" && i + 1 < command.length) {
+      outer += c + command[++i];
+      continue;
+    }
+    if (c === "'" && !double) single = true;
+    else if (c === '"') double = !double;
+    else if (c === "$" && command.startsWith("((", i + 1)) {
+      const end = command.indexOf("))", i + 3);
+      if (end < 0) return null;
+      outer += "0";
+      i = end + 1;
+      continue;
+    } else if ((c === "$" || ((c === "<" || c === ">") && !double)) && command[i + 1] === "(") {
+      const end = closing(i + 2);
+      if (end < 0) return null;
+      inner.push(command.slice(i + 2, end - 1));
+      outer += "SUBSTITUTED";
+      i = end - 1;
+      continue;
+    } else if (c === "`") {
+      let end = i + 1;
+      while (end < command.length && command[end] !== "`") end += command[end] === "\\" ? 2 : 1;
+      if (end >= command.length) return null;
+      inner.push(command.slice(i + 1, end));
+      outer += "SUBSTITUTED";
+      i = end;
+      continue;
+    }
+    outer += c;
+  }
+  return single || double ? null : { outer, inner };
+}
+
 const SAFE_TARGET = /^(?:\/dev\/(?:null|stdout|stderr)|&\d)$/;
 
 /** Words of the shell's own that only shape what runs: the command after them is what is checked. */
@@ -635,7 +739,12 @@ const SHELL_CLOSERS = new Set(["fi", "done", "esac", "}"]);
  * it through (onTool), while the change record still treats it as a change.
  */
 export function readOnly(command: string, list: ReadOnlyList, tests = false): boolean {
-  const segments = parse(command);
+  // A command substitution (`$(...)`, backticks) or process substitution (`<(...)`, `>(...)`) runs a command of its
+  // own: each is checked by the same rules, and the outer command with each in its place as a plain word (found live,
+  // 2026-11-24: `f=$(ls -t ... | head -1); wc -l $f` was held while a read-back waited).
+  const lifted = liftSubstitutions(command);
+  if (lifted === null || lifted.inner.some((c) => !readOnly(c, list, tests))) return false;
+  const segments = parse(lifted.outer);
   if (segments === null) return false;
   for (let words of segments) {
     // A loop or a condition (found live, 2026-11-23: `for f in */x.json; do grep -c ... "$f"; done` was held): its

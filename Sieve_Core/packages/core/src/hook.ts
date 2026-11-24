@@ -155,7 +155,7 @@ const PARTS: Record<string, Part> = {
     onTool: async (c, folder, input, ctx) => {
       const tool = String(input.tool_name ?? "");
       const args = (input.tool_input ?? {}) as Record<string, unknown>;
-      return readback.onTool(c, folder, tool, args, ctx.project) ?? (await standing.onTool(c, ctx.root, folder, tool, args, new Date().toISOString(), models(ctx), ctx.calls, agentOf(input)));
+      return readback.onTool(c, folder, tool, args, ctx.project, agentOf(input)) ??(await standing.onTool(c, ctx.root, folder, tool, args, new Date().toISOString(), models(ctx), ctx.calls, agentOf(input)));
     },
   },
   // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about. At PermissionRequest
