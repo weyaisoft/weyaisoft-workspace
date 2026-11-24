@@ -456,6 +456,48 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     expect(changeOf(fx, "p1")?.pull).toMatchObject({ to: sha });
   });
 
+  // Found live 2026-11-24 (#464, 0f38a51b): a merge of main into a branch, with one conflict resolved by a recorded
+  // edit, was reported as carrying "work no recorded change holds" for every file main brought in.
+  it("a merge with a conflict resolved by a recorded edit isn't reported for the files the merge brought in", async () => {
+    await workThere("2");
+    put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "add", "-A");
+    gitIn(fx.project, "commit", "-qm", "main adds five and notes");
+    try {
+      gitIn(tree, "merge", "-q", "main");
+    } catch {
+      // the conflict in src/a.ts
+    }
+    await call(fx, "Edit", "r2", { file_path: join(other, "src", "a.ts"), old_string: "<<<", new_string: "7" }, () => put(other, "src/a.ts", "export function a(n: number): number {\n  return n + 7;\n}\n"));
+    await call(fx, "Bash", "c3", { command: `cd ${w()} && git add -A && git commit -q -m "merge main (${reason})"` }, () => {
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-q", "-m", `merge main (${reason})`);
+    });
+    const merge = headOf(tree);
+    const report = check([merge]);
+    expect(report.problems.join("\n")).not.toMatch(/notes\.txt/);
+    expect(report).toMatchObject({ clean: true });
+  });
+
+  it("a merge with an edit no recorded change holds is still reported for that file, and only that file", async () => {
+    await workThere("2");
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "add", "-A");
+    gitIn(fx.project, "commit", "-qm", "main adds notes");
+    // The merge and an edit made outside any call, then committed by a recorded call.
+    gitIn(tree, "merge", "-q", "--no-commit", "main");
+    put(other, "src/a.ts", `${readFileSync(join(other, "src", "a.ts"), "utf8")}// extra\n`);
+    await call(fx, "Bash", "c4", { command: `cd ${w()} && git add -A && git commit -q -m "merge main (${reason})"` }, () => {
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-q", "-m", `merge main (${reason})`);
+    });
+    const merge = headOf(tree);
+    const problems = check([merge]).problems.join("\n");
+    expect(problems).toMatch(/src\/a\.ts/);
+    expect(problems).not.toMatch(/notes\.txt/);
+  });
+
   it("old records: a merge recorded with no files (git showed it none) gets the change that resolved it", async () => {
     // As live (2026-11-24, e508b678): the conflict resolved with file edits, then `git commit`; the old record listed
     // no files and carried nothing, so the edits looked committed outside a recorded commit.
