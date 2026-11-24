@@ -189,6 +189,104 @@ describe("work promised this turn and not done", () => {
   });
 });
 
+// Found live, 2026-11-24 (00:21, 00:54, 04:10, 05:02): work handed to a background agent still running was reported as
+// left undone. The guards extension knows which agents are running and their briefs, and answers the core's question
+// "stopcheck.delegated" (extensions.ts); with no extension answering, the check is as before.
+describe("work handed to a background agent still running", () => {
+  /** A background Agent launch in the transcript's real shape (its call, then Claude Code's "Async agent launched"). */
+  const launch = (id: string, description: string, prompt: string) => [
+    { type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id, name: "Agent", input: { description, prompt, run_in_background: true } }] } },
+    {
+      type: "user",
+      message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text: `Async agent launched successfully.\nagentId: ag_${id}` }] }] },
+      toolUseResult: { isAsync: true, status: "async_launched", agentId: `ag_${id}`, description },
+    },
+  ];
+  const ended = (id: string) => ({
+    type: "user",
+    origin: { kind: "task-notification" },
+    message: { role: "user", content: `<task-notification>\n<task-id>ag_${id}</task-id>\n<tool-use-id>${id}</tool-use-id>\n<status>completed</status>\n</task-notification>` },
+  });
+  const said = { type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Both agents are at work; I'll check their reports when they finish." }] } };
+  const lines = (...entries: object[]) => writeFileSync(transcript, entries.map((e) => `${JSON.stringify(e)}\n`).join(""));
+  const guardsOn = () =>
+    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ extensions: { guards: { enabled: true } } }));
+  const BRIEF_A = "Your task: the release notes for version 2 are stale. Rewrite CHANGELOG.md's newest section from the merged pull requests, test the links, and open a pull request. Commitment c-77aa11bb.";
+  const BRIEF_B = "Fix the flaky timeout in the upload tests (uploads.test.ts): find why the retry waits too long, write a failing test first, then fix it.";
+
+  it("isn't reported as left undone, but as with the agent: by its id in the brief, or by its words", async () => {
+    guardsOn();
+    await stop();
+    lines(...launch("toolu_a", "Release notes", BRIEF_A), ...launch("toolu_b", "Flaky upload test", BRIEF_B), said);
+    const soon = new Date(Date.now() + 1000).toISOString();
+    commitment("c-77aa11bb", "Bring the changelog up to date for the release", soon);
+    commitment("c-2", "Fix the flaky upload test timeout, test first", soon);
+    commitment("c-3", "Publish the docs site after the merge", soon);
+    const out = String((await stop()).systemMessage);
+    const undone = out.split("\n\n").find((p) => p.includes("still outstanding")) ?? "";
+    expect(undone).toContain("Publish the docs site after the merge [c-3]");
+    expect(undone).not.toContain("c-77aa11bb");
+    expect(undone).not.toContain("[c-2]");
+    const handed = out.split("\n\n").find((p) => p.includes("background agent")) ?? "";
+    expect(handed).toContain("[c-77aa11bb]");
+    expect(handed).toContain("Release notes");
+    expect(handed).toContain("[c-2]");
+    expect(handed).toContain("Flaky upload test");
+  });
+
+  it("is reported as left undone once that agent has ended", async () => {
+    guardsOn();
+    await stop();
+    lines(...launch("toolu_a", "Release notes", BRIEF_A), ended("toolu_a"), said);
+    commitment("c-77aa11bb", "Bring the changelog up to date for the release", new Date(Date.now() + 1000).toISOString());
+    const out = String((await stop()).systemMessage);
+    expect(out).toContain("still outstanding:\n- Bring the changelog up to date for the release [c-77aa11bb]");
+  });
+
+  it("finds the work in a brief kept in a file the brief names (live: \"Read and carry out the brief in ...md\")", async () => {
+    guardsOn();
+    await stop();
+    const file = join(project, "brief-loader.md");
+    writeFileSync(file, "Rename the config loader's options so their names match the documentation, and keep the old names working.");
+    lines(...launch("toolu_f", "Loader names", `Read and carry out the brief in ${file}. Report back.`), said);
+    commitment("c-4", "Rename the loader options to match the docs", new Date(Date.now() + 1000).toISOString());
+    const out = String((await stop()).systemMessage);
+    expect(out).not.toContain("still outstanding");
+    expect(out).toContain("Rename the loader options to match the docs [c-4], with \"Loader names\"");
+  });
+
+  it("counts an agent that had finished and was resumed by a message, until it ends again (live: work sent back to the same agent)", async () => {
+    guardsOn();
+    await stop();
+    const send = (id: string, to: string, message: string) => [
+      { type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id, name: "SendMessage", input: { to, summary: "more", message } }] } },
+      {
+        type: "user",
+        message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text: `{"success":true,"message":"Message queued for delivery to ${to} at its next tool round. If it finishes first, it is resumed with the message and notifies again."}` }] }] },
+      },
+    ];
+    const base = [...launch("toolu_r", "Options rename", "Rename the loader's options."), ended("toolu_r"), ...send("toolu_s", "ag_toolu_r", "Now write a migration note for the renamed options in UPGRADING.md.")];
+    lines(...base, said);
+    commitment("c-5", "Write the upgrade note about the renamed options", new Date(Date.now() + 1000).toISOString());
+    const out = String((await stop()).systemMessage);
+    expect(out).not.toContain("still outstanding");
+    expect(out).toContain("[c-5], with \"Options rename\"");
+    // It ends again: work filed after that is left undone.
+    lines(...base, ended("toolu_r"), said);
+    commitment("c-6", "Write the upgrade note about the renamed options, second part", new Date(Date.now() + 2000).toISOString());
+    const later = String((await stop()).systemMessage);
+    expect(later.split("\n\n").find((p) => p.includes("still outstanding")) ?? "").toContain("- Write the upgrade note about the renamed options, second part [c-6]");
+    expect(later).not.toContain("background agent still running");
+  });
+
+  it("is reported as left undone when no extension says which agents are running", async () => {
+    await stop();
+    lines(...launch("toolu_b", "Flaky upload test", BRIEF_B), said);
+    commitment("c-2", "Fix the flaky upload test timeout, test first", new Date(Date.now() + 1000).toISOString());
+    expect(String((await stop()).systemMessage)).toContain("still outstanding:\n- Fix the flaky upload test timeout, test first [c-2]");
+  });
+});
+
 describe("the hold while a read-back waits", () => {
   // PowerShell is no way around the hold. Since 2026-11-22 a PowerShell command that only reads may run (as in Bash).
   it("holds PowerShell commands that change files too", async () => {

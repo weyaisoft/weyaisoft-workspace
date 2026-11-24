@@ -15,7 +15,7 @@ import { homeProject } from "./checkout.js";
 import { loadConfig, pattern, type Config } from "./config.js";
 import { register } from "./copies.js";
 import { startedDirectly } from "./entry.js";
-import { eventParts, extensionPart } from "./extensions.js";
+import { askExtensions, eventParts, extensionPart, type RunningAgent } from "./extensions.js";
 import { judge, type Offered } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as atlas from "./parts/atlas.js";
@@ -243,7 +243,11 @@ const PARTS: Record<string, Part> = {
       const session = folder.split(/[\\/]/).pop() ?? "";
       const reply =
         typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
-      return stopcheck.onStop(c, ctx.project, ctx.root, folder, session, reply, new Date().toISOString());
+      // The sub-agents and delegates still running, from the extensions that know (the core's question
+      // "stopcheck.delegated", extensions.ts): work handed to one isn't left undone. One that fails adds none.
+      const asked = await askExtensions(c, ctx.root, "stopcheck.delegated", { session, folder, transcript_path: String(input.transcript_path ?? "") });
+      const running = asked.flatMap((a) => (Array.isArray(a.answer) ? (a.answer as RunningAgent[]) : [])).filter((r) => r && typeof r.brief === "string");
+      return stopcheck.onStop(c, ctx.project, ctx.root, folder, session, reply, new Date().toISOString(), running);
     },
     // A sub-agent's final reply, checked by the rules that apply to replies (a secret in it).
     onSubagentStop: (c, _folder, input) => stopcheck.onSubagentStop(c, typeof input.last_assistant_message === "string" ? input.last_assistant_message : ""),

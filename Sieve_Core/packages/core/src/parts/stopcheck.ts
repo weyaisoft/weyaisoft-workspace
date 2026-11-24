@@ -7,7 +7,8 @@
  *   read-only, that succeeded after the read-back was asked for. Each is reported once and filed under Problems &
  *   Corrections.
  * - work the agent said it would do this turn that is still outstanding, when its last reply asks the owner nothing
- *   (a reply that asks or waits for the owner has a reason to stop).
+ *   (a reply that asks or waits for the owner has a reason to stop); work handed to a sub-agent or delegate still
+ *   running (as the extensions answering "stopcheck.delegated" say) is said to be with it instead.
  * - a rule check with a reminder (`at_stop`) whose covered files the turn changed, while neither the files that
  *   satisfy it changed nor its skill was used (the documents check: code changed, no document).
  * - the rule checks that apply to replies (tools "Reply" in rules.json): a secret-looking value in the agent's last
@@ -18,6 +19,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config } from "../config.js";
+import type { RunningAgent } from "../extensions.js";
 import { loadBucket, type BucketItem } from "../reading.js";
 import { load, save } from "../state.js";
 import { loadSkills, usedSkills, type Skill } from "../skills.js";
@@ -108,8 +110,76 @@ export function onSubagentStop(config: Config, reply: string): string {
   return replyCheck(config, reply, "the sub-agent's reply");
 }
 
-/** Stop: what the owner should know about this turn, or "". */
-export function onStop(config: Config, project: string, root: string, folder: string, session: string, reply: string, now: string): string {
+/**
+ * Words that say nothing of what a piece of work is about, left out when an item's words are looked for in a brief: plain
+ * words, and how work is done rather than what it is ("test first, using a background agent", in the live items of
+ * 2026-11-24, and in nearly every brief).
+ */
+const PLAIN = new Set(
+  [
+    "the and for with from that this these those into onto then than when once after before each every all any its are was were will would should could can not but has have had our your their them they what which who how why there here also only still just now it's own one two out off over under about via per",
+    "test tests first fix find using use background agent agents sub delegate delegated report back real",
+  ]
+    .join(" ")
+    .split(" "),
+);
+
+/** An item's or a brief's words, each cut to a stem (plural, -ed, -ing off), the plain ones left out. */
+function stems(text: string): string[] {
+  return (text.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) ?? [])
+    .filter((w) => w.length >= 3 && !PLAIN.has(w))
+    .map((w) => {
+      const cut = w.replace(/(?:ing|ed|es|s)$/, "");
+      return cut.length >= 3 ? cut : w;
+    });
+}
+
+/** Whether two stems are one word: the same, or the same first letters (at least four, up to five). */
+function sameWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  const n = Math.min(5, a.length, b.length);
+  return n >= 4 && a.slice(0, n) === b.slice(0, n);
+}
+
+/**
+ * The running sub-agent or delegate an item of work is with, or undefined: its id is in the agent's description, brief
+ * or the files its brief names, or most of its words are (two in three; the reading pass files items in its own words,
+ * after the brief was written, so the id is often not there: checked on the live cases of 2026-11-24). Of several, the
+ * one whose own description and brief hold most of them: a brief file shared by several agents tells them apart less.
+ */
+export function withAgent(item: Pick<BucketItem, "id" | "text">, running: RunningAgent[]): RunningAgent | undefined {
+  const id = item.id.toLowerCase();
+  const mine = [...new Set(stems(item.text))];
+  const share = (text: string) => {
+    if (!mine.length) return 0;
+    const theirs = [...new Set(stems(text))];
+    return mine.filter((w) => theirs.some((t) => sameWord(w, t))).length / mine.length;
+  };
+  let best: { r: RunningAgent; rank: number[] } | undefined;
+  for (const r of running) {
+    const own = `${r.what}\n${r.brief}`;
+    const all = `${own}\n${r.files ?? ""}`;
+    const named = !!id && all.toLowerCase().includes(id);
+    const whole = share(all);
+    if (!named && whole * 3 < 2) continue;
+    const rank = [named ? 1 : 0, share(own), whole];
+    if (!best || ahead(rank, best.rank)) best = { r, rank };
+  }
+  return best?.r;
+}
+
+/** Whether rank `a` comes before `b`: the first place where they differ is higher in `a`. */
+function ahead(a: number[], b: number[]): boolean {
+  for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return (a[k] ?? 0) > (b[k] ?? 0);
+  return false;
+}
+
+/**
+ * Stop: what the owner should know about this turn, or "". `running`: the sub-agents and delegates still running, from
+ * the extensions that answer "stopcheck.delegated" (extensions.ts); work whose id or words are in one's brief is said to
+ * be with it, not left undone.
+ */
+export function onStop(config: Config, project: string, root: string, folder: string, session: string, reply: string, now: string, running: RunningAgent[] = []): string {
   const seen = load<Seen>(join(folder, "stopcheck.json"), { actions: 0, lastAt: "" });
   const said: string[] = [];
   const broken = replyCheck(config, reply, "the agent's last reply");
@@ -175,8 +245,15 @@ export function onStop(config: Config, project: string, root: string, folder: st
       // Whose task it is (who), not who said it; items filed before who existed fall back to who said it.
       (i) => i.status === "outstanding" && (i.who ?? i.source.role) === "agent" && i.source.session === session && i.source.at > seen.lastAt,
     );
-    if (promised.length) {
-      said.push(`Sieve: the agent stopped with work it said it would do still outstanding:\n${list(promised.map((i) => `${i.text} [${i.id}]`))}`);
+    // Work handed to a sub-agent or delegate still running isn't left undone (found live, 2026-11-24): said apart.
+    const handed = promised.map((i) => ({ i, agent: withAgent(i, running) }));
+    const left = handed.filter((h) => !h.agent).map((h) => h.i);
+    const away = handed.filter((h): h is { i: BucketItem; agent: RunningAgent } => !!h.agent);
+    if (left.length) {
+      said.push(`Sieve: the agent stopped with work it said it would do still outstanding:\n${list(left.map((i) => `${i.text} [${i.id}]`))}`);
+    }
+    if (away.length) {
+      said.push(`Sieve: work the agent said it would do is with a background agent still running:\n${list(away.map((h) => `${h.i.text} [${h.i.id}], with "${h.agent.what || h.agent.id}"`))}`);
     }
   }
 
