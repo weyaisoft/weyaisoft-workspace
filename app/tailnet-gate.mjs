@@ -66,15 +66,24 @@ export function tailscaleWhois(address) {
   }))
 }
 
+/** The machines of this machine's own tailnet in Tailscale's status (tailscale status --json): each one's stable id and
+ * name. A peer of another tailnet (one this machine is shared with, or one shared in) is left out, though its name's
+ * first part may match: it isn't the owner's machine to name. */
+export function nodesOf(status) {
+  const domain = typeof status?.Self?.DNSName === 'string' ? status.Self.DNSName.replace(/^[^.]*/, '') : undefined
+  if (!domain || domain === '.') throw Error('Tailscale gives this machine no tailnet name')
+  return [status.Self, ...Object.values(status.Peer ?? {})]
+    .filter(n => typeof n?.ID === 'string' && typeof n?.DNSName === 'string' && n.DNSName.replace(/^[^.]*/, '') === domain)
+    .map(n => ({ node: n.ID, machine: n.DNSName.split('.')[0] }))
+}
+
 /** The tailnet's machines as Tailscale lists them now (tailscale status): each one's stable id and name. */
 export function tailscaleNodes() {
   return new Promise((done, failed) => execFile('tailscale', ['status', '--json'], { timeout: 10000, windowsHide: true, maxBuffer: 16 << 20 }, (error, stdout) => {
     if (error) return failed(Error(`Tailscale can't list this tailnet's machines: ${error.message}`))
-    try {
-      const status = JSON.parse(stdout)
-      done([status.Self, ...Object.values(status.Peer ?? {})].filter(n => typeof n?.ID === 'string' && typeof n?.DNSName === 'string')
-        .map(n => ({ node: n.ID, machine: n.DNSName.split('.')[0] })))
-    } catch (cause) { failed(Error(`Tailscale's list of machines isn't JSON: ${cause.message}`)) }
+    let status
+    try { status = JSON.parse(stdout) } catch (cause) { return failed(Error(`Tailscale's list of machines isn't JSON: ${cause.message}`)) }
+    try { done(nodesOf(status)) } catch (cause) { failed(cause) }
   }))
 }
 

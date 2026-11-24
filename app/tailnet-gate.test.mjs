@@ -11,7 +11,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
-import { createGate, encodeFrame, frameReader, onTailnet, pinMachines, readPeople, said } from './tailnet-gate.mjs'
+import { createGate, encodeFrame, frameReader, nodesOf, onTailnet, pinMachines, readPeople, said } from './tailnet-gate.mjs'
 import { tempFolder } from './test-temp.mjs'
 
 const KEY = 'k'.repeat(64)
@@ -267,6 +267,10 @@ test("the people file is read as its schema says; the schema's examples are all 
   // Each machine is pinned to the one Tailscale has by that name when the gate starts; one it doesn't have is refused.
   expect(pinMachines(people, [{ node: 'n1', machine: 'Spare-Laptop' }]).nodes).toEqual(new Map([['n1', 'guest']]))
   expect(() => pinMachines(people, [{ node: 'n1', machine: 'renamed-laptop' }])).toThrow(/spare-laptop/)
+  // Only this tailnet's machines are pinned: another tailnet's spare-laptop, a peer through sharing, is nobody here.
+  const status = { Self: { ID: 'nUBU', DNSName: 'linux-host.tail1.ts.net.' }, Peer: {
+    a: { ID: 'n1', DNSName: 'spare-laptop.tail1.ts.net.' }, b: { ID: 'nOTHER', DNSName: 'spare-laptop.other.ts.net.' } } }
+  expect(pinMachines(people, nodesOf(status)).nodes).toEqual(new Map([['n1', 'guest']]))
   expect(() => createGate({ listen: { host: UBUNTU, port: 1 }, root, people })).toThrow(/pinned/)
   for (const bad of [{ people: [] }, { schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'sam', machine: 'a', login: 'b' }] },
     { schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'sam' }] }, { schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'Sam', login: 'b' }] },
