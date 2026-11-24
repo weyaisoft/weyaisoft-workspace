@@ -243,6 +243,27 @@ describe("reason_per_commit: a commit whose changes have no reason is stopped", 
     expect(String(out.systemMessage ?? "")).toMatch(/item 9, which no open read-back approves/);
   });
 
+  // Found live 2026-11-24, over and over: "the #491 pull call", "Review of #498:", "#491 moved the bin" were each said
+  // to name an item no read-back approves. A bare "#N" that no read-back has as an item is a pull request or issue
+  // number (GitHub's way of naming them), not a stray item; "item 9" naming a missing item is still said.
+  it("doesn't call a bare #N a stray item when no read-back has that item: it names a pull request or an issue", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await edit("e4g", "a.ts", "export function a(n: number): number {\n  return n + 47;\n}\n");
+    const out = await commit("g4g", "Redis (item 1): the #491 pull call missed it\n\n#498 moved the bin; review of #502 follows");
+    expect(denied(out)).toBeNull();
+    expect(String(out.systemMessage ?? "")).not.toMatch(/which no open read-back approves/);
+    const link = readLinks(root()).find((l) => l.changes.includes("e4g"));
+    expect(link?.items.map((i) => `item ${i.number}`)).toEqual(["item 1"]);
+  });
+
+  it("but a bare #N that a read-back has as an item still names it", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await edit("e4h", "a.ts", "export function a(n: number): number {\n  return n + 48;\n}\n");
+    expect(denied(await commit("g4h", "The setting: #2"))).toBeNull();
+    const link = readLinks(root()).find((l) => l.changes.includes("e4h"));
+    expect(link?.items.map((i) => `item ${i.number}`)).toEqual(["item 2"]);
+  });
+
   it("lets through a commit that names its reason, and one in a repo with nothing uncommitted of the session's", async () => {
     confirmed("Read-back:\n1. Redis: yes.");
     await edit("e5", "a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");

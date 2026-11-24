@@ -92,6 +92,15 @@ export function isOpen(r: Confirmed, asOf?: string): boolean {
 }
 
 /** A confirmed read-back's items still approved at `asOf`: its items less those the owner withdrew or replaced by then. */
+/** The numbers of every item a read-back lists, approved or still open. */
+function listedNumbers(config: Config, readback: string): Set<number> {
+  const item = pattern(config, "readback.item");
+  return new Set(lastReadback(config, readback).split("\n").filter((line) => item.test(line)).flatMap((line) => {
+    const m = /^[ \t>*_]*(\d+)[.)]/.exec(line);
+    return m ? [Number(m[1])] : [];
+  }));
+}
+
 export function openItems(config: Config, r: Confirmed, asOf?: string): Approved[] {
   const gone = new Set([...(r.withdrawn ?? []), ...(r.replaced_items ?? [])].filter((w) => !asOf || w.at <= asOf).map((w) => w.number));
   return approvedList(config, r.readback).filter((i) => !gone.has(i.number));
@@ -237,7 +246,7 @@ export interface Resolved {
  * an item's lasting id names exactly one. With `since`, read-backs confirmed before it don't take numbers (they go to
  * `older`). Each item brings the items it is a step of (readback.item_parent).
  */
-export function resolveItems(config: Config, folder: string, numbers: number[], ids: string[], options: { asOf?: string; since?: string } = {}): Resolved {
+export function resolveItems(config: Config, folder: string, numbers: number[], ids: string[], options: { asOf?: string; since?: string; bare?: Set<number> } = {}): Resolved {
   const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
   const session = basename(folder);
   const open = (state.confirmed ?? []).filter((r) => isOpen(r, options.asOf)).map((r) => ({ r, items: openItems(config, r, options.asOf) }));
@@ -256,7 +265,9 @@ export function resolveItems(config: Config, folder: string, numbers: number[], 
     const latest = recent.at(-1);
     if (!latest) {
       if (having.length) out.older.push({ number: n, readback_at: having.at(-1)!.r.at });
-      else out.stray.push(n);
+      // A bare "#N" that no open read-back lists at all, approved or not: a pull request or issue number (bareNumbers),
+      // not a stray item.
+      else if (!options.bare?.has(n) || open.some((o) => listedNumbers(config, o.r.readback).has(n))) out.stray.push(n);
       continue;
     }
     if (recent.length > 1) out.notes.push(`item ${n} is in ${recent.length} open read-backs; taken from the latest, confirmed ${latest.r.at}`);
@@ -392,6 +403,20 @@ export function itemNumbers(config: Config, text: string): number[][] {
   const ref = pattern(config, "changes.item_ref");
   const all = new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`);
   return [...text.matchAll(all)].map((m) => (m[0].match(/\d+/g) ?? []).map(Number));
+}
+
+/**
+ * The numbers a text names only as a bare "#N" (never as "item N", "for N" or "re N"). Such a number that no open
+ * read-back has as an item names a pull request or an issue, GitHub's way of naming them, not a stray item (found live
+ * 2026-11-24: "the #491 pull call", "Review of #498:" and "#491 moved the bin" were each said to name an item).
+ */
+export function bareNumbers(config: Config, text: string): Set<number> {
+  const ref = pattern(config, "changes.item_ref");
+  const all = new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`);
+  const bare = new Set<number>();
+  const named = new Set<number>();
+  for (const m of text.matchAll(all)) for (const n of (m[0].match(/\d+/g) ?? []).map(Number)) (m[0].startsWith("#") ? bare : named).add(n);
+  return new Set([...bare].filter((n) => !named.has(n)));
 }
 
 /** The lasting item ids (r-...) a text names. */
