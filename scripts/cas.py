@@ -9,6 +9,11 @@ was built in the running world into a folder as a seed (dev_store.world_package)
 The store is a self-hosted Convex backend that scripts/dev_store.py fetches, starts, deploys and loads with CAS on its
 first run. The store and saved values survive a stop. Logs, keys and process identities live in --data-dir.
 No browser is opened. The app's dependencies must be installed (npm ci) before starting.
+With --serve-tailnet (REQ-0016) the world is also served to the other machines on this machine's Tailscale network, and
+to no other: app/tailnet-gate.mjs listens on the machine's Tailscale address only (--tailnet-port, default the app's port
+plus one), names each person from Tailscale's own identity for the machine they come from (and --people FILE,
+scripts/tailnet-people.schema.json), and keeps the store's access key on this machine; the app it serves is built
+without the key. The store and Vite stay on loopback.
 """
 import contextlib
 import json
@@ -26,23 +31,39 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 RUNTIME = ROOT / "target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm"
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+GATE = APP / "tailnet-gate.mjs"
 
 
 def parse_args(argv):
     # Let dev_store validate its own options and keep its defaults and naming rules in one place.
     parser = dev_store.argument_parser(description=__doc__.split("\n\n")[0], data_dir=ROOT / "temp/cas", reset=False)
     parser.add_argument("--app-port", type=dev_store._port, help="the app's port (default 5173, or 5373 for the demo world)")
+    parser.add_argument("--serve-tailnet", action="store_true",
+                        help="also serve the world to the other machines on this machine's Tailscale network (REQ-0016)")
+    parser.add_argument("--tailnet-port", type=dev_store._port,
+                        help="the port on the Tailscale address, with --serve-tailnet (default the app's port plus one)")
+    parser.add_argument("--people", type=Path,
+                        help="with --serve-tailnet, who each machine or Tailscale login is (scripts/tailnet-people.schema.json); "
+                             "without it the machine's own Tailscale user is --profile and anyone else is refused")
     args = dev_store.settle(parser.parse_args(argv), ROOT / "temp/cas")
     if args.app_port is None:
         args.app_port = dev_store.WORLD_PORTS[args.world][1]
     args.data_dir = args.data_dir.resolve()
     if args.app_port in (args.port, args.port + 1):
         parser.error("the app port must differ from the store's port and the next one (its HTTP actions)")
+    if (args.tailnet_port is not None or args.people) and not args.serve_tailnet:
+        parser.error("--tailnet-port and --people go with --serve-tailnet")
+    if args.tailnet_port is None:
+        args.tailnet_port = args.app_port + 1
+    if args.serve_tailnet and args.tailnet_port in (args.port, args.port + 1, args.app_port):
+        parser.error("the tailnet port must differ from the store's port, the next one and the app's port")
+    if args.people:
+        args.people = args.people.resolve()
     return args
 
 
-def read_app(data):
-    path = data / "cas.json"
+def read_app(data, name="cas.json"):
+    path = data / name
     if not path.exists():
         return None
     record = json.loads(path.read_text(encoding="utf-8"))
@@ -53,8 +74,8 @@ def read_app(data):
     return record
 
 
-def write_app(data, record):
-    path = data / "cas.json"
+def write_app(data, record, name="cas.json"):
+    path = data / name
     pending = path.with_suffix(".next.json")
     pending.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     pending.replace(path)
@@ -71,7 +92,7 @@ def matches(record):
         return False
 
 
-def free_port(port):
+def free_port(port, host="127.0.0.1"):
     """Also catch listeners that don't speak HTTP; don't mistake them for a free port. Elsewhere than Windows,
     SO_REUSEADDR lets the probe past connections still closing on the port (a restart right after --stop), as Node and
     the backend bind, while a listener still refuses it; on Windows it would let the probe share a listener's port."""
@@ -79,7 +100,7 @@ def free_port(port):
         with socket.socket() as probe:
             if sys.platform != "win32":
                 probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            probe.bind(("127.0.0.1", port))
+            probe.bind((host, port))
     except OSError as error:
         raise dev_store.Refused(f"port {port} is taken or unavailable; nothing was started") from error
 
@@ -115,6 +136,41 @@ def preflight(args, record):
     return app_owned, store_up
 
 
+def tailnet_address():
+    """This machine's Tailscale IPv4 address, from Tailscale itself; refused when Tailscale isn't running here."""
+    try:
+        found = subprocess.run(["tailscale", "ip", "-4"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                               timeout=30, creationflags=HIDDEN)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise dev_store.Refused(f"Tailscale isn't answering here ({error}); --serve-tailnet serves only on it, so nothing "
+                                "was started") from error
+    lines = (found.stdout or "").split() if found.returncode == 0 else []
+    parts = lines[0].split(".") if lines else []
+    if len(parts) != 4 or not all(p.isdigit() for p in parts) or parts[0] != "100" or not 64 <= int(parts[1]) <= 127:
+        raise dev_store.Refused("Tailscale gave this machine no tailnet address; --serve-tailnet serves only on it, so "
+                                "nothing was started")
+    return lines[0]
+
+
+def preflight_gate(args, record, address):
+    """Whether our gate already serves this world on the tailnet; refused when its port is someone else's."""
+    owned = matches(record)
+    if owned and (record["port"] != args.tailnet_port or record.get("address") != address):
+        raise dev_store.Refused(f"our tailnet gate is recorded on {record.get('address')}:{record['port']}; use --stop "
+                                "before changing it")
+    up = dev_store.answers(f"http://{address}:{args.tailnet_port}")
+    if up and not owned:
+        raise dev_store.Refused(f"tailnet port {args.tailnet_port} is taken by a process we did not start; nothing was "
+                                "started")
+    if owned and not up:
+        raise dev_store.Refused(f"our tailnet gate PID {record['pid']} is not answering; use --stop before restarting")
+    if not up:
+        free_port(args.tailnet_port, address)
+    if args.people and not args.people.is_file():
+        raise dev_store.Refused(f"the people file {args.people} doesn't exist; nothing was started")
+    return owned
+
+
 def build_runtime(data):
     """Build the runtime the app loads from this checkout's sources (cargo does nothing when it is current). The runtime
     refuses an image built against another core or setting catalogue version (R_CATALOGUE), so one left by an older
@@ -135,6 +191,20 @@ def store_args(args):
 
 def stop(args, record):
     failed = False
+    gate = read_app(args.data_dir, "tailnet.json")
+    if gate:
+        pid, created = gate["pid"], gate["creation_time"]
+        try:
+            actual = dev_store.process_creation_time(pid, terminate_if=created)
+            print(f"Stopped the tailnet gate this script started (PID {pid})." if actual == created
+                  else f"PID {pid} no longer matches our tailnet gate; nothing signalled.")
+            (args.data_dir / "tailnet.json").unlink(missing_ok=True)
+        except dev_store.StopFailed as error:
+            print(f"Could not stop tailnet gate PID {pid}: {error}; its record is kept.", file=sys.stderr)
+            failed = True
+        except OSError as error:
+            print(f"Tailnet gate PID {pid} is no longer ours ({error}); forgot it without stopping a process.")
+            (args.data_dir / "tailnet.json").unlink(missing_ok=True)
     if record:
         pid, created = record["pid"], record["creation_time"]
         try:
@@ -198,6 +268,50 @@ def start_app(args):
         raise
 
 
+def start_gate(args, address):
+    """Build the app without the store's key for the tailnet's pages, then start the gate on the Tailscale address
+    (app/tailnet-gate.mjs), hidden, with the key in its environment only. It is recorded in tailnet.json for --stop."""
+    built = args.data_dir / "tailnet-app"
+    # Vite gives the app's code only VITE_ variables, and the key is the one there is: left out, no page it serves holds it.
+    env = {k: v for k, v in os.environ.items() if k != "VITE_CAS_STORE_KEY"}
+    dev_store.hidden_run([shutil.which("node"), str(APP / "node_modules/vite/bin/vite.js"), "build", "--configLoader",
+                          "runner", "--outDir", str(built), "--emptyOutDir", "--logLevel", "warn"],
+                         args.data_dir / "tailnet-build.log", cwd=APP, env=env)
+    if not (built / "index.html").is_file():
+        raise dev_store.Refused(f"the app for the tailnet wasn't built; see {args.data_dir / 'tailnet-build.log'}")
+    admin = (args.data_dir / args.db / "admin_key").read_text(encoding="utf-8").strip()
+    argv = [shutil.which("node"), str(GATE), "--listen", f"{address}:{args.tailnet_port}",
+            "--store", f"http://127.0.0.1:{args.port}", "--app", f"http://127.0.0.1:{args.app_port}", "--root", str(built),
+            "--db", args.db, "--owner", args.profile] + (["--people", str(args.people)] if args.people else [])
+    log = args.data_dir / "tailnet.log"
+    with log.open("ab") as out:
+        child = subprocess.Popen(argv, cwd=APP, env={**env, "CAS_GATE_KEY": dev_store.access_key(admin)},
+                                 stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+                                 creationflags=HIDDEN, start_new_session=sys.platform != "win32")
+    try:
+        created = dev_store.process_creation_time(child.pid)
+        deadline = time.monotonic() + dev_store.START_SECONDS
+        while True:
+            if child.poll() is not None:
+                raise dev_store.Refused(f"the tailnet gate exited before answering; see {log}")
+            if dev_store.answers(f"http://{address}:{args.tailnet_port}"):
+                break
+            if time.monotonic() > deadline:
+                raise dev_store.Refused(f"the tailnet gate did not answer on {address}:{args.tailnet_port}; see {log}")
+            time.sleep(0.5)
+        write_app(args.data_dir, {"pid": child.pid, "creation_time": created, "port": args.tailnet_port,
+                                  "address": address}, "tailnet.json")
+    except BaseException:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+        raise
+
+
 def run(args):
     record = read_app(args.data_dir)
     if args.stop:
@@ -205,6 +319,10 @@ def run(args):
     if args.export:
         return dev_store.main(store_args(args) + ["--export", str(args.export)])
     app_owned, store_up = preflight(args, record)
+    address = gate_owned = None
+    if args.serve_tailnet:
+        address = tailnet_address()
+        gate_owned = preflight_gate(args, read_app(args.data_dir, "tailnet.json"), address)
     args.data_dir.mkdir(parents=True, exist_ok=True)
     build_runtime(args.data_dir)
     # dev_store prints its own app URL. Keep that progress in a log so we print only the actual app address.
@@ -229,6 +347,12 @@ def run(args):
         raise
     print("Open CAS:")
     print(dev_store.app_address(args.port, args.db, args.profile, app=f"http://127.0.0.1:{args.app_port}/"))
+    if args.serve_tailnet:
+        if not gate_owned:
+            # The store and app stay up if the gate fails: the local world is as it would be without --serve-tailnet.
+            start_gate(args, address)
+        print("Open it from another machine on your Tailscale network:")
+        print(f"http://{address}:{args.tailnet_port}/")
     return 0
 
 

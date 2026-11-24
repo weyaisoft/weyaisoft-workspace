@@ -10,6 +10,7 @@ import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, saveSt
 import { readImage } from './image'
 import cas from '../cas-image.json'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
+import { said } from './words'
 
 // jsdom has Crypto but no SubtleCrypto; readImage checks the schema digest with SHA-256.
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
@@ -39,6 +40,17 @@ test.each([
   'ftp://127.0.0.1', 'ws://127.0.0.1:3000', 'file:///tmp/store', 'javascript:alert(1)', '127.0.0.1:3000', 'not a url', '',
 ])('a store %s that is not loopback http(s) is refused', store => {
   expect(() => storeAddress(query(store))).toThrow()
+})
+
+// trace: REQ-0016
+test("a store at the page's own origin is accepted, as the tailnet gate serves it at /store; any other origin is refused", () => {
+  vi.stubGlobal('location', new URL('http://100.64.0.26:5174/?page=history'))
+  try {
+    expect(storeAddress(query('http://100.64.0.26:5174/store'))).toMatchObject({ store: 'http://100.64.0.26:5174/store', profile: PROFILE })
+    for (const other of ['http://100.64.0.26:5175/store', 'http://100.64.0.69:5174/store', 'https://100.64.0.26:5174/store',
+      'http://user:pass@100.64.0.26:5174/store'])
+      expect(() => storeAddress(query(other)), other).toThrow(said('cas.store.address.own'))
+  } finally { vi.unstubAllGlobals() }
 })
 
 test.each([[null, PROFILE], [DB, null], ['', PROFILE], [DB, '']])('db %s and profile %s are both required with a store', (db, profile) => {

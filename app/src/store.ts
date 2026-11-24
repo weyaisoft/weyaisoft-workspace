@@ -43,7 +43,8 @@ export const storedRows = (values: readonly StoredValue[], profile: string, loca
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
 // ?store=<url>&db=<database>&profile=<id>. No store parameter means the static image; a store that isn't loopback
-// http(s), or a store without its db and profile, is refused before any request. &fault=layout-switch (goal 10,
+// http(s) or at the page's own origin (REQ-0016: the world served to a tailnet, app/tailnet-gate.mjs, whose store is at
+// the gate's /store), or a store without its db and profile, is refused before any request. &fault=layout-switch (goal 10,
 // REQ-0038) makes every layout switch fail part way, so a person can watch the store refuse it whole and the shell keep
 // its layout (src/layouts.tsx); any other fault is refused. &branch=<id> (REQ-0015) draws that branch of the world; it is
 // a whole number from 1.
@@ -51,8 +52,9 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   if (!query.has('store')) return undefined
   let url: URL
   try { url = new URL(query.get('store') ?? '') } catch { throw failure('cas.store.address') }
-  if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !LOOPBACK.has(url.hostname) || url.username || url.password)
-    throw failure('cas.store.address.loopback')
+  const own = typeof location !== 'undefined' && url.origin === location.origin
+  if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !(LOOPBACK.has(url.hostname) || own) || url.username || url.password)
+    throw failure('cas.store.address.own')
   const db = query.get('db'), profile = query.get('profile')
   if (!db) throw failure('cas.store.address.db')
   if (!profile) throw failure('cas.store.address.profile')

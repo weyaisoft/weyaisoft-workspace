@@ -14,6 +14,8 @@ import type { MutationCtx } from './_generated/server'
 import schema from './schema'
 import * as store from './store'
 import { readAll, schedule } from './tables'
+import { callStore, refusalWords, storeAddress, StoreRefused } from '../src/store'
+import { said } from '../src/words'
 
 const modules = import.meta.glob('./**/*.*s')
 const NOW = Date.UTC(2026, 10, 13, 9)
@@ -176,6 +178,46 @@ test('a refused change set, command or undo keeps nothing, and the refusal names
   await expect(t.mutation(api.store.undo_change_set, { key: KEY, revision: 1, profile: 'mia' })).rejects.toThrow()
   expect(await rowsOf(t)).toEqual(before)
   await t.run(async ctx => { expect(await ctx.db.query('job').collect()).toEqual([]) })
+})
+
+// trace: REQ-0016 TST-0010
+test('two people change the same capsule at once: the second, made on the world before the first, is refused in the catalogue\'s words and keeps nothing', async () => {
+  const t = await loaded()
+  // The app's own client sends each change, through Convex's HTTP API, here answered by this store.
+  const fetcher = async (url: string, init: RequestInit) => {
+    const { path, args } = JSON.parse(String(init.body)) as { path: string; args: [Record<string, unknown>] }
+    const fn = (api.store as Record<string, any>)[path.replace(/^store:/, '')]
+    try {
+      const value = new URL(url).pathname.endsWith('/mutation') ? await t.mutation(fn, args[0]) : await t.query(fn, args[0])
+      await t.finishAllScheduledFunctions(vi.runAllTimers)
+      return new Response(JSON.stringify({ status: 'success', value: value ?? null }), { status: 200 })
+    } catch (error) {
+      return new Response(JSON.stringify({ status: 'error', errorMessage: 'refused', errorData: (error as { data?: unknown }).data }), { status: 560 })
+    }
+  }
+  vi.stubEnv('VITE_CAS_STORE_KEY', KEY)
+  const at = (profile: string) => storeAddress(new URLSearchParams(`store=http://127.0.0.1:3299&db=capsuleer-dev&profile=${profile}`))!
+  // Both read the world, then each makes rooms.main's shared width over what they read.
+  const base = await revision(t)
+  const shared = (person: string, value: number) => {
+    const doc = { schema: 'capsuleer/setting-value@1', capsule: 'rooms.main', setting: 'layout.width', scope: 'shared', value,
+      revision: 1, changed_ms: Date.now(), changed_by: person }
+    return { name: `width.${person}`, change_set: JSON.stringify({ schema: 'capsuleer/change-set@1', id: `width.${person}`,
+      made_by: { kind: 'person', id: person }, intent: `Width ${value}`, base_world_revision: base, check_only: false, put: [], delete: [],
+      text: {}, state: [], set: [{ value: doc, replaces_revision: null }], reset: [] }) }
+  }
+  const [first, second] = [shared('owner', 1111), shared('sam', 1222)]
+  await callStore(at('owner'), 'apply_change_set', first, fetcher)
+  const kept = await rowsOf(t)
+  const refused = await callStore(at('sam'), 'apply_change_set', second, fetcher).catch(error => error as StoreRefused)
+  expect(refused).toBeInstanceOf(StoreRefused)
+  const codes = (JSON.parse(refused.reason) as { refusals: { code: string }[] }).refusals.map(r => r.code)
+  expect(codes).toEqual(expect.arrayContaining(['R_WORLD_REVISION', 'R_REPLACES_REVISION']))
+  expect(refused.message).toBe(said('cas.store.refused_change', { reasons: refusalWords(refused.reason) }))
+  expect(refused.message).toMatch(/replaces revision null, current revision 1/)
+  expect(await rowsOf(t)).toEqual(kept)
+  const history = await t.query(api.store.history, { key: KEY, limit: 1, person: null }) as { made_by: { id: string }; intent: string }[]
+  expect(history.map(h => [h.made_by.id, h.intent])).toEqual([['owner', 'Width 1111']])
 })
 
 test('a rollback plan writes nothing, and rolling a capsule back removes what was put since', async () => {
