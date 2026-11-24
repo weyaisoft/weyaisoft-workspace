@@ -18,7 +18,7 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { loadRuntime, type LiveReply, type Runtime } from '../src/runtime'
 import { readWorld, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
 import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
-import { call, Refused, secretState, setSecret, WITHHELD, type Options, type Vault } from '../outside-calls'
+import { call, Refused, secretState, setSecret, WITHHELD, type Json, type Options, type Vault } from '../outside-calls'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -130,7 +130,7 @@ async function built() {
 
 // The page's side, as src/web-effects.tsx does it: the live run hands the call over and waits; the call is kept as the
 // profile's request with the run's port values, a secret by its handle.
-async function started(world: Awaited<ReturnType<typeof built>>) {
+async function started(world: Awaited<ReturnType<typeof built>>, secretRevision = 1) {
   const image = JSON.parse((await world.store.query('app_image', {}) as { image: string }).image)
   const session = runtime.open(image)
   const first = session.live!.run(world.script, world.trigger, { [world.script]: {} }, NOW, 'blank.first', undefined, false, undefined, 'leak-trace')
@@ -141,7 +141,7 @@ async function started(world: Awaited<ReturnType<typeof built>>) {
   expect(effect.action).toBe('call_web_with_secret')
   const ports = Object.fromEntries(['method', 'address', 'headers', 'body', 'secret', 'secret_header'].map(p => [p, effect.ports[p].value ?? null]))
   // The run hands over the secret's handle, never a value: the runtime never holds one.
-  expect(ports.secret).toEqual({ secret: { capsule: world.secret, revision: 1 } })
+  expect(ports.secret).toEqual({ secret: { capsule: world.secret, revision: secretRevision } })
   const [request] = await world.store.mutation('request_effects', { profile: 'owner', requests: JSON.stringify([{ effect: effect.action, ports }]) }) as number[]
   return { session, run: report.id, request, first }
 }
@@ -291,6 +291,37 @@ test('a second secret capsule naming the same handle can neither set nor use the
   await setSecret(options, 'owner', world.secret, 1, VALUE).catch(() => {})
   await expect(secretState(options, 'mia', twinId)).rejects.toThrow(/same key store handle/)
   await expect(setSecret(options, 'mia', twinId, 1, 'made-up-replacement')).rejects.toThrow(/same key store handle/)
+})
+
+test('an edit to a secret capsule\'s description keeps its value, and an edit to its users reaches none (issue 1035)', async () => {
+  const world = await built()
+  const sentHeaders: Record<string, string>[] = []
+  const { options } = handler(world, async (input, init) => { sentHeaders.push(Object.fromEntries(new Headers(init?.headers).entries())); return echo(input, init) })
+  await setSecret(options, 'owner', world.secret, 1, VALUE)
+  const edit = async (name: string, change: (op: Json) => Json) => {
+    const now = await readWorld(world.store)
+    const held = now.capsules.get(world.secret)!
+    await world.store.mutation('apply_change_set', { name, change_set: JSON.stringify({ schema: 'capsuleer/change-set@1', id: name,
+      made_by: { kind: 'person', id: 'owner' }, intent: name, base_world_revision: now.revision, check_only: false, delete: [], text: {}, state: [],
+      put: [{ capsule: { ...change(held), revision: held.revision + 1 }, replaces_revision: held.revision }] }) })
+    return held.revision + 1
+  }
+  // A new description raises the capsule's revision; the value typed for revision 1 is still its value, so no dialog asks
+  // for it and the call sends it.
+  const described = await edit('describe', held => ({ ...held, text: { ...held.text, description: 'The weather service key, renamed.' } }))
+  expect(await secretState(options, 'owner', world.secret)).toEqual({ capsule: world.secret, revision: described, set: described, may_use: true })
+  const first = await started(world, described)
+  expect('answer' in await call(options, 'owner', first.request)).toBe(true)
+  expect(sentHeaders).toEqual([{ accept: 'text/plain', 'x-api-key': VALUE }])
+  first.session.close()
+  // A new user (Mia added) reaches no value: it is typed again, and nothing is sent until it is.
+  const shared = await edit('share', held => ({ ...held, logic: { ...held.logic, op: { ...held.logic.op,
+    users: [...held.logic.op.users, { kind: 'person', id: 'mia' }] } } }))
+  expect(await secretState(options, 'owner', world.secret)).toEqual({ capsule: world.secret, revision: shared, set: null, may_use: true })
+  const second = await started(world, shared)
+  await expect(call(options, 'owner', second.request)).rejects.toThrow(/no value/)
+  expect(sentHeaders).toHaveLength(1)
+  second.session.close()
 })
 
 test('a secret capsule made after the first is deleted, naming its handle for other users, reaches no value', async () => {
