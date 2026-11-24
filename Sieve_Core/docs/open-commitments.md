@@ -142,6 +142,11 @@
             `tools/score-reading.mjs` on `tools/reading-commitment-cases.json`, 5 runs each: before, 40 of 50 on the
             cases it was shaped on ("Remaining:" 0 of 5, "Not done:" 2 of 5); after, 50 of 50, and 40 of 40 on 8
             wordings written beforehand and not used to shape it (which already passed: they guard real promises).
+            Settled from Sieve's own records (2026-11-24, an audit of real use): an outstanding task named in the
+            message of a commit merged into the main branch is shown to the reader with those commits (a record segment
+            it may settle the task from, never file from), and each item of a read-back the owner confirmed is filed as
+            the owner's decision (by the reader, or by Sieve when no decision carries it). Replays on the real records
+            are in `docs/design/buckets.md`. A task no commit names is still settled only from what was said and run.
       - [x] 4. The brief (2026-11-21): at SessionStart the agent gets what is still live in the buckets (where things
             stand, goals, open questions, current decisions with reasons, outstanding work, what went wrong), every
             live item; before each owner message only what is new since the last brief. Settled

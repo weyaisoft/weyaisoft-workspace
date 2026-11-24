@@ -17,7 +17,9 @@ import { authorOf, authorPatterns, readEntry, type Author, type Entry } from "./
 import { loadConfig, pattern, type Config } from "./config.js";
 import { askExtensions } from "./extensions.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
-import { itemStatuses, settleItem, type ItemStatus, type ReadbackState } from "./parts/readback.js";
+import { readLinks } from "./parts/changes.js";
+import { itemStatuses, namesItem, settleItem, type ItemStatus, type ReadbackState } from "./parts/readback.js";
+import { run } from "./repo.js";
 import { load, save } from "./state.js";
 
 /** The buckets the reading pass fills, in the order its instructions list them. */
@@ -40,9 +42,10 @@ export interface Segment {
   /**
    * Who wrote it (author.ts): the owner (O1, O2 …), the agent (A1 …), another agent or session relayed into the owner's
    * channel (R1 …), or text the owner pasted from elsewhere (P1 …). Only the owner's are the owner's words. "tool" (T1 …)
-   * is what a tool the agent called returned, summarised (toolSummary): evidence, nobody's words (S67).
+   * is what a tool the agent called returned, summarised (toolSummary): evidence, nobody's words (S67). "record" (E1 …)
+   * is what Sieve's change record shows about an open task (taskEvidence): commits on the main branch naming it.
    */
-  role: Author | "tool";
+  role: Author | "tool" | "record";
   text: string;
   /** The transcript entry it starts with (an agent's segment may run over several), and when it was written. */
   uuid?: string;
@@ -91,7 +94,17 @@ export interface BucketItem {
    * Each status it had; `by`: who wrote the words that changed it (2026-11-23); `said_at`: when those words were
    * written; `unsure`: not every reading of the pass made this change (S59).
    */
-  history: { at: string; status: string; session: string; quote?: string; by?: Author; said_at?: string; unsure?: boolean }[];
+  history: {
+    at: string;
+    status: string;
+    session: string;
+    quote?: string;
+    by?: Author;
+    said_at?: string;
+    unsure?: boolean;
+    /** A task settled from Sieve's change record (a record segment), not anyone's words: what the record showed. */
+    evidence?: string;
+  }[];
   /**
    * Why it is unsure (S59): the reading pass reads each piece more than once (settings reading.runs), and not every
    * reading filed it ("filed by 1 of 2 readings"), the readings gave it different statuses, or its last status change
@@ -117,7 +130,7 @@ export interface BucketItem {
   joined?: { text: string; quote: string; at: string }[];
 }
 
-const KEY: Record<Author | "tool", string> = { owner: "O", agent: "A", relayed: "R", pasted: "P", tool: "T" };
+const KEY: Record<Author | "tool" | "record", string> = { owner: "O", agent: "A", relayed: "R", pasted: "P", tool: "T", record: "E" };
 
 /** The core's own config, for a caller that gives none (as authorPatterns does). */
 let core: Config | null = null;
@@ -167,7 +180,7 @@ export function readSegments(path: string, offset: number, config?: Config): Seg
   const end = text.lastIndexOf("\n") + 1; // a line still being written is read next time
   const p = authorPatterns(config);
   const out = none(start + Buffer.byteLength(text.slice(0, end), "utf8"));
-  const counts: Record<Author | "tool", number> = { owner: 0, agent: 0, relayed: 0, pasted: 0, tool: 0 };
+  const counts: Record<Author | "tool" | "record", number> = { owner: 0, agent: 0, relayed: 0, pasted: 0, tool: 0, record: 0 };
   const tally = (into: Record<string, number>, kind: string) => (into[kind] = (into[kind] ?? 0) + 1);
   // The agent's tool calls, by id, so each result is read with what it was called on.
   const calls = new Map<string, { name: string; target: string }>();
@@ -225,6 +238,150 @@ export const loadBucket = (root: string, key: string) => load<{ items: BucketIte
 const norm = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
 const found = (quote: unknown, segment: Segment | undefined) =>
   typeof quote === "string" && norm(quote).replace(/^["']|["']$/g, "").length > 2 && !!segment && norm(segment.text).includes(norm(quote).replace(/^["']|["']$/g, ""));
+/** A text's words, punctuation aside, for telling whether two texts say the same. */
+const wordsOf = (s: string) => norm(s).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+
+/** The confirmations (by when they were recorded) a pass that answered found the owner's message for, per session. */
+const CONFIRMATIONS_READ = "reading-confirmations.json";
+
+/** An owner's message in what is read that confirmed a read-back, with the read-back's items still approved. */
+interface ConfirmedHere {
+  segment: Segment;
+  readback_at: string;
+  items: ItemStatus[];
+}
+
+/**
+ * The read-backs the owner confirmed in what is read (2026-11-24: the owner's "yes to both" to a two-item read-back
+ * filed neither item as a decision; the read-back had been read in the pass before, so the reader saw a bare "yes to
+ * both", and was shown the approved items only as a list to name in "carries"). A confirmation is the owner's message
+ * whose words are its own (readback.json keeps them) and that either follows the agent's message holding that
+ * read-back, or is the owner's last message in what is read written at or before the confirmation was recorded (the
+ * UserPromptSubmit hook records it after the message is written: measured on this repo's two real sessions,
+ * 2026-11-24, 40 of 40 confirmations 0.1 to 4.1 s after their message): so the same words said again later ("yes")
+ * are never taken for an earlier confirmation, nor a confirmation for words said after it. A confirmation found once
+ * by a pass that answered is not looked for again (CONFIRMATIONS_READ).
+ */
+function confirmedHere(config: Config, folder: string | undefined, segments: Segment[]): ConfirmedHere[] {
+  if (!folder) return [];
+  const approved = approvedOffered(config, folder);
+  if (!approved.length) return [];
+  const confirmations = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] }).confirmed ?? [];
+  const done = new Set(load<{ read: string[] }>(join(folder, CONFIRMATIONS_READ), { read: [] }).read ?? []);
+  const owners = segments.filter((s) => s.role === "owner");
+  const out: ConfirmedHere[] = [];
+  for (const c of confirmations.filter((x) => !done.has(x.at))) {
+    const items = approved.filter((a) => a.readback_at === c.at);
+    if (!items.length) continue;
+    const latest = owners.filter((s) => s.at && s.at <= c.at).at(-1);
+    const shownBefore = (s: Segment) => {
+      const before = segments.slice(0, segments.indexOf(s)).reverse().find((x) => x.role !== "tool" && x.role !== "record");
+      return !!before && before.role === "agent" && (wordsOf(before.text).includes(wordsOf(c.readback)) || wordsOf(c.readback).includes(wordsOf(before.text)));
+    };
+    const segment = owners.find((s) => wordsOf(s.text) === wordsOf(c.owner) && (s === latest || shownBefore(s)));
+    if (segment) out.push({ segment, readback_at: c.at, items });
+  }
+  return out;
+}
+
+/** What the readers are shown beside an owner's message that confirmed a read-back: the items it approved, with their ids. */
+function confirmationNotes(here: ConfirmedHere[]): Map<string, string> {
+  const notes = new Map<string, string>();
+  for (const h of here) {
+    const lines = h.items.map((a) => `${a.id} (item ${a.number}): ${a.text}`);
+    const note = `(Sieve: with these words the owner confirmed a read-back; each item it approves is the owner's decision, or work the owner approved:\n${lines.join("\n")})`;
+    notes.set(h.segment.key, notes.has(h.segment.key) ? `${notes.get(h.segment.key)}\n${note}` : note);
+  }
+  return notes;
+}
+
+/** Which commits naming an open task have been shown to a reading that answered (`${task} ${commit}` → when). */
+const EVIDENCE_FILE = "task-evidence.json";
+
+/** The branch work is merged into: the remote's default branch, else a local main or master. Null outside git. */
+function mainBranch(project: string): string | null {
+  for (const ref of ["origin/HEAD", "origin/main", "origin/master", "main", "master"]) {
+    try {
+      run(project, ["rev-parse", "--verify", "-q", `${ref}^{commit}`]);
+      return ref;
+    } catch {
+      // not there: the next one
+    }
+  }
+  return null;
+}
+
+/**
+ * What Sieve's change record shows about the open tasks (2026-11-24: tasks finished in merged pull requests stayed
+ * outstanding, as the reader settled a task only from words in the turn it read, and the change record, which knows
+ * which commit names which task, never fed a task's status). Each open task that a recorded commit (links.jsonl) names
+ * in its own message, with a commit on the main branch not shown to a reading before, gets one record segment, listing
+ * every commit on the main branch whose message names it, so the reader can settle the task from
+ * it. A commit naming a task doesn't prove the task is done (a task can take several commits; the standing job is
+ * named by dozens): the reader decides, from what the commits say and the task's own words. Shown once per commit, so
+ * a task left open isn't put again until more of its work reaches the main branch.
+ */
+export function taskEvidence(root: string, project: string | undefined): { segments: Segment[]; shown: string[] } {
+  const none = { segments: [], shown: [] };
+  if (!project) return none;
+  const open = loadBucket(root, "commitments_tasks").filter((t) => t.status === "outstanding");
+  if (!open.length) return none;
+  const links = readLinks(root);
+  const naming = (id: string) => {
+    const commits = new Map<string, string>();
+    for (const l of links) {
+      const named = l.items.some((i) => i.id === id) || (l.tied ?? []).some((t) => t.items.some((i) => i.id === id)) || l.subject.includes(id);
+      if (named && !commits.has(l.commit)) commits.set(l.commit, l.subject);
+    }
+    return commits;
+  };
+  const wanted = open.map((t) => ({ t, commits: naming(t.id) })).filter((x) => x.commits.size);
+  if (!wanted.length) return none;
+  const branch = mainBranch(project);
+  if (!branch) return none;
+  const shown = load<{ shown: Record<string, string> }>(join(root, EVIDENCE_FILE), { shown: {} }).shown ?? {};
+  const onMain = new Map<string, boolean>();
+  const merged = (sha: string) => {
+    if (!onMain.has(sha)) {
+      try {
+        run(project, ["merge-base", "--is-ancestor", sha, branch]);
+        onMain.set(sha, true);
+      } catch {
+        onMain.set(sha, false); // not on it yet, or a commit this clone doesn't have
+      }
+    }
+    return onMain.get(sha)!;
+  };
+  // The commit's own message must name the task: the record ties a commit to the tasks the agent's words named before
+  // it too, and replayed on this repo's records (2026-11-24) three of the four commits so tied to the foreground-guard
+  // task were about other work (compaction repair, approvals), which a reader can't tell from a task's evidence.
+  const messages = new Map<string, string>();
+  const message = (sha: string) => {
+    if (!messages.has(sha)) {
+      try {
+        messages.set(sha, run(project, ["show", "-s", "--format=%B", sha]));
+      } catch {
+        messages.set(sha, "");
+      }
+    }
+    return messages.get(sha)!;
+  };
+  const out: { segments: Segment[]; shown: string[] } = { segments: [], shown: [] };
+  for (const { t, commits } of wanted) {
+    const on = [...commits].filter(([sha]) => merged(sha) && message(sha).includes(t.id));
+    const fresh = on.filter(([sha]) => !shown[`${t.id} ${sha}`]);
+    if (!fresh.length) continue;
+    const list = on.map(([sha, subject]) => `${sha.slice(0, 8)} "${subject}"`).join("; ");
+    const counted = `${on.length} ${on.length === 1 ? "commit" : "commits"}`;
+    out.segments.push({ key: `E${out.segments.length + 1}`, role: "record", text: `Task ${t.id} ("${t.text}") is named by ${counted} now on the main branch (${branch}): ${list}.` });
+    out.shown.push(...fresh.map(([sha]) => `${t.id} ${sha}`));
+  }
+  return out;
+}
+
+/** Whether a record segment can settle this update: an open task it names, set completed. */
+const recordSettles = (bucket: string | undefined, id: string, status: unknown, from: Segment) =>
+  from.role === "record" && bucket === "commitments_tasks" && status === "completed" && from.text.startsWith(`Task ${id} `);
 
 /**
  * The items on record the model may settle or reopen (S64, S65, S68, S89: a done task, an answered question and a fact
@@ -260,15 +417,16 @@ function approvedOffered(config: Config, folder: string | undefined): ItemStatus
 }
 
 /** The segments as the readers are shown them, each with its key and, for words that aren't the owner's or the agent's, what they are. */
-function conversationBody(segments: Segment[]): string {
-  const label: Record<Author | "tool", string> = {
+function conversationBody(segments: Segment[], notes = new Map<string, string>()): string {
+  const label: Record<Author | "tool" | "record", string> = {
     owner: "",
     agent: "",
     relayed: "(relayed: another agent or session wrote this into the owner's channel; not the owner's words) ",
     pasted: "(pasted: text the owner pasted from elsewhere; not the owner's own words) ",
     tool: "(tool result: what a tool the agent called returned; evidence, nobody's words) ",
+    record: "(record: what Sieve's change record shows now; evidence, nobody's words) ",
   };
-  return segments.map((s) => `[${s.key}] ${label[s.role] ?? ""}${s.text}`).join("\n\n");
+  return segments.map((s) => `[${s.key}] ${label[s.role] ?? ""}${s.text}${notes.has(s.key) ? `\n${notes.get(s.key)}` : ""}`).join("\n\n");
 }
 
 export function readingPrompt(config: Config, root: string, segments: Segment[], folder?: string): { system: string; user: string } {
@@ -280,7 +438,7 @@ export function readingPrompt(config: Config, root: string, segments: Segment[],
   }
   const open = offeredItems(root, segments.some((s) => s.role === "owner"));
   const approved = approvedOffered(config, folder);
-  const body = conversationBody(segments);
+  const body = conversationBody(segments, confirmationNotes(confirmedHere(config, folder, segments)));
   const user = [
     "Items on record (settle, reopen, retract or link them with updates):",
     open.length ? open.map((o) => `${o.id} (${o.bucket}, ${o.status}): ${o.text}`).join("\n") : "(none)",
@@ -412,6 +570,7 @@ async function tiebreakReading(
   targets: string[],
   describe: (id: string) => { what: string; text: string; statuses: string[]; status: string },
   options: Omit<CallOptions, "system" | "user" | "maxTokens" | "accept">,
+  notes: Map<string, string>,
 ): Promise<{ call: RoleResult; votes: Map<string, string | null> | null; same: Map<number, number> }> {
   const statusesOf = (bucket?: string) => (bucket ? config.buckets.buckets[bucket]?.statuses ?? [] : []);
   // The candidates, never what the readings answered for them (the statuses they gave, the changes they proposed): shown
@@ -427,7 +586,7 @@ async function tiebreakReading(
     const d = describe(id);
     lines.push(`U${j + 1}. ${id} (${d.what}): "${d.text}". Statuses it can take: ${d.statuses.join(", ")}.`);
   });
-  const user = ["The conversation to read:", conversationBody(segments), "", "Candidates:", ...lines].join("\n");
+  const user = ["The conversation to read:", conversationBody(segments, notes), "", "Candidates:", ...lines].join("\n");
   const system = `${config.instructions("reading-tiebreak").trim()}\n\n${readingSystem}`;
   const parse = (text: string): Map<string, string | null> | null => {
     const body = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
@@ -491,10 +650,15 @@ export async function readingPass(
   transcript: string,
   now: string,
   options: Omit<CallOptions, "system" | "user" | "maxTokens" | "accept">,
+  /** The project's folder: where the change record's commits are looked up on the main branch (taskEvidence). */
+  project?: string,
 ): Promise<ReadResult> {
   const position = load<{ offset: number }>(join(folder, "reading.json"), { offset: 0 });
   const read = readSegments(transcript, position.offset, config);
-  const { segments, next } = read;
+  const { next } = read;
+  // What Sieve's change record shows about the open tasks goes after what was said, as record segments (E1 …).
+  const evidence = read.segments.length ? taskEvidence(root, project) : { segments: [], shown: [] };
+  const segments = [...read.segments, ...evidence.segments];
   // What wasn't read is reported in the reading log, by kind: entries of kinds the reader doesn't know (also shown by
   // `sieve check`), and the known kinds set aside.
   const kinds = {
@@ -503,9 +667,10 @@ export async function readingPass(
   };
   const log = (entry: Record<string, unknown>) => {
     mkdirSync(root, { recursive: true });
-    appendFileSync(join(root, "reading.jsonl"), `${JSON.stringify({ at: now, session, segments: segments.length, ...entry, ...kinds })}\n`);
+    const records = evidence.segments.length ? { records: evidence.segments.length } : {};
+    appendFileSync(join(root, "reading.jsonl"), `${JSON.stringify({ at: now, session, segments: read.segments.length, ...records, ...entry, ...kinds })}\n`);
   };
-  if (!segments.length) {
+  if (!read.segments.length) {
     save(join(folder, "reading.json"), { offset: next });
     if (read.unrecognised) log({ filed: 0, updated: 0, dropped: 0, model: null });
     return { call: null, calls: [], filed: 0, updated: 0, dropped: 0 };
@@ -544,17 +709,19 @@ export async function readingPass(
   let updated = 0;
   let dropped = 0;
   let joined = 0;
-  // The session's approved read-back items (still approved), and its confirmed read-backs with the owner's yes.
+  // The session's approved read-back items (still approved), and the owner's messages in what is read confirming them.
   const approved = approvedOffered(config, folder);
-  const confirmations = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] }).confirmed;
-  const words = (s: string) => norm(s).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+  const here = confirmedHere(config, folder, segments);
+  const notes = confirmationNotes(here);
+  const words = wordsOf;
   /**
    * The approved items an item carries out: those the reader named in "carries" (shown the session's approved items
    * with their ids); those whose words are its words (its quote, punctuation aside, holds the item's whole line, or lies
-   * in it and is four words or more, or covers half of it); and, for an item filed from the owner's yes to a read-back
-   * that approved one item, that item. Only ids of this session's still-approved items count.
+   * in it and is four words or more, or covers half of it); and, for an item filed from the owner's yes to a read-back,
+   * that read-back's item when it approved one, or else each of its items the item's own text names (namesItem). Only
+   * ids of this session's still-approved items count.
    */
-  const readbackTies = (quote: string, segment: Segment, carries: unknown): { readback_items?: BucketItem["readback_items"] } => {
+  const readbackTies = (quote: string, segment: Segment, carries: unknown, text = ""): { readback_items?: BucketItem["readback_items"] } => {
     const ties: NonNullable<BucketItem["readback_items"]> = [];
     const add = (a: ItemStatus, how: string) => {
       if (!ties.some((t) => t.id === a.id)) ties.push({ id: a.id, readback_at: a.readback_at, number: a.number, how });
@@ -568,16 +735,10 @@ export async function readingPass(
       const line = words(a.text);
       if (line && (q.includes(line) || (line.includes(q) && (q.split(" ").length >= 4 || q.length * 2 >= line.length)))) add(a, "words");
     }
-    if (segment.role === "owner") {
-      // The owner's yes: their words are the confirmation's, and the agent's segment just before holds that read-back.
-      const at = segments.indexOf(segment);
-      const before = segments.slice(0, at).reverse().find((s) => s.role !== "tool");
-      const shown = (c: { readback: string }) => !!before && before.role === "agent" && (words(before.text).includes(words(c.readback)) || words(c.readback).includes(words(before.text)));
-      const yes = confirmations.filter((c) => words(c.owner) === words(segment.text) && shown(c));
-      for (const c of yes) {
-        const of = approved.filter((a) => a.readback_at === c.at);
-        if (of.length === 1) add(of[0]!, "confirmation");
-      }
+    // The owner's yes (confirmedHere): their words are the confirmation's.
+    for (const h of here.filter((x) => x.segment === segment)) {
+      if (h.items.length === 1) add(h.items[0]!, "confirmation");
+      else if (text) for (const a of h.items) if (namesItem(text, a.text) || namesItem(a.text, text)) add(a, "confirmation");
     }
     return ties.length ? { readback_items: ties } : {};
   };
@@ -652,7 +813,8 @@ export async function readingPass(
   const fileable = (it: RawItem): Segment | null => {
     const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
     const named = bySegment.get(String(it.source ?? ""));
-    const segment = named?.role === "tool" ? undefined : named;
+    // A tool's output and Sieve's record are evidence, never anyone's words: nothing is filed as said by them.
+    const segment = named?.role === "tool" || named?.role === "record" ? undefined : named;
     const status = it.status ?? "";
     const statusOk = def ? (def.statuses.length ? def.statuses.includes(status) : status === "") : false;
     return def && statusOk && typeof it.text === "string" && it.text.trim() && found(it.quote, segment) ? segment! : null;
@@ -709,7 +871,9 @@ export async function readingPass(
   const updateKey = (u: RawUpdate) => `${resolveId(u.id)?.id ?? String(u.id ?? "")}\n${String(u.status ?? "")}`;
   const updateOk = (u: RawUpdate) => {
     const from = bySegment.get(String(u.source ?? ""));
-    return !!resolveId(u.id) && !!from && from.role !== "tool" && found(u.quote, from);
+    const target = resolveId(u.id);
+    // Sieve's record settles only an open task it names, completed (taskEvidence).
+    return !!target && !!from && from.role !== "tool" && (from.role !== "record" || recordSettles(target.bucket, target.id, u.status, from)) && found(u.quote, from);
   };
   const updateClusters = new Map<string, { raw: RawUpdate; readings: Set<number> }>();
   let mergedUpdates: RawUpdate[] = [];
@@ -779,7 +943,7 @@ export async function readingPass(
         if (item) return { what: `${r!.bucket}, now ${item.status || "no status"}`, text: item.text, statuses: config.buckets.buckets[r!.bucket!]?.statuses ?? [], status: item.status };
         const a = approved.find((x) => x.id === id);
         return { what: "an approved read-back item", text: a?.text ?? "", statuses: ["dropped", "replaced"], status: "approved" };
-      }, options)
+      }, options, notes)
     : null;
   // The readings' own agreement, before the tie-break: what the reading log and sieve check count as disagreements.
   const agreedBefore = clusters.length - disputedItems.length;
@@ -909,8 +1073,8 @@ export async function readingPass(
     const it = (raw && typeof raw === "object" ? raw : {}) as RawItem;
     const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
     const named = bySegment.get(String(it.source ?? ""));
-    // A tool's output is evidence, never anyone's words: nothing is filed as said by it.
-    const segment = named?.role === "tool" ? undefined : (named as (Segment & { role: Author }) | undefined);
+    // A tool's output and Sieve's record are evidence, never anyone's words: nothing is filed as said by them.
+    const segment = named?.role === "tool" || named?.role === "record" ? undefined : (named as (Segment & { role: Author }) | undefined);
     let status = it.status ?? "";
     const statusOk = def ? (def.statuses.length ? def.statuses.includes(status) : status === "") : false;
     if (!def || !statusOk || typeof it.text !== "string" || !it.text.trim() || !found(it.quote, segment)) {
@@ -955,7 +1119,7 @@ export async function readingPass(
       ...delegation(it.bucket!, segment!, it.delegated_by),
       source: { session, role: segment!.role, at: now, ...(segment!.uuid ? { message: segment!.uuid } : {}), ...(saidAt(segment!, it.quote!) ? { said_at: saidAt(segment!, it.quote!) } : {}) },
       history: [{ at: now, status, session, quote: it.quote! }],
-      ...readbackTies(it.quote!, segment!, it.carries),
+      ...readbackTies(it.quote!, segment!, it.carries, it.text),
       ...(refines.length ? { refines } : {}),
       ...(unsureItem.has(raw) ? { unsure: unsureItem.get(raw)! } : {}),
     });
@@ -973,11 +1137,13 @@ export async function readingPass(
     const up = raw as { id?: string; status?: string; source?: string; quote?: string; carries?: unknown };
     const target = resolveId(up.id);
     const from = bySegment.get(String(up.source ?? ""));
-    if (!target || !from || from.role === "tool" || !found(up.quote, from)) {
+    if (!target || !from || from.role === "tool" || (from.role === "record" && !recordSettles(target.bucket, target.id, up.status, from)) || !found(up.quote, from)) {
       dropped++;
       continue;
     }
-    const by = from.role;
+    // Who wrote the words that changed it: none for Sieve's record, which keeps what it showed instead.
+    const by = from.role === "record" ? undefined : from.role;
+    const evidence = from.role === "record" ? { evidence: from.text } : {};
     // An approved read-back item the owner's own words drop or replace (owner, 2026-11-23: a reversed approval was
     // still shown as work to keep to): marked so in the session's read-back record.
     if (!target.bucket) {
@@ -1012,7 +1178,7 @@ export async function readingPass(
       item.status = String(up.status);
       const said = saidAt(from, up.quote!);
       const doubt = unsureUpdate.get(raw as RawUpdate);
-      item.history.push({ at: now, status: item.status, session, quote: up.quote!, by, ...(said ? { said_at: said } : {}), ...(doubt ? { unsure: true } : {}) });
+      item.history.push({ at: now, status: item.status, session, quote: up.quote!, ...(by ? { by } : {}), ...evidence, ...(said ? { said_at: said } : {}), ...(doubt ? { unsure: true } : {}) });
       // Its last change is what the brief shows: unsure when only some readings made it, and no longer so when all did.
       if (doubt) item.unsure = `its change to ${item.status}: ${doubt}`;
       else if (item.unsure?.startsWith("its change to ")) delete item.unsure;
@@ -1023,6 +1189,35 @@ export async function readingPass(
       for (const a of answers) if (!item.answered_by?.includes(a.id)) (item.answered_by ??= []).push(a.id);
     }
     updated++;
+  }
+  // Each item of a read-back the owner confirmed in what was read, that no decision on record or filed now carries out,
+  // is filed as the owner's decision, in the item's words, from the owner's yes (docs/design/approval-readback.md: each
+  // confirmed question is linked to its decision, with who decided and the owner's exact words). The readers are shown
+  // the items beside the yes; this doesn't rest on them filing each (2026-11-24: the owner's "yes to both" filed
+  // neither item, and a later pass filed the approved design as an agent's fact). Work an item approves may be a task
+  // as well: replayed on that turn, the readers filed the approved design only as a task, three runs of three.
+  let confirmedFiled = 0;
+  for (const h of here) {
+    const carried = (id: string) => items("decisions").some((i) => i.readback_items?.some((t) => t.id === id));
+    for (const a of h.items.filter((x) => !carried(x.id))) {
+      const s = h.segment as Segment & { role: Author };
+      const quote = s.text.trim();
+      const id = `d-${createHash("sha1").update(`decisions\n${a.text}\n${session}\n${position.offset}`).digest("hex").slice(0, 8)}`;
+      items("decisions").push({
+        id,
+        text: a.text,
+        status: "current",
+        reason: "the owner confirmed it in a read-back",
+        quote,
+        author: s.role,
+        source: { session, role: s.role, at: now, ...(s.uuid ? { message: s.uuid } : {}), ...(s.at ? { said_at: s.at } : {}) },
+        history: [{ at: now, status: "current", session, quote, by: s.role, ...(s.at ? { said_at: s.at } : {}) }],
+        readback_items: [{ id: a.id, readback_at: a.readback_at, number: a.number, how: "confirmation" }],
+      });
+      filedFrom.set(id, s.key);
+      filed++;
+      confirmedFiled++;
+    }
   }
   // Goals filed with no link named by the reader: Sieve asks the judge itself whether each refines a live goal (S73).
   const goals = items("goals_requirements");
@@ -1052,6 +1247,19 @@ export async function readingPass(
   // Where things stand: the first reading's, or the next one's when the first left it empty (the brief labels it a summary).
   const state = answers.map((a) => (typeof a.current_state === "string" ? a.current_state.trim() : "")).find(Boolean) ?? "";
   if (state) save(bucketFile(root, "current_state"), { items: [{ id: "s-current", text: state, status: "", source: { session, role: "reading", at: now }, history: [] }] });
+  // The commits a reading that answered was shown, so they aren't shown again (a failed pass shows them next time).
+  if (evidence.shown.length) {
+    const path = join(root, EVIDENCE_FILE);
+    const record = load<{ shown: Record<string, string> }>(path, { shown: {} });
+    for (const key of evidence.shown) (record.shown ??= {})[key] = now;
+    save(path, record);
+  }
+  if (here.length) {
+    const path = join(folder, CONFIRMATIONS_READ);
+    const record = load<{ read: string[] }>(path, { read: [] });
+    record.read = [...new Set([...(record.read ?? []), ...here.map((h) => h.readback_at)])];
+    save(path, record);
+  }
   save(join(folder, "reading.json"), { offset: next });
   // How the readings went (S59): asked, answered, each one's time and the wall time, how many items and updates they
   // filed between them, how many all of them agreed on, and every disagreement.
@@ -1069,6 +1277,6 @@ export async function readingPass(
     // The tie-break on what they disagreed on: asked, answered, each decided and each still split, with every vote.
     ...(tiebreakLog ? { tiebreak: tiebreakLog } : {}),
   };
-  log({ filed, updated, dropped, ...(joined ? { joined } : {}), model: call.used, readings, ...(refinesCall ? { refines_check: refinesCall.outcome } : {}) });
+  log({ filed, updated, dropped, ...(joined ? { joined } : {}), ...(confirmedFiled ? { confirmed_filed: confirmedFiled } : {}), model: call.used, readings, ...(refinesCall ? { refines_check: refinesCall.outcome } : {}) });
   return { call, calls: [...calls, ...(tiebreak ? [tiebreak.call] : []), ...(refinesCall ? [refinesCall] : [])], filed, updated, dropped };
 }

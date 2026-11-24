@@ -378,11 +378,16 @@ describe("items tied to the approved read-back items they carry out", () => {
     const one = await confirm(["Rename reports.py to summaries.py"], "yes, rename it");
     await stop(proxy(answer([{ bucket: "decisions", text: "Rename reports.py to summaries.py", status: "current", source: "O1", quote: "yes, rename it" }])));
     expect(bucket("decisions")[0].readback_items).toEqual([{ id: itemId("S", one, 1), readback_at: one, number: 1, how: "confirmation" }]);
-    await confirm(["Add the cache", "Add the counter"], "yes to both");
+    const both = await confirm(["Add the cache", "Add the counter"], "yes to both");
     // a new pass: its segments are numbered afresh
     await stop(proxy(answer([{ bucket: "decisions", text: "Owner approved the cache and the counter", status: "current", source: "O1", quote: "yes to both" }])));
-    expect(bucket("decisions")).toHaveLength(2);
-    expect(bucket("decisions")[1].readback_items).toBeUndefined();
+    const decisions = bucket("decisions");
+    expect(decisions[1].readback_items).toBeUndefined();
+    // The items it names neither, so each is filed as the owner's decision from the yes (reading-settle.test.ts).
+    expect(decisions.slice(2).map((d: { text: string; readback_items: unknown }) => [d.text, d.readback_items])).toEqual([
+      ["Add the cache", [{ id: itemId("S", both, 1), readback_at: both, number: 1, how: "confirmation" }]],
+      ["Add the counter", [{ id: itemId("S", both, 2), readback_at: both, number: 2, how: "confirmation" }]],
+    ]);
   });
 
   it("a later 'yes' to something else is not taken for the yes to a read-back", async () => {
@@ -390,7 +395,11 @@ describe("items tied to the approved read-back items they carry out", () => {
     await stop(proxy(answer([])));
     said(["agent", "Should I also bump the version?"], ["owner", "yes"]);
     await stop(proxy(answer([{ bucket: "decisions", text: "Bump the version", status: "current", source: "O1", quote: "yes" }])));
-    expect(bucket("decisions")[0].readback_items).toBeUndefined();
+    // The first pass filed the confirmed item as the owner's decision (nothing else carried it); the later yes is not it.
+    const [confirmed, bump] = bucket("decisions");
+    expect(confirmed.text).toBe("Rename reports.py to summaries.py");
+    expect(bump.text).toBe("Bump the version");
+    expect(bump.readback_items).toBeUndefined();
   });
 
   it("the owner's words dropping an approved item settle it; the agent's words don't", async () => {
