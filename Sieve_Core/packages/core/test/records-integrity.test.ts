@@ -505,7 +505,10 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     writeFileSync(file, `${old.join("\n")}\n`);
     expect(changeOf(fx, "p1")?.files.map((f) => f.path).sort()).toEqual(["extra.txt", "notes.txt"]);
 
-    expect((await repair()).code).toBe(0);
+    const done = await repair();
+    expect(done.code).toBe(0);
+    // Said in the summary too (found live 2026-11-24: it said "0 changes marked as pulls" and nothing of this one).
+    expect(done.text).toContain("1 change partly a pull");
     expect(changeOf(fx, "p1")?.pulled).toMatchObject({ to: headOf(fx.project), files: ["notes.txt"] });
     expect(changeOf(fx, "p1")?.files.map((f) => f.path)).toEqual(["extra.txt"]);
     expect(changeOf(fx, "p1")?.pull).toBeUndefined();
