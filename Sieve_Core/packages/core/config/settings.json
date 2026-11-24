@@ -23,8 +23,9 @@
     "paths": []
   },
   "reading": {
-    "what": "The reading pass at Stop (reading.ts; the reference's S59: a reader's answers vary across runs, 8 of 39 cases gave different item sets, and nothing reported it). runs: how many times the batch model reads each piece, in parallel. An item every reading files (the same bucket, from overlapping words of the same message) is filed as before; one that only some readings file is still filed, marked unsure (shown so in the brief and the app), and so is a status change only some readings make. Every disagreement is logged in the reading log (reading.jsonl) and counted by sieve check. 1 switches the second reading off. Measured cost: see docs/design/buckets.md, the reading pass.",
-    "runs": 2
+    "what": "The reading pass at Stop (reading.ts; the reference's S59: a reader's answers vary across runs, 8 of 39 cases gave different item sets, and nothing reported it). runs: how many times the batch model reads each piece, in parallel. An item every reading files (the same bucket, from overlapping words of the same message) is filed as before. 1 switches the second reading off. tiebreak (owner, 2026-11-24, r-a655753a): when the readings disagree (an item only some file, an item given different statuses, a status change only some make, or made differently), one more reading is asked about just the disputed items, and what more than half of all the readings agree on decides: filed, or left out, or the change made or not; with two readings, two of three. What is still split is filed marked unsure: shown so in the app, and left out of the brief. No disagreement, no extra call. false: disputed items are filed marked unsure without the extra reading. Every disagreement and tie-break is logged in the reading log (reading.jsonl) and counted by sieve check. Measured cost: see docs/design/buckets.md, the reading pass.",
+    "runs": 2,
+    "tiebreak": true
   },
   "readback": {
     "enabled": true,

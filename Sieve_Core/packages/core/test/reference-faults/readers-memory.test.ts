@@ -523,9 +523,12 @@ describe("the reading pass", () => {
     const goal = bucket("goals_requirements")[0];
     expect(task.unsure).toMatch(/1 of 2 readings/);
     expect(goal.unsure).toMatch(/1 of 2 readings/);
+    // The owner's decision of 2026-11-24 (r-a655753a): a disputed item goes to a tie-break reading (here the scripted
+    // model gives none, so it stays split), and what is still split is kept in the records as unsure but left out of
+    // the brief. Until then the brief showed it marked unsure.
     const brief = context(await hook("SessionStart", { source: "startup" }, "T"));
-    expect(lineOf(brief, task.id)).toMatch(/unsure/i);
-    expect(lineOf(brief, decision[0].id)).not.toMatch(/unsure/i);
+    expect(brief).not.toContain(task.id);
+    expect(lineOf(brief, decision[0].id)).toContain("PostgreSQL");
     const log = readFileSync(join(state(), "reading.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
     expect(log.at(-1).readings).toMatchObject({ asked: 2, answered: 2, items: 3, agreed: 1 });
     expect(log.at(-1).readings.unsure).toHaveLength(2);

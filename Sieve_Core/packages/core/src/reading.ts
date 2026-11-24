@@ -259,6 +259,18 @@ function approvedOffered(config: Config, folder: string | undefined): ItemStatus
   return folder ? itemStatuses(config, folder).filter((i) => i.status === "approved") : [];
 }
 
+/** The segments as the readers are shown them, each with its key and, for words that aren't the owner's or the agent's, what they are. */
+function conversationBody(segments: Segment[]): string {
+  const label: Record<Author | "tool", string> = {
+    owner: "",
+    agent: "",
+    relayed: "(relayed: another agent or session wrote this into the owner's channel; not the owner's words) ",
+    pasted: "(pasted: text the owner pasted from elsewhere; not the owner's own words) ",
+    tool: "(tool result: what a tool the agent called returned; evidence, nobody's words) ",
+  };
+  return segments.map((s) => `[${s.key}] ${label[s.role] ?? ""}${s.text}`).join("\n\n");
+}
+
 export function readingPrompt(config: Config, root: string, segments: Segment[], folder?: string): { system: string; user: string } {
   const parts = [config.instructions("reading-pass").trim()];
   for (const key of READ_BUCKETS) {
@@ -268,14 +280,7 @@ export function readingPrompt(config: Config, root: string, segments: Segment[],
   }
   const open = offeredItems(root, segments.some((s) => s.role === "owner"));
   const approved = approvedOffered(config, folder);
-  const label: Record<Author | "tool", string> = {
-    owner: "",
-    agent: "",
-    relayed: "(relayed: another agent or session wrote this into the owner's channel; not the owner's words) ",
-    pasted: "(pasted: text the owner pasted from elsewhere; not the owner's own words) ",
-    tool: "(tool result: what a tool the agent called returned; evidence, nobody's words) ",
-  };
-  const body = segments.map((s) => `[${s.key}] ${label[s.role] ?? ""}${s.text}`).join("\n\n");
+  const body = conversationBody(segments);
   const user = [
     "Items on record (settle, reopen, retract or link them with updates):",
     open.length ? open.map((o) => `${o.id} (${o.bucket}, ${o.status}): ${o.text}`).join("\n") : "(none)",
@@ -386,6 +391,78 @@ async function refinesCheck(
     `Sieve (refines check): no model answered whether the goals just filed make earlier goals more specific; the word patterns ${guessed ? `kept ${guessed} possible ${guessed === 1 ? "link" : "links"} as a guess (related, not a link)` : "found no possible link"}.`,
   );
   return call;
+}
+
+type TieItem = { bucket?: string; text?: string; status?: string; source?: string; quote?: string };
+
+/**
+ * The tie-break reading (owner, 2026-11-24, r-a655753a): one more reading, by the batch role, about just what the
+ * readings disagreed on: each disputed item (its bucket, the words it was filed from, the statuses its bucket takes) to
+ * file with a status or leave out, and each item whose status the readings disputed (its status now, the statuses it can
+ * take) to set or leave unchanged; never what the readings answered for them. It reads the same conversation by the same instructions, under its own (reading-tiebreak.md) so it isn't
+ * taken for a reading. Its votes, by candidate id (I1 …, U1 …): a status; "" for an item in a bucket without statuses;
+ * null for "leave out" or "unchanged". An answer that misses a candidate or gives a status that can't be is refused,
+ * so the role's fallback is asked; when no model answers, the votes are null.
+ */
+async function tiebreakReading(
+  config: Config,
+  segments: Segment[],
+  readingSystem: string,
+  disputedItems: TieItem[][],
+  targets: string[],
+  describe: (id: string) => { what: string; text: string; statuses: string[]; status: string },
+  options: Omit<CallOptions, "system" | "user" | "maxTokens" | "accept">,
+): Promise<{ call: RoleResult; votes: Map<string, string | null> | null }> {
+  const statusesOf = (bucket?: string) => (bucket ? config.buckets.buckets[bucket]?.statuses ?? [] : []);
+  // The candidates, never what the readings answered for them (the statuses they gave, the changes they proposed): shown
+  // that, the tie-break reading agreed with it (measured live, 2026-11-24: shown "the readers filed it as", it filed 21
+  // of 22 disputed items; not shown, 12 of 21; three blind readings' majority filed 7 of 22).
+  const lines: string[] = [];
+  disputedItems.forEach((readings, i) => {
+    const first = readings[0]!;
+    const statuses = statusesOf(first.bucket);
+    lines.push(`I${i + 1}. An item in ${first.bucket} (${statuses.length ? `statuses it takes: ${statuses.join(", ")}` : "a bucket without statuses"}), from [${first.source}], the words "${first.quote}": "${first.text}".`);
+  });
+  targets.forEach((id, j) => {
+    const d = describe(id);
+    lines.push(`U${j + 1}. ${id} (${d.what}): "${d.text}". Statuses it can take: ${d.statuses.join(", ")}.`);
+  });
+  const user = ["The conversation to read:", conversationBody(segments), "", "Candidates:", ...lines].join("\n");
+  const system = `${config.instructions("reading-tiebreak").trim()}\n\n${readingSystem}`;
+  const parse = (text: string): Map<string, string | null> | null => {
+    const body = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    let value: { answers?: Record<string, unknown> };
+    try {
+      value = JSON.parse(body) as typeof value;
+    } catch {
+      return null;
+    }
+    const answers = value && typeof value === "object" ? value.answers : undefined;
+    if (!answers || typeof answers !== "object") return null;
+    const out = new Map<string, string | null>();
+    for (let i = 0; i < disputedItems.length; i++) {
+      const raw = answers[`I${i + 1}`];
+      if (typeof raw !== "string") return null;
+      const a = raw.trim().toLowerCase();
+      const statuses = statusesOf(disputedItems[i]![0]!.bucket);
+      if (a === "leave out") out.set(`I${i + 1}`, null);
+      else if (!statuses.length && a === "file") out.set(`I${i + 1}`, "");
+      else if (statuses.includes(a)) out.set(`I${i + 1}`, a);
+      else return null;
+    }
+    for (let j = 0; j < targets.length; j++) {
+      const raw = answers[`U${j + 1}`];
+      if (typeof raw !== "string") return null;
+      const a = raw.trim().toLowerCase();
+      const d = describe(targets[j]!);
+      if (a === "unchanged" || a === d.status) out.set(`U${j + 1}`, null);
+      else if (d.statuses.includes(a)) out.set(`U${j + 1}`, a);
+      else return null;
+    }
+    return out;
+  };
+  const call = await callRole(config, "batch", { ...options, system, user, accept: (t) => parse(t) !== null });
+  return { call, votes: call.text ? parse(call.text) : null };
 }
 
 /** Stop: one reading pass over what is new in the transcript. */
@@ -569,7 +646,7 @@ export async function readingPass(
     return [at, at + q.length];
   };
   const n = answers.length;
-  interface Cluster { raw: RawItem; spans: [number, number][]; texts: string[]; readings: Set<number>; statuses: Set<string> }
+  interface Cluster { raw: RawItem; spans: [number, number][]; texts: string[]; readings: Set<number>; statuses: Set<string>; /** Each reading's own item, by reading. */ byReading: Map<number, RawItem> }
   const clusters: Cluster[] = [];
   const mergedItems: { raw: RawItem; cluster?: Cluster }[] = [];
   const readingDropped: number[] = [];
@@ -592,9 +669,10 @@ export async function readingPass(
         match.texts.push(raw.text!);
         match.readings.add(k);
         match.statuses.add(String(raw.status ?? ""));
+        match.byReading.set(k, raw);
         continue;
       }
-      const cluster: Cluster = { raw, spans: [sp], texts: [raw.text!], readings: new Set([k]), statuses: new Set([String(raw.status ?? "")]) };
+      const cluster: Cluster = { raw, spans: [sp], texts: [raw.text!], readings: new Set([k]), statuses: new Set([String(raw.status ?? "")]), byReading: new Map([[k, raw]]) };
       clusters.push(cluster);
       mergedItems.push({ raw, cluster });
     }
@@ -617,9 +695,16 @@ export async function readingPass(
     return !!resolveId(u.id) && !!from && from.role !== "tool" && found(u.quote, from);
   };
   const updateClusters = new Map<string, { raw: RawUpdate; readings: Set<number> }>();
-  const mergedUpdates: RawUpdate[] = [];
+  let mergedUpdates: RawUpdate[] = [];
   const firstTargets = new Set<string>();
   const unsureUpdate = new Map<RawUpdate, string>();
+  // Each item's status change in each reading (its first, by reading), for the tie-break: a change to the status the item
+  // already has (an update naming only "carries") is no status change.
+  const targetVotes = new Map<string, Map<number, RawUpdate>>();
+  const statusNow = (id: string) => {
+    const r = resolveId(id);
+    return r?.bucket ? items(r.bucket).find((i) => i.id === r.id)?.status : undefined;
+  };
   answers.forEach((a, k) => {
     for (const raw of (a.updates ?? []) as RawUpdate[]) {
       if (!raw || typeof raw !== "object") {
@@ -630,6 +715,12 @@ export async function readingPass(
       if (!updateOk(raw)) {
         if (k === 0) mergedUpdates.push(raw);
         continue;
+      }
+      const voted = resolveId(raw.id)!.id;
+      if (String(raw.status) !== statusNow(voted)) {
+        const votes = targetVotes.get(voted) ?? new Map<number, RawUpdate>();
+        targetVotes.set(voted, votes);
+        if (!votes.has(k)) votes.set(k, raw);
       }
       const seen = updateClusters.get(key);
       if (seen) {
@@ -658,6 +749,103 @@ export async function readingPass(
   for (const d of disagreed.filter((x) => x.why.startsWith("reading "))) {
     const first = mergedUpdates.find((u) => u && typeof u === "object" && resolveId(u.id)?.id === d.id);
     if (first) unsureUpdate.set(first, `the readings set it to different statuses (${String(first.status)} applied, ${String(d.status)} in another)`);
+  }
+  // The tie-break (owner, 2026-11-24, r-a655753a): when the readings disagree, one more reading is asked about just the
+  // disputed items and status changes, and what more than half of all the readings agree on decides (with two readings,
+  // two of three): filed or left out, the change made or not. What is still split stays filed, marked unsure, as before.
+  const disputedItems = clusters.filter((c) => unsureItem.has(c.raw));
+  const disputedTargets = [...targetVotes].filter(([, votes]) => votes.size < n || new Set([...votes.values()].map((u) => String(u.status))).size > 1);
+  const tiebreak = n >= 2 && config.settings.reading?.tiebreak !== false && (disputedItems.length || disputedTargets.length)
+    ? await tiebreakReading(config, segments, prompt.system, disputedItems.map((c) => [...c.byReading.values()]), disputedTargets.map(([id]) => id), (id) => {
+        const r = resolveId(id);
+        const item = r?.bucket ? items(r.bucket).find((i) => i.id === r.id) : undefined;
+        if (item) return { what: `${r!.bucket}, now ${item.status || "no status"}`, text: item.text, statuses: config.buckets.buckets[r!.bucket!]?.statuses ?? [], status: item.status };
+        const a = approved.find((x) => x.id === id);
+        return { what: "an approved read-back item", text: a?.text ?? "", statuses: ["dropped", "replaced"], status: "approved" };
+      }, options)
+    : null;
+  // The readings' own agreement, before the tie-break: what the reading log and sieve check count as disagreements.
+  const agreedBefore = clusters.length - disputedItems.length;
+  const updatesAgreedBefore = [...updateClusters.values()].filter((u) => !unsureUpdate.has(u.raw)).length;
+  const tiebreakLog = tiebreak ? { asked: disputedItems.length + disputedTargets.length, items: disputedItems.length, updates: disputedTargets.length, answered: !!tiebreak.votes, calls: tiebreak.call.attempts.length, ms: tiebreak.call.attempts.reduce((sum, a) => sum + a.ms, 0), ...(tiebreak.call.used ? { model: tiebreak.call.used } : {}), settled: 0, filed: 0, left_out: 0, changed: 0, unchanged: 0, still_split: 0, decided: [] as Record<string, unknown>[], split: [] as Record<string, unknown>[] } : null;
+  if (tiebreak && tiebreakLog) {
+    /** The value more than half of the votes give, if one does. */
+    const majority = (votes: (string | null)[]): { value: string | null } | undefined => {
+      const counts = new Map<string | null, number>();
+      for (const v of votes) counts.set(v, (counts.get(v) ?? 0) + 1);
+      for (const [value, count] of counts) if (count * 2 > votes.length) return { value };
+      return undefined;
+    };
+    const showItem = (v: string | null) => (v === null ? "not filed" : v || "filed");
+    const saidItem = (v: string | null | undefined) => (v === undefined ? "nothing" : v === null ? "leave out" : v || "file");
+    // A vote is the status the item would be filed with: an agent's fact given as established with no tool result in
+    // its turn is filed as an assumption (below, B68 and S66), so that is the vote.
+    const asFiled = (c: Cluster, status: string): string => {
+      const segment = bySegment.get(String(c.raw.source ?? ""));
+      return c.raw.bucket === "knowledge_facts" && status === "established" && segment && segment.role !== "owner" && !toolInTurn(segment) ? "assumption" : status;
+    };
+    disputedItems.forEach((c, i) => {
+      const id = `I${i + 1}`;
+      const said = tiebreak.votes?.get(id);
+      const votes: (string | null)[] = [
+        ...Array.from({ length: n }, (_, k) => (c.byReading.has(k) ? asFiled(c, String(c.byReading.get(k)!.status ?? "")) : null)),
+        ...(said === undefined ? [] : [said === null ? null : asFiled(c, said)]),
+      ];
+      const decided = said === undefined ? undefined : majority(votes);
+      const entry = mergedItems.findIndex((m) => m.cluster === c);
+      const record = { id, bucket: c.raw.bucket, text: c.raw.text, source: c.raw.source, quote: c.raw.quote, said: saidItem(said), votes: votes.map(showItem) };
+      if (!decided) {
+        if (said !== undefined) unsureItem.set(c.raw, `${unsureItem.get(c.raw)}; the tie-break reading said ${saidItem(said)}, so the readings are still split`);
+        tiebreakLog.split.push(record);
+        tiebreakLog.still_split++;
+        return;
+      }
+      unsureItem.delete(c.raw);
+      tiebreakLog.settled++;
+      if (decided.value === null) {
+        if (entry >= 0) mergedItems.splice(entry, 1);
+        tiebreakLog.left_out++;
+        tiebreakLog.decided.push({ ...record, decision: "left out" });
+        return;
+      }
+      // Filed with the status the majority gave, in the words of the first reading that gave it.
+      const k = [...c.byReading.keys()].sort((a, b) => a - b).find((x) => asFiled(c, String(c.byReading.get(x)!.status ?? "")) === decided.value)!;
+      if (entry >= 0) mergedItems[entry]!.raw = c.byReading.get(k)!;
+      tiebreakLog.filed++;
+      tiebreakLog.decided.push({ ...record, decision: decided.value ? `filed as ${decided.value}` : "filed" });
+    });
+    const showUpdate = (v: string | null) => v ?? "unchanged";
+    const isFor = (target: string) => (u: RawUpdate) => !!u && typeof u === "object" && updateOk(u) && resolveId(u.id)?.id === target;
+    disputedTargets.forEach(([target, byReading], j) => {
+      const id = `U${j + 1}`;
+      const said = tiebreak.votes?.get(id);
+      const votes = [...Array.from({ length: n }, (_, k) => (byReading.has(k) ? String(byReading.get(k)!.status) : null)), ...(said === undefined ? [] : [said])];
+      const decided = said === undefined ? undefined : majority(votes);
+      const record = { id, item: target, said: said === undefined ? "nothing" : showUpdate(said), votes: votes.map(showUpdate) };
+      if (!decided) {
+        if (said !== undefined) for (const u of mergedUpdates.filter(isFor(target))) if (unsureUpdate.has(u)) unsureUpdate.set(u, `${unsureUpdate.get(u)}; the tie-break reading said ${showUpdate(said)}, so the readings are still split`);
+        tiebreakLog.split.push(record);
+        tiebreakLog.still_split++;
+        return;
+      }
+      tiebreakLog.settled++;
+      for (const u of mergedUpdates.filter(isFor(target))) unsureUpdate.delete(u);
+      mergedUpdates = mergedUpdates.filter((u) => !isFor(target)(u));
+      if (decided.value === null) {
+        tiebreakLog.unchanged++;
+        tiebreakLog.decided.push({ ...record, decision: "left unchanged" });
+        return;
+      }
+      const k = [...byReading.keys()].sort((a, b) => a - b).find((x) => String(byReading.get(x)!.status) === decided.value)!;
+      mergedUpdates.push(byReading.get(k)!);
+      tiebreakLog.changed++;
+      tiebreakLog.decided.push({ ...record, decision: `changed to ${decided.value}` });
+    });
+    if (!tiebreak.votes) {
+      const asked = tiebreakLog.asked;
+      const why = tiebreak.call.attempts.at(-1)?.reason ?? "no model answered";
+      tiebreak.call.announcements.push(`Sieve (reading pass): the tie-break reading on ${asked} disputed ${asked === 1 ? "item" : "items"} failed (${why}); ${asked === 1 ? "it stays" : "they stay"} marked unsure, out of the brief.`);
+    }
   }
   // The new items of this pass, each with the segment it was filed from.
   const filedFrom = new Map<string, string>();
@@ -817,12 +1005,14 @@ export async function readingPass(
     ms: calls.map((c) => c.attempts.reduce((sum, a) => sum + a.ms, 0)),
     wall_ms: wall,
     items: clusters.length,
-    agreed: clusters.filter((c) => !unsureItem.has(c.raw)).length,
+    agreed: agreedBefore,
     updates: updateClusters.size,
-    updates_agreed: [...updateClusters.values()].filter((u) => !unsureUpdate.has(u.raw)).length,
+    updates_agreed: updatesAgreedBefore,
     dropped: readingDropped,
     ...(disagreed.length ? { unsure: disagreed } : {}),
+    // The tie-break on what they disagreed on: asked, answered, each decided and each still split, with every vote.
+    ...(tiebreakLog ? { tiebreak: tiebreakLog } : {}),
   };
   log({ filed, updated, dropped, ...(joined ? { joined } : {}), model: call.used, readings, ...(refinesCall ? { refines_check: refinesCall.outcome } : {}) });
-  return { call, calls: [...calls, ...(refinesCall ? [refinesCall] : [])], filed, updated, dropped };
+  return { call, calls: [...calls, ...(tiebreak ? [tiebreak.call] : []), ...(refinesCall ? [refinesCall] : [])], filed, updated, dropped };
 }

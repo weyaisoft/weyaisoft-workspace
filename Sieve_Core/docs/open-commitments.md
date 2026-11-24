@@ -681,6 +681,23 @@
   suggested (owner confirmed the fix plan, 2026-11-23); see the audit below.
 - ~~Should a reader's answers be checked for variance across runs (S59)?~~ Yes, as part of fixing every fault (owner,
   2026-11-24): each piece is read twice by default (#470).
+- [x] The tie-break reading on disputed items (owner confirmed, 2026-11-24, read-back item 2, `r-a655753a`; it refines
+      #470 without replacing it; `docs/design/buckets.md`, "The tie-break reading on disputed items"). When the two
+      readings disagree, one more reading (the batch role) is asked about just the disputed items and status changes;
+      what more than half of the votes give decides (two of three): filed or left out, the change made or not. What is
+      still split stays filed, marked unsure, shown in the app and left out of the brief (and of compaction repair).
+      No disagreement, no extra call. Settings `reading.tiebreak` (true). Logged in `reading.jsonl` (`tiebreak`),
+      counted by `sieve check`. Tests: `reading.test.ts` (12 new: agreement with no call, a two-of-three file and leave
+      out, a status, votes compared as filed, a still-split item out of the brief, status changes made and not made, a failing tie-break, a
+      refused answer, switched off, the check's count), `api.test.ts` (the app keeps an unsure item); the S59 fault
+      test's brief line changed with the owner's decision. Measured on #470's 8 real turns: before, 15 of 25 items
+      disputed, all filed unsure in the brief; after, 24 of 31 disputed, 18 settled by the third reading (11 filed, 7
+      left out), 6 still split; 22 calls against 16; 133 s against 94 s. Found while measuring and fixed, test first:
+      shown the readings' answers, the third reading agreed with them (21 of 22 filed; 12 of 21 without them; a blind
+      majority of three readings, 7 of 22), so it is no longer shown them; and votes are compared as the item would be
+      filed (an agent's fact with no tool result is an assumption either way).
+      Not done: whether the third reading's choices are right is not scored against labels (no labelled set of real
+      disputed items exists yet); items marked unsure before this are out of the brief too, without a tie-break.
 
 ## Faults the old system hit: the audit (2026-11-23)
 

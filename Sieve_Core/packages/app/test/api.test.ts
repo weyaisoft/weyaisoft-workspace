@@ -48,6 +48,13 @@ describe("buckets", () => {
     expect(buckets.find((b) => b.key === "decisions")!.items[0]!.reason).toBe("owner chose it");
   });
 
+  // The tie-break reading (2026-11-24, r-a655753a): what stays split is left out of the brief but kept in the app.
+  it("keeps an item still marked unsure, with why", () => {
+    write(state("buckets", "commitments_tasks.json"), { items: [item("c-1", "Log cache misses", "outstanding", { unsure: "filed by 1 of 2 readings; the tie-break reading said completed" })] });
+    const tasks = getBuckets(project, env, false).buckets.find((b) => b.key === "commitments_tasks")!;
+    expect(tasks.items.map((i) => [i.id, i.unsure])).toEqual([["c-1", "filed by 1 of 2 readings; the tie-break reading said completed"]]);
+  });
+
   it("shows settled items on request, marked as settled", () => {
     write(state("buckets", "questions.json"), { items: [item("q-1", "Which port?", "open"), item("q-2", "Which colour?", "answered")] });
     const questions = getBuckets(project, env, true).buckets.find((b) => b.key === "questions")!;
