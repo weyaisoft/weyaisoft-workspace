@@ -72,10 +72,80 @@ pub fn branch_open(store: &mut impl Backend, maker: &Maker) -> Result<u64, Strin
     Ok(id)
 }
 
+/// How a branch's diff shows one kind of write a change set carries, before Promote applies it (issue 1056: nothing
+/// promote writes goes unseen).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Shown {
+    /// Listed in the diff.
+    Listed,
+    /// Listed when it is the reader's own or everyone's. One that is another person's own (a personal value, their person
+    /// state, a lasting value of theirs) is withheld: the person promoting can't see it (REQ-0022), so it isn't promoted.
+    Own,
+    /// Withheld: it comes only with a CAS release (a setting catalogue step, a schema move), which the store's refresh
+    /// saves in the shared world, never a branch.
+    Release,
+}
+/// A change set's header: what it is, who made it and on what, which writes nothing.
+pub const CHANGE_SET_HEADER: [&str; 6] = ["schema", "id", "made_by", "intent", "base_world_revision", "check_only"];
+/// Every kind of write a change set carries (each property of the change-set schema beyond its header) and how a branch's
+/// diff shows it. A change set on a branch carrying any other is withheld as a kind the diff can't show, so a kind added
+/// to change sets later is refused at promote until it is listed here.
+pub const BRANCH_WRITES: [(&str, Shown); 13] = [
+    ("put", Shown::Listed), ("delete", Shown::Listed), ("text", Shown::Listed), ("themes", Shown::Listed), ("types", Shown::Listed),
+    ("set", Shown::Own), ("reset", Shown::Own), ("state", Shown::Own), ("state_reset", Shown::Own), ("lasting", Shown::Own),
+    ("lasting_reset", Shown::Own), ("catalogues", Shown::Release), ("schemas", Shown::Release),
+];
+/// What on a branch can't be shown to `person`, so is never promoted: for each change set (numbered from 1) and kind, a
+/// Release kind, another person's own values, and any kind BRANCH_WRITES doesn't name, each {change, kind, reason}
+/// (reason release, personal or unknown). Read from the change sets as promote applies them, whole.
+fn withheld(row: &Branch, changes: &[BranchChange], person: Option<&str>) -> Result<Vec<Value>, String> {
+    let empty = |v: &Value| v.is_null() || v.as_array().is_some_and(Vec::is_empty) || v.as_object().is_some_and(|o| o.is_empty());
+    let mut out = vec![];
+    for (at, change) in changes.iter().enumerate() {
+        let parsed: Value = serde_json::from_str(&change.change_set).ok().filter(Value::is_object)
+            .ok_or_else(|| format!("a change set on branch {} is not a JSON object", row.id))?;
+        for (kind, content) in parsed.as_object().into_iter().flatten() {
+            if CHANGE_SET_HEADER.contains(&kind.as_str()) || empty(content) { continue; }
+            let reason = match BRANCH_WRITES.iter().find(|(k, _)| k == kind).map(|(_, shown)| *shown) {
+                Some(Shown::Listed) => continue,
+                Some(Shown::Own) if content.is_array() && list(content).iter().all(|e| owner(kind, e).is_none_or(|p| Some(p) == person)) => continue,
+                Some(Shown::Own) => "personal",
+                Some(Shown::Release) => "release",
+                None => "unknown",
+            };
+            out.push(json!({"change": at + 1, "kind": kind, "reason": reason}));
+        }
+    }
+    Ok(out)
+}
+/// Whose own a write is: a personal value's person, a person state's profile, a person-lifetime lasting value's profile;
+/// None for one that is everyone's.
+fn owner<'a>(kind: &str, entry: &'a Value) -> Option<&'a str> {
+    let named = |v: &'a Value| v.as_str().unwrap_or("");
+    match kind {
+        "set" => (entry["value"]["scope"] == "personal").then(|| named(&entry["value"]["person"])),
+        "reset" => (entry["scope"] == "personal").then(|| named(&entry["person"])),
+        "state" | "state_reset" => Some(named(&entry["profile"])),
+        "lasting" | "lasting_reset" => entry["profile"].as_str().filter(|p| !p.is_empty()),
+        _ => None,
+    }
+}
+/// A withheld entry as the store's refusal says it.
+fn withheld_message(id: u64, entry: &Value) -> String {
+    let (n, kind) = (&entry["change"], entry["kind"].as_str().unwrap_or(""));
+    match entry["reason"].as_str() {
+        Some("release") => format!("Change {n} on branch {id} carries {kind}, which comes only with a CAS release, so the branch isn't promoted"),
+        Some("personal") => format!("Change {n} on branch {id} writes another person's own {kind}, which the person promoting it can't see, so the branch isn't promoted"),
+        _ => format!("Change {n} on branch {id} carries {kind}, which a branch's diff can't show, so the branch isn't promoted"),
+    }
+}
+
 /// What a change set touches, by the capsule each names: capsules it puts or deletes, stored values it sets or resets, and
-/// text entries it writes; and the themes it saves, by id, which only the diff lists.
+/// text entries it writes; and what only the diff lists: the themes and types it saves, by id, and the person state and
+/// lasting values it writes or resets, by address.
 #[derive(Default)]
-struct Touched { capsules: BTreeSet<String>, values: BTreeMap<String, (String, String)>, text: BTreeSet<(String, String)>, themes: BTreeSet<String> }
+struct Touched { capsules: BTreeSet<String>, values: BTreeMap<String, (String, String)>, text: BTreeSet<(String, String)>, themes: BTreeSet<String>,
+    types: BTreeSet<String>, state: BTreeSet<(String, String, String)>, lasting: BTreeSet<(String, String, String)> }
 impl Touched {
     fn add(&mut self, change: &Value) {
         for entry in list(&change["put"]).iter().chain(list(&change["widened"])) {
@@ -90,6 +160,14 @@ impl Touched {
             for key in entries.as_object().into_iter().flatten().map(|(k, _)| k) { self.text.insert((locale.clone(), key.clone())); }
         }
         for theme in list(&change["themes"]) { if let Some(id) = theme["id"].as_str() { self.themes.insert(id.into()); } }
+        for entry in list(&change["types"]) { if let Some(id) = entry["type"]["id"].as_str() { self.types.insert(id.into()); } }
+        let text = |v: &Value| v.as_str().unwrap_or("").to_string();
+        for entry in list(&change["state"]).iter().chain(list(&change["state_reset"])) {
+            self.state.insert((text(&entry["capsule"]), text(&entry["field"]), text(&entry["profile"])));
+        }
+        for entry in list(&change["lasting"]).iter().chain(list(&change["lasting_reset"])) {
+            self.lasting.insert((text(&entry["variable"]), text(&entry["instance"]), text(&entry["profile"])));
+        }
     }
 }
 /// The conflicts between a branch and the shared world: each capsule, stored value and text entry the branch touches that a
@@ -233,7 +311,9 @@ pub fn branch_undo(store: &mut impl Backend, id: u64, revision: u64, maker: &Mak
 /// then each of its change sets is rebased and applied to the shared world through apply_change_set, in order, each a
 /// revision of its own listed in History with its maker, and so undoable as any other; then the branch is dropped. Gives
 /// the revisions made. `seen` is how many change sets the branch held in the diff the person promoting it was shown: a
-/// branch that has had more saved on it since (its maker still working) is refused, so nothing they haven't seen is promoted.
+/// branch that has had more saved on it since (its maker still working) is refused, so nothing they haven't seen is promoted;
+/// so is one holding anything its diff withholds from them (a release's step, another person's own values, a kind the diff
+/// can't show), naming each.
 pub fn promote_branch(store: &mut impl Backend, id: u64, maker: &Maker, seen: u64, meter: &mut impl Meter) -> Result<Vec<u64>, String> {
     let name = label(id);
     if maker.kind != "person" || maker.id.is_empty() {
@@ -244,6 +324,10 @@ pub fn promote_branch(store: &mut impl Backend, id: u64, maker: &Maker, seen: u6
     if changes.is_empty() { return Err(refuse("R_BRANCH_PROMOTE", &name, format!("Branch {id} holds no changes, so there is nothing to promote"))); }
     if changes.len() as u64 != seen {
         return Err(refuse("R_BRANCH_PROMOTE", &name, format!("Branch {id} now holds {} changes, not the {seen} shown; look at what it changes again before promoting it", changes.len())));
+    }
+    let held = withheld(&row, &changes, Some(&maker.id))?;
+    if !held.is_empty() {
+        return Err(refusal("R_BRANCH_WITHHELD", &name, held.iter().map(|entry| (String::new(), withheld_message(id, entry))).collect()));
     }
     // The whole promote is checked on a copy first, so a refusal part way writes nothing even where a store keeps each
     // commit as it is made.
@@ -323,21 +407,30 @@ pub fn branch_read(store: &impl Backend, id: u64, op: &str, args: &Value) -> Res
 
 /// What branch `id` changes, as the world as it has it differs from the shared world now (its net effect: a capsule it
 /// made and then deleted isn't listed): each capsule made, changed (with the fields and setting values that differ) or
-/// deleted, each stored value set, changed or removed that `person` may read (another person's personal value is left
-/// out, and a secret's value is never given), each theme added or changed, and each text entry added or changed. Titles are the capsules' own words in
-/// `locale`. A branch that conflicts or no longer fits gives its refusal (`refused`, a report) and nothing else.
+/// deleted, each stored value set, changed or removed that `person` may read, each theme and type added or changed, each
+/// of `person`'s own person state and each lasting value (the world's or `person`'s own) set, changed or removed, and
+/// each text entry added or changed. A secret or confidential value is never given: a setting either world marks
+/// confidential (the branch's by its own image, emitted here, since its replay holds none) or holds secret, and every value
+/// of a capsule secret on either side. Titles are the capsules' own words in `locale`. `withheld` lists what Promote
+/// refuses (withheld above): a release's step, another person's own values (never listed), a kind the diff can't show. A
+/// branch that conflicts or no longer fits gives its refusal (`refused`, a report), its withheld entries and nothing else.
 pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&str>) -> Result<Value, String> {
     let row = branch_row(store, id, "branch_diff")?;
-    let summary = json!({"id": id, "base": row.base, "made_by": maker_of(&row), "changes": changes_of(&row)?.len()});
+    let changes = changes_of(&row)?;
+    let held = withheld(&row, &changes, person)?;
+    let summary = json!({"id": id, "base": row.base, "made_by": maker_of(&row), "changes": changes.len()});
     let scratch = match branch_world(store, &row, &mut NoMeter) {
         Ok(scratch) => scratch,
-        Err(report) => return Ok(json!({"branch": summary, "revision": null, "refused": report, "capsules": [], "values": [], "themes": [], "text": []})),
+        Err(report) => return Ok(json!({"branch": summary, "revision": null, "refused": report, "withheld": held, "capsules": [], "values": [],
+            "themes": [], "types": [], "state": [], "lasting": [], "text": []})),
     };
     let mut touched = Touched::default();
-    for change in changes_of(&row)? { if let Ok(parsed) = serde_json::from_str::<Value>(&change.change_set) { touched.add(&parsed); } }
+    for change in &changes { if let Ok(parsed) = serde_json::from_str::<Value>(&change.change_set) { touched.add(&parsed); } }
     // A capsule's body and its title in `locale`: the branch's, else the shared world's.
     let body = |id: &str| (capsule_body(&scratch, id), capsule_body(store, id));
     let title = |capsule: &Value| title_of(&scratch, capsule, locale).or_else(|| title_of(store, capsule, locale));
+    let words = |key: Option<&str>| key.and_then(|key| scratch.text(&text_id(locale, key)).or_else(|| store.text(&text_id(locale, key)))).map(|t| t.value);
+    let named = |id: &str| { let (after, before) = body(id); after.or(before).and_then(|c| title(&c)) };
     let mut capsules = vec![];
     for id in &touched.capsules {
         let (after, before) = body(id);
@@ -350,36 +443,74 @@ pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&
         let shown = after.as_ref().or(before.as_ref()).unwrap();
         capsules.push(json!({"id": id, "title": title(shown), "change": change, "fields": fields}));
     }
+    // What stays hidden. The branch's own image is emitted only when it writes a value, state or lasting value.
+    let image: Option<Value> = if touched.values.is_empty() && touched.state.is_empty() && touched.lasting.is_empty() { None }
+        else { Some(serde_json::from_str(&emitted(&scratch)?.image).map_err(|e| format!("branch {id}'s image isn't JSON: {e}"))?) };
+    let mut hidden = confidential_settings(store);
+    hidden.extend(confidential_settings(&scratch));
+    if let Some(image) = &image { hidden.extend(list(&image["confidential_settings"]).iter().filter_map(|s| s.as_str().map(String::from))); }
+    let secret_capsule = |id: &str| { let (after, before) = body(id); [after, before].iter().flatten().any(|c| c["secret"] == true) };
+    let change_of = |b: Option<&Value>, a: Option<&Value>| match (b, a) {
+        (None, Some(_)) => Some("set"),
+        (Some(_), None) => Some("removed"),
+        (Some(x), Some(y)) if x != y => Some("changed"),
+        _ => None,
+    };
     // Stored values the reader may read, as setting_values gives them: the shared world's beside the branch's.
     let readable = |values: Vec<SettingValue>| -> BTreeMap<String, Value> {
         values.into_iter().filter_map(|v| serde_json::from_str::<Value>(&v.body).ok().map(|d| (v.id, d))).collect() };
     let (before, after) = (readable(setting_values(store, None, person)), readable(setting_values(&scratch, None, person)));
-    // A setting the shared world's image marks confidential, or one held secret on either side, never shows its value.
-    let mut hidden = confidential_settings(store);
-    hidden.extend(confidential_settings(&scratch));
     let mut values = vec![];
     for (address, (capsule, setting)) in &touched.values {
         let (b, a) = (before.get(address), after.get(address));
-        let change = match (b, a) {
-            (None, Some(_)) => "set",
-            (Some(_), None) => "removed",
-            (Some(x), Some(y)) if x["value"] != y["value"] => "changed",
-            _ => continue,
-        };
+        // Compared whole but for when and by whom it was written, so an override switched on or off, or a value's secret
+        // flag, is listed though its value stays the same.
+        let written = |d: &Value| { let mut d = d.clone(); for k in ["revision", "changed_ms", "changed_by"] { d.as_object_mut().map(|o| o.remove(k)); } d };
+        let Some(change) = change_of(b.map(written).as_ref(), a.map(written).as_ref()) else { continue };
         let held = a.or(b).unwrap();
-        let secret = hidden.contains(setting) || held["secret"] == true;
-        let (after_body, before_body) = body(capsule);
-        let words = after_body.or(before_body).and_then(|c| title(&c));
-        values.push(json!({"capsule": capsule, "title": words, "setting": setting, "scope": held["scope"], "change": change,
+        let secret = hidden.contains(setting) || held["secret"] == true || secret_capsule(capsule);
+        values.push(json!({"capsule": capsule, "title": named(capsule), "setting": setting, "scope": held["scope"], "change": change,
             "value": if secret { Value::Null } else { a.map_or(Value::Null, |d| d["value"].clone()) }, "secret": secret}));
     }
-    // Each theme the branch saves, as the world as it has it holds it beside the shared world's, titled by its label.
-    let (held_before, held_after) = (themes_held(store, &touched.themes), themes_held(&scratch, &touched.themes));
+    // Each theme and type the branch saves, as the world as it has it holds it beside the shared world's, titled by its label.
     let mut themes = vec![];
+    let (held_before, held_after) = (themes_held(store, &touched.themes), themes_held(&scratch, &touched.themes));
     for (id, after) in &held_after {
         let change = match held_before.get(id) { None => "added", Some(before) if before != after => "changed", _ => continue };
-        let words = after["label_key"].as_str().and_then(|key| scratch.text(&text_id(locale, key)).or_else(|| store.text(&text_id(locale, key)))).map(|t| t.value);
-        themes.push(json!({"id": id, "title": words, "change": change}));
+        themes.push(json!({"id": id, "title": words(after["label_key"].as_str()), "change": change}));
+    }
+    let mut types = vec![];
+    let (held_before, held_after) = (types_held(store, &touched.types), types_held(&scratch, &touched.types));
+    for (id, after) in &held_after {
+        let change = match held_before.get(id) { None => "added", Some(before) if before != after => "changed", _ => continue };
+        types.push(json!({"id": id, "title": words(after["label_key"].as_str()), "change": change, "version": after["version"]}));
+    }
+    // The reader's own person state, by address: another profile's is withheld, never listed.
+    let parsed = |text: &str| serde_json::from_str::<Value>(text).unwrap_or(Value::Null);
+    let states = |rows: Vec<PersonState>| -> BTreeMap<(String, String, String), Value> {
+        rows.into_iter().map(|r| ((r.capsule, r.field, r.profile), parsed(&r.value))).collect() };
+    let (before, after) = (states(person_states(store, person, None)), states(person_states(&scratch, person, None)));
+    let mut state = vec![];
+    for address in touched.state.iter().filter(|a| Some(a.2.as_str()) == person) {
+        let (b, a) = (before.get(address), after.get(address));
+        let Some(change) = change_of(b, a) else { continue };
+        let secret = secret_capsule(&address.0);
+        state.push(json!({"capsule": address.0, "title": named(&address.0), "field": address.1, "change": change,
+            "value": if secret { Value::Null } else { a.cloned().unwrap_or(Value::Null) }, "secret": secret}));
+    }
+    // Lasting values: the world's and the reader's own; a variable whose value port the branch's image hides is hidden.
+    let lasting_of = |rows: Vec<LastingValue>| -> BTreeMap<(String, String, String), Value> {
+        rows.into_iter().map(|r| ((r.variable, r.instance, r.profile), parsed(&r.value))).collect() };
+    let (before, after) = (lasting_of(lasting_values(store, person)), lasting_of(lasting_values(&scratch, person)));
+    let mut lasting = vec![];
+    for address in touched.lasting.iter().filter(|a| a.2.is_empty() || Some(a.2.as_str()) == person) {
+        let (b, a) = (before.get(address), after.get(address));
+        let Some(change) = change_of(b, a) else { continue };
+        let ported = image.as_ref().is_some_and(|i| list(&i["capsules"][address.0.as_str()]["confidential"]["ports"]).iter().any(|p| p == "value"));
+        let secret = secret_capsule(&address.0) || ported;
+        lasting.push(json!({"variable": address.0, "title": named(&address.0), "instance": address.1,
+            "scope": if address.2.is_empty() { "world" } else { "person" }, "change": change,
+            "value": if secret { Value::Null } else { a.cloned().unwrap_or(Value::Null) }, "secret": secret}));
     }
     let mut text = vec![];
     for (at, key) in &touched.text {
@@ -391,16 +522,28 @@ pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&
         };
         text.push(json!({"locale": at, "key": key, "change": change, "value": a.map(|t| t.value)}));
     }
-    Ok(json!({"branch": summary, "revision": scratch.metadata.revision, "refused": null, "capsules": capsules, "values": values, "themes": themes, "text": text}))
+    Ok(json!({"branch": summary, "revision": scratch.metadata.revision, "refused": null, "withheld": held, "capsules": capsules, "values": values,
+        "themes": themes, "types": types, "state": state, "lasting": lasting, "text": text}))
 }
 /// The themes with these ids a store's world holds, each by its newest version among the active documents.
 fn themes_held(store: &impl Backend, ids: &BTreeSet<String>) -> BTreeMap<String, Value> {
+    held_documents(store, ids, |template| if template["schema"] == "capsuleer/theme@1" { vec![template] } else { vec![] })
+}
+/// The types with these ids a store's world holds: a type document's, or one in a package's types.
+fn types_held(store: &impl Backend, ids: &BTreeSet<String>) -> BTreeMap<String, Value> {
+    held_documents(store, ids, |template| if template["schema"] == "capsuleer/capsule-type@1" { vec![template] }
+        else { list(&template["types"]).to_vec() })
+}
+/// The documents with these ids that `found` finds in a store's active documents, each by its newest version.
+fn held_documents(store: &impl Backend, ids: &BTreeSet<String>, found: impl Fn(Value) -> Vec<Value>) -> BTreeMap<String, Value> {
     let mut held: BTreeMap<String, Value> = BTreeMap::new();
     if ids.is_empty() { return held; }
     for document in store.rows().documents.into_iter().filter(|d| d.active) {
-        let Ok(theme) = serde_json::from_str::<Value>(&document.template) else { continue };
-        let Some(id) = theme["id"].as_str().filter(|id| theme["schema"] == "capsuleer/theme@1" && ids.contains(*id)) else { continue };
-        if held.get(id).is_none_or(|old| old["version"].as_u64() < theme["version"].as_u64()) { held.insert(id.to_string(), theme); }
+        let Ok(template) = serde_json::from_str::<Value>(&document.template) else { continue };
+        for item in found(template) {
+            let Some(id) = item["id"].as_str().filter(|id| ids.contains(*id)).map(String::from) else { continue };
+            if held.get(&id).is_none_or(|old| old["version"].as_u64() < item["version"].as_u64()) { held.insert(id, item); }
+        }
     }
     held
 }

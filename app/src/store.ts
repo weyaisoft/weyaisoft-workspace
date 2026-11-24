@@ -394,7 +394,10 @@ export async function loadBranches(address: StoreAddress, fetcher: Fetcher = (in
 }
 // What a branch changes, as the store's branch_diff gives it: the capsules it makes, changes (the fields that differ) or
 // deletes, the stored values it sets, changes or removes that the profile may read (a secret's value never), and the text
-// it adds or changes, and the themes it adds or changes; or why it can't be promoted as it stands (refused, the store's report), with nothing else.
+// it adds or changes, the themes and types it adds or changes, and the profile's own person state and the lasting values
+// (the world's or the profile's own) it sets, changes or removes; or why it can't be promoted as it stands (refused, the
+// store's report), with nothing else. Withheld names what Promote refuses: a step only a CAS release makes, someone
+// else's own values (never listed), a kind of change the diff can't show (issue 1056).
 export interface BranchDiff {
   // branch.changes: how many change sets the branch held when this diff was made, which a promote of it names.
   branch: { changes: number }; revision: number | null; refused: string | null
@@ -402,6 +405,11 @@ export interface BranchDiff {
   values: { capsule: string; title: string | null; setting: string; scope: string; change: 'set' | 'changed' | 'removed'; value: unknown; secret: boolean }[]
   // The themes it adds or changes, titled by their labels (none from a store from before themes were listed).
   themes?: { id: string; title: string | null; change: 'added' | 'changed' }[]
+  // Issue 1056; none from a store from before these were listed.
+  types?: { id: string; title: string | null; change: 'added' | 'changed'; version: number }[]
+  state?: { capsule: string; title: string | null; field: string; change: 'set' | 'changed' | 'removed'; value: unknown; secret: boolean }[]
+  lasting?: { variable: string; title: string | null; instance: string; scope: 'world' | 'person'; change: 'set' | 'changed' | 'removed'; value: unknown; secret: boolean }[]
+  withheld?: { change: number; kind: string; reason: 'release' | 'personal' | 'unknown' }[]
   text: { locale: string; key: string; change: 'added' | 'changed'; value: string | null }[]
 }
 export async function loadBranchDiff(address: StoreAddress, branch: number, locale: string, fetcher: Fetcher = (input, init) => fetch(input, init)):

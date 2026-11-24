@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { BranchContext, Branches, branchLabel, diffLines, type BranchView } from './branches'
+import { BranchContext, Branches, branchLabel, diffLines, withheldLines, type BranchView } from './branches'
 import { callStore, storeAddress, type BranchDiff, type BranchSummary } from './store'
 import { said } from './words'
 
@@ -97,6 +97,29 @@ test('a branch\'s name and diff are said in the text catalogue\'s words', () => 
   expect(diffLines(diff)).toEqual(['Made Reading log (blank.reading-log)', 'Changed Blank (blank.app): placement.order',
     'Set layout.width on Blank (blank.app) to 1111', 'Changed web.key on Blank (blank.app) to a secret, kept hidden',
     'Added text blank.reading-log.title: Reading log'])
+})
+
+// Issue 1056: types, the person's own state and lasting values are said too, a secret's value kept hidden; what the diff
+// withholds is said as why, and Promote isn't offered.
+test('a branch\'s types, state and lasting values are said, and what it withholds stops Promote', async () => {
+  const more: BranchDiff = { ...diff, capsules: [], values: [], text: [],
+    types: [{ id: 'noticeboard', title: 'Panel', change: 'added', version: 1 }, { id: 'blank.card', title: null, change: 'changed', version: 3 }],
+    state: [{ capsule: 'blank.app', title: 'Blank', field: 'folded', change: 'set', value: true, secret: false },
+      { capsule: 'blank.vault', title: null, field: 'open', change: 'removed', value: null, secret: true }],
+    lasting: [{ variable: 'blank.count', title: null, instance: '', scope: 'world', change: 'changed', value: 4, secret: false },
+      { variable: 'blank.pin', title: null, instance: '', scope: 'person', change: 'set', value: null, secret: true }] }
+  expect(diffLines(more)).toEqual(['Added type Panel (noticeboard)', 'Changed type blank.card to version 3', 'Set your folded on Blank (blank.app) to true',
+    'Removed your open on blank.vault', 'Changed the value of blank.count for everyone to 4', 'Set the value of blank.pin for you to a secret, kept hidden'])
+  const withheld: BranchDiff = { ...more, withheld: [{ change: 1, kind: 'catalogues', reason: 'release' }, { change: 2, kind: 'set', reason: 'personal' },
+    { change: 2, kind: 'later', reason: 'unknown' }] }
+  expect(withheldLines(withheld)).toEqual(['Change 1 steps the setting catalogue, which comes only with a CAS release, so this branch can\'t be promoted.',
+    'Change 2 writes someone else\'s own values, which you can\'t see, so this branch can\'t be promoted.',
+    'Change 2 holds a kind of change this list can\'t show (later), so this branch can\'t be promoted.'])
+  const store = fake(name => name === 'branch_diff' ? withheld : null)
+  shown({ list: [branch(3)], show: vi.fn() }, store)
+  expect(await screen.findByText('Added type Panel (noticeboard)')).toBeInTheDocument()
+  expect(screen.getAllByRole('alert').map(a => a.textContent)).toEqual(withheldLines(withheld))
+  expect(screen.getByRole('button', { name: "Promote claude (agent)'s branch 3 into the shared world" })).toBeDisabled()
 })
 
 function shown(view: BranchView, store: ReturnType<typeof fake>) {

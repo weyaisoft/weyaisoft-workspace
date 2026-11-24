@@ -272,3 +272,194 @@ fn a_theme_changed_on_a_branch_is_in_its_diff() {
     assert_eq!(diff["themes"], json!([{"id":"builder_glow","title":"Glow","change":"changed"}]));
     assert_eq!((diff["capsules"].clone(), diff["text"].clone()), (json!([]), json!([])));
 }
+
+// Issue 1056: everything Promote would apply is in the diff the person sees first, or Promote refuses it, naming why.
+
+/// Issue 1056's guard: every property of the change-set schema is the header or a kind of write branch.rs says how the
+/// diff shows. A kind added to change sets fails here until it is given a way, and until then a branch carrying it is
+/// withheld at promote (an_unknown_kind_of_write_is_withheld).
+#[test]
+fn every_kind_of_write_a_change_set_carries_has_a_way_into_the_diff() {
+    let schema: Value = serde_json::from_str(include_str!("../../../capsuleer-schemas/schemas/change-set.schema.json")).unwrap();
+    let properties: std::collections::BTreeSet<&str> = schema["properties"].as_object().unwrap().keys().map(String::as_str).collect();
+    let known: std::collections::BTreeSet<&str> = CHANGE_SET_HEADER.iter().copied().chain(BRANCH_WRITES.iter().map(|(kind, _)| *kind)).collect();
+    assert_eq!(known.len(), CHANGE_SET_HEADER.len() + BRANCH_WRITES.len(), "each kind is named once");
+    assert_eq!(properties, known, "the change-set schema's properties and branch.rs's header and BRANCH_WRITES differ");
+}
+
+/// A change set made by `maker` carrying `writes` (its base and check_only set where it is saved).
+fn carrying(maker: &Maker, writes: Value) -> Value {
+    let mut set: Value = serde_json::from_str(&change(maker, 0, "Write it", json!([]), json!([]), json!({}))).unwrap();
+    for (kind, content) in writes.as_object().unwrap() { set[kind] = content.clone(); }
+    set
+}
+fn at(set: &Value, base: u64) -> String { let mut set = set.clone(); set["base_world_revision"] = json!(base); set.to_string() }
+fn mia() -> Maker { Maker::person("mia") }
+fn ann() -> Maker { Maker::person("ann") }
+fn width(revision: u64) -> Value {
+    json!({"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width","scope":"personal","person":"mia",
+        "value":1234,"revision":revision,"changed_ms":SAVED_MS,"changed_by":"mia"})
+}
+fn noticeboard() -> Value {
+    let (_, text) = embedded::WITH_EXAMPLES.iter().find(|(name, _)| name.replace('\\', "/").ends_with("examples/valid/change-set-type-new.json")).unwrap();
+    serde_json::from_str::<Value>(text).unwrap()["types"].clone()
+}
+/// A kind's case: the branch's maker, change sets saved in the shared world first, and the change set on the branch.
+/// Every kind BRANCH_WRITES names needs one.
+fn case(kind: &str) -> (Maker, Vec<Value>, Value) {
+    let map_put = json!({"put":[{"capsule":map("spec.branch.map", 1, json!({})),"replaces_revision":null}],"text":{"en-GB":{"spec.branch.map.title":"Branch map"}}});
+    let ann_state = json!({"state":[{"capsule":"lifetimes.panel","field":"person","profile":"ann","value":true,"replaces_revision":null}]});
+    let ann_lasting = json!({"lasting":[{"variable":"lifetimes.person","profile":"ann","value":true,"replaces_revision":null}]});
+    let mia_width = json!({"set":[{"value":width(1),"replaces_revision":null}]});
+    match kind {
+        "put" => (agent(), vec![], carrying(&agent(), map_put)),
+        "delete" => (agent(), vec![carrying(&agent(), map_put)], carrying(&agent(), json!({"delete":[{"id":"spec.branch.map","revision":1}]}))),
+        "text" => (agent(), vec![], carrying(&agent(), json!({"text":{"en-GB":{"spec.branch.words":"Words"}}}))),
+        "themes" => (agent(), vec![], serde_json::from_str(&themed(&agent(), 0, "Add the glow theme", glow(1, "#1d5fd6"))).unwrap()),
+        "types" => (agent(), vec![], carrying(&agent(), json!({"types": noticeboard()}))),
+        "set" => (mia(), vec![], carrying(&mia(), mia_width)),
+        "reset" => (mia(), vec![carrying(&mia(), mia_width)],
+            carrying(&mia(), json!({"reset":[{"capsule":"rooms.main","setting":"layout.width","scope":"personal","person":"mia","revision":1}]}))),
+        "state" => (agent(), vec![], carrying(&agent(), ann_state)),
+        "state_reset" => (agent(), vec![carrying(&agent(), ann_state)],
+            carrying(&agent(), json!({"state_reset":[{"capsule":"lifetimes.panel","field":"person","profile":"ann","revision":1}]}))),
+        "lasting" => (ann(), vec![], carrying(&ann(), ann_lasting)),
+        "lasting_reset" => (ann(), vec![carrying(&ann(), ann_lasting)],
+            carrying(&ann(), json!({"lasting_reset":[{"variable":"lifetimes.person","profile":"ann","revision":1}]}))),
+        "catalogues" => {
+            let (_, text) = embedded::WITH_EXAMPLES.iter().find(|(name, _)| name.replace('\\', "/").ends_with("examples/valid/change-set-catalogue-revision.json")).unwrap();
+            let step: Value = serde_json::from_str(text).unwrap();
+            (agent(), vec![], carrying(&agent(), json!({"catalogues": step["catalogues"]})))
+        }
+        "schemas" => (agent(), vec![], carrying(&agent(), json!({"schemas":[{"adopt":"urn:capsuleer:capsule:2","replaces":"urn:capsuleer:capsule:1"}]}))),
+        _ => panic!("BRANCH_WRITES names {kind}, which has no case here: add one showing it is listed or withheld"),
+    }
+}
+/// The diff's list that shows a kind.
+fn section(kind: &str) -> &'static str {
+    match kind {
+        "put" | "delete" => "capsules", "set" | "reset" => "values", "state" | "state_reset" => "state", "lasting" | "lasting_reset" => "lasting",
+        "text" => "text", "themes" => "themes", "types" => "types", _ => "",
+    }
+}
+/// The store with the case's shared change sets saved and a branch by its maker holding its change set: saved through
+/// branch_apply, or for a release's step (which the compiler checks only against the release it ships) put on the
+/// branch's row as it stands, since withholding reads the change sets themselves.
+fn branched(kind: &str, shown: Shown) -> (MemoryStore, u64) {
+    let (maker, prior, on) = case(kind);
+    let mut store = loaded();
+    for set in &prior { let base = store.metadata.revision; apply_change_set(&mut store, "prior", &at(set, base), &mut NoMeter).unwrap(); }
+    let id = branch_open(&mut store, &maker).unwrap();
+    if shown == Shown::Release {
+        let mut row = store.branches[&id].clone();
+        row.changes = json!([BranchChange { name: "change".into(), saved_ms: SAVED_MS, change_set: at(&on, store.metadata.revision) }]).to_string();
+        store.put_branch(row).unwrap();
+    } else {
+        let base = branch_at(&store, id);
+        branch_apply(&mut store, id, "change", &at(&on, base), &mut NoMeter).unwrap_or_else(|e| panic!("{kind} on a branch: {e}"));
+    }
+    (store, id)
+}
+/// Promote by `reader` is refused, naming the withheld kind, and writes nothing.
+fn refused_at_promote(store: &mut MemoryStore, id: u64, reader: &str, kind: &str) {
+    let held = store.clone();
+    let error = promote_branch(store, id, &Maker::person(reader), 1, &mut NoMeter).unwrap_err();
+    assert!(error.contains("R_BRANCH_WITHHELD") && messages(&error).iter().any(|m| m.contains(kind)), "{kind}: {error}");
+    assert!(*store == held, "{kind}: a withheld promote writes nothing");
+}
+
+/// Issue 1056: for each kind of write, a branch carrying it either shows it in its diff (and promotes) or is withheld in
+/// its diff and refused at promote with nothing written. Another person's own values are withheld, never listed; their
+/// owner sees and promotes them.
+#[test]
+fn each_kind_of_write_is_listed_in_the_diff_or_refused_at_promote() {
+    for (kind, shown) in BRANCH_WRITES {
+        let (_, _, on) = case(kind);
+        let owner = ["set", "reset"].contains(&kind).then_some("mia").or(["state", "state_reset", "lasting", "lasting_reset"].contains(&kind).then_some("ann"));
+        // Listed: for everyone's write, for owner; for an own value, for its owner.
+        let lister = owner.unwrap_or("owner");
+        let (mut store, id) = branched(kind, shown);
+        let diff = branch_diff(&store, id, "en-GB", Some(lister)).unwrap();
+        match shown {
+            Shown::Listed | Shown::Own => {
+                assert_eq!((diff["refused"].clone(), diff["withheld"].clone()), (Value::Null, json!([])), "{kind} for {lister}");
+                assert!(!diff[section(kind)].as_array().unwrap().is_empty(), "{kind} is listed in {}: {diff}", section(kind));
+                promote_branch(&mut store, id, &Maker::person(lister), 1, &mut NoMeter).unwrap_or_else(|e| panic!("{kind} promotes: {e}"));
+            }
+            Shown::Release => {
+                assert_eq!(diff["withheld"], json!([{"change":1,"kind":kind,"reason":"release"}]), "{kind}");
+                refused_at_promote(&mut store, id, lister, kind);
+            }
+        }
+        // Another person's own value: withheld for owner, not listed, and refused at promote.
+        if shown == Shown::Own {
+            let (mut store, id) = branched(kind, shown);
+            let diff = branch_diff(&store, id, "en-GB", Some("owner")).unwrap();
+            assert_eq!(diff["withheld"], json!([{"change":1,"kind":kind,"reason":"personal"}]), "{kind} for owner");
+            assert_eq!(diff[section(kind)], json!([]), "{kind}: another person's own value is never listed");
+            refused_at_promote(&mut store, id, "owner", kind);
+        }
+        assert!(on[kind].is_array() || on[kind].is_object(), "{kind}'s case carries it");
+    }
+}
+
+/// A kind no BRANCH_WRITES entry names (one added to change sets later) is withheld, and the branch isn't promoted.
+#[test]
+fn an_unknown_kind_of_write_is_withheld() {
+    let mut store = loaded();
+    let id = branch_open(&mut store, &agent()).unwrap();
+    let mut set = carrying(&agent(), json!({"text":{"en-GB":{"spec.branch.words":"Words"}}}));
+    set["later"] = json!([{"anything": true}]);
+    let mut row = store.branches[&id].clone();
+    row.changes = json!([BranchChange { name: "change".into(), saved_ms: SAVED_MS, change_set: at(&set, 0) }]).to_string();
+    store.put_branch(row).unwrap();
+    assert_eq!(branch_diff(&store, id, "en-GB", Some("owner")).unwrap()["withheld"], json!([{"change":1,"kind":"later","reason":"unknown"}]));
+    refused_at_promote(&mut store, id, "owner", "later");
+}
+
+/// The diff in words for a type, person state and lasting values, with a secret capsule's state kept hidden.
+#[test]
+fn types_state_and_lasting_values_are_listed_and_a_secret_capsules_state_is_hidden() {
+    let mut store = loaded();
+    let id = branch_open(&mut store, &agent()).unwrap();
+    let at_branch = branch_at(&store, id);
+    branch_apply(&mut store, id, "change", &at(&carrying(&agent(), json!({"types": noticeboard()})), at_branch), &mut NoMeter).unwrap();
+    let diff = branch_diff(&store, id, "en-GB", Some("owner")).unwrap();
+    assert_eq!(diff["types"], json!([{"id":"noticeboard","title":"Panel","change":"added","version":1}]));
+    // A secret capsule with a person-lifetime field: ann's state on it is listed for her, its value hidden.
+    let vault = json!({"schema":"capsuleer/capsule@1","id":"spec.vault","type":{"id":"panel","version":1},"revision":1,"secret":true,
+        "owner":{"kind":"agent","id":"builder"},"origin":{"made_by":{"kind":"agent","id":"builder"},"created_ms":SAVED_MS},
+        "text":{"title_key":"capsule.menus.default.title","intent":"Hold a secret flag.","description":"A test-only secret capsule."},
+        "state_fields":{"folded":{"value_type":{"kind":"bool"},"default":false,"lifetime":"person","audience":"local"}}});
+    let at_branch = branch_at(&store, id);
+    branch_apply(&mut store, id, "change", &at(&carrying(&agent(), json!({"put":[{"capsule":vault,"replaces_revision":null}],
+        "state":[{"capsule":"spec.vault","field":"folded","profile":"ann","value":true,"replaces_revision":null},
+            {"capsule":"lifetimes.panel","field":"person","profile":"ann","value":true,"replaces_revision":null}]})), at_branch), &mut NoMeter).unwrap();
+    let state = branch_diff(&store, id, "en-GB", Some("ann")).unwrap()["state"].clone();
+    let shown: Vec<(&str, &Value, &Value)> = state.as_array().unwrap().iter().map(|s| (s["capsule"].as_str().unwrap(), &s["value"], &s["secret"])).collect();
+    assert_eq!(shown, [("lifetimes.panel", &json!(true), &json!(false)), ("spec.vault", &Value::Null, &json!(true))]);
+    // A world-lifetime lasting value is everyone's: listed for any reader.
+    let mut store = loaded();
+    let id = branch_open(&mut store, &ann()).unwrap();
+    let at_branch = branch_at(&store, id);
+    branch_apply(&mut store, id, "change", &at(&carrying(&ann(), json!({"lasting":[{"variable":"lifetimes.run.world","value":true,"replaces_revision":null}]})), at_branch),
+        &mut NoMeter).unwrap();
+    let diff = branch_diff(&store, id, "en-GB", Some("owner")).unwrap();
+    assert_eq!((diff["withheld"].clone(), diff["lasting"][0]["scope"].clone(), diff["lasting"][0]["value"].clone()), (json!([]), json!("world"), json!(true)));
+}
+
+/// An override switched on (or off) on a branch, its value unchanged, is listed: Promote applies the switch.
+#[test]
+fn an_override_switched_on_a_branch_is_in_its_diff() {
+    let mut store = loaded();
+    let width = |enabled: bool, revision: u64| json!({"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width",
+        "scope":"override","value":1234,"enabled":enabled,"revision":revision,"changed_ms":SAVED_MS,"changed_by":"mia"});
+    let base = store.metadata.revision;
+    apply_change_set(&mut store, "prior", &at(&carrying(&mia(), json!({"set":[{"value":width(false, 1),"replaces_revision":null}]})), base), &mut NoMeter).unwrap();
+    let id = branch_open(&mut store, &agent()).unwrap();
+    let at_branch = branch_at(&store, id);
+    branch_apply(&mut store, id, "change", &at(&carrying(&agent(), json!({"set":[{"value":width(true, 2),"replaces_revision":1}]})), at_branch), &mut NoMeter).unwrap();
+    let diff = branch_diff(&store, id, "en-GB", Some("owner")).unwrap();
+    assert_eq!(diff["values"].as_array().unwrap().iter().map(|v| (v["setting"].clone(), v["scope"].clone(), v["change"].clone())).collect::<Vec<_>>(),
+        [(json!("layout.width"), json!("override"), json!("changed"))], "{diff}");
+}
