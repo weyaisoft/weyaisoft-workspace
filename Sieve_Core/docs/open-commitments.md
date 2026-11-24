@@ -591,6 +591,29 @@
             rule with `rulecheck.ts::covered` among its code: the right unit is printed for 23/24 (was 22) and 30/30.
             Not measured: how often an agent picks through a config entry. Not done: the chain filled for past work; descriptions of units in other checkouts (git
             worktrees) than the main one; a unit new since the map last moved waits until the map gives it an id.
+            The two faults the analysis left open (owner confirmed fixing them, 2026-11-24, item 2 of r-6a3b5f44).
+            Measured on a frozen corpus: a checkout at 0ef1695e with a copy of the main checkout's state taken then
+            (`tools/score-meaning.mjs --state` scores on such a copy: search notes each question in its state folder).
+            Main's build: first set right first 9/24, wrong first 15, top five 16, the right unit among the first 15
+            code units 19, in the printed code 22; second set 21/30, 9, 27, 27, 27 (below the numbers above: more code
+            and records since). (a) The search's own code competed (p-dbf4bc64): this extension's source and its scorer
+            hold the words every question about code shares (token, documents, commit, changes, stored), and were among
+            the first 15 code units for 8 of 24 and 10 of 30 questions, above the right unit for 4 and 3. Fixed (test
+            first): they rank like tests, by the pattern `meaning.own_code` and `meaning.own_weight` 0.5 (as
+            test_weight; not tuned). None of them is among the first 15 now; first set 9, 15, 16, 20 (was 19; q03's right
+            unit from 16th to 12th), 22; second set unchanged. (b) Questions about decisions and past changes never come
+            first (p-f24d9498): their records are older than the exact chain. Tried and not merged (branch
+            `sieve/meaning-history`, test first): each unit carries the words of the git commits that changed it (the
+            message without trailers, and the lines the commit added to documents) as a third BM25F field, a commit's
+            words counting 1/n for each of its n units, and a word held only through history counting its share in df
+            (counted whole, every unit held nearly every word of a question: first set 8 right first, second 17). With
+            that: first set 9, 15, top five 20, first 15 code units 22, printed 23, the decision and past-change
+            questions in the top five 4/7 (was 2/7) but still none first; the second set fell to 19 right first, 11
+            wrong (h06 and h16 lost to units many commits touched), top five 26. With messages only: first set 10, 14,
+            17; second set 19, 11, 26. The second set gets worse either way, so it stays unmerged, as the call-based
+            ranking did (d-0cd7a94a), and p-f24d9498 stays open. Found on the way: each `sieve find` here takes 13-20 s,
+            nearly all in `liveLinks` (a link whose change came from another checkout reads its files again for every
+            ref); not fixed here.
 - [x] Rules and enforcement against work called done that wasn't (owner, 2026-11-23: "there needs to be new rules and
       enforcement to prevent these failings"; confirmed read-back items 1-3). Found that day: of 329 changes since noon,
       about 250 were tied to no approved item (a change was tied only when the agent named its item before each edit,
