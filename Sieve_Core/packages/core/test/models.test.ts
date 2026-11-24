@@ -97,6 +97,27 @@ describe("calling a role's model", () => {
     expect(result.announcements[0]).toContain('its answer could not be used ("hmm, hard to say")');
   });
 
+  // Found live (2026-11-24, 16:03 and 16:17): the judge answered with stray lines, then "Correction: let me drop the
+  // stray lines. Final answer:" and a usable answer. The whole text was refused and the slower fallback asked. The
+  // answer after the model's own last "final answer" is its answer, when the caller can use that.
+  it("uses the answer after the model's own 'final answer' when the whole text can't be used", async () => {
+    systems({ judge: { model: "a", effort: null, fallbacks: [{ model: "b", effort: null }] } });
+    const lines = (t: string) => t.split("\n").every((l) => /^\d+: (?:done|tests|none)(?:, (?:done|tests))*$/.test(l));
+    const live = "2: done, tests\n3: none\n5: done\nx: stray\n\nCorrection: let me drop the stray lines. Final answer:\n\n2: done, tests\n5: done";
+    const result = await callRole(loadConfig(project, env), "judge", options(proxy({ a: live, b: "1: done" }), { accept: lines }));
+    expect(result.text).toBe("2: done, tests\n5: done");
+    expect(result.used?.model).toBe("a");
+    expect(result.announcements).toEqual([]);
+    // Other spellings of it.
+    for (const said of ["x: stray\n**Final answer:**\n2: done", "x: stray\nFinal answer: 2: done", "x: stray\n\nFINAL ANSWER\n2: done"]) {
+      const r = await callRole(loadConfig(project, env), "judge", options(proxy({ a: said, b: "1: done" }), { accept: lines }));
+      expect([r.text, r.used?.model], said).toEqual(["2: done", "a"]);
+    }
+    // Not when what follows it can't be used either: the fallback is asked, as before.
+    const bad = await callRole(loadConfig(project, env), "judge", options(proxy({ a: "x: stray\nFinal answer: maybe", b: "1: done" }), { accept: lines }));
+    expect(bad.used?.model).toBe("b");
+  });
+
   it("says when no model has been chosen for the job, and doesn't call anything", async () => {
     systems({});
     const result = await callRole(loadConfig(project, env), "judge", options(proxy({})));

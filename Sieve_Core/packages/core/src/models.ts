@@ -25,6 +25,20 @@ export const realPost: Post = async (url, headers, body, timeoutMs) => {
   }
 };
 
+/**
+ * The answer a caller can use: the whole text, or, when it can't use that, what follows the model's own last "final
+ * answer" (found live, 2026-11-24: the judge wrote stray lines, then "Correction: ... Final answer:" and a usable
+ * answer, and the whole was refused and a slower fallback asked). Null when neither can be used.
+ */
+export function usableAnswer(text: string, accept?: (text: string) => boolean): string | null {
+  if (accept?.(text) ?? true) return text;
+  const marks = [...text.matchAll(/(?:^|\n|[.!?][ \t]+)[ \t*_#>-]*final answer[ \t*_]*:?[ \t*_]*/gi)];
+  const last = marks.at(-1);
+  if (!last) return null;
+  const after = text.slice(last.index! + last[0].length).trim();
+  return after && accept!(after) ? after : null;
+}
+
 export interface CallOptions {
   system: string;
   user: string;
@@ -126,10 +140,10 @@ export async function callRole(config: Config, role: string, options: CallOption
     const response = await post(`${proxy.url}/v1/chat/completions`, proxy.headers, body, limit);
     const text = (response?.body as { choices?: { message?: { content?: unknown } }[] } | null)?.choices?.[0]?.message?.content;
     const ms = now() - began;
-    const usable = response?.status === 200 && typeof text === "string" && text.trim() !== "" && (options.accept?.(text.trim()) ?? true);
-    if (usable && typeof text === "string") {
+    const answer = response?.status === 200 && typeof text === "string" && text.trim() !== "" ? usableAnswer(text.trim(), options.accept) : null;
+    if (answer !== null) {
       result.attempts.push({ model: choice.model!, effort: choice.effort, ok: true, ms });
-      result.text = text.trim();
+      result.text = answer;
       result.used = { model: choice.model, effort: choice.effort };
       result.outcome = "model";
       return result;
