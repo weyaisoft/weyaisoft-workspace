@@ -26,9 +26,11 @@
  *
  * Other checkouts of the repository (git worktrees, checkout.ts) each have their own map, under atlas/checkouts/,
  * started as a copy of the main checkout's (so code already there keeps its ids) and moved by that checkout's changes.
- * When the main checkout's map meets code that is new to it, and another checkout's map already gave that code an id
- * (same path, kind and name, and the same body), the id is kept: work done in a worktree and brought back by a merge
- * or pull keeps its ids, and so the links made while it was done. Links are shared by all checkouts.
+ * When a checkout's map meets code that is new to it, and another checkout's map already gave that code an id (same
+ * path, kind and name, and its body there exactly or more than half of it; an id this map lost only when the other
+ * checkout changed that unit), the id is kept: work done in a worktree and brought back by a merge or pull keeps its
+ * ids, also when the main checkout changed the same code meanwhile, and so the links made while it was done; work the
+ * main checkout merged into a worktree keeps the main checkout's ids there. Links are shared by all checkouts.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -38,7 +40,7 @@ import { pattern, type Config } from "../config.js";
 import { run, snapshotEnv, type Repo } from "../repo.js";
 import { save } from "../state.js";
 import { loadCorrections, respectLinks } from "./corrections.js";
-import { key, resolve, type Answer } from "./identity.js";
+import { key, MIN_BODY, MOST, resolve, share, type Answer } from "./identity.js";
 import { changedLines, originsIn, trackLines, type PatchFile } from "./lines.js";
 import {
   LINKS_SCHEMA,
@@ -175,9 +177,8 @@ function saveLinks(root: string, ids: Record<string, Link[]>): void {
 }
 
 /** The code tied to items (by their lasting ids): the exact join from an item to code ids, and the links that tie it. */
-export function codeFor(root: string, itemIds: string[], links: Record<string, Link[]> = loadLinks(root)): { id: string; entry: Entry; refs: Link[] }[] {
+export function codeFor(root: string, itemIds: string[], links: Record<string, Link[]> = loadLinks(root), map: AtlasMap | null = loadMap(root)): { id: string; entry: Entry; refs: Link[] }[] {
   const wanted = new Set(itemIds);
-  const map = loadMap(root);
   if (!map || !wanted.size) return [];
   const out: { id: string; entry: Entry; refs: Link[] }[] = [];
   for (const [id, refs] of Object.entries(links)) {
@@ -436,18 +437,65 @@ function mint(map: AtlasMap, tree: string, path: string, kind: string, name: str
 }
 
 /**
- * An id another checkout's map already gave this code (new to this map), with that entry: same path, kind and name,
- * and for a unit the same body; null when there is none.
+ * What other checkouts' maps say about code new to this map: each id one of them has at the same path, kind and name,
+ * with its entry, its body in that map's version of the file (null for a file, or when it can't be read), and which
+ * checkout said it.
  */
-export type Adopt = (path: string, kind: string, name: string, unit: Unit | null) => { id: string; entry: Entry } | null;
+export interface Offer {
+  id: string;
+  entry: Entry;
+  body: string[] | null;
+  where: string;
+}
+export type Adopt = (path: string, kind: string, name: string, unit: Unit | null) => Offer[];
 
-function adopted(map: AtlasMap, adopt: Adopt | undefined, path: string, kind: string, name: string, unit: Unit | null): { id: string; entry: Entry } | null {
-  const got = adopt?.(path, kind, name, unit);
-  return got && !map.ids[got.id] ? got : null;
+const sameBody = (a: string[], b: string[]) => a.length === b.length && a.every((l, i) => l === b[i]);
+
+/**
+ * The id another checkout's map gave this code, when one did and it can be kept here (p-02e22fa2, 2026-11-24):
+ * - a unit holding that checkout's body exactly, or more than half of it (MOST, the identity rule's "keeps most of its
+ *   body"; at least MIN_BODY lines), since code changed in both checkouts before a merge comes back with both sides'
+ *   edits; the best such offer, and none when two ids are equally good (no rule says which);
+ * - an id this map hasn't got, or has lost (a rename or rewrite in the worktree met the main checkout's own edits in
+ *   one step, and the rule couldn't follow it), the latter only when that checkout changed the unit from what this map
+ *   last had (`prior`): its word adds nothing about code it never touched (L12: unrelated code that took the name);
+ * - for a file, only an id this map hasn't got.
+ * Null otherwise; a unit or ambiguous id here is never taken.
+ */
+function adopted(map: AtlasMap, adopt: Adopt | undefined, path: string, kind: string, name: string, unit: Unit | null, prior?: Map<string, string[]>): Offer | null {
+  if (!adopt) return null;
+  let best: { offer: Offer; score: number } | null = null;
+  let tie = false;
+  for (const offer of adopt(path, kind, name, unit)) {
+    const mine = map.ids[offer.id];
+    if (mine && (!unit || mine.status !== "lost")) continue;
+    let score = 1;
+    if (unit) {
+      if (!offer.body) continue;
+      const before = prior?.get(offer.id);
+      if (mine && before && sameBody(before, offer.body)) continue;
+      if (sameBody(offer.body, unit.body)) score = 2;
+      else if (offer.body.length >= MIN_BODY && share(offer.body, unit) > MOST) score = share(offer.body, unit);
+      else continue;
+    }
+    if (best && best.offer.id === offer.id) continue;
+    if (!best || score > best.score) {
+      best = { offer, score };
+      tie = false;
+    } else if (score === best.score) tie = true;
+  }
+  return best && !tie ? best.offer : null;
 }
 
-function addUnit(map: AtlasMap, tree: string, path: string, unit: Unit, now: string, from?: string, adopt?: Adopt): string {
-  const kept = from ? null : adopted(map, adopt, path, unit.kind, unit.name, unit);
+function addUnit(map: AtlasMap, tree: string, path: string, unit: Unit, now: string, from?: string, adopt?: Adopt, prior?: Map<string, string[]>): string {
+  const kept = adopted(map, adopt, path, unit.kind, unit.name, unit, prior);
+  const lost = kept ? map.ids[kept.id] : undefined;
+  if (kept && lost) {
+    // An id this map had lost, which the other checkout followed to this code: it carries on, with where it went.
+    moveTo(lost, path, unit.name, unit.kind, unit.span, tree, now, `${kept.where} followed it here`);
+    if (from) lost.from = from;
+    return kept.id;
+  }
   const id = kept?.id ?? mint(map, tree, path, unit.kind, unit.name, unit.nth?.i ?? 0);
   const since = kept ? { since: kept.entry.since, since_at: kept.entry.since_at, ...(kept.entry.history ? { history: kept.entry.history } : {}) } : { since: tree, since_at: now };
   map.ids[id] = { status: "unit", path, name: unit.name, kind: unit.kind, span: [...unit.span], ...since, ...(from ? { from } : {}) };
@@ -463,29 +511,46 @@ function addFile(map: AtlasMap, tree: string, path: string, now: string, adopt?:
 }
 
 /**
- * The adoption for the main checkout's map: the other checkouts' maps, read only when new code is met. A unit's body is
- * compared with the unit of that name in the other map's version of the file.
+ * The adoption for a checkout's map: every other checkout's map (the main checkout's among them, for a worktree's), read
+ * only when new code is met, so ids follow code whichever way it travels: a worktree's work merged into the main
+ * checkout, or the main checkout's work merged into a worktree. A unit's body is read from the other map's version of
+ * the file.
  */
-export function adoptFromCheckouts(git: AtlasGit, root: string): Adopt {
-  let others: AtlasMap[] | null = null;
+export function adoptFromCheckouts(git: AtlasGit, root: string, self: string | null = null): Adopt {
+  let others: { map: AtlasMap; where: string; at: Map<string, [string, Entry][]> }[] | null = null;
   const parsed = new Map<string, Unit[]>();
+  const byPath = (map: AtlasMap) => {
+    const at = new Map<string, [string, Entry][]>();
+    for (const [id, entry] of Object.entries(map.ids)) if (entry.status === "unit") at.set(entry.path, [...(at.get(entry.path) ?? []), [id, entry]]);
+    return at;
+  };
   return (path, kind, name, unit) => {
-    others ??= [...checkoutMaps(root).values()];
+    if (!others) {
+      const main = self ? loadMap(root) : null;
+      const maps = [...(main ? [{ map: main, where: "the main checkout" }] : [])];
+      for (const [key, map] of checkoutMaps(root)) if (key !== self) maps.push({ map, where: `the checkout ${map.checkout ?? key}` });
+      others = maps.map((o) => ({ ...o, at: byPath(o.map) }));
+    }
+    const out: Offer[] = [];
     for (const other of others) {
-      for (const [id, entry] of Object.entries(other.ids)) {
-        if (entry.status !== "unit" || entry.path !== path || entry.kind !== kind || entry.name !== name) continue;
-        if (!unit) return { id, entry };
-        const blob = other.files[path];
+      for (const [id, entry] of other.at.get(path) ?? []) {
+        if (entry.kind !== kind || entry.name !== name) continue;
+        if (!unit) {
+          out.push({ id, entry, body: null, where: other.where });
+          continue;
+        }
+        const blob = other.map.files[path];
         if (!blob) continue;
         if (!parsed.has(blob)) {
           const text = git.texts([blob]).get(blob);
           parsed.set(blob, typeof text === "string" ? unitsOf(path, text).units : []);
         }
-        const theirs = parsed.get(blob)!.find((u) => u.name === name && u.kind === kind);
-        if (theirs && theirs.body.join("\n") === unit.body.join("\n")) return { id, entry };
+        const units = parsed.get(blob)!.filter((u) => u.name === name && u.kind === kind);
+        const theirs = units.find((u) => u.span[0] === entry.span[0]) ?? units[0];
+        if (theirs) out.push({ id, entry, body: theirs.body, where: other.where });
       }
     }
-    return null;
+    return out;
   };
 }
 
@@ -653,6 +718,10 @@ export function advance(git: Reads, map: AtlasMap, to: string, now: string, adop
     return !!old && afterBlobs.has(path) && raw.some((r) => r.path !== path && ["A", "C", "R"].includes(r.status) && r.newBlob === old);
   };
 
+  // Each id's body before the step: an id lost in it is kept from another checkout only when that one changed it.
+  const prior = new Map<string, string[]>();
+  for (const { unit, ids } of stored) for (const id of ids) prior.set(id, unit.body);
+
   // The rule for each unit before, parents first so a method can be found under its class's new place.
   stored.sort((a, b) => a.unit.name.split(".").length - b.unit.name.split(".").length);
   const answers = new Map<string, Answer>();
@@ -689,14 +758,14 @@ export function advance(git: Reads, map: AtlasMap, to: string, now: string, adop
     const candidates = answer.found.map(({ path, unit }) => {
       const owner = claims.get(unit)?.[0];
       if (owner) return owner;
-      const minted = addUnit(map, to, path, unit, now, id);
+      const minted = addUnit(map, to, path, unit, now, id, adopt, prior);
       claim(unit, minted);
       return minted;
     });
     Object.assign(entry, { status: "ambiguous", candidates, why: answer.why });
   }
   for (const [path, units] of afterUnits) {
-    for (const unit of units) if (!claims.has(unit)) claim(unit, addUnit(map, to, path, unit, now, undefined, adopt));
+    for (const unit of units) if (!claims.has(unit)) claim(unit, addUnit(map, to, path, unit, now, undefined, adopt, prior));
     step.after.set(path, units.map((unit) => ({ unit, ids: claims.get(unit) ?? [] })));
   }
 
@@ -1138,7 +1207,7 @@ export function recordChange(
     const started = performance.now();
     const git = new AtlasGit(project, root, repo);
     const { map, note } = ensureMap(git, root, now, checkout);
-    const adopt = checkout ? undefined : adoptFromCheckouts(git, root);
+    const adopt = adoptFromCheckouts(git, root, checkout);
     if (map.tree !== change.before) fold(git, map, change.before, now, adopt);
     const commits = broughtIn(git, map, change.before);
     const step = commits ? stepThrough(git, map, [...commits, change.after], now, adopt) : advance(git, map, change.after, now, adopt);
@@ -1216,7 +1285,7 @@ export function afterCommit(config: Config, project: string, root: string, repo:
     const started = performance.now();
     const git = new AtlasGit(project, root, repo);
     const { map } = ensureMap(git, root, now, checkout);
-    const step = fold(git, map, tree, now, checkout ? undefined : adoptFromCheckouts(git, root));
+    const step = fold(git, map, tree, now, adoptFromCheckouts(git, root, checkout));
     map.commit = git.head()?.commit ?? map.commit;
     markTests(config, map);
     saveMap(root, map, checkout);
@@ -1246,7 +1315,7 @@ export function catchUp(
   try {
     const git = new AtlasGit(project, root, repo);
     const got = ensureMap(git, root, now, checkout);
-    fold(git, got.map, tree(), now, checkout ? undefined : adoptFromCheckouts(git, root));
+    fold(git, got.map, tree(), now, adoptFromCheckouts(git, root, checkout));
     if (config) markTests(config, got.map);
     saveMap(root, got.map, checkout);
     return { map: got.map, ...(got.built ? { built: got.map.built } : {}), ...(got.note ? { note: got.note } : {}) };

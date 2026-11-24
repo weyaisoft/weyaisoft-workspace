@@ -254,9 +254,19 @@
       to 388; of the 24 dropped, 22 are the abandoned attempt, one the judge wording rewritten before its merge (#440),
       one a check file never merged; one change in all the records is taken for an undo, the one that was.
       Tests: `worktrees.test.ts` (2), `changes.test.ts` (2).
-      Not yet: `sieve where` reads only the main checkout's map (code only in a worktree is found after it comes back);
-      code changed in both checkouts before a merge gets a new id in the main checkout; maps of removed worktrees are
-      kept (they are what the main checkout adopts from).
+      Fixed 2026-11-24 (p-4eddc6fa, p-02e22fa2; item 2, r-6a3b5f44): `sieve where` also reads the maps of the
+      repository's other live worktrees and names the checkout for code that so far exists only there (or that a
+      worktree moved or renamed); an item's code only in a worktree is found there, not called unrecorded. Run in a
+      worktree, `sieve where`, `units` and `governs` answer from that worktree's map and the project's one store of
+      records; before, they folded the worktree's files into the main checkout's map, and `governs` read an empty
+      store. Code changed in both checkouts before a merge keeps the worktree's id: a unit holding more than half of
+      the worktree's body takes its id, also an id the main checkout's map lost in that step when the worktree changed
+      that unit (a rename or rewrite meeting the main checkout's own edits), and also for the parts of a split; and a
+      worktree merging the main checkout's work takes the main checkout's ids. A unit the worktree never changed
+      isn't given its id (L12). Tests: `worktrees.test.ts` (4), `packages/cli/test/atlas.test.ts` (5).
+      Not yet: maps of removed worktrees are kept (they are what the main checkout adopts from); another worktree's
+      map is read as its recorded changes last left it (edits there outside any recorded call show once that
+      worktree's map next moves).
       Not yet: calls running at the same time each see the other's changes in
       their diff (each still gets its own before and after); a call the owner refuses at the permission prompt leaves
       its before-snapshot file behind (harmless, never read); big untracked files git doesn't ignore are copied into

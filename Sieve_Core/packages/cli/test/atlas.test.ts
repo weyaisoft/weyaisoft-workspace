@@ -128,6 +128,84 @@ describe("sieve where", () => {
   });
 });
 
+// Found 2026-11-23 (p-4eddc6fa): `sieve where` read only the main checkout's map, so code that so far exists only in a
+// worktree (where agents here do all their work) wasn't found until it was merged; and run from inside a worktree, it
+// moved the main checkout's map to the worktree's files.
+describe("sieve where across checkouts (git worktrees)", () => {
+  const GAMMA = "export function gamma(s: string): number {\n  const parts = s.split(',');\n  return parts.length;\n}\n";
+  const wt = () => join(project, "temp", "wt");
+  async function gammaInWorktree(transcript_path = ""): Promise<void> {
+    await sieve("units", "src/a.ts");
+    git("worktree", "add", "-q", "-b", "work", wt());
+    const base = { session_id: "S", cwd: project, transcript_path, tool_name: "Edit", tool_use_id: "w1", tool_input: { file_path: join(wt(), "src/g.ts"), old_string: "a", new_string: "b" } };
+    await handle({ hook_event_name: "PreToolUse", ...base }, env);
+    writeFileSync(join(wt(), "src/g.ts"), GAMMA);
+    await handle({ hook_event_name: "PostToolUse", ...base, tool_response: {} }, env);
+  }
+  const inMain = async () => (await sieve("units", "src/a.ts")).out;
+  beforeEach(() => write(".gitignore", ".sieve/state/\nhome/\ntemp/\n"));
+
+  it("finds code that so far exists only in a worktree, saying which checkout it is in", async () => {
+    await gammaInWorktree();
+    const byName = await sieve("where", "gamma");
+    expect(byName.code).toBe(0);
+    expect(byName.out).toMatch(/function gamma in src\/g\.ts, lines 1-4/);
+    expect(byName.out).toContain("temp/wt");
+    const id = /([0-9a-f]{12}): function gamma/.exec(byName.out)?.[1] as string;
+    expect((await sieve("where", id)).out).toMatch(/function gamma in src\/g\.ts/);
+    expect((await sieve("where", "alpha")).out).not.toContain("temp/wt"); // the same in both: said once, for this checkout
+  });
+
+  it("run in the worktree, answers for the worktree's code and leaves the main checkout's map as it was", async () => {
+    await gammaInWorktree();
+    writeFileSync(join(wt(), "src/h.ts"), "export function eta() {\n  return 1;\n}\n"); // outside any recorded call
+    const there = await run(["where", "eta", "--project", wt()], env, () => undefined);
+    expect(there).toBe(0);
+    const lines: string[] = [];
+    await run(["where", "gamma", "--project", wt()], env, (l) => lines.push(l));
+    expect(lines.join("\n")).toMatch(/function gamma in src\/g\.ts/);
+    expect(lines.join("\n")).not.toContain("temp/wt"); // it is this checkout's own code there
+    // Never folded into the main checkout's map: asked there, it is the worktree's code.
+    expect((await sieve("where", "eta")).out).toMatch(/In the checkout .*temp\/wt[^\n]*\n\s+[0-9a-f]{12}: function eta in src\/h\.ts/);
+    expect(await inMain()).not.toMatch(/gamma|eta/);
+  });
+
+  it("finds the code tied to an item when that code is only in a worktree", async () => {
+    const at = "2026-11-23T10:00:00.000Z";
+    mkdirSync(join(project, ".sieve", "state", "S"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "S", "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "Read-back:\n1. Add gamma to count parts.\nConfirm?", owner: "yes", at }] }));
+    const said = join(project, ".sieve", "state", "t.jsonl");
+    writeFileSync(said, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: adding gamma." }] } })}\n`);
+    await gammaInWorktree(said);
+    mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+    const decision = { id: "d-1234abcd", text: "Count the parts", status: "current", source: { session: "S", role: "agent", at }, history: [], readback_items: [{ id: itemId("S", at, 1), readback_at: at, number: 1 }] };
+    writeFileSync(join(project, ".sieve", "state", "buckets", "decisions.json"), JSON.stringify({ items: [decision] }));
+    const { code, out } = await sieve("where", "d-1234abcd");
+    expect(code).toBe(0);
+    expect(out).not.toMatch(/unrecorded/i);
+    expect(out).toMatch(/function gamma in src\/g\.ts/);
+    expect(out).toContain("temp/wt");
+  });
+
+  it("run in the worktree, `sieve governs` reads the project's one store of records", async () => {
+    const at = "2026-11-23T10:00:00.000Z";
+    mkdirSync(join(project, ".sieve", "state", "S"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "S", "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: "Read-back:\n1. Add gamma to count parts.\nConfirm?", owner: "yes", at }] }));
+    const said = join(project, ".sieve", "state", "t.jsonl");
+    writeFileSync(said, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Item 1: adding gamma." }] } })}\n`);
+    await gammaInWorktree(said);
+    const lines: string[] = [];
+    await run(["governs", "gamma", "--project", wt()], env, (l) => lines.push(l));
+    expect(lines.join("\n")).toContain("Add gamma to count parts");
+  });
+
+  it("doesn't answer from a worktree that has been removed", async () => {
+    await gammaInWorktree();
+    git("worktree", "remove", "--force", wt());
+    expect((await sieve("where", "gamma")).code).toBe(1);
+  });
+});
+
 describe("sieve changes", () => {
   it("shows the code ids each change touched", async () => {
     await sieve("units", "src/a.ts");

@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadMap, type AtlasMap } from "../src/atlas/map.js";
+import { checkoutKey } from "../src/checkout.js";
 import { handle } from "../src/hook.js";
 import { readChanges, readLinks } from "../src/parts/changes.js";
 
@@ -54,6 +55,11 @@ const change = (dir: string, path: string, from: string, to: string) => write(di
 const mainMap = (): AtlasMap => {
   const m = loadMap(root());
   if (!m) throw new Error("no map");
+  return m;
+};
+const worktreeMap = (): AtlasMap => {
+  const m = loadMap(root(), checkoutKey(other()));
+  if (!m) throw new Error("no worktree map");
   return m;
 };
 const idIn = (map: AtlasMap, path: string, name: string) =>
@@ -214,6 +220,73 @@ describe("ids across checkouts", () => {
     rmSync(join(session(), "atlas-shown.json"), { force: true });
     const inMain = await pre("Edit", "e3", { file_path: join(project, "src/a.ts"), old_string: "return scaled - 1;", new_string: "return scaled;" });
     expect(context(inMain)).not.toContain("Make alpha cheaper to run");
+  });
+
+  // Found 2026-11-23 (p-02e22fa2): the main checkout kept a worktree's id only for code new to it whose body was the
+  // worktree's exactly, and never for an id it had already. Code changed in both checkouts before the merge reached it
+  // with both sides' edits, so it got a new id and the links made in the worktree no longer reached it.
+  it("keeps a unit's id when the worktree renamed and changed it while the main checkout changed it too", async () => {
+    await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "function alpha(", "function boost("));
+    await edit("e2", other(), "src/a.ts", () => change(other(), "src/a.ts", "const shifted = doubled + 7;", "const shifted = clamp(doubled);"));
+    const followed = idIn(worktreeMap(), "src/a.ts", "boost");
+    expect(idIn(mainMap(), "src/a.ts", "alpha")).toEqual(followed);
+    gitIn(tree(), "commit", "-q", "-am", "boost");
+    await edit("e3", project, "src/a.ts", () => change(project, "src/a.ts", "return scaled - 1;", "return Math.round(scaled) - 1;"));
+    git("commit", "-q", "-am", "round");
+    await shell("b1", "git merge --no-edit work", () => git("merge", "-q", "--no-edit", "work"));
+    expect(read(project, "src/a.ts")).toContain("clamp(doubled)");
+    expect(read(project, "src/a.ts")).toContain("Math.round(scaled)");
+    expect(idIn(mainMap(), "src/a.ts", "boost")).toEqual(followed);
+  });
+
+  it("keeps the id the worktree gave code it split out, when the main checkout changed a line that went into it", async () => {
+    const split = [
+      "export function alpha(n: number): number {",
+      "  const doubled = n * 2;",
+      "  return tail(doubled);",
+      "}",
+      "",
+      "export function tail(doubled: number): number {",
+      "  const shifted = doubled + 7;",
+      "  const scaled = shifted * 3;",
+      "  return scaled - 1;",
+      "}",
+    ].join("\n");
+    await edit("e1", other(), "src/a.ts", () => write(other(), "src/a.ts", `${split}\n`));
+    const made = idIn(worktreeMap(), "src/a.ts", "tail");
+    expect(made).toHaveLength(1);
+    gitIn(tree(), "commit", "-q", "-am", "split");
+    await edit("e2", project, "src/a.ts", () => change(project, "src/a.ts", "return scaled - 1;", "return scaled - 2;"));
+    git("commit", "-q", "-am", "minus two");
+    await shell("b1", "git merge --no-edit work", () => git("merge", "-q", "--no-edit", "work"));
+    expect(read(project, "src/a.ts")).toContain("return scaled - 2;");
+    expect(idIn(mainMap(), "src/a.ts", "tail")).toEqual(made);
+    expect(idIn(mainMap(), "src/a.ts", "alpha")).toEqual(idIn(worktreeMap(), "src/a.ts", "alpha"));
+  });
+
+  it("gives a worktree, when it merges the main checkout's work, the ids the main checkout gave that code", async () => {
+    await edit("e1", other(), "src/a.ts", () => change(other(), "src/a.ts", "n * 2", "n << 1"));
+    gitIn(tree(), "commit", "-q", "-am", "shift");
+    await edit("e2", project, "src/b.ts", () => write(project, "src/b.ts", `${GAMMA}\n`));
+    const made = idIn(mainMap(), "src/b.ts", "gamma");
+    expect(made).toHaveLength(1);
+    git("add", "-A");
+    git("commit", "-q", "-m", "gamma");
+    await shell("b1", `cd "${other()}" && git merge --no-edit main`, () => gitIn(tree(), "merge", "-q", "--no-edit", "main"));
+    expect(existsSync(join(other(), "src/b.ts"))).toBe(true);
+    expect(idIn(worktreeMap(), "src/b.ts", "gamma")).toEqual(made);
+  });
+
+  it("doesn't give a worktree's id to code the main checkout replaced under the same name, which the worktree never changed", async () => {
+    await edit("e1", other(), "src/c.ts", () => write(other(), "src/c.ts", "export const c = 1;\n"));
+    const old = idIn(worktreeMap(), "src/a.ts", "alpha");
+    expect(old).toHaveLength(1);
+    // A new first line too: under the same one, the identity rule rightly takes it for a rewrite of alpha.
+    const unrelated = ["export function alpha(n: string): number {", "  const text = String(n);", "  const parts = text.split('');", "  return parts.length;", "}"].join("\n");
+    await edit("e2", project, "src/a.ts", () => write(project, "src/a.ts", `${unrelated}\n`));
+    const now = idIn(mainMap(), "src/a.ts", "alpha");
+    expect(now).toHaveLength(1);
+    expect(now).not.toEqual(old);
   });
 
   it("keeps the worktree's map apart from the main checkout's", async () => {

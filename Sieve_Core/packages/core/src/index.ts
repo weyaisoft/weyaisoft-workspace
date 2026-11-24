@@ -91,4 +91,4 @@ export { itemId } from "./parts/readback.js";
 export { READ_BUCKETS } from "./reading.js";
 export { languageOf, unitsOf, type Unit } from "./atlas/index.js";
 export { findRepo } from "./repo.js";
-export { governs, mapFor, projectPath, unitsHere, where, type WhereLine } from "./parts/atlas.js";
+export { codeElsewhere, governs, mapFor, otherCheckouts, projectPath, unitsHere, where, whereElsewhere, type WhereLine } from "./parts/atlas.js";
