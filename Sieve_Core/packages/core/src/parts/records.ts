@@ -153,7 +153,8 @@ export function changesScope(root: string, project: string, changes: Change[], l
   const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [], damaged: damagedRecords(root) };
   const left = new Map<string, Set<string>>();
   for (const c of changes) {
-    if (c.note || !c.id || undone.has(c.id)) continue;
+    // A pull (changes.pullOf) is commits made elsewhere coming in: no work of its own, so it needs no reason.
+    if (c.note || c.pull || !c.id || undone.has(c.id)) continue;
     if (linked.has(c.id)) {
       scope.committed.push(c);
       continue;
