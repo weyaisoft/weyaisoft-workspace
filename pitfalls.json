@@ -19,6 +19,15 @@
         "app/convex/store.ts",
         "crates/capsule-store/src/lib.rs"
       ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "A live check through app/shots.mjs against the dev server (vite) reloads the page when any file it serves changes, and a reload ends the in-world agent's conversation and the call dialog's session grant: the run then waits forever. Copy files and run tests that build into app/ before a live run starts, not during it.",
+      "why": "REQ-0015's first live run stalled after App.tsx was reloaded 1 minute in",
+      "files": [
+        "app/shots.mjs",
+        "app/src/agent-effects.ts"
+      ]
     }
   ]
 }
