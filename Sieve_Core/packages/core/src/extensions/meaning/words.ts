@@ -19,6 +19,7 @@ export interface Settings {
   test_weight: number;
   definition_weight: number;
   definition_kinds: string[];
+  own_weight: number;
   candidates: number;
   fields: boolean;
   related_ratio: number;
@@ -38,6 +39,7 @@ export function settings(c: Config): Settings {
     test_weight: 0.5,
     definition_weight: 0.5,
     definition_kinds: ["interface", "type", "enum", "variable", "namespace"],
+    own_weight: 0.5,
     candidates: 15,
     fields: true,
     related_ratio: 0.6,

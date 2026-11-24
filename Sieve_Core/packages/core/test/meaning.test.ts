@@ -410,6 +410,32 @@ describe("search", () => {
     expect(pattern).toBeDefined();
   });
 
+  // Found 2026-11-23 (p-dbf4bc64): the search's own code (the meaning extension, and the script that scores it) holds the
+  // words every question about code shares, because searching code for questions is what it is about ("token",
+  // "documents", "commit", "changes", "stored"), so it took places among the first code results of questions about
+  // other code. It now ranks like test code: its score times `meaning.own_weight`, by the pattern meaning.own_code.
+  it("ranks the search's own code below other code for the same words, by the pattern meaning.own_code and the setting own_weight", async () => {
+    write("src/ledger.ts", ["export function closeLedgerDay(rows: number[]): number {", "  const total = rows.reduce((a, b) => a + b, 0);", "  return total;", "}", ""].join("\n"));
+    const own = ["export function ledgerDayDocs(rows: number[]): number[] {", "  const closeLedgerDay = rows.map((day) => day);", "  return closeLedgerDay.filter((day) => day > 0);", "}", ""].join("\n");
+    write("packages/core/src/extensions/meaning/ledger.ts", own);
+    write("tools/score-meaning.mjs", own.replace(/: number\[\]/g, "").replace(": number", "").replace("ledgerDayDocs", "ledgerDayScore"));
+    git("add", "-A");
+    git("commit", "-q", "-m", "ledger");
+    rmSync(join(root(), "atlas"), { recursive: true, force: true });
+    const same = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, { does: "Closes a ledger day.", names: [], questions: [] }]));
+    answers["src/ledger.ts"] = same;
+    answers["packages/core/src/extensions/meaning/ledger.ts"] = same;
+    answers["tools/score-meaning.mjs"] = same;
+    await startBg();
+    const order = () => find("close the ledger day").filter((r) => r.kind === "unit").map((r) => r.where.split(" ")[0]);
+    settings({ meaning: { own_weight: 1 } });
+    expect(order()[0]).not.toBe("src/ledger.ts::closeLedgerDay");
+    settings();
+    expect(order().slice(0, 3)).toEqual(["src/ledger.ts::closeLedgerDay", expect.stringMatching(/ledgerDay(Docs|Score)$/), expect.stringMatching(/ledgerDay(Docs|Score)$/)]);
+    // still found: a question about the search itself reaches its code
+    expect(order()).toContain("packages/core/src/extensions/meaning/ledger.ts::ledgerDayDocs");
+  });
+
   it("marks every result as a guess", () => {
     bucket("decisions", [item("d-cccc3333", "Expire old entries")]);
     const all = find("expire old entries lookups");

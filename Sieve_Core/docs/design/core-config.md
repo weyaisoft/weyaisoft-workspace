@@ -211,7 +211,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     its description. Test code's score is multiplied by
     `meaning.test_weight` (0.5: the reference's C10 named a test as the work), and a definition's (a unit of
     `meaning.definition_kinds`: a type, an interface, a constant) by `meaning.definition_weight` (0.5), so the function
-    that does the work ranks first. A change or an item lists the code it links to best first for the question (then
+    that does the work ranks first; the search's own code (the pattern `meaning.own_code`: this extension's source and
+    the script that scores it) by `meaning.own_weight` (0.5), since searching code for questions is what it is about
+    and it holds the words every question about code shares. A change or an item lists the code it links to best first for the question (then
     the other units, then a whole file or gone code). Every result says `guess: true`. Code comes first:
     `meaning.candidates` (15) units, then the changes, decisions and commits, then the rest of the code.
     `sieve find "<question>" [--all]` prints the code (each unit with its first line, description and other names)
@@ -369,12 +371,17 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
   worktree; also a long call during which one was pulled) is marked `pull` (from, to): every file it touched was as the
   old HEAD had it before and is as the new HEAD has it after, and the checkout's reflog shows no work committed there
   meanwhile (a plain merge, git's own automatic merge of its parents, is none). No commit carries it, it takes no item,
-  and the records check asks no reason for it. A call that pulls and also edits, commits its own edit, or resolves a
-  merge's conflict by hand stays work, and the merge's commit carries it (its files against its first parent). A
+  and the records check asks no reason for it. A call that pulls and also changes other files (`git pull && npm
+  install`, npm rewriting the lock file; found live 2026-11-24, when that made a whole pull reasonless work) is split:
+  the files that are as the two HEADs have them are taken off its record into `pulled` (from, to, files), their lines
+  are no one's, and the rest is the call's work, with its own diff. A call that commits its own edit, or resolves a
+  merge's conflict by hand, stays work, and the merge's commit carries it (its files against its first parent). A
   commit is linked where the checkout's reflog says work was committed, never for commits a merge or pull brought in.
   Records written before pulls were marked are repaired by `sieve tie-old` (changes.repairPulls, kept in
   `repairs.jsonl`): an old shell change is marked a pull when the checkout's reflog shows the same move (HEAD when the
-  call ended, back to the HEAD before it could have started, at most 600 s before, the longest a shell call runs), and
+  call ended, back to the HEAD before it could have started, at most 600 s before, the longest a shell call runs), or
+  partly a pull when only some of its files are as that move has them (those are taken off its work; its diff still
+  shows them), and
   a change a commit's record carried is taken off it when it is a pull, or was made in a checkout whose reflog shows
   that commit never made there. Only checkouts still worktrees of the repository are read (a removed worktree's folder
   left inside the main checkout would read the main checkout's reflog). Each run works from the records as written and

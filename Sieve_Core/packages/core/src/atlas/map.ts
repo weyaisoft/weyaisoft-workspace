@@ -1236,7 +1236,7 @@ export function recordChange(
   project: string,
   root: string,
   repo: Repo,
-  change: { id: string; at: string; before: string; after: string; patch: string; pull?: boolean },
+  change: { id: string; at: string; before: string; after: string; patch: string; pull?: boolean; pulledPatch?: string },
   until: number,
   now: string,
   items: string[] = [],
@@ -1256,6 +1256,8 @@ export function recordChange(
     const step = commits ? stepThrough(git, map, [...commits, change.after], now, adopt) : advance(git, map, change.after, now, adopt);
     // A pull's lines (changes.pullOf) were written elsewhere, by the commits it brought in: not the call's; where another
     // checkout's recorded changes wrote them (a worktree's branch merged here), theirs.
+    // Part of a call that was a pull (changes.ts `pulled`): those files' lines are no one's, as a pull's are.
+    if (change.pulledPatch) trackLines(map, change.pulledPatch, "", elsewhere);
     trackLines(map, change.patch, change.pull ? "" : change.id, change.pull ? elsewhere : undefined);
     const got = changeUnits(map, step, change.patch);
     // A change that brings the tree to HEAD's (a pull or merge, with no git commit command) names HEAD's commit.
