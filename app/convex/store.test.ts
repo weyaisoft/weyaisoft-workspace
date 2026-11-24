@@ -209,7 +209,7 @@ test('two people change the same capsule at once: the second, made on the world 
   const [first, second] = [shared('owner', 1111), shared('sam', 1222)]
   await callStore(at('owner'), 'apply_change_set', first, fetcher)
   const kept = await rowsOf(t)
-  const refused = await callStore(at('sam'), 'apply_change_set', second, fetcher).catch(error => error as StoreRefused)
+  const refused = await callStore(at('sam'), 'apply_change_set', second, fetcher).then(() => undefined, (error: unknown) => error) as StoreRefused
   expect(refused).toBeInstanceOf(StoreRefused)
   const codes = (JSON.parse(refused.reason) as { refusals: { code: string }[] }).refusals.map(r => r.code)
   expect(codes).toEqual(expect.arrayContaining(['R_WORLD_REVISION', 'R_REPLACES_REVISION']))
