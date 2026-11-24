@@ -156,7 +156,7 @@ export async function prompt(store: Store, args: PromptArgs) {
   return { body: JSON.stringify(body), conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages) }
 }
 
-export interface ReplyArgs { agent: string; memory?: string; status?: number; reply_body?: string; problem?: string }
+export interface ReplyArgs { agent: string; memory?: string; status?: number | null; reply_body?: string | null; problem?: string | null }
 /** agent_reply: the conversation with the model's answer, the chat and log, and whether the agent is done. When it isn't,
  * the tools the answer asks for are the app's to run (runTools) before the next turn. */
 export async function reply(store: Store, args: ReplyArgs) {
@@ -164,7 +164,7 @@ export async function reply(store: Store, args: ReplyArgs) {
   agentOf(image, args.agent)
   const messages = conversationOf(args.memory)
   const stopped = (note: string) => ({ conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true })
-  if (args.status === undefined || args.reply_body === undefined) return stopped(`The model wasn't asked: ${args.problem || 'the call wasn\'t made'}.`)
+  if (args.status == null || args.reply_body == null) return stopped(`The model wasn't asked: ${args.problem || 'the call wasn\'t made'}.`)
   let answer: Json | undefined
   try { answer = JSON.parse(args.reply_body) } catch { answer = undefined }
   if (args.status !== 200 || !answer || typeof answer !== 'object') {

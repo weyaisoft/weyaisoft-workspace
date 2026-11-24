@@ -229,7 +229,7 @@ test('TST-0008: a message from the chat builds through the agent\'s own tools, a
   const kept = three.lasting as { variable?: string; value?: unknown }[]
   expect(kept.find(k => k.variable === `${LOOP}.chat`)?.value).toEqual(last.chat)
   expect(kept.find(k => k.variable === `${LOOP}.log`)?.value).toEqual(last.log)
-  expect(JSON.parse(String(kept.find(k => k.variable === `${LOOP}.memory`)?.value))).toHaveLength(5)
+  expect(JSON.parse(String(kept.find(k => k.variable === `${LOOP}.memory`)?.value))).toHaveLength(6)
   // The proxy key went only in the call's header: never into a request body, the memory or the chat.
   for (const where of [JSON.stringify(stand.sent.map(s => s.body)), JSON.stringify(kept)]) expect(where).not.toContain(PROXY_KEY)
 })
