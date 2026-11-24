@@ -144,6 +144,13 @@ export interface Change {
    * fast-forward merge): HEAD from `from` to `to`. No work of its own, so it needs no reason, and no commit carries it.
    */
   pull?: { from: string; to: string };
+  /**
+   * Part of the call's change was its checkout's HEAD moving forward to commits made elsewhere: these files are, before,
+   * as `from` has them and, after, as `to` has them. They are no one's work and aren't in `files` or `diff`, which hold
+   * the call's own work only (found live, 2026-11-24: `git pull && npm install`, npm rewriting the lock file, made the
+   * whole pull reasonless work).
+   */
+  pulled?: { from: string; to: string; files: string[] };
 }
 
 export interface CommitLink {
@@ -537,7 +544,9 @@ function asHeadsHaveIt(here: string, root: string, repo: Repo, was: string, now:
  * Found live, 2026-11-24: pulls of merged pull requests, a long call during which one was pulled, and a merge of main
  * into a pull request's branch were taken as reasonless work.
  */
-function pullOf(here: string, root: string, repo: Repo, was: string | null | undefined, now: string | null, start: string, before: string, after: string, paths: string[]): { from: string; to: string } | null {
+function pullOf<F extends FileChange>(here: string, root: string, repo: Repo, was: string | null | undefined, now: string | null, start: string, before: string, after: string, changed: F[]): { from: string; to: string; pulled: F[] } | null {
+  const pathsOf = (f: FileChange) => (f.from ? [f.path, f.from] : [f.path]);
+  const paths = changed.flatMap(pathsOf);
   if (!was || !now || was === now || !paths.length) return null;
   const moves = headMoves(here, start, was);
   if (moves) {
@@ -547,7 +556,10 @@ function pullOf(here: string, root: string, repo: Repo, was: string | null | und
     const made = run(here, ["log", "--format=%H %ct", `${was}..${now}`]).split(/\r?\n/).filter(Boolean).map((l) => l.split(" "));
     if (made.some(([sha = "", t]) => Number(t) >= from && !plainMerge(here, sha))) return null;
   }
-  return asHeadsHaveIt(here, root, repo, was, now, before, after, paths) ? { from: was, to: now } : null;
+  // Each file is the pull's when it is, before, as `was` has it and, after, as `now` has it; any other is the call's.
+  const names = new Set(pulledFiles(here, root, repo, was, now, before, after, changed));
+  const pulled = changed.filter((f) => names.has(f.path));
+  return pulled.length ? { from: was, to: now, pulled } : null;
 }
 
 /**
@@ -556,7 +568,7 @@ function pullOf(here: string, root: string, repo: Repo, was: string | null | und
  * back to the move before the call could have started, with no work committed in between. A call can't have started
  * longer ago than UNFINISHED_AFTER_MS (the longest a Bash or PowerShell call can run).
  */
-function pullAfter(dir: string, root: string, repo: Repo, c: Change, moves: Move[]): { from: string; to: string } | null {
+function pullAfter(dir: string, root: string, repo: Repo, c: Change, moves: Move[]): { from: string; to: string; files?: string[] } | null {
   const end = Math.floor(Date.parse(c.at) / 1000);
   const bound = Math.floor((Date.parse(c.at) - UNFINISHED_AFTER_MS) / 1000);
   const paths = c.files.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]));
@@ -576,15 +588,36 @@ function pullAfter(dir: string, root: string, repo: Repo, c: Change, moves: Move
 }
 
 /** pullAfter's search from HEAD at the call's end (`moves[i]`) back through the moves the call could have spanned. */
-function pullFrom(dir: string, root: string, repo: Repo, c: Change, moves: Move[], i: number, bound: number, paths: string[]): { from: string; to: string } | null {
+function pullFrom(dir: string, root: string, repo: Repo, c: Change, moves: Move[], i: number, bound: number, paths: string[]): { from: string; to: string; files?: string[] } | null {
   const now = moves[i] as Move;
+  let part: { from: string; to: string; files: string[] } | null = null;
   for (let j = i + 1; j < moves.length; j++) {
-    if (madeHere(dir, moves[j - 1] as Move)) return null;
+    if (madeHere(dir, moves[j - 1] as Move)) break;
     const was = moves[j] as Move;
-    if (was.sha !== now.sha && asHeadsHaveIt(dir, root, repo, was.sha, now.sha, c.before, c.after, paths)) return { from: was.sha, to: now.sha };
+    if (was.sha !== now.sha) {
+      if (asHeadsHaveIt(dir, root, repo, was.sha, now.sha, c.before, c.after, paths)) return { from: was.sha, to: now.sha };
+      // Part of it a pull (the files as the two HEADs have them), the rest the call's own work: the first such pair.
+      if (!part) {
+        const files = pulledFiles(dir, root, repo, was.sha, now.sha, c.before, c.after, c.files);
+        if (files.length) part = { from: was.sha, to: now.sha, files };
+      }
+    }
     if (was.time < bound) break;
   }
-  return null;
+  return part;
+}
+
+/** The files of a change that are, before, as `was` has them and, after, as `now` has them, when `now` descends from `was`. */
+function pulledFiles(here: string, root: string, repo: Repo, was: string, now: string, before: string, after: string, changed: FileChange[]): string[] {
+  const pathsOf = (f: FileChange) => (f.from ? [f.path, f.from] : [f.path]);
+  try {
+    run(here, ["merge-base", "--is-ancestor", was, now]);
+  } catch {
+    return [];
+  }
+  const limit = only(changed.flatMap(pathsOf));
+  const off = new Set([...files(here, root, repo, before, treeOf(repo, was), limit), ...files(here, root, repo, after, treeOf(repo, now), limit)].flatMap(pathsOf));
+  return changed.filter((f) => !pathsOf(f).some((p) => off.has(p))).map((f) => f.path);
 }
 
 /**
@@ -596,6 +629,8 @@ interface Repair {
   change: string;
   how: string;
   pull?: { from: string; to: string };
+  /** Part of the change was a pull: these files are taken off its work (Change.pulled). */
+  pulled?: { from: string; to: string; files: string[] };
   commit?: string;
   /** The change is added to the commit's record (a merge recorded with no files), not taken off it. */
   add?: boolean;
@@ -653,14 +688,20 @@ export function repairPulls(root: string, project: string, now = new Date().toIS
   const pulls = new Map<string, { from: string; to: string }>();
   for (const c of changes) {
     if (c.pull) pulls.set(c.id, c.pull);
-    if (c.pull || c.note || c.unfinished || !isShell(c.tool) || !c.files?.length || !c.before || !c.after) continue;
+    if (c.pull || c.pulled || c.note || c.unfinished || !isShell(c.tool) || !c.files?.length || !c.before || !c.after) continue;
     const dir = placeOf(c);
     const moves = dir ? logOf(dir) : null;
     if (!dir || !moves) continue;
     if (!repos.has(dir)) repos.set(dir, findRepo(dir, root));
     const repo = repos.get(dir);
-    const pull = repo ? pullAfter(dir, root, repo, c, moves) : null;
-    if (!pull) continue;
+    const found = repo ? pullAfter(dir, root, repo, c, moves) : null;
+    if (!found) continue;
+    if (found.files) {
+      const r: Repair = { at: now, change: c.id, how: "partly a pull, marked later: these files came in with commits made elsewhere", pulled: { from: found.from, to: found.to, files: found.files } };
+      wanted.set(repairKey(r), r);
+      continue;
+    }
+    const pull = { from: found.from, to: found.to };
     pulls.set(c.id, pull);
     const r: Repair = { at: now, change: c.id, how: "a pull, marked later: commits made elsewhere coming in", pull };
     wanted.set(repairKey(r), r);
@@ -916,8 +957,8 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
   const all = after !== pending.before ? files(here, root, repo, pending.before, after) : [];
   // A file tool changes its own file only; a shell call, anything but what file tools running with it wrote.
   const target = fileTarget(tool, args);
-  const changed = target ? all.filter((f) => pending.file !== undefined && f.path === pending.file) : all.filter((f) => !theirs.includes(f.path));
-  const limit = target ? only(changed.map((f) => f.path)) : changed.length < all.length ? allBut(theirs) : [];
+  let changed = target ? all.filter((f) => pending.file !== undefined && f.path === pending.file) : all.filter((f) => !theirs.includes(f.path));
+  let limit = target ? only(changed.map((f) => f.path)) : changed.length < all.length ? allBut(theirs) : [];
   const line: Record<string, unknown> = { at: now, id, tool, ok };
   if (checkout.key) line.checkout = here.replace(/\\/g, "/");
   if (typeof input.agent_id === "string" && input.agent_id) line.agent = { id: input.agent_id, type: input.agent_type ?? null };
@@ -927,13 +968,24 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
   if (changed.length) {
     line.before = pending.before;
     line.after = after;
+    // A shell call whose whole change is its checkout's HEAD moving to commits made elsewhere (a pull): no work. When
+    // only part of it is (a pull, then a command that changed other files), the pulled files are taken out of the
+    // record: they are no one's, and the rest is the call's work.
+    const was = pending.heads ? pending.heads[norm(here)] : pending.head;
+    if (was !== undefined) line.head = was;
+    const part = shell ? pullOf(here, root, repo, was, head(here), pending.at, pending.before, after, changed) : null;
+    const pulled = part && part.pulled.length === changed.length ? { from: part.from, to: part.to } : null;
+    let pulledPatch: string | undefined;
+    if (part && !pulled) {
+      const taken = new Set(part.pulled);
+      line.pulled = { from: part.from, to: part.to, files: part.pulled.map((f) => f.path) };
+      pulledPatch = diff(here, root, repo, pending.before, after, only(part.pulled.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]))));
+      changed = changed.filter((f) => !taken.has(f));
+      limit = only(changed.flatMap((f) => (f.from ? [f.path, f.from] : [f.path])));
+    }
     line.files = changed.map(({ blob: _blob, ...f }) => f);
     const patch = diff(here, root, repo, pending.before, after, limit);
     line.diff = plainText(redact(config, patch));
-    // A shell call whose whole change is its checkout's HEAD moving to commits made elsewhere (a pull): no work.
-    const was = pending.heads ? pending.heads[norm(here)] : pending.head;
-    if (was !== undefined) line.head = was;
-    const pulled = shell ? pullOf(here, root, repo, was, head(here), pending.at, pending.before, after, changed.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]))) : null;
     if (pulled) line.pull = pulled;
     const tied = pulled ? undefined : itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
     if (tied) line.for = tied;
@@ -952,7 +1004,7 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
       const session = folder.split(/[\\/]/).pop() ?? "";
       const items = (tied?.items ?? []).map((i) => i.id ?? itemId(session, tied?.readback_at ?? "", i.number));
       try {
-        const got = recordChange(config, here, root, repo, { id, at: now, before: pending.before, after, patch, pull: !!pulled }, until, now, items, checkout.key);
+        const got = recordChange(config, here, root, repo, { id, at: now, before: pending.before, after, patch, pull: !!pulled, ...(pulledPatch ? { pulledPatch } : {}) }, until, now, items, checkout.key);
         if (got.units) line.units = got.units;
         if (got.note) line.units_note = got.note;
       } catch (error) {
@@ -1494,7 +1546,15 @@ function applyTies(root: string, changes: Change[]): void {
   }
   // A change repairPulls marked as a pull is read as one: no one's work, so no item either.
   const pulls = repairedPulls(root);
+  // One marked as partly a pull: its pulled files are taken off its work (its diff still shows them).
+  const parts = new Map([...activeRepairs(root).values()].flatMap((r) => (r.pulled ? [[r.change, r.pulled] as const] : [])));
   for (const c of changes) {
+    const part = parts.get(c.id);
+    if (part && !c.pull && !c.pulled) {
+      const taken = new Set(part.files);
+      c.pulled = part;
+      c.files = c.files.filter((f) => !taken.has(f.path));
+    }
     const pull = pulls.get(c.id);
     if (!pull || c.pull) continue;
     c.pull = pull;
