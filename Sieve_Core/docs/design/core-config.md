@@ -366,9 +366,11 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
   one parent), and without git commit in the command's words only those that carry the session's changes. A commit
   carries only changes made in its own checkout, and its untied changes take the reasons its command, the agent's
   words before it, or its own message name.
-- *A pull is no one's work.* A shell call's change that is wholly its checkout's HEAD moving forward to commits made
-  elsewhere (a pull, a fast-forward, or a plain merge of them such as `git merge origin/main` in a pull request's
-  worktree; also a long call during which one was pulled) is marked `pull` (from, to): every file it touched was as the
+- *A pull is no one's work.* A shell call's change that is wholly its checkout's HEAD moving, with no work committed
+  there (a pull, a fast-forward, or a plain merge of commits made elsewhere such as `git merge origin/main` in a pull
+  request's worktree; also a long call during which one was pulled; and a switch to another branch or a reset, whether
+  or not the new HEAD descends from the old: a commit's changes are measured against HEAD, so nothing the move did can
+  reach one) is marked `pull` (from, to): every file it touched was as the
   old HEAD had it before and is as the new HEAD has it after, and the checkout's reflog shows no work committed there
   meanwhile (a plain merge, git's own automatic merge of its parents, is none). No commit carries it, it takes no item,
   and the records check asks no reason for it. A call that pulls and also changes other files (`git pull && npm

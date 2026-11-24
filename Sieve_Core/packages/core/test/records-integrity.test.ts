@@ -336,6 +336,64 @@ describe("a pull is no one's work, and a commit carries only changes made in its
     expect(changeOf(fx, "p1")?.pull).toBeTruthy();
   });
 
+  // Found by the meaning agent, 2026-11-24: switching a checkout to a branch that doesn't descend from the one it was on
+  // was recorded as reasonless work, so the next commit there carried main's changes. Any move of HEAD that brings the
+  // files to the commit it moved to, with no work committed in the checkout meanwhile, is no one's work: a commit's
+  // own changes are measured against HEAD, so nothing the move did can reach one.
+  const mainOwn = () => {
+    put(fx.project, "mine.txt", "made on main, before\n");
+    gitIn(fx.project, "add", "-A");
+    gitIn(fx.project, "commit", "-qm", "main's own");
+    put(other, "notes.txt", "notes, on the branch\n");
+    gitIn(tree, "commit", "-qam", "the branch's own");
+  };
+  it.each([
+    ["Bash", "git switch -q -c side work"],
+    ["PowerShell", "git checkout -q -b side work"],
+  ])("%s: a switch to a branch that doesn't descend from this one is no one's work, and the next commit carries only its own", async (tool, command) => {
+    mainOwn();
+    const was = headOf(fx.project);
+    await call(fx, tool, "s1", { command }, () => gitIn(fx.project, "checkout", "-q", "-b", "side", "work"));
+    expect(() => gitIn(fx.project, "merge-base", "--is-ancestor", was, headOf(fx.project))).toThrow();
+    expect(changeOf(fx, "s1")?.pull).toMatchObject({ from: was, to: headOf(tree) });
+    expect(sessionProblems()).not.toMatch(/\bs1\b/);
+    await call(fx, "Edit", "m1", { file_path: join(fx.project, "notes.txt"), old_string: "notes", new_string: "notes!" }, () => put(fx.project, "notes.txt", "notes, on the branch, and more\n"));
+    await call(fx, tool, "c1", { command: `git commit -qam "more notes (${reason})"` }, () => gitIn(fx.project, "commit", "-qam", `more notes (${reason})`));
+    expect(carried(headOf(fx.project))).toEqual(["m1"]);
+    expect(check([headOf(fx.project)])).toMatchObject({ clean: true });
+  });
+
+  it("and a reset to an earlier commit is no one's work either", async () => {
+    mainOwn();
+    const was = headOf(fx.project);
+    await call(fx, "Bash", "r1", { command: "git reset -q --hard HEAD~1" }, () => gitIn(fx.project, "reset", "-q", "--hard", "HEAD~1"));
+    expect(changeOf(fx, "r1")?.pull).toMatchObject({ from: was, to: headOf(fx.project) });
+    expect(sessionProblems()).not.toMatch(/\br1\b/);
+  });
+
+  it("but a switch that carries an edit made in the same call keeps the edit as the call's work", async () => {
+    mainOwn();
+    await call(fx, "Bash", "s1", { command: "git switch -q -c side work && echo more >> extra.txt" }, () => {
+      gitIn(fx.project, "checkout", "-q", "-b", "side", "work");
+      put(fx.project, "extra.txt", "more\n");
+    });
+    const c = changeOf(fx, "s1");
+    expect(c?.pull).toBeUndefined();
+    expect(c?.files.map((f) => f.path)).toEqual(["extra.txt"]);
+    expect(c?.pulled?.files.sort()).toEqual(["mine.txt", "notes.txt"]);
+    expect(sessionProblems()).toContain("extra.txt");
+  });
+
+  it("old records: a switch recorded as work is marked by tie-old", async () => {
+    mainOwn();
+    await call(fx, "Bash", "s1", { command: "git switch -q -c side work" }, () => gitIn(fx.project, "checkout", "-q", "-b", "side", "work"));
+    const file = join(fx.root, "A", "changes.jsonl");
+    writeFileSync(file, `${readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => { const { pull: _p, ...c } = JSON.parse(l) as Record<string, unknown>; return JSON.stringify(c); }).join("\n")}\n`);
+    expect(changeOf(fx, "s1")?.pull).toBeUndefined();
+    expect((await output(["tie-old", "--project", fx.project], fx.env)).code).toBe(0);
+    expect(changeOf(fx, "s1")?.pull).toMatchObject({ to: headOf(fx.project) });
+  });
+
   it("a commit naming an open commitment in its own message ties its untied changes, though the command's words don't name it", async () => {
     await workThere("e1");
     await call(fx, "Bash", "s1", { command: "node tools/ship.js" }, () => {

@@ -43,8 +43,9 @@
  * - A commit is linked however the command reached its checkout: a shell call that may change files notes the HEAD of
  *   every checkout of the repository, and any that moved during the call has its commits linked (in a checkout the
  *   command's git commit didn't run in, only those its reflog says were made there).
- * - A pull is no one's work: a shell call's change that is wholly its checkout's HEAD moving forward to commits made
- *   elsewhere is marked `pull` (pullOf); no commit carries it and it needs no reason.
+ * - A pull is no one's work: a shell call's change that is wholly its checkout's HEAD moving with no work committed
+ *   there (a pull, a plain merge, a switch to another branch, a reset) is marked `pull` (pullOf); no commit carries it
+ *   and it needs no reason.
  */
 import { appendFileSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -525,24 +526,21 @@ const madeHere = (dir: string, m: Pick<Move, "sha" | "what">) => MADE_HERE.test(
 /** A commit's tree of the project's folder (the tree a snapshot is compared with). */
 const treeOf = (repo: Repo, sha: string) => (repo.prefix ? `${sha}:${repo.prefix.replace(/\/+$/, "")}` : `${sha}^{tree}`);
 
-/** Whether `now` descends from `was`, and every one of the paths is, in `before`, as `was` has it and, in `after`, as `now` has it. */
+/** Whether every one of the paths is, in `before`, as `was` has it and, in `after`, as `now` has it (pulledFiles: whether `now` descends from `was` doesn't matter). */
 function asHeadsHaveIt(here: string, root: string, repo: Repo, was: string, now: string, before: string, after: string, paths: string[]): boolean {
-  try {
-    run(here, ["merge-base", "--is-ancestor", was, now]);
-    const limit = only(paths);
-    return !files(here, root, repo, before, treeOf(repo, was), limit).length && !files(here, root, repo, after, treeOf(repo, now), limit).length;
-  } catch {
-    return false; // not forward (or git can't tell)
-  }
+  if (!commits(here, was, now)) return false;
+  const limit = only(paths);
+  return !files(here, root, repo, before, treeOf(repo, was), limit).length && !files(here, root, repo, after, treeOf(repo, now), limit).length;
 }
 
 /**
- * Whether a call's change in a checkout is wholly that checkout's HEAD moving forward during the call, from `was` to
- * `now`, to commits made elsewhere: a pull, a fast-forward, or a plain merge of them. Every file the change touched is,
- * before, as `was` has it and, after, as `now` has it; `now` descends from `was`; and no work was committed in the
- * checkout meanwhile (its reflog; with none kept, every commit brought in is older than the call, or a plain merge).
- * Found live, 2026-11-24: pulls of merged pull requests, a long call during which one was pulled, and a merge of main
- * into a pull request's branch were taken as reasonless work.
+ * Whether a call's change in a checkout is wholly that checkout's HEAD moving during the call, from `was` to `now`,
+ * with no work committed there: a pull, a fast-forward, a plain merge of commits made elsewhere, a switch to another
+ * branch, or a reset. Every file the change touched is, before, as `was` has it and, after, as `now` has it; and no
+ * work was committed in the checkout meanwhile (its reflog; with none kept, every commit brought in is older than the
+ * call, or a plain merge). Found live, 2026-11-24: pulls of merged pull requests, a long call during which one was
+ * pulled, a merge of main into a pull request's branch, and a switch to a branch that didn't descend from the one
+ * before were taken as reasonless work.
  */
 function pullOf<F extends FileChange>(here: string, root: string, repo: Repo, was: string | null | undefined, now: string | null, start: string, before: string, after: string, changed: F[]): { from: string; to: string; pulled: F[] } | null {
   const pathsOf = (f: FileChange) => (f.from ? [f.path, f.from] : [f.path]);
@@ -607,17 +605,33 @@ function pullFrom(dir: string, root: string, repo: Repo, c: Change, moves: Move[
   return part;
 }
 
-/** The files of a change that are, before, as `was` has them and, after, as `now` has them, when `now` descends from `was`. */
+/**
+ * The files of a change that are, before, as `was` has them and, after, as `now` has them. Whether `now` descends from
+ * `was` doesn't matter (a switch to another branch, a reset): a commit's changes are measured against HEAD, so what
+ * HEAD's move did to the files can never reach one (found by the meaning agent, 2026-11-24: a switch to a branch that
+ * didn't descend from the one before was recorded as work, and the next commit there carried main's changes).
+ */
 function pulledFiles(here: string, root: string, repo: Repo, was: string, now: string, before: string, after: string, changed: FileChange[]): string[] {
   const pathsOf = (f: FileChange) => (f.from ? [f.path, f.from] : [f.path]);
-  try {
-    run(here, ["merge-base", "--is-ancestor", was, now]);
-  } catch {
-    return [];
-  }
+  if (!commits(here, was, now)) return [];
   const limit = only(changed.flatMap(pathsOf));
   const off = new Set([...files(here, root, repo, before, treeOf(repo, was), limit), ...files(here, root, repo, after, treeOf(repo, now), limit)].flatMap(pathsOf));
   return changed.filter((f) => !pathsOf(f).some((p) => off.has(p))).map((f) => f.path);
+}
+
+/**
+ * Whether git still has each of these commits (a reflog can name one since collected). Any other failure to read
+ * (the snapshots' store gone, say) is thrown, not taken as "no pull": a repair run would otherwise withdraw every
+ * repair it made (seen 2026-11-24 with a first draft of this change that caught every failure, run on a copy of the
+ * records made without the store).
+ */
+function commits(here: string, ...shas: string[]): boolean {
+  try {
+    for (const sha of shas) run(here, ["cat-file", "-e", `${sha}^{commit}`]);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
