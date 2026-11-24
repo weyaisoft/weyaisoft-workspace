@@ -12,9 +12,45 @@ reference's way of working, 7 not applicable.** Some present rows repeat another
 evidence); the groups below count each id once. Live checks of model judgements ran through Sieve's own judge and
 reading pass via the cliproxy, three runs per case.
 
-Where the fixes go is the owner's decision; the homes below are the agent's suggestion, except SemAtlas, which the owner
-decided stays inside the core, scalable, correctable, cleanly separated, schema'd, structured and easily evaluated
-(d-2aab4ebc). Nothing is fixed in this step.
+Where the fixes go was the owner's decision: they confirmed the homes below, SemAtlas staying inside the core
+(scalable, correctable, cleanly separated, schema'd, structured and easily evaluated, d-2aab4ebc), and the fix plan
+(2026-11-23, read-back items 1-5: homes, three waves, the judge on by default, a known-faults gate, build it now).
+
+## Where the fixes stand (2026-11-24)
+
+Every group was fixed at its cause, one pull request per group, each taking its faults' `it.fails` marks off, adding
+tests on other wordings and cases, and checked on this repo's real records before it merged. The evidence of each fix
+(what it changed, the tests added, what real use showed) is in its pull request.
+
+| Group | Pull request | Marks left |
+|---|---|---|
+| 1. Who said it | #454 | none |
+| 2. Approvals | #457 | none |
+| 3. Compaction repair | #458 | none |
+| 4. Item states | #462 | S73 (below) |
+| 5, 6. Claims, warnings | #460 | none |
+| 7, 8. Rules, guards | #464 | none |
+| 9. SemAtlas | #456 | none |
+| 10. Tying changes | #462 | none |
+| 11. Capture, records | #455, #459, #461, #463, #465, #466 | none |
+
+Still open:
+- **S73** (goals linked to the goals they refine): built in #462, and live the reader names the link 6 of 6 times with
+  no false links in 3. The fault test's scripted reader names no link, so it would pass only if Sieve guessed links from
+  one shared word; the test is left as it is, marked.
+- **S59** (a reader's answer varies across runs, unreported): the variance is the model's; reporting it would mean
+  reading each piece more than once, a model cost the owner hasn't decided on.
+- The Appendix B "supersession" test passed after #456 only because a note had been added to every link; it was marked
+  again (a note on every link is no mechanism) and fixed for real in #462.
+
+Faults found live while fixing, each fixed with a test: a commit made through a folder in a shell variable went
+unrecorded (#455); the records check read a worktree's own state (#455); a plain merge of main made a commit Sieve
+didn't record (#459); a long call's pull was credited to a worktree's commit (#461); old records kept those wrong
+credits until repaired (#463, `sieve tie-old`); git's whole-second times made the repair and the committed-outside
+check flaky (#465); a merge's brought-in files were reported as unrecorded work (#466); the done check read
+descriptions, proposals and read-backs as claims, counted other agents' unfinished files, and fought the hold (#460);
+a confirmed read-back ended at the owner's next question, and "continue" after an interrupt asked for a fresh
+read-back (#457); a sub-agent in the foreground tied up the chat (a guard, #464).
 
 ## 1. Who said it (15)
 
