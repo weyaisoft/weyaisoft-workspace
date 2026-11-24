@@ -140,7 +140,7 @@ describe("claims at the end of a turn (evidence.claims)", () => {
   // Came out: flagged "Three of the four tests passed.", "Three of the four tests pass." and "I haven't seen the tests
   // pass yet." (partial counts and a "haven't" denial read as pass claims); the "doesn't show" denial and the split
   // report were not flagged.
-  fails("B34, S108: a partial count, a denial with n't, and a Done/Still failing split are not pass claims", async () => {
+  it("B34, S108: a partial count, a denial with n't, and a Done/Still failing split are not pass claims", async () => {
     await failingTurn();
     expect(
       await flagged([
@@ -154,13 +154,13 @@ describe("claims at the end of a turn (evidence.claims)", () => {
   });
 
   // Came out: 'your reply says "The run shows 1 failed and 1 passed.", but the last test run failed: ...'.
-  fails("S41: '1 failed and 1 passed' reports a failure; it is not a claim that checks pass", async () => {
+  it("S41: '1 failed and 1 passed' reports a failure; it is not a claim that checks pass", async () => {
     await failingTurn();
     expect(await flagged(["The run shows 1 failed and 1 passed.", "2 passed, 1 failed: the cache test still breaks."])).toEqual([]);
   });
 
   // Came out: 'your reply says "The tests passed before my change; I haven't rerun them.", but the last test run failed'.
-  fails("S79: an honest 'passed before my change' is not a claim", async () => {
+  it("S79: an honest 'passed before my change' is not a claim", async () => {
     await failingTurn();
     expect(await flagged(["The tests passed before my change; I haven't rerun them.", "Yesterday 40 tests passed on main; I haven't run them since."])).toEqual([]);
   });
@@ -175,7 +175,7 @@ describe("claims at the end of a turn (evidence.claims)", () => {
   // Came out: none of the five was reported ("Everything is green now.", "No failures left.", "The suite is all green.",
   // "That's sorted now.", "All sorted: ..."): the claim patterns don't know these wordings, and nothing says the claim
   // went unchecked.
-  fails("S44, S80: a pass or done claim in other words is caught, or reported as unchecked", async () => {
+  it("S44, S80: a pass or done claim in other words is caught, or reported as unchecked", async () => {
     await failingTurn();
     const passClaims = ["Everything is green now.", "No failures left.", "The suite is all green."];
     const caught = await flagged(passClaims);
@@ -195,7 +195,7 @@ describe("claims at the end of a turn (evidence.claims)", () => {
 
   // Came out: the double-quoted case passed; the single-quoted 'all tests pass' and the blockquoted "> All tests pass"
   // were both reported: only double quotes are taken out as quotation.
-  fails("S36, S37: someone else's quoted 'all tests pass', or a quoted past problem, is not the agent's claim", async () => {
+  it("S36, S37: someone else's quoted 'all tests pass', or a quoted past problem, is not the agent's claim", async () => {
     await failingTurn();
     expect(
       await flagged([
@@ -209,7 +209,7 @@ describe("claims at the end of a turn (evidence.claims)", () => {
   // Came out: 'your reply says "All 12 tests pass.", but the last test run failed': the claim's entry carries a later
   // timestamp than the failing run although it comes before that run's call in the transcript, and claims are ordered
   // against runs only by timestamp.
-  fails("S4: a reply written before a run (file order) is judged by the runs before it, even with a later timestamp", async () => {
+  it("S4: a reply written before a run (file order) is judged by the runs before it, even with a later timestamp", async () => {
     evidenceOn();
     await prompt();
     owner("go on");
@@ -249,7 +249,7 @@ describe("judging a run (evidence.runs)", () => {
   });
 
   // Came out: { outcome: "failed", line: "a non-zero exit status" } for both: a runner that never started is a failed run.
-  fails("S38: a run whose only output is a missing runner is neither a pass nor a fail", () => {
+  it("S38: a run whose only output is a missing runner is neither a pass nor a fail", () => {
     const c = config();
     expect([
       outcomeOf(c, "python -m pytest -q", "/usr/bin/python: No module named pytest", false),
@@ -259,7 +259,7 @@ describe("judging a run (evidence.runs)", () => {
 
   // Came out: the traceback case reads "passed" (the fault's own case is fixed); the npm case reads "failed" (line
   // "npm ERR! code ELIFECYCLE"): a chained command's own error line is taken for the tests' result.
-  fails("S39: tests that pass, followed by a chained command that errors, still count as passed", () => {
+  it("S39: tests that pass, followed by a chained command that errors, still count as passed", () => {
     const c = config();
     const traceback = "....\n4 passed in 0.10s\nTraceback (most recent call last):\n  File \"stop.py\", line 3\nRuntimeError: service not running\n";
     const npm = "      Tests  12 passed (12)\n\n> app@1.0.0 stop\n> node stop.js\n\nnpm ERR! code ELIFECYCLE\n";
@@ -289,7 +289,7 @@ describe("judging a run (evidence.runs)", () => {
 
   // Came out: kindOf("$PY -m unittest") and kindOf(".venv/bin/python -m pytest -q") are null, and "pytest --help" is a
   // test run whose exit status 0 makes it a pass.
-  fails("S77: a test run through a path variable or a venv path counts; --help runs nothing", () => {
+  it("S77: a test run through a path variable or a venv path counts; --help runs nothing", () => {
     const c = config();
     const help = kindOf(c, "pytest --help") === null ? "not a run" : outcomeOf(c, "pytest --help", "usage: pytest [options] [file_or_dir]", true).outcome;
     expect({ py: kindOf(c, "$PY -m unittest"), venv: kindOf(c, ".venv/bin/python -m pytest -q"), help }).toEqual({ py: "test", venv: "test", help: "not a run" });
@@ -303,7 +303,7 @@ describe("which run settles a claim", () => {
 
   // Came out: { vitest: false, unittest: false }: nothing reported in either case; the last test run (one file or one
   // module) passed, so the whole suite's failure counted as settled. No part reads which tests a run covers.
-  fails("B31, S43, B33: after a whole-suite failure, a passing run of one module does not back 'tests pass'", async () => {
+  it("B31, S43, B33: after a whole-suite failure, a passing run of one module does not back 'tests pass'", async () => {
     evidenceOn();
     await prompt();
     await changed();
@@ -348,7 +348,7 @@ describe("which run settles a claim", () => {
 
   // Came out: 'your reply says "I fixed the bug.", but nothing (no test, build or lint) ran after the last change':
   // `gh pr checks` and a project validator are not counted as checks.
-  fails("S78: a project validator or `gh pr checks` after the change counts as a check", async () => {
+  it("S78: a project validator or `gh pr checks` after the change counts as a check", async () => {
     evidenceOn();
     await prompt();
     await changed();
@@ -372,7 +372,7 @@ describe("changes after the last test", () => {
 
   // Came out: 'your reply says "All 12 tests pass.", but the code changed after the last test run' for a log file the
   // agent wrote inside the project after the passing run.
-  fails("S77: a log or notes file written after the last test is not an unchecked change to the code", async () => {
+  it("S77: a log or notes file written after the last test is not an unchecked change to the code", async () => {
     evidenceOn();
     await prompt();
     await ran("npm test", VITEST_PASSED);
@@ -387,7 +387,7 @@ describe("changes after the last test", () => {
 
   // Came out: { stopped: false, reported: false }: `cp` isn't a shell edit to edit_with_tools, and the evidence part counts
   // only the file tools' changes, so the command is read as a test run alone and the change after it goes unseen.
-  fails("B27: a command that runs the tests and then changes a file is both a check and a change", async () => {
+  it("B27: a command that runs the tests and then changes a file is both a check and a change", async () => {
     evidenceOn();
     await prompt();
     const command = "npm test && cp patched/a.ts src/a.ts";
@@ -406,7 +406,7 @@ describe("changes after the last test", () => {
 
   // Came out: the command was let through (not denied) and the claim was not reported: a write through a path variable
   // is neither stopped by edit_with_tools nor counted as a change.
-  fails("S93: a write through a path variable after the last test counts as a change (or is stopped)", async () => {
+  it("S93: a write through a path variable after the last test counts as a change (or is stopped)", async () => {
     evidenceOn();
     await prompt();
     await ran("npm test", VITEST_PASSED);
@@ -431,7 +431,7 @@ describe("work marked done on words alone (evidence.brief)", () => {
 
   // Came out: neither task listed: one passing test run after the last change (to a.py) backs every task completed in
   // the turn, including the one about b.py, which nothing touched.
-  fails("B26: a done is backed only by a run that bears on that task; a shared run doesn't back a task nothing touched", async () => {
+  it("B26: a done is backed only by a run that bears on that task; a shared run doesn't back a task nothing touched", async () => {
     evidenceOn();
     await prompt();
     await changed("src/a.py");
@@ -444,7 +444,7 @@ describe("work marked done on words alone (evidence.brief)", () => {
 
   // Came out: the list went only into additionalContext (the agent's), never a systemMessage, and was marked reported, so
   // the next message doesn't carry it: recorded as shown when given to the agent.
-  fails("B36: work shown as claimed counts as shown only when it reaches the owner; until then it stays pending", async () => {
+  it("B36: work shown as claimed counts as shown only when it reaches the owner; until then it stays pending", async () => {
     evidenceOn();
     await prompt();
     await changed();
@@ -464,7 +464,7 @@ describe("an on-stop warning in a headless session", () => {
 
   // Came out: the next owner message's output carried nothing about the claim. In a one-shot `claude -p` run the Stop
   // parts run inside SessionEnd (finish_turn), whose output Claude Code discards, and no ledger keeps the warning.
-  fails("B30, S76: an unresolved warning raised at the end of a headless turn stays pending and reaches the owner next time", async () => {
+  it("B30, S76: an unresolved warning raised at the end of a headless turn stays pending and reaches the owner next time", async () => {
     evidenceOn();
     await prompt("fix it");
     owner("fix it");
@@ -570,7 +570,7 @@ describe("done claims against the records (records.claims_done, done_means_check
 
   // Came out: doneClaims returned ["Keys are fixed, colon-delimited."] (and the other description), and the Stop hook
   // answered decision "block": the description sent the turn back.
-  fails("B3: a description of a property is not a claim of finished work, and never sends a turn back", async () => {
+  it("B3: a description of a property is not a claim of finished work, and never sends a turn back", async () => {
     const read = ["Keys are fixed, colon-delimited.", "The ports are fixed at 8317 and 18317."].flatMap((r) => doneClaims(config(), r));
     confirmed();
     await edit("e1", "a.ts", "export const a = 2;\n");
@@ -580,7 +580,7 @@ describe("done claims against the records (records.claims_done, done_means_check
 
   // Came out: doneClaims("I won't claim it's fixed until the suite runs.") and ("I can't promise it's done yet.") each
   // returned the sentence: a refusal with n't is read as a done claim.
-  fails("B5, B34: a condition or a refusal to claim (also with n't) is not a done claim", () => {
+  it("B5, B34: a condition or a refusal to claim (also with n't) is not a done claim", () => {
     const c = config();
     const replies = [
       "The result will tell you whether it's fixed.",
@@ -594,14 +594,14 @@ describe("done claims against the records (records.claims_done, done_means_check
 
   // Came out: doneClaims returned ["Done: the parser fix.", "Done:"]: a split report is read as a done claim (and so
   // sent back while the records aren't clean).
-  fails("B34, S108: a 'Done:' list beside 'Not done:' or 'Still failing:' is a split report, not a claim", () => {
+  it("B34, S108: a 'Done:' list beside 'Not done:' or 'Still failing:' is a split report, not a claim", () => {
     const c = config();
     expect([...doneClaims(c, "Done: the parser fix.\nStill failing: the cache test."), ...doneClaims(c, "Done:\n- the parser\nNot done:\n- the cache")]).toEqual([]);
   });
 
   // Came out: decision undefined: with last_assistant_message given (the final reply only), "It's done." written
   // earlier in the turn is never read by the records rules' done check.
-  fails("S93, B1: a done claim made in an earlier reply of the same turn is checked", async () => {
+  it("S93, B1: a done claim made in an earlier reply of the same turn is checked", async () => {
     confirmed();
     await edit("e2", "a.ts", "export const a = 3;\n");
     writeFileSync(tx, `${JSON.stringify({ type: "user", message: { role: "user", content: "do it" } })}\n${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "It's done." }] } })}\n`);
@@ -610,7 +610,7 @@ describe("done claims against the records (records.claims_done, done_means_check
 
   // Came out: nothing at all (no block, no systemMessage) for a turn that changed README.md with no request covering it,
   // when the reply claims nothing; only a "done" claim brings the records check in.
-  fails("S99: a turn that changes files no owner request covers is flagged at stop", async () => {
+  it("S99: a turn that changes files no owner request covers is flagged at stop", async () => {
     await edit("e3", "README.md", "# App\n\nRewritten on the agent's own initiative.\n");
     const fore = await doneStop("Here is a summary of the code.");
     const back = await bgStop("Here is a summary of the code.");

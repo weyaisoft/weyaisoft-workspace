@@ -32,7 +32,7 @@ One folder, `packages/core/config/`, shipped with the package:
 | `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
 | `buckets.json` | the ten buckets: name, what each holds, its reader's instructions file, what the brief shows from it, which hook moments use it |
 | `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what a check does (stop or warn), on/off, and its test examples |
-| `hooks.json` | the four moments: which Claude Code events and which parts run, in what order; Claude Code's own time limits, with where each is documented (the core asks only for SessionEnd's 60 s; a layer may set `timeout_seconds`) |
+| `hooks.json` | the four moments: which Claude Code events and which parts run, in what order; Claude Code's own time limits, with where each is documented (the core asks only for SessionEnd's 60 s; a layer may set `timeout_seconds`). What the end-of-turn parts say when they run inside SessionEnd (a headless `claude -p` run), whose output Claude Code discards, is kept in the state folder's `undelivered.json` and shown to the owner (a system message), and passed to the agent to repeat, at the next message or session start; only then is it taken off |
 | `instructions/*.md` | every model instruction as plain text, one file each |
 
 The code only carries out what these files say.
@@ -92,19 +92,34 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   (`answers`: its own, which other parts ask with `askExtensions`, or the core's `CORE_QUESTIONS`; the reading pass asks
   `reading.filed` with the items it just filed, and keeps each answer's "may be the same as" as `related` on the item).
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
-    command in command position that runs tests, lints or builds (quoted text taken out first) is judged by the
-    runner's own summary line before its exit status, which a pipe, a `;` or a `||` can hide; with no summary line the
-    exit status decides only when it is the runner's, else the outcome is unknown. Runs and the files the file tools
-    changed go in the session's `evidence.jsonl`, as does the start of each turn. At Stop, each sentence this turn wrote
-    (not only the final message; quoted phrases taken out) that claims the tests pass, the code builds, or work is
-    done is checked against the agent's own runs and changes before it was written (a sub-agent's are its own): a
-    failed or unreadable last run, none at all, or a change after it is reported to the owner and the agent; never
-    blocked; a "done" only in a turn that changed files. Before each owner message (and at the start), a task the
-    reading pass marked completed after a change with no passing test or build after it in its turn, and a fact about
-    runs marked established with no passing run in its turn, are listed once as claimed. Only turns whose start the
-    extension saw are judged. Settings `evidence.claims`,
-    `evidence.brief`. Not caught: changes made by shell commands (only file tools are counted; `edit_with_tools` stops
-    shell edits anyway); a claim worded outside the patterns.
+    command in command position that runs tests, lints, builds or a project's checks (`gh pr checks`, a validate
+    script, `sieve check`; quoted text and heredoc bodies taken out first; a runner asked for `--help` runs nothing) is
+    judged by the runner's own summary line before its exit status, which a pipe, a `;` or a `||` can hide; with no
+    summary line the exit status decides only when it is the runner's, else the outcome is unknown. A runner that never
+    started (a missing module or command) is neither a pass nor a fail; a chained command's own error after the tests'
+    passing summary isn't the tests'. Each run carries what it covers (the whole suite, or the tests or modules it
+    names) and the folder it ran in (after any `cd`). Runs, the files the file tools changed, and the files a shell
+    command wrote (cp, mv, tee, a redirect, a script; a path in a variable the command set is resolved) go in the
+    session's `evidence.jsonl`, as does the start of each turn. At Stop, the turn's texts (not only the final message)
+    are read by the core's claim reader (`src/claims.ts`, below), and each claim that the tests pass, the code builds,
+    or work is done is checked against the agent's own runs and changes before it was written, in the order the
+    transcript shows the calls (timestamps run backwards), and only the runs in a folder holding the changed files: a
+    failed, unreadable or never-started last run, none at all, a change to code after it (a log or a note isn't), or a
+    passing narrower run after a failing whole suite is reported to the owner and the agent; never blocked; a "done"
+    only in a turn that changed files. Before each owner message (and at the start), a task the reading pass marked
+    completed with no passing test or build after its last change and before it was called done, a code task completed
+    in a turn with no change and no passing run, a task naming files nothing in its turn changed, and a fact about runs
+    marked established with no passing run in its turn, are listed once as claimed, to the owner (a system message) as
+    well as the agent. Only turns whose start the extension saw are judged. Settings `evidence.claims`,
+    `evidence.brief`.
+  - **The claim reader** (core, `src/claims.ts`; owner, 2026-11-23, the fix plan's items 1 and 3): one reader for the
+    done check and the evidence extension. The judge role reads which sentences of the agent's reply are its own claim,
+    now, that tests pass, a build is clean, or work is done (`judge-claims.md`), on wherever a model is set up
+    (settings `claims.judge`); a description, a proposal, a plan, a condition, a refusal, a quote, someone else's words,
+    a past run and a partial count are not claims. The patterns (`claims.*` in `rules.json`) are the last fallback: a
+    model that fails is announced, and a report built on the patterns' reading says so. A blockquote, a read-back's
+    lines and a question never go to the judge. One reading per text per turn is kept, so the checks at one Stop share
+    a call.
   - **guards** (owner approved, 2026-11-22; the hard rules in CLAUDE.md): before a tool call it stops a force-push
     (`--force`, `-f` in a flag group, `--force-with-lease`, `--mirror`, a `+refspec`, `gh api` forcing a ref; after
     `cd`, `&&`, `;` and with `git -C`); a history rewrite (`filter-branch`, `filter-repo`, BFG, `reflog expire` or
@@ -202,9 +217,12 @@ matching words or meaning. The core should record the link when the change is ma
    nothing), a commit's changes with no item take what the commit names (its command, or the agent's words before it):
    an approved item's number, or an open commitment's id, filed with `sieve commitment add` for a fault found along the
    way. The core rule `reason_per_commit` stops a commit whose changes would stay without a reason; `merge_when_clean`
-   stops `gh pr merge` until the pull request's records are clean; `done_means_checked` sends a reply that says work is
-   done back (once) while the session's records aren't clean. The check itself is `sieve check --records`
-   (`parts/records.ts`).
+   stops `gh pr merge` until the pull request's records are clean; `done_means_checked` sends a turn whose texts say
+   work is done (read by the claim reader) back (once) while the records of the agent's own work aren't clean (a
+   sub-agent's work is its own). It never sends back while the commit it asks for is held (a read-back waits), nor a
+   reply that is a read-back: then it reports to the owner. A change nothing could be the reason for (no confirmed
+   read-back, no open commitment) is said at the end of the turn, once, claim or not. The check itself is
+   `sieve check --records` (`parts/records.ts`).
 4. **SemAtlas carries them forward.** The change's code id follows the code through renames and moves, so "where is
    decision X now" is a lookup, not a search.
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.

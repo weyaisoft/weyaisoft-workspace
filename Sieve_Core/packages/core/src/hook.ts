@@ -57,10 +57,19 @@ export interface HookContext {
   again?: (event: string) => Promise<HookOutput>;
 }
 
+/**
+ * Text for the agent (context) that the owner must see too (owner): given to the owner as a system message, so it is
+ * shown, not only told to the agent.
+ */
+export interface ForBoth {
+  context: string;
+  owner: string;
+}
+
 /** One part of Sieve's work at the events it handles. An extension's code exports its parts in this shape. */
 export interface Part {
   /** Text for the agent, or { block } to stop the owner's message before it reaches the agent (a skill not allowed). */
-  onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | { block: string } | Promise<string>;
+  onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | ForBoth | { block: string } | Promise<string | ForBoth>;
   /** Before a tool call: the reason to stop it, or null; or a warning that lets it through; or context for the agent. */
   onTool?: (
     c: Config,
@@ -76,7 +85,7 @@ export interface Part {
    */
   onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<string | { block: string } | void>;
   /** At SessionStart: text for the agent. A background part may call models (and so be async), as at Stop. */
-  onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
+  onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | ForBoth | Promise<string | ForBoth>;
   /** At PreCompact: instructions for the compaction summary (written as plain text). */
   onPreCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
   /** At PostCompact, with the summary. */
@@ -95,10 +104,15 @@ const PARTS: Record<string, Part> = {
   // A turn whose on-stop work never finished gets it at SessionEnd. Measured 2026-11-21 (scratch probe/, Claude Code
   // 2.1.330): in a one-shot `claude -p` run Claude Code never starts a background Stop hook, while SessionEnd fires
   // (reason "other"). Found in the Docker test runs, where headless sessions never had a reading pass or turn record.
+  // What those Stop parts say would be lost with SessionEnd's output, so it is kept, and shown to the owner (and passed
+  // to the agent to repeat) at the next message or session start (owner, 2026-11-23, the fix plan's item 1).
   finish_turn: {
     onEnd: async (_c, folder, _input, ctx) => {
       const turn = load<Turn>(join(folder, "turn.json"), {});
-      if (turn.prompt && !(turn.stopped && turn.stopped >= turn.prompt)) await ctx.again?.("Stop");
+      if (!turn.prompt || (turn.stopped && turn.stopped >= turn.prompt)) return;
+      const out = await ctx.again?.("Stop");
+      const said = typeof out?.systemMessage === "string" ? out.systemMessage : "";
+      if (said) keep(ctx.root, folder.split(/[\\/]/).pop() ?? "", said);
     },
   },
   readback: {
@@ -234,9 +248,32 @@ const PARTS: Record<string, Part> = {
     // A commit's named reason is checked by the judge (a model call), within the hook's time.
     onTool: (c, folder, input, ctx) =>
       records.beforeTool(c, ctx.project, ctx.root, folder, input, new Date().toISOString(), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls),
-    onStop: async (c, folder, input, ctx) => records.onStop(c, ctx.project, ctx.root, folder, input),
+    // The turn's reply is read for claims by the claim reader (claims.ts: the judge, the patterns as the last fallback).
+    onStop: async (c, folder, input, ctx) =>
+      records.onStop(c, ctx.project, ctx.root, folder, input, new Date().toISOString(), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls),
   },
 };
+
+/** A warning the owner hasn't been shown yet: said where Claude Code discards hook output (SessionEnd). */
+interface Kept {
+  session: string;
+  at: string;
+  text: string;
+}
+const keptFile = (root: string) => join(root, "undelivered.json");
+
+/** Keeps a warning until it can be shown to the owner (the project's ledger, so a later session shows it too). */
+export function keep(root: string, session: string, text: string, now = new Date().toISOString()): void {
+  const kept = load<{ items: Kept[] }>(keptFile(root), { items: [] });
+  save(keptFile(root), { items: [...kept.items, { session, at: now, text }] });
+}
+
+/** The kept warnings, taken off the ledger: they are being shown now. */
+function takeKept(root: string): Kept[] {
+  const kept = load<{ items: Kept[] }>(keptFile(root), { items: [] }).items;
+  if (kept.length) save(keptFile(root), { items: [] });
+  return kept;
+}
 
 /** A sub-agent's id, when the call is one of its. */
 function agentOf(input: HookInput): string | undefined {
@@ -333,8 +370,11 @@ export async function handle(
       } else if (event === "UserPromptSubmit" && part.onPrompt) {
         const text = await part.onPrompt(config, folder, input, ctx);
         // Blocking: "the command doesn't run"; the reason is shown to the owner (hooks.md, "UserPromptSubmit").
-        if (text && typeof text === "object") return { decision: "block", reason: text.block };
-        if (text) texts.push(text);
+        if (text && typeof text === "object" && "block" in text) return { decision: "block", reason: text.block };
+        if (text && typeof text === "object") {
+          texts.push(text.context);
+          reports.push(text.owner);
+        } else if (text) texts.push(text);
       } else if (event === "PreCompact" && part.onPreCompact) {
         const text = part.onPreCompact(config, folder, input, ctx);
         if (text) plain.push(text);
@@ -342,7 +382,10 @@ export async function handle(
         part.onPostCompact(config, folder, input, ctx);
       } else if (event === "SessionStart" && part.onStart) {
         const text = await part.onStart(config, folder, input, ctx);
-        if (text) texts.push(text);
+        if (text && typeof text === "object") {
+          texts.push(text.context);
+          reports.push(text.owner);
+        } else if (text) texts.push(text);
       } else if (event === "Stop" && part.onStop) {
         const text = await part.onStop(config, folder, input, ctx);
         // Blocking: "prevents Claude from stopping", the reason telling it how to go on (hooks.md, "Stop"). Only the
@@ -373,6 +416,22 @@ export async function handle(
       save(join(folder, "turn.json"), { ...turn, [event === "Stop" ? "stopped" : "prompt"]: new Date().toISOString() });
     } catch {
       // without the mark, SessionEnd only misses a catch-up; the event itself is unaffected
+    }
+  }
+  // Warnings the owner was never shown (said at the end of a session, whose output Claude Code discards): shown now, at
+  // the first message or session start, and only then taken off the ledger. The agent is told to repeat them, since a
+  // headless run's owner reads only the agent's reply.
+  if (!background && !foreground && (event === "UserPromptSubmit" || event === "SessionStart")) {
+    try {
+      const session = folder.split(/[\\/]/).pop() ?? "";
+      const kept = takeKept(root);
+      if (kept.length) {
+        const list = kept.map((k) => `${k.session === session ? "" : `(session ${k.session}, ${k.at}) `}${k.text}`).join("\n");
+        reports.unshift(`Sieve kept this from the end of an earlier turn, which you weren't shown:\n${list}`);
+        texts.unshift(`Sieve: the owner was never shown these warnings from the end of an earlier turn (Claude Code discards what hooks say when a session ends). Tell the owner in one line at the start of your reply:\n${list}`);
+      }
+    } catch (error) {
+      problems.push(`kept warnings: ${(error as Error).message}`);
     }
   }
   const said = ctx.calls.length ? announce(root, folder, event, ctx.calls) : [];

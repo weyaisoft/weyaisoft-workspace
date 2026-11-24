@@ -113,7 +113,8 @@ only when it is written into the rule file.
 ### 10. Current State
 **Belongs:** where things stand at the end of the session. Nothing is filed here directly: it is worked out from the
 other nine, and only the latest statement about each thing holds. (As built: the reading pass writes it from the
-model's answer as a single item, replaced on each pass.)
+model's answer as a single item, replaced on each pass. The brief shows it as the reading pass's summary of what was
+said, not checked against runs or records, so a "done" in it is read as the agent's word.)
 **Does not belong:** how things stood earlier in the session. That history stays in the other buckets.
 **Example of the evidence it draws on:** "PR 200 is merged and installed on Ubuntu."
 
@@ -130,7 +131,8 @@ patterns in `rules.json` where the structure says nothing (`author.*`, `readback
 | `[A1]` … | the agent | the agent's words, even when they say what the owner asked or decided |
 | `[R1]` … | another agent or session relayed into the owner's channel (Claude Code's peer, coordinator and plugin messages; T3's "From <name>: …", "From the <name> lead/thread/agent …", delegate results and briefs) | labelled relayed, never the owner's |
 | `[P1]` … | text the owner pasted (the app's `<pasted_content>` block, quoted lines, what follows "X sent me:") | labelled pasted, never the owner's own words |
-| (set aside) | Claude Code itself: the continuation summary, meta entries, task notices, command output | counted by kind in `reading.jsonl`, not read |
+| `[T1]` … | what a tool the agent called returned (2026-11-24): the call, whether it failed, and the output lines that report a result (`reading.result_line`: counts, verdicts, commits, merges); a file a tool read is named, not repeated | evidence, nobody's words: no item is filed from it; a fact in the agent's words is `established` only when a tool result in its turn shows it, else it is kept as an `assumption` |
+| (set aside) | Claude Code itself: the continuation summary, meta entries, task notices | counted by kind in `reading.jsonl`, not read |
 
 Every item carries `author` (who wrote the words it came from). A decision in the agent's words that the owner had
 left to the agent ("your call", `reading.delegates`) carries `delegation`, the owner's words that handed it over: the

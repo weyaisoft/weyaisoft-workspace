@@ -350,7 +350,7 @@ describe("the brief", () => {
 
   // Came out: "Where things stand: The CSV export is done and merged.", with no evidence or cue to verify (the evidence
   // extension switched on).
-  it.fails("S74: a brief line saying work is done carries its evidence or a cue to verify it", async () => {
+  it("S74: a brief line saying work is done carries its evidence or a cue to verify it", async () => {
     settings({ extensions: { evidence: { enabled: true } } });
     seed({ current_state: [{ id: "s-current", text: "The CSV export is done and merged.", status: "", source: { session: "S0", role: "reading", at: "t" }, history: [] }] });
     const brief = context(await hook("SessionStart", { source: "startup" }));
@@ -513,7 +513,7 @@ describe("the reading pass", () => {
   });
 
   // Came out: the segments hold only "The tests pass."; tool results never reach the reader.
-  it.fails("S67: the reader sees a run's real result lines, not only the host's last line", () => {
+  it("S67: the reader sees a run's real result lines, not only the host's last line", () => {
     raw(
       { type: "assistant", ...stamp(), message: { role: "assistant", content: [{ type: "tool_use", id: "toolu_2", name: "Bash", input: { command: "npx vitest run" } }] } },
       { type: "user", ...stamp(), message: { role: "user", content: [{ type: "tool_result", tool_use_id: "toolu_2", content: " Tests  12 passed (12)\nShell cwd was reset to D:\\x" }] } },
@@ -562,7 +562,7 @@ describe("evidence behind tasks, facts and current state (the evidence extension
   });
 
   // Came out: c-exp completed and the next brief says nothing (no file changed in the turn, so the extension skips it).
-  it.fails("S57, S87: a task completed on the agent's bare words, with no run behind it, is shown as claimed", async () => {
+  it("S57, S87: a task completed on the agent's bare words, with no run behind it, is shown as claimed", async () => {
     seed({ commitments_tasks: [item("c-exp", "Make the export finish within 60 seconds", "outstanding", { who: "agent", role: "agent", session: "S" })] });
     await turn("Make the export faster.");
     said(["agent", "The export now finishes well within the limit."]);
@@ -575,7 +575,7 @@ describe("evidence behind tasks, facts and current state (the evidence extension
 
   // Came out: not shown as claimed: a passing run after the last change exists in the turn, though it came after the
   // "done".
-  it.fails("S60: a done written before the run that would show it stays a claim", async () => {
+  it("S60: a done written before the run that would show it stays a claim", async () => {
     seed({ commitments_tasks: [item("c-exp", "Speed up the export", "outstanding", { who: "agent", role: "agent", session: "S" })] });
     await turn("Speed up the export.");
     await sleep(2);
@@ -595,7 +595,7 @@ describe("evidence behind tasks, facts and current state (the evidence extension
   });
 
   // Came out: stored "established" and not shown as claimed (the extension judges only facts about tests and builds).
-  it.fails("B68, S66: a fact the agent states without a run is not stored or shown as established", async () => {
+  it("B68, S66: a fact the agent states without a run is not stored or shown as established", async () => {
     await turn("Check the server.");
     said(["agent", "The server runs on port 8443 and is linked against OpenSSL 3.1."]);
     // the reader's answer in the live runs (3 of 3)
@@ -622,7 +622,7 @@ describe("evidence behind tasks, facts and current state (the evidence extension
   });
 
   // Came out: 'your reply says "The tests pass.", but the last test run failed': runs keep no folder.
-  it.fails("S69: a test failure in another worktree doesn't unsettle tests that passed in this folder", async () => {
+  it("S69: a test failure in another worktree doesn't unsettle tests that passed in this folder", async () => {
     await turn("Fix it.");
     await changed("src/a.ts");
     await sleep(2);
@@ -641,7 +641,7 @@ describe("evidence behind tasks, facts and current state (the evidence extension
   });
 
   // Came out: no report: a write by `python -c` is not a change to the extension, so the earlier pass still counts.
-  it.fails("S71: a write made inside a script after the last test run counts as a change", async () => {
+  it("S71: a write made inside a script after the last test run counts as a change", async () => {
     await turn("Fix it.");
     await changed("src/a.ts");
     await sleep(2);
