@@ -34,7 +34,7 @@ import { lastAgentText, replyPieces } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { onTool as readbackHold } from "./readback.js";
-import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, plainMerge, readChanges, readLinks, samePlace, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
+import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -437,16 +437,24 @@ export async function beforeTool(
       if ((config.settings as { records?: { check_reason?: boolean } }).records?.check_reason && call) {
         const got = await judgeReason(config, named, command, carried, call);
         calls?.push(got.result);
+        // The verdict is kept for the ties made after the commit (changes.ts commitTies).
+        saveCheck(folder, String(input.tool_use_id ?? ""), { at: now, fits: got.fits, ...(got.why ? { why: got.why } : {}) });
         if (got.fits === false) {
+          // The ties the agent's naming made to these reasons, on the changes this commit carries, are taken back too
+          // (the reference's L35: the commit was stopped, but the tie and SemAtlas's link it made stayed).
+          const untied = untieUnfit(config, root, carried, named, got.why, now);
           return [
             "Sieve stopped this commit (reason_per_commit: the reason it names doesn't fit the work, by the judge).",
             `Named: ${named.map((r) => `${itemLabel(r)} "${r.text}"`).join("; ")}.`,
             `The judge: ${got.why || "the changes are for something else"}`,
+            ...(untied.length ? [`The ties your words made from ${untied.length === 1 ? "change" : "changes"} ${untied.join(", ")} to ${named.length === 1 ? "it" : "them"} are taken back: they have no reason until a commit names the one they are for.`] : []),
             "Name the reason the work is really for (or file the fault it fixes with `sieve commitment add` and name that). If the judge is wrong here, say so to the owner.",
           ].join("\n");
         }
         if (got.fits === null) {
-          return { warn: "Sieve (reason_per_commit): no model answered, so whether the commit's named reason fits its work wasn't checked." };
+          return {
+            warn: "Sieve (reason_per_commit): no model answered, so whether the commit's named reason fits its work wasn't checked. Sieve ties its changes by rule instead: a step of the process (merge, push, release, run the tests) governs no code and ties nothing; where some of its changes are already tied to the named item, only changes to the same files take it; otherwise all of them do. Each such tie says it was made by rule.",
+          };
         }
       }
     }
@@ -636,6 +644,33 @@ export function tieOld(config: Config, root: string, project: string, now = new 
   if (refs.length && atlasOn(config)) addLinks(root, refs, Infinity);
   if (untied.length) removeLinks(root, new Set(untied), untiedItems, Infinity);
   return { commits, changes: lines.length - untied.length, untied: untied.length };
+}
+
+/**
+ * After the judge found a commit's work doesn't fit the reasons it names: the carried changes the agent's own words tied
+ * to those reasons (the call's description, or its words before the call) are untied, in ties.jsonl and in SemAtlas's
+ * links (the reference's L35: such a tie stayed after the commit was stopped). A tie a commit or the read-back made
+ * stays. Returns the changes untied.
+ */
+export function untieUnfit(config: Config, root: string, carried: Change[], named: ItemRef[], why: string, now: string): string[] {
+  const same = (a: ItemRef, b: ItemRef) => (a.id && b.id ? a.id === b.id : a.number === b.number && a.kind === b.kind);
+  const lines: object[] = [];
+  const ids = new Set<string>();
+  const items = new Set<string>();
+  for (const c of carried) {
+    if (c.for?.how !== "description" && c.for?.how !== "reply") continue;
+    const hit = (c.for.items ?? []).filter((i) => named.some((n) => same(i, n)));
+    if (!hit.length) continue;
+    ids.add(c.id);
+    for (const i of hit) items.add(i.id ?? itemId(c.session, c.for.readback_at, i.number));
+    const kept = c.for.items.filter((i) => !hit.includes(i));
+    lines.push({ at: now, change: c.id, readback_at: c.for.readback_at, items: kept, how: `untied: the judge found the commit's work doesn't fit ${hit.map(itemLabel).join(", ")}${why ? ` (${why})` : ""}` });
+  }
+  if (!lines.length) return [];
+  mkdirSync(root, { recursive: true });
+  appendFileSync(join(root, "ties.jsonl"), lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
+  if (atlasOn(config)) removeLinks(root, ids, items, Infinity);
+  return [...ids];
 }
 
 /**

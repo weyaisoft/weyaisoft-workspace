@@ -253,13 +253,40 @@ describe("an item the owner took back (Appendix B, supersession)", () => {
     expect(text).toMatch(new RegExp(`History[\\s\\S]*Cache alpha's result.*the owner has since replaced \\(superseded\\) it: ${decision.id} is superseded`));
   });
 
-  it("with no reading pass yet, the item's later status is said to be unknown, never left as plain work to keep to", async () => {
+  // The read-back record keeps each approved item's own status (dropped, replaced), so no reading pass is needed for it:
+  // with none, the item is work to keep to until the owner withdraws or replaces it, then history.
+  it("with no reading pass, an item the owner withdrew is history, by the read-back record's own status", async () => {
+    await confirm(["Log alpha's input", "Make beta keep inner spaces"]);
+    said("agent", "Item 1: logging.");
+    await edit("e1", "src/a.ts", () => change("src/a.ts", "  const doubled = n * 2;", "  log(n);\n  const doubled = n * 2;"));
+    let text = await beforeEdit("src/a.ts", "const scaled = shifted * 3;");
+    expect(text).toMatch(/carries approved work[\s\S]*Log alpha's input/);
+    expect(text).not.toMatch(/status is on record/);
+    await owner("drop item 1");
+    text = await beforeEdit("src/a.ts", "const doubled = n * 2;");
+    expect(text).not.toMatch(/carries approved work/);
+    expect(text).toMatch(/History[\s\S]*Log alpha's input.*the owner has since dropped it: the read-back record says so/);
+  });
+
+  it("with no reading pass, a later confirmed item that takes it back marks it replaced, naming the item that did", async () => {
     await confirm(["Log alpha's input"]);
     said("agent", "Item 1: logging.");
     await edit("e1", "src/a.ts", () => change("src/a.ts", "  const doubled = n * 2;", "  log(n);\n  const doubled = n * 2;"));
+    await confirm(["Stop logging alpha's input: revert that log line"]);
+    const text = await beforeEdit("src/a.ts", "const scaled = shifted * 3;");
+    expect(text).not.toMatch(/carries approved work/);
+    expect(text).toMatch(/History[\s\S]*Log alpha's input.*the owner has since replaced it: the read-back record says so by r-[0-9a-f]{8} \("Stop logging alpha's input: revert that log line"\)/);
+  });
+
+  it("a later item sharing one word with it, or not taking anything back, leaves it approved", async () => {
+    await confirm(["Log alpha's input"]);
+    said("agent", "Item 1: logging.");
+    await edit("e1", "src/a.ts", () => change("src/a.ts", "  const doubled = n * 2;", "  log(n);\n  const doubled = n * 2;"));
+    await confirm(["Revert the beta trim change"]); // takes something back, but shares no word with item 1
+    await confirm(["Log alpha's output as well"]); // shares its words, but takes nothing back
     const text = await beforeEdit("src/a.ts", "const scaled = shifted * 3;");
     expect(text).toMatch(/carries approved work[\s\S]*Log alpha's input/);
-    expect(text).toMatch(/No later status is on record for this item .*can't tell whether the owner has since dropped or replaced it/);
+    expect(text).not.toMatch(/History/);
   });
 });
 
