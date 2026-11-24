@@ -56,7 +56,7 @@ import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, pause, RETRY_MS, save, transient } from "../state.js";
 import { lastAgentText, turnText } from "../transcript.js";
 import { itemId } from "../ids.js";
-import { approvedList, changesFiles, isOpen, itemIds, itemNumbers, openItems, resolveItems, type NamedItem, type ReadbackState, type Resolved } from "./readback.js";
+import { approvedList, bareNumbers, changesFiles, isOpen, itemIds, itemNumbers, openItems, resolveItems, type NamedItem, type ReadbackState, type Resolved } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
 import { commandDir, commandMatch } from "./rulecheck.js";
 
@@ -1214,7 +1214,7 @@ function itemFor(config: Config, folder: string, description: string, transcript
   }
   // After the owner's latest new request, the agent's words tie a change only to items confirmed since (the
   // reference's L38); an earlier item is tied by a commit naming it.
-  const resolved = resolveItems(config, folder, named, ids, { since: state.request?.at });
+  const resolved = resolveItems(config, folder, named, ids, { since: state.request?.at, bare: bareNumbers(config, naming) });
   // The agent's word alone doesn't tie a change to an item that leaves out what those words name (L35: "Item 1: the
   // take-over mode" for "the button only; take-over mode stays out").
   const left = resolved.items.flatMap((i) => {
@@ -1261,7 +1261,7 @@ export function namedReasons(config: Config, root: string, folder: string, text:
   if (config.settings.readback.enabled) {
     // Every read-back still open (then, with `asOf`) can be named: a number in several is the latest's, and the note
     // says so; an item's lasting id names exactly one (owner, 2026-11-23).
-    const resolved = resolveItems(config, folder, [...new Set(itemNumbers(config, text).flat())], itemIds(text), { asOf });
+    const resolved = resolveItems(config, folder, [...new Set(itemNumbers(config, text).flat())], itemIds(text), { asOf, bare: bareNumbers(config, text) });
     items.push(...resolved.items.map(asRef));
     at = resolved.items[0]?.readback_at ?? "";
     note = noteOf(resolved);
