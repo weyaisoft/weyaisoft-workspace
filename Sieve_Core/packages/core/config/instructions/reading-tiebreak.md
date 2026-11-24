@@ -11,10 +11,11 @@ Each candidate has an id:
 - U1, U2 …: an item on record whose status the readers disagreed on, with its status now and the statuses it can take.
   Answer the status it is to have now after what was said, or "unchanged" when what was said doesn't change it.
 
-Readers often file the same thing in their own words, quoting different lines of the same segment. When an item states
-the same thing as an earlier item in the same bucket (the same fact, decision, task or problem, not merely the same
-topic), say so under "same": the later id and the earlier one ("I3": "I1"). Still answer every candidate in "answers".
-Leave "same" empty when no two items are the same thing.
+Readers often file the same thing in their own words, quoting different lines of the same segment, and sometimes in
+different buckets (one as a fact, another as a problem or a decision). When an item states the same thing as an earlier
+item, in any bucket (the same fact, decision, task or problem, not merely the same topic), say so under "same": the
+later id and the earlier one ("I3": "I1"). Still answer every candidate in "answers", each in its own bucket: file the
+one whose bucket is right, and leave out the other. Leave "same" empty when no two items are the same thing.
 
 You are not filing now: the readers' reply format below does not apply to you. Reply with one JSON object and nothing
 else, with an answer for every candidate:

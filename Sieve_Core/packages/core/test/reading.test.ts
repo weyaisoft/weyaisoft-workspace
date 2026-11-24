@@ -594,16 +594,41 @@ describe("the tie-break reading on disputed items", () => {
     expect(log().readings).toMatchObject({ items: 2, agreed: 0 });
   });
 
-  it("joins a disputed item to another only when they are in the same bucket and from different readings; otherwise each is decided on its own", async () => {
+  it("joins a disputed item to another only when they are from different readings; two items of one reading are decided on their own", async () => {
     const words = "Measured on the same 8 real turns as before. Unsure items going into the brief: 15 before, 6 after, wall time 94 s to 133 s.";
     said(["owner", words]);
     const [a, b] = sameFact(words);
-    const asDecision = { ...b!, bucket: "decisions", status: "current" };
-    // I1 and I2 both from the first reading; I3 in another bucket. Neither join is made.
-    await stop(proxy(read([a!, b!]), read([asDecision]), JSON.stringify({ answers: { I1: "assumption", I2: "leave out", I3: "leave out" }, same: { I2: "I1", I3: "I1" } })));
+    // I1 and I2 both from the first reading: no join.
+    await stop(proxy(read([a!, b!]), read([]), JSON.stringify({ answers: { I1: "assumption", I2: "leave out" }, same: { I2: "I1" } })));
     expect(bucket("knowledge_facts").map((f: { text: string }) => f.text)).toEqual([a!.text]);
-    expect(bucket("decisions")).toEqual([]);
-    expect(log().readings.tiebreak).toMatchObject({ joined: 0, settled: 3, filed: 1, left_out: 2 });
+    expect(log().readings.tiebreak).toMatchObject({ joined: 0, settled: 2, filed: 1, left_out: 1 });
+  });
+
+  // Found live (2026-11-24, the pass after #476): two things each filed once as a fact by one reading and once as a
+  // problem by the other, both filed twice; and on the first live tie-break, one fact and decision. The same thing in
+  // two buckets is one item too: each vote is a bucket and a status, and two of three decide both.
+  it("joins the same thing filed in two buckets, and files it once, in the bucket and with the status two of three give", async () => {
+    const words = "Measured on the same 8 real turns as before. Unsure items going into the brief: 15 before, 6 after, wall time 94 s to 133 s.";
+    said(["owner", words]);
+    const [a, b] = sameFact(words);
+    const asProblem = { ...b!, bucket: "problems_corrections", status: "" };
+    await stop(proxy(read([a!]), read([asProblem]), JSON.stringify({ answers: { I1: "assumption", I2: "file" }, same: { I2: "I1" } })));
+    expect(bucket("knowledge_facts").map((f: { text: string; unsure?: string }) => [f.text, f.unsure])).toEqual([[a!.text, undefined]]);
+    expect(bucket("problems_corrections")).toEqual([]);
+    const t = log().readings.tiebreak;
+    expect(t).toMatchObject({ joined: 1, filed: 1, still_split: 0 });
+    expect(t.decided[0]).toMatchObject({ id: "I1", joined: ["I2"], decision: "filed as assumption", votes: ["assumption", "problems_corrections", "assumption"] });
+  });
+
+  it("files the joined item in the other reading's bucket when the tie-break reading files only that one", async () => {
+    const words = "Measured on the same 8 real turns as before. Unsure items going into the brief: 15 before, 6 after, wall time 94 s to 133 s.";
+    said(["owner", words]);
+    const [a, b] = sameFact(words);
+    const asProblem = { ...b!, bucket: "problems_corrections", status: "" };
+    await stop(proxy(read([a!]), read([asProblem]), JSON.stringify({ answers: { I1: "leave out", I2: "file" }, same: { I2: "I1" } })));
+    expect(bucket("knowledge_facts")).toEqual([]);
+    expect(bucket("problems_corrections").map((p: { text: string; unsure?: string }) => [p.text, p.unsure])).toEqual([[b!.text, undefined]]);
+    expect(log().readings.tiebreak.decided[0]).toMatchObject({ decision: "filed in problems_corrections", votes: ["assumption", "problems_corrections", "problems_corrections"] });
   });
 
   it("keeps what is still split filed and unsure, out of the brief and in the records the app reads", async () => {

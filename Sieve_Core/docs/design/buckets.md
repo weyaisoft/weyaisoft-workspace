@@ -253,14 +253,19 @@ disagreements." It refines the reading twice above without replacing it.
   tie-break reading said.
 - **The same thing in other words.** Readings are put together by their words (the same bucket and segment, and quotes
   or lines that overlap), so one thing each reading filed in its own words from different lines of a message stays
-  two items, each "filed by 1 of 2". The tie-break reading also names, under `same`, each disputed item that states the
-  same thing as an earlier one in the same bucket; when the two are from different readings, the later one is joined
-  to the earlier before the vote (each reading votes once on the one item) and logged as `joined to I<n>`. A join it
-  names within one reading, or across buckets, is not made. Found on the first live tie-break (2026-11-24): one fact
-  each reading filed from a different line of the agent's report was filed twice. Replayed with the real model on
-  that pass (scratch `tie-same/replay.mjs`): before, the second copy was filed in 2 of 3 runs; after, joined in 5 of 5,
-  and the related facts of the same message were never joined. Not handled: the same thing filed in two buckets (a
-  fact by one reading, a decision by the other), still decided as two items.
+  two items, each "filed by 1 of 2", and so does one thing a reading files as a fact and the other as a problem or a
+  decision. The tie-break reading also names, under `same`, each disputed item that states the same thing as an
+  earlier one, in any bucket; when the two are from different readings, the later one is joined to the earlier before
+  the vote and logged as `joined to I<n>`. A join it names within one reading is not made. Each vote is then a bucket
+  and a status: each reading's own, and the tie-break reading's answer for the item, or, where it left that one out,
+  for the first joined item it files. Two of three decide both, and the item is filed once, in that bucket, in the
+  words of the first reading that gave it (logged as `filed in <bucket>` when that is not the first item's bucket).
+  Found on the first live tie-breaks (2026-11-24): one fact each reading filed from a different line of the agent's
+  report was filed twice; and on the next pass, two things each filed once as a fact and once as a problem, both in
+  both buckets. Replayed with the real model on those two passes, 5 runs each (the logged readings scripted, the
+  tie-break call live; scratch `tie-same/replay2.mjs`): before, a thing was filed twice in 2 of 10 runs (and in the
+  live passes themselves, 3 times); after, in none, every pair the readings filed in other words or other buckets
+  joined, and the related but different facts of the same messages never joined.
 - **The brief** leaves out every item still marked unsure, and so does compaction repair, which keeps to the brief's
   items (`brief.ts::live`). The app and the bucket files keep them, shown as unsure. Items marked unsure before the
   tie-break existed are left out of the brief too.
