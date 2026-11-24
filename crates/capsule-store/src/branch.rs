@@ -463,7 +463,10 @@ pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&
     let mut values = vec![];
     for (address, (capsule, setting)) in &touched.values {
         let (b, a) = (before.get(address), after.get(address));
-        let Some(change) = change_of(b.map(|d| &d["value"]), a.map(|d| &d["value"])) else { continue };
+        // Compared whole but for when and by whom it was written, so an override switched on or off, or a value's secret
+        // flag, is listed though its value stays the same.
+        let written = |d: &Value| { let mut d = d.clone(); for k in ["revision", "changed_ms", "changed_by"] { d.as_object_mut().map(|o| o.remove(k)); } d };
+        let Some(change) = change_of(b.map(written).as_ref(), a.map(written).as_ref()) else { continue };
         let held = a.or(b).unwrap();
         let secret = hidden.contains(setting) || held["secret"] == true || secret_capsule(capsule);
         values.push(json!({"capsule": capsule, "title": named(capsule), "setting": setting, "scope": held["scope"], "change": change,

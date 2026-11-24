@@ -447,3 +447,19 @@ fn types_state_and_lasting_values_are_listed_and_a_secret_capsules_state_is_hidd
     let diff = branch_diff(&store, id, "en-GB", Some("owner")).unwrap();
     assert_eq!((diff["withheld"].clone(), diff["lasting"][0]["scope"].clone(), diff["lasting"][0]["value"].clone()), (json!([]), json!("world"), json!(true)));
 }
+
+/// An override switched on (or off) on a branch, its value unchanged, is listed: Promote applies the switch.
+#[test]
+fn an_override_switched_on_a_branch_is_in_its_diff() {
+    let mut store = loaded();
+    let width = |enabled: bool, revision: u64| json!({"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width",
+        "scope":"override","value":1234,"enabled":enabled,"revision":revision,"changed_ms":SAVED_MS,"changed_by":"mia"});
+    let base = store.metadata.revision;
+    apply_change_set(&mut store, "prior", &at(&carrying(&mia(), json!({"set":[{"value":width(false, 1),"replaces_revision":null}]})), base), &mut NoMeter).unwrap();
+    let id = branch_open(&mut store, &agent()).unwrap();
+    let at_branch = branch_at(&store, id);
+    branch_apply(&mut store, id, "change", &at(&carrying(&agent(), json!({"set":[{"value":width(true, 2),"replaces_revision":1}]})), at_branch), &mut NoMeter).unwrap();
+    let diff = branch_diff(&store, id, "en-GB", Some("owner")).unwrap();
+    assert_eq!(diff["values"].as_array().unwrap().iter().map(|v| (v["setting"].clone(), v["scope"].clone(), v["change"].clone())).collect::<Vec<_>>(),
+        [(json!("layout.width"), json!("override"), json!("changed"))], "{diff}");
+}
