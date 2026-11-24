@@ -1,0 +1,3 @@
+# Bin scripts keep LF on every PC: npm install rewrites a bin script's first line to LF, so a CRLF checkout comes out
+# mixed and shows as changed after every install (packages/core/test/lockfile.test.ts checks each package's bins).
+packages/core/launch.js text eol=lf
