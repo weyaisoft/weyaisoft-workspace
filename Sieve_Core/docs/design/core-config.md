@@ -485,6 +485,10 @@ took lines out covers none and stays with the unit. A link made before lines wer
 lines on record and is shown as before. A pull's lines (a change marked `pull`) were written by the commits it brought
 in, so they are no one's, like a step outside any recorded call; in such a step a line taken out in one place and put
 back word for word in another (a function moved into a new file, a block moved down) keeps the change that wrote it.
+In such a step a line also takes the change another checkout's map says wrote the same text in the same file: a
+worktree's work merged or pulled into the main checkout keeps its recorded changes' lines (found live 2026-11-24: they
+had all read "replaced outside recorded sessions"). A fold reads the other checkouts' maps only when commits came in
+outside a recorded call (HEAD isn't the commit the map knows); reading them all took about 210 ms here.
 A recorded change still owns every line it puts in.
 
 *Before an edit* (`parts/atlas.ts`, which brings SemAtlas's answers together with the change record and the buckets):
