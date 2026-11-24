@@ -9,7 +9,10 @@
 //   call, so a request refused or expired elsewhere calls nothing and a second approval of it is refused. A secret's
 //   value is unwrapped from the operating system's key store (the vault) only now, and only when the secret capsule the
 //   request names lets this effect use it and names the approving person among its users; the value kept for the
-//   capsule's revision now is used, so a call made before a rotation uses the new value, the old being gone. The call follows no redirect
+//   capsule's revision now is used, so a call made before a rotation uses the new value, the old being gone. An edit that
+//   isn't a rotation (its title or description; issue 1035) raises the capsule's revision but keeps the value: the vault
+//   keeps one value per capsule, handle, users and effects, so one kept for an earlier revision is still the latest typed
+//   for it. An edit to its users or effects reaches no value, and it is typed again. The call follows no redirect
 //   (a 3xx is the answer), so no header, the secret's least of all, goes to an address nobody approved. Any copy of the
 //   secret's value in the answer or in a failure's reason is withheld (WITHHELD) before anything leaves here. A call
 //   that can't be made settles the request failed with its reason. Each use of a secret is recorded (the use log): when,
@@ -86,11 +89,19 @@ async function vaultKey(capsule: string, handle: string, users: Json[], effects:
   return `${handle}@${Array.from(digest, b => b.toString(16).padStart(2, '0')).join('')}`
 }
 const mayUse = (secret: SecretCapsule, profile: string) => secret.users.some(u => u.kind === 'person' && u.id === profile)
+// The revision the vault's value was kept for, when it is the value for the capsule now: one kept for an earlier revision
+// still is (an edit that isn't a rotation, issue 1035); one kept for the next (a rotation not yet saved) isn't yet.
+async function keptFor(vault: Vault, secret: SecretCapsule): Promise<number | null> {
+  const kept = await vault.has(secret.key)
+  return typeof kept === 'number' && kept <= secret.revision ? kept : null
+}
 
-/** Which revision of a secret has a value kept, and the secret capsule's own revision now. */
+/** Which revision of a secret has a value kept, and the secret capsule's own revision now. A value kept for an earlier
+ * revision that is still the value now (issue 1035) is said as the revision now, so the page asks for none. */
 export async function secretState(options: Options, profile: string, capsule: string) {
   const secret = await secretOf(options.store, capsule)
-  return { capsule, revision: secret.revision, set: await options.vault.has(secret.key), may_use: mayUse(secret, profile) }
+  const set = await keptFor(options.vault, secret) !== null ? secret.revision : await options.vault.has(secret.key)
+  return { capsule, revision: secret.revision, set, may_use: mayUse(secret, profile) }
 }
 
 /** Keeps a value for a secret, for its revision now or (a rotation) the next. Gives the revision it was kept for. */
@@ -119,7 +130,7 @@ export async function call(options: Options, profile: string, id: number, grant?
   let url: URL
   try { url = new URL(address) } catch { url = new URL('invalid:') }
   // The value, unwrapped only once everything else is checked, and only for this call.
-  let value: string | undefined, secret: SecretCapsule | undefined, revision: number | undefined
+  let value: string | undefined, secret: SecretCapsule | undefined, revision: number | undefined, kept: number | null = null
   if (request.effect === 'call_web_with_secret') {
     revision = request.ports.secret?.secret?.revision
     secret = await secretOf(store, request.ports.secret?.secret?.capsule)
@@ -129,7 +140,8 @@ export async function call(options: Options, profile: string, id: number, grant?
     if (typeof revision !== 'number' || revision > secret.revision)
       throw new Refused(`The call names ${secret.title} at revision ${revision}, but it is at ${secret.revision} now.`)
     revision = secret.revision
-    if (await vault.has(secret.key) !== revision) throw new Refused(`${secret.title} has no value for revision ${revision} yet; set one first.`)
+    kept = await keptFor(vault, secret)
+    if (kept === null) throw new Refused(`${secret.title} has no value for revision ${revision} yet; set one first.`)
   }
   const fail = async (reason: string) => {
     const said = withhold(reason, value) || 'the call failed'
@@ -144,7 +156,7 @@ export async function call(options: Options, profile: string, id: number, grant?
   try {
     for (const p of pairs(headers)) sent.append(p.name, p.value)
     if (secret) {
-      value = await vault.get(secret.key, revision!)
+      value = await vault.get(secret.key, kept!)
       if (value === undefined) return fail(`${secret.title} has no value for revision ${revision}.`)
       sent.set(request.ports.secret_header, value)
     }
