@@ -988,6 +988,10 @@ describe("reading the transcript", () => {
         JSON.stringify({ machines: { box: { hostname: "BOX" } }, proxies: { box: { machine: "box", url: "http://127.0.0.1:8317", key: null } }, providers: { anthropic: { models: { a: {} } } }, roles: { batch: { model: "a", effort: null, fallbacks: [] } } }),
       );
       writeFileSync(join(proj, ".sieve", "config", "hooks.json"), JSON.stringify({ parts: { Stop: ["reading"] } }));
+      // These tests count model calls to tell whether text was read. Since the reading pass reads each piece twice by
+      // default (S59, 2026-11-24), one read is two calls; one reading is set here so a call still means a read. Only
+      // the setup changed; the assertions are as they were.
+      writeFileSync(join(proj, ".sieve", "config", "settings.json"), JSON.stringify({ reading: { runs: 1 } }));
     });
     afterEach(() => rmSync(proj, { recursive: true, force: true }));
     const add = (uuid: string, who: "owner" | "agent", text: string) =>

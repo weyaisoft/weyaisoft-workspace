@@ -29,7 +29,7 @@ One folder, `packages/core/config/`, shipped with the package:
 
 | File | What it holds |
 |---|---|
-| `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
+| `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills, how many times the reading pass reads each piece (`reading.runs`, 2; `buckets.md`) (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
 | `buckets.json` | the ten buckets: name, what each holds, its reader's instructions file, what the brief shows from it, which hook moments use it |
 | `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what a check does (stop or warn), on/off, and its test examples |
 | `hooks.json` | the four moments: which Claude Code events and which parts run, in what order; Claude Code's own time limits, with where each is documented (the core asks only for SessionEnd's 60 s; a layer may set `timeout_seconds`). What the end-of-turn parts say when they run inside SessionEnd (a headless `claude -p` run), whose output Claude Code discards, is kept in the state folder's `undelivered.json` and shown to the owner (a system message), and passed to the agent to repeat, at the next message or session start; only then is it taken off |

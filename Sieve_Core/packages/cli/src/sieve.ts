@@ -22,6 +22,7 @@ import {
   faultPaths,
   faultsLine,
   knownFaults,
+  readingLine,
   homeProject,
   loadMap,
   otherCopies,
@@ -176,6 +177,8 @@ function check(project: string, env: NodeJS.ProcessEnv, print: Print): number {
   }
   // The known-faults count (owner, 2026-11-23, item 4), where the repo names paths: listed, not failed.
   if (result.faults) print(`- Known faults: ${faultsLine(result.faults)}`);
+  // How often the reading pass's readings disagreed (S59): listed, not failed.
+  if (result.reading) print(`- Reading pass: ${readingLine(result.reading)}`);
   const layers = `layers: ${result.layers.join(", ")}`;
   if (!result.problems.length) {
     print(`sieve check: every file is valid (${layers}).`);

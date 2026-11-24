@@ -46,6 +46,17 @@ describe("views", () => {
     expect(onSettled).toHaveBeenCalledWith(true);
   });
 
+  // S59: an item not every reading of the reading pass filed is shown as unsure, with why; a sure one isn't.
+  it("Buckets marks an unsure item as unsure, with why, and leaves a sure one unmarked", () => {
+    const item = (id: string, text: string, unsure?: string): Item => ({ id, text, status: "outstanding", settled: false, source: { session: "S1", role: "owner", at: "t" }, ...(unsure ? { unsure } : {}) });
+    const buckets: BucketView[] = [
+      { key: "commitments_tasks", number: 5, name: "Commitments & Tasks", contains: "work", statuses: ["outstanding"], items: [item("c-1", "Add a /health endpoint", "filed by 1 of 2 readings"), item("c-2", "Log cache misses")], settledCount: 0 },
+    ];
+    render(<BucketsView buckets={buckets} settled={false} onSettled={vi.fn()} />);
+    expect(screen.getAllByText("unsure")).toHaveLength(1);
+    expect(screen.getByText("unsure: filed by 1 of 2 readings")).toBeTruthy();
+  });
+
   it("Rules switches a rule by id", () => {
     const onToggle = vi.fn();
     const data: RulesResponse = {

@@ -234,7 +234,7 @@ const PARTS: Record<string, Part> = {
         host: ctx.host,
         post: ctx.post,
       });
-      if (result.call) ctx.calls.push(result.call);
+      ctx.calls.push(...result.calls);
     },
   },
   // The on-stop check: changes made while a read-back waited, and promised work left outstanding. It reports only.

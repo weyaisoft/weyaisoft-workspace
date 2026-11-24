@@ -87,8 +87,17 @@ export interface BucketItem {
    * and when they were said.
    */
   source: { session: string; role: string; at: string; message?: string; said_at?: string };
-  /** Each status it had; `by`: who wrote the words that changed it (2026-11-23); `said_at`: when those words were written. */
-  history: { at: string; status: string; session: string; quote?: string; by?: Author; said_at?: string }[];
+  /**
+   * Each status it had; `by`: who wrote the words that changed it (2026-11-23); `said_at`: when those words were
+   * written; `unsure`: not every reading of the pass made this change (S59).
+   */
+  history: { at: string; status: string; session: string; quote?: string; by?: Author; said_at?: string; unsure?: boolean }[];
+  /**
+   * Why it is unsure (S59): the reading pass reads each piece more than once (settings reading.runs), and not every
+   * reading filed it ("filed by 1 of 2 readings"), the readings gave it different statuses, or its last status change
+   * was made by only some of them. Shown so in the brief and the app.
+   */
+  unsure?: string;
   /**
    * The confirmed read-back items it carries out, by their lasting ids (readback.itemId). `how`: "words" (its words are
    * that item's), "reader" (the reading pass named the item, shown the session's approved items), "confirmation" (filed
@@ -97,7 +106,10 @@ export interface BucketItem {
   readback_items?: { id: string; readback_at: string; number: number; how?: string }[];
   /** Earlier items an extension says it may be the same as ("reading.filed"): a guess, labelled with who said it. */
   related?: { id: string; why: string; by: string }[];
-  /** A goal: the earlier goals it makes more specific (the reading pass named them). */
+  /**
+   * A goal: the earlier goals it makes more specific, named by the reading pass, or, when the reader named none, by the
+   * judge Sieve asks itself (refinesCheck; S73).
+   */
   refines?: string[];
   /** A question: the decisions or facts filed from the words that answered it (docs/design/buckets.md). */
   answered_by?: string[];
@@ -288,10 +300,92 @@ function parseJson(text: string): { items?: unknown[]; updates?: unknown[]; curr
 }
 
 export interface ReadResult {
+  /** The first reading's call (the one that answered, else the first tried). */
   call: RoleResult | null;
+  /** Every model call the pass made: each reading's, and the refines check's. */
+  calls: RoleResult[];
   filed: number;
   updated: number;
   dropped: number;
+}
+
+/** How many times the reading pass reads each piece (settings reading.runs; 2 by default, 1 switches the second off). */
+export function readingRuns(config: Config): number {
+  const runs = config.settings.reading?.runs;
+  return Number.isInteger(runs) && runs! >= 1 ? runs! : 2;
+}
+
+/** What a reading of the pass filed, as the reading log keeps a disagreement. */
+type Told = { bucket?: string; text?: string; status?: string; source?: string; quote?: string; id?: string; why: string; /** Which readings made it, from 1. */ by?: number[] };
+
+/**
+ * The refines check (S73): for goals this pass filed with no "refines" from the reader, Sieve itself asks the judge, in
+ * one call, whether each makes a goal on record (or one filed before it in this pass) more specific, and links what it
+ * names. It doesn't rest on the reader remembering to name the link. When no model answers, the patterns
+ * (reading.refines_specific, reading.plain_word) keep a possible link as a guess (related, by the patterns), never as a
+ * link, and the call's announcements say so.
+ */
+async function refinesCheck(
+  config: Config,
+  fresh: BucketItem[],
+  earlier: BucketItem[],
+  options: Omit<CallOptions, "system" | "user" | "maxTokens" | "accept">,
+): Promise<RoleResult | null> {
+  // Each new goal's candidates: the live goals on record, and the new goals filed before it.
+  const candidates = (i: number) => [...earlier, ...fresh.slice(0, i)];
+  const asked = fresh.map((g, i) => ({ g, i })).filter(({ i }) => candidates(i).length);
+  if (!asked.length) return null;
+  const record = [...earlier, ...fresh.slice(0, -1)];
+  const ids = new Set(record.map((g) => g.id));
+  const user = [
+    "Goals on record:",
+    ...record.map((g) => `${g.id}: ${g.text}`),
+    "",
+    "New goals:",
+    ...asked.map(({ g }, n) => `${n + 1}: ${g.text} (from the words: "${g.quote ?? g.text}")`),
+  ].join("\n");
+  const parse = (text: string): Map<number, string[]> | null => {
+    const out = new Map<number, string[]>();
+    const lines = text.trim().split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length === 1 && /^none\.?$/i.test(lines[0]!)) return out;
+    for (const line of lines) {
+      const m = /^(\d+)\s*[:.)-]\s*(.+)$/.exec(line);
+      if (!m || Number(m[1]) < 1 || Number(m[1]) > asked.length) return null;
+      const rest = m[2]!.trim();
+      out.set(Number(m[1]), /^none\.?$/i.test(rest) ? [] : rest.split(/[\s,;]+/).map((x) => x.toLowerCase().replace(/[^a-z0-9-]/g, "")).filter((x) => ids.has(x)));
+    }
+    return out;
+  };
+  const call = await callRole(config, "judge", { ...options, system: config.instructions("judge-refines"), user, accept: (t) => parse(t) !== null });
+  const named = call.text ? parse(call.text) : null;
+  if (named) {
+    asked.forEach(({ g, i }, n) => {
+      const allowed = new Set(candidates(i).map((c) => c.id));
+      const links = [...new Set(named.get(n + 1) ?? [])].filter((id) => allowed.has(id));
+      if (links.length) g.refines = links;
+    });
+    return call;
+  }
+  // No model answered: a guess from the words, labelled, never a link.
+  const specific = pattern(config, "reading.refines_specific");
+  const plain = pattern(config, "reading.plain_word");
+  const aim = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}_/.-]*/gu) ?? []).map((w) => w.replace(/[./-]+$/, "")).filter((w) => w.length > 2 && !/^\d+$/.test(w) && !plain.test(w)));
+  const stem = (w: string) => w.replace(/(?:es|s)$/, "");
+  let guessed = 0;
+  for (const { g, i } of asked) {
+    if (!specific.test(g.text)) continue;
+    const mine = new Set([...aim(g.text)].map(stem));
+    for (const c of candidates(i)) {
+      const shared = [...aim(c.text)].map(stem).filter((w) => mine.has(w));
+      if (!shared.length || specific.test(c.text)) continue;
+      g.related = [...(g.related ?? []), { id: c.id, why: `may make it more specific (no model answered; the word patterns' guess from the shared word "${shared[0]}" and the measure this goal states)`, by: "patterns" }];
+      guessed++;
+    }
+  }
+  call.announcements.push(
+    `Sieve (refines check): no model answered whether the goals just filed make earlier goals more specific; the word patterns ${guessed ? `kept ${guessed} possible ${guessed === 1 ? "link" : "links"} as a guess (related, not a link)` : "found no possible link"}.`,
+  );
+  return call;
 }
 
 /** Stop: one reading pass over what is new in the transcript. */
@@ -320,12 +414,32 @@ export async function readingPass(
   if (!segments.length) {
     save(join(folder, "reading.json"), { offset: next });
     if (read.unrecognised) log({ filed: 0, updated: 0, dropped: 0, model: null });
-    return { call: null, filed: 0, updated: 0, dropped: 0 };
+    return { call: null, calls: [], filed: 0, updated: 0, dropped: 0 };
   }
   const prompt = readingPrompt(config, root, segments, folder);
-  const call = await callRole(config, "batch", { ...options, ...prompt, accept: (t) => parseJson(t) !== null });
-  if (!call.text) return { call, filed: 0, updated: 0, dropped: 0 };
-  const answer = parseJson(call.text)!;
+  // Each piece is read `runs` times, in parallel (S59: a reader's answers vary across runs, and nothing reported it).
+  const runs = readingRuns(config);
+  const began = Date.now();
+  const calls = await Promise.all(Array.from({ length: runs }, () => callRole(config, "batch", { ...options, ...prompt, accept: (t) => parseJson(t) !== null })));
+  const wall = Date.now() - began;
+  const answeredCalls = calls.filter((c) => c.text);
+  const call = answeredCalls[0] ?? calls[0]!;
+  if (!answeredCalls.length) {
+    // Every reading failed: the same text is read next time. One announcement for the same failure, not one per reading.
+    const said = new Set<string>();
+    for (const c of calls) {
+      c.announcements = c.announcements.filter((a) => !said.has(a));
+      for (const a of c.announcements) said.add(a);
+    }
+    return { call, calls, filed: 0, updated: 0, dropped: 0 };
+  }
+  // Some readings failed: what is filed rests on those that answered, which the owner is told.
+  for (const c of calls.filter((x) => !x.text)) {
+    const why = c.attempts.at(-1)?.reason ?? "no model answered";
+    const n = answeredCalls.length;
+    c.announcements = [`Sieve (reading pass): ${runs - n} of ${runs} readings failed (${why}); what was said is filed from the ${n === 1 ? "one reading that answered, unchecked against another" : `${n} readings that answered`}.`];
+  }
+  const answers = answeredCalls.map((c) => parseJson(c.text!)!);
   const bySegment = new Map(segments.map((s) => [s.key, s]));
   const changed = new Map<string, BucketItem[]>();
   const items = (key: string) => {
@@ -431,10 +545,124 @@ export async function readingPass(
     const y = words(b);
     return x.length > 2 && y.length > 2 && (x.includes(y) || y.includes(x));
   };
+  /**
+   * The readings put together (S59). An item is the same in two readings when it is in the same bucket, filed from the
+   * same segment, and its words there overlap the other's (or its line holds the other's): what every reading files is
+   * filed once, as the first reading has it; what only some file is filed too, marked unsure; so is one the readings
+   * give different statuses. Within one reading nothing is joined here (two items from one message stay two). An item
+   * a reading files that couldn't be filed anyway (no such bucket, its words not in its segment) is that reading's
+   * dropped, as before; only the first reading's count in the pass's dropped.
+   */
+  type RawItem = { bucket?: string; text?: string; status?: string; reason?: string; who?: string; source?: string; quote?: string; delegated_by?: unknown; carries?: unknown; refines?: unknown };
+  type RawUpdate = { id?: string; status?: string; source?: string; quote?: string; carries?: unknown };
+  const fileable = (it: RawItem): Segment | null => {
+    const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
+    const named = bySegment.get(String(it.source ?? ""));
+    const segment = named?.role === "tool" ? undefined : named;
+    const status = it.status ?? "";
+    const statusOk = def ? (def.statuses.length ? def.statuses.includes(status) : status === "") : false;
+    return def && statusOk && typeof it.text === "string" && it.text.trim() && found(it.quote, segment) ? segment! : null;
+  };
+  const span = (quote: string, s: Segment): [number, number] => {
+    const q = norm(quote).replace(/^["']|["']$/g, "");
+    const at = norm(s.text).indexOf(q);
+    return [at, at + q.length];
+  };
+  const n = answers.length;
+  interface Cluster { raw: RawItem; spans: [number, number][]; texts: string[]; readings: Set<number>; statuses: Set<string> }
+  const clusters: Cluster[] = [];
+  const mergedItems: { raw: RawItem; cluster?: Cluster }[] = [];
+  const readingDropped: number[] = [];
+  answers.forEach((a, k) => {
+    let bad = 0;
+    for (const raw of (a.items ?? []) as RawItem[]) {
+      const segment = raw && typeof raw === "object" ? fileable(raw) : null;
+      if (!segment) {
+        bad++;
+        if (k === 0) mergedItems.push({ raw });
+        continue;
+      }
+      const sp = span(raw.quote!, segment);
+      const same = (c: Cluster) => c.raw.bucket === raw.bucket && c.raw.source === raw.source && !c.readings.has(k);
+      const near = (c: Cluster) => c.spans.some(([s, e]) => s < sp[1] && sp[0] < e) || c.texts.some((t) => overlaps(t, raw.text!));
+      // The same status first, so "keep REST" and "not GraphQL" from one message each find their own.
+      const match = clusters.find((c) => same(c) && near(c) && c.statuses.has(String(raw.status ?? ""))) ?? clusters.find((c) => same(c) && near(c));
+      if (match) {
+        match.spans.push(sp);
+        match.texts.push(raw.text!);
+        match.readings.add(k);
+        match.statuses.add(String(raw.status ?? ""));
+        continue;
+      }
+      const cluster: Cluster = { raw, spans: [sp], texts: [raw.text!], readings: new Set([k]), statuses: new Set([String(raw.status ?? "")]) };
+      clusters.push(cluster);
+      mergedItems.push({ raw, cluster });
+    }
+    readingDropped.push(bad);
+  });
+  const unsureItem = new Map<RawItem, string>();
+  const disagreed: Told[] = [];
+  for (const c of clusters) {
+    const why =
+      c.readings.size < n ? `filed by ${c.readings.size} of ${n} readings` : c.statuses.size > 1 ? `the ${n} readings gave it different statuses (${[...c.statuses].join(", ")})` : "";
+    if (!why) continue;
+    unsureItem.set(c.raw, why);
+    disagreed.push({ bucket: c.raw.bucket, text: c.raw.text, status: c.raw.status, source: c.raw.source, quote: c.raw.quote, why, by: [...c.readings].map((k) => k + 1) });
+  }
+  // Updates: the same when they set the same item to the same status. One only some readings make is still applied,
+  // marked unsure; one setting an item the first reading also sets, to another status, is left out and logged.
+  const updateKey = (u: RawUpdate) => `${resolveId(u.id)?.id ?? String(u.id ?? "")}\n${String(u.status ?? "")}`;
+  const updateOk = (u: RawUpdate) => {
+    const from = bySegment.get(String(u.source ?? ""));
+    return !!resolveId(u.id) && !!from && from.role !== "tool" && found(u.quote, from);
+  };
+  const updateClusters = new Map<string, { raw: RawUpdate; readings: Set<number> }>();
+  const mergedUpdates: RawUpdate[] = [];
+  const firstTargets = new Set<string>();
+  const unsureUpdate = new Map<RawUpdate, string>();
+  answers.forEach((a, k) => {
+    for (const raw of (a.updates ?? []) as RawUpdate[]) {
+      if (!raw || typeof raw !== "object") {
+        if (k === 0) mergedUpdates.push(raw);
+        continue;
+      }
+      const key = updateKey(raw);
+      if (!updateOk(raw)) {
+        if (k === 0) mergedUpdates.push(raw);
+        continue;
+      }
+      const seen = updateClusters.get(key);
+      if (seen) {
+        seen.readings.add(k);
+        continue;
+      }
+      const target = resolveId(raw.id)!.id;
+      if (k > 0 && firstTargets.has(target)) {
+        disagreed.push({ id: target, status: raw.status, source: raw.source, quote: raw.quote, why: `reading ${k + 1} set it to ${String(raw.status)}; the first reading set it otherwise, and its change was applied` });
+        continue;
+      }
+      if (k === 0) firstTargets.add(target);
+      updateClusters.set(key, { raw, readings: new Set([k]) });
+      mergedUpdates.push(raw);
+    }
+  });
+  const otherStatus = new Set(disagreed.map((d) => d.id));
+  for (const u of updateClusters.values()) {
+    if (u.readings.size >= n) continue;
+    const why = `${u.readings.size} of ${n} readings changed its status to ${String(u.raw.status)}`;
+    unsureUpdate.set(u.raw, why);
+    // One disagreement is logged once: where another reading set the item otherwise, that line says it.
+    if (!otherStatus.has(resolveId(u.raw.id)?.id)) disagreed.push({ id: resolveId(u.raw.id)?.id, status: u.raw.status, source: u.raw.source, quote: u.raw.quote, why, by: [...u.readings].map((k) => k + 1) });
+  }
+  // A first-reading update whose item another reading set to another status: unsure, saying so (in place of "1 of 2").
+  for (const d of disagreed.filter((x) => x.why.startsWith("reading "))) {
+    const first = mergedUpdates.find((u) => u && typeof u === "object" && resolveId(u.id)?.id === d.id);
+    if (first) unsureUpdate.set(first, `the readings set it to different statuses (${String(first.status)} applied, ${String(d.status)} in another)`);
+  }
   // The new items of this pass, each with the segment it was filed from.
   const filedFrom = new Map<string, string>();
-  for (const raw of answer.items ?? []) {
-    const it = raw as { bucket?: string; text?: string; status?: string; reason?: string; who?: string; source?: string; quote?: string; delegated_by?: unknown; carries?: unknown; refines?: unknown };
+  for (const { raw } of mergedItems) {
+    const it = (raw && typeof raw === "object" ? raw : {}) as RawItem;
     const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
     const named = bySegment.get(String(it.source ?? ""));
     // A tool's output is evidence, never anyone's words: nothing is filed as said by it.
@@ -485,6 +713,7 @@ export async function readingPass(
       history: [{ at: now, status, session, quote: it.quote! }],
       ...readbackTies(it.quote!, segment!, it.carries),
       ...(refines.length ? { refines } : {}),
+      ...(unsureItem.has(raw) ? { unsure: unsureItem.get(raw)! } : {}),
     });
     filedFrom.set(id, String(it.source));
     filed++;
@@ -495,7 +724,7 @@ export async function readingPass(
     const at = segments.findIndex((s) => s.key === String((u as { source?: unknown })?.source ?? ""));
     return at < 0 ? segments.length : at;
   };
-  const updates = (answer.updates ?? []).map((u, i) => ({ u, i })).sort((a, b) => order(a.u) - order(b.u) || a.i - b.i).map((x) => x.u);
+  const updates = mergedUpdates.map((u, i) => ({ u, i })).sort((a, b) => order(a.u) - order(b.u) || a.i - b.i).map((x) => x.u);
   for (const raw of updates) {
     const up = raw as { id?: string; status?: string; source?: string; quote?: string; carries?: unknown };
     const target = resolveId(up.id);
@@ -538,7 +767,11 @@ export async function readingPass(
     if (!sameStatus) {
       item.status = String(up.status);
       const said = saidAt(from, up.quote!);
-      item.history.push({ at: now, status: item.status, session, quote: up.quote!, by, ...(said ? { said_at: said } : {}) });
+      const doubt = unsureUpdate.get(raw as RawUpdate);
+      item.history.push({ at: now, status: item.status, session, quote: up.quote!, by, ...(said ? { said_at: said } : {}), ...(doubt ? { unsure: true } : {}) });
+      // Its last change is what the brief shows: unsure when only some readings made it, and no longer so when all did.
+      if (doubt) item.unsure = `its change to ${item.status}: ${doubt}`;
+      else if (item.unsure?.startsWith("its change to ")) delete item.unsure;
     }
     // An answered question links to the decisions and facts this pass filed from the words that answered it (S95, S98).
     if (bucket === "questions" && item.status === "answered") {
@@ -547,6 +780,12 @@ export async function readingPass(
     }
     updated++;
   }
+  // Goals filed with no link named by the reader: Sieve asks the judge itself whether each refines a live goal (S73).
+  const goals = items("goals_requirements");
+  const freshGoals = goals.filter((g) => filedFrom.has(g.id) && g.status === "current" && !g.refines?.length);
+  const refinesCall = freshGoals.length
+    ? await refinesCheck(config, freshGoals, goals.filter((g) => !filedFrom.has(g.id) && g.status !== "dropped"), options)
+    : null;
   // The extensions answering "reading.filed" say which earlier items a new one may be the same as: kept as a labelled
   // guess on the item (never a replacement), and only between items that exist. One that fails changes nothing.
   const fresh = [...changed.values()].flat().filter((i) => i.history.length === 1 && i.history[0]!.at === now && i.source.at === now);
@@ -566,9 +805,24 @@ export async function readingPass(
     }
   }
   for (const [key, list] of changed) if (list.length || filed || updated) save(bucketFile(root, key), { items: list });
-  const state = typeof answer.current_state === "string" ? answer.current_state.trim() : "";
+  // Where things stand: the first reading's, or the next one's when the first left it empty (the brief labels it a summary).
+  const state = answers.map((a) => (typeof a.current_state === "string" ? a.current_state.trim() : "")).find(Boolean) ?? "";
   if (state) save(bucketFile(root, "current_state"), { items: [{ id: "s-current", text: state, status: "", source: { session, role: "reading", at: now }, history: [] }] });
   save(join(folder, "reading.json"), { offset: next });
-  log({ filed, updated, dropped, ...(joined ? { joined } : {}), model: call.used });
-  return { call, filed, updated, dropped };
+  // How the readings went (S59): asked, answered, each one's time and the wall time, how many items and updates they
+  // filed between them, how many all of them agreed on, and every disagreement.
+  const readings = {
+    asked: runs,
+    answered: n,
+    ms: calls.map((c) => c.attempts.reduce((sum, a) => sum + a.ms, 0)),
+    wall_ms: wall,
+    items: clusters.length,
+    agreed: clusters.filter((c) => !unsureItem.has(c.raw)).length,
+    updates: updateClusters.size,
+    updates_agreed: [...updateClusters.values()].filter((u) => !unsureUpdate.has(u.raw)).length,
+    dropped: readingDropped,
+    ...(disagreed.length ? { unsure: disagreed } : {}),
+  };
+  log({ filed, updated, dropped, ...(joined ? { joined } : {}), model: call.used, readings, ...(refinesCall ? { refines_check: refinesCall.outcome } : {}) });
+  return { call, calls: [...calls, ...(refinesCall ? [refinesCall] : [])], filed, updated, dropped };
 }

@@ -195,11 +195,39 @@ is `retracted`, one no longer true `outdated`. Updates apply in the order their 
 reader lists them in, and an id given without its prefix ("1a2b3c4d") is the item that alone has it.
 
 Links, as the table above designs them: an answered question links to the decisions or facts filed from the words that
-answered it (`answered_by`); a goal the reader says makes an earlier live goal more specific links to it (`refines`);
+answered it (`answered_by`); a goal that makes an earlier live goal more specific links to it (`refines`): the reader
+may name the link, and when it files a goal and names none, Sieve asks the judge itself in one call (the new goals,
+with their words, against the live goals and those filed before them in the pass; `judge-refines.md`) and stores the
+link the judge names, so the link doesn't rest on the reader remembering it (live, 2026-11-24: 12 of 12 links named
+over four wordings, 0 of 9 for unrelated goals sharing words). When no model answers, the word patterns
+(`reading.refines_specific`, `reading.plain_word`) keep a possible link only as a guess (`related`, by the patterns),
+never as `refines`, and the owner is told;
 an item that carries out an approved read-back item links to it (`readback_items`, with how: the reader named it, its
 words are the item's, it was filed from the owner's yes to a read-back of one item, or the item refers back to it). A
 second refusal filed from the same message, in overlapping words or naming the same code name, joins the first
 (`joined`), so one refusal is one item.
+
+### Reading each piece twice (as built, 2026-11-24)
+
+A reader's answers vary across runs (the reference's S59: 8 of 39 cases gave different item sets, and nothing reported
+it). The reading pass reads each piece twice by default, in parallel (settings `reading.runs`; 1 switches it off, more
+is allowed). Two readings file the same item when it is in the same bucket, from the same message, and its words there
+overlap the other's (or one's line holds the other's). What every reading files is filed once, as the first reading
+has it. What only some file is still filed, marked unsure (`unsure`: "filed by 1 of 2 readings"), and so is an item the
+readings give different statuses; a status change only some make is applied and marked unsure on the item and in its
+history, and one where another reading sets the item to a different status is left out and logged. The brief and the
+app show unsure items as unsure. Every pass logs its readings in `reading.jsonl` (asked, answered, each call's time,
+the wall time, items and status changes between them, how many all agreed on, and each disagreement with the readings
+that made it); `sieve check` counts the disagreements over every pass read more than once. If a reading fails, what
+the others read is filed and the owner is told it rests on fewer readings.
+
+Measured on real use (2026-11-24, 16 passes over 8 owner turns of this repo's two real transcripts, with copies of its
+buckets; batch role Sonnet 5.5 at medium effort): the readings disagreed on 27 of 45 items (60%) and on both status
+changes; 14 of the 16 passes had at least one disagreement. Comparing both readings' raw answers showed each
+disagreement was an item set that differed (one reading files a fact or a question the other doesn't, or splits what
+the other files as one), not the same item in other words left unmatched. Cost: twice the calls (16 against 8 for the
+same turns) and twice the input tokens; the wall time rose 10% (84.7 s against 77.2 s in all), as the two readings run
+side by side.
 
 ## Where entries may come from
 

@@ -12,6 +12,8 @@ export interface Item {
   settled: boolean;
   /** Who wrote the words it was filed from, as the brief says it ("the owner's", "author not recorded" …). */
   author?: string;
+  /** Why it is unsure: not every reading of the reading pass filed it, or made its last change (S59). */
+  unsure?: string;
 }
 
 export interface BucketView {

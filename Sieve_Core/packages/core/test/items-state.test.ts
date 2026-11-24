@@ -2,6 +2,7 @@
 // plan's item 5). The fault tests (reference-faults/readers-memory.test.ts: S52, S64, S65, S68, S89, S95, S98, B22,
 // S101, S102) each hold one case; these hold others: other buckets, other wordings, other orders, and the cases that
 // must not change. The reader's answers are scripted; what Sieve does with them is what is tested.
+import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -240,6 +241,117 @@ describe("links between items (S73, S95, S98)", () => {
       ),
     );
     expect(bucket("goals_requirements").find((g) => g.text.startsWith("Exports finish")).refines).toEqual(["g-fast0001"]);
+  });
+});
+
+// S73, the mechanism that doesn't rest on the reader: when the reading pass files a goal and names no "refines", Sieve
+// asks the judge itself, in one call, and stores the link the judge names. The fault test holds one case (exports);
+// these hold other wordings and subjects, an unrelated goal, ids the judge may not use, no model, and when no call is due.
+describe("goals linked to the goals they refine, by Sieve's own judge call (S73)", () => {
+  let judged: { system: string; user: string }[];
+  /** Readings get `reading` (the same answer each time); the judge's calls get `judge` in turn; nothing left fails. */
+  const byCall =
+    (reading: string, judge: (string | number)[]): Post =>
+    async (_url, _headers, body) => {
+      const [system, user] = (body as { messages: { content: string }[] }).messages.map((m) => m.content);
+      if (/^You read part of a conversation/.test(system!)) return { status: 200, body: { choices: [{ message: { content: reading } }] } };
+      judged.push({ system: system!, user: user! });
+      const a = judge.shift();
+      return a === undefined || typeof a === "number" ? { status: a ?? 500, body: null } : { status: 200, body: { choices: [{ message: { content: a } }] } };
+    };
+  const goal = (text: string, quote: string, extra: object = {}) => ({ bucket: "goals_requirements", text, status: "current", source: "O1", quote, ...extra });
+  const fresh = () => bucket("goals_requirements").filter((g) => !g.id.endsWith("0001"));
+  beforeEach(() => {
+    judged = [];
+    writeFileSync(
+      join(project, ".sieve", "config", "systems.json"),
+      JSON.stringify({
+        machines: { box: { hostname: "BOX" } },
+        proxies: { box: { machine: "box", url: "http://127.0.0.1:8317", key: null } },
+        providers: { anthropic: { models: { a: {} } } },
+        roles: { batch: { model: "a", effort: null, fallbacks: [] }, judge: { model: "a", effort: null, fallbacks: [], when_all_fail: "patterns" } },
+      }),
+    );
+  });
+
+  it("another wording and subject: the judge is shown the goals on record and the new goal's words, and the link it names is stored", async () => {
+    seed({ goals_requirements: [item("g-mob00001", "The app should feel quick on mobile", "current"), item("g-sec00001", "Keep user data private", "current")] });
+    said(["owner", "On a phone, the login page has to load in under a second."]);
+    await stop(byCall(answer([goal("The login page loads in under a second on a phone", "the login page has to load in under a second")]), ["1: g-mob00001"]));
+    expect(judged).toHaveLength(1);
+    expect(judged[0]!.user).toContain("g-mob00001: The app should feel quick on mobile");
+    expect(judged[0]!.user).toContain('1: The login page loads in under a second on a phone (from the words: "the login page has to load in under a second")');
+    expect(fresh()[0].refines).toEqual(["g-mob00001"]);
+  });
+
+  it("an unrelated goal sharing words gets no link when the judge says none", async () => {
+    seed({ goals_requirements: [item("g-fast0001", "Exports should be fast", "current")] });
+    said(["owner", "Exports must be signed with the release key."]);
+    await stop(byCall(answer([goal("Exports are signed with the release key", "Exports must be signed")]), ["1: none"]));
+    expect(judged).toHaveLength(1);
+    expect(fresh()[0].refines).toBeUndefined();
+    expect(fresh()[0].related).toBeUndefined();
+  });
+
+  it("an id the judge names that isn't a live goal on record, or is the new goal itself, is not stored", async () => {
+    seed({ goals_requirements: [item("g-fast0001", "Exports should be fast", "current"), item("g-old00001", "Exports in XML", "dropped")] });
+    said(["owner", "Exports must finish in under 10 seconds for 10k rows."]);
+    const reading = answer([goal("Exports finish in under 10 seconds for 10k rows", "Exports must finish in under 10 seconds")]);
+    await stop(byCall(reading, ["1: g-old00001, d-nope0000"]));
+    expect(judged[0]!.user).not.toContain("g-old00001");
+    expect(fresh()[0].refines).toBeUndefined();
+  });
+
+  it("two goals filed in one pass: only the later is asked about, and it may refine the earlier, never the other way round", async () => {
+    said(["owner", "Search should be fast. Search results must show within 200 ms."]);
+    const reading = answer([goal("Search is fast", "Search should be fast"), goal("Search results show within 200 ms", "Search results must show within 200 ms")]);
+    // an item's id is made from its bucket, text, session and the transcript offset read from (reading.ts)
+    const id = `g-${createHash("sha1").update("goals_requirements\nSearch is fast\nS\n0").digest("hex").slice(0, 8)}`;
+    await stop(byCall(reading, [`1: ${id}`]));
+    const [early, late] = bucket("goals_requirements");
+    expect(early.id).toBe(id);
+    expect(judged).toHaveLength(1);
+    expect(judged[0]!.user).toContain(`${id}: Search is fast`);
+    expect(judged[0]!.user).toContain("1: Search results show within 200 ms");
+    expect(judged[0]!.user).not.toContain(`${late.id}:`);
+    expect(late.refines).toEqual([id]);
+    expect(early.refines).toBeUndefined();
+  });
+
+  it("no judge call when the reader named the link, when there is no goal on record, or when no goal was filed", async () => {
+    seed({ goals_requirements: [item("g-fast0001", "Exports should be fast", "current")] });
+    said(["owner", "Exports must finish in under 10 seconds."]);
+    await stop(byCall(answer([goal("Exports finish in under 10 seconds", "Exports must finish in under 10 seconds", { refines: ["g-fast0001"] })]), []));
+    expect(judged).toHaveLength(0);
+    expect(fresh()[0].refines).toEqual(["g-fast0001"]);
+    said(["owner", "Add a /health endpoint."]);
+    await stop(byCall(answer([{ bucket: "commitments_tasks", text: "Add a /health endpoint", status: "outstanding", who: "agent", source: "O1", quote: "Add a /health endpoint" }]), []));
+    expect(judged).toHaveLength(0);
+  });
+
+  it("no goal on record: no judge call", async () => {
+    said(["owner", "Exports must finish in under 10 seconds."]);
+    await stop(byCall(answer([goal("Exports finish in under 10 seconds", "Exports must finish in under 10 seconds")]), []));
+    expect(judged).toHaveLength(0);
+  });
+
+  it("when no model answers, the patterns keep a possible link as a labelled guess, never a link, and say so; an unrelated goal gets none", async () => {
+    seed({ goals_requirements: [item("g-fast0001", "Exports should be fast", "current"), item("g-dark0001", "The settings page needs a dark theme", "current")] });
+    said(["owner", "Exports must finish in under 10 seconds for 10k rows."]);
+    const out = await stop(byCall(answer([goal("Exports finish in under 10 seconds for 10k rows", "Exports must finish in under 10 seconds")]), [500]));
+    const g = fresh()[0];
+    expect(g.refines).toBeUndefined();
+    expect(g.related).toEqual([{ id: "g-fast0001", why: expect.stringMatching(/no model answered.*"export"/), by: "patterns" }]);
+    expect(String(out.systemMessage)).toContain("Sieve (refines check): no model answered");
+    expect(String(out.systemMessage)).toContain("kept 1 possible link as a guess");
+  });
+
+  it("when no model answers and the new goal states no measure, the patterns guess nothing", async () => {
+    seed({ goals_requirements: [item("g-fast0001", "Exports should be fast", "current")] });
+    said(["owner", "Exports should be signed."]);
+    const out = await stop(byCall(answer([goal("Exports are signed", "Exports should be signed")]), [500]));
+    expect(fresh()[0].related).toBeUndefined();
+    expect(String(out.systemMessage)).toContain("found no possible link");
   });
 });
 
