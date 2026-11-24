@@ -117,6 +117,13 @@ export interface BucketItem {
    * from the owner's yes to a read-back of one item), "refers back" (the item says it carries out this decision).
    */
   readback_items?: { id: string; readback_at: string; number: number; how?: string }[];
+  /**
+   * A decision in the agent's words: the recorded changes of the turn it was said in (decision-work.ts), so it reaches
+   * the diffs and code that carried it out. `changes` empty: that turn changed nothing; `brought`: the changes of the
+   * commits a pull in the turn brought in; `prs` and `named`: the merged pull requests its words name, and the changes
+   * their commits carry.
+   */
+  work?: { changes: string[]; how: "turn"; from: string | null; to: string; brought?: string[]; prs?: number[]; named?: string[] };
   /** Earlier items an extension says it may be the same as ("reading.filed"): a guess, labelled with who said it. */
   related?: { id: string; why: string; by: string }[];
   /**
@@ -234,6 +241,7 @@ export function readSegments(path: string, offset: number, config?: Config): Seg
 
 const bucketFile = (root: string, key: string) => join(root, "buckets", `${key}.json`);
 export const loadBucket = (root: string, key: string) => load<{ items: BucketItem[] }>(bucketFile(root, key), { items: [] }).items;
+export const saveBucket = (root: string, key: string, items: BucketItem[]) => save(bucketFile(root, key), { items });
 
 const norm = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
 const found = (quote: unknown, segment: Segment | undefined) =>

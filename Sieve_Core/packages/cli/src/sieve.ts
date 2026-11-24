@@ -37,6 +37,8 @@ import {
   relinkTied,
   pullChanges,
   untagPulls,
+  linkTurnWork,
+  transcriptsFor,
   type Scope,
   startedDirectly,
   checkConfig,
@@ -96,7 +98,7 @@ const USAGE = [
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
-  "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment); first, old records' pulls and plain merges are marked, and changes a commit carried though they are pulls or were made in another checkout are taken off it",
+  "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment); first, old records' pulls and plain merges are marked, and changes a commit carried though they are pulls or were made in another checkout are taken off it; then each decision with no work on record takes its turn's changes, from its session's transcript",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
   "  sieve setup questions                  list the questions left",
@@ -778,6 +780,9 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       const relinked = relinkTied(root);
       print(`sieve tie-old: ${relinked} tied change${relinked === 1 ? "'s" : "s'"} missing SemAtlas links restored.`);
     }
+    // Decisions in the agent's words take the changes of the turn they were said in, read from each session's transcript.
+    const turns = linkTurnWork(root, transcriptsFor(root, env), project);
+    print(`sieve tie-old: ${turns.placed} decision${turns.placed === 1 ? "" : "s"} placed in the turn ${turns.placed === 1 ? "it was" : "they were"} said in, ${turns.withWork} of them with recorded changes (their diffs and code).`);
     return 0;
   }
   if (command === "commitment") {

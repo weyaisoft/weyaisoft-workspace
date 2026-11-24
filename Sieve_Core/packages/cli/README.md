@@ -28,7 +28,9 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   It also takes old silent ties to a read-back's only item off changes no commit carried (pulls and the like). First
   it repairs records written before pulls were marked: old changes that were pulls or plain merges of commits made
   elsewhere are marked as such, and changes a commit carried though they are pulls or were made in another checkout
-  are taken off it. Safe to run again.
+  are taken off it. Last, each decision with no work on record takes the recorded changes of the turn it was said in
+  (and of the pulls and merged pull requests that turn or its words name), read from its session's transcript. Safe to
+  run again.
 - `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
 - `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list
   the questions left; `sieve setup questions`, `sieve setup answer <path> <value>`, `sieve setup skip <path>`.
