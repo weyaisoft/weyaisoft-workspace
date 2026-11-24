@@ -262,7 +262,8 @@ matching words or meaning. The core should record the link when the change is ma
    doesn't fit, the commit is stopped and the ties the agent's words made from its changes to what it names are taken
    back (ties.jsonl, "untied: the judge ..."; and SemAtlas's links), so the next commit naming the real reason ties
    them. A change made before the owner approved the item it takes is tied with a note saying so (Appendix B, timing).
-   The core rule `reason_per_commit` stops a commit whose changes would stay without a reason; `merge_when_clean`
+   The core rule `reason_per_commit` stops a commit whose changes would stay without a reason (it reads the command,
+   a message file it is given with `-F` or `--file`, and the agent's words before it); `merge_when_clean`
    stops `gh pr merge` until the pull request's records are clean; `done_means_checked` sends a turn whose texts say
    work is done (read by the claim reader) back (once) while the records of the agent's own work aren't clean (a
    sub-agent's work is its own). It never sends back while the commit it asks for is held (a read-back waits), nor a

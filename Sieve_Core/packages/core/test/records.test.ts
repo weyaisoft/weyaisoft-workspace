@@ -18,7 +18,7 @@ import { loadConfig } from "../src/config.js";
 import { handle } from "../src/hook.js";
 import { readChanges, readLinks } from "../src/parts/changes.js";
 import { type Change } from "../src/parts/changes.js";
-import { addCommitment, checkRecords, commitScope, holdsWork, prTarget, reportLines, tieOld } from "../src/parts/records.js";
+import { addCommitment, checkRecords, commitScope, holdsWork, messageFiles, prTarget, reportLines, tieOld } from "../src/parts/records.js";
 
 let repo: string;
 let project: string;
@@ -127,6 +127,54 @@ describe("a commit ties its changes to the item or commitment it names", () => {
 });
 
 describe("reason_per_commit: a commit whose changes have no reason is stopped", () => {
+  // Found live 2026-11-24 (three agents' commits): a message given in a file, `git commit -F <file>`, was never read,
+  // so a commit naming its reason there was stopped as naming none.
+  it("reads a message given in a file (-F, --file, --file=), relative to the command's folder", async () => {
+    commitment("c-0a1b2c3d", "Fix the stale link");
+    const msg = join(repo, "msg.txt");
+    writeFileSync(msg, "Fix the link\n\nThe stale link (c-0a1b2c3d).\n");
+    await edit("f1", "a.ts", "export function a(n: number): number {\n  return n + 41;\n}\n");
+    const byFile = (id: string, command: string) =>
+      call("Bash", id, { command }, () => {
+        git("add", "-A");
+        git("commit", "-q", "-F", msg);
+      });
+    expect(denied(await byFile("gf1", `git add -A && git commit -F ${msg.replace(/\\/g, "/")}`))).toBeNull();
+    expect(changes().find((c) => c.id === "f1")?.for).toMatchObject({ how: "commit", items: [{ id: "c-0a1b2c3d" }] });
+    await edit("f2", "b.ts", "export function b(n: number): number {\n  return n * 41;\n}\n");
+    expect(denied(await byFile("gf2", `cd ${repo.replace(/\\/g, "/")} && git commit --file=msg.txt`))).toBeNull();
+    await edit("f3", "a.ts", "export function a(n: number): number {\n  return n + 42;\n}\n");
+    expect(denied(await byFile("gf3", `git commit -a --file "${msg.replace(/\\/g, "/")}"`))).toBeNull();
+  });
+
+  it("still stops a commit whose message file names no reason, or doesn't exist", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    const msg = join(repo, "tidy.txt");
+    writeFileSync(msg, "Tidy\n");
+    await edit("f4", "a.ts", "export function a(n: number): number {\n  return n + 43;\n}\n");
+    expect(denied(await call("Bash", "gf4", { command: `git commit -F ${msg.replace(/\\/g, "/")}` }, () => {}))).toContain("reason_per_commit");
+    expect(denied(await call("Bash", "gf5", { command: "git commit -F no-such-file.txt" }, () => {}))).toContain("reason_per_commit");
+  });
+
+  it("finds message files in other spellings, and only in the commit's own part of the command", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sieve-msgfile-"));
+    try {
+      writeFileSync(join(dir, "m one.txt"), "one");
+      writeFileSync(join(dir, "m2.txt"), "two");
+      writeFileSync(join(dir, "pat.txt"), "not a message");
+      const at = (cmd: string) => cmd.indexOf("git");
+      const read = (cmd: string) => messageFiles(cmd, dir, at(cmd));
+      expect(read(`git commit -aF m2.txt`)).toEqual(["two"]);
+      expect(read(`git commit -Fm2.txt`)).toEqual(["two"]);
+      expect(read(`git commit --file 'm one.txt'`)).toEqual(["one"]);
+      expect(read(`git commit -m "a && b" -F m2.txt`)).toEqual(["two"]);
+      expect(read(`git commit -m x && grep -F pat.txt log`)).toEqual([]);
+      expect(read(`git commit -F - <<'EOF'\nmsg\nEOF`)).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("stops it, naming the files and the ways to give a reason", async () => {
     confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
     await edit("e3", "a.ts", "export function a(n: number): number {\n  return n + 3;\n}\n");

@@ -25,8 +25,8 @@
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync } from "node:fs";
-import { basename, join } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { basename, isAbsolute, join, resolve } from "node:path";
 import { addLinks, atlasOn, loadLinks, removeLinks, type NewLink } from "../atlas/index.js";
 import { itemId } from "../ids.js";
 import { checkoutFor, homeProject } from "../checkout.js";
@@ -450,6 +450,31 @@ function carriedHere(root: string, folder: string, project: string, checkout: st
   return mine.filter((c) => !scope.committed.includes(c) && (c.files ?? []).some((f) => left.has(f.path)));
 }
 
+/**
+ * The text of each message file a git commit is given (-F <file>, -F<file>, a cluster ending in F such as -aF <file>,
+ * --file <file>, --file=<file>; quoted or not), read relative to the folder the commit runs in. "-" (the message on
+ * stdin, as a heredoc) is already in the command; a file that can't be read adds nothing.
+ */
+export function messageFiles(command: string, dir: string, at = 0): string[] {
+  // The commit's own part of the command: up to the next &&, ||, ;, | or line end outside quotes and heredocs.
+  const end = maskQuoted(command).slice(at).search(/&&|\|\||[;|\n]/);
+  const segment = command.slice(at, end < 0 ? undefined : at + end);
+  const out: string[] = [];
+  const re = /(?:^|\s)(?:--file(?:=|\s+)|-[a-zA-Z]*F\s*)(?:"([^"]*)"|'([^']*)'|([^\s"';|&]+))/g;
+  for (const m of segment.matchAll(re)) {
+    let path = m[1] ?? m[2] ?? m[3] ?? "";
+    if (!path || path === "-") continue;
+    if (process.platform === "win32") path = path.replace(/^\/([a-zA-Z])\//, "$1:/");
+    const full = isAbsolute(path) ? path : resolve(dir, path);
+    try {
+      if (existsSync(full)) out.push(readFileSync(full, "utf8"));
+    } catch {
+      // unreadable: nothing to add
+    }
+  }
+  return out;
+}
+
 /** PreToolUse: the reason to stop a commit or a merge, or null. */
 export async function beforeTool(
   config: Config,
@@ -478,7 +503,9 @@ export async function beforeTool(
     // they were made; what it names ties the untied ones (changes.ts), and the judge checks it fits the work.
     const carried = carriedHere(root, folder, project, checkoutFor(project, commits.dir).project, since);
     if (carried.length) {
-      const said = `${command}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
+      // A message given in a file (git commit -F/--file) is the commit's own words too (found live 2026-11-24).
+      const message = [command, ...messageFiles(command, commits.dir, commits.index)].join("\n");
+      const said = `${message}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
       const named = namedReasons(config, root, folder, said).items;
       if (!named.length) {
         const lines = carried.map((c) => `- change ${c.id} (${c.tool}: ${filesOf(c)})${c.for?.items.length ? `, made for ${c.for.items.map(itemLabel).join(", ")}` : ""}`);
@@ -489,7 +516,7 @@ export async function beforeTool(
         ].join("\n");
       }
       if ((config.settings as { records?: { check_reason?: boolean } }).records?.check_reason && call) {
-        const got = await judgeReason(config, named, command, carried, call);
+        const got = await judgeReason(config, named, message, carried, call);
         calls?.push(got.result);
         // The verdict is kept for the ties made after the commit (changes.ts commitTies).
         saveCheck(folder, String(input.tool_use_id ?? ""), { at: now, fits: got.fits, ...(got.why ? { why: got.why } : {}) });

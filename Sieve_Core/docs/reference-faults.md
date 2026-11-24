@@ -27,19 +27,20 @@ tests on other wordings and cases, and checked on this repo's real records befor
 | 1. Who said it | #454 | none |
 | 2. Approvals | #457 | none |
 | 3. Compaction repair | #458 | none |
-| 4. Item states | #462 | S73 (below) |
+| 4. Item states | #462, #470 | none |
 | 5, 6. Claims, warnings | #460 | none |
 | 7, 8. Rules, guards | #464 | none |
 | 9. SemAtlas | #456 | none |
 | 10. Tying changes | #462 | none |
 | 11. Capture, records | #455, #459, #461, #463, #465, #466 | none |
 
-Still open:
-- **S73** (goals linked to the goals they refine): built in #462, and live the reader names the link 6 of 6 times with
-  no false links in 3. The fault test's scripted reader names no link, so it would pass only if Sieve guessed links from
-  one shared word; the test is left as it is, marked.
-- **S59** (a reader's answer varies across runs, unreported): the variance is the model's; reporting it would mean
-  reading each piece more than once, a model cost the owner hasn't decided on.
+The last two, fixed in #470 (no marks are left; `sieve check` shows no known faults):
+- **S73** (goals linked to the goals they refine): when the reader names no link, Sieve asks the judge itself in one
+  call and stores the link it names; with no model, a possible link is kept only as a labelled guess, announced. Live:
+  12 of 12 links over four wordings, 0 false links for 9 unrelated goals.
+- **S59** (a reader's answer varies across runs, unreported): each piece is read twice by default (`reading.runs`);
+  what only one reading files is filed marked unsure, and every disagreement is logged and counted by `sieve check`.
+  Real use: 27 of 45 items disagreed, so many items show as unsure.
 - The Appendix B "supersession" test passed after #456 only because a note had been added to every link; it was marked
   again (a note on every link is no mechanism) and fixed for real in #462.
 
@@ -50,7 +51,8 @@ credits until repaired (#463, `sieve tie-old`); git's whole-second times made th
 check flaky (#465); a merge's brought-in files were reported as unrecorded work (#466); the done check read
 descriptions, proposals and read-backs as claims, counted other agents' unfinished files, and fought the hold (#460);
 a confirmed read-back ended at the owner's next question, and "continue" after an interrupt asked for a fresh
-read-back (#457); a sub-agent in the foreground tied up the chat (a guard, #464).
+read-back (#457); a sub-agent in the foreground tied up the chat (a guard, #464); a commit whose message was given in a
+file (`git commit -F`, `--file`) was stopped as naming no reason, because only the command was read (this PR).
 
 ## 1. Who said it (15)
 
