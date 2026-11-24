@@ -274,7 +274,8 @@
 - [x] Decision-to-code linked when the change is made (owner approved, 2026-11-21; "Making decision-to-code
       robust", steps 1-3): after a confirmed read-back each change records the read-back's time and the item(s) it was
       for, with number and text: the only approved item; when several, the item(s) the call's description names
-      ("for 2", "items 1 and 2", "#2"; pattern `changes.item_ref`, "for 2 minutes" is not an item), else the last item
+      ("for 2", "items 1 and 2", "#2"; pattern `changes.item_ref`, "for 2 minutes" is not an item, nor a pull request
+      number such as "(#454)", "PR #12", "merged as #476" or "#458's worktree", #492), else the last item
       the agent's words before the call name (Edit and Write have no description), else "unnamed"; an item the
       read-back doesn't approve is noted. When the agent runs `git commit` (pattern `changes.git_commit`), each new
       commit goes into `.sieve/state/links.jsonl` with its files, the recorded changes it carries (each counted once,
