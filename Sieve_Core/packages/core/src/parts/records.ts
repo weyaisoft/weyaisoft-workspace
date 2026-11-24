@@ -18,6 +18,10 @@
  *   sent back while the records of the agent's own work since the last clean check aren't clean; when Claude Code says
  *   the turn already went back once (stop_hook_active), while the hold forbids the commit it would ask for, or when the
  *   reply is a read-back, it is reported to the owner instead. A change nothing could be the reason for is said once.
+ * - known_faults (the same Stop hook; owner, 2026-11-23, the fix plan's read-back item 4): a turn whose texts claim the
+ *   whole system works or that all its faults are fixed (the claim reader's kind "whole") is sent back while a test in
+ *   the paths the repo names (settings known_faults.paths; faults.ts) is still marked as a known failure, whether or
+ *   not the records are clean; sent back and reported as done_means_checked is. No paths named: nothing happens.
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -33,6 +37,7 @@ import { load, save } from "../state.js";
 import { lastAgentText, replyPieces } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
+import { faultPaths, faultsLine, knownFaults } from "../faults.js";
 import { onTool as readbackHold } from "./readback.js";
 import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
@@ -557,7 +562,7 @@ export function turnPieces(config: Config, input: Record<string, unknown>): stri
  * made).
  */
 function fixForbidden(config: Config, folder: string, project: string): string | null {
-  return readbackHold(config, folder, "Bash", { command: "git commit -m done" }, project) ? "a read-back waits for the owner's yes, and the hold keeps the commit back until then" : null;
+  return readbackHold(config, folder, "Bash", { command: "git commit -m done" }, project) ? "a read-back waits for the owner's yes, and the hold keeps changes back until then" : null;
 }
 
 /** The session's own changes since a time: the agent's, not a sub-agent's (a sub-agent's work is its own, often unfinished in its own worktree). */
@@ -599,7 +604,12 @@ export async function onStop(
   call: Omit<CallOptions, "system" | "user" | "accept"> | null = null,
   calls: RoleResult[] = [],
 ): Promise<string | { block: string } | undefined> {
-  if (!ruleOn(config, "done_means_checked")) return undefined;
+  const done = ruleOn(config, "done_means_checked");
+  // The known-faults gate (rule known_faults): the marks in the checkout the session works in, counted only where the
+  // repo names paths (settings known_faults.paths); with none named, or none left, it does nothing.
+  const faults = ruleOn(config, "known_faults") && faultPaths(config).length ? knownFaults(config, project) : null;
+  const gate = faults?.marks.length ? faults : null;
+  if (!done && !gate) return undefined;
   const pieces = turnPieces(config, input);
   project = homeProject(project);
   const file = join(folder, "records.json");
@@ -609,7 +619,7 @@ export async function onStop(
   const notes: string[] = [];
   // A change nothing could be the reason for is said at once, once (S99).
   const silentSince = state.unrequested_at && state.unrequested_at > since ? state.unrequested_at : since;
-  const silent = unrequested(root, folder, silentSince);
+  const silent = done ? unrequested(root, folder, silentSince) : [];
   if (silent.length) {
     notes.push(
       `Sieve (done_means_checked): this session changed ${silent.map((c) => filesOf(c)).join("; ")} with no read-back confirmed and no open commitment to name, so nothing the owner asked for covers ${silent.length === 1 ? "it" : "them"}. Say what ${silent.length === 1 ? "it is" : "they are"} for (a read-back the owner confirms, or \`sieve commitment add\`), or put ${silent.length === 1 ? "it" : "them"} back.`,
@@ -617,31 +627,46 @@ export async function onStop(
     save(file, { ...state, unrequested_at: now });
   }
   if (!pieces.length) return notes.join("\n") || undefined;
-  const report = checkRecords(config, root, ownScope(root, folder, project, since));
-  if (report.clean) {
-    save(file, { ...load<object>(file, {}), clean_at: now });
-    return notes.join("\n") || undefined;
+  let report: Report | null = null;
+  if (done) {
+    report = checkRecords(config, root, ownScope(root, folder, project, since));
+    if (report.clean) save(file, { ...load<object>(file, {}), clean_at: now });
   }
+  const unclean = report && !report.clean ? report : null;
+  if (!unclean && !gate) return notes.join("\n") || undefined;
   // Only now, with something to send back for, is the reply read for claims (the judge, or the patterns).
   const readings = await readClaims(config, folder, pieces, call, calls, now);
-  const claims = claimsOf(readings, ["done"]);
-  if (!claims.length) return notes.join("\n") || undefined;
   const by = patternNote(readings);
-  const lines = [
-    `Sieve (done_means_checked: nothing is done until it's checked on real use): your reply says "${claims[0]!.sentence}", but the records of this work aren't clean.${by ? ` (Read as a claim by the patterns: ${by}.)` : ""}`,
-    ...reportLines(report),
-  ];
+  const patterns = by ? ` (Read as a claim by the patterns: ${by}.)` : "";
+  const found: { lines: string[]; fix: string; later: string }[] = [];
+  // A claim that the whole system works is a claim that work is done, too.
+  const saidDone = unclean ? claimsOf(readings, ["done", "whole"]) : [];
+  if (unclean && saidDone.length) {
+    found.push({
+      lines: [`Sieve (done_means_checked: nothing is done until it's checked on real use): your reply says "${saidDone[0]!.sentence}", but the records of this work aren't clean.${patterns}`, ...reportLines(unclean)],
+      fix: "Fix them (commit the work naming its approved item or open commitment; `sieve check --records` shows the whole report), then say what is done and what isn't.",
+      later: "Fix the records once the owner has answered.",
+    });
+  }
+  const saidWhole = gate ? claimsOf(readings, ["whole"]) : [];
+  if (gate && saidWhole.length) {
+    found.push({
+      lines: [`Sieve (known_faults: nothing is called whole while a known fault remains): your reply says "${saidWhole[0]!.sentence}", but ${faultsLine(gate)}${patterns}`],
+      fix: "Take the claim back and say what still fails, or fix the faults and take their marks off first.",
+      later: "Correct the claim once the owner has answered.",
+    });
+  }
+  if (!found.length) return notes.join("\n") || undefined;
   const forbidden = fixForbidden(config, folder, project);
   const mark = pattern(config, "readback.mark");
   const readbackReply = pieces.some((p) => p.split(/\r?\n/).some((l) => mark.test(l.replace(/[*_]/g, ""))));
   if (forbidden || readbackReply) {
     const why = forbidden ?? "the reply is a read-back for the owner";
-    return [...notes, ...lines, `Not sent back: ${why}. Fix the records once the owner has answered.`].join("\n");
+    return [...notes, ...found.flatMap((f) => f.lines), `Not sent back: ${why}. ${found.map((f) => f.later).join(" ")}`].join("\n");
   }
-  lines.push("Fix them (commit the work naming its approved item or open commitment; `sieve check --records` shows the whole report), then say what is done and what isn't.");
-  const text = lines.join("\n");
-  if (input.stop_hook_active === true) return [...notes, text].join("\n");
-  return { block: [...notes, text].join("\n") };
+  const text = [...notes, ...found.flatMap((f) => [...f.lines, f.fix])].join("\n");
+  if (input.stop_hook_active === true) return text;
+  return { block: text };
 }
 
 /**

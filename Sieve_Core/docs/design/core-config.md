@@ -136,7 +136,8 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     `evidence.brief`.
   - **The claim reader** (core, `src/claims.ts`; owner, 2026-11-23, the fix plan's items 1 and 3): one reader for the
     done check and the evidence extension. The judge role reads which sentences of the agent's reply are its own claim,
-    now, that tests pass, a build is clean, or work is done (`judge-claims.md`), on wherever a model is set up
+    now, that tests pass, a build is clean, work is done, or the whole system works (`whole`, for the known-faults
+    gate below) (`judge-claims.md`), on wherever a model is set up
     (settings `claims.judge`); a description, a proposal, a plan, a condition, a refusal, a quote, someone else's words,
     a past run and a partial count are not claims. The patterns (`claims.*` in `rules.json`) are the last fallback: a
     model that fails is announced, and a report built on the patterns' reading says so. A blockquote, a read-back's
@@ -268,6 +269,21 @@ matching words or meaning. The core should record the link when the change is ma
    reply that is a read-back: then it reports to the owner. A change nothing could be the reason for (no confirmed
    read-back, no open commitment) is said at the end of the turn, once, claim or not. The check itself is
    `sieve check --records` (`parts/records.ts`).
+   **The known-faults gate** (owner, 2026-11-23, the fix plan's read-back item 4; `src/faults.ts`, rule
+   `known_faults`): a repo names the tests whose known-failure marks count in settings `known_faults.paths` (folders or
+   files, relative to the project folder; this repo's layer names `packages/core/test/reference-faults`). A mark is a
+   test call at the start of a line written `it.fails(`, `test.fails(` (vitest's and jest's known-failure forms), or a
+   local alias of either (`const fails = ... it.fails;`, then `fails(`); one in a comment, a string or prose (a README)
+   isn't. Each is named by the ids at the head of its title ("S30, S31: ..." is "S30, S31"), or by its title. `sieve
+   check` prints how many remain and names each, and so does `sieve check --records` beside the records report; neither
+   fails over them. At the end of a turn, in the same Stop hook as `done_means_checked` and whether or not the records
+   are clean, a reply claiming the whole system works, that all its faults are fixed, or that nothing is left broken
+   (the claim reader's kind `whole`: the judge, the pattern `claims.whole` as the last fallback) is sent back once while
+   any mark remains, naming the count and the marked tests; a second time (stop_hook_active), while the hold forbids
+   changes, or when the reply is a read-back, it is reported instead. A claim about one piece of work ("The guard
+   works.", "All the faults in group 5 are fixed."), one with an exception, a description, a proposal, a refusal ("Not
+   everything works yet.") and a question are not whole claims. The marks are counted in the checkout the session
+   works in (a worktree's own tests). With no paths named, the default, nothing is counted and nothing happens.
 4. **SemAtlas carries them forward.** The change's code id follows the code through renames and moves, so "where is
    decision X now" is a lookup, not a search.
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.

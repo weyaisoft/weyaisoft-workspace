@@ -5,7 +5,10 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   `.claude/skills`.
 - `sieve check`: validate every file in every layer, list the rule files' rules no part of Sieve enforces and any hook
   event no part runs at (listed, not failed), and warn of transcript entries of kinds the reader doesn't know
-  (counted in the reading log, never read; `transcript.kinds` in `rules.json`).
+  (counted in the reading log, never read; `transcript.kinds` in `rules.json`). Where the repo names its fault tests
+  (settings `known_faults.paths`), it prints how many are still marked as known failures (`it.fails(`,
+  `test.fails(`, or a local alias) and names each, listed, not failed; `--records` prints the same line after its
+  report.
 - `sieve check --records [--since <time> | --pr <number>]`: whether the recorded work is clean: every committed change
   has a reason (an approved item or an open commitment) and SemAtlas's links, every commit its record and its work on
   record, nothing is left uncommitted or committed outside a recorded call, and no records file is damaged. The changes

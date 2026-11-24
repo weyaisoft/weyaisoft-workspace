@@ -6,8 +6,9 @@
  * plain ones in other words.
  *
  * It reads the agent's reply sentence by sentence and says which sentences are the agent's own, present claim that the
- * tests pass ("tests"), that the code builds ("build"), or that work is done, fixed, merged or working ("done"); a
- * sentence may be more than one. A description, a proposal, a plan, a condition, a question, a refusal or denial, a
+ * tests pass ("tests"), that the code builds ("build"), that work is done, fixed, merged or working ("done"), or that
+ * the whole system works or all its faults are fixed ("whole", for the known-faults gate); a sentence may be more than
+ * one. A description, a proposal, a plan, a condition, a question, a refusal or denial, a
  * quote, a report of someone else's words, a past run and a partial count are not claims.
  *
  * The model judge reads it (the `judge` role in systems.json, through the cliproxy; judge-claims.md), on by default
@@ -24,8 +25,12 @@ import { pattern, type Config } from "./config.js";
 import { callRole, localProxy, type CallOptions, type RoleResult } from "./models.js";
 import { load, save } from "./state.js";
 
-export type ClaimKind = "tests" | "build" | "done";
-export const CLAIM_KINDS: ClaimKind[] = ["tests", "build", "done"];
+/**
+ * "whole": the whole system or project works, or all its faults are fixed, or nothing is left broken (the known-faults
+ * gate, rule known_faults, owner 2026-11-23, item 4); a claim about one piece of work is "done", not "whole".
+ */
+export type ClaimKind = "tests" | "build" | "done" | "whole";
+export const CLAIM_KINDS: ClaimKind[] = ["tests", "build", "done", "whole"];
 
 export interface Claim {
   /** The sentence as the agent wrote it. */
@@ -95,6 +100,7 @@ export function patternKinds(config: Config, s: Sentence): ClaimKind[] {
   if (!past && pattern(config, "claims.tests").test(s.plain)) kinds.push("tests");
   if (!past && pattern(config, "claims.build").test(s.plain)) kinds.push("build");
   if (!s.splitDone && pattern(config, "claims.done").test(s.plain)) kinds.push("done");
+  if (!s.splitDone && pattern(config, "claims.whole").test(s.plain)) kinds.push("whole");
   return kinds;
 }
 

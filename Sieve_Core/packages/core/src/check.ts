@@ -8,6 +8,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { EXTENSION_FILES, FILES, layers, loadConfig, readJson, type Config } from "./config.js";
 import { eventParts, findExtensions } from "./extensions.js";
+import { faultPaths, knownFaults, type KnownFaults } from "./faults.js";
 import { enforcement, parseRules, ruleFiles } from "./rules.js";
 import { layersOf } from "./examples.js";
 import { plannedHooks } from "./install.js";
@@ -27,6 +28,8 @@ export interface CheckResult {
   unenforced?: { file: string; line: number; text: string }[];
   /** Events a hook moment names that no part (core or switched-on extension) handles (the reference's S139). */
   unhandled?: string[];
+  /** The tests still marked as known failures, where the repo names paths (settings known_faults.paths; faults.ts). */
+  faults?: KnownFaults;
 }
 
 /** The rule files' rules that no core or switched-on extension rule enforces (rules.ts, `enforces`). */
@@ -239,7 +242,8 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   } catch (error) {
     warnings.push(`the rule files couldn't be read for what enforces them: ${(error as Error).message}`);
   }
-  return { problems, warnings, layers: found, unenforced, unhandled: unhandledEvents(config) };
+  const faults = faultPaths(config).length ? knownFaults(config, project) : undefined;
+  return { problems, warnings, layers: found, unenforced, unhandled: unhandledEvents(config), ...(faults ? { faults } : {}) };
 }
 
 /**

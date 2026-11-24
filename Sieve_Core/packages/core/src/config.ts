@@ -108,6 +108,8 @@ export interface Config {
     readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean };
     /** The records rules: check_reason has the judge check a commit's named reason against its changes (parts/records.ts). */
     records?: { what?: string; check_reason: boolean };
+    /** The known-faults gate: the tests whose known-failure marks count (faults.ts); none named, it does nothing. */
+    known_faults?: { what?: string; paths: string[] };
     /** Which skills may run in this repo (skills.ts): every one except those listed, or only those listed; suggest: the judge names fitting ones. */
     skills?: { enabled: boolean; mode: "all_except" | "only"; list: string[]; suggest: boolean };
     /** Extensions switched on or off by name; path names one Sieve doesn't ship (extensions.ts). */
