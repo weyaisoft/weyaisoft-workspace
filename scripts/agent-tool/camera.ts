@@ -1,9 +1,9 @@
 // trace: REQ-0007 REQ-0014 ARC-0004
 // The agent's camera (sight.ts's Camera): a shot, and the box map when asked, of a world's running app, taken with
 // app/shots.mjs in a hidden headless Chrome after the page has had a moment to settle its layout passes. The MCP server
-// (server.ts) takes it for Claude Code's agent; the local handler beside the store (app/agent-server.mjs) takes it for
-// the agent inside CAS (REQ-0014). The PNGs and box maps go in temp/agent-shots/; the steps file lives only while a shot
-// is taken.
+// (server.ts) takes it for Claude Code's agent; the local handler beside the store (app/outside-server.mjs, /__cas/sight)
+// takes it for the agent inside CAS (REQ-0014). The PNGs and box maps go in temp/agent-shots/; the steps file lives only
+// while a shot is taken.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

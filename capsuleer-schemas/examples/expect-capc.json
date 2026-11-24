@@ -19,6 +19,11 @@
   "path": ".put[0].capsule.trace.access[5]",
   "message": "trace access names a capsule its target cannot reach"
  },
+ "agent-loop-raises-itself.json": {
+  "code": "L_EMIT_SOURCE",
+  "path": ".capsules[6].logic.op",
+  "message": "emit names an event only raised by the renderer or engine"
+ },
  "agent-order-to-text.json": {
   "code": "L_WIRE_TYPE",
   "path": ".capsules[0].wires[2]",

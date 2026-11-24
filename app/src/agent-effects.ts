@@ -15,7 +15,7 @@
 // run waits while they change the world, since the page opens a new session for each new image and drops the runs of the
 // one it replaces. Once the page's machines run the store's newest image, agent.continued starts the next turn with the
 // tools' results, so the loop is one run a turn, each keeping what it learnt.
-// Screenshots and positions go to the local handler beside the store (POST /__cas/sight, app/agent-server.mjs), which
+// Screenshots and positions go to the local handler beside the store (POST /__cas/sight, app/outside-server.mjs), which
 // takes them with app/shots.mjs as the agent tool's camera does.
 import { useRef } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'

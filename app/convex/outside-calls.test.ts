@@ -220,6 +220,24 @@ test('an approved call sends the secret in its header, its answer goes back to t
   session.close()
 })
 
+test('a call approved for the session names its grant in the use log, and the grant calls nothing the store no longer awaits', async () => {
+  const world = await built()
+  const { options, uses } = handler(world, echo)
+  await setSecret(options, 'owner', world.secret, 1, VALUE)
+  const once = await started(world)
+  const granted = await started(world)
+  expect('answer' in await call(options, 'owner', once.request)).toBe(true)
+  // REQ-0014: the page makes a call its session grant covers without the dialog, naming the grant.
+  expect('answer' in await call(options, 'owner', granted.request, 'g1')).toBe(true)
+  // A grant approves no request twice: a done one is still refused and calls nothing.
+  await expect(call(options, 'owner', granted.request, 'g1')).rejects.toThrow(/already done/)
+  const calls = uses.map(u => JSON.parse(u)).filter(u => u.use === 'call')
+  expect(calls.map(u => [u.request, u.approval])).toEqual([[once.request, 'once'], [granted.request, { session: 'g1' }]])
+  expect(leaks(uses.join('\n'))).toBe(false)
+  once.session.close()
+  granted.session.close()
+})
+
 test('a refused call and a failed one come back as errors the script catches, and a failure says why without the value', async () => {
   const world = await built()
   // Refused: the person denies it; nothing is sent and the step fails with not_approved, which its catch exit takes.

@@ -1,9 +1,9 @@
-// trace: REQ-0007 ARC-0004 BRN-0146 BRN-0151 BRN-0152
+// trace: REQ-0007 REQ-0014 ARC-0004 BRN-0146 BRN-0151 BRN-0152
 // REQ-0007: the agent's own capsules (packages/agent) come into every world as scripts/dev_store.py puts them in: the
 // world's documents (world_documents), its own seed set, then packages/agent as a seed set of its own (agent_seed) whose
 // Agent group goes in the contents host of the world's app root (APP_ROOTS). In CAS's world, the blank world and the
-// demo, the store accepts it and emits an image holding the Agent, hidden on every page, with a Skills group holding the
-// builder skill and a Tools group holding one script per agent tool operation, every text key resolving.
+// demo, the store accepts it and emits an image holding the Agent, drawn beside every page for its chat (REQ-0014), with a Skills group holding
+// the builder skill and a Tools group holding one script per agent tool operation, every text key resolving.
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
@@ -59,7 +59,7 @@ const OPERATIONS = (JSON.parse(FILES['capsuleer-schemas/examples/valid/agent-too
 type Image = { capsules: Record<string, { declaration?: Record<string, any> }> }
 
 for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
-  test(`the ${world} world takes packages/agent in: the Agent hidden in ${app}, its skill and its ${OPERATIONS.length} tools`, async () => {
+  test(`the ${world} world takes packages/agent in: the Agent drawn in ${app} for its chat, its skills and its ${OPERATIONS.length} tools`, async () => {
     expect(OPERATIONS).toHaveLength(28)
     const t = convexTest(schema, modules)
     await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: documents(folders) }), finish: true })
@@ -73,16 +73,18 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     const declared = (id: string) => image.capsules[id]?.declaration
     const inside = (parent: string) => Object.keys(image.capsules).filter(id => declared(id)?.home?.capsule === parent).sort()
 
-    // The Agent: a group in the app root's contents host, hidden on every page (BRN-0146: the blank world still shows only
-    // its first capsule), holding a Skills group and a Tools group.
+    // The Agent: a group in the app root's contents host, drawn beside every page for its chat (REQ-0014: a person talks
+    // to it there), holding its chat, its loop and a Skills group and a Tools group, the loop and the two groups hidden.
     const agent = declared('agent.claude')
-    expect([agent?.type.id, agent?.home?.capsule, agent?.home?.host, agent?.values?.['placement.shown']]).toEqual(['group', app, 'contents', false])
-    expect(inside('agent.claude')).toEqual(['agent.claude.skills', 'agent.claude.tools'])
-    expect(['agent.claude.skills', 'agent.claude.tools'].map(id => declared(id)?.type.id)).toEqual(['group', 'group'])
+    expect([agent?.type.id, agent?.home?.capsule, agent?.home?.host, agent?.values?.['placement.shown']]).toEqual(['group', app, 'contents', undefined])
+    expect(inside('agent.claude')).toEqual(['agent.claude.chat', 'agent.claude.loop', 'agent.claude.skills', 'agent.claude.tools'])
+    expect(['agent.claude.chat', 'agent.claude.loop', 'agent.claude.skills', 'agent.claude.tools'].map(id => [declared(id)?.type.id, declared(id)?.values?.['placement.shown']]))
+      .toEqual([['group', undefined], ['script', false], ['group', false], ['group', false]])
     // Skills: the builder skill and the skill about the agent's own skills, each a text capsule whose body is a text entry,
     // the second after the first in placement order (the tool joins them in that order).
-    expect(inside('agent.claude.skills')).toEqual(['agent.claude.skills.build', 'agent.claude.skills.own'])
-    for (const id of ['agent.claude.skills.build', 'agent.claude.skills.own']) {
+    // A third, the chat skill, says how to talk in the chat (REQ-0014).
+    expect(inside('agent.claude.skills')).toEqual(['agent.claude.skills.build', 'agent.claude.skills.chat', 'agent.claude.skills.own'])
+    for (const id of ['agent.claude.skills.build', 'agent.claude.skills.chat', 'agent.claude.skills.own']) {
       expect([declared(id)?.type.id, declared(id)?.content?.props?.body_key], id).toEqual(['text', `${id}.body`])
     }
     expect(declared('agent.claude.skills.build')?.values?.['placement.order'] ?? 0).toBeLessThan(declared('agent.claude.skills.own')?.values?.['placement.order'])
@@ -111,7 +113,7 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     expect(keys.every(key => shipped[key])).toBe(true)
     // The store keeps a text entry to 2,000 characters. Each packaged skill stays at 1,900 or under, so the agent can add a
     // line or two to its own skill before it has to start another (the builder skill, the longest, is 1,900 as shipped).
-    for (const key of ['agent.claude.skills.build.body', 'agent.claude.skills.own.body']) expect(shipped[key].length, key).toBeLessThanOrEqual(1900)
+    for (const key of ['agent.claude.skills.build.body', 'agent.claude.skills.own.body', 'agent.claude.skills.chat.body']) expect(shipped[key].length, key).toBeLessThanOrEqual(1900)
     // The set is logged under the folder's name, which dev_store.refresh_cas reads to know the store has taken it in.
     expect(rows.document.some(d => d.name.startsWith(`${AGENT}/seed@`))).toBe(true)
     // Issue 862: the seed is the system's (dev_store.MAKER), not an agent's, so a person's Undo of it, which History offers

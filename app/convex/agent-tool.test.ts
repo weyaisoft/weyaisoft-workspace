@@ -371,10 +371,13 @@ function serverOn(t: T) {
   return { server, tools, call, ok, changed }
 }
 const AGENT_TEXT = JSON.parse(FILES['packages/agent/text.en-GB.json']).entries as Record<string, string>
-// The packaged skills, joined as the instructions are: the builder skill, then the skill about the agent's own skills.
+// The packaged skills, joined as the instructions are: the builder skill, the skill about the agent's own skills, then
+// the chat skill (REQ-0014).
 const PACKAGED_SKILLS = `${AGENT_TEXT['agent.claude.skills.build.body']}
 
-${AGENT_TEXT['agent.claude.skills.own.body']}`
+${AGENT_TEXT['agent.claude.skills.own.body']}
+
+${AGENT_TEXT['agent.claude.skills.chat.body']}`
 const OPERATIONS = ['add_call', 'add_input', 'add_output', 'add_rule', 'add_script', 'add_secret', 'add_step', 'add_theme', 'add_trigger', 'add_variable', 'bind', 'change_logic',
   'change_variable', 'create', 'delete', 'list_types', 'move', 'order', 'positions', 'remove_logic', 'rename', 'screenshot', 'set_setting', 'set_text',
   'set_value', 'tree', 'undo', 'wire']
@@ -425,7 +428,7 @@ test("the tool list and the instructions are the Agent's capsules, and the agent
   expect((await tools()).find(tool => tool.name === 'rename')!.description).toBe(`${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.intent}\n\n${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.description}`)
 })
 
-test("the agent adds a skill, a text capsule in its Skills group, and its words follow the two packaged skills in the instructions", async () => {
+test("the agent adds a skill, a text capsule in its Skills group, and its words follow the packaged skills in the instructions", async () => {
   const t = await loaded()
   const { server, ok } = serverOn(t)
   const instructions = async () => (await server.handle({ jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as { instructions: string }).instructions

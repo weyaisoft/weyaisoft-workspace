@@ -83,7 +83,8 @@ export function chatOf(image: Image, group: string, messages: Message[], note?: 
 
 // What a tool's result says in a line: its refusal, else the change it made (its revision and intent), else its start.
 function outcomeOf(result: Block | undefined): string {
-  if (!result) return 'not run'
+  // Asked for in the model's last reply and not run yet: the app runs it next (a turn cut short answers it as refused).
+  if (!result) return 'running'
   const content = typeof result.content === 'string' ? result.content
     : Array.isArray(result.content) ? result.content.filter((b: Block) => b?.type === 'text').map((b: Block) => b.text).join('\n') : ''
   const line = (text: string) => text.length > 300 ? `${text.slice(0, 300)}…` : text
@@ -148,8 +149,8 @@ export async function prompt(store: Store, args: PromptArgs) {
   const system = skillsOf(image, name)
   const body = {
     model: args.model, max_tokens: args.max_tokens, output_config: { effort: args.effort },
-    // The prompt cache: the tools, instructions and conversation so far are the same from turn to turn.
-    cache_control: { type: 'ephemeral' },
+    // No cache_control: the owner's proxy places the prompt cache's breakpoints itself, at its own lifetime, and answers
+    // HTTP 400 when a request's top-level one lands on a block it has marked with another (REQ-0014's live run).
     ...(system ? { system } : {}),
     tools: toolset.tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
     messages,
