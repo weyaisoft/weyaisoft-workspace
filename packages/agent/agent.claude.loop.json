@@ -282,6 +282,26 @@
         "port": "out"
       },
       "to": {
+        "capsule": "agent.claude.loop.status_known",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_status",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.status_known",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.status_known",
+        "port": "out"
+      },
+      "to": {
         "capsule": "agent.claude.loop.read",
         "port": "status"
       }
@@ -302,6 +322,26 @@
         "port": "out"
       },
       "to": {
+        "capsule": "agent.claude.loop.body_known",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_text",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.body_known",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.body_known",
+        "port": "out"
+      },
+      "to": {
         "capsule": "agent.claude.loop.read",
         "port": "reply_body"
       }
@@ -319,6 +359,26 @@
     {
       "from": {
         "capsule": "agent.claude.loop.problem_given",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.problem_known",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_text",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.problem_known",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.problem_known",
         "port": "out"
       },
       "to": {

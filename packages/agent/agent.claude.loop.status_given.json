@@ -12,8 +12,8 @@
   },
   "text": {
     "title_key": "agent.claude.loop.status_given.title",
-    "intent": "Gives the answer's HTTP status to the turn's reading, when the call gave it.",
-    "description": "Wraps the answer's HTTP status for agent_reply; when the call took the other way, it is unknown and agent_reply goes without it."
+    "intent": "Wraps the answer's HTTP status, when the call gave it.",
+    "description": "Wraps the answer's HTTP status for agent_reply; when the call took the other way, it is unknown."
   },
   "home": {
     "capsule": "agent.claude.loop",

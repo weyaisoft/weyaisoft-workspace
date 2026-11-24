@@ -12,8 +12,8 @@
   },
   "text": {
     "title_key": "agent.claude.loop.problem_given.title",
-    "intent": "Gives why the call wasn't made or answered to the turn's reading, when the call gave it.",
-    "description": "Wraps why the call wasn't made or answered for agent_reply; when the call took the other way, it is unknown and agent_reply goes without it."
+    "intent": "Wraps why the call wasn't made or answered, when the call gave it.",
+    "description": "Wraps why the call wasn't made or answered for agent_reply; when the call took the other way, it is unknown."
   },
   "home": {
     "capsule": "agent.claude.loop",

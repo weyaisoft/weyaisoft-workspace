@@ -12,8 +12,8 @@
   },
   "text": {
     "title_key": "agent.claude.loop.body_given.title",
-    "intent": "Gives the answer's body to the turn's reading, when the call gave it.",
-    "description": "Wraps the answer's body for agent_reply; when the call took the other way, it is unknown and agent_reply goes without it."
+    "intent": "Wraps the answer's body, when the call gave it.",
+    "description": "Wraps the answer's body for agent_reply; when the call took the other way, it is unknown."
   },
   "home": {
     "capsule": "agent.claude.loop",
