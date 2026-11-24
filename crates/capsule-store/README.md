@@ -32,7 +32,7 @@ The store's entry points, each a Convex mutation or query with the same argument
   `record_live_state(profile, capsule, record, retention, fresh)`, `settle_request(id, profile, state, reason)`,
   `load_world_batch(batch, finish)` and `adopt_shipped_core()`; and the branches' (below): `branch_open(profile,
   maker?)`, `branch_apply(branch, name, change_set)`, `branch_undo(branch, revision, profile, maker?)`,
-  `promote_branch(branch, profile)` and `discard_branch(branch, profile, maker?)`.
+  `promote_branch(branch, profile, changes)` and `discard_branch(branch, profile, maker?)`.
 - Queries: `rollback_plan`, `history`, `setting_values`, `setting_values_as_of`, `setting_values_as_of_time`,
   `image_as_of`, `person_state`, `lasting`, `live_history_as_of`, `effect_requests`, `client_world`, the branches'
   `branches`, `read_branch_revision(branch)`, `branch_read(branch, op, args)` and `branch_diff(branch, locale, person)`,
@@ -78,11 +78,13 @@ by a branch until a person promotes it.
   `setting_values`, `client_world`, `history`, the branch's changes over the shared world's; `person_state`, `lasting`)
   for the branch's world. `branch_diff` gives what the branch changes against the shared world now: each capsule made,
   changed (the fields and own setting values that differ) or deleted, each stored value set, changed or removed that
-  the reader may read (a secret's never), and each text entry added or changed, titled in the locale.
-- `promote_branch` is a person's only. It checks the branch again against the shared world, then applies each change
-  set through `apply_change_set`, in order, each a revision of its own in History with its maker, so each is undoable
-  like any other; then the branch is dropped. `discard_branch` drops a branch; its maker discards it, and a person an
-  agent's. Neither writes anything else.
+  the reader may read (a secret's never), each theme added or changed, and each text entry added or changed, titled in
+  the locale.
+- `promote_branch` is a person's only. `changes` is how many change sets the branch held in the diff the person was
+  shown; a branch holding another number is refused, with nothing written. It checks the branch again against the
+  shared world, then applies each change set through `apply_change_set`, in order, each a revision of its own in
+  History with its maker, so each is undoable like any other; then the branch is dropped. `discard_branch` drops a
+  branch; its maker discards it, and a person an agent's. Neither writes anything else.
 - A branch whose base moved is checked again every time it is read, written or promoted: a capsule, stored value or
   text entry the branch touches that a change set saved since the branch began also touched is a conflict, refused
   (`R_BRANCH_CONFLICT`) naming each capsule and the revision that changed it; a change that no longer fits for another
