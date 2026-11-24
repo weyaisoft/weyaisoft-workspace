@@ -258,24 +258,46 @@ test('a refused call and a failed one come back as errors the script catches, an
 test('the leak checks catch the value wherever it is planted', async () => {
   // Each source the checks above read, read the same way, with the value planted in it: so each check would fail on a
   // real leak. Planted in the world (a text entry the agent writes), it shows in the tree, History, the image and the
-  // store's tables, and in the agent's reply.
+  // store's tables, and in the agent's replies (tree's reply lists a capsule's own text).
   const world = await built()
   const set = await runTool(world.store, { ...OPTIONS, runtime }, 'set_text', { capsule: 'blank.first', name: 'body', value: `planted ${VALUE}` })
   expect(set.isError, set.content[0].text).toBeFalsy()
   const tree = (await runTool(world.store, { ...OPTIONS, runtime }, 'tree', {})).content[0].text
   const history = await historyView(world.store)
   for (const [where, text] of Object.entries({ tree, history, image: JSON.stringify(await world.store.query('app_image', {})),
-    store: await storeDump(world.t), 'agent replies': set.content[0].text }))
+    store: await storeDump(world.t), 'agent replies': [set.content[0].text, tree].join(' ') }))
     expect(leaks(text), `a value planted in the world shows in the ${where}`).toBe(true)
-  // An answer that kept the echoed value (no withholding) reaches the script: its trace and its variable carry it.
-  const { session, run } = await started(world)
+  // An answer that kept the echoed value (no withholding). The secret call's trace stays redacted even so, since a step
+  // that consumes a secret has its outcome redacted; the same answer to a plain call (call_web, no secret) shows in that
+  // run's trace, so the trace check sees an answer that reaches one.
   const raw = await (await echo('https://weather.example/today', { headers: { 'x-api-key': VALUE } })).text()
   expect(leaks(raw)).toBe(true)
+  const { session, run } = await started(world)
   const reply = session.live!.complete(run, world.step, NOW + 1, { status: 200, reply_headers: [], reply_body: raw })
   const finished = reply.reports.find(r => r.id === run)!
   expect(finished.state).toBe('finished')
-  expect(leaks(JSON.stringify(finished.run?.trace ?? null)), 'an unwithheld answer shows in the trace').toBe(true)
+  expect(leaks(JSON.stringify(finished.run?.trace ?? null)), 'a secret call\'s trace is redacted').toBe(false)
   session.close()
+  const ok = async (name: string, args: Record<string, unknown>) => {
+    const result = await runTool(world.store, { ...OPTIONS, runtime }, name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const plain = await ok('add_script', { name: 'Ask plainly', intent: 'Asks the weather service with no key.',
+    description: 'Calls the weather service with no secret once a person approves it.', attach_to: 'blank.first', steps: [] })
+  const plainCall = (await ok('add_call', { script: plain.script, name: 'Call plainly', method: 'get', address: 'https://weather.example/plain' })).step
+  const answer = (await ok('add_variable', { attach_to: 'blank.first', name: 'Plain answer', intent: 'Holds the plain call\'s answer.',
+    description: 'The answer body the plain weather call gave.', value_type: { kind: 'text', max_bytes: { limit: 'data.text_bytes' }, format: 'plain' },
+    value: '', lifetime: 'session' })).variable
+  await ok('set_value', { script: plain.script, capsule: answer, from: { capsule: plainCall, port: 'reply_body' } })
+  const opened = runtime.open(JSON.parse((await world.store.query('app_image', {}) as { image: string }).image))
+  const waited = opened.live!.run(plain.script, plain.trigger, { [plain.script]: {} }, NOW, 'blank.first', undefined, false, undefined, 'plain-trace')
+    .reports.find(r => r.script === plain.script)!
+  expect(waited.waiting?.step).toBe(plainCall)
+  const plainEnd = opened.live!.complete(waited.id, plainCall, NOW + 1, { status: 200, reply_headers: [], reply_body: raw }).reports.find(r => r.id === waited.id)!
+  expect(plainEnd.state).toBe('finished')
+  expect(leaks(JSON.stringify(plainEnd.run?.trace ?? null)), 'an answer that reaches a run shows in its trace').toBe(true)
+  opened.close()
   // A use log line, a console line and a failure reason that carried it, in any of its forms.
   const { options, uses } = handler(world, echo)
   await options.record!({ use: 'call', value: VALUE })
