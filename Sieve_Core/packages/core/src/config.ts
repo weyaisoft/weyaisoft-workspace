@@ -67,7 +67,17 @@ export interface Bucket {
   brief: string;
   moments: string[];
   statuses: string[];
+  /**
+   * The status an item has when none is given: what the reading pass files a new item with when the reader gives it
+   * none, and what an item filed before the bucket had statuses counts as (`statusOf`). One of `statuses`.
+   */
+  default_status?: string;
   sources: string[];
+}
+
+/** An item's status, or its bucket's default when it has none (an item filed before the bucket had statuses). */
+export function statusOf(config: Config, bucket: string, item: { status?: string }): string {
+  return item.status || config.buckets.buckets[bucket]?.default_status || "";
 }
 
 /** A rule's check before a tool call (parts/rulecheck.ts): patterns are named from rules.json. */
