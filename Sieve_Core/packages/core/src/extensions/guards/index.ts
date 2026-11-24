@@ -24,12 +24,12 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, openSync, readdirSync, readSync } from "node:fs";
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { pattern, type Config } from "../../config.js";
-import type { Metric } from "../../extensions.js";
+import type { Metric, RunningAgent } from "../../extensions.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
 import { confirmedBefore, isOpen, lastReadback, type Confirmed, type ReadbackState } from "../../parts/readback.js";
 import { load, save } from "../../state.js";
@@ -51,6 +51,8 @@ export interface Flight {
   tool: string;
   what: string;
   at: string;
+  /** The brief it was given (Agent's prompt, delegate_task's task): the on-stop check reads it ("stopcheck.delegated"). */
+  brief?: string;
   /** Its call returned and it goes on in the background (with its task id, when the result names one). */
   async?: boolean;
   task?: string;
@@ -421,7 +423,7 @@ function readTranscripts(config: Config, paths: string[], watch: Flight[] = []):
       if (entry.type === "assistant" && Array.isArray(content)) {
         for (const c of content as { type?: string; id?: string; name?: string; input?: Record<string, unknown> }[]) {
           if (c?.type !== "tool_use" || !c.id || !c.name) continue;
-          if (tool.test(c.name)) view.launches.set(c.id, { id: c.id, tool: c.name, what: describe(c.input), at: String(entry.timestamp ?? "") });
+          if (tool.test(c.name)) view.launches.set(c.id, { id: c.id, tool: c.name, what: describe(c.input), brief: briefOf(c.input), at: String(entry.timestamp ?? "") });
           else if (/task_cancel$/.test(c.name) && typeof c.input?.taskId === "string") view.endedTasks.add(c.input.taskId);
         }
       }
@@ -450,6 +452,12 @@ function readTranscripts(config: Config, paths: string[], watch: Flight[] = []):
 function describe(input: Record<string, unknown> | undefined): string {
   const what = input?.description ?? input?.title ?? "";
   return typeof what === "string" ? what : "";
+}
+
+/** A sub-agent's or delegate's brief: Agent's prompt, delegate_task's task. */
+function briefOf(input: Record<string, unknown> | undefined): string {
+  const brief = input?.prompt ?? input?.task ?? "";
+  return typeof brief === "string" ? brief : "";
 }
 
 /** The session's transcript and its sub-agents' (<session>/subagents/*.jsonl, beside it). */
@@ -481,7 +489,9 @@ export function runningDelegates(config: Config, paths: string[], flights: Fligh
     if (!f.async && r?.ended) continue;
     const task = f.task ?? r?.task;
     if (ended(f.id, task)) continue;
-    out.set(f.id, { ...f, task });
+    // A call tracked before briefs were kept has its brief in the transcript.
+    const brief = f.brief || view.launches.get(f.id)?.brief;
+    out.set(f.id, { ...f, task, ...(brief ? { brief } : {}) });
   }
   for (const [id, launch] of view.launches) {
     if (id === current || out.has(id) || flights.some((f) => f.id === id)) continue;
@@ -700,7 +710,8 @@ function track(config: Config, state: GuardState, input: HookInput, now: string)
   if (!pattern(config, "guards.delegate_tool").test(tool) || !enabled(config, settings(config), "delegates", "guards_delegates")) return;
   const id = String(input.tool_use_id ?? "");
   if (!id || state.running.some((f) => f.id === id)) return;
-  state.running.push({ id, tool, what: describe(input.tool_input as Record<string, unknown>), at: now });
+  const args = input.tool_input as Record<string, unknown>;
+  state.running.push({ id, tool, what: describe(args), brief: briefOf(args), at: now });
 }
 
 function check(config: Config, folder: string, input: HookInput, ctx: HookContext): string | null | { context: string } {
@@ -797,6 +808,107 @@ function counts(_c: Config, root: string): Metric[] {
 }
 
 export const metrics: Record<string, (c: Config, root: string) => Metric[]> = { "guards.counts": counts };
+
+/**
+ * The core's question "stopcheck.delegated" (extensions.ts): the sub-agents and delegates of the session still running,
+ * with their briefs, so the on-stop check doesn't report work handed to one as left undone (found live, 2026-11-24).
+ */
+function delegated(c: Config, _root: string, input: unknown): RunningAgent[] {
+  const { folder, transcript_path } = (input ?? {}) as { folder?: unknown; transcript_path?: unknown };
+  if (typeof folder !== "string" || !folder) return [];
+  const paths = transcripts(typeof transcript_path === "string" ? transcript_path : "");
+  const flights = runningDelegates(c, paths, loadState(folder).running, "");
+  const out: RunningAgent[] = flights.map((f) => ({ id: f.task ?? f.id, what: f.what, brief: f.brief ?? "" }));
+  for (const r of resumedAgents(c, paths)) if (!out.some((o) => o.id === r.id)) out.push(r);
+  return out.map((r) => {
+    const files = namedFiles(r.brief);
+    return files ? { ...r, files } : r;
+  });
+}
+
+/**
+ * The text of the files a brief names to read (a brief kept in a file: "Read and carry out the brief in
+ * C:\...\tiebreak-brief.md", found live 2026-11-24). Only .md and .txt files that exist; one that can't be read adds
+ * nothing.
+ */
+function namedFiles(brief: string): string {
+  const named = brief.match(/(?:[A-Za-z]:[\\/]|\/)[^\s"'`<>|*?]+?\.(?:md|txt)\b/g) ?? [];
+  const texts: string[] = [];
+  for (const path of new Set(named)) {
+    try {
+      texts.push(readFileSync(path, "utf8"));
+    } catch {
+      // not there, or unreadable: the brief's own words only
+    }
+  }
+  return texts.join("\n");
+}
+
+/**
+ * Background agents resumed by a message (SendMessage to an agent that had finished: Claude Code resumes it with the
+ * message and notifies again when it ends; its answer says so, checked in this project's transcripts, 2026-11-22), and
+ * not ended since: each with its first brief and the message. Read in transcript order, since the same agent ends, is
+ * resumed and ends again (found live, 2026-11-24: work handed back to a finished agent was reported as left undone).
+ */
+function resumedAgents(config: Config, paths: string[]): RunningAgent[] {
+  const still = pattern(config, "guards.still_running");
+  const tool = pattern(config, "guards.delegate_tool");
+  const note = new RegExp(pattern(config, "guards.task_notification").source, "g");
+  const launches = new Map<string, { what: string; brief: string }>();
+  const byAgent = new Map<string, { what: string; brief: string }>();
+  const sends = new Map<string, { to: string; message: string }>();
+  const last = new Map<string, { resumed: number; ended: number; message: string }>();
+  let n = 0;
+  for (const path of paths.slice(0, 1)) {
+    for (const line of lines(path)) {
+      n++;
+      if (!line.includes('"tool_use"') && !line.includes('"tool_result"') && !line.includes("<task-notification>")) continue;
+      let entry: Record<string, unknown>;
+      try {
+        entry = JSON.parse(line) as Record<string, unknown>;
+      } catch {
+        continue;
+      }
+      const content = (entry.message as { content?: unknown } | undefined)?.content;
+      if (entry.type === "assistant" && Array.isArray(content)) {
+        for (const c of content as { type?: string; id?: string; name?: string; input?: Record<string, unknown> }[]) {
+          if (c?.type !== "tool_use" || !c.id || !c.name) continue;
+          if (tool.test(c.name)) launches.set(c.id, { what: describe(c.input), brief: briefOf(c.input) });
+          else if (c.name === "SendMessage" && typeof c.input?.to === "string") sends.set(c.id, { to: c.input.to, message: String(c.input.message ?? "") });
+        }
+      }
+      if (entry.type === "user" && Array.isArray(content)) {
+        for (const c of content as { type?: string; tool_use_id?: string; content?: unknown; is_error?: boolean }[]) {
+          if (c?.type !== "tool_result" || !c.tool_use_id || c.is_error) continue;
+          const text = JSON.stringify(c.content ?? "") + JSON.stringify(entry.toolUseResult ?? "");
+          const launch = launches.get(c.tool_use_id);
+          const agent = launch && /agentId\\*"?\s*[:=]\s*\\*"?([\w-]+)/.exec(text)?.[1];
+          if (launch && agent) byAgent.set(agent, launch);
+          const send = sends.get(c.tool_use_id);
+          if (send && byAgent.has(send.to) && /resumed|queued/i.test(text)) {
+            const was = last.get(send.to) ?? { resumed: 0, ended: 0, message: "" };
+            last.set(send.to, { ...was, resumed: n, message: `${was.message}\n${send.message}` });
+          }
+        }
+      }
+      for (const said of notices(entry)) {
+        for (const m of said.matchAll(note)) {
+          if (still.test(/<status>([^<]*)<\/status>/.exec(m[0])?.[1] ?? "")) continue;
+          const task = /<task-id>([^<]*)<\/task-id>/.exec(m[0])?.[1];
+          if (task) last.set(task, { ...(last.get(task) ?? { resumed: 0, message: "" }), ended: n });
+        }
+      }
+    }
+  }
+  const out: RunningAgent[] = [];
+  for (const [id, l] of last) {
+    const launch = byAgent.get(id);
+    if (launch && l.resumed > l.ended) out.push({ id, what: launch.what, brief: `${launch.brief}\n${l.message}` });
+  }
+  return out;
+}
+
+export const answers: Record<string, (c: Config, root: string, input: unknown) => unknown> = { "stopcheck.delegated": delegated };
 
 export const parts: Record<string, Part> = {
   "guards.check": { onTool: (c, folder, input, ctx) => check(c, folder, input, ctx) },

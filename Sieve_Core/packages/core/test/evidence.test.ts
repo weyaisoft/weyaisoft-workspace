@@ -428,6 +428,24 @@ describe("work marked done on words alone", () => {
     expect(numbers()["tasks and facts shown as claimed"]).toBe(2);
   });
 
+  // Found by the audit of 2026-11-24 (02:46): the turn was picked by when the reading pass filed the item, which came
+  // after the next turn had begun, so the window ran from that later turn to words said before it: empty. The turn is
+  // the one the words were said in.
+  it("judges an item by the turn its words were said in, when it was filed after a later turn began", async () => {
+    on();
+    await prompt(); // the turn the words are said in
+    await ran("npm test", VITEST_PASSED);
+    await new Promise((r) => setTimeout(r, 5));
+    const said = new Date().toISOString();
+    await new Promise((r) => setTimeout(r, 5));
+    await prompt(); // a later turn begins before the reading pass files it
+    await new Promise((r) => setTimeout(r, 5));
+    const filed = new Date().toISOString();
+    bucket("knowledge_facts", [item("k-9", "All 569 tests pass on main", "established", filed, { history: [{ at: filed, status: "established", session: "S", said_at: said }] })]);
+    bucket("commitments_tasks", [item("c-9", "Fix the failing parser test", "completed", filed, { history: [{ at: filed, status: "completed", session: "S", said_at: said }] })]);
+    expect(context(await prompt())).not.toMatch(/on words alone/);
+  });
+
   // Found live (2026-11-22): a task finished before the extension was switched on was listed, because its completion
   // time is when the reading pass filed it, and a sub-agent's changes in another checkout made it look like code work.
   it("judges a task only by the turn its work was done in, seen whole, and only by the agent's own changes", async () => {

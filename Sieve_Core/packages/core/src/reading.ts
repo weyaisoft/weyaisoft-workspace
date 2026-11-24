@@ -14,7 +14,7 @@ import { appendFileSync, closeSync, mkdirSync, openSync, readSync, statSync } fr
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { authorOf, authorPatterns, readEntry, type Author, type Entry } from "./author.js";
-import { loadConfig, pattern, type Config } from "./config.js";
+import { loadConfig, pattern, statusOf, type Config } from "./config.js";
 import { askExtensions } from "./extensions.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
 import { readLinks } from "./parts/changes.js";
@@ -389,19 +389,26 @@ const recordSettles = (bucket: string | undefined, id: string, status: unknown, 
  * outstanding, current decisions, live goals, and facts. Every one, with no cap (owner's rule): what was settled long
  * ago can be reopened as well as what was settled today. A completed task is reopened only by the owner rejecting its
  * result, so completed tasks are offered only when the owner speaks in what is read (S94: a hook stopping a later call
- * mustn't reopen a task shown done), and an update reopening one counts only from the owner's words.
+ * mustn't reopen a task shown done), and an update reopening one counts only from the owner's words. Tasks the owner put
+ * off (deferred), so the owner can take one up again, and open problems, so one can be settled as fixed or retracted
+ * (2026-11-24: problems were never shown, so none was ever settled, and the brief carried every one); a problem filed
+ * before problems had statuses is shown as open. Fixed problems aren't offered: one that comes back is filed again.
  */
-function offeredItems(root: string, ownerSpeaks = true): { id: string; bucket: string; status: string; text: string }[] {
+function offeredItems(config: Config, root: string, ownerSpeaks = true): { id: string; bucket: string; status: string; text: string }[] {
   const open: { id: string; bucket: string; status: string; text: string }[] = [];
-  const keep: Record<string, (i: BucketItem) => boolean> = {
+  const keep: Record<string, (status: string) => boolean> = {
     questions: () => true,
-    commitments_tasks: (i) => i.status === "outstanding" || (ownerSpeaks && i.status === "completed"),
-    decisions: (i) => i.status === "current",
-    goals_requirements: (i) => i.status !== "dropped",
-    knowledge_facts: (i) => i.status === "established" || i.status === "assumption",
+    commitments_tasks: (s) => s === "outstanding" || s === "deferred" || (ownerSpeaks && s === "completed"),
+    decisions: (s) => s === "current",
+    goals_requirements: (s) => s !== "dropped",
+    knowledge_facts: (s) => s === "established" || s === "assumption",
+    problems_corrections: (s) => s === "open",
   };
   for (const [bucket, test] of Object.entries(keep)) {
-    for (const item of loadBucket(root, bucket).filter(test)) open.push({ id: item.id, bucket, status: item.status, text: item.text });
+    for (const item of loadBucket(root, bucket)) {
+      const status = statusOf(config, bucket, item);
+      if (test(status)) open.push({ id: item.id, bucket, status, text: item.text });
+    }
   }
   return open;
 }
@@ -436,7 +443,7 @@ export function readingPrompt(config: Config, root: string, segments: Segment[],
     if (!b) continue;
     parts.push(`\n## ${key} (statuses: ${b.statuses.length ? b.statuses.join(", ") : "none"})\n${config.instructions(b.instructions).trim()}`);
   }
-  const open = offeredItems(root, segments.some((s) => s.role === "owner"));
+  const open = offeredItems(config, root, segments.some((s) => s.role === "owner"));
   const approved = approvedOffered(config, folder);
   const body = conversationBody(segments, confirmationNotes(confirmedHere(config, folder, segments)));
   const user = [
@@ -603,9 +610,13 @@ async function tiebreakReading(
       const raw = answers[`I${i + 1}`];
       if (typeof raw !== "string") return null;
       const a = raw.trim().toLowerCase();
-      const statuses = statusesOf(disputedItems[i]![0]!.bucket);
+      const bucket = disputedItems[i]![0]!.bucket;
+      const statuses = statusesOf(bucket);
+      // "file" in a bucket with statuses is its default, when it names one (problems: open).
+      const byDefault = bucket ? config.buckets.buckets[bucket]?.default_status : undefined;
       if (a === "leave out") out.set(`I${i + 1}`, null);
       else if (!statuses.length && a === "file") out.set(`I${i + 1}`, "");
+      else if (byDefault && a === "file") out.set(`I${i + 1}`, byDefault);
       else if (statuses.includes(a)) out.set(`I${i + 1}`, a);
       else return null;
     }
@@ -777,6 +788,17 @@ export async function readingPass(
     return false;
   };
   /**
+   * The status a new item is filed with, from the status the reader gave and who wrote its words (2026-11-24): only the
+   * owner puts work off, so a task given as deferred in anyone else's words is outstanding; and a problem is fixed on the
+   * owner's word, or when something run or read in its turn shows it, so one given as fixed in words alone stays open. (An
+   * agent's fact given as established with no tool result in its turn is an assumption: B68, S66, below.)
+   */
+  const ownStatus = (bucket: string | undefined, status: string, s: Segment): string => {
+    if (bucket === "commitments_tasks" && status === "deferred" && s.role !== "owner") return "outstanding";
+    if (bucket === "problems_corrections" && status === "fixed" && s.role !== "owner" && !toolInTurn(s)) return "open";
+    return status;
+  };
+  /**
    * An id as the reader wrote it, resolved to an item on record or an approved read-back item: exactly, or with its type
    * prefix left off ("1a2b3c4d" for q-1a2b3c4d: S52, such an update was dropped) when exactly one item has that hex.
    */
@@ -824,6 +846,14 @@ export async function readingPass(
     const at = norm(s.text).indexOf(q);
     return [at, at + q.length];
   };
+  // A new item the reader gave no status, in a bucket that names a default (problems: open), takes the default, so it
+  // isn't dropped for a missing status (2026-11-24: problems had no statuses until then, and readers gave them "").
+  for (const a of answers) {
+    for (const it of (a.items ?? []) as RawItem[]) {
+      const d = it && typeof it === "object" && !it.status && it.bucket ? config.buckets.buckets[it.bucket]?.default_status : undefined;
+      if (d) it.status = d;
+    }
+  }
   const n = answers.length;
   interface Cluster { raw: RawItem; spans: [number, number][]; texts: string[]; readings: Set<number>; statuses: Set<string>; /** Each reading's own item, by reading. */ byReading: Map<number, RawItem> }
   const clusters: Cluster[] = [];
@@ -884,7 +914,8 @@ export async function readingPass(
   const targetVotes = new Map<string, Map<number, RawUpdate>>();
   const statusNow = (id: string) => {
     const r = resolveId(id);
-    return r?.bucket ? items(r.bucket).find((i) => i.id === r.id)?.status : undefined;
+    const item = r?.bucket ? items(r.bucket).find((i) => i.id === r.id) : undefined;
+    return item ? statusOf(config, r!.bucket!, item) : undefined;
   };
   answers.forEach((a, k) => {
     for (const raw of (a.updates ?? []) as RawUpdate[]) {
@@ -940,7 +971,8 @@ export async function readingPass(
     ? await tiebreakReading(config, segments, prompt.system, disputedItems.map((c) => [...c.byReading.values()]), disputedTargets.map(([id]) => id), (id) => {
         const r = resolveId(id);
         const item = r?.bucket ? items(r.bucket).find((i) => i.id === r.id) : undefined;
-        if (item) return { what: `${r!.bucket}, now ${item.status || "no status"}`, text: item.text, statuses: config.buckets.buckets[r!.bucket!]?.statuses ?? [], status: item.status };
+        const now = item ? statusOf(config, r!.bucket!, item) : "";
+        if (item) return { what: `${r!.bucket}, now ${now || "no status"}`, text: item.text, statuses: config.buckets.buckets[r!.bucket!]?.statuses ?? [], status: now };
         const a = approved.find((x) => x.id === id);
         return { what: "an approved read-back item", text: a?.text ?? "", statuses: ["dropped", "replaced"], status: "approved" };
       }, options, notes)
@@ -962,7 +994,8 @@ export async function readingPass(
     // its turn is filed as an assumption (below, B68 and S66), so that is the vote.
     const asFiled = (raw: RawItem, status: string): string => {
       const segment = bySegment.get(String(raw.source ?? ""));
-      return raw.bucket === "knowledge_facts" && status === "established" && segment && segment.role !== "owner" && !toolInTurn(segment) ? "assumption" : status;
+      if (!segment) return status;
+      return raw.bucket === "knowledge_facts" && status === "established" && segment.role !== "owner" && !toolInTurn(segment) ? "assumption" : ownStatus(raw.bucket, status, segment);
     };
     // Joins (found live, 2026-11-24: one fact each reading filed in its own words, from different lines of one message,
     // was filed twice; and things one reading filed as a fact and the other as a problem or a decision, filed in both):
@@ -1086,6 +1119,7 @@ export async function readingPass(
       status = "assumption";
       reason = reason || "stated in words alone: nothing run or read in its turn shows it";
     }
+    status = ownStatus(it.bucket, status, segment!);
     // One refusal is one item (B22, S101, S102): a second rejected decision filed from the same message, in words that
     // overlap the first's or naming the same code name, joins the first (kept on it), in whichever order they came.
     if (it.bucket === "decisions" && status === "rejected") {
@@ -1155,7 +1189,9 @@ export async function readingPass(
     const def = config.buckets.buckets[bucket];
     const item = items(bucket).find((i) => i.id === target.id)!;
     const ties = readbackTies("", from, up.carries).readback_items?.filter((t) => t.how === "reader") ?? [];
-    const sameStatus = String(up.status ?? item.status) === item.status;
+    // An item filed before its bucket had statuses counts as the bucket's default (a problem with none is open).
+    const current = statusOf(config, bucket, item);
+    const sameStatus = String(up.status ?? current) === current;
     if (!def || (!def.statuses.includes(String(up.status)) && !(sameStatus && ties.length))) {
       dropped++;
       continue;
@@ -1168,6 +1204,18 @@ export async function readingPass(
     }
     // A completed task is reopened only by the owner's words (rejecting its result), never by the agent's or a tool's.
     if (bucket === "commitments_tasks" && item.status === "completed" && String(up.status) === "outstanding" && by !== "owner") {
+      dropped++;
+      continue;
+    }
+    // Only the owner puts work off, or takes work they put off up again (2026-11-24): the agent saying it will leave a
+    // task for later doesn't take it off the outstanding list, nor does it bring back what the owner deferred.
+    if (bucket === "commitments_tasks" && by !== "owner" && (String(up.status) === "deferred" || (item.status === "deferred" && String(up.status) === "outstanding"))) {
+      dropped++;
+      continue;
+    }
+    // A problem is settled as fixed on the owner's word, or when something run or read in the turn shows it (a merge, a
+    // test run), never on another writer's words alone (2026-11-24), as a fact is established (B68, S66).
+    if (bucket === "problems_corrections" && String(up.status) === "fixed" && by !== "owner" && !toolInTurn(from)) {
       dropped++;
       continue;
     }

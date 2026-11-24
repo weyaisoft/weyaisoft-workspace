@@ -70,6 +70,20 @@ function confirmed(readback: string): void {
 function agentSaid(text: string): void {
   writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } })}\n`);
 }
+/** Transcript lines, in order: the owner's message, the agent's text, the end of a Stop (Claude Code's summary of its
+ * Stop hooks), or a background task's notice that started a turn while the agent was idle. */
+type Line = { owner: string } | { agent: string } | { stopped: true } | { notice: string };
+function transcriptOf(...lines: Line[]): void {
+  const entry = (l: Line) =>
+    "owner" in l
+      ? { type: "user", message: { role: "user", content: l.owner } }
+      : "agent" in l
+        ? { type: "assistant", message: { role: "assistant", content: [{ type: "text", text: l.agent }] } }
+        : "stopped" in l
+          ? { type: "system", subtype: "stop_hook_summary", hookCount: 1, preventedContinuation: false }
+          : { type: "user", origin: { kind: "task-notification" }, message: { role: "user", content: `<task-notification>\n<task-id>${l.notice}</task-id>\n<status>completed</status>\n</task-notification>` } };
+  writeFileSync(transcript, lines.map((l) => `${JSON.stringify(entry(l))}\n`).join(""));
+}
 function commitment(id: string, text: string, status = "outstanding"): void {
   mkdirSync(join(root(), "buckets"), { recursive: true });
   const item = { id, text, status, who: "agent", source: { session: "R", role: "owner", at: "2026-11-23T09:00:00.000Z" }, history: [] };
@@ -189,7 +203,44 @@ describe("reason_per_commit: a commit whose changes have no reason is stopped", 
     confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
     commitment("c-0a1b2c3d", "Fix the stale link", "completed");
     await edit("e4", "a.ts", "export function a(n: number): number {\n  return n + 4;\n}\n");
-    expect(denied(await commit("g4", "Fix (c-0a1b2c3d, item 7)"))).toContain("reason_per_commit");
+    const reason = denied(await commit("g4", "Fix (c-0a1b2c3d, item 7)"));
+    expect(reason).toContain("reason_per_commit");
+    // What it named is said, with why it doesn't count, not dropped (found live, 2026-11-24).
+    expect(reason).toMatch(/item 7, which no open read-back approves/);
+    expect(reason).toMatch(/c-0a1b2c3d, which isn't an open commitment/);
+  });
+
+  // Found live, 2026-11-24 (00:03:46): a commit was said to name c-05b5104c, which came from the agent's reply of the
+  // day before, not from the commit; the commit itself named "item 5", which no open read-back had, and it was dropped.
+  it("takes no reason from the agent's words of an earlier turn, ended by a Stop or begun by a task's notice", async () => {
+    commitment("c-0a1b2c3d", "Fix the stale link");
+    await edit("e4b", "a.ts", "export function a(n: number): number {\n  return n + 44;\n}\n");
+    transcriptOf({ owner: "fix the link" }, { agent: "The guard is filed as open commitment c-0a1b2c3d." }, { stopped: true }, { owner: "and the tidy-up?" });
+    expect(denied(await commit("g4b", "Tidy"))).toContain("reason_per_commit");
+    transcriptOf({ owner: "fix the link" }, { agent: "Working on c-0a1b2c3d now." }, { stopped: true }, { notice: "b7" });
+    expect(denied(await commit("g4c", "Tidy"))).toContain("reason_per_commit");
+    // The words of this turn still count, and so does a message file.
+    transcriptOf({ owner: "fix the link" }, { agent: "Earlier words." }, { stopped: true }, { notice: "b8" }, { agent: "Committing the fix for c-0a1b2c3d." });
+    expect(denied(await commit("g4d", "Fix the link"))).toBeNull();
+  });
+
+  it("ties nothing after the commit to what an earlier turn's words named", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    commitment("c-0a1b2c3d", "Fix the stale link");
+    await edit("e4e", "a.ts", "export function a(n: number): number {\n  return n + 45;\n}\n");
+    // The agent wrote nothing in this turn before the commit: its last words are the earlier turn's.
+    transcriptOf({ owner: "go" }, { agent: "Filed as c-0a1b2c3d; it waits." }, { stopped: true }, { notice: "b9" });
+    expect(denied(await commit("g4e", "Redis (item 1)"))).toBeNull();
+    const link = readLinks(root()).find((l) => l.changes.includes("e4e"));
+    expect(link?.items.map((i) => i.kind ?? `item ${i.number}`)).toEqual(["item 1"]);
+  });
+
+  it("says when a commit names an item the read-back doesn't have beside one it does, and lets it through", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await edit("e4f", "a.ts", "export function a(n: number): number {\n  return n + 46;\n}\n");
+    const out = await commit("g4f", "Redis (item 1; item 9)");
+    expect(denied(out)).toBeNull();
+    expect(String(out.systemMessage ?? "")).toMatch(/item 9, which no open read-back approves/);
   });
 
   it("lets through a commit that names its reason, and one in a repo with nothing uncommitted of the session's", async () => {
@@ -241,6 +292,35 @@ describe("the records check", () => {
     const report = checkRecords(config, root(), commitScope(config, root(), [recorded, outside], project));
     expect(report.clean).toBe(false);
     expect(report.problems.join("\n")).toContain(`${outside.slice(0, 8)} (outside) has no record`);
+  });
+
+  // Found live, 2026-11-24: commit 6c562925 named "c-bd762203; item 5", and the report said it "named no approved item".
+  it("says what a commit named when some of its changes aren't tied to it, not that it named nothing", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    agentSaid("Item 2: the setting.");
+    await edit("u1", "a.ts", "export function a(n: number): number {\n  return n + 61;\n}\n");
+    agentSaid("A tidy-up along the way.");
+    await edit("u2", "b.ts", "export function b(n: number): number {\n  return n * 61;\n}\n");
+    // No judge: by rule, only the changes to the files already tied to item 2 take it (changes.ts commitTies).
+    expect(denied(await commit("gu", "The setting (item 2)"))).toBeNull();
+    const sha = git("rev-parse", "HEAD").trim();
+    const config = loadConfig(project, env);
+    const report = checkRecords(config, root(), commitScope(config, root(), [sha], project));
+    const problem = report.problems.find((p) => p.includes("change u2 "));
+    expect(problem).toBeDefined();
+    expect(problem).not.toMatch(/named no approved item/);
+    expect(problem).toMatch(/names item 2/);
+    expect(problem).toMatch(/isn't tied to it/);
+    expect(problem).not.toContain("change u1 ");
+  });
+
+  it("says what a commit named that no read-back approves, when that is why its change has no reason", async () => {
+    const config = loadConfig(project, env);
+    mkdirSync(root(), { recursive: true });
+    const change = { id: "u3", at: "2026-11-24T00:00:00.000Z", session: "R", tool: "Edit", files: [{ path: "a.ts" }], diff: "+x" } as unknown as Change;
+    writeFileSync(join(root(), "links.jsonl"), `${JSON.stringify({ at: change.at, session: "R", commit: "f".repeat(40), subject: "Tidy (item 5)", files: ["a.ts"], items: [], changes: ["u3"], without_item: 1, note: "names item 5, which no open read-back approves" })}\n`);
+    const report = checkRecords(config, root(), { label: "x", committed: [change], unrecorded: [], uncommitted: [], outside: [] });
+    expect(report.problems.join("\n")).toMatch(/names item 5, which no open read-back approves/);
   });
 
   it("says what SemAtlas has ids for, not that a change to a document touched code", async () => {
@@ -418,6 +498,29 @@ describe("done_means_checked: a reply saying it's done is sent back until the re
     const again = await stop("Redis is done.", true);
     expect(again.decision).toBeUndefined();
     expect(String(again.systemMessage)).toContain("done_means_checked");
+  });
+
+  // Found live, 2026-11-24 (00:24:06, 00:54:07, 01:12:56): turns begun by a background agent's notice were sent back
+  // over a sentence written the day before, since the reply was read from the owner's last message.
+  it("reads only this turn's words: not a claim made before the last Stop, nor before a task's notice began the turn", async () => {
+    confirmed("Read-back:\n1. Redis: yes.");
+    await edit("e14b", "a.ts", "export function a(n: number): number {\n  return n + 18;\n}\n");
+    const now = "The background agent finished; its report is next to read.";
+    transcriptOf({ owner: "go" }, { agent: "Redis is done." }, { stopped: true }, { notice: "a1" }, { agent: now });
+    expect((await stop(now)).decision).toBeUndefined();
+    // A Stop's end alone marks the turn (a send-back, then words that claim nothing).
+    const after = "Those files are the agents' work, still in their own copies.";
+    transcriptOf({ owner: "go" }, { agent: "All of it is finished." }, { stopped: true }, { agent: after });
+    expect((await stop(after)).decision).toBeUndefined();
+    // A notice alone marks it too, with no Stop summary written.
+    transcriptOf({ owner: "go" }, { agent: "It's complete and merged." }, { notice: "a2" }, { agent: now });
+    expect((await stop(now)).decision).toBeUndefined();
+    // A claim made in the turn the notice began is still read.
+    const claim = "The fix is done and merged.";
+    transcriptOf({ owner: "go" }, { agent: "Working." }, { stopped: true }, { notice: "a3" }, { agent: claim });
+    const out = await stop(claim);
+    expect(out.decision).toBe("block");
+    expect(String(out.reason)).toContain(claim);
   });
 
   it("lets a reply through that claims nothing, or asks", async () => {

@@ -1,9 +1,11 @@
 /**
  * The brief (part 4 of the buckets and hook moments; owner, 2026-11-20). Before execution the agent gets what is
  * still live in the buckets: where things stand, the goals, open questions, current decisions with their reasons,
- * outstanding work, and what went wrong. The whole brief when a session starts (or before its first message if it
- * had none); before each later owner message only what is new since the last brief. Settled items (answered,
- * superseded, rejected, completed, dropped) are left out. Rules aren't repeated: Claude Code already loads the files.
+ * outstanding work, and what went wrong and is still open. The whole brief when a session starts (or before its first
+ * message if it had none); before each later owner message what is new since the last brief, and what it showed that
+ * is no longer live. Settled items (answered, superseded, rejected, completed, dropped, and fixed or retracted
+ * problems) are left out; work the owner put off (deferred) is listed apart. Rules aren't repeated: Claude Code already
+ * loads the files.
  * Each section lists its items by who wrote them, each line with its session and date (see `lines` below). Items still
  * marked unsure (the readings of the pass, and the tie-break reading, didn't agree on them) are left out (see `live`).
  */
@@ -19,16 +21,29 @@ interface Section {
   bucket: string;
   live: (i: BucketItem) => boolean;
   ids: boolean;
+  /**
+   * Whether its items still stand as work, answers or facts to keep to: compaction repair asks the summary to keep these
+   * and hands back what it drops (repair.ts). Deferred work is listed so the agent knows it was put off, not to be done.
+   */
+  standing: boolean;
+  /** Its items' keys in the record of what a brief showed, when they aren't the bare id (an item listed in two sections over time). */
+  key?: string;
 }
 
 const SECTIONS: Section[] = [
   // A goal filed before goals had statuses has "" and stays live; a dropped one doesn't (2026-11-22).
-  { title: "Goals", bucket: "goals_requirements", live: (i) => i.status !== "dropped", ids: false },
-  { title: "Open questions", bucket: "questions", live: (i) => i.status === "open" || i.status === "needs_revisiting", ids: true },
-  { title: "Current decisions", bucket: "decisions", live: (i) => i.status === "current", ids: true },
-  { title: "Outstanding work", bucket: "commitments_tasks", live: (i) => i.status === "outstanding", ids: true },
-  { title: "What went wrong and was learned", bucket: "problems_corrections", live: () => true, ids: false },
+  { title: "Goals", bucket: "goals_requirements", live: (i) => i.status !== "dropped", ids: false, standing: true },
+  { title: "Open questions", bucket: "questions", live: (i) => i.status === "open" || i.status === "needs_revisiting", ids: true, standing: true },
+  { title: "Current decisions", bucket: "decisions", live: (i) => i.status === "current", ids: true, standing: true },
+  { title: "Outstanding work", bucket: "commitments_tasks", live: (i) => i.status === "outstanding", ids: true, standing: true },
+  // Work the owner put off (2026-11-24: "Publish to npm" stood as outstanding beside the owner's decision to defer it).
+  { title: "Deferred work, put off by the owner (not to be done until the owner takes it up again)", bucket: "commitments_tasks", live: (i) => i.status === "deferred", ids: true, standing: false, key: "deferred" },
+  // Open problems, and those filed before problems had statuses (""); fixed and retracted ones are settled (2026-11-24:
+  // the brief carried 162 problems, several fixed in merged pull requests, as nothing could settle one).
+  { title: "What went wrong and is still open, and what was learned", bucket: "problems_corrections", live: (i) => !i.status || i.status === "open", ids: true, standing: true },
 ];
+
+const shownKey = (s: Section, i: BucketItem) => (s.key ? `${s.key}:${i.id}` : i.id);
 
 /**
  * Who wrote what each line was filed from, and when (owner, 2026-11-23; docs/reference-faults.md group 1): each section
@@ -84,25 +99,55 @@ export function fullBrief(root: string, session = ""): { text: string; shown: st
     ...(state ? [stateLine(state)] : []),
     ...sections.filter((s) => s.items.length).flatMap((s) => lines(s.section, s.items, session)),
   ].join("\n");
-  for (const s of sections) shown.push(...s.items.map((i) => i.id));
+  for (const s of sections) shown.push(...s.items.map((i) => shownKey(s.section, i)));
   return { text, shown };
 }
 
-/** What is live now but wasn't in the last brief this session. */
+/**
+ * The items a brief this session showed that are no longer live, each with what it is now (2026-11-24: the brief before
+ * each owner message only added items, so a problem fixed or a task put off since stayed live in the agent's context).
+ * One listed again under another heading (a task deferred) is said there instead.
+ */
+function noLongerLive(root: string, shown: Set<string>, now: Set<string>, relisted: Set<string>): string[] {
+  const byId = new Map<string, { i: BucketItem; bucket: string }>();
+  for (const bucket of new Set(SECTIONS.map((s) => s.bucket))) for (const i of loadBucket(root, bucket)) byId.set(i.id, { i, bucket });
+  const out: string[] = [];
+  const said = new Set<string>();
+  for (const key of shown) {
+    if (key.startsWith("state:") || now.has(key)) continue;
+    const id = key.slice(key.indexOf(":") + 1);
+    if (relisted.has(id) || said.has(id)) continue;
+    said.add(id);
+    const found = byId.get(id);
+    const i = found?.i;
+    const stillLive = !!found && SECTIONS.some((s) => s.bucket === found.bucket && s.live(found.i));
+    const what = !i ? "no longer on record" : stillLive && i.unsure ? `now unsure: ${i.unsure}; kept out of the brief` : `now ${i.status || "settled"}`;
+    out.push(`- ${i?.text ?? id} [${id}] (${what})`);
+  }
+  return out;
+}
+
+/** What is live now but wasn't in the last brief this session, and what was in it but is no longer live. */
 function newSince(root: string, shown: Set<string>, session: string): { text: string; shown: string[] } {
   const { state, sections } = live(root);
   const out: string[] = [];
   const now: string[] = [];
+  const relisted = new Set<string>();
   if (state) {
     now.push(`state:${state.text}`);
     if (!shown.has(`state:${state.text}`)) out.push(stateLine(state));
   }
   for (const { section, items } of sections) {
-    const fresh = items.filter((i) => !shown.has(i.id));
-    now.push(...items.map((i) => i.id));
+    const fresh = items.filter((i) => !shown.has(shownKey(section, i)));
+    now.push(...items.map((i) => shownKey(section, i)));
+    for (const i of fresh) relisted.add(i.id);
     if (fresh.length) out.push(...lines(section, fresh, session));
   }
-  const text = out.length ? `New since Sieve's last brief:\n${out.join("\n")}` : "";
+  const gone = noLongerLive(root, shown, new Set(now), relisted);
+  const text = [
+    ...(out.length ? [`New since Sieve's last brief:\n${out.join("\n")}`] : []),
+    ...(gone.length ? [`No longer live since Sieve's last brief (settled, put off or in doubt: don't act on them as live):\n${gone.join("\n")}`] : []),
+  ].join("\n\n");
   return { text, shown: now };
 }
 

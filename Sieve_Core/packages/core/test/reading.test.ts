@@ -617,7 +617,8 @@ describe("the tie-break reading on disputed items", () => {
     expect(bucket("problems_corrections")).toEqual([]);
     const t = log().readings.tiebreak;
     expect(t).toMatchObject({ joined: 1, filed: 1, still_split: 0 });
-    expect(t.decided[0]).toMatchObject({ id: "I1", joined: ["I2"], decision: "filed as assumption", votes: ["assumption", "problems_corrections", "assumption"] });
+    // Problems have statuses since 2026-11-24: one given none, and the tie-break's "file", are the default, open.
+    expect(t.decided[0]).toMatchObject({ id: "I1", joined: ["I2"], decision: "filed as assumption", votes: ["assumption", "problems_corrections open", "assumption"] });
   });
 
   it("files the joined item in the other reading's bucket when the tie-break reading files only that one", async () => {
@@ -628,7 +629,8 @@ describe("the tie-break reading on disputed items", () => {
     await stop(proxy(read([a!]), read([asProblem]), JSON.stringify({ answers: { I1: "leave out", I2: "file" }, same: { I2: "I1" } })));
     expect(bucket("knowledge_facts")).toEqual([]);
     expect(bucket("problems_corrections").map((p: { text: string; unsure?: string }) => [p.text, p.unsure])).toEqual([[b!.text, undefined]]);
-    expect(log().readings.tiebreak.decided[0]).toMatchObject({ decision: "filed in problems_corrections", votes: ["assumption", "problems_corrections", "problems_corrections"] });
+    expect(log().readings.tiebreak.decided[0]).toMatchObject({ decision: "filed in problems_corrections as open", votes: ["assumption", "problems_corrections open", "problems_corrections open"] });
+    expect(bucket("problems_corrections")[0].status).toBe("open");
   });
 
   it("keeps what is still split filed and unsure, out of the brief and in the records the app reads", async () => {

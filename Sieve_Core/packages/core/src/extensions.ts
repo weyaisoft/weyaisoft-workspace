@@ -49,8 +49,24 @@ export interface Manifest {
  * The questions the core asks extensions. "reading.filed": after the reading pass files new items, with
  * `{ session, items }`; an answer is a list of `{ id, related: [{ id, why }] }`, kept on each item as `related`, labelled
  * with the extension that said so (a guess, never a replacement).
+ * "stopcheck.delegated": at the on-stop check, with `{ session, folder, transcript_path }`; an answer is a list of
+ * `{ id, what, brief, files? }`: the sub-agents and delegates still running, with their descriptions, briefs and the
+ * text of files their briefs name. Work the agent said it would do whose id or words are in a running one's brief is
+ * reported as with that agent, not as left undone (found live, 2026-11-24). The guards extension answers it; with none
+ * answering, the check is as before.
  */
-export const CORE_QUESTIONS = ["reading.filed"];
+export const CORE_QUESTIONS = ["reading.filed", "stopcheck.delegated"];
+
+/** One sub-agent or delegate still running, as an answer to "stopcheck.delegated" gives it. */
+export interface RunningAgent {
+  id: string;
+  /** Its description or title. */
+  what: string;
+  /** The brief it was given (Agent's prompt, delegate_task's task; a resumed agent's adds the messages that resumed it). */
+  brief: string;
+  /** The text of the files its brief names to read (a brief kept in a file). */
+  files?: string;
+}
 
 /** What a command gets: the project, the state folder, the config and a printer. */
 export interface CommandContext {
@@ -247,14 +263,27 @@ export function extensionDeclares(config: Config, name: string): boolean {
 type Module = { parts?: Record<string, unknown>; metrics?: Record<string, unknown>; commands?: Record<string, unknown>; answers?: Record<string, unknown> };
 const modules = new Map<string, Promise<Module>>();
 
+/** Whether Sieve itself is running from its TypeScript source (the tests), not its build. */
+const FROM_SOURCE = import.meta.url.endsWith(".ts");
+
+/**
+ * Which file of an extension's code to load: the source when there is no build; when Sieve runs from its own source
+ * (the tests), also when the source is newer than the build (a stale build would hide an edit: found 2026-11-22). A
+ * built Sieve runs the build: under plain Node the source's imports don't resolve beside it (found by the audit of
+ * 2026-11-24: the evidence part failed between a pull and the rebuild). A published package ships no source.
+ */
+export function codeFile(source: string, built: string, fromSource: boolean = FROM_SOURCE): string {
+  const newer = (a: string, b: string) => statSync(a).mtimeMs > statSync(b).mtimeMs;
+  if (!source || !existsSync(source)) return built;
+  if (!existsSync(built)) return source;
+  return fromSource && newer(source, built) ? source : built;
+}
+
 /** An extension's code, loaded once per file. */
 function codeOf(ext: Extension): Promise<Module> {
   const built = join(ext.dir, ext.manifest!.main);
   const source = ext.manifest!.source ? join(ext.dir, ext.manifest!.source) : "";
-  // The source when there is no build, or when it is newer than the build (a stale build would hide an edit: found
-  // 2026-11-22); a published package ships no source, so it always runs its build.
-  const newer = (a: string, b: string) => statSync(a).mtimeMs > statSync(b).mtimeMs;
-  const file = source && existsSync(source) && (!existsSync(built) || newer(source, built)) ? source : built;
+  const file = codeFile(source, built);
   if (!modules.has(file)) modules.set(file, import(pathToFileURL(file).href) as Promise<Module>);
   return modules.get(file)!;
 }

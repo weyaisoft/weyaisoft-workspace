@@ -28,10 +28,10 @@ anything a compaction summary says about it (see "When a summary and the record 
 | Goals and requirements | What we're trying to achieve | Goals & Requirements |
 | Commitments | What the agent or user agreed to do | Commitments & Tasks, with who agreed |
 | Completed work | What has actually been accomplished | Commitments & Tasks, status `completed`, linked to its evidence in Results & Evidence |
-| Outstanding work | What remains to be done | Commitments & Tasks, status `outstanding` |
+| Outstanding work | What remains to be done | Commitments & Tasks, status `outstanding` (work the owner put off is `deferred`, listed apart; added 2026-11-24) |
 | Unanswered questions | What still needs investigating or deciding | Questions, status `open` or `needs_revisiting` |
 | Dependencies | What relies on other work or decisions | A `depends_on` link between the entries |
-| Mistakes and corrections | What went wrong and what was learned | Problems & Corrections |
+| Mistakes and corrections | What went wrong and what was learned | Problems & Corrections, status `open` (fixed and retracted ones are settled; added 2026-11-24) |
 | Current state | Where everything stands right now | Current State |
 
 Actions and Knowledge & Facts are not delivered for their own sake: they are the evidence behind the items above.
@@ -123,6 +123,7 @@ correcting the agent, an attempted fix, a lesson. Labelled failures are filed by
 **Does not belong:** a rule. A correction stays here even when it says how to behave from now on; it becomes a rule
 only when it is written into the rule file.
 **Examples:** "stop sending me voice please" (you) · "I was wrong to leave that waiting on a session there." (agent)
+**Statuses** (2026-11-24): `open` until settled; `fixed` once the fix is shown; `retracted` when it wasn't a problem.
 
 ### 10. Current State
 **Belongs:** where things stand at the end of the session. Nothing is filed here directly: it is worked out from the
@@ -199,17 +200,41 @@ know" above.
 | Goals & Requirements | `current`, `dropped` (added by the owner, 2026-11-22: a goal from a withdrawn message couldn't be dropped; goals filed before carry no status and count as current) |
 | Questions | `open`, `answered`, `needs_revisiting` |
 | Decisions | `current`, `superseded`, `rejected` |
-| Commitments & Tasks | `outstanding`, `completed`, `dropped` |
+| Commitments & Tasks | `outstanding`, `completed`, `dropped`, `deferred` (added 2026-11-24 from an audit of real use: "Publish to npm" stood as outstanding work beside the owner's decision to defer publishing) |
 | Knowledge & Facts | `established`, `assumption`, `retracted`, `outdated` (added 2026-11-24 with the fix plan's group 4, confirmed by the owner 2026-11-23: a fact shown false couldn't be withdrawn, nor one no longer true marked so) |
+| Problems & Corrections | `open`, `fixed`, `retracted` (added 2026-11-24 from an audit of real use: the brief carried 162 problems, several fixed in merged pull requests, as no problem could be settled; `open` is the default, `default_status` in `buckets.json`, and a problem filed before then, with no status, counts as open) |
 
 The other buckets carry no status.
+
+### Problems that are fixed, and work the owner put off (as built, 2026-11-24)
+
+A problem is live while it is `open` (or has no status, from before problems had statuses). The reading pass is shown
+the open ones, like open questions and outstanding tasks, and settles one by an update: `fixed` when the owner says so
+or a tool result in the turn shows the fix went in (a merge, a test now passing); the agent's word alone, with no tool
+result in its turn, leaves it open, as with an established fact. `retracted` is a problem that turned out not to be
+one. A correction or lesson about how to work stays open: it is what was learned. A problem filed by Sieve itself (the
+on-stop check) is filed open. Fixed problems aren't offered again: one that comes back is filed anew.
+
+A task the owner puts off is `deferred`: only the owner's words defer one, or take it up again (back to
+`outstanding`); a new task given as deferred in anyone else's words is filed outstanding. The brief lists deferred work
+apart from outstanding work, under its own heading, so the agent knows it was put off and doesn't do it; the on-stop
+check, the records rules and the decisions check count only outstanding work.
+
+The brief shows only open problems; before each owner message it also says which items it showed earlier are no longer
+live (fixed, completed, answered, dropped, put off, or now unsure), so a settled item doesn't stay live in the agent's
+context. Compaction repair keeps to the same live items, without deferred work: the summary isn't asked to keep a fixed
+problem or a deferred task, and neither is handed back as dropped and still standing. The app counts fixed and
+retracted problems as settled; deferred work stays listed.
+
+Settling the problems filed before 2026-11-24 needs a reading pass that sees them settled, or a one-off review: none of
+them has a status, so all count as open until then.
 
 ### Changing state, and the links between items (as built, 2026-11-24)
 
 Settled items can be reopened. The reading pass is shown every item on record it may change, with no cap: questions
-whatever their status, outstanding tasks (completed ones too when the owner speaks in what it reads: only the owner
-rejecting a result reopens a completed task, and an update doing it from anyone else's words is dropped), current
-decisions, live goals, and facts. An answered question the owner raises again is `needs_revisiting`; a fact shown false
+whatever their status, outstanding and deferred tasks (completed ones too when the owner speaks in what it reads: only
+the owner rejecting a result reopens a completed task, and an update doing it from anyone else's words is dropped),
+current decisions, live goals, facts, and open problems (2026-11-24; see below). An answered question the owner raises again is `needs_revisiting`; a fact shown false
 is `retracted`, one no longer true `outdated`. Updates apply in the order their words were said, whatever order the
 reader lists them in, and an id given without its prefix ("1a2b3c4d") is the item that alone has it.
 

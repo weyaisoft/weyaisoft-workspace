@@ -12,7 +12,8 @@
  *
  * The rules, each switched off by its id in a layer's rules.json:
  * - reason_per_commit (before a git commit): stopped while the session's uncommitted changes it would carry have no
- *   reason and the commit (its command, or the agent's words before it) names none (changes.ts ties what it names).
+ *   reason and the commit (its command, its message file, or the agent's words before it in this turn) names none
+ *   (changes.ts ties what it names); what it names that doesn't count is said.
  * - merge_when_clean (before gh pr merge): stopped until the pull request's commits are clean.
  * - done_means_checked (a foreground Stop hook): a turn whose texts say work is done (the claim reader, claims.ts) is
  *   sent back while the records of the agent's own work since the last clean check aren't clean; when Claude Code says
@@ -34,7 +35,7 @@ import { pattern, type Config } from "../config.js";
 import { elsewhere, type Copy } from "../copies.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
-import { lastAgentText, replyPieces } from "../transcript.js";
+import { turnReplyPieces, turnText } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { faultPaths, faultsLine, knownFaults } from "../faults.js";
@@ -342,12 +343,26 @@ export function checkRecords(config: Config, root: string, scope: Scope): Report
     }
   }
   const listed = (cs: Change[]) => cs.map((c) => `change ${c.id} (${c.tool}: ${filesOf(c)})`).join("; ");
+  // What the commit named, from all its records (a commit two calls saw made has two): its message's reasons are tied to
+  // other changes it carries, or to none (found live, 2026-11-24: commit 6c562925 named c-bd762203, and the report said
+  // it named no approved item).
   for (const [key, cs] of unreasoned) {
-    const link = links.find((l) => l.commit === key);
+    const records = links.filter((l) => l.commit === key);
+    const link = records[0];
+    if (!link) {
+      problems.push(`${listed(cs)} has no reason: its commit named no approved item or open commitment`);
+      continue;
+    }
+    const head = `commit ${short(key)}${link.subject ? ` (${link.subject})` : ""}`;
+    const theirs = cs.length === 1 ? "its change has" : `its ${cs.length} changes have`;
+    const named: string[] = [];
+    for (const r of records) for (const i of r.items) if (!named.includes(itemLabel(i))) named.push(itemLabel(i));
+    const notes = [...new Set(records.map((r) => r.note).filter((n): n is string => !!n))];
+    const why = notes.length ? ` (it ${notes.join("; ")})` : "";
     problems.push(
-      link
-        ? `commit ${short(key)}${link.subject ? ` (${link.subject})` : ""} named no approved item or open commitment, so ${cs.length === 1 ? "its change has" : `its ${cs.length} changes have`} no reason: ${listed(cs)}`
-        : `${listed(cs)} has no reason: its commit named no approved item or open commitment`,
+      named.length
+        ? `${head} names ${named.join(", ")}, but ${cs.length === 1 ? "this change it carries isn't" : `these ${cs.length} changes it carries aren't`} tied to it, so ${cs.length === 1 ? "it has" : "they have"} no reason${why}: ${listed(cs)}. Sieve ties a commit's untied changes to what it names when the judge finds they fit, or by rule (only changes to the files already tied to it): commit them again naming what they are for`
+        : `${head} named no approved item or open commitment${why}, so ${theirs} no reason: ${listed(cs)}`,
     );
   }
   for (const u of scope.uncommitted) problems.push(`work left uncommitted in ${u.checkout}: ${u.files.join(", ")}`);
@@ -475,6 +490,24 @@ export function messageFiles(command: string, dir: string, at = 0): string[] {
   return out;
 }
 
+/**
+ * What a commit's words name that doesn't count as a reason, each said as "names ...": the note of how its item numbers
+ * were read (an item no open read-back approves, a number in several read-backs), and commitment ids that aren't open.
+ */
+function notCounted(config: Config, root: string, text: string, named: { items: ItemRef[]; note?: string }): string[] {
+  const out = named.note ? [named.note] : [];
+  const ref = pattern(config, "records.commitment_ref");
+  const ids = new Set([...text.matchAll(new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`))].map((m) => m[0].toLowerCase()));
+  const taken = new Set(named.items.filter((i) => i.kind === "commitment").map((i) => (i.id ?? "").toLowerCase()));
+  const known = load<{ items?: { id: string; status?: string }[] }>(join(root, "buckets", "commitments_tasks.json"), {}).items ?? [];
+  for (const id of ids) {
+    if (taken.has(id)) continue;
+    const status = known.find((c) => c.id.toLowerCase() === id)?.status;
+    out.push(`names ${id}, which isn't an open commitment (${status ? `it is ${status}` : "no commitment has that id"})`);
+  }
+  return out;
+}
+
 /** PreToolUse: the reason to stop a commit or a merge, or null. */
 export async function beforeTool(
   config: Config,
@@ -498,23 +531,32 @@ export async function beforeTool(
   const commits = ruleOn(config, "reason_per_commit") ? commandMatch(command, pattern(config, "changes.git_commit"), cwd) : null;
   const merges = ruleOn(config, "merge_when_clean") ? commandMatch(command, pattern(config, "records.pr_merge"), cwd) : null;
   if (!commits && !merges) return null;
+  const warnings: string[] = [];
   if (commits) {
     // Every commit names its reason (owner, 2026-11-23, read-back item 3), whether or not its changes were tied as
     // they were made; what it names ties the untied ones (changes.ts), and the judge checks it fits the work.
     const carried = carriedHere(root, folder, project, checkoutFor(project, commits.dir).project, since);
     if (carried.length) {
-      // A message given in a file (git commit -F/--file) is the commit's own words too (found live 2026-11-24).
+      // A message given in a file (git commit -F/--file) is the commit's own words too (found live 2026-11-24). The
+      // agent's words count only from this turn (found live, 2026-11-24: a commit was said to name c-05b5104c, which
+      // came from the agent's reply of the day before).
       const message = [command, ...messageFiles(command, commits.dir, commits.index)].join("\n");
-      const said = `${message}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
-      const named = namedReasons(config, root, folder, said).items;
+      const said = `${message}\n${turnText(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner"))}`;
+      const reasons = namedReasons(config, root, folder, said);
+      const named = reasons.items;
+      // What it names that doesn't count is said, not dropped (an item no open read-back has, a closed commitment).
+      const unmatched = notCounted(config, root, said, reasons);
       if (!named.length) {
         const lines = carried.map((c) => `- change ${c.id} (${c.tool}: ${filesOf(c)})${c.for?.items.length ? `, made for ${c.for.items.map(itemLabel).join(", ")}` : ""}`);
         return [
-          "Sieve stopped this commit (reason_per_commit: every commit names its reason). It names no approved item and no open commitment, and carries these changes of this session:",
+          `Sieve stopped this commit (reason_per_commit: every commit names its reason). It names no approved item and no open commitment${unmatched.length ? ` (it ${unmatched.join("; ")})` : ""}, and carries these changes of this session:`,
           ...lines,
           "Name what they are for in the commit message: the approved item (\"item 2\") of the read-back the owner confirmed, or an open commitment's id (c-...). For a fault found along the way, file it first with `sieve commitment add \"<what it fixes>\"` and name the id it prints. If the rule is wrong here, ask the owner.",
         ].join("\n");
       }
+      const partly = unmatched.length
+        ? `Sieve (reason_per_commit): the commit ${unmatched.join("; ")}; its changes take only ${named.map(itemLabel).join(", ")}.`
+        : "";
       if ((config.settings as { records?: { check_reason?: boolean } }).records?.check_reason && call) {
         const got = await judgeReason(config, named, message, carried, call);
         calls?.push(got.result);
@@ -533,11 +575,12 @@ export async function beforeTool(
           ].join("\n");
         }
         if (got.fits === null) {
-          return {
-            warn: "Sieve (reason_per_commit): no model answered, so whether the commit's named reason fits its work wasn't checked. Sieve ties its changes by rule instead: a step of the process (merge, push, release, run the tests) governs no code and ties nothing; where some of its changes are already tied to the named item, only changes to the same files take it; otherwise all of them do. Each such tie says it was made by rule.",
-          };
+          warnings.push(
+            "Sieve (reason_per_commit): no model answered, so whether the commit's named reason fits its work wasn't checked. Sieve ties its changes by rule instead: a step of the process (merge, push, release, run the tests) governs no code and ties nothing; where some of its changes are already tied to the named item, only changes to the same files take it; otherwise all of them do. Each such tie says it was made by rule.",
+          );
         }
       }
+      if (partly) warnings.unshift(partly);
     }
   }
   if (merges) {
@@ -557,7 +600,7 @@ export async function beforeTool(
       ].join("\n");
     }
   }
-  return null;
+  return warnings.length ? { warn: warnings.join("\n") } : null;
 }
 
 /**
@@ -571,12 +614,15 @@ export function doneClaims(config: Config, reply: string): string[] {
 }
 
 /**
- * The turn's reply, piece by piece: the agent's texts since the owner's last message (a claim made before the turn's
- * tool calls counts as much as the last words), and the final message when it isn't on record yet.
+ * The turn's reply, piece by piece: the agent's texts of this turn (a claim made before the turn's tool calls counts as
+ * much as the last words), and the final message when it isn't on record yet. The turn begins at the owner's last
+ * message, the end of the last Stop, or a background task's notice that started it (transcript.ts turnReplyPieces): an
+ * earlier turn's words were judged at its own Stop (found live, 2026-11-24: turns begun by a background agent's notice
+ * were sent back three times over a sentence written the day before).
  */
 export function turnPieces(config: Config, input: Record<string, unknown>): string[] {
   const transcript = String(input.transcript_path ?? "");
-  const pieces = transcript ? replyPieces(transcript, pattern(config, "readback.not_owner")).map((p) => p.text) : [];
+  const pieces = transcript ? turnReplyPieces(transcript, pattern(config, "readback.not_owner")).map((p) => p.text) : [];
   const final = typeof input.last_assistant_message === "string" ? input.last_assistant_message : "";
   if (final && !pieces.some((p) => p.includes(final))) pieces.push(final);
   return pieces.filter((p) => p.trim());

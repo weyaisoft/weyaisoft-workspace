@@ -158,7 +158,9 @@
       - [x] 6. The on-stop check (2026-11-21): after each turn, after the reading pass, Sieve reports (never blocks)
             file changes made while a read-back was waiting for the owner's yes (also filed under Problems &
             Corrections), and work the agent said it would do this turn that is still outstanding when its last reply
-            asks the owner nothing. Each is reported once. PowerShell commands that can change files are now held
+            asks the owner nothing. Each is reported once. Since 2026-11-24, work handed to a background agent still
+            running (its id or most of its words in the agent's brief, as the guards extension answers the core's
+            `stopcheck.delegated`) is said to be with that agent, not left undone. PowerShell commands that can change files are now held
             while a read-back waits (they weren't before; read-only ones run, since 2026-11-22). The reading pass is told not to add conditions or reasons nobody said, and not to
             guess what an unclear remark refers to: re-run twice on the exchange it had misread, both errors were gone.
       - [x] 7. Rule checks before tools (2026-11-21): a rule in `rules.json` may carry checks (the tools, the
@@ -716,6 +718,12 @@
       (2 new, 1 changed: a cross-bucket join filed in the first bucket, and in the other when the tie-break reading
       files only that one; joins within one reading still not made). Replayed on both live passes, 5 runs each, with
       the real model: filed twice in 2 of 10 runs before, none after.
+- [x] A resumed session reuses its compaction's comparison (found by the audit of 2026-11-24): PostCompact hashed the
+      summary it is given and a resume the transcript's copy, which carries Claude Code's framing, so they never
+      matched and each resume compared again (27 s at 03:38:05, 33 s at 14:12:44). The comparison counts as that
+      summary's when the summary came after the last PreCompact and the comparison too (`repair.ts`, onStart). Tests:
+      `repair.test.ts` (2 new: a framed summary not compared again, twice; a later compaction's summary still is).
+      Checked on this session's real record: summary 14:14:00.663 after PreCompact 14:12:45, comparison 14:14:01.
 
 ## Faults the old system hit: the audit (2026-11-23)
 

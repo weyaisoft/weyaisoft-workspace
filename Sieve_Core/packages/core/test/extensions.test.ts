@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkConfig, explainConfig } from "../src/check.js";
 import { layers, loadConfig } from "../src/config.js";
-import { askExtensions, eventParts, extensionCommand, extensionMetrics, findExtensions, writeExtensionSwitch } from "../src/extensions.js";
+import { askExtensions, codeFile, eventParts, extensionCommand, extensionMetrics, findExtensions, writeExtensionSwitch } from "../src/extensions.js";
 import { handle } from "../src/hook.js";
 import { installHooks, plannedHooks } from "../src/install.js";
 import { layersOf } from "../src/examples.js";
@@ -191,6 +191,25 @@ describe("the extension slot", () => {
     on();
     const said = await handle({ hook_event_name: "UserPromptSubmit", session_id: "S", cwd: project, prompt: "hi", transcript_path: join(project, "none.jsonl") }, env);
     expect(JSON.stringify(said)).toContain("from the newer source");
+  });
+
+  // Found by the audit of 2026-11-24 (errors.log, 2026-11-23 09:47 and 16:56): the built hook, under plain Node, loaded
+  // an extension's newer source, whose imports (`../../config.js`) don't exist beside it in src/, so the part failed
+  // and its runs went unrecorded, between a pull and the rebuild. Only Sieve running from its own source (the tests)
+  // loads an extension's source; a built Sieve runs the build, as the rest of it does.
+  it("runs the build from a built Sieve even when the source is newer; only Sieve from source loads the source", () => {
+    demo({ main: "dist/index.js", source: "src/index.ts" });
+    mkdirSync(join(ext, "dist"), { recursive: true });
+    mkdirSync(join(ext, "src"), { recursive: true });
+    writeFileSync(join(ext, "dist", "index.js"), "export const parts = {};\n");
+    writeFileSync(join(ext, "src", "index.ts"), "export const parts = {};\n");
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(join(ext, "dist", "index.js"), old, old);
+    const built = join(ext, "dist", "index.js");
+    const source = join(ext, "src", "index.ts");
+    expect(codeFile(source, built, false)).toBe(built);
+    expect(codeFile(source, built, true)).toBe(source);
+    expect(codeFile(source, join(ext, "dist", "gone.js"), false)).toBe(source); // no build at all: the source is all there is
   });
 
   it("loads an extension's source when its built code isn't there", async () => {

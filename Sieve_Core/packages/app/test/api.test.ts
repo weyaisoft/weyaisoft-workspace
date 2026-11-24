@@ -64,6 +64,21 @@ describe("buckets", () => {
     ]);
   });
 
+  // Problems got statuses, and tasks a deferred one (2026-11-24): a fixed or retracted problem is settled, as the brief
+  // leaves it out; one filed before problems had statuses is open; a deferred task is still to do, so it stays listed.
+  it("reads the problems' and tasks' statuses from the config: fixed and retracted problems are settled, deferred tasks aren't", () => {
+    write(state("buckets", "problems_corrections.json"), { items: [item("p-1", "The build broke", "open"), item("p-2", "Pushed to main", ""), item("p-3", "Repair ran late", "fixed"), item("p-4", "Judge timed out", "retracted")] });
+    write(state("buckets", "commitments_tasks.json"), { items: [item("c-1", "Publish to npm", "deferred"), item("c-2", "Add the export", "outstanding")] });
+    const { buckets } = getBuckets(project, env, false);
+    const problems = buckets.find((b) => b.key === "problems_corrections")!;
+    expect(problems.statuses).toEqual(["open", "fixed", "retracted"]);
+    expect(problems.items.map((i) => i.id)).toEqual(["p-1", "p-2"]);
+    expect(problems.settledCount).toBe(2);
+    const tasks = buckets.find((b) => b.key === "commitments_tasks")!;
+    expect(tasks.statuses).toContain("deferred");
+    expect(tasks.items.map((i) => i.id)).toEqual(["c-1", "c-2"]);
+  });
+
   it("gives the current state and says where the record-fed buckets come from", () => {
     write(state("buckets", "current_state.json"), { items: [item("s-current", "The app is being built", "")] });
     const { buckets } = getBuckets(project, env, false);
