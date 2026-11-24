@@ -174,6 +174,16 @@ export function outcomeOf(c: Config, command: string, output: string, ok: boolea
   if (good >= 0) return { outcome: "passed", line: lines[good]!.trim() };
   const missing = lines.find((l) => notRun.test(l));
   if (missing !== undefined) return { outcome: "not_run", line: missing.trim() };
+  // The runner's exit status, printed by an echo of $? right after it (`npm run build >/dev/null 2>&1; echo build $?`;
+  // found by the audit of 2026-11-24: `build 0` was "couldn't be read"). Only the very next command's, after ; or a new
+  // line, and only from the line it printed.
+  const next = at >= 0 ? parts[at + 1] : undefined;
+  const echo = next && (next.op === ";" || next.op === "\n") && parts[at + 2]?.op !== "|" ? /^\s*echo\s+(?:-n\s+)?["']?([^"'$]*?)\s*\$\?["']?\s*$/.exec(next.raw) : null;
+  if (echo) {
+    const label = echo[1]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const printed = lines.map((l) => new RegExp(`^\\s*${label}\\s*(\\d+)\\s*$`).exec(l)).find(Boolean);
+    if (printed) return { outcome: printed[1] === "0" ? "passed" : "failed", line: printed[0].trim() };
+  }
   if (exitMayMislead(command)) return { outcome: "unknown", line: "" };
   return { outcome: ok ? "passed" : "failed", line: ok ? "exit status 0" : "a non-zero exit status" };
 }
