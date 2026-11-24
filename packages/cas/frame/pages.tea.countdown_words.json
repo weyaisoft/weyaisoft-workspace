@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.tea.countdown_words.title",
+    "help_key": "cas.pages.tea.countdown_words.help",
     "intent": "Say what the large number is.",
     "description": "The words beside the countdown: the time shown is what is left in the steep."
   },

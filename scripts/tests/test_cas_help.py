@@ -4,18 +4,26 @@ import json
 from pathlib import Path
 import unittest
 
-FRAME = Path(__file__).resolve().parents[2] / 'packages' / 'cas' / 'frame'
+ROOT = Path(__file__).resolve().parents[2]
+FRAME = ROOT / 'packages' / 'cas' / 'frame'
+CORE_TEXT = ROOT / 'capsuleer-schemas' / 'catalogue' / 'text.en-GB.json'
 
 
 class CasHelpTests(unittest.TestCase):
     def test_frame_capsules_have_help(self):
         entries = json.loads((FRAME / 'text.en-GB.json').read_text(encoding='utf-8'))['entries']
+        core = json.loads(CORE_TEXT.read_text(encoding='utf-8'))['entries']
         for path in sorted(FRAME.glob('*.json')):
             if path.name == 'text.en-GB.json':
                 continue
             with self.subTest(file=path.name):
                 capsule = json.loads(path.read_text(encoding='utf-8'))
                 key = capsule['text'].get('help_key')
+                if capsule['type']['id'] == 'setting_field' and (key or '').startswith('setting.'):
+                    # A Platform limits row (REQ-0010) shows its setting's own Help from the core catalogue.
+                    self.assertRegex(key or '', r'^setting\.[a-z0-9_.]+\.help$')
+                    self.assertIn(key, core)
+                    continue
                 self.assertEqual(key, capsule['id'] + '.help')
                 self.assertIn(key, entries)
 

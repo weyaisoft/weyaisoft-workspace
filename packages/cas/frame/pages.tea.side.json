@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.pages.tea.side.title",
+    "help_key": "cas.pages.tea.side.help",
     "intent": "Stack the pot and the breathing count beside the steep.",
     "description": "A plain group: the pot's state, then the breathing count."
   },
