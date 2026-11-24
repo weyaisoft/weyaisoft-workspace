@@ -49,7 +49,7 @@
 import { appendFileSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
-import { addLinks, afterCommit, atlasOn, checkoutMaps, loadMap, lock, recordChange, type ChangeUnit, type NewLink } from "../atlas/index.js";
+import { addLinks, afterCommit, atlasOn, checkoutMaps, loadLinks, loadMap, lock, recordChange, type ChangeUnit, type NewLink } from "../atlas/index.js";
 import { checkoutFor, homeProject, projectHeads, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
@@ -434,58 +434,216 @@ const MADE_HERE = /^(commit|cherry-pick|revert|am)\b|^(pull|rebase)\b[^:]*\((pic
  * before it (a commit made just before the call) end there. Null when the reflog holds none: git keeps none there
  * (core.logAllRefUpdates off), or HEAD didn't move.
  */
-function headMoves(dir: string, since: string, was: string | null): { sha: string; what: string }[] | null {
+function headMoves(dir: string, since: string, was: string | null): Move[] | null {
   const from = Math.floor(Date.parse(since) / 1000);
+  const moves: Move[] = [];
+  for (const m of reflog(dir) ?? []) {
+    if (m.time < from || m.sha === was) break;
+    moves.push(m);
+  }
+  return moves.length ? moves : null;
+}
+
+/** A move of HEAD in a checkout's reflog: the commit it moved to, when (whole seconds), and git's words for it. */
+interface Move {
+  sha: string;
+  time: number;
+  what: string;
+}
+
+/** A checkout's reflog of HEAD, newest first; null when git keeps none there or can't read it. */
+function reflog(dir: string): Move[] | null {
   let out = "";
   try {
     out = run(dir, ["log", "-g", "--date=unix", "--format=%H%x09%gd%x09%gs", "HEAD"]);
   } catch {
     return null;
   }
-  const moves: { sha: string; what: string }[] = [];
+  const moves: Move[] = [];
   for (const line of out.split(/\r?\n/)) {
     const [sha = "", at = "", ...what] = line.split("\t");
     const time = Number(/\{(\d+)\}/.exec(at)?.[1]);
-    if (!sha || !Number.isFinite(time)) continue;
-    if (time < from || sha === was) break;
-    moves.push({ sha, what: what.join("\t") });
+    if (sha && Number.isFinite(time)) moves.push({ sha, time, what: what.join("\t") });
   }
   return moves.length ? moves : null;
 }
 
+/**
+ * A merge commit that is exactly git's own automatic merge of its parents: it brings commits made elsewhere in and adds
+ * no work (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree). A merge whose tree differs
+ * from that (a conflict resolved by hand, an edit made in the merge) is work of its own.
+ */
+export function plainMerge(dir: string, sha: string): boolean {
+  try {
+    const parents = run(dir, ["show", "-s", "--format=%P", sha]).trim().split(/\s+/).filter(Boolean);
+    if (parents.length !== 2) return false;
+    const tree = run(dir, ["show", "-s", "--format=%T", sha]).trim();
+    // --write-tree exits 1 on a conflict, so run() throws and the merge counts as its own work.
+    const auto = run(dir, ["merge-tree", "--write-tree", parents[0]!, parents[1]!]).trim().split(/\r?\n/)[0];
+    return Boolean(tree) && auto === tree;
+  } catch {
+    return false;
+  }
+}
+
+/** A move that made work in the checkout: a commit made there, other than a plain merge of commits made elsewhere. */
+const madeHere = (dir: string, m: Pick<Move, "sha" | "what">) => MADE_HERE.test(m.what) && !plainMerge(dir, m.sha);
+
 /** A commit's tree of the project's folder (the tree a snapshot is compared with). */
 const treeOf = (repo: Repo, sha: string) => (repo.prefix ? `${sha}:${repo.prefix.replace(/\/+$/, "")}` : `${sha}^{tree}`);
 
+/** Whether `now` descends from `was`, and every one of the paths is, in `before`, as `was` has it and, in `after`, as `now` has it. */
+function asHeadsHaveIt(here: string, root: string, repo: Repo, was: string, now: string, before: string, after: string, paths: string[]): boolean {
+  try {
+    run(here, ["merge-base", "--is-ancestor", was, now]);
+    const limit = only(paths);
+    return !files(here, root, repo, before, treeOf(repo, was), limit).length && !files(here, root, repo, after, treeOf(repo, now), limit).length;
+  } catch {
+    return false; // not forward (or git can't tell)
+  }
+}
+
 /**
  * Whether a call's change in a checkout is wholly that checkout's HEAD moving forward during the call, from `was` to
- * `now`, to commits made elsewhere: a pull, or a fast-forward merge. Every file the change touched is, before, as `was`
- * has it and, after, as `now` has it; `now` descends from `was`; and no commit was made in the checkout meanwhile (its
- * reflog; with none kept, every commit brought in is older than the call). Found live, 2026-11-24: pulls of merged pull
- * requests, and a long call during which one was pulled, were taken as reasonless work.
+ * `now`, to commits made elsewhere: a pull, a fast-forward, or a plain merge of them. Every file the change touched is,
+ * before, as `was` has it and, after, as `now` has it; `now` descends from `was`; and no work was committed in the
+ * checkout meanwhile (its reflog; with none kept, every commit brought in is older than the call, or a plain merge).
+ * Found live, 2026-11-24: pulls of merged pull requests, a long call during which one was pulled, and a merge of main
+ * into a pull request's branch were taken as reasonless work.
  */
 function pullOf(here: string, root: string, repo: Repo, was: string | null | undefined, now: string | null, start: string, before: string, after: string, paths: string[]): { from: string; to: string } | null {
   if (!was || !now || was === now || !paths.length) return null;
-  try {
-    run(here, ["merge-base", "--is-ancestor", was, now]);
-  } catch {
-    return null; // not a fast-forward (or git can't tell)
-  }
   const moves = headMoves(here, start, was);
   if (moves) {
-    if (moves.some((m) => MADE_HERE.test(m.what))) return null;
+    if (moves.some((m) => madeHere(here, m))) return null;
   } else {
     const from = Math.floor(Date.parse(start) / 1000);
-    const times = run(here, ["log", "--format=%ct", `${was}..${now}`]).split(/\r?\n/).filter(Boolean);
-    if (times.some((t) => Number(t) >= from)) return null;
+    const made = run(here, ["log", "--format=%H %ct", `${was}..${now}`]).split(/\r?\n/).filter(Boolean).map((l) => l.split(" "));
+    if (made.some(([sha = "", t]) => Number(t) >= from && !plainMerge(here, sha))) return null;
   }
+  return asHeadsHaveIt(here, root, repo, was, now, before, after, paths) ? { from: was, to: now } : null;
+}
+
+/**
+ * A recorded change, written before changes were marked as pulls, that pullOf would have marked: found from its
+ * checkout's reflog, as its HEAD then was not recorded. `now` is HEAD when the call ended; `was` is any HEAD before it,
+ * back to the move before the call could have started, with no work committed in between. A call can't have started
+ * longer ago than UNFINISHED_AFTER_MS (the longest a Bash or PowerShell call can run).
+ */
+function pullAfter(dir: string, root: string, repo: Repo, c: Change, moves: Move[]): { from: string; to: string } | null {
+  const end = Math.floor(Date.parse(c.at) / 1000);
+  const bound = Math.floor((Date.parse(c.at) - UNFINISHED_AFTER_MS) / 1000);
+  const i = moves.findIndex((m) => m.time <= end);
+  const now = moves[i];
+  if (!now || now.time < bound) return null; // HEAD didn't move while the call could have run
+  const paths = c.files.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]));
+  for (let j = i + 1; j < moves.length; j++) {
+    if (madeHere(dir, moves[j - 1] as Move)) return null;
+    const was = moves[j] as Move;
+    if (was.sha !== now.sha && asHeadsHaveIt(dir, root, repo, was.sha, now.sha, c.before, c.after, paths)) return { from: was.sha, to: now.sha };
+    if (was.time < bound) break;
+  }
+  return null;
+}
+
+/**
+ * Records repaired after the fact (repairPulls): a change marked as a pull, or a change taken off a commit's record;
+ * or, with `withdraw`, such a repair taken back (a later run no longer finds it).
+ */
+interface Repair {
+  at: string;
+  change: string;
+  how: string;
+  pull?: { from: string; to: string };
+  commit?: string;
+  withdraw?: boolean;
+}
+const REPAIRS = "repairs.jsonl";
+const repairKey = (r: Pick<Repair, "commit" | "change">) => (r.commit ? `off\0${r.commit}\0${r.change}` : `pull\0${r.change}`);
+
+/** The repairs in force: each one as last written, less those withdrawn since. */
+function activeRepairs(root: string): Map<string, Repair> {
+  const out = new Map<string, Repair>();
+  for (const r of jsonLines<Repair>(join(root, REPAIRS))) {
+    if (r.withdraw) out.delete(repairKey(r));
+    else out.set(repairKey(r), r);
+  }
+  return out;
+}
+
+/**
+ * Repairs records written before changes were marked as pulls (found live, 2026-11-24: commit 6c562925 carried the
+ * main checkout's pulls and failed every records check). A recorded shell change that pullOf would have marked is
+ * marked now; and a change a commit's record carried is taken off it when it is a pull, or when it was made in a
+ * checkout whose reflog, reaching back to the change, shows that commit never made there. A checkout is read only
+ * while it is still a worktree of the repository: a removed worktree's folder left behind inside the main checkout
+ * reads the main checkout's reflog (found live, 2026-11-24: the first run took 1,116 changes off their own commits).
+ * Each run works from the records as written and writes what differs from the repairs in force: new ones, and
+ * withdrawals of earlier ones it no longer finds. Kept in repairs.jsonl, read by readChanges and readLinks.
+ */
+export function repairPulls(root: string, project: string, now = new Date().toISOString()): { pulls: number; dropped: number; withdrawn: number } {
+  let sessions: string[] = [];
   try {
-    const limit = only(paths);
-    if (files(here, root, repo, before, treeOf(repo, was), limit).length) return null;
-    if (files(here, root, repo, after, treeOf(repo, now), limit).length) return null;
+    sessions = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   } catch {
-    return null;
+    return { pulls: 0, dropped: 0, withdrawn: 0 };
   }
-  return { from: was, to: now };
+  const changes = sessions.flatMap((s) => sessionChanges(join(root, s), s));
+  const byId = new Map(changes.map((c) => [c.id, c]));
+  const places = new Map<string, string | null>();
+  // The folder a change's reflog is read in: the project's, or its worktree's while it is still one.
+  const placeOf = (c: Change): string | null => {
+    if (!c.checkout) return project;
+    if (!places.has(c.checkout)) {
+      const co = existsSync(c.checkout) ? checkoutFor(project, c.checkout) : null;
+      places.set(c.checkout, co?.key && samePlace(co.project, c.checkout) ? c.checkout : null);
+    }
+    return places.get(c.checkout) ?? null;
+  };
+  const logs = new Map<string, Move[] | null>();
+  const logOf = (dir: string) => {
+    if (!logs.has(dir)) logs.set(dir, reflog(dir));
+    return logs.get(dir) ?? null;
+  };
+  const repos = new Map<string, Repo | null>();
+  const wanted = new Map<string, Repair>();
+  const pulls = new Map<string, { from: string; to: string }>();
+  for (const c of changes) {
+    if (c.pull) pulls.set(c.id, c.pull);
+    if (c.pull || c.note || c.unfinished || !isShell(c.tool) || !c.files?.length || !c.before || !c.after) continue;
+    const dir = placeOf(c);
+    const moves = dir ? logOf(dir) : null;
+    if (!dir || !moves) continue;
+    if (!repos.has(dir)) repos.set(dir, findRepo(dir, root));
+    const repo = repos.get(dir);
+    const pull = repo ? pullAfter(dir, root, repo, c, moves) : null;
+    if (!pull) continue;
+    pulls.set(c.id, pull);
+    const r: Repair = { at: now, change: c.id, how: "a pull, marked later: commits made elsewhere coming in", pull };
+    wanted.set(repairKey(r), r);
+  }
+  for (const l of jsonLines<CommitLink>(join(root, "links.jsonl"))) {
+    for (const id of l.changes) {
+      const c = byId.get(id);
+      if (!c) continue;
+      const dir = placeOf(c);
+      const moves = dir ? logOf(dir) : null;
+      const covers = !!moves && (moves.at(-1)?.time ?? Infinity) <= Math.floor(Date.parse(c.at) / 1000);
+      const notMade = covers && !moves.some((m) => m.sha === l.commit && MADE_HERE.test(m.what));
+      const why = pulls.has(id) ? "it is a pull" : notMade ? `it was made in ${String(dir).replace(/\\/g, "/")}, where the commit wasn't made` : null;
+      if (!why) continue;
+      const r: Repair = { at: now, commit: l.commit, change: id, how: `taken off the commit's record: ${why}` };
+      wanted.set(repairKey(r), r);
+    }
+  }
+  const active = activeRepairs(root);
+  const lines: Repair[] = [...wanted].filter(([k]) => !active.has(k)).map(([, r]) => r);
+  const withdrawn = [...active].filter(([k]) => !wanted.has(k)).map(([, r]) => ({ at: now, change: r.change, ...(r.commit ? { commit: r.commit } : {}), how: "withdrawn: a later run no longer finds it", withdraw: true }));
+  if (lines.length || withdrawn.length) {
+    mkdirSync(root, { recursive: true });
+    appendFileSync(join(root, REPAIRS), [...lines, ...withdrawn].map((l) => `${JSON.stringify(l)}\n`).join(""));
+  }
+  return { pulls: lines.filter((r) => r.pull).length, dropped: lines.filter((r) => r.commit).length, withdrawn: withdrawn.length };
 }
 
 function append(path: string, line: object): void {
@@ -748,7 +906,7 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
       const was = pending.heads[norm(h.project)];
       if (was === undefined || !h.head || h.head === was) continue;
       const own = pending.commits && pending.commitDir === norm(h.project);
-      linkCommits(config, h.project, root, folder, was, now, said(), until, home, own ? undefined : pending.at, !pending.commits);
+      linkCommits(config, h.project, root, folder, was, now, said(), until, home, pending.at, !pending.commits, !!own);
       // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
       if (atlasOn(config) && h.key === checkout.key) afterCommit(config, here, root, repo, after, until, now, checkout.key);
     }
@@ -962,39 +1120,52 @@ export function namedReasons(config: Config, root: string, folder: string, text:
  * in that checkout during the call (its reflog: not brought in by a pull or a fast-forward) and carries changes of this
  * session. Two records of one commit are read together (records.commitScope).
  */
-function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project, madeSince?: string, needCarry = !!madeSince): void {
+function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project, since?: string, needCarry = false, own = false): void {
   const after = head(project);
   if (!after || after === before) return;
   let shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
-  if (madeSince) {
-    // Made in this checkout during the call: by its reflog (each worktree keeps its own), where HEAD's moves say a
-    // commit was made here, not brought by a pull or a fast-forward merge of a commit another checkout made meanwhile
-    // (found live, 2026-11-24: a worktree's commit, pulled into the main checkout during a long call, was linked
-    // there and carried the main checkout's changes). With no reflog kept: committed during the call (git's times are
-    // whole seconds: the call's start, rounded down), with one parent.
-    const moves = headMoves(project, madeSince, before);
-    const from = Math.floor(Date.parse(madeSince) / 1000);
-    const made = new Set(
-      moves
-        ? moves.filter((m) => MADE_HERE.test(m.what)).map((m) => m.sha)
-        : run(project, ["log", "--format=%H %ct %P", before ? `${before}..${after}` : after])
-            .split(/\r?\n/)
-            .map((l) => l.split(" "))
-            .filter(([sha, time, ...parents]) => sha && Number(time) >= from && parents.filter(Boolean).length === 1)
-            .map(([sha]) => sha as string),
-    );
-    shas = shas.filter((s) => made.has(s));
+  if (since) {
+    // Made in this checkout during the call: by its reflog (each worktree keeps its own), where HEAD's moves say work
+    // was committed here, not brought by a pull, a fast-forward or a plain merge of commits made elsewhere (found live,
+    // 2026-11-24: a worktree's commit, pulled into the main checkout during a long call, was linked there and carried
+    // the main checkout's changes; and a merge's own commit lost its change to a commit the merge brought in). With no
+    // reflog kept: in the checkout where the command's own git commit runs, all of them (as before); in another,
+    // committed during the call (git's times are whole seconds: the call's start, rounded down), with one parent.
+    const moves = headMoves(project, since, before);
+    const from = Math.floor(Date.parse(since) / 1000);
+    if (moves || !own) {
+      const made = new Set(
+        moves
+          ? moves.filter((m) => madeHere(project, m)).map((m) => m.sha)
+          : run(project, ["log", "--format=%H %ct %P", before ? `${before}..${after}` : after])
+              .split(/\r?\n/)
+              .map((l) => l.split(" "))
+              .filter(([sha, time, ...parents]) => sha && Number(time) >= from && parents.filter(Boolean).length === 1)
+              .map(([sha]) => sha as string),
+      );
+      shas = shas.filter((s) => made.has(s));
+    }
   }
   if (!shas.length) return;
   const session = folder.split(/[\\/]/).pop() ?? "";
   const done = new Set(readLinks(root).filter((l) => l.session === session).flatMap((l) => l.changes));
   // Only the changes made in the checkout the commit was made in (found live, 2026-11-23: a pull in the main
   // checkout, to the same files, was carried and tied by a worktree's commit), and no pull: it is no one's work.
-  const mine = sessionChanges(folder, session).filter((c) => !c.note && !c.pull && c.id && samePlace(c.checkout ?? main, project));
+  const marked = repairedPulls(root);
+  const mine = sessionChanges(folder, session).filter((c) => !c.note && !c.pull && !marked.has(c.id) && c.id && samePlace(c.checkout ?? main, project));
   const sameItem = (a: { readback_at: string } & ItemRef, b: { readback_at: string } & ItemRef) =>
     a.kind === "commitment" || b.kind === "commitment" ? a.id === b.id : a.readback_at === b.readback_at && a.number === b.number;
   for (const commit of shas) {
-    const committed = run(project, ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative", commit]).split("\0").filter(Boolean);
+    // A merge's files are those it changed against its first parent (git shows a merge none by default; the option
+    // is git 2.31's, and an older git falls back to that).
+    const names = ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative"];
+    let listed: string;
+    try {
+      listed = run(project, [...names, "--diff-merges=first-parent", commit]);
+    } catch {
+      listed = run(project, [...names, commit]);
+    }
+    const committed = listed.split("\0").filter(Boolean);
     const set = new Set(committed);
     const picked = mine.filter((c) => !done.has(c.id) && (c.files ?? []).some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from))));
     if (needCarry && !picked.length) continue;
@@ -1143,9 +1314,13 @@ export function readChanges(root: string): Change[] {
   // A change with no item that a commit tied (CommitLink.tied), or that was tied later by its old commit's message
   // (ties.jsonl: records.tieOld), is read with that tie.
   const ties = new Map<string, { readback_at: string; items: ItemRef[]; how: string }>();
-  for (const l of readLinks(root)) for (const t of l.tied ?? []) ties.set(t.change, { ...t, how: "commit" });
+  const links = readLinks(root);
+  const carried = new Set(links.flatMap((l) => l.changes));
+  for (const l of links) for (const t of l.tied ?? []) ties.set(t.change, { ...t, how: "commit" });
   for (const t of jsonLines<{ change: string; readback_at: string; items: ItemRef[]; how: string }>(join(root, "ties.jsonl"))) {
-    if (!ties.has(t.change) || t.how.startsWith("untied")) ties.set(t.change, t);
+    // An untie is for a change no commit carried: it holds only while that is so (2026-11-24: a faulty repair took
+    // changes off their commits, and tie-old untied them; once the repair was withdrawn, their ties came back).
+    if (t.how.startsWith("untied") ? !carried.has(t.change) : !ties.has(t.change)) ties.set(t.change, t);
   }
   for (const c of all) {
     const t = ties.get(c.id);
@@ -1153,6 +1328,14 @@ export function readChanges(root: string): Change[] {
     // tie away; any other tie only fills a change that had none.
     const untie = t?.how.startsWith("untied") === true;
     if (t && (untie || !c.for?.items.length)) c.for = { readback_at: t.readback_at, how: t.how, items: t.items };
+  }
+  // A change repairPulls marked as a pull is read as one: no one's work, so no item either.
+  const pulls = repairedPulls(root);
+  for (const c of all) {
+    const pull = pulls.get(c.id);
+    if (!pull || c.pull) continue;
+    c.pull = pull;
+    delete c.for;
   }
   return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }
@@ -1162,14 +1345,45 @@ export { samePlace };
 
 /** Every commit linked to its changes' items, oldest first. */
 export function readLinks(root: string): CommitLink[] {
-  return jsonLines<CommitLink>(join(root, "links.jsonl"));
+  const links = jsonLines<CommitLink>(join(root, "links.jsonl"));
+  // Changes taken off a commit's record by repairPulls.
+  const off = new Set([...activeRepairs(root).values()].flatMap((r) => (r.commit ? [`${r.commit}\0${r.change}`] : [])));
+  if (!off.size) return links;
+  const kept = (commit: string) => (id: string) => !off.has(`${commit}\0${id}`);
+  return links.map((l) => ({ ...l, changes: l.changes.filter(kept(l.commit)), ...(l.tied ? { tied: l.tied.filter((t) => kept(l.commit)(t.change)) } : {}) }));
+}
+
+/**
+ * SemAtlas's links given back to committed changes that have a reason and code ids but no link to that reason
+ * (2026-11-24: tie-old's untie, made over a faulty repair, took 18 changes' links away; when the repair was withdrawn
+ * their ties came back without them). addLinks keeps a link already there as it is. The number of changes relinked.
+ */
+export function relinkTied(root: string): number {
+  const linked = new Set(Object.values(loadLinks(root)).flat().map((l) => `${l.change}\0${l.item}`));
+  const carried = new Set(readLinks(root).flatMap((l) => l.changes));
+  const refs: NewLink[] = [];
+  let n = 0;
+  for (const c of readChanges(root)) {
+    if (!carried.has(c.id) || !c.for?.items.length || !c.units?.length) continue;
+    const missing = linksFor(c, c.for.items, c.for.readback_at).filter((r) => !linked.has(`${r.change}\0${r.item}`));
+    if (!missing.length) continue;
+    refs.push(...missing);
+    n++;
+  }
+  if (refs.length) addLinks(root, refs, Infinity);
+  return n;
+}
+
+/** The changes repairPulls marked as pulls, by id, with the move each one was. */
+function repairedPulls(root: string): Map<string, { from: string; to: string }> {
+  return new Map([...activeRepairs(root).values()].flatMap((r) => (r.pull ? [[r.change, r.pull] as const] : [])));
 }
 
 // ------------------------------------------------------------------------------------------- integrity
 
 /** The records files the check reads: each session's changes.jsonl, and the commits' and later ties' files. */
 export function recordFiles(root: string): string[] {
-  const out = ["links.jsonl", "ties.jsonl"].map((f) => join(root, f)).filter((f) => existsSync(f));
+  const out = ["links.jsonl", "ties.jsonl", REPAIRS].map((f) => join(root, f)).filter((f) => existsSync(f));
   try {
     for (const d of readdirSync(root, { withFileTypes: true })) {
       const f = join(root, d.name, "changes.jsonl");

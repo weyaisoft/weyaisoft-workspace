@@ -54,6 +54,8 @@ export {
   itemLabel,
   readChanges,
   readLinks,
+  relinkTied,
+  repairPulls,
   setAsideDamage,
   storeSize,
   type Change,

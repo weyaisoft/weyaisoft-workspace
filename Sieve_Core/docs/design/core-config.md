@@ -283,10 +283,21 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
   carries only changes made in its own checkout, and its untied changes take the reasons its command, the agent's
   words before it, or its own message name.
 - *A pull is no one's work.* A shell call's change that is wholly its checkout's HEAD moving forward to commits made
-  elsewhere (a pull, a fast-forward merge; also a long call during which one was pulled) is marked `pull` (from, to):
-  every file it touched was as the old HEAD had it before and is as the new HEAD has it after, and the checkout's
-  reflog shows no commit made there meanwhile. No commit carries it, it takes no item, and the records check asks no
-  reason for it. A call that pulls and also edits, or commits its own edit, stays work.
+  elsewhere (a pull, a fast-forward, or a plain merge of them such as `git merge origin/main` in a pull request's
+  worktree; also a long call during which one was pulled) is marked `pull` (from, to): every file it touched was as the
+  old HEAD had it before and is as the new HEAD has it after, and the checkout's reflog shows no work committed there
+  meanwhile (a plain merge, git's own automatic merge of its parents, is none). No commit carries it, it takes no item,
+  and the records check asks no reason for it. A call that pulls and also edits, commits its own edit, or resolves a
+  merge's conflict by hand stays work, and the merge's commit carries it (its files against its first parent). A
+  commit is linked where the checkout's reflog says work was committed, never for commits a merge or pull brought in.
+  Records written before pulls were marked are repaired by `sieve tie-old` (changes.repairPulls, kept in
+  `repairs.jsonl`): an old shell change is marked a pull when the checkout's reflog shows the same move (HEAD when the
+  call ended, back to the HEAD before it could have started, at most 600 s before, the longest a shell call runs), and
+  a change a commit's record carried is taken off it when it is a pull, or was made in a checkout whose reflog shows
+  that commit never made there. Only checkouts still worktrees of the repository are read (a removed worktree's folder
+  left inside the main checkout would read the main checkout's reflog). Each run works from the records as written and
+  withdraws its earlier repairs it no longer finds; tie-old's untie of a change no commit carried holds only while
+  that is so; and a committed change with a reason and code ids but no SemAtlas link to it gets its links back.
 - *The check.* `sieve check --records` reports a records file with unreadable lines (null bytes, a cut line) as a
   problem, never as clean (`--set-aside-damage` moves those lines to `<file>.damaged`); reports one commit's changes
   without a reason as one problem naming the commit; and reports a recorded commit carrying files no recorded change
