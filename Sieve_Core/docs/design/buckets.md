@@ -114,7 +114,12 @@ the action that produced it. Filed by the mechanical pass.
 **Belongs:** something that stays true beyond the action that revealed it: a discovery, a technical detail, how two
 things relate. An unverified one is kept and marked as an assumption. One later shown false is retracted; one that was
 true and no longer is, outdated.
-**Does not belong:** raw output (Results & Evidence), or where things stand right now (Current State).
+**Does not belong:** raw output (Results & Evidence), or where things stand right now (Current State). A report that
+the work passed or reached a state at that moment ("all 1355 tests pass", "PR #473 is merged", "the records were
+clean") is where things stand; what a run or measurement showed about how something behaves ("the third reading
+added 42% wall time on 8 real turns") stays a fact. (As built, 2026-11-24: the reading model had filed such reports as
+facts, about five per pass on seven real passes; with the instruction naming them, none in two runs of the same
+passes.)
 **Example:** "T3 lists it under Servers because the agent opened the port."
 
 ### 9. Problems & Corrections
