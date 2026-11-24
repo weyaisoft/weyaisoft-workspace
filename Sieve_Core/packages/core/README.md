@@ -27,10 +27,19 @@ What it does, at Claude Code's hook moments:
   call at the permission dialog.
 - **After a tool:** a record of every call and of exactly what it changed, tied to the approved item it was for, with
   lasting ids for the code it touched.
-- **On stop and compaction:** what was said is filed into buckets by a model through the local cliproxy; changes made
+- **On stop and compaction:** what was said is filed into buckets by a model through the local cliproxy, each piece
+  read twice by default (`reading.runs`): what only one reading files is filed marked unsure, and every disagreement
+  is logged and counted by `sieve check`; changes made
   without approval, promises left undone, and a secret in the agent's or a sub-agent's reply are reported; what a compaction summary dropped, changed or reversed is
   brought back as the record has it, and a write that uses the summary's wrong value is stopped. In a one-shot
   `claude -p` run, where the background stop work never starts, it runs at session end.
+- **Records rules** (core, each switchable by its id): a commit whose changes have no reason (an approved item or an
+  open commitment, named in its command, its message or message file, or the agent's words before it) is stopped
+  (`reason_per_commit`); `gh pr merge` is stopped until the pull request's records are clean (`merge_when_clean`); a
+  turn that says work is done while the records of the agent's own work aren't clean is sent back once
+  (`done_means_checked`); and where a repository names its fault tests (`known_faults.paths`), a turn claiming the
+  whole system works or every fault is fixed is sent back while any is still marked as a known failure
+  (`known_faults`). `sieve check --records` shows the report; `sieve commitment add` files a fault found along the way.
 - **Skills:** which skills a repository allows (`sieve skills on|off <name>`), a suggestion when one fits the owner's
   message, and a record of what was used. A rule can require a skill for certain work: when a commit, pull request
   or publish includes changes the skill covers, and at the end of a turn that made them. Every such check starts off

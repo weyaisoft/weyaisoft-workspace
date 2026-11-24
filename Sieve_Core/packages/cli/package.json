@@ -1,11 +1,11 @@
 {
   "name": "sieve-core-cli",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "UNLICENSED",
   "description": "The sieve command: test, check and explain Sieve's configuration, and start its app.",
   "type": "module",
   "bin": { "sieve": "dist/sieve.js" },
   "files": ["dist"],
-  "dependencies": { "sieve-core": "0.1.1", "sieve-app": "0.1.1" },
+  "dependencies": { "sieve-core": "0.2.0", "sieve-app": "0.2.0" },
   "engines": { "node": ">=22" }
 }
