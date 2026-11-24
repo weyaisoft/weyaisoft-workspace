@@ -454,6 +454,39 @@ describe("a resumed session", () => {
     expect(asked.length).toBe(1);
   });
 
+  // Found by the audit of 2026-11-24: PostCompact keeps the hash of the summary it is given, but the transcript's copy
+  // carries Claude Code's framing ("This session is being continued ..."), so the two never matched and each resume
+  // made the comparison again (27 s at 03:38:05, 33 s at 14:12:44 on this repo).
+  it("doesn't compare again on a resume when the summary was compared at its compaction, though the transcript frames it", async () => {
+    systems();
+    only({ decisions: [item("d-f", "Log every failure to notes/failed.txt", "current", "2026-11-20T09:00:00.000Z")] });
+    const summary = "Continued session. Decided: log every failure to notes/failled.txt.";
+    const judge = model(() => "d-f: changed");
+    await compaction(summary, judge);
+    expect(asked.length).toBe(1);
+    write(summaryEntry(`This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion.\n\n${summary}`, new Date().toISOString()));
+    const resumed = correctionOf(context(await event("SessionStart", { source: "resume" }, judge)));
+    expect(asked.length).toBe(1);
+    expect(resumed).toContain("notes/failed.txt [d-f] (the summary has: notes/failled.txt)");
+    // and again on a second resume
+    await event("SessionStart", { source: "resume" }, judge);
+    expect(asked.length).toBe(1);
+  });
+
+  it("still compares a summary from a later compaction than the one compared", async () => {
+    systems();
+    only({ decisions: [item("d-f", "Log every failure to notes/failed.txt", "current", "2026-11-20T09:00:00.000Z")] });
+    const judge = model(() => "d-f: changed");
+    await compaction("Continued session. Decided: log every failure to notes/failled.txt.", judge);
+    // A compaction Sieve didn't see (no PreCompact): its summary is newer than what was compared.
+    await new Promise((r) => setTimeout(r, 5));
+    write(summaryEntry("Another session summary. Decided: log failures to notes/fail.txt.", new Date(Date.now() + 1000).toISOString()));
+    await event("PreCompact", { trigger: "auto", custom_instructions: null }, judge);
+    write(summaryEntry("Newest summary. Decided: log failures to notes/fail.txt.", new Date(Date.now() + 2000).toISOString()));
+    await event("SessionStart", { source: "resume" }, judge);
+    expect(asked.length).toBe(2);
+  });
+
   it("says nothing when the session has no summary", async () => {
     write(owner("hello"));
     expect(context(await event("SessionStart", { source: "resume" }))).not.toContain("The compaction summary");
