@@ -43,9 +43,16 @@ lanes-8 run, a summary turned the rule's `/notes/failed.txt` into `/notes/faille
 typo, the agent wrote to the wrong file, and a later summary called the typo "the original rule text" and the correct
 hook note the discrepancy. So the record wins: after each compaction the memory system compares what the summary says
 with the record, and re-sends anything it changed, saying which version is the original and where it came from.
-(Built so far, `src/repair.ts`: after a compaction the whole brief comes back, with a list of live items the summary
-left out, matched by id or by most of their words. An item the summary changed, such as a typo, is not yet detected or
-marked as the original.)
+(Built so far, `src/repair.ts`: before a compaction the summary is told which live items to keep, by id, and what the
+owner said in the turn being cut that no reading pass has filed yet. After it, a model (the `summarise` role) compares
+the summary with each item: kept, dropped, changed or reversed, and whether it brings back a decision the owner
+replaced; exact values (paths, file names, versions, numbers, identifiers) are checked character by character on top.
+When no model answers, word patterns judge, and that is announced. What the summary lost comes back said as the record
+has it, with the summary's wrong value beside it: at the restart when the summary is already in the transcript, else
+before the agent's next tool call or with the owner's next message. Claude Code runs SessionStart before PostCompact,
+so a comparison belongs to one compaction and never reaches a later one, and each sub-agent's compactions have their
+own record. Until the owner says it themselves, a write that uses the summary's wrong value, or a value only a
+brought-back decision holds, is stopped.)
 
 ## The ten buckets
 

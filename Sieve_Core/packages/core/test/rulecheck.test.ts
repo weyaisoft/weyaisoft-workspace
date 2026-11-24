@@ -125,8 +125,9 @@ describe("rule checks are configured in rules.json", () => {
     const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
     // SemAtlas's context (atlas) sits between them since 2026-11-21; it never stops a call. The skills gate (a Skill
     // call for a skill the repo doesn't allow; 2026-11-21) comes after the rule checks, and the records rules (a commit
-    // with no reason, a merge whose records aren't clean; 2026-11-23) right after them.
-    expect(hooks.parts.PreToolUse).toEqual(["readback", "rulecheck", "records", "skills", "atlas", "changes"]);
+    // with no reason, a merge whose records aren't clean; 2026-11-23) right after them. Compaction repair (2026-11-23)
+    // comes after every part that may stop the call, just before the change snapshot.
+    expect(hooks.parts.PreToolUse).toEqual(["readback", "rulecheck", "records", "skills", "atlas", "repair", "changes"]);
   });
 
   it("are checked by sieve check: patterns must exist and the action must be stop or warn", () => {

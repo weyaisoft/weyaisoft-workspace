@@ -22,7 +22,7 @@ export interface Finding {
 }
 
 /** What the call would write or run, by tool: the new text of a file, or the command. */
-function texts(tool: string, input: Record<string, unknown>): string[] {
+export function texts(tool: string, input: Record<string, unknown>): string[] {
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   switch (tool) {
     case "Write":
