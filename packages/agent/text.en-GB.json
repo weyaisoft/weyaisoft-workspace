@@ -3,6 +3,7 @@
   "locale": "en-GB",
   "entries": {
     "agent.claude.chat.agent": "claude",
+    "agent.claude.chat.history.title": "History",
     "agent.claude.chat.input.submit": "Send",
     "agent.claude.chat.input.title": "Tell claude what to build",
     "agent.claude.chat.log.label.outcome": "What came of it",

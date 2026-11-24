@@ -20,7 +20,8 @@
     "host": "members"
   },
   "values": {
-    "placement.order": 3
+    "placement.order": 3,
+    "placement.shown": false
   },
   "logic": {
     "op": {
