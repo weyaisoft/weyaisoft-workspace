@@ -448,10 +448,11 @@ describe("before an edit, the approved items tied to the code being edited", () 
     expect(await pre("Edit", "e3", at)).toEqual({});
   });
 
-  it("ties no change to a read-back the owner has moved on from", async () => {
+  // A confirmed read-back stays open until replaced or withdrawn (owner, 2026-11-23); one the owner withdrew binds nothing.
+  it("ties no change to a read-back the owner has withdrawn", async () => {
     writeFileSync(
       join(session(), "readback.json"),
-      JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?", owner: "yes", at: "2026-11-21T10:00:00.000Z", ended: "2026-11-21T11:00:00.000Z" }] }),
+      JSON.stringify({ pending: null, confirmed: [{ readback: "I take you to approve:\n1. Make alpha cheaper to run\n\nShall I go ahead?", owner: "yes", at: "2026-11-21T10:00:00.000Z", ended: "2026-11-21T11:00:00.000Z", ended_why: "withdrawn" }] }),
     );
     await edit("e2", "src/a.ts", () => change("src/a.ts", "const upper = s.toUpperCase();", "const upper = s;"));
     expect(changes().find((c) => c.id === "e2")?.for).toBeUndefined();

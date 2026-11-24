@@ -275,7 +275,10 @@ describe("the read-back", () => {
 
   it("needs no read-back for a new request when nothing was asked", async () => {
     agentSaid("I've added the cache module and the tests pass.");
-    expect(await say("now add a docstring to app/cache.py")).toBe("");
+    // The judge is on by default (owner, 2026-11-23); with no model chosen, the patterns decide, and that is said.
+    const told = await say("now add a docstring to app/cache.py");
+    expect(told).not.toContain("Read-back:");
+    expect(told).toContain("no model has been chosen for this job yet (sieve setup asks); using the patterns instead");
     expect((await tool(EDIT)).permissionDecision).toBeUndefined();
   });
 
@@ -332,6 +335,9 @@ const CASES = JSON.parse(readFileSync(join(__dirname, "readback-cases.json"), "u
 };
 
 describe("when the read-back fires", () => {
+  // These cases score the patterns, the judge's last fallback; with the judge on (the core's default since 2026-11-23)
+  // and no model chosen, each first message would also carry the fallback's announcement.
+  beforeEach(() => repoSettings({ readback: { judge: false } }));
   for (const [reply, prompt] of CASES.fires) {
     it(`fires: ${reply} → ${JSON.stringify(prompt)}`, async () => {
       agentSaid(CASES.replies[reply] as string);
@@ -400,13 +406,17 @@ describe("what a read-back waits on and binds", () => {
     expect(approvedList(config(), reply).map((i) => i.text)).toEqual(["Fix the faults.", "Build the chain."]);
   });
 
-  it("stops binding work once the owner moves on to something else, but not on a yes", async () => {
+  // Owner, 2026-11-23: a confirmed read-back's items stay approved until done, replaced by a later confirmed read-back,
+  // or withdrawn; a new request is recorded (the agent's words after it tie no change to the older items), and ends
+  // nothing.
+  it("keeps a confirmed read-back open when the owner moves on to something else, and records the new request", async () => {
     agentSaid("Read-back:\n1. Redesign the app.\nConfirm?");
     await say("yes");
     expect(state().confirmed.at(-1)?.ended).toBeUndefined();
     agentSaid("The redesign is merged.");
     await say("the apps not open");
-    expect(state().confirmed.at(-1)?.ended).toBeTruthy();
+    expect(state().confirmed.at(-1)?.ended).toBeUndefined();
+    expect((state() as { request?: { owner: string } }).request?.owner).toBe("the apps not open");
   });
 
   it("asks for no read-back, and holds nothing, when the owner sets the proposal aside to ask for work that changes nothing", () => {

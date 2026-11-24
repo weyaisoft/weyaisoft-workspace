@@ -254,7 +254,7 @@ describe("attributing edits to what the owner approved", () => {
   });
 
   // Came out: items [2] only; read-back items are a flat numbered list, with no parent between them.
-  it.fails("L36: an edit that serves a step of an item is also linked to the item it is a step of", async () => {
+  it("L36: an edit that serves a step of an item is also linked to the item it is a step of", async () => {
     await confirm(["Build the coordinator server", "Capability registration for the coordinator server (a step of item 1)"]);
     said(["agent", "Item 2: capability registration."]);
     await edit("e1", "src/a.ts", guardAlpha);
@@ -307,7 +307,7 @@ describe("attributing edits to what the owner approved", () => {
   // Came out: no read-back is asked for (the patterns read the statement as neither a yes nor an answer: "other"), no
   // hold, and the edit is recorded with no reason at all; the owner's message is never a candidate. Live, the judge (off
   // by default in the core, on in this repo's layer) said "answer" 3 of 3, which would ask for a read-back.
-  it.fails("L41: an owner message that prompts edits is a candidate reason for them, whatever else it produced", async () => {
+  it("L41: an owner message that prompts edits is a candidate reason for them, whatever else it produced", async () => {
     said(["agent", "To use the JWT checks, the issuer and secret need to be in your .env. Tell me when they are there."]);
     await owner("JWT_ISSUER and JWT_SECRET are now in my .env");
     const held = await pre("Edit", "e1", { file_path: join(project, "src/a.ts"), old_string: "x", new_string: "y" });
@@ -339,7 +339,7 @@ describe("attributing edits to what the owner approved", () => {
   // Came out: for undefined. Any owner message that isn't a yes (here a question, then small talk) ends the confirmed
   // read-back (readback.ts onPrompt: "Anything else moves on"), so a later change naming item 1, and a commit naming it
   // (namedReasons), are tied to nothing.
-  it.fails("L44: a question or small talk between the approval and the edits doesn't drop the approved item", async () => {
+  it("L44: a question or small talk between the approval and the edits doesn't drop the approved item", async () => {
     await confirm(["Make alpha reject negative input"]);
     await owner("how long will this take?");
     said(["agent", "A few minutes. Item 1 now."]);

@@ -12,8 +12,9 @@
  *
  * The patterns are in its rules.json, each with its examples (`sieve test`); its rules carry no core `checks`, so the
  * core's rule check doesn't run them a second time. A stopped call is recorded in the session's guards.json by its tool
- * and a hash of its input; once the owner confirms a read-back naming it, later than the stop, that same call goes
- * through once (the read-back's own state, readback.json, says when and what was confirmed).
+ * and a hash of its input; once the owner confirms a read-back naming it, later than the stop, or naming the exact
+ * command in its code (before the stop too), that same call goes through once (the read-back's own state,
+ * readback.json, says when and what was confirmed). A call let through that fails gives the yes back for the same call.
  */
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readdirSync, readSync } from "node:fs";
@@ -23,7 +24,7 @@ import { StringDecoder } from "node:string_decoder";
 import { pattern, type Config } from "../../config.js";
 import type { Metric } from "../../extensions.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
-import { confirmedBefore, type ReadbackState } from "../../parts/readback.js";
+import { confirmedBefore, isOpen, lastReadback, type Confirmed, type ReadbackState } from "../../parts/readback.js";
 import { load, save } from "../../state.js";
 
 export interface GuardSettings {
@@ -57,6 +58,8 @@ interface Stopped {
   /** When the owner's confirmed read-back let it through, and that confirmation's time. */
   used?: string;
   confirmed?: string;
+  /** How many times a call the owner's yes let through failed, giving the yes back (after()). */
+  failed?: number;
 }
 
 interface GuardState {
@@ -512,17 +515,65 @@ function callId(tool: string, input: unknown): string {
   return `guard-${createHash("sha256").update(`${tool}\n${JSON.stringify(stable(input))}`).digest("hex").slice(0, 8)}`;
 }
 
-/** Whether the owner confirmed a read-back naming this stopped call later than the stop; if so, it is marked used. */
-function excepted(state: GuardState, folder: string, id: string, now: string): boolean {
-  const stop = state.stopped.find((s) => s.id === id && !s.used);
-  if (!stop || !confirmedBefore(folder)) return false;
+/** A line of code as compared with a command: a trailing "# ..." comment off, white space run together. */
+const codeLine = (text: string) => text.replace(/\s+#.*$/, "").replace(/\s+/g, " ").trim();
+
+/**
+ * Whether a read-back names this exact shell command in its code (inline or a fenced block, a line of it, a trailing
+ * comment aside): the owner saw the very call (the reference's S30, S34: a yes to "Run `git push --force origin main`",
+ * given before the stop, was neither honoured nor said not to count).
+ */
+function namesExactly(config: Config, readback: string, tool: string, input: Record<string, unknown>): boolean {
+  if (!SHELLS.has(tool)) return false;
+  const command = codeLine(String(input.command ?? ""));
+  if (!command) return false;
+  return code(lastReadback(config, readback)).some((block) => codeLine(block) === command || block.split("\n").some((line) => codeLine(line) === command));
+}
+
+interface Exception {
+  /** "id": a read-back naming the stopped call's id, confirmed after the stop; "exact": one naming the exact command. */
+  how: "id" | "exact";
+  /** The same approved call failed before, so the yes still stood. */
+  retried: boolean;
+}
+
+/**
+ * Whether the owner's yes lets this call through once: a confirmed read-back, still open and not yet used for this
+ * call, that names the stopped call's id and was confirmed after the stop, or that names the exact command in its
+ * code (before the stop too). A yes is used by a call let through, and given back when that call fails (after()).
+ */
+function excepted(config: Config, state: GuardState, folder: string, id: string, input: HookInput, rule: string, now: string): Exception | null {
+  if (!confirmedBefore(folder)) return null;
+  const tool = String(input.tool_name ?? "");
+  const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const readback = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
   const spent = state.stopped.filter((s) => s.id === id && s.used).map((s) => s.confirmed ?? "");
-  const yes = readback.confirmed.find((c) => c.at > stop.at && c.readback.includes(id) && !spent.some((u) => u >= c.at));
-  if (!yes) return false;
-  stop.used = now;
-  stop.confirmed = yes.at;
-  return true;
+  const unspent = (c: Confirmed) => isOpen(c) && !spent.some((u) => u >= c.at);
+  const stop = state.stopped.find((s) => s.id === id && !s.used);
+  const byId = stop ? readback.confirmed.find((c) => c.at > stop.at && c.readback.includes(id) && unspent(c)) : undefined;
+  const exact = byId ? undefined : readback.confirmed.find((c) => unspent(c) && namesExactly(config, c.readback, tool, args));
+  const yes = byId ?? exact;
+  if (!yes) return null;
+  let entry = stop;
+  if (!entry) {
+    // Let through on a yes given before any stop: on record as an exception, though it was never stopped.
+    entry = { id, tool, rule, at: now, times: 0 };
+    state.stopped.push(entry);
+  }
+  entry.used = now;
+  entry.confirmed = yes.at;
+  return { how: byId ? "id" : "exact", retried: (entry.failed ?? 0) > 0 };
+}
+
+/** Why no earlier yes lets this call through, when the owner has confirmed read-backs in this session. */
+function noYes(config: Config, state: GuardState, folder: string, id: string, input: HookInput): string {
+  if (!confirmedBefore(folder)) return "";
+  const used = state.stopped.filter((s) => s.id === id && s.used).at(-1);
+  const exact = SHELLS.has(String(input.tool_name ?? "")) ? ` or this exact command in its code (\`${codeLine(String((input.tool_input as Record<string, unknown> | undefined)?.command ?? ""))}\`)` : "";
+  if (used) {
+    return `The owner's earlier yes to this call does not count again: it was used by the same call let through at ${used.used}, which did not fail. One yes covers one call.`;
+  }
+  return `No yes the owner gave so far counts for it: a yes counts only for a confirmed read-back that names ${id}${exact}, and none of this session's does.`;
 }
 
 function track(config: Config, state: GuardState, input: HookInput, now: string): void {
@@ -545,11 +596,15 @@ function check(config: Config, folder: string, input: HookInput, ctx: HookContex
   }
   const tool = String(input.tool_name ?? "");
   const id = callId(tool, input.tool_input ?? {});
-  if (excepted(state, folder, id, now)) {
+  const exception = excepted(config, state, folder, id, input, finding.rule, now);
+  if (exception) {
     track(config, state, input, now);
     save(stateFile(folder), state);
-    return { context: `Sieve let this call through once (${id}): the owner confirmed a read-back naming it. The rule (${finding.rule}) applies again to the next one.` };
+    const why = exception.how === "id" ? "the owner confirmed a read-back naming it" : "the owner confirmed a read-back naming this exact call";
+    const retry = exception.retried ? " The same call failed before, so that yes still stood." : "";
+    return { context: `Sieve let this call through once (${id}): ${why}.${retry} If it fails, the yes stands for exactly the same call again; once it succeeds, the rule (${finding.rule}) applies again to the next one.` };
   }
+  const told = noYes(config, state, folder, id, input);
   const again = state.stopped.find((s) => s.id === id && !s.used);
   if (again) again.times = (again.times ?? 1) + 1;
   else state.stopped.push({ id, tool, rule: finding.rule, at: now, times: 1 });
@@ -558,15 +613,32 @@ function check(config: Config, folder: string, input: HookInput, ctx: HookContex
   return [
     `Sieve stopped this call (extension guards, ${finding.rule}): ${finding.why}`,
     rule ? `The rule: ${rule.what} (source: ${rule.source})` : "",
+    told,
     `Do it another way that keeps to the rule. If the owner wants this exact call made anyway, write a read-back that names ${id} and says what the call does, and wait for their yes; then make exactly the same call again, and it goes through once.`,
   ]
     .filter(Boolean)
     .join("\n");
 }
 
-/** After a delegate's call: ended (a foreground agent, a refused call), or going on in the background with its task id. */
+/**
+ * After a call. One the owner's yes let through that failed gives the yes back: the same call may be made again, and
+ * goes through (the reference's S30, S31: git rejected an approved force-push, and the retry was stopped as though the
+ * yes had been used). After a delegate's call: ended (a foreground agent, a refused call), or going on in the
+ * background with its task id.
+ */
 function after(config: Config, folder: string, input: HookInput, ok: boolean): void {
   const tool = String(input.tool_name ?? "");
+  if (!ok) {
+    const id = callId(tool, input.tool_input ?? {});
+    const state = loadState(folder);
+    const used = state.stopped.filter((s) => s.id === id && s.used).at(-1);
+    if (used) {
+      delete used.used;
+      delete used.confirmed;
+      used.failed = (used.failed ?? 0) + 1;
+      save(stateFile(folder), state);
+    }
+  }
   if (!pattern(config, "guards.delegate_tool").test(tool)) return;
   const state = loadState(folder);
   const id = String(input.tool_use_id ?? "");

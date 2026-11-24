@@ -245,9 +245,11 @@ describe("commits recorded before the rules tie by their messages", () => {
   it("leaves untied what the message doesn't name, or names but the read-back open then doesn't approve", async () => {
     confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
     await oldCommit("o2", "a.ts", "export function a(n: number): number {\n  return n + 22;\n}\n", "Tidy (item 7)");
-    // The owner moved on from the read-back after that commit and before the next.
+    // The owner withdrew the read-back after that commit and before the next (a confirmed read-back ends only when
+    // replaced or withdrawn: owner, 2026-11-23).
     const state = JSON.parse(readFileSync(join(session(), "readback.json"), "utf8"));
     state.confirmed[0].ended = new Date().toISOString();
+    state.confirmed[0].ended_why = "withdrawn";
     writeFileSync(join(session(), "readback.json"), JSON.stringify(state));
     await oldCommit("o3", "b.ts", "export function b(n: number): number {\n  return n * 23;\n}\n", "The setting (item 2)");
     expect(tieOld(loadConfig(project, env), root(), project)).toEqual({ commits: 0, changes: 0, untied: 0 });

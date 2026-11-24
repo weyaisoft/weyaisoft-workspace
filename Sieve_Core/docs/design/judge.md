@@ -14,7 +14,9 @@ does none of these (**other**). The read-back acts on that the same way it acts 
   session.
 - **Within the hook's limit:** no model is tried past the hook's time limit less 0.5 s (writing the answer was
   measured at 66–82 ms).
-- **Switched on by `settings.readback.judge`** (off in the core; a layer turns it on once a model is chosen).
+- **Switched on by `settings.readback.judge`**, on in the core since 2026-11-23 (owner, read-back item 3: on wherever
+  a model is available, the patterns as the last fallback, announced when used). Until a model is chosen for the
+  `judge` role, the patterns decide and that is announced once per session; a layer can switch the judge off.
 - **Plain instructions and insistence (2026-11-22, #406):** a plain instruction that takes up something the agent
   offered and changes nothing (start, open, show, run, check) is `other`, so it needs no read-back; anything that
   changes files, commits, publishes, deletes or sends, or adds conditions, is still `answer`. Insisting on a waiting
@@ -24,8 +26,11 @@ does none of these (**other**). The read-back acts on that the same way it acts 
   earlier in the session. When it did, and the agent's last reply says the work is already confirmed and only waits
   for the word to start, the owner's go-ahead (plain or impatient, changing nothing) is `confirm`, and Sieve tells
   the agent to do the work with no fresh read-back. A proposal still open is never this. The code takes that
-  `confirm` without a read-back in the last reply only from the judge and only after an earlier confirmed read-back.
-  Cases: `go_ahead_confirms` and `go_ahead_not_confirms` in `readback-cases.json`.
+  `confirm` without a read-back in the last reply only from the judge and only while a confirmed read-back is open.
+  Cases: `go_ahead_confirms` and `go_ahead_not_confirms` in `readback-cases.json`. Since 2026-11-23 a message that only
+  says to resume or carry on ("continue", `readback.resume`) is taken as that go-ahead whatever the judge says, when a
+  confirmed read-back is open and no new read-back is shown (found live: after an interrupt, the judge read "continue"
+  as an answer to "restart them, or hold?").
 
 ## How the model was chosen
 

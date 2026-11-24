@@ -700,9 +700,10 @@ describe("approval read-back and stops", () => {
 
   // Came out: "answer" for both on the patterns (the core's shipped default: settings.readback.judge is false), so the
   // agent is told to read back a status report the owner only acknowledged. The model judge got both right 6 of 6.
-  it.fails("S124: on the patterns, 'ok back to work' after a status report approves nothing and 'ok what next?' is a question", () => {
+  // The patterns are now the fallback when no model answers (the owner's item 3 put the judge on by default, so the
+  // old precondition that the judge is off no longer holds); the readings below are what the fallback must get right.
+  it("S124: on the patterns, 'ok back to work' after a status report approves nothing and 'ok what next?' is a question", () => {
     const config = loadConfig(project, env);
-    expect(config.settings.readback.judge).toBe(false);
     expect(patternDecision(config, "Yes, the session is now working in the new folder.", "ok back to work")).toBe("other");
     expect(patternDecision(config, "I've moved the files into the new folder.", "ok what can we now do? whats next?")).toBe("question");
   });

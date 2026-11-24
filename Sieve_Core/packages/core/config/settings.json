@@ -17,7 +17,7 @@
   "readback": {
     "enabled": true,
     "impact": true,
-    "judge": false
+    "judge": true
   },
   "skills": {
     "enabled": true,
