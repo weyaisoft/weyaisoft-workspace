@@ -10,8 +10,11 @@ Reply with one JSON object and nothing else:
 {"items": [{"bucket": "<key>", "text": "<one short line>", "status": "<status or empty>", "reason": "<optional why>",
             "who": "<commitments only: owner, agent or other>",
             "source": "<segment, e.g. O2>", "quote": "<the exact words from that segment>",
-            "delegated_by": {"source": "<an O segment>", "quote": "<the owner's exact words>"}}],
- "updates": [{"id": "<an open item's id>", "status": "<its new status>", "source": "<segment>", "quote": "<exact words>"}],
+            "delegated_by": {"source": "<an O segment>", "quote": "<the owner's exact words>"},
+            "carries": ["<ids of approved read-back items this item carries out, e.g. r-1a2b3c4d>"],
+            "refines": ["<goals only: ids of earlier goals on record this one makes more specific>"]}],
+ "updates": [{"id": "<the id of an item on record, or of an approved read-back item>", "status": "<its new status>",
+              "source": "<segment>", "quote": "<exact words>", "carries": ["<approved read-back item ids>"]}],
  "current_state": "<two or three sentences: where the work stands now, or empty if nothing changed>"}
 
 Rules for every item and update:
@@ -29,7 +32,13 @@ Rules for every item and update:
   was proposed, and no "unless" or "because" that neither side said.
 - When it's unclear what a short remark refers to, don't guess: file nothing for it. Don't tie it to the nearest
   topic.
-- One thing per item. A message can hold several (a decision, a rejected alternative and a correction).
+- One thing per item. A message can hold several (a decision, a rejected alternative and a correction). Two choices
+  about two different things are two items, even in one sentence: "tabs for Go, four spaces for Python" is one decision
+  for Go files and one for Python files.
+- A choice the owner states in the conversation about how the project is done ("use tabs in Go files") is a decision,
+  even when it holds from now on: rules come only from the rule files.
+- One refusal is one item: "No, keep REST" after "Should I switch to GraphQL?" is one rejected decision (switching to
+  GraphQL) and, if you file it, one current decision (keep REST), never two rejected items for the same thing.
 - For a commitment, "who" is whoever is to do it, which is not always whoever said it. The owner telling the agent to do
   something is the agent's ("agent"). The agent saying the owner may or should do something (revoke a token, choose a
   licence, look at a page) is the owner's ("owner"), and only a commitment if the owner is expected to do it; an option
@@ -43,9 +52,21 @@ Rules for every item and update:
   "assumption". Settle a commitment as completed only when a tool result shows the work done (the tests it ran passed,
   the commit or merge went through), or when the agent's reply itself is the work (an answer, a report, a summary). A
   [T] segment that shows a failure, or no [T] segment at all, leaves code work outstanding, whatever the agent says.
-- Use a status only from the bucket's list; buckets without statuses take "".
-- Use "updates" when the segments settle an open item listed below: a question answered, a commitment completed or
-  dropped, a decision superseded, a goal dropped. Don't file a new item for it as well.
+- Use a status only from the bucket's list; buckets without statuses take "". A new fact is "established" or
+  "assumption"; "retracted" and "outdated" are for updates.
+- Use "updates" when the segments settle or reopen an item on record listed below: a question answered, a commitment
+  completed or dropped, a decision superseded, a goal dropped. Don't file a new item for it as well. Settled items can
+  be reopened: a question answered before that the owner raises again is "needs_revisiting"; a task marked completed
+  whose result the owner rejects ("that's not what I wanted") is "outstanding" again; a fact shown false is
+  "retracted", and one that was true but no longer is ("we moved off Node 18") is "outdated". Give the id exactly as
+  listed, prefix and all.
+- An item you file, or one on record, that carries out an approved read-back item listed below (it is that item's
+  work, or the decision the item puts into effect): name the read-back item's id in "carries". On an item on record,
+  give it as an update with the item's own status and "carries".
+- When the owner's own words drop an approved read-back item ("forget the cache after all") or replace it with
+  something else, update that read-back item's id with "dropped" or "replaced". Only the owner's [O] words do this.
+- A goal that makes an earlier goal on record more specific ("exports must finish in under 10 seconds" after "exports
+  should be fast") names that goal's id in "refines".
 - When the owner withdraws a message ("wrong repo, ignore that", "scrap that"), drop every open item filed from it:
   goals and commitments "dropped", questions "answered", decisions "rejected". File nothing new from the withdrawn
   message.

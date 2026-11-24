@@ -360,6 +360,10 @@ describe("the brief", () => {
 
   // Came out: the new goal is stored with no link to g-fast (the reader can only set statuses); the brief lists both as
   // separate goals.
+  // Group 4 (2026-11-24): the reader may now name the goal a new one refines ("refines"), kept when it is a live goal;
+  // live, it named g-fast 3 of 3, and another wording's goal 3 of 3, and linked an unrelated goal 0 of 3 (scratchpad
+  // items-ties/live-refines.mjs). This test's scripted reader answer names no link, so it still fails: a link here
+  // would have to be guessed by Sieve from shared words ("exports"), which the owner's rules don't allow as a link.
   it.fails("S73: a later, more specific wish is linked as refining the earlier one, not listed as an independent goal", async () => {
     systems();
     seed({ goals_requirements: [item("g-fast", "Exports should be fast", "current")] });
@@ -380,7 +384,9 @@ describe("the brief", () => {
 describe("the reading pass", () => {
   // Came out: two rejected items stored ("Switch the API to GraphQL" and "GraphQL instead of REST"); nothing joins
   // them. The live reader filed one refusal in 6 of 6 runs, so this is latent.
-  it.fails("B22, S101, S102: one owner refusal is stored as one refusal, in either order of filing", async () => {
+  // Fixed with group 4 (2026-11-24): a second refusal from the same message, in overlapping words or naming the same
+  // code name, joins the first (reading.ts; other cases in test/items-state.test.ts).
+  it("B22, S101, S102: one owner refusal is stored as one refusal, in either order of filing", async () => {
     systems();
     said(["agent", "Should I switch the API to GraphQL?"], ["owner", "No, keep REST."]);
     await hook(
@@ -399,7 +405,8 @@ describe("the reading pass", () => {
   });
 
   // Came out: the update naming "1a2b3c4d" was dropped; q-1a2b3c4d stayed open.
-  it.fails("S52: a reader answer naming an item by its id without the type prefix resolves to that item", async () => {
+  // Fixed with group 4 (2026-11-24): an id without its prefix is the item that alone has that hex.
+  it("S52: a reader answer naming an item by its id without the type prefix resolves to that item", async () => {
     systems();
     seed({ questions: [item("q-1a2b3c4d", "Should reports.py be renamed?", "open", { role: "agent" })] });
     said(["owner", "Yes, rename it to summaries.py."]);
@@ -422,7 +429,8 @@ describe("the reading pass", () => {
   });
 
   // Came out: final status needs_revisiting: updates are applied in the order the reader lists them, not message order.
-  it.fails("S89: a reopening and then an answer in one batch leave the question answered, whatever order the reader lists them in", async () => {
+  // Fixed with group 4 (2026-11-24): updates apply in the order their words were said.
+  it("S89: a reopening and then an answer in one batch leave the question answered, whatever order the reader lists them in", async () => {
     systems();
     seed({ questions: [item("q-port", "Which port should the server use?", "open", { role: "agent", session: "S" })] });
     said(["owner", "back to 8080?"], ["agent", "Do you want the server back on 8080, then?"], ["owner", "Yes, 8080."]);
@@ -444,7 +452,8 @@ describe("the reading pass", () => {
   });
 
   // Came out: the reader is never shown an answered question, so it can't reopen one ("q-ans" not in the prompt).
-  it.fails("S89, S95: an answered question is offered to the reader, so a later message can reopen it", () => {
+  // Fixed with group 4 (2026-11-24): every question on record is offered, whatever its status.
+  it("S89, S95: an answered question is offered to the reader, so a later message can reopen it", () => {
     seed({ questions: [item("q-ans", "Which port should the server use?", "answered", { role: "agent" })] });
     said(["owner", "back to 8080?"]);
     const prompt = readingPrompt(loadConfig(project, env), state(), readSegments(transcript, 0).segments);
@@ -452,7 +461,8 @@ describe("the reading pass", () => {
   });
 
   // Came out: the question item has no link to any decision (no such field exists).
-  it.fails("S95, S98: an answered question is linked to the decision that answered it, and only to that one", async () => {
+  // Fixed with group 4 (2026-11-24): an answered question links to what was filed from the words answering it.
+  it("S95, S98: an answered question is linked to the decision that answered it, and only to that one", async () => {
     systems();
     seed({ questions: [item("q-db", "Which database should we use?", "open", { role: "agent", session: "S" })] });
     said(["owner", "Use PostgreSQL. Also, rename reports.py to summaries.py."]);
@@ -484,7 +494,8 @@ describe("the reading pass", () => {
   });
 
   // Came out: a completed task isn't among the open items the reader may settle, so it can't be reopened.
-  it.fails("S64: a task marked done can be reopened when the owner rejects the result", () => {
+  // Fixed with group 4 (2026-11-24): offered when the owner speaks in what is read; reopened only by the owner's words.
+  it("S64: a task marked done can be reopened when the owner rejects the result", () => {
     seed({ commitments_tasks: [item("c-cap", "Show the owner a render capture", "completed", { who: "agent" })] });
     said(["agent", "Here is the render capture: capture.png"], ["owner", "That's not what I wanted, it's the wrong window."]);
     const prompt = readingPrompt(loadConfig(project, env), state(), readSegments(transcript, 0).segments);
@@ -492,7 +503,8 @@ describe("the reading pass", () => {
   });
 
   // Came out: facts are never offered as open items, and the bucket's statuses are only established and assumption.
-  it.fails("S65, S68: a fact can be retracted when shown false, or marked outdated", () => {
+  // Fixed with group 4 (2026-11-24): facts are offered, and can be retracted or marked outdated (buckets.json).
+  it("S65, S68: a fact can be retracted when shown false, or marked outdated", () => {
     seed({ knowledge_facts: [item("k-ass", "The build server runs Node 18", "assumption", { role: "agent" })] });
     said(["agent", "I checked: the build server runs Node 22, not Node 18; my earlier assumption was wrong."]);
     const config = loadConfig(project, env);

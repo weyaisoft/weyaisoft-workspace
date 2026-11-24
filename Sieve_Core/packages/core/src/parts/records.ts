@@ -34,7 +34,7 @@ import { lastAgentText, replyPieces } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { onTool as readbackHold } from "./readback.js";
-import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, readChanges, readLinks, samePlace, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
+import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -153,7 +153,8 @@ export function changesScope(root: string, project: string, changes: Change[], l
   const scope: Scope = { label, committed: [], unrecorded: [], uncommitted: [], outside: [], damaged: damagedRecords(root) };
   const left = new Map<string, Set<string>>();
   for (const c of changes) {
-    if (c.note || !c.id || undone.has(c.id)) continue;
+    // A pull (changes.pullOf) is commits made elsewhere coming in: no work of its own, so it needs no reason.
+    if (c.note || c.pull || !c.id || undone.has(c.id)) continue;
     if (linked.has(c.id)) {
       scope.committed.push(c);
       continue;
@@ -196,24 +197,9 @@ function subjectOf(dir: string, sha: string): string {
   }
 }
 
-/**
- * A merge commit that is exactly git's own automatic merge of its parents: it brings work in and adds none, so it
- * needs no record (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree made one, and
- * merge_when_clean stopped the pull request over it). A merge whose tree differs from that (a conflict resolved by
- * hand, an edit made in the merge) is work of its own and still needs its record.
- */
-function plainMerge(dir: string, sha: string): boolean {
-  try {
-    const parents = run(dir, ["show", "-s", "--format=%P", sha]).trim().split(/\s+/).filter(Boolean);
-    if (parents.length !== 2) return false;
-    const tree = run(dir, ["show", "-s", "--format=%T", sha]).trim();
-    // --write-tree exits 1 on a conflict, so run() throws and the merge counts as its own work.
-    const auto = run(dir, ["merge-tree", "--write-tree", parents[0]!, parents[1]!]).trim().split(/\r?\n/)[0];
-    return Boolean(tree) && auto === tree;
-  } catch {
-    return false;
-  }
-}
+// A merge commit that is exactly git's own automatic merge of its parents (changes.plainMerge) needs no record
+// (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree made one, and merge_when_clean stopped
+// the pull request over it); a merge whose tree differs from that still needs its record.
 
 /**
  * The scope of some commits: each needs its record, and the changes their records carry are checked. A commit with
@@ -451,16 +437,24 @@ export async function beforeTool(
       if ((config.settings as { records?: { check_reason?: boolean } }).records?.check_reason && call) {
         const got = await judgeReason(config, named, command, carried, call);
         calls?.push(got.result);
+        // The verdict is kept for the ties made after the commit (changes.ts commitTies).
+        saveCheck(folder, String(input.tool_use_id ?? ""), { at: now, fits: got.fits, ...(got.why ? { why: got.why } : {}) });
         if (got.fits === false) {
+          // The ties the agent's naming made to these reasons, on the changes this commit carries, are taken back too
+          // (the reference's L35: the commit was stopped, but the tie and SemAtlas's link it made stayed).
+          const untied = untieUnfit(config, root, carried, named, got.why, now);
           return [
             "Sieve stopped this commit (reason_per_commit: the reason it names doesn't fit the work, by the judge).",
             `Named: ${named.map((r) => `${itemLabel(r)} "${r.text}"`).join("; ")}.`,
             `The judge: ${got.why || "the changes are for something else"}`,
+            ...(untied.length ? [`The ties your words made from ${untied.length === 1 ? "change" : "changes"} ${untied.join(", ")} to ${named.length === 1 ? "it" : "them"} are taken back: they have no reason until a commit names the one they are for.`] : []),
             "Name the reason the work is really for (or file the fault it fixes with `sieve commitment add` and name that). If the judge is wrong here, say so to the owner.",
           ].join("\n");
         }
         if (got.fits === null) {
-          return { warn: "Sieve (reason_per_commit): no model answered, so whether the commit's named reason fits its work wasn't checked." };
+          return {
+            warn: "Sieve (reason_per_commit): no model answered, so whether the commit's named reason fits its work wasn't checked. Sieve ties its changes by rule instead: a step of the process (merge, push, release, run the tests) governs no code and ties nothing; where some of its changes are already tied to the named item, only changes to the same files take it; otherwise all of them do. Each such tie says it was made by rule.",
+          };
         }
       }
     }
@@ -650,6 +644,33 @@ export function tieOld(config: Config, root: string, project: string, now = new 
   if (refs.length && atlasOn(config)) addLinks(root, refs, Infinity);
   if (untied.length) removeLinks(root, new Set(untied), untiedItems, Infinity);
   return { commits, changes: lines.length - untied.length, untied: untied.length };
+}
+
+/**
+ * After the judge found a commit's work doesn't fit the reasons it names: the carried changes the agent's own words tied
+ * to those reasons (the call's description, or its words before the call) are untied, in ties.jsonl and in SemAtlas's
+ * links (the reference's L35: such a tie stayed after the commit was stopped). A tie a commit or the read-back made
+ * stays. Returns the changes untied.
+ */
+export function untieUnfit(config: Config, root: string, carried: Change[], named: ItemRef[], why: string, now: string): string[] {
+  const same = (a: ItemRef, b: ItemRef) => (a.id && b.id ? a.id === b.id : a.number === b.number && a.kind === b.kind);
+  const lines: object[] = [];
+  const ids = new Set<string>();
+  const items = new Set<string>();
+  for (const c of carried) {
+    if (c.for?.how !== "description" && c.for?.how !== "reply") continue;
+    const hit = (c.for.items ?? []).filter((i) => named.some((n) => same(i, n)));
+    if (!hit.length) continue;
+    ids.add(c.id);
+    for (const i of hit) items.add(i.id ?? itemId(c.session, c.for.readback_at, i.number));
+    const kept = c.for.items.filter((i) => !hit.includes(i));
+    lines.push({ at: now, change: c.id, readback_at: c.for.readback_at, items: kept, how: `untied: the judge found the commit's work doesn't fit ${hit.map(itemLabel).join(", ")}${why ? ` (${why})` : ""}` });
+  }
+  if (!lines.length) return [];
+  mkdirSync(root, { recursive: true });
+  appendFileSync(join(root, "ties.jsonl"), lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
+  if (atlasOn(config)) removeLinks(root, ids, items, Infinity);
+  return [...ids];
 }
 
 /**

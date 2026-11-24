@@ -7,7 +7,7 @@
  */
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config, type ReadOnlyList, type ReadOnlyPowerShellList } from "../config.js";
 import { itemId } from "../ids.js";
 import type { Decision } from "../judge.js";
@@ -31,8 +31,14 @@ export interface Confirmed {
   ended_why?: "replaced" | "withdrawn";
   /** The confirmed read-back (its `at`) that replaced it. */
   replaced_by?: string;
-  /** Items the owner withdrew from it, and when. */
-  withdrawn?: { number: number; at: string }[];
+  /** Items the owner withdrew from it, and when (`by`: "reading" when the reading pass filed the owner's words doing it). */
+  withdrawn?: { number: number; at: string; by?: string; quote?: string }[];
+  /**
+   * Items a later confirmed item took back (readback.item_reverses), or that the reading pass found the owner replaced:
+   * no longer approved, and shown as history where their code is. `by`: the item that replaced it (its lasting id), or
+   * "reading" with the owner's words.
+   */
+  replaced_items?: { number: number; at: string; by: string; quote?: string }[];
 }
 
 export interface ReadbackState {
@@ -85,10 +91,128 @@ export function isOpen(r: Confirmed, asOf?: string): boolean {
   return !(r.ended && r.ended_why && (!asOf || r.ended <= asOf));
 }
 
-/** A confirmed read-back's items still approved at `asOf`: its items less those the owner withdrew by then. */
+/** A confirmed read-back's items still approved at `asOf`: its items less those the owner withdrew or replaced by then. */
 export function openItems(config: Config, r: Confirmed, asOf?: string): Approved[] {
-  const gone = new Set((r.withdrawn ?? []).filter((w) => !asOf || w.at <= asOf).map((w) => w.number));
+  const gone = new Set([...(r.withdrawn ?? []), ...(r.replaced_items ?? [])].filter((w) => !asOf || w.at <= asOf).map((w) => w.number));
   return approvedList(config, r.readback).filter((i) => !gone.has(i.number));
+}
+
+/** What became of a confirmed read-back item: still approved, dropped by the owner, or replaced by a later item. */
+export interface ItemStatus {
+  id: string;
+  number: number;
+  text: string;
+  readback_at: string;
+  status: "approved" | "dropped" | "replaced";
+  /** The item or read-back that replaced it (a lasting id, or when that read-back was confirmed), or who filed it. */
+  by?: string;
+  at?: string;
+}
+
+/**
+ * Every confirmed read-back item of a session, with what became of it (owner, 2026-11-23, the fix plan's item 5: an
+ * approval the owner reversed was still shown as work to keep to). A whole read-back withdrawn drops its items; one
+ * replaced by a later read-back that carries its items again leaves them approved there (the later one's own ids), and
+ * one it replaced without carrying them is replaced.
+ */
+export function itemStatuses(config: Config, folder: string): ItemStatus[] {
+  const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
+  const session = basename(folder);
+  const words = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const out: ItemStatus[] = [];
+  for (const r of state.confirmed ?? []) {
+    const later = r.replaced_by ? state.confirmed.find((c) => c.at === r.replaced_by) : undefined;
+    const carried = new Set(later ? approvedList(config, later.readback).map((i) => words(i.text)) : []);
+    for (const i of approvedList(config, r.readback)) {
+      const base = { id: itemId(session, r.at, i.number), number: i.number, text: i.text, readback_at: r.at };
+      const replaced = (r.replaced_items ?? []).find((w) => w.number === i.number);
+      const withdrawn = (r.withdrawn ?? []).find((w) => w.number === i.number);
+      if (replaced) out.push({ ...base, status: "replaced", by: replaced.by, at: replaced.at });
+      else if (withdrawn) out.push({ ...base, status: "dropped", by: withdrawn.by ?? "owner", at: withdrawn.at });
+      else if (r.ended && r.ended_why === "withdrawn") out.push({ ...base, status: "dropped", by: "owner", at: r.ended });
+      else if (r.ended && r.ended_why === "replaced" && !carried.has(words(i.text))) out.push({ ...base, status: "replaced", by: r.replaced_by, at: r.ended });
+      else out.push({ ...base, status: "approved" });
+    }
+  }
+  return out;
+}
+
+/** Content words of an item (four letters or more; a possessive's "'s" taken off), for matching one item to another. */
+export const itemWords = (text: string) => new Set((text.toLowerCase().replace(/['’]s\b/g, "").match(/[\p{L}\p{N}_]{4,}/gu) ?? []).filter((w) => !COMMON.has(w)));
+/** Words too common in items to say two are about the same thing. */
+const COMMON = new Set(["with", "that", "this", "from", "into", "then", "when", "only", "also", "each", "every", "make", "take", "back", "dropped", "after", "still", "keep", "decided", "agreed", "your", "earlier", "decision", "instead", "longer", "item", "items", "step", "part"]);
+
+/**
+ * Whether item `a` names item `b` (the earlier one): they share at least two content words, and at least half of `b`'s.
+ * Two, so a single shared word ("cache", "alpha") never joins two items; half, so a long item doesn't name every short
+ * one it happens to share words with.
+ */
+export function namesItem(a: string, b: string): boolean {
+  const mine = itemWords(a);
+  const theirs = [...itemWords(b)];
+  const shared = theirs.filter((w) => mine.has(w)).length;
+  return shared >= 2 && shared * 2 >= theirs.length;
+}
+
+/**
+ * At a confirmation: earlier approved items the new read-back's items take back (readback.item_reverses, naming them),
+ * marked replaced by the item that does; and current decisions its items say they carry out (readback.refers_back),
+ * tied to those items. The second writes the Decisions bucket (the session folder's parent holds the buckets).
+ */
+function settleEarlier(config: Config, folder: string, state: ReadbackState, entry: Confirmed, now: string): string[] {
+  const told: string[] = [];
+  const session = basename(folder);
+  const fresh = approvedList(config, entry.readback);
+  const reverses = pattern(config, "readback.item_reverses");
+  for (const item of fresh.filter((i) => reverses.test(i.text))) {
+    for (const r of state.confirmed.filter((c) => c !== entry && isOpen(c))) {
+      for (const old of openItems(config, r)) {
+        if (!namesItem(item.text, old.text)) continue;
+        (r.replaced_items ??= []).push({ number: old.number, at: now, by: itemId(session, entry.at, item.number) });
+        told.push(`item ${old.number} of the read-back confirmed ${r.at} ("${old.text}") is replaced by new item ${item.number} ("${item.text}"): no longer approved`);
+      }
+    }
+  }
+  const refers = pattern(config, "readback.refers_back");
+  const back = fresh.filter((i) => refers.test(i.text));
+  if (back.length) {
+    const path = join(dirname(folder), "buckets", "decisions.json");
+    const bucket = load<{ items: { id: string; text: string; status: string; readback_items?: { id: string; readback_at: string; number: number; how?: string }[] }[] }>(path, { items: [] });
+    let tied = false;
+    for (const item of back) {
+      const id = itemId(session, entry.at, item.number);
+      const words = itemWords(item.text.replace(refers, " "));
+      const scored = bucket.items.filter((d) => d.status === "current").map((d) => ({ d, shared: [...itemWords(d.text)].filter((w) => words.has(w)).length }));
+      const best = Math.max(0, ...scored.map((s) => s.shared));
+      if (best < 2) continue;
+      for (const { d } of scored.filter((s) => s.shared === best)) {
+        if (d.readback_items?.some((t) => t.id === id)) continue;
+        (d.readback_items ??= []).push({ id, readback_at: entry.at, number: item.number, how: "refers back" });
+        tied = true;
+        told.push(`new item ${item.number} carries out decision ${d.id} ("${d.text}"), which it refers back to`);
+      }
+    }
+    if (tied) save(path, bucket);
+  }
+  return told;
+}
+
+/**
+ * The reading pass found the owner's words dropping or replacing an approved item of this session: it is marked so.
+ * False when the item isn't one of this session's approved items.
+ */
+export function settleItem(config: Config, folder: string, id: string, status: "dropped" | "replaced", now: string, quote: string): boolean {
+  const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
+  const session = basename(folder);
+  for (const r of state.confirmed ?? []) {
+    const item = openItems(config, r).find((i) => itemId(session, r.at, i.number) === id.toLowerCase());
+    if (!item) continue;
+    if (status === "dropped") (r.withdrawn ??= []).push({ number: item.number, at: now, by: "reading", quote });
+    else (r.replaced_items ??= []).push({ number: item.number, at: now, by: "reading", quote });
+    save(file(folder), state);
+    return true;
+  }
+  return false;
 }
 
 /** An item a text names, resolved to the confirmed read-back it is in. */
@@ -343,9 +467,12 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
       r.replaced_by = now;
     }
     state.confirmed.push(entry);
+    // Earlier items it takes back are replaced; decisions it says it carries out are tied to it.
+    const settled = settleEarlier(config, folder, state, entry, now);
     save(file(folder), { ...state, pending: null });
     const several = approvedItems(config, before) > 1 ? " Several items are approved: when you report, say which item (by its number) each change is for." : "";
-    return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several}${idsWhenAmbiguous(config, folder, state, entry)} If their message also asks something, answer that as well.`;
+    const record = settled.length ? ` Sieve recorded: ${settled.join("; ")}.` : "";
+    return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several}${idsWhenAmbiguous(config, folder, state, entry)}${record} If their message also asks something, answer that as well.`;
   }
   // Nothing else ends a confirmed read-back, except the owner withdrawing it (owner, 2026-11-23). A withdrawal is read
   // only when no read-back is shown or waiting: then "cancel that" is about the answer being read back.

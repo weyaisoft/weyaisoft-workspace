@@ -26,7 +26,7 @@ import { load, save } from "../state.js";
 import { findRepo } from "../repo.js";
 import { loadBucket, READ_BUCKETS } from "../reading.js";
 import { approvedList, itemLabel, readChanges, snapshot, undoes, workIsHere, type Change } from "./changes.js";
-import type { ReadbackState } from "./readback.js";
+import { itemStatuses, type ReadbackState } from "./readback.js";
 import { checkoutFor } from "../checkout.js";
 import {
   atlasOn,
@@ -236,17 +236,26 @@ function itemsById(config: Config, root: string, changes: Change[]): Map<string,
 }
 
 /** Statuses that mean the owner took an item back: it no longer governs, whatever the code still holds. */
-const REVERSED = new Set(["dropped", "superseded", "rejected"]);
+const REVERSED = new Set(["dropped", "superseded", "rejected", "replaced", "retracted", "outdated"]);
 
 /**
- * What the buckets say of an item now: the bucket items that are it (a commitment's own id) or carry it out (a decision
- * or task filed from that read-back item), with their statuses. Empty when no bucket item does: its status since is
- * unknown (the reading pass files items from what was said; until it has, or when it filed nothing for this item,
- * Sieve can't tell whether the owner has since dropped or replaced it).
+ * What is on record of an item now: the read-back record's own status for an approved item (approved, dropped by the
+ * owner, or replaced by a later item: readback.itemStatuses), and the bucket items that are it (a commitment's own id)
+ * or carry it out (a decision or task tied to that read-back item), with their statuses. Empty when nothing is on
+ * record for it (an item whose read-back isn't in this state folder).
  */
-function statusesById(root: string): Map<string, { id: string; status: string }[]> {
-  const out = new Map<string, { id: string; status: string }[]>();
-  const add = (key: string, id: string, status: string) => out.set(key, [...(out.get(key) ?? []), { id, status }]);
+function statusesById(config: Config, root: string): Map<string, { id: string; status: string; by?: string }[]> {
+  const out = new Map<string, { id: string; status: string; by?: string }[]>();
+  const add = (key: string, id: string, status: string, by?: string) => out.set(key, [...(out.get(key) ?? []), { id, status, ...(by ? { by } : {}) }]);
+  let sessions: string[] = [];
+  try {
+    sessions = readdirSync(root, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+  } catch {
+    // no state yet
+  }
+  for (const session of sessions) for (const s of itemStatuses(config, join(root, session))) add(s.id, s.id, s.status, s.by);
   for (const bucket of READ_BUCKETS) {
     for (const i of loadBucket(root, bucket)) {
       add(i.id, i.id, i.status);
@@ -266,14 +275,14 @@ interface Context {
   /** The recorded changes that touched each code id (the change record's units). */
   touched: Map<string, string[]>;
   items: Map<string, ItemInfo>;
-  statuses: Map<string, { id: string; status: string }[]>;
+  statuses: Map<string, { id: string; status: string; by?: string }[]>;
 }
 
 function context(config: Config, root: string, map: AtlasMap, here: string): Context {
   const all = readChanges(root);
   const touched = new Map<string, string[]>();
   for (const c of all) for (const u of c.units ?? []) touched.set(u.id, [...(touched.get(u.id) ?? []), c.id]);
-  return { config, map, links: liveLinks(root, here, all), changes: new Map(all.map((c) => [c.id, c])), touched, items: itemsById(config, root, all), statuses: statusesById(root) };
+  return { config, map, links: liveLinks(root, here, all), changes: new Map(all.map((c) => [c.id, c])), touched, items: itemsById(config, root, all), statuses: statusesById(config, root) };
 }
 
 interface Said {
@@ -289,7 +298,7 @@ interface Said {
 function source(ctx: Context, link: Link): string {
   const c = ctx.changes.get(link.change);
   if (!c) return `change ${link.change} (${link.at})`;
-  return `change ${c.id} (${c.tool}, ${c.at}, session ${c.session}; ${HOW[c.for?.how ?? ""] ?? c.for?.how ?? "linked"})`;
+  return `change ${c.id} (${c.tool}, ${c.at}, session ${c.session}; ${HOW[c.for?.how ?? ""] ?? c.for?.how ?? "linked"}${c.for?.note ? `: ${c.for.note}` : ""})`;
 }
 
 /**
@@ -325,7 +334,10 @@ function describe(ctx: Context, id: string, what: { kind: string; name: string; 
     out.keys.push(key);
     const line = `- ${who}: ${info.label}: "${info.text}"${from}; linked by ${rs.map((r) => source(ctx, r)).join("; ")}`;
     if (reversed) {
-      out.history.push(`${line} (the owner has since ${reversed.status === "dropped" ? "dropped" : reversed.status === "rejected" ? "rejected" : "replaced (superseded)"} it: ${reversed.id} is ${reversed.status})`);
+      const how: Record<string, string> = { dropped: "dropped", rejected: "rejected", superseded: "replaced (superseded)", replaced: "replaced", retracted: "retracted", outdated: "marked outdated" };
+      const by = reversed.by && reversed.by !== "owner" ? (reversed.by === "reading" ? ", in the owner's words the reading pass filed" : /^r-/.test(reversed.by) ? ` by ${reversed.by}${ctx.items.get(reversed.by) ? ` ("${ctx.items.get(reversed.by)!.text}")` : ""}` : "") : "";
+      const what = reversed.id === item ? `the read-back record says so${by}` : `${reversed.id} is ${reversed.status}`;
+      out.history.push(`${line} (the owner has since ${how[reversed.status] ?? reversed.status} it: ${what})`);
       continue;
     }
     if (!live) {
@@ -412,7 +424,7 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
   if (said.unknownStatus.size) {
     const one = said.unknownStatus.size === 1;
     const which = said.unknownStatus.size === said.currentItems.size ? (one ? "this item" : "these items") : [...said.unknownStatus].join(", ");
-    out.push(`No later status is on record for ${which} (no bucket item carries ${one ? "it" : "them"} yet), so Sieve can't tell whether the owner has since dropped or replaced ${one ? "it" : "them"}: check before keeping to ${one ? "it" : "them"}.`);
+    out.push(`No status is on record for ${which} (${one ? "its" : "their"} read-back isn't in this project's records, and no bucket item carries ${one ? "it" : "them"}), so Sieve can't tell whether the owner has since dropped or replaced ${one ? "it" : "them"}: check before keeping to ${one ? "it" : "them"}.`);
   }
   out.push("Each link was recorded when the change was made, and the unit's id has followed the code since (`sieve where <id>`; `sieve governs <unit>` for all that is on record).");
   return out.join("\n");
@@ -458,7 +470,7 @@ export function governs(config: Config, project: string, root: string, map: Atla
         `  Its lines: ${recorded.map(([k, n]) => `${n} by recorded change ${k}`).join(", ") || "none by a recorded change"}${outside ? `; ${outside} ${outsideWords(ctx, t.id)} (unknown what governs them)` : ""}.`,
       );
     }
-    if (said.unknownStatus.size) lines.push(`  No later status is on record for ${[...said.unknownStatus].join(", ")}: whether the owner has since dropped or replaced it is unknown.`);
+    if (said.unknownStatus.size) lines.push(`  No status is on record for ${[...said.unknownStatus].join(", ")}: whether the owner has since dropped or replaced it is unknown.`);
   }
   return lines;
 }

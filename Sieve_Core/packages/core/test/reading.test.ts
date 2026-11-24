@@ -118,8 +118,8 @@ describe("the reading pass", () => {
     };
     await stop(proxy(JSON.stringify(answer)));
     const [redis, merge] = bucket("decisions");
-    expect(redis.readback_items).toEqual([{ id: itemId("S", at, 1), readback_at: at, number: 1 }]);
-    expect(merge.readback_items).toEqual([{ id: itemId("S", at, 2), readback_at: at, number: 2 }]);
+    expect(redis.readback_items).toEqual([{ id: itemId("S", at, 1), readback_at: at, number: 1, how: "words" }]);
+    expect(merge.readback_items).toEqual([{ id: itemId("S", at, 2), readback_at: at, number: 2, how: "words" }]);
     // a few words out of a longer item are not that item
     expect(bucket("knowledge_facts")[0].readback_items).toBeUndefined();
   });

@@ -29,6 +29,8 @@ import {
   prCommits,
   reportLines,
   tieOld,
+  repairPulls,
+  relinkTied,
   type Scope,
   startedDirectly,
   checkConfig,
@@ -86,7 +88,7 @@ const USAGE = [
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
-  "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment)",
+  "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment); first, old records' pulls and plain merges are marked, and changes a commit carried though they are pulls or were made in another checkout are taken off it",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
   "  sieve setup questions                  list the questions left",
@@ -728,8 +730,17 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   if (command === "check") return recordsCheck(project, env, config, args, print);
   if (command === "store") return store(project, env, config, args, print);
   if (command === "tie-old") {
-    const got = tieOld(config, stateRoot(project, config.settings.state_dir, env), project);
+    const root = stateRoot(project, config.settings.state_dir, env);
+    // First the records written before pulls were marked: a pull is tied to nothing, and no commit carries it.
+    const fixed = repairPulls(root, homeProject(project));
+    const s = (n: number) => (n === 1 ? "" : "s");
+    print(`sieve tie-old: ${fixed.pulls} change${s(fixed.pulls)} marked as pulls (commits made elsewhere coming in, no one's work), and ${fixed.dropped} change${s(fixed.dropped)} taken off commits that carried them though they are pulls or were made in another checkout; ${fixed.added} change${s(fixed.added)} added to merge commits' records that missed them; ${fixed.withdrawn} earlier repair${s(fixed.withdrawn)} withdrawn (no longer found).`);
+    const got = tieOld(config, root, project);
     print(`sieve tie-old: tied ${got.changes} change${got.changes === 1 ? "" : "s"} of ${got.commits} old commit${got.commits === 1 ? "" : "s"} to what their messages name, and took ${got.untied} old silent tie${got.untied === 1 ? "" : "s"} to a read-back's only item off changes no commit carried. What no message names stays untied: sieve check --records lists it.`);
+    if (config.settings.atlas?.enabled) {
+      const relinked = relinkTied(root);
+      print(`sieve tie-old: ${relinked} tied change${relinked === 1 ? "'s" : "s'"} missing SemAtlas links restored.`);
+    }
     return 0;
   }
   if (command === "commitment") {

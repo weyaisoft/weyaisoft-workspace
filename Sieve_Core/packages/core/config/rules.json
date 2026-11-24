@@ -32,6 +32,8 @@
         "readback.owner_withdraws",
         "readback.owner_no_request",
         "readback.replaces",
+        "readback.item_reverses",
+        "readback.refers_back",
         "readback.resume"
       ],
       "lists": [
@@ -138,7 +140,8 @@
       "needs_user_rule": false,
       "patterns": [
         "changes.item_ref",
-        "changes.git_commit"
+        "changes.git_commit",
+        "changes.item_excludes"
       ]
     },
     {
@@ -155,6 +158,7 @@
         "changes.git_commit",
         "changes.item_ref",
         "records.commitment_ref",
+        "changes.process_item",
         "rules.enforces_reason_per_commit"
       ]
     },
@@ -791,6 +795,44 @@
         "The earlier read-back is still open."
       ]
     },
+    "readback.item_reverses": {
+      "what": "A confirmed read-back item that takes back earlier work (drops, undoes, reverts or replaces it). Once confirmed, an earlier approved item it names (sharing at least two of its content words, and at least half of them) is marked replaced by it: no longer approved, nothing is tied to it after, and the code it governed shows it as history (the reference's Appendix B, supersession: a reversed approval was still brought in as work to keep to).",
+      "source": "reference-2026-11-20 (link trials, Appendix B); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "\\b(?:(?:is|are|now|be|been)\\s+(?:dropped|cancell?ed|reverted|withdrawn|abandoned|scrapped|undone|replaced)|take\\s+(?:[\\w'-]+\\s+){0,4}?(?:back\\s+)?out|pull\\s+(?:[\\w'-]+\\s+){0,4}?out|back\\s+out|undo|revert|roll\\s+back|no\\s+longer|after\\s+all|instead\\s+of|in\\s+place\\s+of|scrap|(?:drop|remove|cancel|abandon)\\s+(?:the|it|that|this|all)|replace\\s+(?:the|it|that|this))\\b",
+      "flags": "i",
+      "must_match": [
+        "Take the cache back out of alpha: caching alpha is dropped",
+        "Revert the retry change to fetch()",
+        "Use JSON instead of YAML for the fixtures",
+        "Alpha no longer caches its result",
+        "Drop the CSV export",
+        "Undo the rename of reports.py"
+      ],
+      "must_not_match": [
+        "Add the cache to alpha",
+        "Make beta keep inner spaces",
+        "Add a drop-down for the export format",
+        "Add a Cancel button to the dialog",
+        "Read the output of the build"
+      ]
+    },
+    "readback.refers_back": {
+      "what": "A read-back item that says it carries out a decision the owner made earlier (\"with backoff as you decided\", \"as agreed\", \"per your earlier decision\"). Once confirmed, the current decision on record that it names (sharing at least two content words with it) is tied to the item, so the decision reaches the code the item's work builds (the reference's L60: an owner decision carried out under a later go-ahead never reached its code).",
+      "source": "reference-2026-11-20 (link trials, L60 and L64 G-D); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "\\b(?:as\\s+(?:you|we|was|already)?\\s*(?:decided|agreed|chose|settled|specified)|(?:per|following|keeping\\s+to|in\\s+line\\s+with)\\s+(?:your|the|our)\\s+(?:earlier\\s+|previous\\s+)?(?:decision|choice|call)|you\\s+(?:already\\s+)?(?:decided|chose|settled\\s+on))\\b",
+      "flags": "i",
+      "must_match": [
+        "Add retries to alpha's caller, with backoff as you decided",
+        "Use port 8080 as agreed",
+        "Per your earlier decision, keep REST",
+        "You decided on Postgres: wire it in"
+      ],
+      "must_not_match": [
+        "Add retries to alpha",
+        "Ask the owner to decide on the port",
+        "As soon as the tests pass, merge"
+      ]
+    },
     "readback.resume": {
       "what": "The owner's whole message only says to resume or carry on (\"continue\", \"carry on\", \"keep going\", \"resume\", \"go on then\"): with a confirmed read-back still open and no new read-back shown, it is a go-ahead on that confirmed work, which goes straight through with no fresh read-back, whatever the agent's last reply asked (found live, 2026-11-23: after the owner interrupted running work, their \"continue\" was read as an answer and every change was held until a second confirm). It approves nothing new.",
       "source": "owner, 2026-11-22 (d-956c63e3: a go-ahead on work already confirmed goes straight through); found live, 2026-11-23",
@@ -947,8 +989,8 @@
       ]
     },
     "changes.item_ref": {
-      "what": "A tool call's description (or the agent's words before it) naming the approved item(s) the change is for: \"for 2\", \"item 1\", \"items 1 and 2\", \"#3\". A number followed by a unit (\"for 2 minutes\") is not an item.",
-      "regex": "(?:\\b(?:items?|for|re:?)\\s*#?|#)\\d+(?:\\s*(?:,|and|&|\\+|or)\\s*#?\\d+)*(?![\\d.]|\\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|ms|s\\b|times?|files?|lines?|tests?|%))",
+      "what": "A tool call's description (or the agent's words before it) naming the approved item(s) the change is for: \"for 2\", \"item 1\", \"items 1 and 2\", \"#3\", also at the end of a sentence (\"Now for item 2.\"; found live in the audit, 2026-11-23: the full stop hid it). A number followed by a unit (\"for 2 minutes\") or by more digits (\"2.5\") is not an item.",
+      "regex": "(?:\\b(?:items?|for|re:?)\\s*#?|#)\\d+(?:\\s*(?:,|and|&|\\+|or)\\s*#?\\d+)*(?!\\d|\\.\\d|\\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|ms|s\\b|times?|files?|lines?|tests?|%))",
       "flags": "i",
       "must_match": [
         "Add the setting (for 2)",
@@ -956,7 +998,9 @@
         "Do #3",
         "item 2",
         "re: #4 rename",
-        "For 1, 3: both files"
+        "For 1, 3: both files",
+        "Now for item 2.",
+        "Item 1. Then the docs."
       ],
       "must_not_match": [
         "Wait for 2 minutes then build",
@@ -966,6 +1010,46 @@
         "Retry for 3 times",
         "Sleep for 2.5 s",
         "Show the last 20 lines"
+      ]
+    },
+    "changes.item_excludes": {
+      "what": "What an approved item leaves out (\"take-over mode stays out\", \"without the preview\", \"leave the importer alone\"), captured. Words naming an item tie no change when they name what the item leaves out (every content word of it): the agent calling such work part of the item doesn't make it the item's (the reference's L35).",
+      "source": "reference-2026-11-20 (link trials, L35); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "(?:\\b(?:without|except(?:\\s+for)?|excluding|not\\s+including|but\\s+not|leave|leaving)\\s+(?:the\\s+|any\\s+)?([\\w'-]+(?:\\s+[\\w'-]+){0,4}?)(?:\\s+(?:out|alone|aside|as\\s+it\\s+is))?(?=\\s*(?:$|[;:,.)!])|\\s+(?:and|but)\\b)|([\\w'-]+(?:\\s+[\\w'-]+){0,4}?)\\s+(?:stays?|remains?|is|are|kept|left)\\s+(?:out(?:\\s+of\\s+scope)?|untouched|alone|as\\s+it\\s+is)\\b)",
+      "flags": "i",
+      "must_match": [
+        "Add the solve-it-for-me button only; take-over mode stays out",
+        "Add the export button, without the preview",
+        "All the reports except the archive",
+        "Leave the legacy importer alone",
+        "Fix the parser; the lexer stays as it is"
+      ],
+      "must_not_match": [
+        "Add the solve-it-for-me button",
+        "Make alpha reject negative input",
+        "Add the button and the take-over mode",
+        "Merge it when the tests pass"
+      ]
+    },
+    "changes.process_item": {
+      "what": "An approved item that is only a step of the process (merge, push, publish, release, deploy, open a pull request, run the tests, report back), which governs no code. With no model to judge, a commit naming only such an item ties none of its changes to it (the reference's L39: \"Merge it when the tests pass\" was linked as governing every unit its commit carried).",
+      "source": "reference-2026-11-20 (link trials, L39); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "^\\W*(?:(?:then|and|finally|after\\s+that)\\s+)?(?:merge|push|publish|release|deploy|ship|tag|install|open\\s+(?:a|the)\\s+(?:pull\\s+request|pr)|run\\s+(?:the\\s+)?(?:full\\s+|whole\\s+)?(?:tests?|test\\s+suite|suite|checks?)|report(?:\\s+back)?)\\b(?:\\s+(?:it|them|this|that|everything|the\\s+(?:branch|pr|pull\\s+request|changes|work|fix|release|package|version)|v?\\d[\\w.-]*))?(?=\\s*$|\\s*[,.;:]|\\s+(?:and|when|once|after|if|then|to|on|onto|into)\\b)",
+      "flags": "i",
+      "must_match": [
+        "Merge it when the tests pass",
+        "Push the branch and open a PR",
+        "Run the full suite and report",
+        "Release 1.2 to npm",
+        "Deploy to the Ubuntu PC",
+        "Open a pull request"
+      ],
+      "must_not_match": [
+        "Merge the config loader into the core module",
+        "Make the merge step skip drafts",
+        "Report the totals in the CSV",
+        "Make alpha reject negative input",
+        "Fix alpha's rounding"
       ]
     },
     "changes.git_commit": {

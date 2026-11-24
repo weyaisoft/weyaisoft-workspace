@@ -74,6 +74,18 @@ items confirmed since, and an earlier item is tied by a commit naming it (the re
 is not tracked: it stays approved until replaced or withdrawn. Records from before this carry an `ended` with no
 `ended_why`; such a read-back is open.
 
+- **An item taken back (2026-11-24, the reference's Appendix B, supersession):** a newly confirmed item worded as
+  taking something back (drops, undoes, reverts, replaces it: `readback.item_reverses`) that names an earlier approved
+  item (at least two of its content words, and at least half of them) marks that item replaced by it: no longer
+  approved, and where its code is, the before-edit context shows it as history naming the item that replaced it. The
+  reading pass can do the same from the owner's own words ("forget the cache after all": the approved item updated
+  "dropped" or "replaced"). Each item's status is kept in the read-back record (`readback.itemStatuses`: approved,
+  dropped or replaced), so no reading pass is needed for it.
+- **A decision carried out under a later go-ahead (the reference's L60):** a confirmed item that says it carries out an
+  earlier decision ("with backoff as you decided", "as agreed": `readback.refers_back`) is tied to the current decision
+  on record sharing the most content words with it (two at least), so the decision reaches the code the item's work
+  builds. The reading pass is shown the session's approved items with their ids and ties the items it files, or ones
+  already on record, to the item they carry out (`carries`).
 - **A step of an item:** an item that says it is a step or part of another item of the same read-back ("(a step of
   item 1)", "part of 2", `readback.item_parent`) brings that item with it: a change or commit for the step is tied to
   both.
@@ -90,5 +102,5 @@ is not tracked: it stays approved until replaced or withdrawn. Records from befo
   plain only when what follows carries it on or is about the read-back's items: `readback.yes_continues`), an opening
   "ok" or "thanks" before a question as a question (`readback.owner_ack`), and "ok back to work" as approving nothing.
 
-Not yet: Sieve's own lookup of what a decision replaces (the agent uses what is in its context); linking confirmed
-answers to decision records.
+Not yet: Sieve's own lookup of what a decision replaces (the agent uses what is in its context). Linking confirmed
+answers to decision records is done by the reading pass (above, and `buckets.md`).

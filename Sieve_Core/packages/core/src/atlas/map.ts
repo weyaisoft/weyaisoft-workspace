@@ -1125,7 +1125,7 @@ export function recordChange(
   project: string,
   root: string,
   repo: Repo,
-  change: { id: string; at: string; before: string; after: string; patch: string },
+  change: { id: string; at: string; before: string; after: string; patch: string; pull?: boolean },
   until: number,
   now: string,
   items: string[] = [],
@@ -1142,7 +1142,8 @@ export function recordChange(
     if (map.tree !== change.before) fold(git, map, change.before, now, adopt);
     const commits = broughtIn(git, map, change.before);
     const step = commits ? stepThrough(git, map, [...commits, change.after], now, adopt) : advance(git, map, change.after, now, adopt);
-    trackLines(map, change.patch, change.id);
+    // A pull's lines (changes.pullOf) were written elsewhere, by the commits it brought in: not the call's.
+    trackLines(map, change.patch, change.pull ? "" : change.id);
     const got = changeUnits(map, step, change.patch);
     // A change that brings the tree to HEAD's (a pull or merge, with no git commit command) names HEAD's commit.
     const head = git.head();

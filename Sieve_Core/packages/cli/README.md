@@ -19,7 +19,10 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   commit can name.
 - `sieve tie-old`: tie the untied changes of commits recorded before commits tied anything to what each commit's
   message names (an item of the read-back open when it was made, or a commitment); what no message names stays untied.
-  It also takes old silent ties to a read-back's only item off changes no commit carried (pulls and the like).
+  It also takes old silent ties to a read-back's only item off changes no commit carried (pulls and the like). First
+  it repairs records written before pulls were marked: old changes that were pulls or plain merges of commits made
+  elsewhere are marked as such, and changes a commit carried though they are pulls or were made in another checkout
+  are taken off it. Safe to run again.
 - `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
 - `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list
   the questions left; `sieve setup questions`, `sieve setup answer <path> <value>`, `sieve setup skip <path>`.
