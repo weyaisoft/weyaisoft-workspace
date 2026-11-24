@@ -431,6 +431,31 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     expect(again.text).toContain("0 changes taken off");
   });
 
+  // The test above failed 2 runs in 3 on main (2026-11-24): the reflog keeps whole seconds, and when the next commit
+  // made in the main checkout ("main moves on") fell in the same second as the long call's end, the repair took it as
+  // HEAD at the call's end, saw work committed there, and didn't mark the long call as a pull. Here that second is
+  // forced, so the case runs every time.
+  it("old records: a commit made in the second the long call ended doesn't stop the call being marked as a pull", async () => {
+    const long = { command: "cd /tmp/scratch && timeout 580 node donecheck-real.mjs" };
+    await pre(fx, "Bash", "long", long);
+    await workThere("2");
+    const sha = headOf(tree);
+    await call(fx, "Bash", "p1", { command: `cd ${fx.project.replace(/\\/g, "/")} && git pull -q --ff-only` }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    await post(fx, "Bash", "long", long);
+    const end = Math.floor(Date.parse(changeOf(fx, "long")!.at) / 1000);
+    put(fx.project, "notes.txt", "notes from main\n");
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qam", "main moves on"], {
+      cwd: fx.project,
+      windowsHide: true,
+      env: { ...process.env, GIT_COMMITTER_DATE: `${end} +0000`, GIT_AUTHOR_DATE: `${end} +0000` },
+    });
+    unmark();
+    const first = await repair();
+    expect(first.code).toBe(0);
+    expect(changeOf(fx, "long")?.pull).toMatchObject({ to: sha });
+    expect(changeOf(fx, "p1")?.pull).toMatchObject({ to: sha });
+  });
+
   it("old records: a merge recorded with no files (git showed it none) gets the change that resolved it", async () => {
     // As live (2026-11-24, e508b678): the conflict resolved with file edits, then `git commit`; the old record listed
     // no files and carried nothing, so the edits looked committed outside a recorded commit.

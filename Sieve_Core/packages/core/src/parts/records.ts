@@ -104,12 +104,32 @@ function differing(dir: string, files: string[]): Set<string> | null {
 }
 
 /** Commits since a time that touched any of the files, in a checkout's project folder. */
-function commitsSince(dir: string, at: string, files: string[]): string[] {
+function commitsSince(dir: string, at: string, files: string[], head?: string | null): string[] {
   if (!files.length) return [];
+  // git's times are whole seconds, and --since keeps a commit made in the change's own second even when it came before
+  // the change (found 2026-11-24: a repo's first commit, made in the same second as a put-back change, looked like it
+  // carried the change; the records test failed about one run in three). A commit in that second that HEAD already
+  // held when the call began (the change's `head`, kept for shell calls) came before it and is passed over.
+  const second = Math.floor(Date.parse(at) / 1000);
   try {
-    return run(dir, ["log", "--format=%H", `--since=${at}`, "--", ...files]).split(/\r?\n/).filter(Boolean);
+    return run(dir, ["log", "--format=%H %ct", `--since=${at}`, "--", ...files])
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((l) => l.split(" "))
+      .filter(([sha = "", t]) => !(Number(t) === second && head && heldBy(dir, sha, head)))
+      .map(([sha = ""]) => sha);
   } catch {
     return [];
+  }
+}
+
+/** Whether `head` is the commit `sha` or descends from it. */
+function heldBy(dir: string, sha: string, head: string): boolean {
+  try {
+    run(dir, ["merge-base", "--is-ancestor", sha, head]);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -175,7 +195,7 @@ export function changesScope(root: string, project: string, changes: Change[], l
     // Its files are as HEAD has them: put back since, or committed outside a recorded call: a commit since then whose
     // own diff holds the change's lines (found live, 2026-11-23: a later merge touching the same file made every
     // earlier pull look committed outside).
-    const carrying = commitsSince(dir, c.at, files).filter((sha) => !recorded.has(sha) && carries(dir, sha, files, c));
+    const carrying = commitsSince(dir, c.at, files, c.head).filter((sha) => !recorded.has(sha) && carries(dir, sha, files, c));
     if (carrying.length) scope.outside.push({ change: c, commit: carrying.at(-1) as string, subject: subjectOf(dir, carrying.at(-1) as string) });
   }
   for (const [checkout, files] of left) scope.uncommitted.push({ checkout, files: [...files] });
