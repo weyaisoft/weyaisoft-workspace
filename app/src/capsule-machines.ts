@@ -561,6 +561,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     for (const report of reply.reports) {
       const id = report.tag, script = report.script, context = runStarts.get(report.id)
       const event = context?.event ?? report.trigger
+      // REQ-0014: an event a run's emit raised (one logic may raise, such as agent.continued) reaches the scripts that
+      // start on it once this reply is settled, so a run it triggers reads what the run that raised it kept.
+      for (const emit of [...report.emits ?? [], ...(report.run?.emits ?? [])]) emitted(emit)
       if (report.state === 'waiting' || report.state === 'queued') {
         if (report.effects.length) {
           try { handle?.(report.effects, id, undefined, report.id) }
@@ -580,6 +583,16 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         context && recorded ? again(scratch => scratch.run(script, report.trigger, context.inputs, undefined, false, recorded.at, context.files, recorded)) : undefined)
     }
     armLive()
+  }
+  // An emitted event, raised after the reply that carried it, as the host raises an event: its payload's known values.
+  function emitted(emit: unknown) {
+    const given = (object(emit) ? emit : {}) as { event?: unknown; payload?: unknown }
+    if (typeof given.event !== 'string' || !object(given.payload)) return
+    const payload = Object.fromEntries(Object.entries(given.payload).flatMap(([port, value]) =>
+      object(value) && value.state === 'known' ? [[port, value.value]] : []))
+    if (typeof payload.capsule !== 'string') return
+    const event = given.event
+    setTimeout(() => { if (!closed && !resting) { raise(event, payload as { capsule: string }); woke?.() } }, 0)
   }
   // The host's clock wakes the earliest waiting run at its wake time; one that fires early on the wall clock waits again.
   function armLive() {

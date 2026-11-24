@@ -2,7 +2,7 @@
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
  "icons": ["capsule", "home", "settings", "help", "notes", "activity", "reference", "cup", "basket", "apps", "chart", "door", "map", "history", "gallery", "pencil", "inbox", "receipt", "file", "pin", "search", "folder", "check", "undo", "close", "upload", "download", "book", "move", "clock", "leaf", "sun"],
- "version": 37,
+ "version": 38,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -122,6 +122,10 @@
   {
    "id": "call_failed",
    "description": "An outside call couldn't be made or answered: the address was unreachable or not http or https, the secret it carries had no value, or the answer was larger than the run can hold."
+  },
+  {
+   "id": "agent_failed",
+   "description": "An agent's turn couldn't be built or read: its Agent group, Skills or Tools couldn't be read, its memory isn't a conversation, or the model's answer couldn't be read."
   }
  ],
  "renderers": [
@@ -8171,6 +8175,23 @@
      "purpose": "The screenshot, a PNG, kept once by its hash as file.opened's file is."
     }
    ]
+  },
+  {
+   "id": "agent.continued",
+   "purpose": "An agent's loop raises it when the model asked for tools in its last turn, so the next turn starts once this one has ended and kept what it learnt.",
+   "raised_by": [
+    "logic"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The Agent group whose turn goes on."
+    }
+   ]
   }
  ],
  "effects": [
@@ -10240,6 +10261,284 @@
       }
      },
      "purpose": "A short name for the files: 1 to 40 letters, digits, - or _."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "agent_prompt",
+   "purpose": "Builds one turn's request to the model in the Anthropic Messages API's shape from the agent's own capsules, read afresh from the store: the Skills group's text as its instructions, the Tools group's scripts as its tools (each tool's name, intent, description and input ports), and the conversation so far with the person's new words. Run by the app for a script in an Agent group; gives back the request's body, the conversation with the new words and the chat to show.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "agent",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The Agent group whose turn this is (agent.<id>): its Skills group's text is the model's instructions and its Tools group's scripts the tools it may use."
+    },
+    {
+     "name": "memory",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The conversation so far, as the Messages API's messages in JSON text; empty for a new conversation."
+    },
+    {
+     "name": "message",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "What the person just typed; empty when the turn goes on after the agent's tools ran."
+    },
+    {
+     "name": "model",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "purpose": "The model the request names, such as claude-opus-5-5."
+    },
+    {
+     "name": "effort",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     },
+     "purpose": "How hard the model thinks (the Messages API's output_config.effort)."
+    },
+    {
+     "name": "max_tokens",
+     "value_type": {
+      "kind": "int",
+      "min": 1,
+      "max": 128000,
+      "unit": "count"
+     },
+     "purpose": "The most tokens one answer may take: 1 to 128,000, the largest output the Messages API gives the current models (platform.claude.com, Models overview)."
+    }
+   ],
+   "answers": [
+    {
+     "name": "body",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The request's body, JSON text for POST /v1/messages."
+    },
+    {
+     "name": "memory",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The conversation with the person's new words added."
+    },
+    {
+     "name": "chat",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "who": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "words": {
+         "kind": "text",
+         "max_bytes": {
+          "limit": "data.text_bytes"
+         },
+         "format": "plain"
+        }
+       },
+       "required": [
+        "who",
+        "words"
+       ]
+      },
+      "max_items": {
+       "limit": "data.list_items"
+      }
+     },
+     "purpose": "The chat to show: each message's sender and words, oldest first."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "agent_reply",
+   "purpose": "Reads the model's answer to a turn: adds it to the conversation and runs each tool it asks for by running that tool's script from the Agent's Tools group, as the agent tool does, so each change is a checked change set listed in History; the tools' results join the conversation. Run by the app for a script in an Agent group; gives back the conversation, the chat and the log to show, and whether the agent is done.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "agent",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The Agent group whose turn this is (agent.<id>): its Skills group's text is the model's instructions and its Tools group's scripts the tools it may use."
+    },
+    {
+     "name": "memory",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The conversation so far, as the Messages API's messages in JSON text; empty for a new conversation."
+    },
+    {
+     "name": "status",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "int",
+       "min": 100,
+       "max": 599,
+       "unit": "count"
+      }
+     },
+     "purpose": "The answer's HTTP status; absent when the call wasn't made."
+    },
+    {
+     "name": "reply_body",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "purpose": "The answer's body as text; absent when the call wasn't made."
+    },
+    {
+     "name": "problem",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "purpose": "Why the call wasn't made or answered (it was refused, failed or timed out); absent when it was."
+    }
+   ],
+   "answers": [
+    {
+     "name": "memory",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The conversation with the model's answer and its tools' results added."
+    },
+    {
+     "name": "chat",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "who": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "words": {
+         "kind": "text",
+         "max_bytes": {
+          "limit": "data.text_bytes"
+         },
+         "format": "plain"
+        }
+       },
+       "required": [
+        "who",
+        "words"
+       ]
+      },
+      "max_items": {
+       "limit": "data.list_items"
+      }
+     },
+     "purpose": "The chat to show: each message's sender and words, oldest first."
+    },
+    {
+     "name": "log",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "tool": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "outcome": {
+         "kind": "text",
+         "max_bytes": {
+          "limit": "data.text_bytes"
+         },
+         "format": "plain"
+        }
+       },
+       "required": [
+        "tool",
+        "outcome"
+       ]
+      },
+      "max_items": {
+       "limit": "data.list_items"
+      }
+     },
+     "purpose": "Each tool the agent ran in this conversation, with what came of it, oldest first."
+    },
+    {
+     "name": "done",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the agent has nothing more to do for now: the model answered without asking for a tool, or the call or answer failed."
     }
    ],
    "moves_money": false,

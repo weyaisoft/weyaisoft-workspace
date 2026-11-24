@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useFileEffects, type FileEffects } from './file-effects'
 import { CALLS, useWebEffects, type WebEffects } from './web-effects'
+import { isAgentEffect, useAgentEffects } from './agent-effects'
 import { placement, setting, type AppImage, worldLimit } from './image'
 import type { SignalControls } from './signals'
 import type { StoreAddress } from './store'
@@ -12,7 +13,8 @@ import { said as catalogue } from './words'
 // effect_handlers_in_cas). navigate shows the page the capsule is, or else focuses the capsule; notice shows its message's
 // text in the app's notice area, to whoever is using the app, since CAS runs for one person; request needs an approval
 // this app has no screen for yet, so it says so and runs nothing, as does a handler the app doesn't know. change reads or
-// changes the world's own declarations, which only the agent tool runs (core 29, BRN-0152), so it says so and runs nothing.
+// changes the world's own declarations, which only the agent tool runs (core 29, BRN-0152), so it says so and runs nothing,
+// except an Agent's loop's turn effects (core 38, REQ-0014), which src/agent-effects.ts carries out.
 // signals takes reset_signals, after which the capsule's signals take new baselines at their next observation, and
 // retokenise, which works its token out again then (goal 15, decision capsule_signals).
 // A navigate, notice or signals effect given no usable value (a secret, or one the runtime doesn't know) says so rather
@@ -57,9 +59,17 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     id => worldLimit(now.current.image, id))
   const filesNow = useRef(files)
   filesNow.current = files
-  const web = useWebEffects(runtime, address, image, key => now.current.image.text[now.current.locale]?.[key]?.text ?? catalogue(key), text => said(text), requestsChanged)
+  // REQ-0014: a session grant's notice stays until the person dismisses it, which ends the grant.
+  const standing = (text: string, revoke: () => void) => setNotices(previous => [...previous,
+    { key: ++keys.current, text, capsule: '', level: 'normal', closed: revoke }])
+  const web = useWebEffects(runtime, address, image, key => now.current.image.text[now.current.locale]?.[key]?.text ?? catalogue(key), text => said(text), requestsChanged,
+    standing)
   const webNow = useRef(web)
   webNow.current = web
+  // REQ-0014: an Agent's loop takes its turn effects (agent_prompt, agent_reply) here (src/agent-effects.ts).
+  const agent = useAgentEffects(runtime, address, image, text => said(text))
+  const agentNow = useRef(agent)
+  agentNow.current = agent
   useEffect(() => runtime?.onEffect?.((effect: HandedEffect) => {
     const notice = (text: string) => said(text, effect.capsule)
     const known = (port: string) => { const given = effect.ports[port]; return given?.state === 'known' && typeof given.value === 'string' ? given.value : undefined }
@@ -76,6 +86,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     } else if (effect.handler === 'notice') notice(message === undefined ? `${word('cas.effect.no_value')} ${effect.action}` : word(message))
     else if (effect.handler === 'request' && CALLS.includes(effect.action)) webNow.current.take(effect)
     else if (effect.handler === 'request') notice(`${word('cas.effect.awaits_approval')} ${effect.action}`)
+    else if (isAgentEffect(effect)) agentNow.current.take(effect)
     else if (effect.handler === 'change') notice(`${word('cas.effect.agent_only')} ${effect.action}`)
     else if (effect.handler === 'files') filesNow.current.take(effect)
     else if (effect.handler === 'signals' && (effect.action === 'reset_signals' || effect.action === 'retokenise') && now.current.signals) {
@@ -94,6 +105,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     const next = order[at + 1] ?? order[at - 1]
     if (next !== undefined) buttons.current.get(next)?.focus()
     else if (root) elements.get(root)?.focus()
+    ordered.find(notice => notice.key === key)?.closed?.()
     setNotices(previous => previous.filter(notice => notice.key !== key))
   }
   const row = ({ key, text, level }: Notice) => <>
@@ -117,7 +129,8 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
 // BRN-0139: how strongly a notice asks for attention, from the attention.level of the capsule it is about; a notice
 // about no capsule, or a capsule the image hasn't got, is normal.
 export type Attention = 'quiet' | 'normal' | 'urgent'
-interface Notice { key: number; text: string; capsule: string; level: Attention }
+// closed: what dismissing it also does (REQ-0014: a session grant's notice ends the grant).
+interface Notice { key: number; text: string; capsule: string; level: Attention; closed?: () => void }
 const RANK: Record<Attention, number> = { urgent: 0, normal: 1, quiet: 2 }
 export function levelOf(image: AppImage, capsule: string): Attention {
   const found = capsule && Object.hasOwn(image.capsules, capsule) ? setting(image.capsules[capsule], 'attention.level') : undefined

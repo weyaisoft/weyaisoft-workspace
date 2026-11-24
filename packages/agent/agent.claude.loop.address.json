@@ -1,0 +1,42 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.address",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.address.title",
+    "intent": "Where the model call goes: the owner's CLIProxyAPI.",
+    "description": "The Messages API's address at the owner's CLIProxyAPI on this computer, which calls the model on his subscription."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      },
+      "value": "http://127.0.0.1:8317/v1/messages"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

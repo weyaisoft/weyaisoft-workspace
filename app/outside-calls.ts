@@ -107,7 +107,9 @@ export async function setSecret(options: Options, profile: string, capsule: stri
 const pairs = (v: unknown): { name: string; value: string }[] => Array.isArray(v) ? v.filter(p => typeof p?.name === 'string' && typeof p?.value === 'string') : []
 
 /** Carries out an approved outside call request: its answer, or the failure it met (the request then settled failed). */
-export async function call(options: Options, profile: string, id: number): Promise<{ answer: Answer } | { failure: Failure }> {
+/** grant names the person's approval of the calling script's calls for the page's session (REQ-0014), when the page made
+ * the call under one: the use log records it with the call. */
+export async function call(options: Options, profile: string, id: number, grant?: string): Promise<{ answer: Answer } | { failure: Failure }> {
   const { store, vault } = options
   const request = await requestOf(store, profile, id)
   if (request.state !== 'awaiting') throw new Refused(`Effect request ${id} is already ${request.state}.`)
@@ -147,7 +149,8 @@ export async function call(options: Options, profile: string, id: number): Promi
     }
   } catch (error) { return fail(`The call's headers couldn't be sent: ${(error as Error).message}`) }
   if (secret) await options.record?.({ at: (options.now ?? Date.now)(), use: 'call', secret: secret.capsule, handle: secret.handle, revision,
-    by: profile, request: id, effect: request.effect, method, address: `${url.origin}${url.pathname}`, header: request.ports.secret_header })
+    by: profile, request: id, effect: request.effect, method, address: `${url.origin}${url.pathname}`, header: request.ports.secret_header,
+    approval: grant ? { session: grant } : 'once' })
   let response: Response
   try {
     response = await (options.fetcher ?? fetch)(url, { method: method.toUpperCase(), headers: sent, redirect: 'manual',

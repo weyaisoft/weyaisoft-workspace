@@ -1,0 +1,39 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.goes_on",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.goes_on.title",
+    "intent": "Starts the next turn once the last one's tools have run.",
+    "description": "agent.continued, which the loop raises while the model asks for tools, starts a run with no new words."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "trigger",
+      "on": "event",
+      "ref": "agent.continued",
+      "from": [
+        "agent.claude"
+      ]
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

@@ -19,16 +19,16 @@
 // Screenshots and positions (sight.ts) open that world's app, the one scripts/cas.py started beside the store (its
 // port in cas.json in the same data folder), as profile CAS_PROFILE (default owner, as cas.py's), with app/shots.mjs
 // in a hidden headless Chrome. The PNGs and box maps go in temp/agent-shots/.
-import { spawn } from 'node:child_process'
-import { createHash, createHmac } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHmac } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { loadRuntime, type Runtime } from '../../app/src/runtime.ts'
 import { mcpServer } from './mcp.ts'
 import { Refused } from './tools.ts'
-import type { Camera, Taken } from './sight.ts'
+import type { Camera } from './sight.ts'
+import { shotsCamera } from './camera.ts'
 import { httpStore } from './transport.ts'
 import { chooseStore, opens, worldFlag, WORLD_DIRS, type Answering, type Chosen } from './world.ts'
 
@@ -69,40 +69,8 @@ async function appAddress(running: Chosen) {
   if (!app || !await answers(app)) throw new Refused(`No CAS app is running for the world ${running.db}; start it with scripts/cas.py${worldFlag(running.world)}.`)
   return `${app}?store=${running.server}&db=${running.db}&profile=${process.env.CAS_PROFILE || 'owner'}`
 }
-const SHOTS = join(ROOT, 'temp', 'agent-shots')
-const stamp = () => {
-  const d = new Date(), two = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}-${String(d.getMilliseconds()).padStart(3, '0')}`
-}
-// app/shots.mjs, run hidden, with its exit code and what it wrote to stderr.
-function runShots(args: string[]) {
-  return new Promise<{ code: number | null; stderr: string }>((done, fail) => {
-    const child = spawn(process.execPath, [join(ROOT, 'app', 'shots.mjs'), ...args], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
-    let stderr = ''
-    child.stderr.on('data', chunk => { stderr += chunk })
-    child.on('error', fail)
-    child.on('close', code => done({ code, stderr }))
-  })
-}
-// One visit through shots.mjs: the box map (when asked) and the shot, after the page has had a moment to settle its
-// layout passes. The steps file lives only while the tool runs.
-function cameraFor(running: Chosen): Camera {
-  return { async take({ name, width, height, boxes }): Promise<Taken> {
-    const address = await appAddress(running)
-    mkdirSync(SHOTS, { recursive: true })
-    const stem = `${stamp()}-${name}`, steps = join(SHOTS, `${stem}.steps.json`)
-    writeFileSync(steps, JSON.stringify([{ name: stem, size: `${width}x${height}`,
-      steps: [{ wait: 500 }, ...(boxes ? [{ boxes: stem }] : []), { shot: stem }] }]))
-    let result
-    try { result = await runShots(['--url', address, '--steps', steps, '--out', SHOTS]) } finally { rmSync(steps, { force: true }) }
-    const lines = result.stderr.split(/\r?\n/).filter(Boolean)
-    if (result.code !== 0) throw new Refused(`The screenshot tool failed:\n${lines.slice(-5).join('\n')}`)
-    const mapPath = join(SHOTS, `${stem}.boxes.json`), png = join(SHOTS, `${stem}.png`)
-    const bytes = readFileSync(png)
-    return { png, picture: { size: bytes.length, hash: createHash('sha256').update(bytes).digest('hex') }, pageErrors: lines.filter(line => / (page|console) error: /.test(line)),
-      ...(boxes ? { boxMap: { path: mapPath, map: JSON.parse(readFileSync(mapPath, 'utf8')) } } : {}) }
-  } }
-}
+// One visit through app/shots.mjs per shot, on the app scripts/cas.py started beside this store (camera.ts).
+const cameraFor = (running: Chosen): Camera => shotsCamera(() => appAddress(running))
 
 // The runtime built for WebAssembly (crates/capsule-runtime-wasm), loaded once, when the first tool call needs it.
 const RUNTIME = join(ROOT, 'target', 'wasm32-unknown-unknown', 'release', 'capsule_runtime_wasm.wasm')
