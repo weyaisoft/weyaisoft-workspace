@@ -104,12 +104,32 @@ function differing(dir: string, files: string[]): Set<string> | null {
 }
 
 /** Commits since a time that touched any of the files, in a checkout's project folder. */
-function commitsSince(dir: string, at: string, files: string[]): string[] {
+function commitsSince(dir: string, at: string, files: string[], head?: string | null): string[] {
   if (!files.length) return [];
+  // git's times are whole seconds, and --since keeps a commit made in the change's own second even when it came before
+  // the change (found 2026-11-24: a repo's first commit, made in the same second as a put-back change, looked like it
+  // carried the change; the records test failed about one run in three). A commit in that second that HEAD already
+  // held when the call began (the change's `head`, kept for shell calls) came before it and is passed over.
+  const second = Math.floor(Date.parse(at) / 1000);
   try {
-    return run(dir, ["log", "--format=%H", `--since=${at}`, "--", ...files]).split(/\r?\n/).filter(Boolean);
+    return run(dir, ["log", "--format=%H %ct", `--since=${at}`, "--", ...files])
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((l) => l.split(" "))
+      .filter(([sha = "", t]) => !(Number(t) === second && head && heldBy(dir, sha, head)))
+      .map(([sha = ""]) => sha);
   } catch {
     return [];
+  }
+}
+
+/** Whether `head` is the commit `sha` or descends from it. */
+function heldBy(dir: string, sha: string, head: string): boolean {
+  try {
+    run(dir, ["merge-base", "--is-ancestor", sha, head]);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -175,7 +195,7 @@ export function changesScope(root: string, project: string, changes: Change[], l
     // Its files are as HEAD has them: put back since, or committed outside a recorded call: a commit since then whose
     // own diff holds the change's lines (found live, 2026-11-23: a later merge touching the same file made every
     // earlier pull look committed outside).
-    const carrying = commitsSince(dir, c.at, files).filter((sha) => !recorded.has(sha) && carries(dir, sha, files, c));
+    const carrying = commitsSince(dir, c.at, files, c.head).filter((sha) => !recorded.has(sha) && carries(dir, sha, files, c));
     if (carrying.length) scope.outside.push({ change: c, commit: carrying.at(-1) as string, subject: subjectOf(dir, carrying.at(-1) as string) });
   }
   for (const [checkout, files] of left) scope.uncommitted.push({ checkout, files: [...files] });
@@ -200,6 +220,31 @@ function subjectOf(dir: string, sha: string): string {
 // A merge commit that is exactly git's own automatic merge of its parents (changes.plainMerge) needs no record
 // (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree made one, and merge_when_clean stopped
 // the pull request over it); a merge whose tree differs from that still needs its record.
+
+/**
+ * For a merge commit, the files (repository paths, as the records keep them, relative to the project folder) whose
+ * content differs from git's automatic merge of its parents: the merge's own work. Null for a commit that isn't a
+ * two-parent merge, or when git can't tell.
+ */
+function mergeOwnFiles(dir: string, sha: string): Set<string> | null {
+  try {
+    const parents = run(dir, ["show", "-s", "--format=%P", sha]).trim().split(/\s+/).filter(Boolean);
+    if (parents.length !== 2) return null;
+    let auto: string;
+    try {
+      auto = run(dir, ["merge-tree", "--write-tree", parents[0]!, parents[1]!]).trim().split(/\r?\n/)[0] ?? "";
+    } catch (e) {
+      // A conflict: git still writes the tree (with conflict markers) as the first line of its output.
+      auto = String((e as { stdout?: string }).stdout ?? "").trim().split(/\r?\n/)[0] ?? "";
+    }
+    if (!/^[0-9a-f]{40,64}$/.test(auto)) return null;
+    const prefix = run(dir, ["rev-parse", "--show-prefix"]).trim();
+    const changed = run(dir, ["diff", "--name-only", auto, sha]).split(/\r?\n/).filter(Boolean);
+    return new Set(changed.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length)));
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The scope of some commits: each needs its record, and the changes their records carry are checked. A commit with
@@ -237,7 +282,11 @@ export function commitScope(_config: Config, root: string, shas: string[], proje
     }
     // A commit seen made (its checkout's HEAD moved during a call) whose files no recorded change touched: the work was
     // done where Sieve didn't look (a write into another checkout through a variable, or outside any call).
-    const files = [...new Set(found.flatMap(({ l }) => l.files))].filter((f) => !covered.has(f));
+    // A merge's own work is only where its tree differs from git's automatic merge of its parents (a conflict resolved,
+    // an edit made in it): the files it brought in from the other side are commits made elsewhere (found live
+    // 2026-11-24, #464: every file main brought in was reported as work no recorded change holds).
+    const own = mergeOwnFiles(project, sha);
+    const files = [...new Set(found.flatMap(({ l }) => l.files))].filter((f) => !covered.has(f) && (!own || own.has(f)));
     if (files.length) scope.uncovered!.push({ commit: sha, subject: found[0]?.l.subject ?? "", files });
   }
   return scope;
