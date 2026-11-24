@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadLinks, removeLinks } from "../src/atlas/index.js";
 import { loadMap, saveMap } from "../src/atlas/map.js";
+import { expand } from "../src/atlas/lines.js";
 import { loadConfig } from "../src/config.js";
 import { otherCopies, register } from "../src/copies.js";
 import { handle, type HookOutput } from "../src/hook.js";
@@ -571,6 +572,27 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     expect(loadMap(fx.root)?.lines["notes.txt"]).toBeUndefined();
     for (const key of keys) expect(loadMap(fx.root, key)?.lines["notes.txt"]).toBeUndefined();
     expect(done.text).toMatch(/line(s)? of \d+ pulls? taken off SemAtlas's line record/);
+  });
+
+  // Found live 2026-11-24: lines a worktree's recorded change wrote (c-a753e30b's, in reading.ts), merged and pulled
+  // into the main checkout before origins were carried across checkouts, were still in the file but credited to no one
+  // in the main checkout's map, so before an edit Sieve said the change's lines were "replaced since, outside recorded
+  // sessions". The worktree's map, kept on disk, still had them.
+  it("old records: lines that came in from a worktree before origins were carried take them back from its map", async () => {
+    await workThere("2");
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only" }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    const map = loadMap(fx.root)!;
+    const carried = expand(map.lines["src/a.ts"]);
+    expect(carried[1]).toBe("e1");
+    // As the main checkout's map was before origins were carried: the pulled lines credited to no one.
+    delete map.lines["src/a.ts"];
+    saveMap(fx.root, map);
+    const done = await repair();
+    expect(done.code).toBe(0);
+    expect(done.text).toMatch(/[1-9]\d* lines? given back the origin another checkout's map keeps/);
+    expect(expand(loadMap(fx.root)!.lines["src/a.ts"])[1]).toBe("e1");
+    // safe to run again
+    expect((await repair()).text).toMatch(/ 0 lines given back/);
   });
 
   it("old records: a call that was partly a pull has its pulled files taken off its work, and only its own file asks a reason", async () => {

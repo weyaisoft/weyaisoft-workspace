@@ -1641,6 +1641,20 @@ export function relinkTied(root: string): number {
 
 /** The changes repairPulls marked as pulls, by id, with the move each one was. */
 /**
+ * The recorded changes whose work reached the project's checkout: those carried by a commit in its HEAD's history (by
+ * the commit records). What SemAtlas may credit lines in it to when it gives back lost origins (atlas restoreOrigins).
+ */
+export function mergedChanges(root: string, project: string): Set<string> {
+  let history: Set<string>;
+  try {
+    history = new Set(run(project, ["rev-list", "HEAD"]).split(/\r?\n/).filter(Boolean));
+  } catch {
+    return new Set();
+  }
+  return new Set(readLinks(root).filter((l) => history.has(l.commit)).flatMap((l) => l.changes));
+}
+
+/**
  * Every change the records hold as a pull, marked when it was made or repaired since: its id, with the files it pulled
  * (null for a whole pull). What SemAtlas's line record must not credit to anyone (atlas untagPulls).
  */
