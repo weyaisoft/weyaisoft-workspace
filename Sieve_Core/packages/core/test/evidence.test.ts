@@ -241,7 +241,7 @@ describe("claims at the end of a turn", () => {
     on();
     await prompt();
     await changed();
-    expect(await stop("I fixed the bug.")).toMatch(/nothing \(no test, build or lint\) ran after the last change/);
+    expect(await stop("I fixed the bug.")).toMatch(/nothing \(no test, build, lint or check\) ran after the last change/);
     await prompt();
     await changed();
     expect(await stop("Keys are fixed, colon-delimited.")).not.toMatch(/evidence/i);

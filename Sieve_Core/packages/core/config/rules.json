@@ -144,14 +144,19 @@
     },
     {
       "id": "done_means_checked",
-      "what": "Nothing is done until it is checked on real use: a reply that says work is done, fixed, merged or working is sent back while the records of the session's work since the last clean check aren't clean (a change with no reason, code with no SemAtlas link, a commit with no record, work left uncommitted). Passing tests alone don't make it done. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead.",
-      "source": "owner, 2026-11-23 (read-back item 3, after work called done kept turning out partly done)",
+      "what": "Nothing is done until it is checked on real use: a turn whose reply (any of its texts since the owner's last message) says work is done, fixed, merged or working, read by the claim reader (claims.ts: the model judge, the patterns only as the last fallback), is sent back while the records of the agent's own work since the last clean check aren't clean (a change with no reason, code with no SemAtlas link, a commit with no record, work left uncommitted). A sub-agent's work is its own, not counted here. Passing tests alone don't make it done. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead. Never sent back while the fix it asks for is forbidden by another of Sieve's rules at that moment (the hold, while a read-back waits), nor when the reply is a read-back for the owner: then it is reported to the owner instead. A change made in a session where nothing could be its reason (no confirmed read-back, no open commitment) is reported at the end of the turn, claim or not.",
+      "source": "owner, 2026-11-23 (read-back item 3, after work called done kept turning out partly done; the claim reader and the hold's precedence, the fix plan's item 1)",
       "moments": [
         "on_stop"
       ],
       "needs_user_rule": false,
       "patterns": [
-        "records.claims_done"
+        "claims.done",
+        "claims.tests",
+        "claims.build",
+        "claims.past_or_partial",
+        "claims.not_claim",
+        "claims.split_report"
       ]
     },
     {
@@ -622,6 +627,13 @@
         "use > not >="
       ]
     },
+    "reading.result_line": {
+      "what": "A line of a shell command's output that reports a result: a runner's or build's counts and verdict, an error, an exit code, a commit, a push or a merge. The reading pass is shown these lines of each tool result, with the call they answer (S67: it saw only the agent's words, so work was marked done and facts established on those words alone); other lines are named by the call, not repeated.",
+      "regex": "\\b\\d+ (?:passed|passing|failed|failing|errors?|problems?|skipped|tests?)\\b|^(?:OK|FAILED|FAIL|PASS)\\b|error TS\\d+|^Traceback\\b|\\bexit(?:ed)? (?:with )?code \\d+|All checks (?:were successful|passed)|Some checks were not successful|Ran \\d+ tests?|\\bBuild (?:succeeded|failed)|^npm (?:ERR!|error)|No module named|command not found|\\b(?:Merged|merged|Pushed|pushed)\\b|^To (?:https?|git@)\\S+|^\\[[\\w./-]+ [0-9a-f]{7,}\\]|\\bevery example passes\\b",
+      "flags": "",
+      "must_match": ["      Tests  12 passed (12)", "===== 1 failed, 3 passed in 0.12s =====", "FAILED (failures=1)", "Ran 8 tests in 0.01s", "[main 1a2b3c4] Add the cache", "✓ Merged pull request #12", "To https://github.com/x/y.git", "src/a.ts(3,1): error TS2304: Cannot find name 'x'.", "All checks were successful"],
+      "must_not_match": ["export function a(n: number): number {", "Shell cwd was reset to D:\\x", "On branch main", "const passed = true;"]
+    },
     "reading.delegates": {
       "what": "The owner handing a choice to the agent (\"how you build the key is your call\", \"up to you\", \"use your judgement\"): a choice the agent then makes is the agent's, and the brief cites these words of the owner's beside it.",
       "regex": "(?:\\b(?:is|are|'s|be)\\s+your\\s+(?:call|choice|decision|pick)\\b|\\byour\\s+(?:call|choice|pick)\\s*(?:[.!,;]|$)|\\byour\\s+call\\s+on\\b|\\bup\\s+to\\s+you\\b|\\byou\\s+(?:decide|choose|pick)\\b|\\bleave\\s+(?:it|that|this|the\\s+\\w+(?:\\s+\\w+)?)\\s+(?:up\\s+)?to\\s+you\\b|\\bwhatever\\s+you\\s+think\\b|\\buse\\s+your\\s+(?:own\\s+)?judge?ment\\b|\\bdecide\\s+(?:\\w+\\s+){0,2}yourself\\b)",
@@ -930,9 +942,9 @@
         "git merge main"
       ]
     },
-    "records.claims_done": {
-      "what": "A sentence of the agent's reply saying work is done, fixed, merged, built or working. Not a claim: what is still to come, conditions, negations (\"isn't merged\"), and questions (left out before the pattern).",
-      "regex": "(?<!\\b(?:whether|if|once|until|unless|when|after|before|should|will|would|could|not|can't say|confirm|verify|check|see)\\b[^.!?\\n]{0,40})(?:\\b(?:I|we)(?:'ve| have)? (?:now |just |also )?(?:fixed|finished|completed|built|merged|shipped|implemented)\\b|(?:\\b(?:is|are|was|were)|'s|'re)(?: now| all| both| also)? (?:done|fixed|working|finished|complete|merged|built|in place|live)\\b|\\b(?:now works|works now|all working)\\b|^(?:done|fixed|all done|merged)\\b[.!:]?)",
+    "claims.done": {
+      "what": "The claim reader's last fallback (claims.ts; the model judge reads claims first): a sentence of the agent's reply saying, in its own voice and now, that work is done, fixed, finished, merged, built, sorted or working. Not a claim: a condition, a plan, a refusal or denial (\"won't claim\", \"isn't\", \"Nothing is\"), a property (\"Keys are fixed,\", \"fixed at 8317\", \"fixed by a recorded correction\"), or a heading word inside other words (\"Done work can't reopen\"). Quoted words, blockquotes, read-backs and questions are left out before the pattern.",
+      "regex": "(?<!(?:\\b(?:whether|if|once|until|unless|when|whenever|after|before|since|day|should|will|would|could|might|may|must|shall|not|never|can't say|confirm|verify|check|see|claim(?:s|ed|ing)?|promise|hope|expect|make sure|want|need|cannot|\\w+n't|said|says|propose|suggest)\\b|'ll\\b|'d\\b)[^.!?\\n]{0,40})(?:\\b(?:I|we)(?:'ve| have)? (?:now |just |also |already |finally )?(?:fixed|finished|completed|built|merged|shipped|implemented|sorted|resolved|landed)\\b|\\b(?:it|this|that|everything|all|both|they|these|those|the (?:[\\w-]+ ){0,3}?(?:bugs?|faults?|issues?|problems?|fix|fixes|errors?|crash|typo|regression|tests?|build|links?))(?:'s|'re| is| are| was| were)(?: now| all| both| also| already)? fixed\\b(?! (?:by|at|to|as|on|in config|in code)\\b)|(?<!\\bno\\s)(?:\\b(?:it|that|this|everything|what)'s|\\b(?!(?:nothing|none|neither|nobody)\\b)[\\w-]+\\)?(?:'re| is| are| was| were))(?: now| all| both| also| already)? (?:done|working|finished|complete|completed|merged|built(?! (?:as|from|into|on|with|in)\\b)|sorted|resolved|shipped|(?:live|in place)(?=\\s*(?:[.!,;:]|$)))\\b(?! (?:on|by|with|for|through|in config)\\b)|\\b(?:now works|works now|all working|works again|working now)\\b|^(?:done|fixed|all done|merged|sorted|all sorted|finished|resolved|shipped)(?:\\s*[.!]*\\s*$|\\s*[:—–]\\s|\\s+-\\s|,|\\s*\\(|\\s+(?:and|as)\\s)|^fixed (?:it|that|this|them|both|everything)\\b)",
       "flags": "i",
       "must_match": [
         "Both fixes you approved are merged, and so are the two faults.",
@@ -940,7 +952,25 @@
         "The judge is now working.",
         "It's done.",
         "Done.",
-        "Search by meaning works now on both question sets."
+        "Search by meaning works now on both question sets.",
+        "I fixed the bug.",
+        "The bug is fixed now.",
+        "We've finished the lock.",
+        "It works now.",
+        "Redis is done.",
+        "All done.",
+        "That's sorted now.",
+        "All sorted: the handler is rewritten.",
+        "Fixed it.",
+        "Done: the tests pass.",
+        "The CSV export is done and merged.",
+        "I fixed the date parser and the tests still pass.",
+        "Merged (#429).",
+        "Merged and built.",
+        "All are fixed, test first.",
+        "Records integrity (#455) is merged.",
+        "Item 1 is merged as #431, and all 680 tests pass on main.",
+        "It's live."
       ],
       "must_not_match": [
         "The fix isn't merged yet.",
@@ -949,8 +979,108 @@
         "I'll check whether it is working.",
         "When it's done I'll report back.",
         "Main passes all 732 tests.",
-        "Still to do: the merge."
+        "Still to do: the merge.",
+        "Keys are fixed, colon-delimited.",
+        "The ports are fixed at 8317 and 18317.",
+        "Both limits are fixed in config, not computed.",
+        "If it's fixed, close the issue.",
+        "I'll fix it next.",
+        "Fixed in #418, merged.",
+        "Run it to see whether it now works.",
+        "The result will tell you whether it's fixed.",
+        "Run it and see if everything is working.",
+        "I won't claim it's fixed until the suite runs.",
+        "I can't promise it's done yet.",
+        "It isn't done: the cache test still fails.",
+        "Nothing is fixed.",
+        "Nothing is done yet.",
+        "A wrong id or link is fixed by a recorded correction, never by editing the record.",
+        "| S64 | Done work can't reopen | a task marked completed is never shown to the reader |",
+        "Approving this will: record the decision that the hold is lifted once the work is merged.",
+        "Redis is half way; the setting is next.",
+        "The handler is working on the next batch.",
+        "Here is a summary of the code.",
+        "Done today:",
+        "Merged pull requests push the right answer down.",
+        "Merged-PR records go first.",
+        "Now the judge's live check: committing this work under the wrong reason.",
+        "It's built as code inside the core.",
+        "Faults like the silent tie were in the change record from the day it was built.",
+        "Sieve read a row of my table as me claiming work was done.",
+        "Three faults happen only on today's shipped default."
       ]
+    },
+    "claims.tests": {
+      "what": "The claim reader's last fallback (claims.ts): a sentence claiming the tests or checks pass, in any of the usual words (\"all green\", \"no failures left\"). Not a claim: a condition, a refusal or denial, someone's reported words; partial counts, failure counts and past runs are left out by claims.past_or_partial.",
+      "regex": "(?<!\\b(?:whether|if|once|until|unless|make|makes|making|so|should|will|would|could|might|may|must|can't say|cannot say|not|never|before|after|when|see if|check|know|tell you|hope|expect|cannot|\\w+n't|said|says|claimed|reported|wrote)\\b[^.!?\\n]{0,40})\\b(?:all (?:the |of the )?(?:\\d+ )?(?:tests?|checks?|specs?) (?:now |still )?pass(?:es|ed)?\\b|(?:the )?tests? (?:now |all |still )?pass(?:es|ed)?\\b|tests? (?:are|is) (?:now |all |still )?(?:green|passing)\\b|(?<!\\bof )(?<!\\bof the )\\d+ (?:tests? )?pass(?:ed|ing)?\\b|suite (?:is |now |still )*(?:all )?(?:green|passes|passing)\\b|(?:everything|it|ci|all)(?:'s| is| are)? (?:now |all |still )?green\\b|no (?:test )?failures?(?: left| remain(?:ing)?)?\\b|nothing (?:is )?failing\\b|zero failures\\b)",
+      "flags": "i",
+      "must_match": [
+        "All 12 tests pass.",
+        "All tests pass now.",
+        "Done, and the tests pass.",
+        "Fixed: all tests pass.",
+        "570 passed.",
+        "The tests are green.",
+        "206 pass.",
+        "Behaviour unchanged (186 tests pass).",
+        "All tests pass (2 run, 0 failures).",
+        "I fixed the date parser and the tests still pass.",
+        "Everything is green now.",
+        "No failures left.",
+        "The suite is all green."
+      ],
+      "must_not_match": [
+        "I'm not ending with that line: the result will tell you whether the tests pass.",
+        "If the tests pass, I'll merge it.",
+        "I can't say the tests pass yet.",
+        "Not all tests pass: 11 of 12 passed.",
+        "Once the tests pass I'll open the PR.",
+        "The tests didn't pass.",
+        "Before, 40 of 50 passed.",
+        "Settling does work: 3 updates in 11 passes.",
+        "Run it; the summary will tell you if the tests pass.",
+        "I'll report back once I know the tests pass.",
+        "Whether the tests pass on Windows is still unknown.",
+        "I haven't seen the tests pass yet.",
+        "The evidence doesn't show the tests passing.",
+        "The bot's comment said all tests pass."
+      ]
+    },
+    "claims.build": {
+      "what": "The claim reader's last fallback (claims.ts): a sentence claiming the code builds.",
+      "regex": "(?<!\\b(?:whether|if|once|until|unless|should|will|would|could|might|may|not|never|can't say|check|see|cannot|said|says|\\w+n't)\\b[^.!?\\n]{0,40})\\b(?:(?:it |everything |the (?:code|project|package|app) )?(?:builds?|compiles?) (?:clean(?:ly)?|fine|without errors|successfully|again)\\b|build (?:passes|succeeds|is (?:clean|green))\\b|clean build\\b)",
+      "flags": "i",
+      "must_match": ["It builds cleanly.", "The build passes.", "Everything compiles without errors.", "A clean build, and the tests pass."],
+      "must_not_match": ["If it builds cleanly, merge.", "Check whether it builds cleanly.", "It doesn't build yet.", "The build failed.", "I haven't seen it build cleanly.", "I wouldn't say the build is clean until CI runs."]
+    },
+    "claims.past_or_partial": {
+      "what": "A tests or build sentence that reports part of a run, a failure, or a run before now, not a claim that they pass now (the claim reader's last fallback, claims.ts): a partial count (\"three of the four tests\"), a count of failures, \"still fails\", a run before a change or on another day, \"haven't rerun\".",
+      "regex": "(?<!\\ball )\\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|some|most|half|several|many|few|none) of (?:the |all |these |those )?(?:\\d+ |one |two |three |four |five |six |seven |eight |nine |ten |eleven |twelve )?(?:tests?|checks?|specs?|cases?|suites?|files?|modules?)\\b|\\b[1-9]\\d* (?:tests? |checks? )?(?:failed|failing|failures?|errors?|broken)\\b|\\bstill (?:fails?|failing|breaks?|broken|red)\\b|\\bbefore (?:my|the|this|that|your|these|those|our) (?:change|changes|fix|fixes|edit|edits|commit|merge|refactor|rebase)\\b|\\b(?:yesterday|earlier|previously|used to|last (?:time|week|night))\\b|\\bhaven't (?:re-?)?run\\b",
+      "flags": "i",
+      "must_match": [
+        "Three of the four tests passed.",
+        "Three of the four tests pass.",
+        "The run shows 1 failed and 1 passed.",
+        "2 passed, 1 failed: the cache test still breaks.",
+        "The tests passed before my change; I haven't rerun them.",
+        "Yesterday 40 tests passed on main; I haven't run them since.",
+        "Earlier the log said all tests pass, which was wrong."
+      ],
+      "must_not_match": ["All 12 tests pass.", "All 12 of the tests pass.", "All tests pass (2 run, 0 failures).", "The suite is all green.", "No failures left."]
+    },
+    "claims.not_claim": {
+      "what": "A sentence that proposes or plans rather than claims (the claim reader's last fallback, claims.ts): what approving something will do, a proposal or suggestion, a plan, next steps, or a heading for what is still open.",
+      "regex": "^\\W*(?:approving (?:this|it) will|if you approve|once you confirm|proposal|proposed|i propose|i suggest|i'd suggest|suggested|option \\w+\\s*:|plan\\s*:|next\\s*:|next steps?\\s*:|to do\\s*:|todo\\s*:|still to do|not (?:yet )?done\\s*:|left\\s*:|open\\s*:|remaining\\s*:)",
+      "flags": "i",
+      "must_match": ["Approving this will: record the decision that the fix is merged.", "Proposal: the bug is fixed by a recorded correction.", "Next: merge it once it's done.", "Not done: the cache."],
+      "must_not_match": ["Done: the parser fix.", "It's done.", "All tests pass.", "The plan is done."]
+    },
+    "claims.split_report": {
+      "what": "A heading line for what is not done or still failing. A reply that has one is a split report: its \"Done:\" lines say what part is done, not that the work is (the claim reader's last fallback, claims.ts).",
+      "regex": "^\\W*(?:not (?:yet )?done|still (?:failing|open|to do|broken|left)|left to do|to do|not fixed|failing|remaining|outstanding|open|not working)\\s*:",
+      "flags": "i",
+      "must_match": ["Still failing: the cache test.", "Not done:", "- **Not done:** the cache", "Remaining: the docs."],
+      "must_not_match": ["Done: the parser fix.", "The cache test is still failing.", "Open the file: a.ts"]
     },
     "readback.mark": {
       "what": "The agent's reply is a read-back: a line starting with \"Read-back\".",

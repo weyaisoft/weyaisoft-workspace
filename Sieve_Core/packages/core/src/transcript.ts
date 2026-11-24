@@ -102,6 +102,42 @@ export function replyPieces(path: string, notOwner?: RegExp): { text: string; at
   return pieces;
 }
 
+/** One entry of the agent's latest reply, in file order: a piece of its text, or a tool call it made. */
+export type TurnEntry =
+  | { kind: "text"; text: string; at: string; line: number }
+  | { kind: "tool"; id: string; name: string; command: string; file: string; at: string; line: number };
+
+/**
+ * The agent's latest reply (since the owner's last message) as its texts and tool calls, each with its line in the
+ * transcript: the order the agent wrote them in, which timestamps don't always keep (recorded: they run backwards by up
+ * to 86 s). A sub-agent's own lines (isSidechain) are not the agent's.
+ */
+export function turnEntries(path: string, notOwner?: RegExp): TurnEntry[] {
+  let out: TurnEntry[] = [];
+  const lines = tail(path);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as string;
+    if (!line.trim()) continue;
+    let entry: Entry;
+    try {
+      entry = JSON.parse(line) as Entry;
+    } catch {
+      continue;
+    }
+    if (ownerSpoke(entry, notOwner)) out = [];
+    else if (entry.type === "assistant" && !entry.isSidechain && Array.isArray(entry.message?.content)) {
+      for (const part of entry.message.content as (Part & { id?: string; name?: string; input?: Record<string, unknown> })[]) {
+        if (part?.type === "text" && part.text) out.push({ kind: "text", text: part.text, at: entry.timestamp ?? "", line: i });
+        else if (part?.type === "tool_use") {
+          const input = part.input ?? {};
+          out.push({ kind: "tool", id: String(part.id ?? ""), name: String(part.name ?? ""), command: String(input.command ?? ""), file: String(input.file_path ?? input.notebook_path ?? ""), at: entry.timestamp ?? "", line: i });
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /** A background task's notice when it ended: its id, the file its output went to, its status, and when it came. */
 export interface TaskNotice {
   task: string;
