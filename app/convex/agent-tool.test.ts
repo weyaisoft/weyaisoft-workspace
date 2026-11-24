@@ -428,7 +428,7 @@ test("the tool list and the instructions are the Agent's capsules, and the agent
   expect((await tools()).find(tool => tool.name === 'rename')!.description).toBe(`${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.intent}\n\n${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.description}`)
 })
 
-test("the agent adds a skill, a text capsule in its Skills group, and its words follow the packaged skills in the instructions", async () => {
+test("the agent adds a skill, a text capsule in its Skills group, and its words follow the two packaged skills in the instructions", async () => {
   const t = await loaded()
   const { server, ok } = serverOn(t)
   const instructions = async () => (await server.handle({ jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as { instructions: string }).instructions
