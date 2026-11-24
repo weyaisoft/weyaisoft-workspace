@@ -82,8 +82,9 @@ answered, and it links to where the answer landed.
 ### 4. Decisions
 **Belongs:** one choice being settled, by you or by the agent, with the reasoning (the entry's `reason`) and
 whatever was turned down (each its own entry, status `rejected`, with why, linked to the choice made instead).
-**Does not belong:** a standing instruction (Rules). A decision to add or change a rule is filed here; the rule itself
-arrives in Rules only through the rule file.
+**Does not belong:** a line of a rule file (Rules). A decision to add or change a rule is filed here; the rule itself
+arrives in Rules only through the rule file. A standing choice the owner states in the conversation ("use tabs in Go
+files") is a decision too (2026-11-24: such a choice was filed nowhere, 3 of 3 live runs).
 **Examples:** "Approve rule 10" · "use what i said --claude-review or --codex-review ignore review-model that was a
 mistake" (a decision, a rejected alternative and a correction in one message)
 
@@ -106,7 +107,8 @@ the action that produced it. Filed by the mechanical pass.
 
 ### 8. Knowledge & Facts
 **Belongs:** something that stays true beyond the action that revealed it: a discovery, a technical detail, how two
-things relate. An unverified one is kept and marked as an assumption.
+things relate. An unverified one is kept and marked as an assumption. One later shown false is retracted; one that was
+true and no longer is, outdated.
 **Does not belong:** raw output (Results & Evidence), or where things stand right now (Current State).
 **Example:** "T3 lists it under Servers because the agent opened the port."
 
@@ -174,9 +176,25 @@ know" above.
 | Questions | `open`, `answered`, `needs_revisiting` |
 | Decisions | `current`, `superseded`, `rejected` |
 | Commitments & Tasks | `outstanding`, `completed`, `dropped` |
-| Knowledge & Facts | `established`, `assumption` |
+| Knowledge & Facts | `established`, `assumption`, `retracted`, `outdated` (added 2026-11-24 with the fix plan's group 4, confirmed by the owner 2026-11-23: a fact shown false couldn't be withdrawn, nor one no longer true marked so) |
 
 The other buckets carry no status.
+
+### Changing state, and the links between items (as built, 2026-11-24)
+
+Settled items can be reopened. The reading pass is shown every item on record it may change, with no cap: questions
+whatever their status, outstanding tasks (completed ones too when the owner speaks in what it reads: only the owner
+rejecting a result reopens a completed task, and an update doing it from anyone else's words is dropped), current
+decisions, live goals, and facts. An answered question the owner raises again is `needs_revisiting`; a fact shown false
+is `retracted`, one no longer true `outdated`. Updates apply in the order their words were said, whatever order the
+reader lists them in, and an id given without its prefix ("1a2b3c4d") is the item that alone has it.
+
+Links, as the table above designs them: an answered question links to the decisions or facts filed from the words that
+answered it (`answered_by`); a goal the reader says makes an earlier live goal more specific links to it (`refines`);
+an item that carries out an approved read-back item links to it (`readback_items`, with how: the reader named it, its
+words are the item's, it was filed from the owner's yes to a read-back of one item, or the item refers back to it). A
+second refusal filed from the same message, in overlapping words or naming the same code name, joins the first
+(`joined`), so one refusal is one item.
 
 ## Where entries may come from
 

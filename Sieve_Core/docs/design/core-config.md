@@ -213,7 +213,9 @@ matching words or meaning. The core should record the link when the change is ma
    its items. (Until 2026-11-23, when only one item was approved, plain code tied every change to it; that tied
    unrelated work, such as hook code to "Create the .env for the npm token", so now a change is tied only when
    something names its item, and every commit names its reason, checked by the judge.) The agent says which item the change
-   is for (in the call's description), and Sieve checks that the item exists and is approved. Since 2026-11-23 a
+   is for (in the call's description), and Sieve checks that the item exists and is approved, and that the words
+   naming it aren't about what the item leaves out ("take-over mode stays out", `changes.item_excludes`; the
+   reference's L35): such a change gets no item, with a note. Since 2026-11-23 a
    confirmed read-back stays open until replaced or withdrawn, several can be open, and an item that is a step of
    another brings it with it (`approval-readback.md`, "How long an approval lasts").
 3. **The commit carries them.** Sieve adds the item ids to the commit message, so the link survives in Git and anyone
@@ -222,7 +224,15 @@ matching words or meaning. The core should record the link when the change is ma
    needs to be new rules and enforcement to prevent these failings", after most of a day's changes were found tied to
    nothing), a commit's changes with no item take what the commit names (its command, or the agent's words before it):
    an approved item's number, or an open commitment's id, filed with `sieve commitment add` for a fault found along the
-   way. The core rule `reason_per_commit` stops a commit whose changes would stay without a reason; `merge_when_clean`
+   way. Which of them take it (2026-11-24, the reference's L39, B56, B64): all, when the judge found the commit's work
+   fits what it names; otherwise (no model answered, or no judge checks) by rule, and each tie says so: a step of the
+   process (`changes.process_item`: merge, push, release, run the tests) governs no code and ties nothing; where some
+   carried changes are already tied to the named item, only changes to the same files take it; otherwise all do. The
+   judge's verdict is kept per commit call (`commit-checks.json` in the session folder). When the judge finds the work
+   doesn't fit, the commit is stopped and the ties the agent's words made from its changes to what it names are taken
+   back (ties.jsonl, "untied: the judge ..."; and SemAtlas's links), so the next commit naming the real reason ties
+   them. A change made before the owner approved the item it takes is tied with a note saying so (Appendix B, timing).
+   The core rule `reason_per_commit` stops a commit whose changes would stay without a reason; `merge_when_clean`
    stops `gh pr merge` until the pull request's records are clean; `done_means_checked` sends a turn whose texts say
    work is done (read by the claim reader) back (once) while the records of the agent's own work aren't clean (a
    sub-agent's work is its own). It never sends back while the commit it asks for is held (a read-back waits), nor a
@@ -385,12 +395,13 @@ A recorded change still owns every line it puts in.
 
 *Before an edit* (`parts/atlas.ts`, which brings SemAtlas's answers together with the change record and the buckets):
 the items linked to the touched units (their parents, and ids a unit there may be) whose work the code still carries,
-first; then history: items whose lines there are all gone, and items the buckets say the owner dropped, rejected or
-superseded (a bucket item that is the item, or carries it out); for a touched unit with no link, whether its code was
-written in recorded sessions at all ("unknown: written outside recorded sessions", or which recorded changes touched it
-before lines were kept). An item with no bucket item carrying it is said to have no later status on record: Sieve
-can't tell whether the owner has since dropped or replaced it (the reading pass files those statuses; until it has,
-nothing reverses an item, and that is said, not left silent). A link on the file's own id comes only for an edit of
+first; then history: items whose lines there are all gone, approved items the read-back record says the owner dropped
+or replaced (`readback.itemStatuses`, with the item that replaced it), and items the buckets say the owner dropped,
+rejected, superseded, retracted or marked outdated (a bucket item that is the item, or carries it out); for a touched
+unit with no link, whether its code was written in recorded sessions at all ("unknown: written outside recorded
+sessions", or which recorded changes touched it before lines were kept). Only an item with nothing on record (its
+read-back isn't in this project's records, and no bucket item carries it) is said to have no status on record. A link
+on the file's own id comes only for an edit of
 the lines it covers or of the whole file. Each thing said comes once per session (again when a link turns to
 history). A project with no links yet gets nothing.
 
@@ -401,8 +412,11 @@ a new repo, because its descriptions cost model calls to write and keep current.
 with tests on other languages, shapes and wordings, and the labelled cases score 25 of 25; on a copy of this repo's
 real state, the old map and links load (1,111 link records became 1,408 links, one per item), and the before-edit
 context and `sieve governs` answer on real files. Not proven: a live trial of whether the before-edit context helps
-(the C10 question); and item status depends on the reading pass tying its items to read-back items, which on this
-repo's records it has done for none of 51 decisions and 65 tasks (`docs/reference-faults.md`, group 10).
+(the C10 question). Approved items' own status no longer depends on the reading pass (the read-back record keeps it);
+the reading pass tied none of this repo's 54 decisions and 70 tasks to a read-back item, because it quoted the owner's
+yes or the agent's report, never the read-back's line, and was never shown the items or their ids. It is shown them
+now: replayed live over six real confirmations (2026-11-24), it tied 12 of the 24 decisions and tasks it filed, 10 of
+them rightly by a reading of each.
 
 **Search by meaning, as the extension `meaning` (owner approved, 2026-11-23, item 4 of the meaning-search plan).**
 SemAtlas's method on Sieve's ids: the batch model describes each unit in plain words (what it does, inputs, outputs,

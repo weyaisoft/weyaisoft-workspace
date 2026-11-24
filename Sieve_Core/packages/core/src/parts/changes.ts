@@ -153,8 +153,11 @@ export interface CommitLink {
   changes: string[];
   /** Of those, how many had no approved item (after the ties below). */
   without_item?: number;
-  /** Changes that had no item and took what the commit named. */
-  tied?: { change: string; readback_at: string; items: ItemRef[] }[];
+  /**
+   * Changes that had no item and took what the commit named; `note` says how when no judge found the work fits (by
+   * rule), and when the change was made before the owner approved the item.
+   */
+  tied?: { change: string; readback_at: string; items: ItemRef[]; note?: string }[];
   /** How what the commit named was read: an item number in several open read-backs, taken from the latest. */
   note?: string;
 }
@@ -748,12 +751,12 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
       const was = pending.heads[norm(h.project)];
       if (was === undefined || !h.head || h.head === was) continue;
       const own = pending.commits && pending.commitDir === norm(h.project);
-      linkCommits(config, h.project, root, folder, was, now, said(), until, home, own ? undefined : pending.at, !pending.commits);
+      linkCommits(config, h.project, root, folder, was, now, said(), until, home, own ? undefined : pending.at, !pending.commits, id);
       // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
       if (atlasOn(config) && h.key === checkout.key) afterCommit(config, here, root, repo, after, until, now, checkout.key);
     }
   } else if (pending.head !== undefined) {
-    linkCommits(config, here, root, folder, pending.head, now, said(), until, home);
+    linkCommits(config, here, root, folder, pending.head, now, said(), until, home, undefined, false, id);
     if (atlasOn(config)) afterCommit(config, here, root, repo, after, until, now, checkout.key);
   }
   return { key: checkout.key, tree: after, files: changed.map((f) => f.path) };
@@ -910,20 +913,47 @@ function itemFor(config: Config, folder: string, description: string, transcript
   // The call's description names its item(s); else the agent's words before the call, where the item it names last is
   // the one it is working on ("Item 1 is done. Now for 2").
   let how = "description";
+  let naming = description;
   let named = [...new Set(itemNumbers(config, description).flat())];
   let ids = itemIds(description);
   if (!named.length && !ids.length && transcript) {
     how = "reply";
-    const said = lastAgentText(transcript);
-    named = [...new Set(itemNumbers(config, said).at(-1) ?? [])];
-    ids = itemIds(said);
+    naming = lastAgentText(transcript);
+    named = [...new Set(itemNumbers(config, naming).at(-1) ?? [])];
+    ids = itemIds(naming);
   }
   // After the owner's latest new request, the agent's words tie a change only to items confirmed since (the
   // reference's L38); an earlier item is tied by a commit naming it.
   const resolved = resolveItems(config, folder, named, ids, { since: state.request?.at });
-  const items = resolved.items.map(asRef);
-  const note = noteOf(resolved, state.request);
+  // The agent's word alone doesn't tie a change to an item that leaves out what those words name (L35: "Item 1: the
+  // take-over mode" for "the button only; take-over mode stays out").
+  const left = resolved.items.flatMap((i) => {
+    const out = leftOut(config, i.text, naming);
+    return out ? [{ i, out }] : [];
+  });
+  const items = resolved.items.filter((i) => !left.some((l) => l.i === i)).map(asRef);
+  const notes = [noteOf(resolved, state.request), ...left.map((l) => `named item ${l.i.number}, but item ${l.i.number} leaves out "${l.out}", which the words naming it are about: not tied`)].filter(Boolean);
+  const note = notes.length ? notes.join("; ") : undefined;
   return { readback_at: resolved.items[0]?.readback_at ?? latest.at, how: items.length ? how : "unnamed", items, ...(note ? { note } : {}) };
+}
+
+/** Words too common to tell what an item leaves out from what it keeps. */
+const SMALL = new Set(["the", "a", "an", "any", "all", "its", "of", "for", "to", "in", "on", "and", "or", "it", "this", "that"]);
+
+/**
+ * What an approved item leaves out (changes.item_excludes) that `naming` (the words naming the item for a change) is
+ * about: every word of it is in those words. Null when the item leaves nothing out, or the words don't name it.
+ */
+export function leftOut(config: Config, item: string, naming: string): string | null {
+  const re = pattern(config, "changes.item_excludes");
+  const all = new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`);
+  const said = new Set(naming.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+  for (const m of item.matchAll(all)) {
+    const phrase = (m[1] ?? m[2] ?? "").trim();
+    const words = (phrase.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => !SMALL.has(w));
+    if (words.length && words.every((w) => said.has(w))) return phrase.replace(/^the\s+/i, "");
+  }
+  return null;
 }
 
 // ------------------------------------------------------------------------------------------------ commits
@@ -956,13 +986,67 @@ export function namedReasons(config: Config, root: string, folder: string, text:
   return { readback_at: at, items, ...(note ? { note } : {}) };
 }
 
+/** The judge's verdict on a commit command (records.ts, before the tool), by its tool call's id, for the ties after it. */
+export interface CommitCheck {
+  at: string;
+  /** true: the work fits the named reasons; null: no model answered. (A false verdict stops the commit.) */
+  fits: boolean | null;
+  why?: string;
+}
+export const CHECKS = "commit-checks.json";
+
+/** Records the judge's verdict on a commit command, so the ties made after it know whether its reasons were checked. */
+export function saveCheck(folder: string, call: string, check: CommitCheck): void {
+  if (!call) return;
+  const file = join(folder, CHECKS);
+  save(file, { ...load<Record<string, CommitCheck>>(file, {}), [call]: check });
+}
+
+/**
+ * Which of a commit's changes with no item take what it names. When the judge found its work fits the named reasons,
+ * all of them. Otherwise (no model answered, or no judge is set to check: the reference's L39, B56, B64: a commit
+ * naming one item tied every change it carried, the unrelated ones too), by rule, and the tie says so:
+ * - a step of the process (changes.process_item: merge, push, release, run the tests) governs no code: a commit naming
+ *   only such items ties nothing;
+ * - when the commit carries changes already tied to the named item, only the changes to the files those touched take
+ *   it (a typo fixed elsewhere along the way stays without a reason, for the records check to list);
+ * - when none is, all of them take it (one piece of work).
+ * A change made before the owner approved the item it takes (its read-back confirmed after the change) is tied with a
+ * note saying so (the reference's Appendix B, timing).
+ */
+function commitTies(config: Config, picked: Change[], named: { readback_at: string; items: ItemRef[] }, verdict: CommitCheck | undefined): NonNullable<CommitLink["tied"]> {
+  const untied = picked.filter((c) => !c.for?.items.length);
+  if (!untied.length) return [];
+  let items = named.items;
+  let take = untied;
+  let rule = "";
+  if (verdict?.fits !== true) {
+    const why = verdict ? "no model answered the judge" : "no judge checked the commit's reason";
+    const process = pattern(config, "changes.process_item");
+    items = named.items.filter((i) => i.kind === "commitment" || !process.test(i.text));
+    if (!items.length) return [];
+    const same = (a: ItemRef, b: ItemRef) => (a.id && b.id ? a.id === b.id : a.number === b.number && a.kind === b.kind);
+    const anchors = picked.filter((c) => c.for?.items.some((i) => items.some((n) => same(i, n))));
+    if (anchors.length) {
+      const files = new Set(anchors.flatMap((c) => (c.files ?? []).map((f) => f.path)));
+      take = untied.filter((c) => (c.files ?? []).some((f) => files.has(f.path)));
+      rule = `${why}, so Sieve tied it by rule: it touches a file the changes already tied to the named item touched`;
+    } else rule = `${why}, so Sieve tied it by rule: the commit names this item and none of its changes was tied to another`;
+  }
+  return take.map((c) => {
+    const early = items.filter((i) => i.kind !== "commitment" && named.readback_at && c.at < named.readback_at);
+    const notes = [rule, early.length ? `made before the owner approved ${early.map((i) => `item ${i.number}`).join(", ")} (its read-back was confirmed ${named.readback_at}, after this change)` : ""].filter(Boolean);
+    return { change: c.id, readback_at: named.readback_at, items, ...(notes.length ? { note: notes.join("; ") } : {}) };
+  });
+}
+
 /**
  * Records the commits made in a checkout since `before`. With `madeSince` (the command didn't name a commit in its
  * own words: a script, or another session's commit seen moving a checkout), a commit is recorded only when it was made
  * in that checkout during the call (its reflog: not brought in by a pull or a fast-forward) and carries changes of this
  * session. Two records of one commit are read together (records.commitScope).
  */
-function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project, madeSince?: string, needCarry = !!madeSince): void {
+function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string, said = "", until = Infinity, main = project, madeSince?: string, needCarry = !!madeSince, call?: string): void {
   const after = head(project);
   if (!after || after === before) return;
   let shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
@@ -989,10 +1073,12 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
   const session = folder.split(/[\\/]/).pop() ?? "";
   const done = new Set(readLinks(root).filter((l) => l.session === session).flatMap((l) => l.changes));
   // Only the changes made in the checkout the commit was made in (found live, 2026-11-23: a pull in the main
-  // checkout, to the same files, was carried and tied by a worktree's commit), and no pull: it is no one's work.
-  const mine = sessionChanges(folder, session).filter((c) => !c.note && !c.pull && c.id && samePlace(c.checkout ?? main, project));
+  // checkout, to the same files, was carried and tied by a worktree's commit), and no pull: it is no one's work. Each
+  // with the ties made since it was recorded (an untie by the judge leaves it for a commit naming its real reason).
+  const mine = sessionTied(root, folder, session).filter((c) => !c.note && !c.pull && c.id && samePlace(c.checkout ?? main, project));
   const sameItem = (a: { readback_at: string } & ItemRef, b: { readback_at: string } & ItemRef) =>
     a.kind === "commitment" || b.kind === "commitment" ? a.id === b.id : a.readback_at === b.readback_at && a.number === b.number;
+  const verdict = call ? load<Record<string, CommitCheck>>(join(folder, CHECKS), {})[call] : undefined;
   for (const commit of shas) {
     const committed = run(project, ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative", commit]).split("\0").filter(Boolean);
     const set = new Set(committed);
@@ -1003,10 +1089,8 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
     // commit, or one seen made by another call, names its reason there and nowhere else).
     const message = run(project, ["show", "-s", "--format=%B", commit]);
     const named: { readback_at: string; items: ItemRef[]; note?: string } = namedReasons(config, root, folder, `${said}\n${message}`);
-    // Changes with no item take what the commit names.
-    const tied: NonNullable<CommitLink["tied"]> = named.items.length
-      ? picked.filter((c) => !c.for?.items.length).map((c) => ({ change: c.id, readback_at: named.readback_at, items: named.items }))
-      : [];
+    // Changes with no item take what the commit names: all of them when the judge found the work fits it, else by rule.
+    const tied: NonNullable<CommitLink["tied"]> = named.items.length ? commitTies(config, picked, named, verdict) : [];
     const items: CommitLink["items"] = [];
     const add = (at: string, i: ItemRef) => {
       const entry = { readback_at: at, number: i.number, text: i.text, ...(i.kind ? { kind: i.kind, id: i.id } : {}) };
@@ -1142,19 +1226,40 @@ export function readChanges(root: string): Change[] {
   const all = sessions.flatMap((s) => sessionChanges(join(root, s), s));
   // A change with no item that a commit tied (CommitLink.tied), or that was tied later by its old commit's message
   // (ties.jsonl: records.tieOld), is read with that tie.
-  const ties = new Map<string, { readback_at: string; items: ItemRef[]; how: string }>();
-  for (const l of readLinks(root)) for (const t of l.tied ?? []) ties.set(t.change, { ...t, how: "commit" });
-  for (const t of jsonLines<{ change: string; readback_at: string; items: ItemRef[]; how: string }>(join(root, "ties.jsonl"))) {
-    if (!ties.has(t.change) || t.how.startsWith("untied")) ties.set(t.change, t);
-  }
-  for (const c of all) {
-    const t = ties.get(c.id);
-    // An untie (records.tieOld: an old silent tie to a read-back's only item on a change no commit carried) takes the
-    // tie away; any other tie only fills a change that had none.
-    const untie = t?.how.startsWith("untied") === true;
-    if (t && (untie || !c.for?.items.length)) c.for = { readback_at: t.readback_at, how: t.how, items: t.items };
-  }
+  applyTies(root, all);
   return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+}
+
+type Tie = { at?: string; change: string; readback_at: string; items: ItemRef[]; how: string; note?: string };
+
+/**
+ * Gives recorded changes the ties made after them, in the order they were made: a commit's (CommitLink.tied), an old
+ * commit's message tied later, and unties (records.tieOld: an old silent tie to a read-back's only item on a change no
+ * commit carried; records.untieUnfit: a tie by the agent's naming that the judge found doesn't fit the work). An untie
+ * takes the tie away; any other tie only fills a change that has none at that point, so a change untied and then
+ * carried by a commit naming its real reason takes that.
+ */
+function applyTies(root: string, changes: Change[]): void {
+  const events: Tie[] = [];
+  for (const l of readLinks(root)) for (const t of l.tied ?? []) events.push({ ...t, at: l.at, how: "commit" });
+  for (const t of jsonLines<Tie>(join(root, "ties.jsonl"))) events.push(t);
+  if (!events.length) return;
+  // Stable: events with the same time keep their file order (links first, then ties.jsonl, as before).
+  const ordered = events.map((e, i) => ({ e, i })).sort((a, b) => ((a.e.at ?? "") < (b.e.at ?? "") ? -1 : (a.e.at ?? "") > (b.e.at ?? "") ? 1 : a.i - b.i));
+  const byId = new Map(changes.map((c) => [c.id, c]));
+  for (const { e: t } of ordered) {
+    const c = byId.get(t.change);
+    if (!c) continue;
+    const untie = t.how.startsWith("untied");
+    if (untie || !c.for?.items.length) c.for = { readback_at: t.readback_at, how: t.how, items: t.items, ...(t.note ? { note: t.note } : {}) };
+  }
+}
+
+/** The session's recorded changes with the ties made since applied (applyTies), as the commits after them must see them. */
+function sessionTied(root: string, folder: string, session: string): Change[] {
+  const changes = sessionChanges(folder, session);
+  applyTies(root, changes);
+  return changes;
 }
 
 /** Whether two folders are the same place (case aside on Windows). */

@@ -17,7 +17,9 @@ const STATUSES: Record<string, string[]> = {
   questions: ["open", "answered", "needs_revisiting"],
   decisions: ["current", "superseded", "rejected"],
   commitments_tasks: ["outstanding", "completed", "dropped"],
-  knowledge_facts: ["established", "assumption"],
+  // Facts got retracted and outdated on 2026-11-24, with the fix plan the owner confirmed on 2026-11-23 (group 4, the
+  // reference's S65 and S68): a fact shown false couldn't be withdrawn, nor one no longer true marked so.
+  knowledge_facts: ["established", "assumption", "retracted", "outdated"],
 };
 
 let project = "";

@@ -407,7 +407,9 @@ describe("links from code to what governed it", () => {
 
   // Came out: "No code is tied to it on record (unrecorded ...)" in both cases. The decision was filed before the read-back
   // existed, and the reading pass ties an item to a read-back item only when it files it, from words of that item.
-  it.fails("L60, L64 (G-D): an owner decision made long before, carried out under a later go-ahead, reaches the code that go-ahead built", async () => {
+  // Fixed with group 10 (2026-11-24): a confirmed item referring back to a decision ("as you decided",
+  // readback.refers_back) ties it; the reading pass is also shown the approved items and ties those already on record.
+  it("L60, L64 (G-D): an owner decision made long before, carried out under a later go-ahead, reaches the code that go-ahead built", async () => {
     await owner("Retries must use exponential backoff, never a fixed delay.");
     said(["agent", "Noted: backoff, never a fixed delay."]);
     await reading(
@@ -485,7 +487,10 @@ describe("links from code to what governed it", () => {
   // check before keeping to it" to every link, which matched the old assertion's words without knowing of the reversal.
   // A note shown on every link is no mechanism. The reversal is in the owner's confirmed read-back; until something ties
   // it to the earlier item (group 10), the item isn't shown as reversed.
-  it.fails("Appendix B (supersession): an approval the owner later reversed isn't brought in as approved work to keep to", async () => {
+  // Fixed with group 10 (2026-11-24): the read-back record keeps each approved item's status; a confirmed item taking
+  // back an earlier one it names (readback.item_reverses) marks it replaced, and the before-edit context shows it as
+  // history. The note on every link is gone: it is said only of an item with nothing on record.
+  it("Appendix B (supersession): an approval the owner later reversed isn't brought in as approved work to keep to", async () => {
     await confirm(["Cache alpha's result"]);
     said(["agent", "Item 1: the cache."]);
     await edit("e1", "src/a.ts", () => change("src/a.ts", "  return scaled - 1;", "  cache.set(n, scaled - 1);\n  return scaled - 1;"));
@@ -499,7 +504,8 @@ describe("links from code to what governed it", () => {
 
   // Came out: e1, made before any read-back existed, is tied to item 1 by the commit (how "commit"), with no note that
   // the approval came after the change.
-  it.fails("Appendix B (timing): a change made before the owner approved anything isn't tied, unmarked, to an item approved afterwards", async () => {
+  // Fixed with group 10 (2026-11-24): the commit's tie says the change was made before the owner approved the item.
+  it("Appendix B (timing): a change made before the owner approved anything isn't tied, unmarked, to an item approved afterwards", async () => {
     await edit("e1", "src/a.ts", guardAlpha);
     await confirm(["Make alpha reject negative input"]);
     await commit("c1", "alpha guard (item 1)");
@@ -508,7 +514,9 @@ describe("links from code to what governed it", () => {
 
   // Came out: e2 (the notes typo, nothing to do with item 1) is tied to item 1 by the commit; with no model answering,
   // the reason judge only warns (live: see live-code-links-2.mjs).
-  it.fails("B56, B64: a commit naming one item doesn't tie an unrelated change it also carries to that item", async () => {
+  // Fixed with group 10 (2026-11-24): with no model, an untied change takes the named item only in the files the item's
+  // tied changes touched, said to be by rule (changes.ts commitTies).
+  it("B56, B64: a commit naming one item doesn't tie an unrelated change it also carries to that item", async () => {
     await confirm(["Make alpha reject negative input"]);
     said(["agent", "Item 1: alpha's guard."]);
     await edit("e1", "src/a.ts", guardAlpha);
