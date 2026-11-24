@@ -1666,7 +1666,7 @@ and header, at the same revision, without asking, until the standing notice it s
 grant) or the page reloads. The local handler records the grant and its revocation (`use: grant`) and marks each call
 made under it with the grant (`approval: {session}`), where an approved one is `once`.
 
-[agent-loop.json](examples/valid/agent-loop.json) is the Agent's loop as its own package: a turn when the person
+[harness-loop.json](examples/valid/harness-loop.json) is the Agent's loop as its own package: a turn when the person
 sends a message or the tools have run, the model call with its secret, and the conversation, chat and log kept for the
 session. Refused: [agent-loop-raises-itself.json](examples/invalid/agent-loop-raises-itself.json) raises
 `agent.continued` from a script (`L_EMIT_SOURCE`).

@@ -389,7 +389,7 @@ fn before_37(path: &str, text: &str) -> Option<String> {
     let tool = |p: &str| p.contains("agent.claude.tools.add_secret") || p.contains("agent.claude.tools.add_call")
         || p.contains("agent.claude.loop") || p.contains("agent.claude.chat") || p.contains("agent.claude.skills.chat");
     let dialog = path.rsplit('/').next().is_some_and(|f| f.starts_with("web_call")) && path.contains("platform/");
-    let harness = path.ends_with("examples/valid/agent-loop.json");
+    let harness = path.ends_with("examples/valid/harness-loop.json");
     if path.ends_with("examples/valid/outside-call.json") || harness || tool(path) || dialog { return None }
     if path.ends_with("examples/valid/error-handling.json") {
         let mut doc: Value = serde_json::from_str(text).unwrap();
