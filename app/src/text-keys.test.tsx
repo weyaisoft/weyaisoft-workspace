@@ -14,6 +14,7 @@ import { setFixed } from './fixtures/compiled'
 import { PROFILE } from './fixtures/store'
 import { withStoredValues } from './store'
 import cas from '../cas-image.json'
+import demo from '../demo-image.json'
 import english from '../../capsuleer-schemas/catalogue/text.en-GB.json'
 
 vi.mock('./bar-runtime', async () => {
@@ -111,4 +112,15 @@ test.each(SETTING_KEYS)('D3 a table without %s makes the field show its error, n
   expect(within(field).getByRole('alert')).toHaveTextContent(/Missing text in en-GB/)
   expect(within(field).queryByRole('button', { name: /^(Reset|Make default)/ }), 'no English stand-in').toBeNull()
   expect(field.textContent).not.toContain(key)
+})
+
+// Issue 1050 (PR 1055): the agent harness's fail reasons and notices (cas.agent.reason.*) are in the source text, and both
+// committed images carry them as the source writes them, so the next emit adds nothing to an unrelated change (as #1024).
+test('the agent harness\'s cas.agent.reason.* words are in the source text and both emitted images', () => {
+  const reasons = Object.keys(source).filter(key => key.startsWith('cas.agent.reason.'))
+  expect(reasons.length, 'source cas.agent.reason.* keys').toBeGreaterThanOrEqual(5)
+  for (const [name, image] of [['cas-image.json', cas], ['demo-image.json', demo]] as const) {
+    const table = image.text['en-GB'] as Record<string, { text: string }>
+    for (const key of reasons) expect(table[key]?.text, `${key} in ${name}`).toBe(source[key])
+  }
 })

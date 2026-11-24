@@ -1781,6 +1781,11 @@
   "cas.operation.refused.call_header_alone": "secret_header goes with secret, the secret whose value that header carries.",
   "cas.operation.refused.call_timeout": "timeout_ms is a whole number of ms, at least 1.",
   "cas.operation.made.step.call.intent": "Calls {host} ({method}) once a person approves it, and gives its answer.",
-  "cas.operation.intent.add_call": "Add a call to {host} to {script}"
+  "cas.operation.intent.add_call": "Add a call to {host} to {script}",
+  "cas.agent.reason.no_run": "{action}: no live run waits for it",
+  "cas.agent.reason.not_in_group": "{step} isn't a step of a script in an Agent group, so its {action} wasn't carried out.",
+  "cas.agent.reason.no_store": "The app has no store to read the agent from.",
+  "cas.agent.reason.not_taken": "The agent's {action} answer wasn't taken: {reason}",
+  "cas.agent.reason.tools_failed": "{agent}: its tools couldn't be run: {reason}"
  }
 }
