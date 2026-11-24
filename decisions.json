@@ -56,6 +56,26 @@
         "app/src/layouts.tsx",
         "app/src/theme.ts"
       ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "agent-made choice (REQ-0014 implementor), for the owner to confirm: Approve for this session in the cas.web_call dialog approves the call and every later one from the same script at the same revision with the same effect, method, address, secret and header, held by the page only (as BRN-0141's folder grants), ended by dismissing its standing notice or leaving the page; the local handler records the grant, its end and each call under it.",
+      "why": "REQ-0014: approve the agent's model calls for a session once, recorded and revocable, on the existing approval path, while every other outside effect still asks",
+      "files": [
+        "app/src/web-effects.tsx",
+        "app/outside-server.mjs",
+        "app/outside-calls.ts"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "agent-made choice (REQ-0014 implementor), for the owner to confirm: the agent's model, effort, max_tokens and proxy address are const capsules in agent.claude.loop, typed by core 38's agent_prompt ports, not setting-catalogue entries (#1038).",
+      "why": "A setting catalogue release touches the ledger, migrations, words and matrix, past the smallest complete version; the consts are still capsules a person changes, with each change in History",
+      "files": [
+        "packages/agent/agent.claude.loop.model.json",
+        "packages/agent/agent.claude.loop.effort.json",
+        "capsuleer-schemas/catalogue/core.json"
+      ]
     }
   ]
 }
