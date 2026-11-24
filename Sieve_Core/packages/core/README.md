@@ -25,8 +25,9 @@ What it does, at Claude Code's hook moments:
 - **After a tool:** a record of every call and of exactly what it changed, tied to the approved item it was for, with
   lasting ids for the code it touched.
 - **On stop and compaction:** what was said is filed into buckets by a model through the local cliproxy; changes made
-  without approval and promises left undone are reported; what a compaction summary dropped is brought back. In a
-  one-shot `claude -p` run, where the background stop work never starts, it runs at session end.
+  without approval and promises left undone are reported; what a compaction summary dropped, changed or reversed is
+  brought back as the record has it, and a write that uses the summary's wrong value is stopped. In a one-shot
+  `claude -p` run, where the background stop work never starts, it runs at session end.
 - **Skills:** which skills a repository allows (`sieve skills on|off <name>`), a suggestion when one fits the owner's
   message, and a record of what was used. A rule can require a skill for certain work: when a commit, pull request
   or publish includes changes the skill covers, and at the end of a turn that made them. Every such check starts off
