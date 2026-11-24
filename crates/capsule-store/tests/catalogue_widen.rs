@@ -24,6 +24,16 @@ const BEFORE_36: &[(&str, &str)] = &[
     ("capsuleer-schemas/examples/valid/files.json", include_str!("fixtures/before-36/files.json")),
     ("capsuleer-schemas/examples/valid/spatial-layout-box.json", include_str!("fixtures/before-36/spatial-layout-box.json")),
 ];
+/// The schema example core 37 added an error to (call_failed), as main shipped it under core 35 and 36 (tests/fixtures/
+/// before-37/), which a store at core 35 holds.
+const BEFORE_37: &[(&str, &str)] = &[
+    ("capsuleer-schemas/examples/valid/error-handling.json", include_str!("fixtures/before-37/error-handling.json")),
+];
+/// What a store at catalogue 15 never held, which core 37's outside calls and core 38's agent harness brought (PRs 1031
+/// and 1044): the call dialog's platform capsules, their examples, and the tool capsules added to agent-tools.json, which
+/// use effects and events core 35 lacks. Nothing here asserts on them, so they are left out rather than kept as older copies.
+const LATER_THAN_15: &[&str] = &["capsuleer-schemas/platform/web_call", "examples/valid/outside-call.json", "examples/valid/harness-loop.json",
+    "examples/valid/agent-tools.json"];
 /// A CAS store as main left it: setting catalogue 15 (the release, its ledger without 16's record, no migration to 16),
 /// the schema examples with main's three above, and `core` in place of the shipped core catalogue when given, with the
 /// examples core 36 widened as main shipped them under core 35.
@@ -32,6 +42,7 @@ fn at_15(core: Option<&str>) -> MemoryStore {
         let n = n.replace('\\', "/");
         // The step's own migration and the corpus set that steps from 16 came with catalogue 16.
         !n.ends_with("catalogue/setting-migration-16.json") && !n.ends_with("examples/valid/change-set-catalogue-revision.json")
+            && !LATER_THAN_15.iter().any(|later| n.contains(later))
     }).map(|(n, t)| {
         let path = n.replace('\\', "/");
         let text = if path.ends_with("catalogue/settings.json") {
@@ -43,7 +54,8 @@ fn at_15(core: Option<&str>) -> MemoryStore {
         } else if let (true, Some(core)) = (path.ends_with("catalogue/core.json"), core) {
             core.to_string()
         } else {
-            let older = BEFORE_16.iter().chain(if core.is_some() { BEFORE_36 } else { &[] }).find(|(b, _)| path.ends_with(b));
+            let older = BEFORE_16.iter().chain(if core.is_some() { BEFORE_36 } else { &[] })
+                .chain(if core.is_some() { BEFORE_37 } else { &[] }).find(|(b, _)| path.ends_with(b));
             older.map_or_else(|| t.to_string(), |(_, text)| text.to_string())
         };
         (n.to_string(), text)
