@@ -61,6 +61,48 @@ machine without `python3-venv` (such as a shared server) `python3 -B scripts/cas
 The first start builds the store and runtime modules and fetches the backend, then prints the address to open in a
 browser. Run it again to reuse what is running; `--stop` stops it, and the store's values stay for the next start.
 
+## Serve a world to your Tailscale network
+
+One world can be used by several people at once from their own machines on your Tailscale network, and only there
+(REQ-0016). Add `--serve-tailnet` to any start, for example on the Ubuntu PC:
+
+```sh
+temp/traceability-venv/bin/python -B scripts/cas.py --blank --serve-tailnet
+```
+
+It starts the world as usual, then prints a second address, `http://<this machine's Tailscale address>:<app port + 1>/`
+(`--tailnet-port` changes the port); open it on any machine on the tailnet. `--stop` stops it with the rest.
+
+- **What listens where.** The store and Vite stay on `127.0.0.1` as always. Only `app/tailnet-gate.mjs` listens beyond
+  this machine, on its Tailscale address alone (`tailscale ip -4`), so no other network reaches it. It refuses any request
+  whose peer isn't on a tailnet (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`) or that Tailscale can't name, and any that comes
+  to another host name than its own (so a page elsewhere can't rebind a name to it) or, for a call, from a page of
+  another origin. It serves the app (built without the store's key into `<data-dir>/tailnet-app`), the store's calls and
+  live WebSocket at `/store`, and the local handler for outside calls at `/__cas`.
+- **Who each person is.** No password: the gate asks Tailscale who each request comes from (`tailscale whois`: the
+  machine and its signed-in login, which Tailscale proves with the machine's own keys). The machine's own Tailscale user is
+  the owner, `--profile` (`owner` by default), on every machine they are signed in on. Anyone else is named in a people
+  file passed with `--people FILE` ([`scripts/tailnet-people.schema.json`](scripts/tailnet-people.schema.json)): a
+  `login` names everyone signed in with it, a `machine` names whoever uses that machine (one you lend, signed in as you;
+  it is pinned to the machine Tailscale has by that name when the gate starts, so renaming it later changes nothing, and
+  a name the tailnet doesn't have stops the start); anyone not named is refused. The page opens as that person's profile, every change they make is recorded as theirs,
+  and History names them.
+- **The store's key** stays on this machine: the gate adds it to each call and cuts it out of every answer. Each call is
+  checked first against the person: every profile, person and maker it names must be theirs (the agent inside CAS, which
+  runs in their page, keeps its own name), so nobody reads another's own values or changes the world as someone else.
+- **Plain http, carried by Tailscale.** The page is served over http (Tailscale encrypts the traffic between machines),
+  which browsers don't count as a secure context, so the app stands in for the two crypto calls such a page lacks
+  (`app/src/insecure-context.ts`).
+- **The agent.** Anyone may talk to the agent in the chat, but its model calls use the loop's proxy key secret, whose
+  users are people by profile (REQ-0013): someone not among them sees the call dialog say so and can only deny it.
+- **Live and concurrent.** Everyone with the world open sees each change live through the store's revision notices, as
+  one person does today. Two changes made on the same world at once are checked by the store as always: the second is
+  refused if the first moved what it replaces, and the page says why.
+
+```json
+{ "schema": "capsuleer/tailnet-people@1", "people": [{ "profile": "sam", "login": "sam@example.com" }] }
+```
+
 ## Demo: Fernhouse
 
 Fernhouse is a plant-care app an agent built live through the [agent tool](#agent-tool), from the blank world and

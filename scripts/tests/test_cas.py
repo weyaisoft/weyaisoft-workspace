@@ -42,6 +42,7 @@ STORE_SERVER = f"http://127.0.0.1:{STORE_PORT}"
 DEFAULT_ADDRESS = f"http://127.0.0.1:{APP_PORT}/?store={STORE_SERVER}&db=capsuleer-dev&profile=owner"
 CREATE_NO_WINDOW = 0x08000000
 ADMIN_KEY = "capsuleer-dev|0123456789abcdef"
+TAILNET = "100.64.0.26"
 
 
 class FakeProcess:
@@ -73,7 +74,7 @@ class FakeHost:
         self.app_port = APP_PORT
         self.blocked_ports = set()
 
-    def free_port(self, port):
+    def free_port(self, port, host="127.0.0.1"):
         if port in self.blocked_ports or (port == STORE_PORT and self.store_up) or (port == self.app_port and self.app_up):
             raise cas.dev_store.Refused(f"port {port} is taken or unavailable; nothing was started")
 
@@ -549,6 +550,94 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.stopped, [])
         self.assertEqual(self.host.children, [])
         self.assertEqual(self.host.store_calls, [])
+
+    # REQ-0016: --serve-tailnet serves the world on the Tailscale address only, through app/tailnet-gate.mjs.
+
+    def serve(self, *argv, address=TAILNET):
+        """main() with --serve-tailnet, Tailscale giving `address` (or refusing, when it is a Refused), the gate answering
+        once it is started and the tailnet build writing its page."""
+        host = self.host
+        real_popen, real_run, real_request = host.popen, host.run, host.request
+
+        def popen(args, **kwargs):
+            child = real_popen(args, **kwargs)
+            if any(str(a).endswith("tailnet-gate.mjs") for a in args):
+                host.gate_pid = child.pid
+            return child
+
+        def run(args, **kwargs):
+            if "--outDir" in [str(a) for a in args]:
+                built = Path(str(args[args.index("--outDir") + 1]))
+                built.mkdir(parents=True, exist_ok=True)
+                (built / "index.html").write_text("<!doctype html>", encoding="utf-8")
+            return real_run(args, **kwargs)
+
+        def request(server, route, args=None):
+            if str(server).rstrip("/") == f"http://{TAILNET}:{APP_PORT + 1}" and host.gate_pid in host.alive:
+                return 403, "", {}
+            return real_request(server, route, args)
+
+        def tailnet():
+            if isinstance(address, Exception):
+                raise address
+            return address
+
+        with mock.patch.object(host, "popen", popen), mock.patch.object(host, "run", run), \
+                mock.patch.object(host, "request", request), mock.patch.object(cas, "tailnet_address", tailnet):
+            return self.main("--serve-tailnet", *argv)
+
+    def test_serve_tailnet_builds_the_app_without_the_key_and_starts_the_gate_on_the_tailscale_address_only(self):
+        self.host.gate_pid = None
+        code, out, err = self.serve()
+        self.assertEqual(code, 0, err)
+        access = cas.dev_store.access_key(ADMIN_KEY)
+        builds = [(argv, kwargs) for kind, argv, kwargs in self.host.children if kind == "run" and "--outDir" in argv]
+        self.assertEqual(len(builds), 1)
+        self.assertNotIn("VITE_CAS_STORE_KEY", builds[0][1]["env"])
+        gate = [(argv, kwargs) for argv, kwargs in self.host.launches() if argv[1].endswith("tailnet-gate.mjs")]
+        self.assertEqual(len(gate), 1)
+        argv, kwargs = gate[0]
+        self.assertEqual(self.option(argv, "--listen"), f"{TAILNET}:{APP_PORT + 1}")
+        self.assertEqual(self.option(argv, "--store"), STORE_SERVER)
+        self.assertEqual(self.option(argv, "--owner"), "owner")
+        self.assertEqual(kwargs["env"]["CAS_GATE_KEY"], access)
+        self.assertNotIn("VITE_CAS_STORE_KEY", kwargs["env"])
+        self.assertEqual(kwargs["creationflags"], cas.HIDDEN)
+        self.assertFalse(any(access in arg for arg in argv))
+        self.assertNotIn(access, out + err)
+        self.assertIn(f"http://{TAILNET}:{APP_PORT + 1}/", out.splitlines())
+        self.assertIn(DEFAULT_ADDRESS, out.splitlines())
+        # The store and Vite stay on loopback.
+        vite = [argv for argv, _ in self.host.launches() if "vite.js" in " ".join(argv)]
+        self.assertEqual(self.option(vite[0], "--host"), "127.0.0.1")
+        self.assertEqual(self.main("--stop")[0], 0)
+        self.assertIn(self.host.gate_pid, self.host.stopped)
+        self.assertFalse((self.data / "tailnet.json").exists())
+
+    def test_serve_tailnet_without_a_tailnet_address_starts_nothing(self):
+        code, out, err = self.serve(address=cas.dev_store.Refused("Tailscale gave this machine no tailnet address"))
+        self.assertNotEqual(code, 0)
+        self.assertIn("no tailnet address", err)
+        self.assertEqual(self.host.store_calls, [])
+        self.assertEqual(self.host.children, [])
+
+    def test_tailnet_options_go_with_serve_tailnet_and_its_port_is_not_the_apps(self):
+        self.assertEqual(self.main("--people", str(self.tmp / "people.json"))[0], 2)
+        self.assertEqual(self.main("--tailnet-port", "5999")[0], 2)
+        self.host.gate_pid = None
+        self.assertEqual(self.serve("--tailnet-port", str(APP_PORT))[0], 2)
+        self.assertEqual(self.host.children, [])
+
+    def test_tailscale_ip_is_read_hidden_and_only_a_tailnet_address_is_taken(self):
+        for stdout, code, ok in [(f"{TAILNET}\n", 0, True), ("192.0.2.213\n", 0, False), ("", 1, False), ("100.128.0.1\n", 0, False)]:
+            with mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], code, stdout=stdout, stderr="")) as ran:
+                if ok:
+                    self.assertEqual(cas.tailnet_address(), TAILNET)
+                else:
+                    with self.assertRaises(cas.dev_store.Refused):
+                        cas.tailnet_address()
+            self.assertEqual(ran.call_args.args[0], ["tailscale", "ip", "-4"])
+            self.assertEqual(ran.call_args.kwargs["creationflags"], cas.HIDDEN)
 
 
 class FreePortTests(unittest.TestCase):

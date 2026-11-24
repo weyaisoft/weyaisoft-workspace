@@ -89,6 +89,17 @@
         "scripts/agent-tool/branch.ts",
         "app/src/agent-effects.ts"
       ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "REQ-0016, agent-made choices (not the owner's): one gate (app/tailnet-gate.mjs, started by scripts/cas.py --serve-tailnet) is the only listener beyond loopback, bound to the machine's Tailscale address, and checks every request's peer is on the tailnet and named by tailscale whois. A person is the machine's own Tailscale user (the owner, --profile) or a machine or login named in the people file (scripts/tailnet-people.schema.json); anyone else is refused. Machine entries exist because every device on the owner's tailnet signs in as him, so a second person is told apart by machine. The store's access key never reaches a page on another machine: the gate adds it to each call and WebSocket message after checking every profile, person, maker and change-set owner names the person (an agent's change from their page keeps its maker), and cuts it out of answers; the page it serves is built without the key. Live updates are the store's own revision notices through the gate; concurrent edits are the store's own base and replaces revision checks.",
+      "why": "The brief: tailnet only, each person by name with no password, no key in another machine's browser (a server-side session per person; here the session is the peer's Tailscale identity, checked per request), live updates and concurrency from what the store already does, and cas.py unchanged for one person on localhost",
+      "files": [
+        "app/tailnet-gate.mjs",
+        "scripts/cas.py",
+        "scripts/tailnet-people.schema.json",
+        "app/src/store.ts"
+      ]
     }
   ]
 }
