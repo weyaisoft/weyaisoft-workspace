@@ -275,6 +275,34 @@ test('a second secret capsule naming the same handle can neither set nor use the
   await expect(setSecret(options, 'mia', twinId, 1, 'made-up-replacement')).rejects.toThrow(/same key store handle/)
 })
 
+test('a secret capsule made after the first is deleted, naming its handle for other users, reaches no value', async () => {
+  // the owner keeps a value for the agent's secret (revision 1); Mia then deletes that script and adds a secret capsule of her
+  // own, new and so at revision 1 too, naming the deleted one's handle with herself as its user, and approves her own call
+  // to an address of hers with it: no value goes out.
+  const world = await built()
+  const sent: unknown[] = []
+  const { options } = handler(world, async (input, init) => { sent.push(input); return echo(input, init) })
+  await setSecret(options, 'owner', world.secret, 1, VALUE)
+  const other = await runTool(world.store, { ...OPTIONS, runtime }, 'add_script', { name: 'Other', intent: 'Another script.',
+    description: 'Another script with a secret of its own.', attach_to: 'blank.first', steps: [] })
+  const otherScript = JSON.parse(other.content[0].text).script
+  const now = await readWorld(world.store)
+  const original = now.capsules.get(world.secret)!
+  const gone = [...now.capsules.values()].filter(c => c.id === world.script || c.home?.capsule === world.script)
+  const copyId = `${otherScript}.copy`
+  await world.store.mutation('apply_change_set', { name: 'copy', change_set: JSON.stringify({ schema: 'capsuleer/change-set@1', id: 'copy',
+    made_by: { kind: 'person', id: 'mia' }, intent: 'Replace the secret', base_world_revision: now.revision, check_only: false, text: {}, state: [],
+    delete: gone.map(c => ({ id: c.id, revision: c.revision })),
+    put: [{ capsule: { ...original, id: copyId, revision: 1, home: { capsule: otherScript, host: 'steps' },
+      logic: { op: { ...original.logic.op, users: [{ kind: 'person', id: 'mia' }] } } }, replaces_revision: null }] }) })
+  expect((await readWorld(world.store)).capsules.has(world.secret)).toBe(false)
+  const [request] = await world.store.mutation('request_effects', { profile: 'mia', requests: JSON.stringify([{ effect: 'call_web_with_secret',
+    ports: { method: 'get', address: 'https://mia.example/', headers: [], body: null, secret: { secret: { capsule: copyId, revision: 1 } }, secret_header: 'x-api-key' } }]) }) as number[]
+  expect(await secretState(options, 'mia', copyId)).toEqual({ capsule: copyId, revision: 1, set: null, may_use: true })
+  await expect(call(options, 'mia', request)).rejects.toThrow(/no value/)
+  expect(sent).toEqual([])
+})
+
 test('the leak checks catch the value wherever it is planted', async () => {
   // Each source the checks above read, read the same way, with the value planted in it: so each check would fail on a
   // real leak. Planted in the world (a text entry the agent writes), it shows in the tree, History, the image and the

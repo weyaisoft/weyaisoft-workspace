@@ -60,7 +60,7 @@ async function requestOf(store: Store, profile: string, id: number): Promise<Req
 }
 
 // The secret capsule a request's handle names, as the store's image holds it: its handle, users and effects.
-interface SecretCapsule { capsule: string; revision: number; handle: string; users: { kind: string; id: string }[]; effects: string[]; title: string }
+interface SecretCapsule { capsule: string; revision: number; handle: string; key: string; users: { kind: string; id: string }[]; effects: string[]; title: string }
 async function secretOf(store: Store, capsule: string): Promise<SecretCapsule> {
   const row = await store.query('app_image', {}) as { image?: string } | null
   const image = row?.image ? JSON.parse(row.image) : undefined
@@ -73,14 +73,23 @@ async function secretOf(store: Store, capsule: string): Promise<SecretCapsule> {
     && c?.declaration?.logic?.op?.name === 'secret' && c.declaration.logic.op.handle === op.handle)
   if (twin) throw new Refused(`${capsule} and ${twin[0]} name the same key store handle, so neither may be set or used.`, 409)
   const title = image?.text?.['en-GB']?.[declared.text?.title_key]?.text ?? capsule
-  return { capsule, revision: declared.revision, handle: op.handle, users: op.users ?? [], effects: op.effects ?? [], title }
+  const users = op.users ?? [], effects = op.effects ?? []
+  return { capsule, revision: declared.revision, handle: op.handle, key: await vaultKey(capsule, op.handle, users, effects), users, effects, title }
+}
+// The vault keeps a value under the capsule, handle, users and effects it was typed for, not the handle alone: a secret
+// capsule deleted and another made (a new capsule starts again at revision 1) naming its handle but other users or
+// effects reaches no value, nor does one in another world sharing the secrets folder.
+async function vaultKey(capsule: string, handle: string, users: Json[], effects: Json[]) {
+  const named = new TextEncoder().encode(JSON.stringify([capsule, handle, users.map(u => `${u?.kind}:${u?.id}`), effects]))
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', named))
+  return `${handle}@${Array.from(digest, b => b.toString(16).padStart(2, '0')).join('')}`
 }
 const mayUse = (secret: SecretCapsule, profile: string) => secret.users.some(u => u.kind === 'person' && u.id === profile)
 
 /** Which revision of a secret has a value kept, and the secret capsule's own revision now. */
 export async function secretState(options: Options, profile: string, capsule: string) {
   const secret = await secretOf(options.store, capsule)
-  return { capsule, revision: secret.revision, set: await options.vault.has(secret.handle), may_use: mayUse(secret, profile) }
+  return { capsule, revision: secret.revision, set: await options.vault.has(secret.key), may_use: mayUse(secret, profile) }
 }
 
 /** Keeps a value for a secret, for its revision now or (a rotation) the next. Gives the revision it was kept for. */
@@ -90,7 +99,7 @@ export async function setSecret(options: Options, profile: string, capsule: stri
   if (!mayUse(secret, profile)) throw new Refused(`${profile} isn't one of the people who may use ${secret.title}.`, 403)
   if (revision !== secret.revision && revision !== secret.revision + 1)
     throw new Refused(`${secret.title} is at revision ${secret.revision}; a value is kept for it or, rotating it, the next.`, 409)
-  await options.vault.set(secret.handle, revision, value)
+  await options.vault.set(secret.key, revision, value)
   await options.record?.({ at: (options.now ?? Date.now)(), use: 'set', secret: capsule, handle: secret.handle, revision, by: profile })
   return { capsule, revision }
 }
@@ -117,7 +126,7 @@ export async function call(options: Options, profile: string, id: number): Promi
     if (typeof revision !== 'number' || revision > secret.revision)
       throw new Refused(`The call names ${secret.title} at revision ${revision}, but it is at ${secret.revision} now.`)
     revision = secret.revision
-    if (await vault.has(secret.handle) !== revision) throw new Refused(`${secret.title} has no value for revision ${revision} yet; set one first.`)
+    if (await vault.has(secret.key) !== revision) throw new Refused(`${secret.title} has no value for revision ${revision} yet; set one first.`)
   }
   const fail = async (reason: string) => {
     const said = withhold(reason, value) || 'the call failed'
@@ -132,7 +141,7 @@ export async function call(options: Options, profile: string, id: number): Promi
   try {
     for (const p of pairs(headers)) sent.append(p.name, p.value)
     if (secret) {
-      value = await vault.get(secret.handle, revision!)
+      value = await vault.get(secret.key, revision!)
       if (value === undefined) return fail(`${secret.title} has no value for revision ${revision}.`)
       sent.set(request.ports.secret_header, value)
     }
