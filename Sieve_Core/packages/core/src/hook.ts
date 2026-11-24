@@ -30,6 +30,7 @@ import * as stopcheck from "./parts/stopcheck.js";
 import * as brief from "./brief.js";
 import * as repair from "./repair.js";
 import { readingPass } from "./reading.js";
+import { linkTurnWork } from "./decision-work.js";
 import { refreshRules } from "./rules.js";
 import { lastReply, lastReplyMatching } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
@@ -235,6 +236,9 @@ const PARTS: Record<string, Part> = {
         post: ctx.post,
       }, ctx.project);
       ctx.calls.push(...result.calls);
+      // Each decision of this session in the agent's words takes the changes of the turn it was said in.
+      const transcript = String(input.transcript_path ?? "");
+      if (transcript) linkTurnWork(ctx.root, new Map([[session, transcript]]), ctx.project);
     },
   },
   // The on-stop check: changes made while a read-back waited, and promised work left outstanding. It reports only.

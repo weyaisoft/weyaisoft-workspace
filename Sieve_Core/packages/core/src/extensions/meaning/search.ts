@@ -17,9 +17,9 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { pattern, type Config } from "../../config.js";
-import { codeFor, type Entry } from "../../atlas/index.js";
+import { codeFor, loadMap, type Entry } from "../../atlas/index.js";
 import { liveLinks } from "../../parts/atlas.js";
-import { readChanges, readLinks } from "../../parts/changes.js";
+import { readChanges, readLinks, undoes, workIsHere } from "../../parts/changes.js";
 import { loadBucket, READ_BUCKETS, type BucketItem } from "../../reading.js";
 import { currentUnits, loadStore, meaningDir, type Description } from "./describe.js";
 import { Bm25, settings, terms, tokens } from "./words.js";
@@ -164,14 +164,18 @@ export function itemDocs(c: Config, root: string, buckets: string[] = READ_BUCKE
   const allTies = withLinks ? [...new Set(listed.flatMap(({ item }) => (item.readback_items ?? []).map((t) => t.id)))] : [];
   // With the project, only links whose work is in its code (a worktree's thrown-away work isn't: liveLinks).
   const code = allTies.length ? codeFor(root, allTies, project ? liveLinks(root, project) : undefined) : [];
+  // A decision in the agent's words reaches code through the changes of its turn (decision-work.ts): the units each
+  // touched, where they are now (SemAtlas's map), when its work is in the project's code (a worktree's thrown-away work
+  // isn't: workIsHere).
+  const turnOf = (item: BucketItem) => [...(item.work?.changes ?? []), ...(item.work?.brought ?? []), ...(item.work?.named ?? [])];
+  const turnUnits = withLinks ? turnCode(root, listed.flatMap(({ item }) => turnOf(item)), project) : new Map<string, { id: string; entry: Entry }[]>();
   const docs: (Doc & { item: BucketItem })[] = [];
   for (const { bucket, item } of listed) {
     const ties = new Set((item.readback_items ?? []).map((t) => t.id));
-    const links = ties.size
-      ? code
-          .filter(({ refs }) => refs.some((r) => ties.has(r.item)))
-          .map(({ id, entry }) => ({ id, where: entryWhere(entry), ...(entry.status !== "unit" ? { note: entry.status } : {}) }))
-      : [];
+    const linked = ties.size ? code.filter(({ refs }) => refs.some((r) => ties.has(r.item))) : [];
+    const seen = new Set(linked.map((l) => l.id));
+    for (const ch of turnOf(item)) for (const u of turnUnits.get(ch) ?? []) if (!seen.has(u.id)) (seen.add(u.id), linked.push({ ...u, refs: [] }));
+    const links = linked.map(({ id, entry }) => ({ id, where: entryWhere(entry), ...(entry.status !== "unit" ? { note: entry.status } : {}) }));
     docs.push({
       item,
       stems: tokens(c, itemText(item)),
@@ -188,6 +192,23 @@ export function itemDocs(c: Config, root: string, buckets: string[] = READ_BUCKE
     });
   }
   return docs;
+}
+
+/** For each of these changes, the units it touched as SemAtlas's map has them now; none for a change whose work isn't in the project. */
+function turnCode(root: string, ids: string[], project?: string): Map<string, { id: string; entry: Entry }[]> {
+  const out = new Map<string, { id: string; entry: Entry }[]>();
+  const wanted = new Set(ids);
+  if (!wanted.size) return out;
+  const map = loadMap(root);
+  if (!map) return out;
+  const all = readChanges(root);
+  const undo = undoes(all);
+  for (const ch of all) {
+    if (!wanted.has(ch.id) || (project && !workIsHere(ch, project, undo.has(ch.id)))) continue;
+    const units = (ch.units ?? []).filter((u) => !u.gone && map.ids[u.id]).map((u) => ({ id: u.id, entry: map.ids[u.id]! }));
+    out.set(ch.id, units);
+  }
+  return out;
 }
 
 /** The added and removed lines of a diff (not its file headers). */
@@ -273,7 +294,11 @@ export function search(c: Config, root: string, project: string, question: strin
   const code = results.filter((r) => r.kind === "unit");
   const config = results.filter((r) => r.kind === "config");
   const records = results.filter((r) => r.kind !== "unit" && r.kind !== "config");
-  const ordered = [...code.slice(0, s.candidates), ...config, ...records, ...code.slice(s.candidates)];
+  // What the records answer comes before the guesses (owner, 2026-11-24, r-761c15ba): when the best match of all is a
+  // bucket item with a recorded link to code, it leads, with that code.
+  const lead = results[0]?.kind === "item" && results[0].links?.length ? [results[0]] : [];
+  const rest = lead.length ? records.filter((r) => r !== lead[0]) : records;
+  const ordered = [...lead, ...code.slice(0, s.candidates), ...config, ...rest, ...code.slice(s.candidates)];
   log(root, { at: new Date().toISOString(), type: "search", question, results: ordered.length });
   return ordered;
 }

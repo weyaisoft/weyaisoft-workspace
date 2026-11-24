@@ -265,6 +265,22 @@ describe("search", () => {
     expect(find("weekly sweep").find((r) => r.id === "d-bbbb2222")!.where).toMatch(/unrecorded/);
   });
 
+  // A decision in the agent's words reaches the code through the changes of the turn it was said in (decision-work.ts;
+  // owner, 2026-11-24, r-761c15ba): with no approved item behind the change, the units the change touched.
+  it("finds a decision in the agent's words, carrying the code its turn's changes touched", async () => {
+    await edit("e1", "src/store.ts", () => change("src/store.ts", "let gone = 0;", "let gone = 0; // hourly"));
+    bucket("decisions", [item("d-cccc3333", "Old entries are dropped every hour", { source: { session: "A", role: "agent", at: "t", said_at: "t" }, work: { changes: ["e1"], how: "turn", from: null, to: "t" } })]);
+    const results = find("old entries dropped every hour");
+    const found = results.find((r) => r.id === "d-cccc3333");
+    expect(found!.links?.map((l) => l.where)).toEqual(["src/store.ts::dropOld (lines 8-12)"]);
+    expect(found!.where).toMatch(/^recorded link to /);
+    // the best match of all, with a recorded link: what the records answer leads, before the guesses by code
+    expect(results[0]!.id).toBe("d-cccc3333");
+    // the same words with no recorded link don't lead: code comes first
+    bucket("decisions", [item("d-cccc3333", "Old entries are dropped every hour")]);
+    expect(find("old entries dropped every hour")[0]!.kind).toBe("unit");
+  });
+
   it("finds a change by an identifier only its removed lines hold, with the units it touched", async () => {
     await edit("e2", "src/report.ts", () => write("src/report.ts", REPORT.replace('import { legacyChecksum } from "./old";\n', "").replace("  const check = legacyChecksum(rows);\n", "").replace(" ${check}", "")));
     expect(read("src/report.ts")).not.toMatch(/legacy/);

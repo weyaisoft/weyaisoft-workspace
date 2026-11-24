@@ -257,6 +257,19 @@ filed it from the owner's yes as that item's decision, or the item refers back t
 second refusal filed from the same message, in overlapping words or naming the same code name, joins the first
 (`joined`), so one refusal is one item.
 
+A decision with no read-back item behind it takes the work of its turn (`work`, `decision-work.ts`; owner, 2026-11-24,
+read-back r-ed6e39db: on this repo's records 55 of 60 current decisions reached no code). In the agent's words: the
+recorded changes since the owner's last message, up to the words; in the owner's: from the words up to the owner's next
+message (placed once that message exists). With them, `brought`: the recorded changes of the commits a pull in the turn
+brought in (a delegate's merged work); and `prs`/`named`: the merged pull requests its words name ("merged as #445"),
+with the recorded changes their commits carry. When the words were said is the item's `said_at`, or, for an item filed
+before that was kept, the first message of its session holding its exact words. It runs after the reading pass at
+every Stop, with nothing asked of the agent, and `sieve tie-old` places the decisions filed before from each session's
+transcript. Search by meaning shows a decision with the code these changes touched, and, when that decision is the best
+match of all, puts it before the guesses by code. Measured 2026-11-24 on a copy of this repo's records: 17 of 60 current
+decisions reach code (5 before); the rest were made before changes were recorded (2026-11-20 and 21) or in turns that
+changed nothing.
+
 ### Reading each piece twice (as built, 2026-11-24)
 
 A reader's answers vary across runs (the reference's S59: 8 of 39 cases gave different item sets, and nothing reported
