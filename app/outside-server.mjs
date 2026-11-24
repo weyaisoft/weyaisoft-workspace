@@ -8,8 +8,9 @@
 //   POST /__cas/secret  {profile, capsule, revision, value}  keeps a value a person typed for a secret, once
 //   POST /__cas/grant   {profile, grant, state, covers}      records a person's approval of a script's calls for the page's
 //                                                            session, or its end (REQ-0014), in the use log
-//   POST /__cas/sight   {name, width, height, boxes, db, profile}  a shot (and box map) of this app for the agent inside
-//                                                            CAS (REQ-0014), taken with app/shots.mjs as the agent tool's is
+//   POST /__cas/sight   {name, width, height, boxes, db, profile, branch?}  a shot (and box map) of this app for the agent
+//                                                            inside CAS (REQ-0014), taken with app/shots.mjs as the agent
+//                                                            tool's is, drawn on the agent's branch when it names one (REQ-0015)
 //
 // Each request must carry the store's access key (x-cas-key, which Vite gives only to pages of the app's own origin), come
 // to the loopback address it was started on (no other Host, so a page elsewhere can't rebind a name to it) and, from a
@@ -146,12 +147,13 @@ export function outsideMiddleware(options, key) {
         return send(response, 200, { grant: body.grant, state: body.state })
       }
       if (url.pathname === '/__cas/sight') {
-        const { name, width, height, boxes, db } = body
+        const { name, width, height, boxes, db, branch } = body
         if (typeof name !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(name) || !Number.isSafeInteger(width) || width < 320 || width > 3840
-          || !Number.isSafeInteger(height) || height < 240 || height > 2160 || typeof db !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(db))
-          throw new Refused('Name the shot (1 to 40 letters, digits, - or _), its window from 320x240 to 3840x2160 and the store.', 400)
+          || !Number.isSafeInteger(height) || height < 240 || height > 2160 || typeof db !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(db)
+          || (branch !== undefined && (!Number.isSafeInteger(branch) || branch < 1)))
+          throw new Refused('Name the shot (1 to 40 letters, digits, - or _), its window from 320x240 to 3840x2160, the store and, if any, the branch.', 400)
         const store = process.env.CAS_STORE_URL
-        const app = `http://${host}/?store=${encodeURIComponent(store)}&db=${encodeURIComponent(db)}&profile=${encodeURIComponent(who)}`
+        const app = `http://${host}/?store=${encodeURIComponent(store)}&db=${encodeURIComponent(db)}&profile=${encodeURIComponent(who)}${branch === undefined ? '' : `&branch=${branch}`}`
         return send(response, 200, await shotsCamera(async () => app).take({ name, width, height, boxes: boxes === true }))
       }
       if (typeof body.capsule !== 'string' || !Number.isSafeInteger(body.revision) || typeof body.value !== 'string')

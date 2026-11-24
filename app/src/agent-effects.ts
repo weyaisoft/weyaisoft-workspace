@@ -17,6 +17,9 @@
 // tools' results, so the loop is one run a turn, each keeping what it learnt.
 // Screenshots and positions go to the local handler beside the store (POST /__cas/sight, app/outside-server.mjs), which
 // takes them with app/shots.mjs as the agent tool's camera does.
+// REQ-0015: the agent works on a branch of the world of its own (scripts/agent-tool/branch.ts): its turns read the world
+// as its branch has it, its tools' changes are saved on the branch, and its camera shows the app drawn on it. The shared
+// world is unchanged until a person promotes the branch (src/branches.tsx, in History).
 import { useRef } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
 import type { AppImage } from './image'
@@ -26,18 +29,21 @@ import { loadWorldRevision, type StoreAddress } from './store'
 import { agentGroupOf, homeOf, prompt, reply, runTools, TURN_EFFECTS } from '../../scripts/agent-tool/harness.ts'
 import type { Image } from '../../scripts/agent-tool/capsules.ts'
 import type { Camera, Taken } from '../../scripts/agent-tool/sight.ts'
+import { branchStore } from '../../scripts/agent-tool/branch.ts'
 
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
 let loading: Promise<Runtime> | undefined
 const runtimeNow = () => loading ??= fetch(runtimeUrl).then(response => loadRuntime(response)).catch(error => { loading = undefined; throw error })
 
 const key = () => import.meta.env.VITE_CAS_STORE_KEY as string | undefined
-/** The local handler's camera: the shot (and box map) of this world's app, as the agent tool's camera takes it. */
-export function pageCamera(address: StoreAddress, fetcher: typeof fetch = fetch): Camera {
+/** The local handler's camera: the shot (and box map) of this world's app, as the agent tool's camera takes it, drawn on
+ * the branch branch() names when it names one. */
+export function pageCamera(address: StoreAddress, fetcher: typeof fetch = fetch, branch: () => Promise<number | undefined> = async () => undefined): Camera {
   return { async take(request): Promise<Taken> {
+    const on = await branch()
     const response = await fetcher('/__cas/sight', { method: 'POST',
       headers: { 'Content-Type': 'application/json', ...key() ? { 'x-cas-key': key()! } : {} },
-      body: JSON.stringify({ ...request, db: address.db, profile: address.profile }) })
+      body: JSON.stringify({ ...request, db: address.db, profile: address.profile, ...on !== undefined ? { branch: on } : {} }) })
     const reply = await response.json().catch(() => ({ refused: `HTTP ${response.status}` })) as Taken & { refused?: string }
     if (!response.ok || typeof reply.refused === 'string') throw new Error(reply.refused ?? `HTTP ${response.status}`)
     return reply
@@ -79,10 +85,13 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
     const script = homeOf(image as unknown as Image, effect.step)
     if (!script || !agentGroupOf(image as unknown as Image, script)) { fail(`${effect.step} isn't a step of a script in an Agent group, so its ${effect.action} wasn't carried out.`); return }
     if (!address) { fail('The app has no store to read the agent from.'); return }
-    const store = personStore(address)
+    const agent = known(effect, 'agent') as string
+    const name = /^agent\.([A-Za-z0-9_-]{1,64})$/.exec(agent ?? '')?.[1]
+    if (!name) { fail(`${JSON.stringify(agent ?? null)} isn't an Agent group (agent.<name>).`); return }
+    // The page's store made the shared world's, never a branch the page shows: the agent's branch is its own.
+    const store = branchStore(personStore({ ...address, branch: undefined }), { kind: 'agent', id: name })
     void (async () => {
       let outputs: Awaited<ReturnType<typeof prompt>> | Awaited<ReturnType<typeof reply>>
-      const agent = known(effect, 'agent') as string
       try {
         const memory = (known(effect, 'memory') ?? '') as string
         outputs = effect.action === 'agent_prompt'
@@ -97,7 +106,7 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
       // The model asked for tools: the turn's run has ended and kept the answer, so the tools run now, between turns, each
       // by its tool script; then the next turn starts with their results.
       let results: unknown[]
-      try { results = await runTools(store, { runtime: await runtimeNow(), camera: pageCamera(address) }, agent, outputs.conversation) }
+      try { results = await runTools(store, { runtime: await runtimeNow(), camera: pageCamera(address, fetch, store.branch) }, agent, outputs.conversation) }
       catch (error) {
         now.current.notice(`${agent}: its tools couldn't be run: ${(error as Error).message || String(error)}`)
         results = []

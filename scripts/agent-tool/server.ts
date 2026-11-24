@@ -15,6 +15,9 @@
 // names one data folder instead, whose store must still hold that world. Every reply names the world it changed.
 // The access key is derived from the store's admin key in that folder, as scripts/dev_store.py access_key derives it.
 // It is sent only to the store and never printed, logged or returned. CAS_AGENT_ID names the agent (default claude).
+// The agent changes the shared world, as it always has, unless CAS_AGENT_BRANCH is 1: then it works on a branch of the
+// world of its own (REQ-0015, branch.ts), which a person promotes or discards in CAS's History, and its screenshots show
+// the app drawn on that branch.
 //
 // Screenshots and positions (sight.ts) open that world's app, the one scripts/cas.py started beside the store (its
 // port in cas.json in the same data folder), as profile CAS_PROFILE (default owner, as cas.py's), with app/shots.mjs
@@ -30,6 +33,7 @@ import { Refused } from './tools.ts'
 import type { Camera } from './sight.ts'
 import { shotsCamera } from './camera.ts'
 import { httpStore } from './transport.ts'
+import { branchStore } from './branch.ts'
 import { chooseStore, opens, worldFlag, WORLD_DIRS, type Answering, type Chosen } from './world.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -69,8 +73,12 @@ async function appAddress(running: Chosen) {
   if (!app || !await answers(app)) throw new Refused(`No CAS app is running for the world ${running.db}; start it with scripts/cas.py${worldFlag(running.world)}.`)
   return `${app}?store=${running.server}&db=${running.db}&profile=${process.env.CAS_PROFILE || 'owner'}`
 }
-// One visit through app/shots.mjs per shot, on the app scripts/cas.py started beside this store (camera.ts).
-const cameraFor = (running: Chosen): Camera => shotsCamera(() => appAddress(running))
+// One visit through app/shots.mjs per shot, on the app scripts/cas.py started beside this store (camera.ts), drawn on the
+// branch branch() names, if any.
+const cameraFor = (running: Chosen, branch: () => Promise<number | undefined>): Camera =>
+  shotsCamera(async () => { const at = await appAddress(running), on = await branch(); return on === undefined ? at : `${at}&branch=${on}` })
+const AGENT = process.env.CAS_AGENT_ID || 'claude'
+const ON_BRANCH = process.env.CAS_AGENT_BRANCH === '1'
 
 // The runtime built for WebAssembly (crates/capsule-runtime-wasm), loaded once, when the first tool call needs it.
 const RUNTIME = join(ROOT, 'target', 'wasm32-unknown-unknown', 'release', 'capsule_runtime_wasm.wasm')
@@ -82,10 +90,13 @@ function loaded() {
 
 const send = (message: unknown) => process.stdout.write(`${JSON.stringify(message)}\n`)
 const server = mcpServer({
-  agent: process.env.CAS_AGENT_ID || 'claude',
+  agent: AGENT,
   async running() {
     const chosen = await findStore()
-    return { store: httpStore(chosen.server, chosen.key), label: `${chosen.world} (${chosen.db} at ${chosen.server})`, camera: cameraFor(chosen) }
+    const shared = httpStore(chosen.server, chosen.key)
+    if (!ON_BRANCH) return { store: shared, label: `${chosen.world} (${chosen.db} at ${chosen.server})`, camera: cameraFor(chosen, async () => undefined) }
+    const store = branchStore(shared, { kind: 'agent', id: AGENT })
+    return { store, label: `${chosen.world} (${chosen.db} at ${chosen.server}, on ${AGENT}'s branch)`, camera: cameraFor(chosen, store.branch) }
   },
   runtime: loaded,
   send,

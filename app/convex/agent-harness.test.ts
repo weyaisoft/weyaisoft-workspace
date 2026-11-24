@@ -17,6 +17,7 @@ import { loadRuntime, type LiveReply, type LiveReport, type Runtime } from '../s
 import { StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
 import { agentGroupOf, prompt, reply, runTools } from '../../scripts/agent-tool/harness.ts'
 import { readImage } from '../../scripts/agent-tool/capsules.ts'
+import { branchStore } from '../../scripts/agent-tool/branch.ts'
 import { call, setSecret, type Options, type Vault } from '../outside-calls'
 import { api } from './_generated/api'
 import schema from './schema'
@@ -266,4 +267,40 @@ test("only a script inside an Agent group is the agent's loop", async () => {
   expect(agentGroupOf(image, 'blank.first')).toBeUndefined()
   await expect(prompt(store, { agent: 'blank.app', memory: '', message: 'hi', model: 'claude-opus-5-5', effort: 'high', max_tokens: 16000 }))
     .rejects.toThrow(/isn't an Agent group/)
+})
+
+// REQ-0015 (TST-0009 step 1): the in-world agent works on a branch of its own (src/agent-effects.ts puts branchStore in front
+// of the store): its change is saved on the branch, the shared world stays as it was, its next turn reads the world as the
+// branch has it, and the shared world changes only when a person promotes the branch.
+test("REQ-0015: the agent's tools change its branch, not the shared world, until a person promotes it", async () => {
+  const { store, handler } = await world([
+    { content: [toolUse('tu1', 'create', { type: 'table', parent: 'blank.app', name: 'Reading log', intent: 'List the books read and when each was finished.',
+      description: 'A table of the books read: the title, the author and the day each was finished, newest first.' })], stop_reason: 'tool_use' },
+    { content: [{ type: 'text', text: 'Done.' }], stop_reason: 'end_turn' },
+  ])
+  const onBranch = branchStore(store, { kind: 'agent', id: 'claude' })
+  const shared = await store.query('history', { limit: 1, person: null }) as { revision: number }[]
+  let session = await open(store)
+  const one = await turn(onBranch, handler, said(session, 'build me a reading log'))
+  const results = await runTools(onBranch, { runtime }, 'agent.claude', one.answers.find(a => a.action === 'agent_reply')!.conversation)
+  expect(results[0].is_error, results[0].content).toBeUndefined()
+  const table = JSON.parse(results[0].content).capsule as string
+  // The shared world is as it was: no new revision, no table; the branch has it.
+  expect(await store.query('history', { limit: 1, person: null })).toEqual(shared)
+  expect((await readImage(store)).image.capsules[table]).toBeUndefined()
+  expect((await readImage(onBranch)).image.capsules[table]?.declaration?.type?.id).toBe('table')
+  const branch = await onBranch.branch()
+  expect(await store.query('branches', {})).toEqual([expect.objectContaining({ id: branch, made_by: { kind: 'agent', id: 'claude' }, changes: 1 })])
+  // Its next turn reads the branch, and the agent can't write the shared world any other way.
+  session = await open(onBranch, one.lasting)
+  const two = await turn(onBranch, handler, goesOn(session, results))
+  expect(two.answers.find(a => a.action === 'agent_reply')!.done).toBe(true)
+  await expect(onBranch.mutation('rollback_capsules', { revision: 1, capsules: [], change_set: '{}' })).rejects.toThrow(/works on a branch/)
+  await expect(onBranch.mutation('promote_branch', { branch, profile: 'claude' })).rejects.toThrow(/a person promotes the branch/)
+  // A person promotes it: the table is in the shared world, made by the agent, listed in History.
+  await store.mutation('promote_branch', { branch, profile: 'owner' })
+  const made = await store.query('history', { limit: 1, person: null }) as { revision: number; made_by: { kind: string; id: string } }[]
+  expect(made[0]).toMatchObject({ revision: shared[0].revision + 1, made_by: { kind: 'agent', id: 'claude' } })
+  expect((await readImage(store)).image.capsules[table]?.declaration?.type?.id).toBe('table')
+  expect(await onBranch.branch()).toBeUndefined()
 })
