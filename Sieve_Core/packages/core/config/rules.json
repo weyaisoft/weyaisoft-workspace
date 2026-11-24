@@ -1050,8 +1050,8 @@
       ]
     },
     "changes.item_ref": {
-      "what": "A tool call's description (or the agent's words before it) naming the approved item(s) the change is for: \"for 2\", \"item 1\", \"items 1 and 2\", \"#3\", also at the end of a sentence (\"Now for item 2.\"; found live in the audit, 2026-11-23: the full stop hid it). A number followed by a unit (\"for 2 minutes\") or by more digits (\"2.5\") is not an item.",
-      "regex": "(?:\\b(?:items?|for|re:?)\\s*#?|#)\\d+(?:\\s*(?:,|and|&|\\+|or)\\s*#?\\d+)*(?!\\d|\\.\\d|\\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|ms|s\\b|times?|files?|lines?|tests?|%))",
+      "what": "A tool call's description (or the agent's words before it) naming the approved item(s) the change is for: \"for 2\", \"item 1\", \"items 1 and 2\", \"#3\", also at the end of a sentence (\"Now for item 2.\"; found live in the audit, 2026-11-23: the full stop hid it). A number followed by a unit (\"for 2 minutes\") or by more digits (\"2.5\") is not an item. A bare \"#N\" in brackets or after PR, issue, merge(d), as, in, after, by, since, see or from, after another \"#N/\", or with \"'s\" after it (unless written \"item N's\"), names a pull request, not an item (found live 2026-11-24: a commit message's \"(#454)\" was stopped as naming item 454).",
+      "regex": "(?:\\b(?:items?|for|re:?)\\s*#?|(?<!\\(\\s*|\\b(?:PR|pull request|issue|merged?|merging|as|in|after|by|since|see|from)\\s+|#\\d+\\s*(?:,|/|and|&|\\+|or)\\s*)#)\\d+(?:\\s*(?:,|and|&|\\+|or)\\s*#?\\d+)*(?!\\d|\\.\\d|(?<!\\bitems?\\s*#?\\d+)['’]s\\b|\\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|ms|s\\b|times?|files?|lines?|tests?|%))",
       "flags": "i",
       "must_match": [
         "Add the setting (for 2)",
@@ -1061,7 +1061,10 @@
         "re: #4 rename",
         "For 1, 3: both files",
         "Now for item 2.",
-        "Item 1. Then the docs."
+        "Item 1. Then the docs.",
+        "Fix the parser (#2 of the read-back)... no: item #2",
+        "Do #3 now, then #4",
+        "Commit item 4's fix and send the branch to the VM"
       ],
       "must_not_match": [
         "Wait for 2 minutes then build",
@@ -1070,7 +1073,19 @@
         "Bump version 2.0",
         "Retry for 3 times",
         "Sleep for 2.5 s",
-        "Show the last 20 lines"
+        "Show the last 20 lines",
+        "the who-said-it fix (#454) missed two wordings",
+        "merged as #476",
+        "PR #12 is merged",
+        "after #454 two wordings were missed",
+        "fixed in #458",
+        "see #470 for the cause",
+        "the same fault as in #461",
+        "the two fixes (#454, #455) both landed",
+        "merge #490 now that its records are clean",
+        "a merge commit in #458's worktree",
+        "Read the PR #414/#419 summaries",
+        "Wait for 2759's pre-check to finish"
       ]
     },
     "changes.item_excludes": {
