@@ -12,8 +12,8 @@
   },
   "text": {
     "title_key": "agent.claude.loop.no_words.title",
-    "intent": "Nothing new from the person.",
-    "description": "The empty text a turn that goes on after tools sends as its words."
+    "intent": "Nothing new for the turn.",
+    "description": "The empty text a turn sends for words or results it hasn't got."
   },
   "home": {
     "capsule": "agent.claude.loop",

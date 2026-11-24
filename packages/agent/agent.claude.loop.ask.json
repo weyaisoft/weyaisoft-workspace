@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.loop.ask.title",
     "intent": "Builds the turn's request to the model from the agent's own capsules.",
-    "description": "agent_prompt: the Skills group's text, the Tools group's tools and the memory with the new words, as the Messages API's body."
+    "description": "agent_prompt: the Skills group's text, the Tools group's tools and the memory with the new words or results, as the Messages API's body."
   },
   "home": {
     "capsule": "agent.claude.loop",

@@ -12,8 +12,8 @@
   },
   "text": {
     "title_key": "agent.claude.loop.read.title",
-    "intent": "Reads the model's answer and runs each tool it asks for.",
-    "description": "agent_reply: the answer joins the memory and each tool asked for runs as its script, a checked change listed in History."
+    "intent": "Reads the model's answer, and whether it asks for tools.",
+    "description": "agent_reply: the answer joins the memory; the app then runs each tool asked for as its script, a checked change listed in History."
   },
   "home": {
     "capsule": "agent.claude.loop",

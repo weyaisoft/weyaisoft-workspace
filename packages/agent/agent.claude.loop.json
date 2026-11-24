@@ -98,6 +98,36 @@
     },
     {
       "from": {
+        "capsule": "agent.claude.loop.goes_on",
+        "port": "results"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.results",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_words",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.results",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.results",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "results"
+      }
+    },
+    {
+      "from": {
         "capsule": "agent.claude.loop.agent",
         "port": "out"
       },

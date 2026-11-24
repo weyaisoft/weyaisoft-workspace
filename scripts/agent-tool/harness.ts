@@ -9,10 +9,12 @@
 //   ports), and the conversation so far (the loop's memory, the Messages API's messages as JSON text) with the person's
 //   new words. The model, its effort and the most tokens an answer may take come from the loop's own capsules.
 // - reply: reads the model's answer. It joins the conversation as the model gave it (thinking blocks too, unchanged, as
-//   the Messages API asks), and each tool it asks for is run by running that tool's script from the Tools group in the
-//   runtime (callTool, as the MCP server runs it), so each change is a checked change set made by the agent, listed in
-//   History and undoable; the results join the conversation as one user message, and the agent is done when it asked
-//   for none. A call that was refused, failed or answered with an error leaves the conversation as it was and says why.
+//   the Messages API asks); the agent is done when it asked for no tool. A call that was refused, failed or answered with
+//   an error leaves the conversation as it was and says why.
+// - runTools: after a turn whose answer asked for tools, the app runs each by running that tool's script from the Tools
+//   group in the runtime (callTool, as the MCP server runs it), so each change is a checked change set made by the agent,
+//   listed in History and undoable. It runs between turns, not inside one, so no run waits while the world it was opened
+//   on changes; the next turn's prompt joins the results to the conversation as one user message.
 // - chatOf and logOf: what the chat and the log show, worked out from the conversation: each person's and agent's words,
 //   and each tool the agent ran with what came of it. The chat's sender names are the Agent's own text entries.
 //
@@ -103,18 +105,40 @@ export function logOf(messages: Message[]): LogRow[] {
   return rows
 }
 
-export interface PromptArgs { agent: string; memory?: string; message?: string; model: string; effort: string; max_tokens: number }
-/** agent_prompt: the turn's request body, the conversation with the person's new words, and the chat to show. */
+export interface PromptArgs {
+  agent: string; memory?: string; message?: string; results?: string; model: string; effort: string; max_tokens: number
+}
+// The tool_result blocks a turn that goes on after tools carries (agent.continued's results), each answering a tool_use.
+function resultsOf(text: unknown): Block[] {
+  if (text === undefined || text === null || text === '') return []
+  let blocks: unknown
+  try { blocks = JSON.parse(String(text)) } catch { throw new Refused('The tools\' results aren\'t JSON text.') }
+  if (!Array.isArray(blocks) || !blocks.every(b => b && b.type === 'tool_result' && typeof b.tool_use_id === 'string')) {
+    throw new Refused('The tools\' results aren\'t a list of tool_result blocks.')
+  }
+  return blocks
+}
+/** agent_prompt: the turn's request body, the conversation with the person's new words or the tools' results, and the chat. */
 export async function prompt(store: Store, args: PromptArgs) {
   const { image } = await readImage(store)
   const name = agentOf(image, args.agent)
   const messages = conversationOf(args.memory)
+  const given = resultsOf(args.results)
   const message = typeof args.message === 'string' ? args.message.trim() : ''
-  if (message) {
-    const last = messages[messages.length - 1]
-    // A turn whose call failed leaves the person's words last: the new words join them, as the API takes turns in order.
-    if (last?.role === 'user') last.content = [...blocks(last), { type: 'text', text: message }]
-    else messages.push({ role: 'user', content: [{ type: 'text', text: message }] })
+  // Every tool the model asked for last gets a result, as the Messages API requires: one the app didn't run (the page went
+  // away, or the turn was cut short) answers that it wasn't run.
+  const last = messages[messages.length - 1]
+  const asked = last?.role === 'assistant' ? blocks(last).filter(b => b?.type === 'tool_use') : []
+  const answered = new Set(given.map(b => b.tool_use_id))
+  const results = [...given.filter(b => asked.some(u => u.id === b.tool_use_id)),
+    ...asked.filter(u => !answered.has(u.id)).map(u => ({ type: 'tool_result', tool_use_id: u.id, content: 'The tool wasn\'t run: the turn was cut short.', is_error: true }))]
+  const words = message ? [{ type: 'text', text: message }] : []
+  if (results.length || words.length) {
+    const end = messages[messages.length - 1]
+    // A turn whose call failed leaves the person's words or the tools' results last: the new ones join them, as the API
+    // takes turns in order.
+    if (end?.role === 'user') end.content = [...blocks(end), ...results, ...words]
+    else messages.push({ role: 'user', content: [...results, ...words] })
   }
   if (!messages.length || messages[messages.length - 1].role !== 'user') {
     throw new Refused('There is nothing for the agent to answer: the conversation doesn\'t end with the person\'s words or its tools\' results.')
@@ -133,10 +157,11 @@ export async function prompt(store: Store, args: PromptArgs) {
 }
 
 export interface ReplyArgs { agent: string; memory?: string; status?: number; reply_body?: string; problem?: string }
-/** agent_reply: the conversation with the model's answer and its tools' results, the chat and log, and whether it's done. */
-export async function reply(store: Store, options: Omit<HarnessOptions, 'agent'>, args: ReplyArgs) {
+/** agent_reply: the conversation with the model's answer, the chat and log, and whether the agent is done. When it isn't,
+ * the tools the answer asks for are the app's to run (runTools) before the next turn. */
+export async function reply(store: Store, args: ReplyArgs) {
   const { image } = await readImage(store)
-  const name = agentOf(image, args.agent)
+  agentOf(image, args.agent)
   const messages = conversationOf(args.memory)
   const stopped = (note: string) => ({ conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true })
   if (args.status === undefined || args.reply_body === undefined) return stopped(`The model wasn't asked: ${args.problem || 'the call wasn\'t made'}.`)
@@ -149,19 +174,24 @@ export async function reply(store: Store, options: Omit<HarnessOptions, 'agent'>
   if (!Array.isArray(answer.content)) throw new Refused('The model\'s answer has no content to read.')
   messages.push({ role: 'assistant', content: answer.content })
   const uses = answer.content.filter((b: Block) => b?.type === 'tool_use')
-  if (answer.stop_reason !== 'tool_use' || !uses.length) {
-    const note = answer.stop_reason === 'refusal' ? 'The model declined to answer that.'
-      : answer.stop_reason === 'max_tokens' ? 'The answer was cut off at the most tokens it may take.' : undefined
-    return { conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true }
-  }
-  // Each tool asked for, in the order asked, as one call of the agent tool would run it; every result goes back, a
-  // refusal as an error the model reads.
+  const done = answer.stop_reason !== 'tool_use' || !uses.length
+  const note = answer.stop_reason === 'refusal' ? 'The model declined to answer that.'
+    : answer.stop_reason === 'max_tokens' ? 'The answer was cut off at the most tokens it may take.' : undefined
+  return { conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done }
+}
+
+/** The tools the conversation's last answer asks for, each run by running its tool script (callTool, as one call of the
+ * agent tool runs it), in the order asked: their results as tool_result blocks, a refusal as an error the model reads. */
+export async function runTools(store: Store, options: Omit<HarnessOptions, 'agent'>, group: string, memory: string): Promise<Block[]> {
+  const { image } = await readImage(store)
+  const name = agentOf(image, group)
+  const messages = conversationOf(memory)
+  const last = messages[messages.length - 1]
+  const uses = last?.role === 'assistant' ? blocks(last).filter(b => b?.type === 'tool_use') : []
   const results: Block[] = []
   for (const use of uses) {
     const ran = await callTool(store, { ...options, agent: name }, String(use.name), use.input ?? {})
-    const text = ran.content.map(c => c.text).join('\n')
-    results.push({ type: 'tool_result', tool_use_id: use.id, content: text, ...(ran.isError ? { is_error: true } : {}) })
+    results.push({ type: 'tool_result', tool_use_id: use.id, content: ran.content.map(c => c.text).join('\n'), ...(ran.isError ? { is_error: true } : {}) })
   }
-  messages.push({ role: 'user', content: results })
-  return { conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages), log: logOf(messages), done: false }
+  return results
 }

@@ -7,12 +7,14 @@
 // outside the world.
 //
 // agent_prompt builds the turn's request from the agent's own capsules, read afresh from the store
-// (scripts/agent-tool/harness.ts); agent_reply reads the model's answer and runs each tool it asks for by running that
-// tool's script from the Agent's Tools group in a runtime session of its own (scripts/agent-tool/capsules.ts callTool,
-// as the MCP server does), each change a checked change set made by the agent, through the store at the page's address
-// with its access key. The run's step then takes the effect's answer, or fails with agent_failed and the reason. While the
-// model asks for tools (agent_reply gives done false), the next turn starts here, by raising agent.continued for the
-// Agent once the turn's run has ended, so the loop is one run a turn, each keeping what it learnt.
+// (scripts/agent-tool/harness.ts); agent_reply reads the model's answer. The run's step then takes the effect's answer, or
+// fails with agent_failed and the reason. When the answer asks for tools (agent_reply gives done false), the turn's run
+// has ended once its answer is taken; the tools then run here, between turns, each by running that tool's script from the
+// Agent's Tools group in a runtime session of its own (scripts/agent-tool/capsules.ts callTool, as the MCP server does),
+// each change a checked change set made by the agent through the store at the page's address with its access key. No
+// run waits while they change the world, since the page opens a new session for each new image and drops the runs of the
+// one it replaces. Once the page's machines run the store's newest image, agent.continued starts the next turn with the
+// tools' results, so the loop is one run a turn, each keeping what it learnt.
 // Screenshots and positions go to the local handler beside the store (POST /__cas/sight, app/agent-server.mjs), which
 // takes them with app/shots.mjs as the agent tool's camera does.
 import { useRef } from 'react'
@@ -20,8 +22,8 @@ import type { BarRuntime, HandedEffect } from './bar-runtime'
 import type { AppImage } from './image'
 import { personStore } from './map-operations'
 import { loadRuntime, type Runtime } from './runtime'
-import type { StoreAddress } from './store'
-import { agentGroupOf, homeOf, prompt, reply, TURN_EFFECTS } from '../../scripts/agent-tool/harness.ts'
+import { loadWorldRevision, type StoreAddress } from './store'
+import { agentGroupOf, homeOf, prompt, reply, runTools, TURN_EFFECTS } from '../../scripts/agent-tool/harness.ts'
 import type { Image } from '../../scripts/agent-tool/capsules.ts'
 import type { Camera, Taken } from '../../scripts/agent-tool/sight.ts'
 
@@ -46,6 +48,9 @@ const known = (effect: HandedEffect, port: string) => {
   const given = effect.ports[port]
   return given?.state === 'known' && given.value !== null ? given.value : undefined
 }
+const pause = (ms: number) => new Promise(done => setTimeout(done, ms))
+// How long the next turn waits for the page to show what the tools changed before it starts anyway.
+const CATCH_UP_MS = 30000
 
 export interface AgentEffects { take(effect: HandedEffect): void }
 export const AGENT_EFFECTS: readonly string[] = TURN_EFFECTS
@@ -54,6 +59,18 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
   notice: (text: string) => void): AgentEffects {
   const now = useRef({ runtime, address, image, notice })
   now.current = { runtime, address, image, notice }
+  // Once the tools have changed the world, the next turn's event goes to the session that shows the change: the store
+  // has emitted the image of its newest revision and the machines on screen run it (a session replaced after the event
+  // would drop the run it started).
+  const caughtUp = async (address: StoreAddress) => {
+    const until = Date.now() + CATCH_UP_MS
+    let target: number | undefined
+    while (Date.now() < until) {
+      try { const row = await loadWorldRevision(address); if (row.image >= row.world) { target = row.image; break } } catch { /* asked again */ }
+      await pause(200)
+    }
+    while (target !== undefined && Date.now() < until && (now.current.runtime?.imageRevision?.() ?? -1) < target) await pause(100)
+  }
   const take = (effect: HandedEffect) => {
     const { runtime, address, image } = now.current
     if (effect.run === undefined || !runtime?.complete) { now.current.notice(`${effect.action}: no live run waits for it`); return }
@@ -64,20 +81,29 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
     if (!address) { fail('The app has no store to read the agent from.'); return }
     const store = personStore(address)
     void (async () => {
+      let outputs: Awaited<ReturnType<typeof prompt>> | Awaited<ReturnType<typeof reply>>
+      const agent = known(effect, 'agent') as string
       try {
-        const agent = known(effect, 'agent') as string, memory = (known(effect, 'memory') ?? '') as string
-        const outputs = effect.action === 'agent_prompt'
-          ? await prompt(store, { agent, memory, message: known(effect, 'message') as string | undefined, model: known(effect, 'model') as string,
-            effort: known(effect, 'effort') as string, max_tokens: known(effect, 'max_tokens') as number })
-          : await reply(store, { runtime: await runtimeNow(), camera: pageCamera(address) },
-            { agent, memory, status: known(effect, 'status') as number | undefined, reply_body: known(effect, 'reply_body') as string | undefined,
-              problem: known(effect, 'problem') as string | undefined })
-        const refused = now.current.runtime?.complete?.(effect.run!, effect.step, outputs)
-        if (refused !== undefined) { fail(`The agent's ${effect.action} answer wasn't taken: ${refused}`); return }
-        // The model asked for tools and they ran: once this turn's run has ended and kept its memory, the loop takes the
-        // next turn (agent.continued; a run still under way queues it until it ends).
-        if ('done' in outputs && outputs.done === false) setTimeout(() => now.current.runtime?.raise?.('agent.continued', { capsule: agent }), 0)
-      } catch (error) { fail((error as Error).message || String(error)) }
+        const memory = (known(effect, 'memory') ?? '') as string
+        outputs = effect.action === 'agent_prompt'
+          ? await prompt(store, { agent, memory, message: known(effect, 'message') as string | undefined, results: known(effect, 'results') as string | undefined,
+            model: known(effect, 'model') as string, effort: known(effect, 'effort') as string, max_tokens: known(effect, 'max_tokens') as number })
+          : await reply(store, { agent, memory, status: known(effect, 'status') as number | undefined,
+            reply_body: known(effect, 'reply_body') as string | undefined, problem: known(effect, 'problem') as string | undefined })
+      } catch (error) { fail((error as Error).message || String(error)); return }
+      const refused = now.current.runtime?.complete?.(effect.run!, effect.step, outputs)
+      if (refused !== undefined) { fail(`The agent's ${effect.action} answer wasn't taken: ${refused}`); return }
+      if (!('done' in outputs) || outputs.done) return
+      // The model asked for tools: the turn's run has ended and kept the answer, so the tools run now, between turns, each
+      // by its tool script; then the next turn starts with their results.
+      let results: unknown[]
+      try { results = await runTools(store, { runtime: await runtimeNow(), camera: pageCamera(address) }, agent, outputs.conversation) }
+      catch (error) {
+        now.current.notice(`${agent}: its tools couldn't be run: ${(error as Error).message || String(error)}`)
+        results = []
+      }
+      await caughtUp(address)
+      now.current.runtime?.raise?.('agent.continued', { capsule: agent, results: JSON.stringify(results) })
     })()
   }
   return { take }

@@ -8178,7 +8178,7 @@
   },
   {
    "id": "agent.continued",
-   "purpose": "The app raises it when the model asked for tools in an agent's last turn (agent_reply gave done false), once that turn's run has ended and kept what it learnt, so the agent's loop takes its next turn.",
+   "purpose": "The app raises it when the model asked for tools in an agent's last turn: once that turn's run has ended and kept what it learnt, the app runs each tool asked for by its script and raises this with their results, so the loop takes its next turn.",
    "raised_by": [
     "engine"
    ],
@@ -8190,6 +8190,17 @@
       "to": "capsule"
      },
      "purpose": "The Agent group whose turn goes on."
+    },
+    {
+     "name": "results",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "What each tool gave back, as the Messages API's tool_result blocks in JSON text, in the order the model asked for them."
     }
    ]
   }
@@ -10268,7 +10279,7 @@
   },
   {
    "id": "agent_prompt",
-   "purpose": "Builds one turn's request to the model, in the Messages API's shape, from the agent's own capsules read afresh: its Skills group's text as instructions, its Tools group's scripts as tools, and the conversation so far with the person's new words. The app runs it for a script in an Agent group.",
+   "purpose": "Builds one turn's request to the model, in the Messages API's shape, from the agent's own capsules read afresh: its Skills group's text as instructions, its Tools group's scripts as tools, and the conversation so far with the person's new words or the last tools' results. The app runs it for a script in an Agent group.",
    "handler": "change",
    "ports": [
     {
@@ -10300,6 +10311,17 @@
       "format": "plain"
      },
      "purpose": "What the person just typed; empty when the turn goes on after the agent's tools ran."
+    },
+    {
+     "name": "results",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "What the tools the model asked for last turn gave back, as tool_result blocks in JSON text; empty when the person spoke."
     },
     {
      "name": "model",
@@ -10398,7 +10420,7 @@
   },
   {
    "id": "agent_reply",
-   "purpose": "Reads the model's answer to a turn into the conversation and runs each tool it asks for by running that tool's script from the Agent's Tools group, each change a checked change set listed in History. The app runs it for a script in an Agent group; it gives the conversation, chat, log and whether the agent is done.",
+   "purpose": "Reads the model's answer to a turn into the conversation and gives it with the chat, the log and whether the agent is done. When the model asked for tools, the app runs each by its tool script after the turn, each change a checked change set listed in History, and starts the next turn with their results (agent.continued).",
    "handler": "change",
    "ports": [
     {
