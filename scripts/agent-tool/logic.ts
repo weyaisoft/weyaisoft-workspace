@@ -717,6 +717,104 @@ async function addInput(store: Store, options: Options, a: Json) {
   return { ...done, program: program.id, input: `${program.id}/${name}` }
 }
 
+// REQ-0013, core 37: a secret a script's outside call uses. A secret capsule in the script's steps holds a handle on a
+// value kept in the operating system's key store, never the value (BRN-0138); call_web_with_secret alone may consume it,
+// and only the people named in users may approve its use. Its handle is its own id. A person gives it its value in a
+// call's approval, which the page sends once to the local handler beside the store, never through a change set, so the
+// agent never sees or writes it.
+const SECRET_PURPOSE = 'web_credential'
+async function addSecret(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const s = script(world, a.script)
+  const name = text(a.name, 'name')
+  if (!Array.isArray(a.users) || !a.users.length || !a.users.every((u: unknown) => typeof u === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(u)))
+    throw new Refused('users lists the people who may approve its use, each by profile, such as ["owner"].', 'cas.operation.refused.secret_users')
+  const id = draft.freeId(`${s.id}.${slug(name)}`)
+  draft.add(id, 'secret', { capsule: s.id, host: 'steps' }, name,
+    draft.say('cas.operation.made.secret.intent', { name }, `Holds the handle on ${name}, kept in the operating system's key store.`),
+    draft.say('cas.operation.made.secret.description', { name, script: draft.title(s.id) },
+      `A secret of ${s.id}: its value stays in the key store under this handle, and only an outside call with a secret may use it, once a person named in its users approves the call.`),
+    { logic: { op: { name: 'secret', value_type: { kind: 'secret', purpose: SECRET_PURPOSE }, handle: id,
+      users: [...new Set(a.users as string[])].map(user => ({ kind: 'person', id: user })), effects: ['call_web_with_secret'] } } })
+  const done = await send(store, world, options, 'add_secret', say(options, 'cas.operation.intent.add_secret', { name, script: titleOf(world, s) },
+    `Add secret "${name}" to ${titleOf(world, s)}`), draft.change())
+  return { ...done, script: s.id, secret: id }
+}
+
+// REQ-0013, core 37: an outside call in a script, last or before step `before`: an effect step taking call_web, or
+// call_web_with_secret when secret names a secret of the script, which a wire from the secret's out carries to it. Its
+// method, address, headers, body and secret header are constants of its own (<step>.value-<port>, removed with it). Its
+// outputs status, reply_headers and reply_body give the answer, which set_value's from or wire take on; a refusal or a
+// failed call leaves by its catch exit (order). It waits for a person's approval, within timeout_ms.
+const CALL_TEXT = { kind: 'text', max_bytes: { limit: 'data.text_bytes' }, format: 'plain' }
+const CALL_PAIRS = { kind: 'list', item: { kind: 'object', fields: { name: CALL_TEXT, value: CALL_TEXT }, required: ['name', 'value'] },
+  max_items: { limit: 'data.list_items' } }
+const METHODS = ['get', 'post', 'put', 'patch', 'delete']
+const listOf = (v: unknown): unknown[] => Array.isArray(v) ? v : []
+async function addCall(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const s = script(world, a.script)
+  const name = text(a.name, 'name')
+  if (!METHODS.includes(a.method)) throw new Refused(`method is one of ${METHODS.join(', ')}, not ${JSON.stringify(a.method)}.`, 'cas.operation.refused.call_method')
+  const address = text(a.address, 'address')
+  let host: string
+  try {
+    const url = new URL(address)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error(url.protocol)
+    host = url.host
+  } catch { throw new Refused(`address is an http or https web address, not ${JSON.stringify(address)}.`, 'cas.operation.refused.call_address') }
+  let headers: { name: string; value: string }[] | null = null
+  if (a.headers !== undefined && a.headers !== null) {
+    if (typeof a.headers !== 'object' || Array.isArray(a.headers) || !Object.values(a.headers).every(v => typeof v === 'string'))
+      throw new Refused('headers is an object of header name to its value as text, such as {"accept": "text/plain"}.', 'cas.operation.refused.call_headers')
+    headers = Object.entries(a.headers as Record<string, string>).map(([key, value]) => ({ name: key, value }))
+  }
+  const body = a.body === undefined || a.body === null ? null : text(a.body, 'body', 0)
+  const secret = a.secret === undefined || a.secret === null ? undefined : capsule(world, a.secret)
+  if (secret && (opOf(secret).name !== 'secret' || secret.home?.capsule !== s.id || !listOf(opOf(secret).effects).includes('call_web_with_secret')))
+    throw new Refused(`${secret.id} isn't a secret of ${s.id} that an outside call may use; add_secret makes one in the script.`,
+      'cas.operation.refused.call_secret', { capsule: titleOf(world, secret), script: titleOf(world, s) })
+  const header = secret ? text(a.secret_header, 'secret_header') : undefined
+  if (!secret && a.secret_header !== undefined && a.secret_header !== null)
+    throw new Refused('secret_header goes with secret, the secret whose value that header carries.', 'cas.operation.refused.call_header_alone')
+  const before = a.before === undefined || a.before === null ? undefined : a.before
+  const order = runOrder(draft, s.id)
+  if (before !== undefined && !order.includes(before)) throw new Refused(`${JSON.stringify(before)} isn't one of ${s.id}'s steps; they are ${order.join(', ') || 'none yet'}.`,
+    'cas.operation.refused.not_a_step_of', { step: String(before), script: titleOf(world, s) })
+  const action = secret ? 'call_web_with_secret' : 'call_web'
+  const op: Json = { name: 'effect', action, moves_money: false, needs_approval: true }
+  if (a.timeout_ms !== undefined && a.timeout_ms !== null) {
+    if (!Number.isInteger(a.timeout_ms) || a.timeout_ms < 1) throw new Refused('timeout_ms is a whole number of ms, at least 1.', 'cas.operation.refused.call_timeout')
+    op.timeout_ms = a.timeout_ms
+  }
+  const method = String(a.method).toUpperCase()
+  const id = draft.freeId(`${s.id}.${slug(name)}`)
+  const says = draft.say('cas.operation.made.step.call.intent', { method, host }, `Calls ${host} (${method}) once a person approves it, and gives its answer.`)
+  draft.add(id, 'step', { capsule: s.id, host: 'steps' }, name, says,
+    draft.say('cas.operation.made.step.description', { script: draft.title(s.id), intent: says }, `A step of ${s.id}. ${says}`), { logic: { op } })
+  const constants: [string, Json, unknown][] = [['method', { kind: 'choice', values: METHODS }, a.method], ['address', CALL_TEXT, address],
+    ['headers', { kind: 'optional', of: CALL_PAIRS }, headers], ['body', { kind: 'optional', of: CALL_TEXT }, body]]
+  if (header !== undefined) constants.push(['secret_header', CALL_TEXT, header])
+  const wires: Json[] = []
+  for (const [port, valueType, value] of constants) {
+    const rule = draft.freeId(`${id}.value-${port.replace(/_/g, '-')}`)
+    const fixed = { step: name, port, value: JSON.stringify(value) }
+    draft.add(rule, 'rule', { capsule: s.id, host: 'steps' }, draft.say('cas.operation.made.value.title', fixed, `${name} ${port}`),
+      draft.say('cas.operation.made.value.intent', fixed, `The fixed ${port} the ${name} step takes.`),
+      draft.say('cas.operation.made.value.description', fixed, `A constant wired into ${id}'s ${port} port: ${JSON.stringify(value)}.`),
+      { logic: { op: { name: 'const', value_type: valueType, value } }, ports: [{ name: 'out', direction: 'out', value_type: valueType }] })
+    wires.push({ from: { capsule: rule, port: 'out' }, to: { capsule: id, port } })
+  }
+  if (secret) wires.push({ from: { capsule: secret.id, port: 'out' }, to: { capsule: id, port: 'secret' } })
+  draft.edit(s.id, next => { next.wires = [...(next.wires ?? []), ...wires] })
+  keepFlow(draft, s.id, { step: id, ...(before !== undefined ? { before } : {}) })
+  const done = await send(store, world, options, 'add_call', say(options, 'cas.operation.intent.add_call', { script: titleOf(world, s), host },
+    `Add a call to ${host} to ${titleOf(world, s)}`), draft.change())
+  return { ...done, script: s.id, step: id, outputs: ['status', 'reply_headers', 'reply_body'] }
+}
+
 /** The logic operations, joined to OPERATIONS in tools.ts by the change handler's effect actions. */
 export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, args: Json) => Promise<unknown>> = {
   add_script: addScript,
@@ -734,4 +832,6 @@ export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, a
   order,
   add_output: addOutput,
   add_input: addInput,
+  add_secret: addSecret,
+  add_call: addCall,
 }

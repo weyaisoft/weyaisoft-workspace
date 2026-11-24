@@ -176,3 +176,43 @@ fn a_runs_folder_save_waits_for_approval_naming_a_capsule_the_store_holds() {
     settle_request(&mut store, 1, "mia", "failed", "the browser was not allowed to change the folder").unwrap();
     assert_eq!(states(&store, 0), vec![(1, "failed".into(), SAVED_MS, "the browser was not allowed to change the folder".into())]);
 }
+
+/// REQ-0013: a run's outside call waits as a request too, its ports each of its type: a method from the choice, the
+/// address, headers as name and value pairs or absent, a body or absent, and a secret only as a secret capsule's handle,
+/// never a value. The handler settles it done before it calls, and failed after that when the call couldn't be made. A
+/// command can't ask for an effect that gives an answer, which only a script's step takes.
+#[test]
+fn a_runs_outside_call_waits_for_approval_with_a_secret_only_as_its_handle() {
+    let mut store = loaded();
+    let revision = store.metadata.revision;
+    let handle = json!({"secret":{"capsule":"vault.report.token","revision":1}});
+    let ports = json!({"method":"post","address":"https://weather.example/today","headers":[{"name":"accept","value":"text/plain"}],
+        "body":null,"secret":handle,"secret_header":"x-api-key"});
+    let ids = request_effects(&mut store, "mia", &json!([{"effect":"call_web_with_secret","ports":ports}]).to_string()).unwrap();
+    assert_eq!(ids, vec![1]);
+    assert_eq!(store.metadata.revision, revision, "a run's request saves no change set");
+    let row = &effect_requests(&store, "mia", 0)[0];
+    assert_eq!((row.revision, row.effect.as_str(), row.state.as_str(), row.expires_ms), (0, "call_web_with_secret", "awaiting", SAVED_MS + HOUR));
+    assert_eq!(serde_json::from_str::<Value>(&row.ports).unwrap(), ports);
+    settle_request(&mut store, 1, "mia", "done", "").unwrap();
+    settle_request(&mut store, 1, "mia", "failed", "connection refused").unwrap();
+    assert_eq!(states(&store, 0), vec![(1, "failed".into(), SAVED_MS, "connection refused".into())]);
+    let plain = json!({"method":"get","address":"https://weather.example/today","headers":null,"body":null});
+    request_effects(&mut store, "mia", &json!([{"effect":"call_web","ports":plain}]).to_string()).unwrap();
+    let with = |key: &str, value: Value| { let mut p = ports.clone(); p[key] = value; json!([{"effect":"call_web_with_secret","ports":p}]) };
+    for (requests, why) in [
+        (with("method", json!("fetch")), "doesn't fit call_web_with_secret's method"),
+        (with("secret", json!("the value itself")), "doesn't fit call_web_with_secret's secret"),
+        (with("secret", json!({"secret":{"capsule":"rooms.main","revision":1}})), "doesn't fit call_web_with_secret's secret"),
+        (with("secret", json!({"secret":{"capsule":"vault.report.token","revision":1},"value":"x"})), "doesn't fit call_web_with_secret's secret"),
+        (with("headers", json!([{"name":"accept"}])), "doesn't fit call_web_with_secret's headers"),
+        (json!([{"effect":"call_web","ports":ports}]), "takes exactly its ports"),
+    ] {
+        let refused = request_effects(&mut store, "mia", &requests.to_string()).unwrap_err();
+        assert!(refused.contains(why), "{requests}: {refused}");
+    }
+    let change = command(&store, 320, None);
+    let asked = json!([{"effect":"call_web","ports":{"method":"get","address":"https://weather.example/today","headers":"","body":""}}]).to_string();
+    let refused = apply_command(&mut store, "command", &change, "mia", &asked, &mut NoMeter).unwrap_err();
+    assert!(refused.contains("is not an effect a command can request"), "{refused}");
+}

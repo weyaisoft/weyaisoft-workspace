@@ -230,6 +230,16 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   read by wire (`from` the program and that port), so a list op (`map`, `filter`, `count`, `find_first`, `group`,
   `reduce`) in another program or a script can name it as its component, pinned to its revision, and run it once per
   item: its input `item` takes the list's item type, and for `reduce` `accumulator` the result type.
+- Outside calls and secrets (`logic.ts`, REQ-0013): `add_secret` makes a secret capsule in a script (who may use it,
+  `users`, people by id), holding only a handle: its value is never something the agent gives or sees. `add_call` adds a
+  step that calls a web address (`method`, `address`, `headers` as an object of name to value, `body`), with `secret` and
+  `secret_header` sending that secret's value in a header; it always waits for a person to approve it, and gives the
+  answer's `status`, `reply_headers` and `reply_body` to the steps after it, while a refusal (`not_approved`) or a call
+  that couldn't be made (`call_failed`) leaves by its `catch` exit, which `order` joins to a step. When the script runs,
+  the call shows in the `cas.web_call` dialog: the person types the secret's value there once (it goes to the local
+  handler beside the store, which keeps it in the operating system's key store, never the store), then approves or
+  denies; the local handler makes the call and records each use of a secret, never its value
+  ([capsuleer-schemas README](capsuleer-schemas/README.md#outside-calls-req-0013-core-37)).
 - Look and words (`tools.ts`): `add_theme` adds a theme of the agent's own (every token the light theme has, checked for
   contrast in every theme), which `appearance.theme` on the app then uses; `create` with `stands_for` makes a tab a
   navigation entry for a page, drawn as chosen while that page shows; `set_text` adds a text entry of a capsule's own for

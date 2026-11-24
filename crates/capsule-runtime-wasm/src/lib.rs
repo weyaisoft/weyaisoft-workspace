@@ -309,6 +309,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "live_event" => &["op","session","event","at","payload"],
         "live_time" => &["op","session","at"],
         "live_cancel" => &["op","session","run","at"],
+        "live_complete" => &["op","session","run","step","at","outputs"],
         "evaluate" => &["op","session","program","inputs","trace"],
         "command" => &["op","session","text","stored","focus"],
         "token" => &["op","session","capsules","stored"],
@@ -350,6 +351,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "start_machine" | "machine_event" | "machine_wake" => text(&v,"machine")?,
         "run" | "live_run" => text(&v,"script")?,
         "live_event" => text(&v,"event")?,
+        "live_complete" => text(&v,"step")?,
         "evaluate" => text(&v,"program")?,
         "command" => text(&v,"text")?,
         _ => "",
@@ -363,10 +365,11 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     // The time a starting value is read at (#742): a variable with as_of moves its dates to that day.
     let at = if op == "starting" { v.get("at").map(integer).transpose()? } else { None };
     // A live call's host time, and the run a cancel names (BRN-0130).
-    let now = if ["live_event", "live_time", "live_cancel"].contains(&op) { Some(integer(v.get("at").ok_or_else(|| bad("at is required"))?)?) } else { None };
-    let live_run = if op == "live_cancel" { Some(v.get("run").and_then(Json::as_u64).ok_or_else(|| bad("run must be a live run's id"))?) } else { None };
+    let now = if ["live_event", "live_time", "live_cancel", "live_complete"].contains(&op) { Some(integer(v.get("at").ok_or_else(|| bad("at is required"))?)?) } else { None };
+    let live_run = if op == "live_cancel" || op == "live_complete" { Some(v.get("run").and_then(Json::as_u64).ok_or_else(|| bad("run must be a live run's id"))?) } else { None };
     let tag = if op == "live_run" { v.get("tag").map(|_| text(&v,"tag")).transpose()?.unwrap_or("") } else { "" };
-    let payload = if op == "live_event" { Some(v.get("payload").filter(|p| p.is_object()).ok_or_else(|| bad("payload must be an object"))?) } else { None };
+    let payload = if op == "live_event" { Some(v.get("payload").filter(|p| p.is_object()).ok_or_else(|| bad("payload must be an object"))?) }
+        else if op == "live_complete" { Some(v.get("outputs").filter(|p| p.is_object()).ok_or_else(|| bad("outputs must be an object"))?) } else { None };
     let argument = match op {
         "machine_event" => text(&v,"event")?,
         "run" | "live_run" => text(&v,"trigger")?,
@@ -441,6 +444,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             "live_event" => session.live_event(name,now.unwrap(),payload.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
             "live_time" => session.live_time(now.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
             "live_cancel" => session.live_cancel(live_run.unwrap(),now.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
+            // REQ-0013: the host carried out the effect a waiting run waits at; outputs is its answer or its failure.
+            "live_complete" => session.live_complete(live_run.unwrap(),name,now.unwrap(),payload.unwrap()).map_err(refused).map(|r| live(session,image,traces,r)),
             // An evaluation reports the lasting values too: a program's own timer is one (goal 28d).
             "evaluate" => session.evaluate(name,&inputs).map_err(refused).map(|e| {
                 let document = trace.map(|id| e.trace(image,id));

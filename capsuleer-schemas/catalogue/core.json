@@ -2,7 +2,7 @@
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
  "icons": ["capsule", "home", "settings", "help", "notes", "activity", "reference", "cup", "basket", "apps", "chart", "door", "map", "history", "gallery", "pencil", "inbox", "receipt", "file", "pin", "search", "folder", "check", "undo", "close", "upload", "download", "book", "move", "clock", "leaf", "sun"],
- "version": 36,
+ "version": 37,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -118,6 +118,10 @@
   {
    "id": "file_unavailable",
    "description": "A run read a file whose content the host didn't give it with the run, or gave content that doesn't match the file's hash or size."
+  },
+  {
+   "id": "call_failed",
+   "description": "An outside call couldn't be made or answered: the address was unreachable or not http or https, the secret it carries had no value, or the answer was larger than the run can hold."
   }
  ],
  "renderers": [
@@ -8455,6 +8459,307 @@
    "request_lifetime_ms": 3600000
   },
   {
+   "id": "call_web",
+   "purpose": "Calls an outside web address (method, address, headers, body) and gives its answer (status, headers, body as text) to the step. It waits as a request until a person approves what it sends; the local handler beside the store makes the call outside the page. A refusal fails the step with not_approved, a call that couldn't be made with call_failed; a catch exit takes either.",
+   "handler": "request",
+   "ports": [
+    {
+     "name": "method",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     },
+     "purpose": "The HTTP method, in lower case."
+    },
+    {
+     "name": "address",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The web address it calls: an http or https URL."
+    },
+    {
+     "name": "headers",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     },
+     "purpose": "The headers it sends, each a name and a value; absent, none."
+    },
+    {
+     "name": "body",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "purpose": "The body it sends, as text; absent, none."
+    }
+   ],
+   "answers": [
+    {
+     "name": "status",
+     "value_type": {
+      "kind": "int",
+      "min": 100,
+      "max": 599,
+      "unit": "count"
+     },
+     "purpose": "The answer's HTTP status, 100 to 599 as HTTP defines it: any status is an answer, not a failure."
+    },
+    {
+     "name": "reply_headers",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": {
+          "limit": "data.text_bytes"
+         },
+         "format": "plain"
+        },
+        "value": {
+         "kind": "text",
+         "max_bytes": {
+          "limit": "data.text_bytes"
+         },
+         "format": "plain"
+        }
+       },
+       "required": [
+        "name",
+        "value"
+       ]
+      },
+      "max_items": {
+       "limit": "data.list_items"
+      }
+     },
+     "purpose": "The answer's headers, each a name and a value."
+    },
+    {
+     "name": "reply_body",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The answer's body as text."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": true,
+   "request_lifetime_ms": 3600000
+  },
+  {
+   "id": "call_web_with_secret",
+   "purpose": "Calls an outside web address as call_web does, with one header more carrying a secret's value, which the handler unwraps from the operating system's key store only as it calls; it is never shown, recorded or given back (a copy in the answer is withheld). Each use is recorded with who approved it and for what call. Waits for approval and fails as call_web does.",
+   "handler": "request",
+   "ports": [
+    {
+     "name": "method",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     },
+     "purpose": "The HTTP method, in lower case."
+    },
+    {
+     "name": "address",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The web address it calls: an http or https URL."
+    },
+    {
+     "name": "headers",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     },
+     "purpose": "The headers it sends, each a name and a value; absent, none."
+    },
+    {
+     "name": "body",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "purpose": "The body it sends, as text; absent, none."
+    },
+    {
+     "name": "secret",
+     "value_type": {
+      "kind": "secret",
+      "purpose": "web_credential"
+     },
+     "purpose": "The secret whose value the header carries, as a secret capsule's handle."
+    },
+    {
+     "name": "secret_header",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The name of the header that carries the secret's value, such as Authorization or x-api-key."
+    }
+   ],
+   "answers": [
+    {
+     "name": "status",
+     "value_type": {
+      "kind": "int",
+      "min": 100,
+      "max": 599,
+      "unit": "count"
+     },
+     "purpose": "The answer's HTTP status, 100 to 599 as HTTP defines it: any status is an answer, not a failure."
+    },
+    {
+     "name": "reply_headers",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": {
+          "limit": "data.text_bytes"
+         },
+         "format": "plain"
+        },
+        "value": {
+         "kind": "text",
+         "max_bytes": {
+          "limit": "data.text_bytes"
+         },
+         "format": "plain"
+        }
+       },
+       "required": [
+        "name",
+        "value"
+       ]
+      },
+      "max_items": {
+       "limit": "data.list_items"
+      }
+     },
+     "purpose": "The answer's headers, each a name and a value."
+    },
+    {
+     "name": "reply_body",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The answer's body as text."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": true,
+   "request_lifetime_ms": 3600000
+  },
+  {
    "id": "create",
    "purpose": "Creates a capsule of a drawable type inside a parent capsule, with a name, in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step. Raises capsule.created with the new capsule's id and the host it sits in.",
    "handler": "change",
@@ -9649,6 +9954,171 @@
       "format": "plain"
      },
      "purpose": "Its value type as JSON text, the list op's item type or reduce's result type."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_secret",
+   "purpose": "Adds a secret to a script: a secret capsule in its steps holding a handle on a value in the operating system's key store, never the value, for call_web_with_secret. A person gives the value in a call's approval, never in a change set. One checked change set made by the agent through the store's apply_change_set; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script that uses it."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "Its title, such as Weather API key."
+    },
+    {
+     "name": "users",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 64
+     },
+     "purpose": "The people who may approve its use, by profile, such as owner."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_call",
+   "purpose": "Adds an outside call to a script, last or before a step: a call_web step (call_web_with_secret with secret) with its inputs as constants; status, reply_headers and reply_body give the answer, and a refusal or failure leaves by its catch exit. One checked change set made by the agent through the store's apply_change_set; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script it changes."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "The step's title."
+    },
+    {
+     "name": "method",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     },
+     "purpose": "The HTTP method."
+    },
+    {
+     "name": "address",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "logic.value_bytes"
+      },
+      "format": "plain"
+     },
+     "purpose": "The http or https address it calls."
+    },
+    {
+     "name": "headers",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "logic.value_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "purpose": "The headers as JSON text, an object of name to value; absent, none."
+    },
+    {
+     "name": "body",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "logic.value_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "purpose": "The body it sends; absent, none."
+    },
+    {
+     "name": "secret",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "A secret in the script (add_secret) whose value a header carries."
+    },
+    {
+     "name": "secret_header",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 8000,
+       "format": "plain"
+      }
+     },
+     "purpose": "With secret: the header that carries it, such as x-api-key."
+    },
+    {
+     "name": "timeout_ms",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "int",
+       "min": 1,
+       "max": 300000,
+       "unit": "ms"
+      }
+     },
+     "purpose": "How long it waits for approval and the answer together, within logic.effect_timeout_ms's range; absent, that setting."
+    },
+    {
+     "name": "before",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The step it goes before; absent, last."
     }
    ],
    "moves_money": false,

@@ -250,7 +250,8 @@ fn a_chain_handed_across_the_boundary_continues_and_a_malformed_one_is_refused()
     assert_eq!(run(given.to_json()), chained(held(script(&expected),&native),&next));
     assert_eq!(next.unwrap().to_json()["runs"], 2);
     let before = snapshot(id);
-    let mut bad = given.to_json(); bad["runs"] = json!(65);
+    // One run past the chain's own limit (logic.chain_length's value, not a fixed number: catalogue 16 moved its default).
+    let mut bad = given.to_json(); bad["runs"] = json!(bad["max_runs"].as_u64().unwrap() + 1);
     let refused = call(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":bad}));
     error(1,&refused); assert_eq!(refused.1["code"],"R_CHAIN");
     let refused = call(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":"64"}));

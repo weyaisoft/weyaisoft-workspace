@@ -223,7 +223,8 @@ APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
 # its own named AGENT + name (agent_addition), so its agent gets the new tool and keeps its own changes to the others; a
 # world that took the package in with the addition already in it has it. Either way the store then holds the addition's
 # text, which no change set removes, so it never comes in twice, even once the agent has changed or deleted it.
-AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.claude.tools.add_input"}
+AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.claude.tools.add_input",
+                   "add_secret": "agent.claude.tools.add_secret", "add_call": "agent.claude.tools.add_call"}
 # REQ-0010 step 4 (ARC-0007 point 1): the world's Platform settings capsule, which holds the world's value of each
 # platform limit. Every new world takes packages/platform/ in as a seed set of its own after packages/agent/, the capsule
 # at the world's top level (no home); a store made before it existed takes it in once at its next start, as an

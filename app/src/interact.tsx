@@ -257,9 +257,11 @@ export function InputRenderer(v: RendererView) {
   }
   // A text or number field's own send button (submit_key), which sends what is typed as Enter does.
   const submit = (kind === 'text' || kind === 'number') && typeof v.inputs.submit_key === 'string' ? v.inputs.submit_key : undefined
-  const field = <input id={id} type={kind === 'date' ? 'date' : 'text'}
+  // REQ-0013: a masked text input (in a dialog, for a secret's value) shows dots and is never spell-checked or remembered.
+  const masked = kind === 'text' && v.inputs.masked === true
+  const field = <input id={id} type={kind === 'date' ? 'date' : masked ? 'password' : 'text'}
       inputMode={kind === 'number' ? bounds(v.inputs).whole ? 'numeric' : 'decimal' : undefined}
-      maxLength={kind === 'text' ? 1024 : undefined} autoComplete="off" spellCheck={kind === 'text'} data-focus-stop=""
+      maxLength={kind === 'text' ? 1024 : undefined} autoComplete={masked ? 'new-password' : 'off'} spellCheck={kind === 'text' && !masked} data-focus-stop=""
       value={draft ?? current} aria-label={titled ? undefined : v.title} aria-invalid={refusal || act.invalid ? true : undefined} disabled={act.disabled}
       aria-describedby={refusal ? `${id}-refusal` : undefined}
       // A pointer opens the calendar, so what changes next is a pick, not typing.

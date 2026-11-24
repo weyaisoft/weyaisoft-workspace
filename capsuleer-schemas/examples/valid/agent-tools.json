@@ -6602,6 +6602,602 @@
     "capsule": "harness.screenshot",
     "host": "steps"
    }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_secret",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_secret.title",
+    "intent": "Add a secret to a script: a handle on a value kept in the operating system's key store.",
+    "description": "Adds a secret capsule to a script's steps, as one checked change made by the agent: it holds a handle on a value kept in the operating system's key store (DPAPI on Windows, the keyring on Linux), never the value, and only an outside call with a secret (add_call with secret) may use it. You never see or give its value: the person types it in the call's approval, which the page sends once to the local handler, never through a change. Inputs: script, the script that uses it; name, its title (such as Weather API key); users, the people who may approve its use, by profile (such as [\"owner\"]). Gives back secret, its id."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "users",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 64
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "harness.add_secret.start",
+     "exit": "next",
+     "to": "harness.add_secret.do"
+    },
+    {
+     "from": "harness.add_secret.do",
+     "exit": "next",
+     "to": "harness.add_secret.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "harness.add_secret",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "harness.add_secret.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_secret",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "harness.add_secret.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_secret",
+      "port": "users"
+     },
+     "to": {
+      "capsule": "harness.add_secret.do",
+      "port": "users"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_secret.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_secret.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "harness.add_secret",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_secret.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_secret.do.title",
+    "intent": "Does the add_secret operation through the change handler.",
+    "description": "Takes the add_secret effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_secret",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "harness.add_secret",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_secret.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_secret.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "harness.add_secret",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_call",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_call.title",
+    "intent": "Add an outside call to a script: a web address called once a person approves it.",
+    "description": "Adds an outside call step to a script, last or before a step, as one checked change made by the agent. When the script runs, the call waits as a request until the person approves what it sends; then it is made outside the page and its outputs status, reply_headers and reply_body give the answer (set_value with from takes one on). A refusal or failed call leaves by the step's catch exit, which order joins to a step (error_code and error_reason say why). With secret (a secret of the same script, add_secret) the header secret_header carries its value, which is never shown. Inputs: script; name, the step's title; method (get, post, put, patch or delete); address, an http or https address; headers, an object of name to value; body; secret; secret_header; timeout_ms, how long it waits for approval and the answer (at most 300000; absent, logic.effect_timeout_ms); before, the step it goes before."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "method",
+     "direction": "in",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     },
+     "required": true
+    },
+    {
+     "name": "address",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "logic.value_bytes"
+      },
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "headers",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "logic.value_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "body",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "logic.value_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "secret",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "secret_header",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 8000,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "timeout_ms",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "int",
+       "min": 1,
+       "max": 300000,
+       "unit": "ms"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "before",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "harness.add_call.start",
+     "exit": "next",
+     "to": "harness.add_call.do"
+    },
+    {
+     "from": "harness.add_call.do",
+     "exit": "next",
+     "to": "harness.add_call.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "method"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "method"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "address"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "address"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "headers"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "headers"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "body"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "body"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "secret"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "secret"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "secret_header"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "secret_header"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "timeout_ms"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "timeout_ms"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_call",
+      "port": "before"
+     },
+     "to": {
+      "capsule": "harness.add_call.do",
+      "port": "before"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_call.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_call.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "harness.add_call",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_call.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_call.do.title",
+    "intent": "Does the add_call operation through the change handler.",
+    "description": "Takes the add_call effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_call",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "harness.add_call",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_call.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_call.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "harness.add_call",
+    "host": "steps"
+   }
   }
  ],
  "text": {
@@ -6713,6 +7309,14 @@
   "capsule.harness.screenshot.start.title": "screenshot start",
   "capsule.harness.screenshot.do.title": "screenshot do",
   "capsule.harness.screenshot.result.title": "screenshot result",
-  "capsule.harness.screenshot.end.title": "screenshot end"
+  "capsule.harness.screenshot.end.title": "screenshot end",
+  "capsule.harness.add_secret.title": "add output",
+  "capsule.harness.add_call.title": "add output",
+  "capsule.harness.add_secret.start.title": "add output start",
+  "capsule.harness.add_call.start.title": "add output start",
+  "capsule.harness.add_secret.do.title": "add output do",
+  "capsule.harness.add_call.do.title": "add output do",
+  "capsule.harness.add_secret.end.title": "add output end",
+  "capsule.harness.add_call.end.title": "add output end"
  }
 }

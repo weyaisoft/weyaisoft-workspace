@@ -1,0 +1,815 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "unapproved",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.title",
+    "intent": "Asks the weather service for today's forecast when called.",
+    "description": "Calls the weather service with its API key in a header once a person approves it, keeps the answer, and keeps why when it is refused or fails."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "flow": [
+    {
+     "from": "unapproved.ask.start",
+     "exit": "next",
+     "to": "unapproved.ask.call"
+    },
+    {
+     "from": "unapproved.ask.call",
+     "exit": "next",
+     "to": "unapproved.ask.keep"
+    },
+    {
+     "from": "unapproved.ask.keep",
+     "exit": "next",
+     "to": "unapproved.ask.end"
+    },
+    {
+     "from": "unapproved.ask.call",
+     "exit": "catch",
+     "to": "unapproved.ask.oops"
+    },
+    {
+     "from": "unapproved.ask.oops",
+     "exit": "next",
+     "to": "unapproved.ask.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "unapproved.ask.method",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "unapproved.ask.call",
+      "port": "method"
+     }
+    },
+    {
+     "from": {
+      "capsule": "unapproved.ask.address",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "unapproved.ask.call",
+      "port": "address"
+     }
+    },
+    {
+     "from": {
+      "capsule": "unapproved.ask.headers",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "unapproved.ask.call",
+      "port": "headers"
+     }
+    },
+    {
+     "from": {
+      "capsule": "unapproved.ask.body",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "unapproved.ask.call",
+      "port": "body"
+     }
+    },
+    {
+     "from": {
+      "capsule": "unapproved.ask.secret_header",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "unapproved.ask.call",
+      "port": "secret_header"
+     }
+    },
+    {
+     "from": {
+      "capsule": "unapproved.ask.key",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "unapproved.ask.call",
+      "port": "secret"
+     }
+    },
+    {
+     "from": {
+      "capsule": "unapproved.ask.call",
+      "port": "reply_body"
+     },
+     "to": {
+      "capsule": "unapproved.ask.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "unapproved.ask.call",
+      "port": "error_reason"
+     },
+     "to": {
+      "capsule": "unapproved.ask.oops",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.start.title",
+    "intent": "Starts the forecast call when another script calls it.",
+    "description": "The script's call trigger; it leads to the call."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.key",
+   "type": {
+    "id": "secret",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.key.title",
+    "intent": "Holds the handle on the weather service's API key.",
+    "description": "A secret capsule: the key stays in the operating system's key store under its handle, and only an outside call with a secret may consume it."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "secret",
+     "value_type": {
+      "kind": "secret",
+      "purpose": "web_credential"
+     },
+     "handle": "weather-service-api-key",
+     "users": [
+      {
+       "kind": "person",
+       "id": "owner"
+      }
+     ],
+     "effects": [
+      "call_web_with_secret"
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.call",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.call.title",
+    "intent": "Calls the weather service with the key in its header.",
+    "description": "An effect step taking call_web_with_secret; it waits for approval and gives the answer's status, headers and body."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "call_web_with_secret",
+     "moves_money": false,
+     "needs_approval": false,
+     "timeout_ms": 300000
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.method",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.method.title",
+    "intent": "Holds the call's fixed method.",
+    "description": "A constant wired into the call step's method port."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     },
+     "value": "get"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.address",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.address.title",
+    "intent": "Holds the call's fixed address.",
+    "description": "A constant wired into the call step's address port."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "https://weather.example/today"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.headers",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.headers.title",
+    "intent": "Holds the call's fixed headers.",
+    "description": "A constant wired into the call step's headers port."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     },
+     "value": [
+      {
+       "name": "accept",
+       "value": "text/plain"
+      }
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.body",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.body.title",
+    "intent": "Holds the call's fixed body.",
+    "description": "A constant wired into the call step's body port."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "value": null
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.secret_header",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.secret_header.title",
+    "intent": "Holds the call's fixed secret_header.",
+    "description": "A constant wired into the call step's secret_header port."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "x-api-key"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.keep.title",
+    "intent": "Keeps the forecast the service gave.",
+    "description": "Sets the forecast variable to the answer's body."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "unapproved.forecast"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.oops",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.oops.title",
+    "intent": "Keeps why the call didn't happen.",
+    "description": "Sets the problem variable to the reason a refusal or failure gave."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "unapproved.problem"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.ask.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.ask.end.title",
+    "intent": "Ends the forecast call.",
+    "description": "The script's return step; it has no outputs."
+   },
+   "home": {
+    "capsule": "unapproved.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.forecast",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.forecast.title",
+    "intent": "Holds today's forecast.",
+    "description": "The answer's body the last call gave."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "",
+     "lifetime": "session",
+     "audience": "shared"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unapproved.problem",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unapproved"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unapproved"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.unapproved.problem.title",
+    "intent": "Holds why the last call didn't happen.",
+    "description": "A refusal's or failure's reason."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "",
+     "lifetime": "session",
+     "audience": "shared"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.unapproved.ask.title": "Ask",
+  "capsule.unapproved.ask.start.title": "Start",
+  "capsule.unapproved.ask.key.title": "Key",
+  "capsule.unapproved.ask.call.title": "Call",
+  "capsule.unapproved.ask.method.title": "Method",
+  "capsule.unapproved.ask.address.title": "Address",
+  "capsule.unapproved.ask.headers.title": "Headers",
+  "capsule.unapproved.ask.body.title": "Body",
+  "capsule.unapproved.ask.secret_header.title": "Secret header",
+  "capsule.unapproved.ask.keep.title": "Keep",
+  "capsule.unapproved.ask.oops.title": "Oops",
+  "capsule.unapproved.ask.end.title": "End",
+  "capsule.unapproved.forecast.title": "Forecast",
+  "capsule.unapproved.problem.title": "Problem"
+ }
+}

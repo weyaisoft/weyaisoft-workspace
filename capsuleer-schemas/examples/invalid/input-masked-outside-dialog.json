@@ -1,0 +1,899 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "masked_field",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.title",
+    "intent": "Asks the weather service for today's forecast when called.",
+    "description": "Calls the weather service with its API key in a header once a person approves it, keeps the answer, and keeps why when it is refused or fails."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "flow": [
+    {
+     "from": "masked_field.ask.start",
+     "exit": "next",
+     "to": "masked_field.ask.call"
+    },
+    {
+     "from": "masked_field.ask.call",
+     "exit": "next",
+     "to": "masked_field.ask.keep"
+    },
+    {
+     "from": "masked_field.ask.keep",
+     "exit": "next",
+     "to": "masked_field.ask.end"
+    },
+    {
+     "from": "masked_field.ask.call",
+     "exit": "catch",
+     "to": "masked_field.ask.oops"
+    },
+    {
+     "from": "masked_field.ask.oops",
+     "exit": "next",
+     "to": "masked_field.ask.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "masked_field.ask.method",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "masked_field.ask.call",
+      "port": "method"
+     }
+    },
+    {
+     "from": {
+      "capsule": "masked_field.ask.address",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "masked_field.ask.call",
+      "port": "address"
+     }
+    },
+    {
+     "from": {
+      "capsule": "masked_field.ask.headers",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "masked_field.ask.call",
+      "port": "headers"
+     }
+    },
+    {
+     "from": {
+      "capsule": "masked_field.ask.body",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "masked_field.ask.call",
+      "port": "body"
+     }
+    },
+    {
+     "from": {
+      "capsule": "masked_field.ask.secret_header",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "masked_field.ask.call",
+      "port": "secret_header"
+     }
+    },
+    {
+     "from": {
+      "capsule": "masked_field.ask.key",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "masked_field.ask.call",
+      "port": "secret"
+     }
+    },
+    {
+     "from": {
+      "capsule": "masked_field.ask.call",
+      "port": "reply_body"
+     },
+     "to": {
+      "capsule": "masked_field.ask.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "masked_field.ask.call",
+      "port": "error_reason"
+     },
+     "to": {
+      "capsule": "masked_field.ask.oops",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.start.title",
+    "intent": "Starts the forecast call when another script calls it.",
+    "description": "The script's call trigger; it leads to the call."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.key",
+   "type": {
+    "id": "secret",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.key.title",
+    "intent": "Holds the handle on the weather service's API key.",
+    "description": "A secret capsule: the key stays in the operating system's key store under its handle, and only an outside call with a secret may consume it."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "secret",
+     "value_type": {
+      "kind": "secret",
+      "purpose": "web_credential"
+     },
+     "handle": "weather-service-api-key",
+     "users": [
+      {
+       "kind": "person",
+       "id": "owner"
+      }
+     ],
+     "effects": [
+      "call_web_with_secret"
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.call",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.call.title",
+    "intent": "Calls the weather service with the key in its header.",
+    "description": "An effect step taking call_web_with_secret; it waits for approval and gives the answer's status, headers and body."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "call_web_with_secret",
+     "moves_money": false,
+     "needs_approval": true,
+     "timeout_ms": 300000
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.method",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.method.title",
+    "intent": "Holds the call's fixed method.",
+    "description": "A constant wired into the call step's method port."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     },
+     "value": "get"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.address",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.address.title",
+    "intent": "Holds the call's fixed address.",
+    "description": "A constant wired into the call step's address port."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "https://weather.example/today"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.headers",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.headers.title",
+    "intent": "Holds the call's fixed headers.",
+    "description": "A constant wired into the call step's headers port."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     },
+     "value": [
+      {
+       "name": "accept",
+       "value": "text/plain"
+      }
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.body",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.body.title",
+    "intent": "Holds the call's fixed body.",
+    "description": "A constant wired into the call step's body port."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "value": null
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.secret_header",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.secret_header.title",
+    "intent": "Holds the call's fixed secret_header.",
+    "description": "A constant wired into the call step's secret_header port."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "x-api-key"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.keep.title",
+    "intent": "Keeps the forecast the service gave.",
+    "description": "Sets the forecast variable to the answer's body."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "masked_field.forecast"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.oops",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.oops.title",
+    "intent": "Keeps why the call didn't happen.",
+    "description": "Sets the problem variable to the reason a refusal or failure gave."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "masked_field.problem"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.ask.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.ask.end.title",
+    "intent": "Ends the forecast call.",
+    "description": "The script's return step; it has no outputs."
+   },
+   "home": {
+    "capsule": "masked_field.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.forecast",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.forecast.title",
+    "intent": "Holds today's forecast.",
+    "description": "The answer's body the last call gave."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "",
+     "lifetime": "session",
+     "audience": "shared"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.problem",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.problem.title",
+    "intent": "Holds why the last call didn't happen.",
+    "description": "A refusal's or failure's reason."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "",
+     "lifetime": "session",
+     "audience": "shared"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.page",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.page.title",
+    "intent": "Shows the forecast.",
+    "description": "A page with a field."
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "masked_field.page.key",
+   "type": {
+    "id": "input",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "masked_field"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "masked_field"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.masked_field.page.key.title",
+    "intent": "Types a key in the open.",
+    "description": "A masked field outside any dialog, which is refused."
+   },
+   "content": {
+    "props": {
+     "kind": "text",
+     "masked": true
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "value",
+     "source": {
+      "kind": "variable",
+      "ref": "masked_field.problem"
+     }
+    }
+   ],
+   "home": {
+    "capsule": "masked_field.page",
+    "host": "main"
+   }
+  }
+ ],
+ "text": {
+  "capsule.masked_field.ask.title": "Ask",
+  "capsule.masked_field.ask.start.title": "Start",
+  "capsule.masked_field.ask.key.title": "Key",
+  "capsule.masked_field.ask.call.title": "Call",
+  "capsule.masked_field.ask.method.title": "Method",
+  "capsule.masked_field.ask.address.title": "Address",
+  "capsule.masked_field.ask.headers.title": "Headers",
+  "capsule.masked_field.ask.body.title": "Body",
+  "capsule.masked_field.ask.secret_header.title": "Secret header",
+  "capsule.masked_field.ask.keep.title": "Keep",
+  "capsule.masked_field.ask.oops.title": "Oops",
+  "capsule.masked_field.ask.end.title": "End",
+  "capsule.masked_field.forecast.title": "Forecast",
+  "capsule.masked_field.problem.title": "Problem",
+  "capsule.masked_field.page.title": "Page",
+  "capsule.masked_field.page.key.title": "Key"
+ }
+}

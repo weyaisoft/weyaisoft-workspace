@@ -1169,3 +1169,35 @@ failures:
     status: closed
     fix: 'PR 1026: the tally''s count is drawn in a [data-filled] element and a row''s top value is its number in [data-filled] beside its unit in [data-word], as the content renderers mark a filled value and a word (issues 588 and 596); the screen check gives a frame capsule the cas.limit.tally.* words and a setting field the cas.limit.* words it draws'
     test: {file: app/src/platform-limits.test.tsx, name: 'every limit the catalogue lists is one setting field bound to platform.settings, drawn under its catalogue section'}
+  - id: FAIL-0147
+    date: '2026-11-23'
+    kind: schema_gap
+    what_failed: 'REQ-0013: core had no effect action that calls a web address, and no way for an action to say which step outputs its handler gives back, so a script could neither make an outside call nor use its answer.'
+    concerns: {schema: capsuleer-schemas/schemas/core.schema.json}
+    status: closed
+    fix: 'PR 1031: core 37 adds call_web and call_web_with_secret on the request handler, the call_failed error and EffectAction.answers, the step outputs an answering handler gives back'
+    examples: [capsuleer-schemas/examples/valid/outside-call.json, capsuleer-schemas/examples/invalid/outside-call-unapproved.json, capsuleer-schemas/examples/invalid/outside-call-secret-as-text.json]
+  - id: FAIL-0148
+    date: '2026-11-23'
+    kind: platform_code
+    what_failed: 'REQ-0013: a live run could not wait at an effect step for its handler''s answer: an effect''s outputs came only from a recorded completion, so a step whose outputs come from outside the page had no way to receive them, and a failure could not come back as an error the step''s catch exit takes.'
+    concerns: {code: crates/capsule-runtime/src/live.rs}
+    status: closed
+    fix: 'PR 1031: a live run waits at an effect whose action has answers until live_complete gives the answer, checked against the step''s outputs, or a failure naming a core error, which fails the step'
+    test: {file: crates/capsule-runtime/tests/outside_calls.rs, name: a_live_run_waits_at_an_outside_call_and_goes_on_with_its_answer}
+  - id: FAIL-0149
+    date: '2026-11-23'
+    kind: platform_code
+    what_failed: 'REQ-0013: the store could keep a run''s effect request only with port values of a few kinds, so an outside call''s choice, optional and list ports and its secret handle were refused, and a secret''s value had nowhere to live outside the store.'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: 'PR 1031: run requests take choice, optional, list and secret handle values (a handle naming a secret capsule, never a value); the local handler keeps the value in the operating system''s key store'
+    test: {file: crates/capsule-store/tests/effect_requests.rs, name: a_runs_outside_call_waits_for_approval_with_a_secret_only_as_its_handle}
+  - id: FAIL-0150
+    date: '2026-11-23'
+    kind: platform_code
+    what_failed: 'REQ-0013: the agent tool had no operation to add a secret capsule or an outside call step to a script, so the agent could not build a script that calls a web address.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 1031: add_secret and add_call, capsules in packages/agent''s Tools group, reaching existing stores through AGENT_ADDITIONS'
+    test: {file: app/convex/outside-calls.test.ts, name: 'an approved call sends the secret in its header, its answer goes back to the script, and the value shows nowhere'}

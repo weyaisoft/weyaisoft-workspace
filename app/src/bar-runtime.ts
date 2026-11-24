@@ -66,6 +66,8 @@ export interface BarRuntime {
   runsFor?(id: string): LiveRunInfo[]
   droppedFor?(id: string): number
   cancelRun?(run: number): void
+  // REQ-0013: the answer or failure of the effect a waiting live run waits at (src/web-effects.tsx); why it was refused.
+  complete?(run: number, step: string, outputs: Record<string, unknown>): string | undefined
   popOut(id: string): string | undefined
   floating(id: string): boolean
   hasPopOut(id: string): boolean
@@ -84,10 +86,11 @@ export interface BarRuntime {
   // Hands effects to everyone onEffect has given them to, as a run of the capsule's machine does: how a command's effect
   // runs once the person approves it (goal 25c).
   // request names the effect request the person approved, when the effect is one (goal 28e's file save runs on it).
-  hand?(effects: Effect[], capsule: string, files?: Record<string, string>, request?: number): void
+  hand?(effects: Effect[], capsule: string, files?: Record<string, string>, request?: number, run?: number): void
 }
-// files: the content the run's csv_write made, by hash (goal 28e); request: the approved request it carries out.
-export type HandedEffect = Effect & { capsule: string; files?: Record<string, string>; request?: number }
+// files: the content the run's csv_write made, by hash (goal 28e); request: the approved request it carries out; run: the
+// live run that handed it over, which waits at an effect that gives an answer (REQ-0013).
+export type HandedEffect = Effect & { capsule: string; files?: Record<string, string>; request?: number; run?: number }
 
 // One session per loaded image. React requests redraws; state comes from the capsule's runtime instance.
 // Stored settings affect bindings; the runtime still opens the unmodified compiled image (ticket 1596).
@@ -109,9 +112,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   const lasting = useRef<LastingHost | undefined>(undefined)
   const [version, redraw] = useState(0)
   const takers = useRef(new Set<(effect: HandedEffect) => void>())
-  const hand = useCallback((effects: Effect[], capsule: string, files?: Record<string, string>, request?: number) => {
+  const hand = useCallback((effects: Effect[], capsule: string, files?: Record<string, string>, request?: number, run?: number) => {
     for (const effect of effects) for (const take of [...takers.current])
-      take({ ...effect, capsule, ...files && { files }, ...request !== undefined && { request } })
+      take({ ...effect, capsule, ...files && { files }, ...request !== undefined && { request }, ...run !== undefined && { run } })
   }, [])
   const onEffect = useCallback((take: (effect: HandedEffect) => void) => {
     takers.current.add(take)
@@ -161,7 +164,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
         opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(),
-          { clocks: clocks.current, lasting: lasting.current, effects: hand, woke: () => redraw(previous => previous + 1), app })
+          { clocks: clocks.current, lasting: lasting.current, effects: (effects, capsule, files, run) => hand(effects, capsule, files, undefined, run),
+            woke: () => redraw(previous => previous + 1), app })
         // The new session wakes script timers from now on; the one it replaces stops (goal 28d).
         installed.current?.rest()
         installed.current = opened; opening.current = { compiled, locale, inputs, app }; setLoaded({ machines: opened }); opened = undefined
@@ -249,6 +253,11 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     runsFor: id => machines?.runs(id) ?? [],
     droppedFor: id => machines?.dropped(id) ?? 0,
     cancelRun: id => run(current => current.cancel(id)),
+    complete(id, step, outputs) {
+      const current = installed.current ?? machines
+      if (!current) return said('cas.logic.not_open')
+      try { return current.complete(id, step, outputs) } finally { redraw(previous => previous + 1) }
+    },
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),
