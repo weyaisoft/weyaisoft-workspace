@@ -62,5 +62,9 @@ What it does, at Claude Code's hook moments:
   to be edited where no recorded link exists, and the earlier items a newly filed one may be the same as. Every result
   is marked as a guess, never an answer or a link.
 
+The hooks `sieve install` writes run the package's launcher, `launch.js` (also the `sieve-hook` command), which runs
+`dist/hook.js`. Where Sieve is built from source, `npm run build` seals each finished build (`launch.js --seal`) and
+the launcher runs the last sealed one, so a hook that starts during a build never loads half of it.
+
 Configuration is in three layers (the core's files in `config/`, the user's `~/.sieve/config/`, the repository's
 `.sieve/config/`), with a switched-on extension's settings and rules as a layer after the core's. Models are called only through a cliproxy on the same machine, never with a provider API key.
