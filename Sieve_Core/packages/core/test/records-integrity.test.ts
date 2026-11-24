@@ -431,6 +431,49 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     expect(again.text).toContain("0 changes taken off");
   });
 
+  it("old records: a merge recorded with no files (git showed it none) gets the change that resolved it", async () => {
+    // As live (2026-11-24, e508b678): the conflict resolved with file edits, then `git commit`; the old record listed
+    // no files and carried nothing, so the edits looked committed outside a recorded commit.
+    await workThere("2");
+    put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");
+    gitIn(fx.project, "commit", "-qam", "main adds five");
+    try {
+      gitIn(tree, "merge", "-q", "main");
+    } catch {
+      // the conflict, outside any call
+    }
+    await call(fx, "Edit", "r1", { file_path: join(other, "src", "a.ts"), old_string: "<<<", new_string: "7" }, () => put(other, "src/a.ts", "export function a(n: number): number {\n  return n + 7;\n}\n"));
+    await call(fx, "Bash", "c2", { command: `cd ${w()} && git add -A && git commit -q -m "merge main (${reason})"` }, () => {
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-q", "-m", `merge main (${reason})`);
+    });
+    const merge = headOf(tree);
+    expect(carried(merge)).toEqual(["r1"]);
+    // As the old code wrote it.
+    const file = join(fx.root, "links.jsonl");
+    const old = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => {
+        const link = JSON.parse(l) as Record<string, unknown>;
+        return JSON.stringify(link.commit === merge ? { at: link.at, session: link.session, commit: merge, subject: link.subject, files: [], items: [], changes: [] } : link);
+      });
+    // ... and, as live, the commit the merge brought in (made in the main checkout) recorded as carrying the change.
+    const brought = gitIn(tree, "rev-parse", `${merge}^2`).trim();
+    old.push(JSON.stringify({ at: new Date().toISOString(), session: "A", commit: brought, subject: "main adds five", files: ["src/a.ts"], items: [], changes: ["r1"] }));
+    writeFileSync(file, `${old.join("\n")}\n`);
+    expect(carried(merge)).toEqual([]);
+    const got = await repair();
+    expect(got.text).toContain("1 change taken off");
+    expect(got.text).toContain("1 change added to merge commits' records");
+    expect(carried(brought)).toEqual([]);
+    expect(carried(merge)).toEqual(["r1"]);
+    expect(changeOf(fx, "r1")?.for?.items.map((i) => i.id)).toEqual([reason]);
+    expect(check([merge])).toMatchObject({ clean: true });
+    expect(sessionProblems()).not.toMatch(/\br1\b/);
+    expect((await repair()).text).toContain("0 changes added");
+  });
+
   it("a worktree removed with its folder left behind isn't read as the main checkout: its commits keep their changes", async () => {
     // As live (2026-11-24): removed worktrees' folders stayed inside the main checkout, where git reads the main
     // checkout's reflog, which never shows the worktree's commits; the first repair took 1,116 changes off them.

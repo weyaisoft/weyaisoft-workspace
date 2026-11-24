@@ -489,6 +489,21 @@ export function plainMerge(dir: string, sha: string): boolean {
   }
 }
 
+/**
+ * A commit's files, relative to the project's folder; a merge's, those it changed against its first parent (git shows
+ * a merge none by default; the option is git 2.31's, and an older git falls back to that).
+ */
+function commitFiles(dir: string, commit: string): string[] {
+  const names = ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative"];
+  let listed: string;
+  try {
+    listed = run(dir, [...names, "--diff-merges=first-parent", commit]);
+  } catch {
+    listed = run(dir, [...names, commit]);
+  }
+  return listed.split("\0").filter(Boolean);
+}
+
 /** A move that made work in the checkout: a commit made there, other than a plain merge of commits made elsewhere. */
 const madeHere = (dir: string, m: Pick<Move, "sha" | "what">) => MADE_HERE.test(m.what) && !plainMerge(dir, m.sha);
 
@@ -559,10 +574,12 @@ interface Repair {
   how: string;
   pull?: { from: string; to: string };
   commit?: string;
+  /** The change is added to the commit's record (a merge recorded with no files), not taken off it. */
+  add?: boolean;
   withdraw?: boolean;
 }
 const REPAIRS = "repairs.jsonl";
-const repairKey = (r: Pick<Repair, "commit" | "change">) => (r.commit ? `off\0${r.commit}\0${r.change}` : `pull\0${r.change}`);
+const repairKey = (r: Pick<Repair, "commit" | "change" | "add">) => (r.commit ? `${r.add ? "add" : "off"}\0${r.commit}\0${r.change}` : `pull\0${r.change}`);
 
 /** The repairs in force: each one as last written, less those withdrawn since. */
 function activeRepairs(root: string): Map<string, Repair> {
@@ -584,12 +601,12 @@ function activeRepairs(root: string): Map<string, Repair> {
  * Each run works from the records as written and writes what differs from the repairs in force: new ones, and
  * withdrawals of earlier ones it no longer finds. Kept in repairs.jsonl, read by readChanges and readLinks.
  */
-export function repairPulls(root: string, project: string, now = new Date().toISOString()): { pulls: number; dropped: number; withdrawn: number } {
+export function repairPulls(root: string, project: string, now = new Date().toISOString()): { pulls: number; dropped: number; added: number; withdrawn: number } {
   let sessions: string[] = [];
   try {
     sessions = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   } catch {
-    return { pulls: 0, dropped: 0, withdrawn: 0 };
+    return { pulls: 0, dropped: 0, added: 0, withdrawn: 0 };
   }
   const changes = sessions.flatMap((s) => sessionChanges(join(root, s), s));
   const byId = new Map(changes.map((c) => [c.id, c]));
@@ -639,14 +656,44 @@ export function repairPulls(root: string, project: string, now = new Date().toIS
       wanted.set(repairKey(r), r);
     }
   }
+  // A merge recorded with no files (git showed a merge none until 2026-11-24): the session's changes it carries are
+  // those made in the checkout whose reflog shows the merge committed there, since the work committed there before it,
+  // touching its files (against its first parent), and carried by no other record.
+  const rawLinks = jsonLines<CommitLink>(join(root, "links.jsonl"));
+  // Carried by a record after this run's drops: the old code also linked the commits a merge brought in, which took the
+  // merge's own changes (live, 2026-11-24: c5ab08b2, brought in by e508b678, carried its conflict's resolution).
+  const carried = new Set(rawLinks.flatMap((l) => l.changes.filter((id) => !wanted.has(repairKey({ commit: l.commit, change: id })))));
+  for (const l of rawLinks) {
+    if (l.files.length || l.changes.length) continue;
+    let files: string[] = [];
+    try {
+      if (run(project, ["show", "-s", "--format=%P", l.commit]).trim().split(/\s+/).length === 2) files = commitFiles(project, l.commit);
+    } catch {
+      continue; // the commit isn't here
+    }
+    if (!files.length) continue;
+    const set = new Set(files);
+    for (const c of changes) {
+      if (c.session !== l.session || pulls.has(c.id) || carried.has(c.id) || c.note || !c.files?.length || c.at > l.at) continue;
+      if (!c.files.some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from)))) continue;
+      const dir = placeOf(c);
+      const moves = dir ? logOf(dir) : null;
+      const at = moves?.findIndex((m) => m.sha === l.commit && madeHere(dir as string, m)) ?? -1;
+      if (!moves || at < 0) continue;
+      const before = moves.slice(at + 1).find((m) => madeHere(dir as string, m));
+      if (before && Math.floor(Date.parse(c.at) / 1000) < before.time) continue;
+      const r: Repair = { at: now, commit: l.commit, change: c.id, add: true, how: "added to the commit's record: the merge's own change, which its record (no files) missed" };
+      wanted.set(repairKey(r), r);
+    }
+  }
   const active = activeRepairs(root);
   const lines: Repair[] = [...wanted].filter(([k]) => !active.has(k)).map(([, r]) => r);
-  const withdrawn = [...active].filter(([k]) => !wanted.has(k)).map(([, r]) => ({ at: now, change: r.change, ...(r.commit ? { commit: r.commit } : {}), how: "withdrawn: a later run no longer finds it", withdraw: true }));
+  const withdrawn = [...active].filter(([k]) => !wanted.has(k)).map(([, r]) => ({ at: now, change: r.change, ...(r.commit ? { commit: r.commit } : {}), ...(r.add ? { add: true } : {}), how: "withdrawn: a later run no longer finds it", withdraw: true }));
   if (lines.length || withdrawn.length) {
     mkdirSync(root, { recursive: true });
     appendFileSync(join(root, REPAIRS), [...lines, ...withdrawn].map((l) => `${JSON.stringify(l)}\n`).join(""));
   }
-  return { pulls: lines.filter((r) => r.pull).length, dropped: lines.filter((r) => r.commit).length, withdrawn: withdrawn.length };
+  return { pulls: lines.filter((r) => r.pull).length, dropped: lines.filter((r) => r.commit && !r.add).length, added: lines.filter((r) => r.add).length, withdrawn: withdrawn.length };
 }
 
 function append(path: string, line: object): void {
@@ -1243,16 +1290,7 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
     a.kind === "commitment" || b.kind === "commitment" ? a.id === b.id : a.readback_at === b.readback_at && a.number === b.number;
   const verdict = call ? load<Record<string, CommitCheck>>(join(folder, CHECKS), {})[call] : undefined;
   for (const commit of shas) {
-    // A merge's files are those it changed against its first parent (git shows a merge none by default; the option
-    // is git 2.31's, and an older git falls back to that).
-    const names = ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative"];
-    let listed: string;
-    try {
-      listed = run(project, [...names, "--diff-merges=first-parent", commit]);
-    } catch {
-      listed = run(project, [...names, commit]);
-    }
-    const committed = listed.split("\0").filter(Boolean);
+    const committed = commitFiles(project, commit);
     const set = new Set(committed);
     const picked = mine.filter((c) => !done.has(c.id) && (c.files ?? []).some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from))));
     if (needCarry && !picked.length) continue;
@@ -1451,11 +1489,20 @@ export { samePlace };
 /** Every commit linked to its changes' items, oldest first. */
 export function readLinks(root: string): CommitLink[] {
   const links = jsonLines<CommitLink>(join(root, "links.jsonl"));
-  // Changes taken off a commit's record by repairPulls.
-  const off = new Set([...activeRepairs(root).values()].flatMap((r) => (r.commit ? [`${r.commit}\0${r.change}`] : [])));
-  if (!off.size) return links;
+  // Changes taken off a commit's record by repairPulls, or added to a merge's record that missed them.
+  const repairs = [...activeRepairs(root).values()].filter((r) => r.commit);
+  if (!repairs.length) return links;
+  const off = new Set(repairs.flatMap((r) => (r.add ? [] : [`${r.commit}\0${r.change}`])));
+  const added = new Map<string, string[]>();
+  for (const r of repairs) if (r.add) added.set(r.commit as string, [...(added.get(r.commit as string) ?? []), r.change]);
   const kept = (commit: string) => (id: string) => !off.has(`${commit}\0${id}`);
-  return links.map((l) => ({ ...l, changes: l.changes.filter(kept(l.commit)), ...(l.tied ? { tied: l.tied.filter((t) => kept(l.commit)(t.change)) } : {}) }));
+  const seen = new Set<string>();
+  return links.map((l) => {
+    // The added changes go on the commit's first record.
+    const more = seen.has(l.commit) ? [] : (added.get(l.commit) ?? []).filter((id) => !l.changes.includes(id));
+    seen.add(l.commit);
+    return { ...l, changes: [...l.changes.filter(kept(l.commit)), ...more], ...(l.tied ? { tied: l.tied.filter((t) => kept(l.commit)(t.change)) } : {}) };
+  });
 }
 
 /**
