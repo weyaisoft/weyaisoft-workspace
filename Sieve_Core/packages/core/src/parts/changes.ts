@@ -752,7 +752,15 @@ export function repairPulls(root: string, project: string, now = new Date().toIS
   }
   const active = activeRepairs(root);
   const lines: Repair[] = [...wanted].filter(([k]) => !active.has(k)).map(([, r]) => r);
-  const withdrawn = [...active].filter(([k]) => !wanted.has(k)).map(([, r]) => ({ at: now, change: r.change, ...(r.commit ? { commit: r.commit } : {}), ...(r.add ? { add: true } : {}), how: "withdrawn: a later run no longer finds it", withdraw: true }));
+  // A repair is withdrawn only when this run could look again and didn't find it: one whose change was made in a
+  // checkout whose reflog can't be read any more (a worktree since removed) stays, since nothing now says it was wrong
+  // (found 2026-11-24 on a copy of this repo's records: 18 repairs made while their worktrees existed were withdrawn).
+  const readable = (id: string) => {
+    const c = byId.get(id);
+    const dir = c ? placeOf(c) : null;
+    return !!dir && !!logOf(dir);
+  };
+  const withdrawn = [...active].filter(([k, r]) => !wanted.has(k) && readable(r.change)).map(([, r]) => ({ at: now, change: r.change, ...(r.commit ? { commit: r.commit } : {}), ...(r.add ? { add: true } : {}), how: "withdrawn: a later run no longer finds it", withdraw: true }));
   if (lines.length || withdrawn.length) {
     mkdirSync(root, { recursive: true });
     appendFileSync(join(root, REPAIRS), [...lines, ...withdrawn].map((l) => `${JSON.stringify(l)}\n`).join(""));
