@@ -286,6 +286,9 @@ export function requestedEffect(request: EffectRequest): Effect | undefined {
     needs_approval: effect.needs_approval, compensation_of: null,
     ports: Object.fromEntries(Object.entries(request.ports).map(([port, value]) => [port, { state: 'known', value }])) }
 }
+// REQ-0013: an outside call a run waits on (an effect whose answer goes back to the run) is approved or denied only in its
+// cas.web_call dialog, which gives the run its answer; the list shows its state alone.
+const answering = (request: EffectRequest) => core.effects.some(e => e.id === request.effect && 'answers' in e)
 // BRN-0135: a command's focus, carried out by the navigate handler as open_capsule is (src/effect-handlers.tsx).
 export function focusEffect(capsule: string): Effect | undefined {
   const effect = core.effects.find(e => e.id === 'open_capsule')
@@ -651,7 +654,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
           return <li key={request.id} id={`${id}-request-${request.id}`} tabIndex={-1} className="command-request" data-request-state={request.state}>
             <span className="command-request-effect">{named(request)}</span>{' '}
             <span className="command-request-state">{fill(said(view.word, STATE_WORDS[request.state]), { reason: request.reason })}</span>
-            {request.state === 'awaiting' && <>{' '}
+            {request.state === 'awaiting' && !answering(request) && <>{' '}
               <button type="button" className="reset-link" data-focus-stop="" disabled={settling === request.id}
                 onClick={() => void approve(request)}>{said(view.word, WORDS.approve)}</button>{' '}
               <button type="button" className="reset-link" data-focus-stop="" disabled={settling === request.id}

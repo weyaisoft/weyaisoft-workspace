@@ -141,6 +141,13 @@ test('an effect request reply that is malformed, or another profile\'s, is refus
   // Goal 28e: a run's file save has no change set, so revision 0, and a file handle for its port.
   const file = { name: 'expenses.csv', type: 'text/csv', size: 3, hash: 'a'.repeat(64) }
   expect((await read([{ ...row, revision: 0, effect: 'save_file', ports: JSON.stringify({ file }) }]))[0]).toMatchObject({ revision: 0, ports: { file } })
+  // REQ-0013: a run's outside call has no change set either, and keeps the run's port values: a list of headers, an absent
+  // body as null, the secret by its handle. A command's request can't carry a list or a null.
+  const call = { method: 'post', address: 'https://weather.example/today', headers: [{ name: 'accept', value: 'text/plain' }], body: null,
+    secret: { secret: { capsule: 'weather.ask.key', revision: 1 } }, secret_header: 'x-api-key' }
+  expect((await read([{ ...row, revision: 0, effect: 'call_web_with_secret', ports: JSON.stringify(call) }]))[0]).toMatchObject({ revision: 0, ports: call })
+  for (const bad of [{ ...row, ports: '{"to":["owner"]}' }, { ...row, ports: '{"to":null}' }])
+    await expect(read([bad])).rejects.toThrow('A store effect request is malformed.')
   const { reason: _, ...unreasoned } = row
   // Only a files-handler effect the store keeps as a request (one with a request lifetime) is a run's: any other request
   // at revision 0 would offer no rollback, so it is refused, as is open_file, which is never a request.

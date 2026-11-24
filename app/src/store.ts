@@ -791,15 +791,17 @@ export async function saveCommand(address: StoreAddress, base: number, text: str
 // revision is the world revision the command's change set made.
 export const REQUEST_STATES = ['awaiting', 'done', 'failed', 'refused', 'expired'] as const
 export interface EffectRequest {
-  id: number; revision: number; effect: string; ports: Record<string, string | Record<string, unknown>>; state: typeof REQUEST_STATES[number]
+  id: number; revision: number; effect: string; ports: Record<string, string | Record<string, unknown> | unknown[] | null>; state: typeof REQUEST_STATES[number]
   made_ms: number; expires_ms: number; ended_ms: number; reason: string
 }
 // EffectRequest in crates/capsule-store/src/lib.rs: id, profile, revision, effect, ports (JSON text), state, made_ms,
 // expires_ms, ended_ms, reason.
 // A command's request names the revision its change set made; a run's (a file save, goal 28e) has none, so revision 0,
-// which only an effect the files handler runs and the store keeps as a request (it has a request lifetime) may have, as
-// run_requestable in crates/capsule-store: any other request is a command's and offers its rollback.
-const RUN_REQUESTED = new Set(core.effects.filter(e => e.handler === 'files' && 'request_lifetime_ms' in e).map(e => e.id))
+// which only an effect the files handler runs and the store keeps as a request (it has a request lifetime) may have, or
+// (REQ-0013) an outside call, a request-handler effect whose answer goes back to the run, as run_requestable in
+// crates/capsule-store: any other request is a command's and offers its rollback.
+const RUN_REQUESTED = new Set(core.effects.filter(e => 'request_lifetime_ms' in e && (e.handler === 'files' || (e.handler === 'request' && 'answers' in e)))
+  .map(e => e.id))
 function effectRequestRow(value: unknown, profile: string): EffectRequest {
   const message = said('cas.store.request_row')
   if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !text(value.effect) ||
@@ -808,8 +810,11 @@ function effectRequestRow(value: unknown, profile: string): EffectRequest {
       ![value.made_ms, value.expires_ms, value.ended_ms].every(n => unsigned(n)) || !text(value.reason)) throw Error(message)
   let ports: unknown
   try { ports = JSON.parse(value.ports) } catch { throw Error(message) }
-  // A command's ports are text; a run's file save carries a file handle (goal 28e).
-  if (!object(ports) || !Object.values(ports).every(port => typeof port === 'string' || object(port))) throw Error(message)
+  // A command's ports are text; a run's file save carries a file handle (goal 28e); a run's outside call (REQ-0013) its
+  // port values as the run gave them: a list of headers, an absent body as null, a secret by its handle.
+  const run = RUN_REQUESTED.has(value.effect)
+  if (!object(ports) || !Object.values(ports).every(port => typeof port === 'string' || object(port) || (run && (Array.isArray(port) || port === null))))
+    throw Error(message)
   const { id, revision, effect, state, made_ms, expires_ms, ended_ms, reason } = value as unknown as EffectRequest
   return { id, revision, effect, ports: ports as EffectRequest['ports'], state, made_ms, expires_ms, ended_ms, reason }
 }
