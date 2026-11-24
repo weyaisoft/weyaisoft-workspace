@@ -150,22 +150,30 @@ export interface TaskNotice {
 /**
  * Every background task's ending notice in the transcript. Claude Code writes it as a user entry whose text holds a
  * <task-notification> with <task-id>, <output-file>, <status> and <summary> (checked in this project's transcripts,
- * 2026-11-23); the command's own tool answer carries only the task id.
+ * 2026-11-23); the command's own tool answer carries only the task id. A notice that comes while the agent is working
+ * is written only as a queued command absorbed into the turn: an "attachment" entry (queued_command, its text in
+ * prompt) and "queue-operation" entries (its text in content), never a user entry (found live, 2026-11-24).
  */
 export function taskNotices(path: string): TaskNotice[] {
   const out: TaskNotice[] = [];
   const tag = (text: string, name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(text)?.[1]?.trim() ?? "";
   for (const line of tail(path)) {
     if (!line.includes("task-notification")) continue;
-    let entry: Entry;
+    let entry: Entry & { attachment?: { type?: string; prompt?: unknown }; operation?: string; content?: unknown };
     try {
-      entry = JSON.parse(line) as Entry;
+      entry = JSON.parse(line) as typeof entry;
     } catch {
       continue;
     }
-    if (entry.type !== "user") continue;
-    const content = entry.message?.content;
-    const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p?.text ?? "").join("\n") : "";
+    let text = "";
+    if (entry.type === "user") {
+      const content = entry.message?.content;
+      text = typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p?.text ?? "").join("\n") : "";
+    } else if (entry.type === "attachment" && entry.attachment?.type === "queued_command") {
+      text = typeof entry.attachment.prompt === "string" ? entry.attachment.prompt : "";
+    } else if (entry.type === "queue-operation" && entry.operation === "enqueue") {
+      text = typeof entry.content === "string" ? entry.content : "";
+    }
     for (const block of text.match(/<task-notification>[\s\S]*?<\/task-notification>/g) ?? []) {
       const task = tag(block, "task-id");
       if (task) out.push({ task, file: tag(block, "output-file"), status: tag(block, "status"), summary: tag(block, "summary"), at: entry.timestamp ?? "" });

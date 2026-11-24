@@ -52,7 +52,10 @@ check flaky (#465); a merge's brought-in files were reported as unrecorded work 
 descriptions, proposals and read-backs as claims, counted other agents' unfinished files, and fought the hold (#460);
 a confirmed read-back ended at the owner's next question, and "continue" after an interrupt asked for a fresh
 read-back (#457); a sub-agent in the foreground tied up the chat (a guard, #464); a commit whose message was given in a
-file (`git commit -F`, `--file`) was stopped as naming no reason, because only the command was read (this PR).
+file (`git commit -F`, `--file`) was stopped as naming no reason, because only the command was read (#471); a passing
+background test run was reported as "still running", because its notice came while the agent worked and Claude Code
+wrote it only as a queued command, which wasn't read; and a fix a background agent had tested was listed as done on
+words alone, because only the turn that called it done was looked at (this PR).
 
 ## 1. Who said it (15)
 
