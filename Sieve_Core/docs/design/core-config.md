@@ -122,7 +122,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     passing summary isn't the tests'. Each run carries what it covers (the whole suite, or the tests or modules it
     names) and the folder it ran in (after any `cd`). Runs, the files the file tools changed, and the files a shell
     command wrote (cp, mv, tee, a redirect, a script; a path in a variable the command set is resolved) go in the
-    session's `evidence.jsonl`, as does the start of each turn. At Stop, the turn's texts (not only the final message)
+    session's `evidence.jsonl`, as does the start of each turn. A run started in the background counts from its start,
+    its result only once its `<task-notification>` came (read from the output file it names), whether that came as
+    its own entry or was queued into a turn while the agent worked. At Stop, the turn's texts (not only the final message)
     are read by the core's claim reader (`src/claims.ts`, below), and each claim that the tests pass, the code builds,
     or work is done is checked against the agent's own runs and changes before it was written, in the order the
     transcript shows the calls (timestamps run backwards), and only the runs in a folder holding the changed files: a
@@ -130,7 +132,7 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     passing narrower run after a failing whole suite is reported to the owner and the agent; never blocked; a "done"
     only in a turn that changed files. Before each owner message (and at the start), a task the reading pass marked
     completed with no passing test or build after its last change and before it was called done, a code task completed
-    in a turn with no change and no passing run, a task naming files nothing in its turn changed, and a fact about runs
+    in a turn with no change and no passing run, and none since it was opened (a delegate's runs count for it), a task naming files nothing in its turn changed, and a fact about runs
     marked established with no passing run in its turn, are listed once as claimed, to the owner (a system message) as
     well as the agent. Only turns whose start the extension saw are judged. Settings `evidence.claims`,
     `evidence.brief`.

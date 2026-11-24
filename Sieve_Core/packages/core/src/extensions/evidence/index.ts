@@ -380,8 +380,7 @@ function settle(c: Config, folder: string, transcript: string): void {
   const done = new Set(all.filter((e): e is Settled => e.type === "settled").map((e) => e.task));
   const waiting = all.filter((e): e is Run => e.type === "run" && !!e.task && !done.has(e.task));
   if (!waiting.length) return;
-  const notices = taskNotices(transcript);
-  for (const run of waiting) {
+  const notices = taskNotices(transcript);  for (const run of waiting) {
     const notice = [...notices].reverse().find((n) => n.task === run.task);
     if (notice) append(folder, { at: notice.at || new Date().toISOString(), type: "settled", task: run.task!, ...judgeNotice(c, run, notice) });
   }
@@ -470,8 +469,7 @@ async function onClaims(c: Config, folder: string, input: HookInput, ctx: HookCo
     const runs = all
       .filter((e): e is Run => e.type === "run" && before(e))
       .map((r) => (r.task && (!r.done || r.done > written) ? { ...r, outcome: "running" as const } : r));
-    const changes = all.filter((e): e is Changed => isCode(e) && before(e));
-    for (const cl of claimsOf([readings[k]!])) checkClaim(cl.sentence, cl.kinds, relevant(runs, changes, ctx.project), changes, turn, claim);
+    const changes = all.filter((e): e is Changed => isCode(e) && before(e));    for (const cl of claimsOf([readings[k]!])) checkClaim(cl.sentence, cl.kinds, relevant(runs, changes, ctx.project), changes, turn, claim);
   });
   append(folder, { at: now, type: "judged", flagged: found.length });
   if (!found.length) return "";
@@ -574,7 +572,14 @@ function onBrief(c: Config, ctx: HookContext): { context: string; owner: string 
     else if (changes.length) {
       const last = changes.reduce((m, e) => (e.at > m ? e.at : m), "");
       if (!turn.some((e) => e.at >= last && passing(e, ["test", "build"]))) why = done.said ? "no passing test or build after its last change, before it was called done" : "no passing test or build after its last change";
-    } else if (codeTask.test(t.text) && !turn.some((e) => passing(e, ["test", "build", "lint", "check"]))) why = "no change and no passing run in its turn";
+    } else if (codeTask.test(t.text) && !turn.some((e) => passing(e, ["test", "build", "lint", "check"]))) {
+      // Its turn only called it done: its work ran from when it was opened, often in earlier turns or by a delegate it
+      // was handed to, whose runs are evidence for it (found live, 2026-11-24: a fix a background agent tested was
+      // listed as done on words alone).
+      const opened = t.source?.at ?? t.history?.[0]?.at ?? done.at;
+      const span = of(done.session).filter((e) => e.at >= opened && e.at <= (done.said ?? done.at));
+      if (!span.some((e) => passing(e, ["test", "build", "lint", "check"]))) why = "no change and no passing run in its turn, or since it was opened";
+    }
     if (!why) continue;
     lines.push(`- task: ${t.text} [${t.id}] (${why})`);
     shown.ids.push(t.id);

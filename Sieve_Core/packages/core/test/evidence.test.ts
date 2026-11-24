@@ -257,11 +257,23 @@ describe("claims at the end of a turn", () => {
   // goes to a file named in the task's notice when it ends. Two passing runs (717 of 717) were reported as unreadable.
   const background = (id: string, command = "npm test 2>&1 | Select-Object -Last 8") =>
     event({ hook_event_name: "PostToolUse", tool_name: "PowerShell", tool_input: { command, run_in_background: true }, tool_response: { stdout: "", stderr: "", backgroundTaskId: id } });
-  const finished = (id: string, output: string, code = 0) => {
+  // How the notice reaches the transcript: as its own user entry (between turns), or, when it comes while the agent is
+  // working, only as a queued command Claude Code absorbs into the turn (found live, 2026-11-24: a passing 1353-test
+  // run was reported as "still running" three times, its notice written as a queue-operation and an attachment).
+  const finished = (id: string, output: string, code = 0, form: "user" | "queued" = "user") => {
     const file = join(project, `${id}.output`);
     writeFileSync(file, `${output}\n\n[exited with code ${code}]\n`);
     const notice = `<task-notification>\n<task-id>${id}</task-id>\n<output-file>${file}</output-file>\n<status>completed</status>\n<summary>Background command "Run the tests" completed (exit code ${code})</summary>\n</task-notification>`;
-    appendFileSync(transcript, `${JSON.stringify({ type: "user", timestamp: new Date().toISOString(), origin: { kind: "task-notification" }, message: { role: "user", content: notice } })}\n`);
+    const timestamp = new Date().toISOString();
+    const entries =
+      form === "user"
+        ? [{ type: "user", timestamp, origin: { kind: "task-notification" }, message: { role: "user", content: notice } }]
+        : [
+            { type: "queue-operation", operation: "enqueue", timestamp, content: notice },
+            { type: "attachment", timestamp, attachment: { type: "queued_command", prompt: notice, commandMode: "task-notification" } },
+            { type: "queue-operation", operation: "remove", timestamp, content: notice, reason: "absorbed_mid_turn" },
+          ];
+    appendFileSync(transcript, entries.map((e) => `${JSON.stringify(e)}\n`).join(""));
   };
 
   it("judges a run started in the background by its output file, once its notice has come", async () => {
@@ -289,6 +301,24 @@ describe("claims at the end of a turn", () => {
     await background("b3");
     await tick();
     expect(await stop("All tests pass.")).toMatch(/still running in the background/);
+  });
+
+  it("reads a notice that came while the agent was working (queued into the turn), passing or failing", async () => {
+    on();
+    await prompt();
+    await background("q1");
+    await tick();
+    finished("q1", VITEST_PASSED, 0, "queued");
+    await tick();
+    said("All 12 tests pass.");
+    expect(await stop("All 12 tests pass.")).not.toMatch(/evidence/i);
+    await prompt();
+    await background("q2");
+    await tick();
+    finished("q2", VITEST_FAILED, 1, "queued");
+    await tick();
+    said("All tests pass.");
+    expect(await stop("All tests pass.")).toMatch(/last test run failed/);
   });
 
   // Found live, 2026-11-23: a pull request's text written to the scratch folder after the tests passed was taken for a
@@ -413,6 +443,48 @@ describe("work marked done on words alone", () => {
     await new Promise((r) => setTimeout(r, 5));
     bucket("commitments_tasks", [item("c-8", "Review the sub-agent's work", "completed", new Date().toISOString())]);
     expect(context(await prompt())).not.toMatch(/on words alone/);
+  });
+
+  // Found live, 2026-11-24: "Fix the goal-linking fault ... in a background agent, test first" was listed as done on
+  // words alone. The agent it was delegated to ran the tests (passing) in earlier turns; the turn that called it done
+  // only reported it. A task's work runs from when it was opened to when it was called done, and a delegate's runs
+  // are evidence for work delegated to it.
+  it("judges a task called done in a later turn by its whole span since it was opened, a delegate's runs included", async () => {
+    on();
+    const t = () => new Date().toISOString();
+    const wait = () => new Promise((r) => setTimeout(r, 5));
+    const task = (id: string, text: string, opened: string, done: string) => ({
+      id,
+      text,
+      status: "completed",
+      who: "agent",
+      source: { session: "S", role: "agent", at: opened },
+      history: [
+        { at: opened, status: "outstanding", session: "S" },
+        { at: done, status: "completed", session: "S" },
+      ],
+    });
+    await prompt();
+    await wait();
+    const opened = t();
+    await wait();
+    // The delegate's own passing test run, in a turn before the one that calls the task done.
+    await event({ hook_event_name: "PostToolUse", agent_id: "sub1", tool_name: "Bash", tool_input: { command: "npm test" }, tool_response: { stdout: VITEST_PASSED, stderr: "" } });
+    await wait();
+    await prompt();
+    await wait();
+    bucket("commitments_tasks", [task("c-10", "Fix the goal-linking fault in a background agent, test first", opened, t())]);
+    expect(context(await prompt())).not.toMatch(/on words alone/);
+    // Still listed: a code task whose whole span had no passing run, by anyone.
+    await wait();
+    const opened2 = t();
+    await wait();
+    await event({ hook_event_name: "PostToolUse", agent_id: "sub2", tool_name: "Bash", tool_input: { command: "npm test" }, tool_response: { stdout: VITEST_FAILED, stderr: "" } });
+    await wait();
+    await prompt();
+    await wait();
+    bucket("commitments_tasks", [task("c-11", "Fix the date parser", opened2, t())]);
+    expect(context(await prompt())).toContain("Fix the date parser [c-11]");
   });
 
   it("doesn't list a task done in a turn that changed no files", async () => {
