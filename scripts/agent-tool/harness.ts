@@ -129,7 +129,7 @@ export async function prompt(store: Store, args: PromptArgs) {
     tools: toolset.tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
     messages,
   }
-  return { body: JSON.stringify(body), memory: JSON.stringify(messages), chat: chatOf(image, args.agent, messages) }
+  return { body: JSON.stringify(body), conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages) }
 }
 
 export interface ReplyArgs { agent: string; memory?: string; status?: number; reply_body?: string; problem?: string }
@@ -138,7 +138,7 @@ export async function reply(store: Store, options: Omit<HarnessOptions, 'agent'>
   const { image } = await readImage(store)
   const name = agentOf(image, args.agent)
   const messages = conversationOf(args.memory)
-  const stopped = (note: string) => ({ memory: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true })
+  const stopped = (note: string) => ({ conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true })
   if (args.status === undefined || args.reply_body === undefined) return stopped(`The model wasn't asked: ${args.problem || 'the call wasn\'t made'}.`)
   let answer: Json | undefined
   try { answer = JSON.parse(args.reply_body) } catch { answer = undefined }
@@ -152,7 +152,7 @@ export async function reply(store: Store, options: Omit<HarnessOptions, 'agent'>
   if (answer.stop_reason !== 'tool_use' || !uses.length) {
     const note = answer.stop_reason === 'refusal' ? 'The model declined to answer that.'
       : answer.stop_reason === 'max_tokens' ? 'The answer was cut off at the most tokens it may take.' : undefined
-    return { memory: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true }
+    return { conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true }
   }
   // Each tool asked for, in the order asked, as one call of the agent tool would run it; every result goes back, a
   // refusal as an error the model reads.
@@ -163,5 +163,5 @@ export async function reply(store: Store, options: Omit<HarnessOptions, 'agent'>
     results.push({ type: 'tool_result', tool_use_id: use.id, content: text, ...(ran.isError ? { is_error: true } : {}) })
   }
   messages.push({ role: 'user', content: results })
-  return { memory: JSON.stringify(messages), chat: chatOf(image, args.agent, messages), log: logOf(messages), done: false }
+  return { conversation: JSON.stringify(messages), chat: chatOf(image, args.agent, messages), log: logOf(messages), done: false }
 }

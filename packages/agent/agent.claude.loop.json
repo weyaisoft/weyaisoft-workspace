@@ -269,7 +269,7 @@
     {
       "from": {
         "capsule": "agent.claude.loop.read",
-        "port": "memory"
+        "port": "conversation"
       },
       "to": {
         "capsule": "agent.claude.loop.keep",

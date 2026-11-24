@@ -10348,7 +10348,7 @@
      "purpose": "The request's body, JSON text for POST /v1/messages."
     },
     {
-     "name": "memory",
+     "name": "conversation",
      "value_type": {
       "kind": "text",
       "max_bytes": {
@@ -10461,7 +10461,7 @@
    ],
    "answers": [
     {
-     "name": "memory",
+     "name": "conversation",
      "value_type": {
       "kind": "text",
       "max_bytes": {
