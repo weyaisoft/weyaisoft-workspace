@@ -95,10 +95,10 @@
     },
     "evidence.passed": {
       "what": "A runner's own line saying a run passed (read line by line, colours taken out first; a failed line wins), or a project check's (gh pr checks, a validator reporting no problems).",
-      "regex": "\\b[1-9]\\d* (?:passed|passing)\\b|^OK(?: \\(|\\s*$)|^ok\\s|test result: ok\\b|All checks passed|All checks were successful|\\b0 (?:failing|problems)\\b|Success: no issues found|BUILD SUCCESS|Build succeeded|Compiled successfully|✓ built in|every example passes",
+      "regex": "\\b[1-9]\\d* (?:passed|passing)\\b|^OK(?: \\(|\\s*$)|^ok\\s|test result: ok\\b|All checks passed|All checks were successful|\\b0 (?:failing|problems)\\b|Success: no issues found|BUILD SUCCESS|Build succeeded|Compiled successfully|✓ built in|every example passes|^sieve check: every file is valid|^Records of .+?: clean\\.",
       "flags": "",
-      "must_match": ["      Tests  12 passed (12)", "===== 4 passed in 0.10s =====", "OK", "ok  \tgithub.com/x/y\t0.01s", "test result: ok. 3 passed; 0 failed", "All checks passed!", "  12 passing (40ms)", "sieve test: 26 patterns and 2 lists, every example passes.", "All checks were successful", "validate: 14 files checked, 0 problems"],
-      "must_not_match": ["FAILED (failures=1)", "OK so the next step", "0 passed", "      Tests  1 failed"]
+      "must_match": ["      Tests  12 passed (12)", "===== 4 passed in 0.10s =====", "OK", "ok  \tgithub.com/x/y\t0.01s", "test result: ok. 3 passed; 0 failed", "All checks passed!", "  12 passing (40ms)", "sieve test: 26 patterns and 2 lists, every example passes.", "All checks were successful", "validate: 14 files checked, 0 problems", "sieve check: every file is valid (layers: core, repo).", "Records of pull request 12: clean. 3 committed changes, 3 with a reason", "Records of the changes since 2026-11-23T19:05:50.099Z: clean. 1267 committed changes"],
+      "must_not_match": ["FAILED (failures=1)", "OK so the next step", "0 passed", "      Tests  1 failed", "Records of pull request 12: not clean. 2 changes with no reason", "sieve check: 2 problems"]
     },
     "evidence.checkable_fact": {
       "what": "A fact about what runs show (tests, builds, lint), which a run can back.",

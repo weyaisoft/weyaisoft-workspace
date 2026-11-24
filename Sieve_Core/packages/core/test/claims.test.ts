@@ -297,6 +297,25 @@ describe("what a run is, covers, and where it ran", () => {
     expect(outcomeOf(c, "npm test", "npm ERR! Test failed.", false).outcome).toBe("failed");
   });
 
+  // Found by the audit of 2026-11-24 (05:02:56): `npm run build >/dev/null 2>&1; echo build $?` printed `build 0`, yet
+  // the build was "couldn't be read": the `;` hides the runner's exit status from the hook, but the echo prints it.
+  it("reads the runner's exit status from an echo of $? right after it", () => {
+    const c = ev();
+    expect(outcomeOf(c, "npm run build >/dev/null 2>&1; echo build $?", "build 0", true)).toMatchObject({ outcome: "passed", line: "build 0" });
+    expect(outcomeOf(c, "cd pkg && npm run build > /dev/null 2>&1; echo \"build exit $?\"", "build exit 2", true).outcome).toBe("failed");
+    expect(outcomeOf(c, "npx vitest run --reporter dot >/dev/null 2>&1\necho tests:$?", "tests:0", true).outcome).toBe("passed");
+    // Not when another command ran between them: its $? isn't the runner's.
+    expect(outcomeOf(c, "npm run build >/dev/null 2>&1; ls dist; echo build $?", "index.js\nbuild 0", true).outcome).toBe("unknown");
+    // Not when the printed line isn't there.
+    expect(outcomeOf(c, "npm run build >/dev/null 2>&1; echo build $?", "", true).outcome).toBe("unknown");
+  });
+
+  it("reads Sieve's own checks' summary lines", () => {
+    const c = ev();
+    expect(outcomeOf(c, "node packages/cli/dist/sieve.js check 2>&1 | tail -3", "sieve check: every file is valid (layers: core, repo).", true).outcome).toBe("passed");
+    expect(outcomeOf(c, "node packages/cli/dist/sieve.js check --records --pr 12 | tail -2", "Records of pull request 12: clean. 3 committed changes, 3 with a reason", true).outcome).toBe("passed");
+  });
+
   it("knows a project's checks, and that a runner asked for help runs nothing", () => {
     const c = ev();
     expect(kindOf(c, "npm run validate")).toBe("check");
