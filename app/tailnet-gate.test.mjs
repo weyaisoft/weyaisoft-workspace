@@ -11,14 +11,17 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
-import { createGate, encodeFrame, frameReader, onTailnet, readPeople, said } from './tailnet-gate.mjs'
+import { createGate, encodeFrame, frameReader, onTailnet, pinMachines, readPeople, said } from './tailnet-gate.mjs'
 import { tempFolder } from './test-temp.mjs'
 
 const KEY = 'k'.repeat(64)
 const HOST = '100.64.0.26:5174', ORIGIN = `http://${HOST}`
-const WINDOWS = '100.64.0.69', UBUNTU = '100.64.0.26', STRANGER = '100.80.0.9', NOBODY = '100.99.0.1'
-const WHO = { [WINDOWS]: { login: 'Owner@example.com', machine: 'windows-host' }, [UBUNTU]: { login: 'owner@example.com', machine: 'linux-host' },
-  [STRANGER]: { login: 'stranger@example.com', machine: 'their-pc' } }
+const WINDOWS = '100.64.0.69', UBUNTU = '100.64.0.26', STRANGER = '100.80.0.9', NOBODY = '100.99.0.1', RENAMED = '100.70.0.7'
+const WHO = { [WINDOWS]: { login: 'Owner@example.com', machine: 'windows-host', node: 'nWIN' }, [UBUNTU]: { login: 'owner@example.com', machine: 'linux-host', node: 'nUBU' },
+  [STRANGER]: { login: 'stranger@example.com', machine: 'their-pc', node: 'nTHEIRS' },
+  // Sam's machine, signed in as the owner, renamed by Sam after the gate started.
+  [RENAMED]: { login: 'owner@example.com', machine: 'not-sams-any-more', node: 'nUBU' } }
+const NODES = Object.values(WHO).filter(who => who.machine !== 'not-sams-any-more').map(({ node, machine }) => ({ node, machine }))
 const root = tempFolder('tailnet-gate')
 
 let peer, store, app, gate, port
@@ -66,7 +69,7 @@ beforeAll(async () => {
   const [storePort, appPort] = [await listening(store), await listening(app)]
   gate = createGate({ listen: { host: UBUNTU, port: 5174 }, store: `http://127.0.0.1:${storePort}`, app: `http://127.0.0.1:${appPort}`,
     root, db: 'capsuleer-dev', owner: { profile: 'owner', login: 'owner@example.com' }, names: ['linux-host', 'linux-host.tail0.ts.net'],
-    people: readPeople(JSON.stringify({ schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'sam', machine: 'linux-host' }] })),
+    people: pinMachines(readPeople(JSON.stringify({ schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'sam', machine: 'linux-host' }] })), NODES),
     key: KEY, whois: async address => WHO[address], peerAddress: socket => peer ?? socket.remoteAddress, log: () => {} })
   port = await listening(gate)
 })
@@ -121,8 +124,11 @@ test('each machine is its person: the page opens at this store and database as t
   expect(Object.fromEntries(at)).toEqual({ page: 'history', profile: 'owner', store: `${ORIGIN}/store`, db: 'capsuleer-dev' })
   const sam = new URLSearchParams((await send('GET', '/', { from: UBUNTU })).headers.location.slice(2))
   expect(sam.get('profile')).toBe('sam')
+  // Renaming the machine (its user can, and it is signed in as the owner) doesn't make its user the owner.
+  expect(new URLSearchParams((await send('GET', '/', { from: RENAMED })).headers.location.slice(2)).get('profile')).toBe('sam')
   const page = await send('GET', `/?${at}`)
   expect([page.status, page.text, page.headers['cache-control']]).toEqual([200, '<!doctype html><title>CAS</title>', 'no-store'])
+  expect([page.headers['content-security-policy'], page.headers['x-frame-options']]).toEqual(["frame-ancestors 'none'", 'DENY'])
   expect((await send('GET', '/assets/app.js')).headers['content-type']).toMatch(/^text\/javascript/)
   for (const path of ['/../tailnet-gate.mjs', '/%2e%2e/tailnet-gate.mjs', '/..%2fpackage.json', '/assets/..%2f..%2fpackage.json', '/missing.js', '/assets'])
     expect((await send('GET', path)).status, path).toBe(404)
@@ -258,6 +264,10 @@ test("the people file is read as its schema says; the schema's examples are all 
   for (const example of schema.examples) expect(() => readPeople(JSON.stringify(example))).not.toThrow()
   const people = readPeople(JSON.stringify(schema.examples[1]))
   expect([people.logins.get('sam@example.com'), people.machines.get('spare-laptop')]).toEqual(['sam', 'guest'])
+  // Each machine is pinned to the one Tailscale has by that name when the gate starts; one it doesn't have is refused.
+  expect(pinMachines(people, [{ node: 'n1', machine: 'Spare-Laptop' }]).nodes).toEqual(new Map([['n1', 'guest']]))
+  expect(() => pinMachines(people, [{ node: 'n1', machine: 'renamed-laptop' }])).toThrow(/spare-laptop/)
+  expect(() => createGate({ listen: { host: UBUNTU, port: 1 }, root, people })).toThrow(/pinned/)
   for (const bad of [{ people: [] }, { schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'sam', machine: 'a', login: 'b' }] },
     { schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'sam' }] }, { schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'Sam', login: 'b' }] },
     { schema: 'capsuleer/tailnet-people@1', people: [{ profile: 'a', login: 'x@y' }, { profile: 'b', login: 'X@Y' }] },

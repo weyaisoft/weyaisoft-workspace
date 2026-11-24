@@ -83,8 +83,9 @@ It starts the world as usual, then prints a second address, `http://<this machin
   machine and its signed-in login, which Tailscale proves with the machine's own keys). The machine's own Tailscale user is
   the owner, `--profile` (`owner` by default), on every machine they are signed in on. Anyone else is named in a people
   file passed with `--people FILE` ([`scripts/tailnet-people.schema.json`](scripts/tailnet-people.schema.json)): a
-  `login` names everyone signed in with it, a `machine` names whoever uses that machine (one you lend, signed in as you);
-  anyone not named is refused. The page opens as that person's profile, every change they make is recorded as theirs,
+  `login` names everyone signed in with it, a `machine` names whoever uses that machine (one you lend, signed in as you;
+  it is pinned to the machine Tailscale has by that name when the gate starts, so renaming it later changes nothing, and
+  a name the tailnet doesn't have stops the start); anyone not named is refused. The page opens as that person's profile, every change they make is recorded as theirs,
   and History names them.
 - **The store's key** stays on this machine: the gate adds it to each call and cuts it out of every answer. Each call is
   checked first against the person: every profile, person and maker it names must be theirs (the agent inside CAS, which

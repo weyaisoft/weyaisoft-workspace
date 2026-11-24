@@ -51,17 +51,44 @@ export function onTailnet(address) {
   return /^fd7a:115c:a1e0:/i.test(plain)
 }
 
-/** Who Tailscale says is at an address: { login, machine, names }, or undefined when it can't say. */
+/** Who Tailscale says is at an address: { login, machine, node, names }, or undefined when it can't say. `node` is the
+ * machine's stable id, which renaming it doesn't change. */
 export function tailscaleWhois(address) {
   return new Promise(done => execFile('tailscale', ['whois', '--json', address], { timeout: 10000, windowsHide: true }, (error, stdout) => {
     if (error) return done(undefined)
     try {
       const found = JSON.parse(stdout)
-      const login = found?.UserProfile?.LoginName, machine = found?.Node?.ComputedName
+      const login = found?.UserProfile?.LoginName, machine = found?.Node?.ComputedName, node = found?.Node?.StableID
       const full = typeof found?.Node?.Name === 'string' ? found.Node.Name.replace(/\.$/, '') : undefined
-      done(typeof login === 'string' && typeof machine === 'string' ? { login, machine, names: [machine, ...full ? [full] : []] } : undefined)
+      done(typeof login === 'string' && typeof machine === 'string' && typeof node === 'string' && node
+        ? { login, machine, node, names: [machine, ...full ? [full] : []] } : undefined)
     } catch { done(undefined) }
   }))
+}
+
+/** The tailnet's machines as Tailscale lists them now (tailscale status): each one's stable id and name. */
+export function tailscaleNodes() {
+  return new Promise((done, failed) => execFile('tailscale', ['status', '--json'], { timeout: 10000, windowsHide: true, maxBuffer: 16 << 20 }, (error, stdout) => {
+    if (error) return failed(Error(`Tailscale can't list this tailnet's machines: ${error.message}`))
+    try {
+      const status = JSON.parse(stdout)
+      done([status.Self, ...Object.values(status.Peer ?? {})].filter(n => typeof n?.ID === 'string' && typeof n?.DNSName === 'string')
+        .map(n => ({ node: n.ID, machine: n.DNSName.split('.')[0] })))
+    } catch (cause) { failed(Error(`Tailscale's list of machines isn't JSON: ${cause.message}`)) }
+  }))
+}
+
+/** The people file's machines pinned to the machines Tailscale has by those names now: a machine renamed later (its
+ * user can rename it, and a lent one is signed in as the owner) is still its person, never the owner. A machine the file
+ * names that the tailnet doesn't have is refused, so the owner sees it before anyone is let in. */
+export function pinMachines(people, nodes) {
+  const pinned = new Map()
+  for (const [name, profile] of people.machines) {
+    const found = nodes.filter(n => n.machine.toLowerCase() === name)
+    if (!found.length) throw Error(`The people file names the machine ${name}, which this tailnet doesn't have; rename it in the file or take it out.`)
+    for (const n of found) pinned.set(n.node, profile)
+  }
+  return { ...people, nodes: pinned }
 }
 
 /** The people file (capsuleer/tailnet-people@1): each person's profile and the machine or Tailscale login that is them. */
@@ -87,10 +114,10 @@ export function readPeople(text) {
   return { machines, logins }
 }
 
-/** The person Tailscale's answer names: a machine the people file names, else a login it names, else the owner for the
- * machine's own user; undefined for anyone else. */
+/** The person Tailscale's answer names: a machine the people file names (by the id it was pinned to, or its name), else a
+ * login it names, else the owner for the machine's own user; undefined for anyone else. */
 export function personOf(who, people, owner) {
-  const machine = people.machines.get(who.machine.toLowerCase())
+  const machine = people.nodes?.get(who.node) ?? people.machines.get(who.machine.toLowerCase())
   if (machine) return machine
   const login = people.logins.get(who.login.toLowerCase())
   if (login) return login
@@ -237,6 +264,8 @@ export function createGate(options) {
   const peerAddress = options.peerAddress ?? (socket => socket.remoteAddress)
   const log = options.log ?? (line => console.log(line))
   const people = options.people ?? { machines: new Map(), logins: new Map() }
+  // Unpinned, a lent machine renamed by its user would be the owner's login alone, so the owner.
+  if (people.machines.size && !people.nodes) throw Error('The people file\'s machines must be pinned (pinMachines) before the gate starts.')
   const port = options.listen.port
   const hosts = new Set([options.listen.host, ...options.names ?? []].map(name => `${name}:${port}`.toLowerCase()))
   const redact = text => key ? text.split(key).join('<access key>') : text
@@ -340,8 +369,10 @@ export function createGate(options) {
     let found
     try { found = !path.includes('\0') && file.startsWith(root + sep) && statSync(file).isFile() } catch { found = false }
     if (!found) throw new Refusal('cas.tailnet.not_found', { path: url.pathname }, 404)
+    // No page elsewhere may frame it: a site a person visits could otherwise lay its page over theirs and take their clicks.
     response.writeHead(200, { 'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
-      'Cache-Control': file.endsWith('index.html') ? 'no-store' : 'max-age=3600', 'X-Content-Type-Options': 'nosniff' })
+      'Cache-Control': file.endsWith('index.html') ? 'no-store' : 'max-age=3600', 'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "frame-ancestors 'none'", 'X-Frame-Options': 'DENY' })
     if (request.method === 'HEAD') return response.end()
     createReadStream(file).pipe(response)
   }
@@ -462,7 +493,7 @@ async function main() {
   if (!key) throw Error('CAS_GATE_KEY, the store\'s access key, is needed')
   const self = await tailscaleWhois(args.listen.host)
   if (!self) throw Error(`Tailscale can't say who ${args.listen.host} is; is this machine on its tailnet?`)
-  const people = args.people ? readPeople(readFileSync(args.people, 'utf8')) : undefined
+  const people = args.people ? pinMachines(readPeople(readFileSync(args.people, 'utf8')), await tailscaleNodes()) : undefined
   const gate = createGate({ listen: args.listen, store: args.store, app: args.app, root: args.root, db: args.db, key, people,
     owner: { profile: args.owner, login: self.login }, names: self.names })
   gate.listen(args.listen.port, args.listen.host, () => console.log(`gate listening on ${args.listen.host}:${args.listen.port} as ${self.machine}, owner ${args.owner}`))

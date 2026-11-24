@@ -23,7 +23,7 @@
             "pattern": "^[a-z][a-z0-9_-]{0,63}$"
           },
           "machine": {
-            "description": "A machine's Tailscale name (its ComputedName, as tailscale status lists it): whoever uses that machine is this person, whatever login it is signed in with, such as a machine the owner lends.",
+            "description": "A machine's Tailscale name (its ComputedName, as tailscale status lists it): whoever uses that machine is this person, whatever login it is signed in with, such as a machine the owner lends. It is pinned to the machine Tailscale has by that name when the gate starts (its stable id), so renaming it later doesn't change who it is; a name the tailnet doesn't have stops the gate starting.",
             "type": "string",
             "minLength": 1,
             "pattern": "^\\S+$"
