@@ -147,7 +147,26 @@ patterns in `rules.json` where the structure says nothing (`author.*`, `readback
 | `[R1]` … | another agent or session relayed into the owner's channel (Claude Code's peer, coordinator and plugin messages; T3's "From <name>: …", "From the <name> lead/thread/agent …", delegate results and briefs) | labelled relayed, never the owner's |
 | `[P1]` … | text the owner pasted (the app's `<pasted_content>` block, quoted lines, what follows "X sent me:") | labelled pasted, never the owner's own words |
 | `[T1]` … | what a tool the agent called returned (2026-11-24): the call, whether it failed, and the output lines that report a result (`reading.result_line`: counts, verdicts, commits, merges); a file a tool read is named, not repeated | evidence, nobody's words: no item is filed from it; a fact in the agent's words is `established` only when a tool result in its turn shows it, else it is kept as an `assumption` |
+| `[E1]` … | Sieve's change record (2026-11-24): for each outstanding task, the commits merged into the main branch (`origin/HEAD`, `origin/main`, `origin/master`, else a local `main` or `master`) whose own message names the task's id (`links.jsonl`), with the task's text; put after what was said, once per commit (`task-evidence.json`, written only when a reading answered) | evidence, nobody's words: no item is filed from it; it can only settle the task it names as `completed` (the history keeps what it showed, `evidence`, and no writer). A commit is work for the task, not always all of it, so the reader decides from the commits and the task's words; an ongoing job is never settled by a commit |
 | (set aside) | Claude Code itself: the continuation summary, meta entries, task notices | counted by kind in `reading.jsonl`, not read |
+
+Tasks finished in merged pull requests had stayed outstanding (audit of real use, 2026-11-24): the reader settled a
+task only from words in the turn it read, and the change record never reached it. Replayed with the real model on this
+repo's records: the foreground-guard task, named by one merged commit, was settled in 3 of 3 readings of the turn where
+the guard fired live and 2 of 2 of the turn it was merged in (1 of 3 of a later turn that didn't mention it); the
+standing job, named by 20 merged commits, in none of those 8 passes. A task no commit names (a "merge each agent's work" task) is
+still settled only from the conversation's words and tool results. Only a commit's own message counts: the record also
+ties a commit to tasks the agent's words named before it, and three of the four commits so tied to the foreground-guard
+task were other work.
+
+An owner's message that confirmed a read-back (`readback.json`: the owner's words, and a confirmation recorded after
+the message: 40 of 40 on this repo's two sessions, 0.1 to 4.1 s after) is shown with the items it approved beside it,
+with their ids, also when the read-back itself was read in an earlier pass. Each item is the owner's decision: the
+reader files it (and the work as a task too), and an item no decision carries after the readings is filed by Sieve as
+the owner's decision in the item's words, from the owner's yes (`how: "confirmation"`; `confirmed_filed` in
+`reading.jsonl`). Each confirmation is looked for once (`reading-confirmations.json`). Found live, 2026-11-24: the
+owner's "yes to both" filed neither item, and a later pass filed the approved tie-break design as an agent's fact;
+replayed with the change, both items were filed as the owner's decisions in 3 of 3 runs.
 
 Every item carries `author` (who wrote the words it came from). A decision in the agent's words that the owner had
 left to the agent ("your call", `reading.delegates`) carries `delegation`, the owner's words that handed it over: the
@@ -228,7 +247,8 @@ over four wordings, 0 of 9 for unrelated goals sharing words). When no model ans
 (`reading.refines_specific`, `reading.plain_word`) keep a possible link only as a guess (`related`, by the patterns),
 never as `refines`, and the owner is told;
 an item that carries out an approved read-back item links to it (`readback_items`, with how: the reader named it, its
-words are the item's, it was filed from the owner's yes to a read-back of one item, or the item refers back to it). A
+words are the item's, it was filed from the owner's yes to a read-back of one item or names one of its items, or Sieve
+filed it from the owner's yes as that item's decision, or the item refers back to it). A
 second refusal filed from the same message, in overlapping words or naming the same code name, joins the first
 (`joined`), so one refusal is one item.
 

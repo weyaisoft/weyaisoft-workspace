@@ -38,7 +38,9 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
 
 - **The session's `readback.json`** holds the waiting read-back and each confirmed one with the owner's yes; changes
   and commits are tied to the approved items (`changes.jsonl`, `links.jsonl`). Items the reading pass files in the
-  buckets link to the approved read-back items they carry out (`readback_items`, `buckets.md`).
+  buckets link to the approved read-back items they carry out (`readback_items`, `buckets.md`). Each confirmed item
+  becomes the owner's decision (decision 3 above): the reading pass shows the items beside the owner's yes, and files
+  any that no decision carries as the owner's decision in the item's words (2026-11-24; `buckets.md`).
 - **Before execution (UserPromptSubmit):** after the owner answers, the agent is told to read back what is being
   approved, before it acts.
 - **On stop (Stop):** a check that the agent didn't act on a question the owner never confirmed.
