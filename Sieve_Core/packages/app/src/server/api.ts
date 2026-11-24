@@ -41,8 +41,11 @@ import type {
   SettingsResponse,
 } from "./types.js";
 
-/** The statuses the brief leaves out (brief.ts): the item is settled. */
-const SETTLED = new Set(["answered", "superseded", "rejected", "completed", "dropped"]);
+/**
+ * The statuses the brief leaves out (brief.ts): the item is settled. A fixed or retracted problem is (2026-11-24); a
+ * deferred task isn't: the owner put it off, and it is still to do.
+ */
+const SETTLED = new Set(["answered", "superseded", "rejected", "completed", "dropped", "fixed", "retracted"]);
 
 /** Buckets whose content isn't kept as items, and where it is instead. */
 const ELSEWHERE: Record<string, string> = {

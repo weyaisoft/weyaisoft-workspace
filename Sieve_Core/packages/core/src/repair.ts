@@ -341,8 +341,15 @@ const file = (folder: string, agent?: string) => join(folder, agent ? `compactio
 const read = (folder: string, agent?: string) => load<State>(file(folder, agent), { dropped: [] });
 const hash = (text: string) => createHash("sha1").update(text).digest("hex").slice(0, 16);
 
+/**
+ * What still stands, from the brief's live items: not work the owner put off (deferred), which the summary needn't keep
+ * and repair mustn't hand back as standing; nor, as in the brief, fixed or retracted problems (2026-11-24: repair handed
+ * back problems fixed in merged pull requests as "dropped; they still stand").
+ */
 function liveItems(root: string): (Item & { at: string })[] {
-  return live(root).sections.flatMap(({ items }) => items.map((i) => ({ id: i.id, text: i.text, kind: "live" as const, at: i.source?.said_at || i.source?.at || "" })));
+  return live(root)
+    .sections.filter(({ section }) => section.standing)
+    .flatMap(({ items }) => items.map((i) => ({ id: i.id, text: i.text, kind: "live" as const, at: i.source?.said_at || i.source?.at || "" })));
 }
 function replacedItems(root: string): Item[] {
   return loadBucket(root, "decisions")
@@ -373,7 +380,7 @@ export function beforeCompaction(config: Config, root: string, folder: string, t
   if (items.length) {
     parts.push(
       [
-        "Sieve: Keep these, with their ids, in the summary. They are still live (open questions, current decisions, outstanding work, goals):",
+        "Sieve: Keep these, with their ids, in the summary. They are still live (open questions, current decisions, outstanding work, goals, open problems):",
         ...items.map((i) => `- [${i.id}] ${i.text}`),
       ].join("\n"),
     );
