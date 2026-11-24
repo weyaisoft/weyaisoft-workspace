@@ -32,8 +32,8 @@ beforeAll(async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string) => Promise<Uint8Array> }>('node:fs/promises')
   runtime = await loadRuntime(await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'))
 })
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW) })
-afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks() })
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); vi.stubEnv('CAS_STORE_KEY', KEY) })
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
 const FILES = Object.fromEntries(Object.entries(import.meta.glob(['../../capsuleer-schemas/catalogue/**/*.json', '../../capsuleer-schemas/themes/*.json',
   '../../capsuleer-schemas/platform/*.json', '../../packages/{blank,agent,platform}/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
