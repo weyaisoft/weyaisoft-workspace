@@ -27,11 +27,12 @@ import { findRepo } from "../repo.js";
 import { loadBucket, READ_BUCKETS } from "../reading.js";
 import { approvedList, itemLabel, readChanges, snapshot, undoes, workIsHere, type Change } from "./changes.js";
 import { itemStatuses, type ReadbackState } from "./readback.js";
-import { checkoutFor } from "../checkout.js";
+import { checkoutFor, homeProject, projectHeads, type Checkout } from "../checkout.js";
 import {
   atlasOn,
   buildOnce,
   catchUp,
+  codeFor,
   fileId,
   knowsVersion,
   linkState,
@@ -52,21 +53,69 @@ export { unitsHere, type Here, type WhereLine } from "../atlas/index.js";
 const EDITS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 
 /**
- * The map for the commands, as of the working tree now: the one in the state folder (or one built at HEAD, and kept,
- * when there is none), caught up to a snapshot of the working tree, so edits made since it last moved are folded in (as
- * the next recorded change would fold them: written outside recorded sessions).
+ * The map for the commands, as of the working tree now: the map of the checkout `project` is in (the main checkout's,
+ * or a git worktree's: checkout.ts), built at HEAD and kept when there is none, caught up to a snapshot of that
+ * checkout's working tree, so edits made since it last moved are folded in (as the next recorded change would fold
+ * them: written outside recorded sessions). Run in a worktree it never moves the main checkout's map (p-4eddc6fa: it
+ * had folded the worktree's files into it).
  */
-export function mapFor(project: string, root: string, now: string, config?: Config): { map: AtlasMap | null; built?: AtlasMap["built"]; problem?: string } {
-  const repo = findRepo(project, root);
-  if (!repo) return { map: loadMap(root), problem: `${project} is not in a git repository, so SemAtlas can't map it or follow its code` };
-  const got = catchUp(config ?? null, project, root, repo, () => snapshot(project, root, repo, "atlas"), now);
-  if (!got) return { map: loadMap(root), problem: "the map is busy" };
-  return { map: got.map, ...(got.built ? { built: got.built } : {}), ...(got.note ? { problem: got.note } : {}) };
+export function mapFor(project: string, root: string, now: string, config?: Config): { map: AtlasMap | null; built?: AtlasMap["built"]; problem?: string; checkout: Checkout } {
+  const checkout = checkoutFor(homeProject(project), project);
+  const loaded = () => (checkout.key ? loadMap(root, checkout.key) : null) ?? loadMap(root);
+  const repo = findRepo(checkout.project, root);
+  if (!repo) return { map: loaded(), problem: `${project} is not in a git repository, so SemAtlas can't map it or follow its code`, checkout };
+  const got = catchUp(config ?? null, checkout.project, root, repo, () => snapshot(checkout.project, root, repo, "atlas", checkout.key), now, Infinity, checkout.key);
+  if (!got) return { map: loaded(), problem: "the map is busy", checkout };
+  return { map: got.map, ...(got.built ? { built: got.built } : {}), ...(got.note ? { problem: got.note } : {}), checkout };
 }
 
 /** `sieve where`: an id (or the start of one), or a unit's name (full, or its last part). */
 export function where(map: AtlasMap, query: string): WhereLine[] {
   return whereIn(map, query);
+}
+
+/**
+ * The maps of the project's other checkouts that are still git worktrees of its repository (the main checkout's among
+ * them when `project` is a worktree), as their recorded changes last moved them: code that so far exists only in one
+ * of them is found there (p-4eddc6fa). A removed worktree's map is kept (the main checkout adopts ids from it), but
+ * its code is nowhere now, so it isn't read.
+ */
+export function otherCheckouts(project: string, root: string): { project: string; key: string | null; map: AtlasMap }[] {
+  const here = checkoutFor(homeProject(project), project).key;
+  const out: { project: string; key: string | null; map: AtlasMap }[] = [];
+  for (const co of projectHeads(project)) {
+    if (co.key === here) continue;
+    const map = co.key ? loadMap(root, co.key) : loadMap(root);
+    if (map) out.push({ project: co.project, key: co.key, map });
+  }
+  return out;
+}
+
+/** Whether `map` has the id as another map has it: the same status, path and name (lines may differ). */
+const sameHere = (map: AtlasMap, id: string, entry: Entry) => {
+  const mine = map.ids[id];
+  return !!mine && mine.status === entry.status && mine.path === entry.path && mine.name === entry.name;
+};
+
+/**
+ * `sieve where` in the other checkouts: what each answers for the query that this checkout's map doesn't have as it is
+ * there (code only in a worktree, or that a worktree moved or renamed), by checkout.
+ */
+export function whereElsewhere(project: string, root: string, map: AtlasMap, query: string): { project: string; lines: WhereLine[] }[] {
+  return otherCheckouts(project, root)
+    .map((o) => ({ project: o.project, lines: whereIn(o.map, query).filter((l) => !sameHere(map, l.where.id, l.entry)) }))
+    .filter((o) => o.lines.length);
+}
+
+/**
+ * The code tied to items (codeFor) in the other checkouts, where this checkout's map hasn't got it as it is there: so
+ * an item whose code so far exists only in a worktree is found, not called unrecorded.
+ */
+export function codeElsewhere(project: string, root: string, map: AtlasMap, itemIds: string[]): { project: string; map: AtlasMap; found: ReturnType<typeof codeFor> }[] {
+  const links = loadLinks(root);
+  return otherCheckouts(project, root)
+    .map((o) => ({ project: o.project, map: o.map, found: codeFor(root, itemIds, links, o.map).filter((f) => !sameHere(map, f.id, f.entry)) }))
+    .filter((o) => o.found.length);
 }
 
 /** SessionStart in the background: build the map at HEAD if this repository has none. Says nothing. */

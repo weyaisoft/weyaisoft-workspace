@@ -318,7 +318,9 @@ Built as the part `changes` (before and after each tool call, named in `hooks.js
 switched by `settings.changes.enabled`; it covers the project's whole tree and has no limits of its own. A call that
 works in another checkout of the repository (a git worktree holding the project's folder: the edit's file, or the
 command's folder after its cd or git -C) is snapshotted in that checkout, with its own index and SemAtlas map; when its
-work comes back to the main checkout, the ids it gave new code are kept there (2026-11-23). It is also the
+work comes back to the main checkout, the ids it gave new code are kept there (2026-11-23), also for code both
+checkouts changed before the merge, and the main checkout's work merged into a worktree keeps the main checkout's ids
+there (2026-11-24; "SemAtlas" below). It is also the
 base layer for SemAtlas: each recorded change gives the file and lines, and SemAtlas turns those into a code id.
 
 **Capture and records integrity (2026-11-23, the reference's faults, group 11 of `docs/reference-faults.md`).**
@@ -456,7 +458,16 @@ status).
 | After tool (PostToolUse) | The change memory hands each recorded change's trees and diff to SemAtlas: the map moves to the after-tree (changes made outside any call are folded in first, and commits the call brought in, such as a pull, are stepped through one by one along first parents), the lines the change wrote are marked as its own, and the change gets the ids of the units it changed, with how many lines it wrote in each. A line outside any unit (a module constant) puts the file's own id on the change; a line of spaces puts nothing. |
 | After a commit | The map moves to the commit; a change the commit ties to an item gets its links then. |
 | Before tool (PreToolUse) | Before an edit, what governs the code it touches (below). |
-| When asked | `sieve where <id or name>`: where an id is now, or ambiguous or lost, and why; for an item id, where its code is now, a link whose lines are all gone said as history. `sieve governs <unit, id or file:line>`: what governs code, and where its lines came from. `sieve units <file>`. |
+| When asked | `sieve where <id or name>`: where an id is now, or ambiguous or lost, and why; for an item id, where its code is now, a link whose lines are all gone said as history. `sieve governs <unit, id or file:line>`: what governs code, and where its lines came from. `sieve units <file>`. Each answers from the map of the checkout it runs in (a git worktree's, caught up to that worktree's files; the main checkout's map is never moved by it), and `sieve where` also names what the repository's other live worktrees have that this checkout doesn't have as they do (2026-11-24, p-4eddc6fa). |
+
+*Ids across checkouts* (2026-11-24, p-02e22fa2). Each checkout's map adopts, for code new to it, the id another
+checkout's map gave the same path, kind and name: when the unit holds that checkout's body exactly or more than half of
+it (at least 2 lines; the best offer, none when two ids tie), so code both checkouts changed before a merge keeps the
+worktree's id; an id this map lost in the same step only when the other checkout changed that unit from what this map
+last had (a worktree's rename or rewrite that met the main checkout's own edits, which the rule couldn't follow in one
+step; a unit the worktree never touched gets no say, L12); the parts of a split too; a file only by an id this map hasn't
+got. The main checkout adopts from the worktrees' maps, and a worktree from the main checkout's and the others', so a
+worktree that merges the main checkout's work keeps its ids.
 
 *The identity rule* (`atlas/identity.ts`, rewritten from the reference's contract) follows a unit through each step: in
 place by name, else by its body elsewhere (a move), else ambiguous (copies, splits) or lost, always with the reason.

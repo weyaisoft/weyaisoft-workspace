@@ -73,6 +73,8 @@ import {
   skip,
   unitsHere,
   where,
+  whereElsewhere,
+  codeElsewhere,
   writeExtensionSwitch,
   writeSkillSwitch,
   type AtlasMap,
@@ -313,14 +315,17 @@ function atlasMap(project: string, env: NodeJS.ProcessEnv, config: Config, print
   return got.map;
 }
 
+/** How another checkout is named where `sieve where` answers from its map. */
+const checkoutLine = (folder: string) => `In the checkout ${folder.replace(/\\/g, "/")} (a git worktree of this repository, as its recorded changes last left it; not as in this checkout):`;
+
 /** `sieve where`: each id matching, where it is now or that it is ambiguous or lost, with the reason. */
 function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, query: string, print: Print): number {
   const map = atlasMap(project, env, config, print);
   if (!map) return 1;
+  const root = stateRoot(project, config.settings.state_dir, env);
   // A decision, task or other bucket item (d-1234abcd), or a read-back item (r-1234abcd): the code tied to it, by the
   // exact chain (item -> change -> code id), where that code is now. None on record is "unrecorded", never "nothing".
   if (/^[a-z]-[0-9a-f]{8}$/.test(query.trim())) {
-    const root = stateRoot(project, config.settings.state_dir, env);
     const q = query.trim();
     const item = q.startsWith("r-") ? null : READ_BUCKETS.flatMap((b) => loadBucket(root, b)).find((i) => i.id === q);
     if (!q.startsWith("r-") && !item) {
@@ -328,10 +333,12 @@ function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, q
       return 1;
     }
     const ids = item ? (item.readback_items ?? []).map((r) => r.id) : [q];
-    let found = codeFor(root, ids);
+    let found = codeFor(root, ids, undefined, map);
+    // Code so far only in another checkout of this repository (a git worktree), or placed otherwise there.
+    const inCheckouts = codeElsewhere(project, root, map, ids);
     let from: { map: AtlasMap; project: string } | null = null;
     // Not on record here: the project's other copies on this machine (a clone, another checkout's records) are searched.
-    const copies = found.length ? [] : otherCopies(homeProject(project), root, env);
+    const copies = found.length || inCheckouts.length ? [] : otherCopies(homeProject(project), root, env);
     for (const copy of copies) {
       const there = codeFor(copy.root, ids);
       const theirs = loadMap(copy.root);
@@ -342,41 +349,55 @@ function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, q
       }
     }
     if (item) print(`${q}: ${item.text}`);
-    if (!found.length) {
+    if (!found.length && !inCheckouts.length) {
       print(`  No code is tied to it on record (unrecorded: it carries out no confirmed read-back item with recorded changes). This doesn't mean nothing in the code follows from it; Git's history may show more.`);
       print(`  ${elsewhere(copies.length)}`);
       return 0;
     }
     if (from) print(`  (on record in another copy of the project, ${from.project}; where it is in that copy:)`);
-    const there = from?.map ?? map;
-    for (const { id, entry, refs } of found) {
-      const w = where(there, id)[0]?.where;
-      // A link whose lines in a unit that is still there were all replaced is history: not where the item's code is now.
-      const states = refs.map((r) => linkState(there, id, r).state);
-      const history = w?.status === "unit" && states.every((s) => s === "history");
-      const at = w && w.status === "unit" ? placeText(w.place) : `${entry.kind} ${entry.name} (${entry.status})`;
-      print(`  ${id}: ${history ? `history: the lines it wrote in ${at} are all replaced since` : at}${entry.test ? " (test code)" : ""}`);
+    const show = (there: AtlasMap, list: typeof found, indent: string) => {
+      for (const { id, entry, refs } of list) {
+        const w = where(there, id)[0]?.where;
+        // A link whose lines in a unit that is still there were all replaced is history: not where the item's code is now.
+        const states = refs.map((r) => linkState(there, id, r).state);
+        const history = w?.status === "unit" && states.every((s) => s === "history");
+        const at = w && w.status === "unit" ? placeText(w.place) : `${entry.kind} ${entry.name} (${entry.status})`;
+        print(`${indent}${id}: ${history ? `history: the lines it wrote in ${at} are all replaced since` : at}${entry.test ? " (test code)" : ""}`);
+      }
+    };
+    show(from?.map ?? map, found, "  ");
+    for (const other of inCheckouts) {
+      print(`  ${checkoutLine(other.project)}`);
+      show(other.map, other.found, "    ");
     }
     return 0;
   }
   const found = where(map, query);
-  if (!found.length) {
-    print(`No code id or unit named "${query}" in SemAtlas's map.`);
+  const inCheckouts = whereElsewhere(project, root, map, query);
+  if (!found.length && !inCheckouts.length) {
+    print(`No code id or unit named "${query}" in SemAtlas's map, or in the maps of this repository's other checkouts.`);
     return 1;
   }
-  for (const { where: w, entry } of found) {
-    if (w.status === "unit") {
-      print(`${w.id}: ${placeText(w.place)}${entry.test ? " (test code)" : ""}${w.why ? ` (${w.why})` : ""}`);
-      for (const m of w.history ?? []) print(`    was ${m.from.name} in ${m.from.path} until ${m.at}: ${m.why}`);
-    } else if (w.status === "ambiguous") {
-      print(`${w.id}: AMBIGUOUS. It was ${placeText(w.place)}; ${w.why}. It may be any of:`);
-      for (const c of w.candidates) print(`    ${c.id}: ${placeText(c)}`);
-    } else if (w.status === "lost") {
-      print(`${w.id}: LOST. Last seen as ${placeText(w.place)}; ${w.why}.`);
-    } else {
-      print(`${w.id}: ${w.why}.`);
+  const show = (lines: typeof found, indent: string) => {
+    for (const { where: w, entry } of lines) {
+      if (w.status === "unit") {
+        print(`${indent}${w.id}: ${placeText(w.place)}${entry.test ? " (test code)" : ""}${w.why ? ` (${w.why})` : ""}`);
+        for (const m of w.history ?? []) print(`${indent}    was ${m.from.name} in ${m.from.path} until ${m.at}: ${m.why}`);
+      } else if (w.status === "ambiguous") {
+        print(`${indent}${w.id}: AMBIGUOUS. It was ${placeText(w.place)}; ${w.why}. It may be any of:`);
+        for (const c of w.candidates) print(`${indent}    ${c.id}: ${placeText(c)}`);
+      } else if (w.status === "lost") {
+        print(`${indent}${w.id}: LOST. Last seen as ${placeText(w.place)}; ${w.why}.`);
+      } else {
+        print(`${indent}${w.id}: ${w.why}.`);
+      }
+      if (entry.from) print(`${indent}    (given its id as one of the units ${entry.from} may be)`);
     }
-    if (entry.from) print(`    (given its id as one of the units ${entry.from} may be)`);
+  };
+  show(found, "");
+  for (const other of inCheckouts) {
+    print(checkoutLine(other.project));
+    show(other.lines, "  ");
   }
   return 0;
 }
@@ -408,7 +429,7 @@ function unitsCommand(project: string, env: NodeJS.ProcessEnv, config: Config, f
 function governsCommand(project: string, env: NodeJS.ProcessEnv, config: Config, query: string, print: Print): number {
   const map = atlasMap(project, env, config, print);
   if (!map) return 1;
-  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const root = stateRoot(project, config.settings.state_dir, env);
   const lines = governs(config, project, root, map, query);
   for (const line of lines) print(line);
   return lines.length === 1 && lines[0]?.startsWith("No unit") ? 1 : 0;
@@ -416,7 +437,7 @@ function governsCommand(project: string, env: NodeJS.ProcessEnv, config: Config,
 
 /** `sieve atlas correct | corrections | eval`: SemAtlas's corrections, and its score on the labelled cases. */
 function atlasCommand(project: string, env: NodeJS.ProcessEnv, config: Config, words: string[], args: string[], print: Print): number {
-  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const root = stateRoot(project, config.settings.state_dir, env);
   const [what, kind, a, b] = words;
   if (what === "eval") {
     const result = runEval(project);
