@@ -232,14 +232,32 @@ export function touchedBy(project: string, root: string, tool: string, args: Rec
  * The links whose change's work is in the code the checkout at `here` has (changes.ts, workIsHere): every checkout's map
  * shares the ids links are kept by, so a worktree's link reaches the others at once, though its work may never land.
  */
-export function liveLinks(root: string, here: string, all: Change[] = readChanges(root)): Record<string, Link[]> {
+export function liveLinks(root: string, here: string, all: Change[] = readChanges(root), read: (file: string) => string = (file) => readFileSync(file, "utf8")): Record<string, Link[]> {
   const links = loadLinks(root);
   if (!Object.keys(links).length) return links;
   const changes = new Map(all.map((c) => [c.id, c]));
   const undo = undoes(all);
+  // Each change checked once, each file read once, in this call: a change holds many links (one per unit it touched),
+  // and checking it again for each read its files again (measured 2026-11-24: 6.4 of a `sieve find`'s 7.5 s).
+  const files = new Map<string, string>();
+  const cached = (file: string) => {
+    if (!files.has(file)) {
+      try {
+        files.set(file, read(file));
+      } catch {
+        files.set(file, "");
+      }
+    }
+    return files.get(file)!;
+  };
+  const here_ = new Map<string, boolean>();
+  const isHere = (change: string) => {
+    if (!here_.has(change)) here_.set(change, workIsHere(changes.get(change), here, undo.has(change), cached));
+    return here_.get(change)!;
+  };
   const live: Record<string, Link[]> = {};
   for (const [id, refs] of Object.entries(links)) {
-    const kept = refs.filter((r) => workIsHere(changes.get(r.change), here, undo.has(r.change)));
+    const kept = refs.filter((r) => isHere(r.change));
     if (kept.length) live[id] = kept;
   }
   return live;

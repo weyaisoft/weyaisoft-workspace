@@ -1491,7 +1491,12 @@ const samePlace = (a: string, b: string) => {
  * a worktree and thrown away never reached the main checkout, though every checkout's map shares the ids its links are
  * kept by (found live, 2026-11-23). Some line, not every one: work that landed and was edited since still counts.
  */
-export function workIsHere(change: Pick<Change, "checkout" | "files" | "diff"> | undefined, here: string, undoes = false): boolean {
+export function workIsHere(
+  change: Pick<Change, "checkout" | "files" | "diff"> | undefined,
+  here: string,
+  undoes = false,
+  read: (file: string) => string = (file) => readFileSync(file, "utf8"),
+): boolean {
   if (!change?.checkout || samePlace(change.checkout, here)) return true;
   // An undo (only lines an earlier change in its checkout took out) is no work for an item elsewhere.
   if (undoes) return false;
@@ -1500,7 +1505,7 @@ export function workIsHere(change: Pick<Change, "checkout" | "files" | "diff"> |
   const text = (change.files ?? [])
     .map((f) => {
       try {
-        return readFileSync(join(here, f.path), "utf8");
+        return read(join(here, f.path));
       } catch {
         return "";
       }
