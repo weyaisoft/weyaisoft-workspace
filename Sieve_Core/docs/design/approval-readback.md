@@ -98,7 +98,16 @@ is not tracked: it stays approved until replaced or withdrawn. Records from befo
   an answer, so the work after it is tied to the read-back's items (the reference's L41 and S132).
 - **What the hold lets through:** commands that only read, also inside a loop or a condition, through `awk` that only
   prints, and with input read from a file; and test runs (`test_runs` in `readback.read_only`), until a run since the
-  read-back began is on record as having changed files. Test runs still count as changes for the change record.
+  read-back began is on record as having changed files. Test runs still count as changes for the change record. A
+  command substitution (`$(...)`, backticks) or process substitution (`<(...)`, `>(...)`) is checked as a command of
+  its own, so `f=$(ls -t | head -1); wc -l $f` passes and `echo $(rm -rf x)` is held (found live, 2026-11-24: any
+  substitution was held).
+- **Sub-agents:** a sub-agent already at work before the read-back began (Sieve notes when each is first seen, in the
+  session's `agents-seen.json`) carries earlier work and isn't held; one first seen after it is, and it is told that
+  the change waits for the owner's yes in the main conversation, which it can't give, and to say so in its report
+  (found live, 2026-11-24: a sub-agent building confirmed work was held and told to write a read-back).
+- **The log:** each owner message's decision is kept in the session's `judged.jsonl`: what decided it (the judge or
+  the patterns), its category, whether a read-back then waits, and the start of what the agent was told.
 - **The pattern fallback** reads "ok, add retries to fetch()" as no yes to a read-back about something else (a yes is
   plain only when what follows carries it on or is about the read-back's items: `readback.yes_continues`), an opening
   "ok" or "thanks" before a question as a question (`readback.owner_ack`), and "ok back to work" as approving nothing.
