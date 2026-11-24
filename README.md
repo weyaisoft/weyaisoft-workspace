@@ -89,6 +89,11 @@ It starts the world as usual, then prints a second address, `http://<this machin
 - **The store's key** stays on this machine: the gate adds it to each call and cuts it out of every answer. Each call is
   checked first against the person: every profile, person and maker it names must be theirs (the agent inside CAS, which
   runs in their page, keeps its own name), so nobody reads another's own values or changes the world as someone else.
+- **Plain http, carried by Tailscale.** The page is served over http (Tailscale encrypts the traffic between machines),
+  which browsers don't count as a secure context, so the app stands in for the two crypto calls such a page lacks
+  (`app/src/insecure-context.ts`).
+- **The agent.** Anyone may talk to the agent in the chat, but its model calls use the loop's proxy key secret, whose
+  users are people by profile (REQ-0013): someone not among them sees the call dialog say so and can only deny it.
 - **Live and concurrent.** Everyone with the world open sees each change live through the store's revision notices, as
   one person does today. Two changes made on the same world at once are checked by the store as always: the second is
   refused if the first moved what it replaces, and the page says why.
