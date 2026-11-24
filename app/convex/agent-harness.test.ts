@@ -100,12 +100,12 @@ const toolUse = (id: string, name: string, input: object) => ({ type: 'tool_use'
 // person does in the cas.web_call dialog. Gives the finished run's report and what each turn effect answered.
 async function turn(store: Store, handler: Options, first: LiveReply, approve = true) {
   const image = (await readImage(store)).image
-  let reply = first
+  let live = first
   const answers: Record<string, any>[] = []
   for (;;) {
-    const report = reply.reports.find(r => r.script === LOOP) as LiveReport
-    expect(report, JSON.stringify(reply.reports)).toBeTruthy()
-    if (report.state !== 'waiting') return { report, answers, image, lasting: reply.lasting ?? [] }
+    const report = live.reports.find(r => r.script === LOOP) as LiveReport
+    expect(report, JSON.stringify(live.reports)).toBeTruthy()
+    if (report.state !== 'waiting') return { report, answers, image, lasting: live.lasting ?? [] }
     const [effect] = report.effects
     const port = (name: string) => effect.ports[name]?.state === 'known' ? effect.ports[name].value as any : undefined
     let outputs: Record<string, unknown>
@@ -128,7 +128,7 @@ async function turn(store: Store, handler: Options, first: LiveReply, approve = 
       }
     }
     answers.push({ action: effect.action, ...outputs })
-    reply = sessionNow!.live!.complete(report.id, effect.step, NOW, outputs)
+    live = sessionNow!.live!.complete(report.id, effect.step, NOW, outputs)
   }
 }
 let sessionNow: ReturnType<Runtime['open']> | undefined
