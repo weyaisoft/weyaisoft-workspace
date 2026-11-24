@@ -793,25 +793,25 @@ export async function readingPass(
       for (const [value, count] of counts) if (count * 2 > votes.length) return { value };
       return undefined;
     };
-    const showItem = (v: string | null) => (v === null ? "not filed" : v || "filed");
     const saidItem = (v: string | null | undefined) => (v === undefined ? "nothing" : v === null ? "leave out" : v || "file");
     // A vote is the status the item would be filed with: an agent's fact given as established with no tool result in
     // its turn is filed as an assumption (below, B68 and S66), so that is the vote.
-    const asFiled = (c: Cluster, status: string): string => {
-      const segment = bySegment.get(String(c.raw.source ?? ""));
-      return c.raw.bucket === "knowledge_facts" && status === "established" && segment && segment.role !== "owner" && !toolInTurn(segment) ? "assumption" : status;
+    const asFiled = (raw: RawItem, status: string): string => {
+      const segment = bySegment.get(String(raw.source ?? ""));
+      return raw.bucket === "knowledge_facts" && status === "established" && segment && segment.role !== "owner" && !toolInTurn(segment) ? "assumption" : status;
     };
     // Joins (found live, 2026-11-24: one fact each reading filed in its own words, from different lines of one message,
-    // was filed twice): an item the tie-break reading says is the same thing as an earlier one, in the same bucket and
-    // from readings the earlier one (with what is joined to it) doesn't have, becomes part of it, so each reading votes
-    // once on the one item. Within one reading two items stay two, as when the readings are put together.
+    // was filed twice; and things one reading filed as a fact and the other as a problem or a decision, filed in both):
+    // an item the tie-break reading says is the same thing as an earlier one, from readings the earlier one (with what is
+    // joined to it) doesn't have, becomes part of it, whatever its bucket, so each reading votes once on the one item.
+    // Within one reading two items stay two, as when the readings are put together.
     const joinedTo = new Map<number, number>();
     const rootOf = (i: number): number => (joinedTo.has(i) ? rootOf(joinedTo.get(i)!) : i);
     for (const [later, earlier] of [...tiebreak.same].sort((a, b) => a[0] - b[0])) {
       const root = rootOf(earlier);
       const into = disputedItems[root]!;
       const from = disputedItems[later]!;
-      if (into.raw.bucket !== from.raw.bucket || [...from.readings].some((k) => into.readings.has(k))) continue;
+      if ([...from.readings].some((k) => into.readings.has(k))) continue;
       for (const [k, raw] of from.byReading) into.byReading.set(k, raw);
       for (const k of from.readings) into.readings.add(k);
       joinedTo.set(later, root);
@@ -827,15 +827,27 @@ export async function readingPass(
         tiebreakLog.decided.push({ id, bucket: c.raw.bucket, text: c.raw.text, source: c.raw.source, quote: c.raw.quote, decision: `joined to I${rootOf(i) + 1}` });
         return;
       }
-      const members = [...joinedTo].filter(([, r]) => rootOf(r) === i).map(([m]) => `I${m + 1}`);
+      const memberIds = [...joinedTo.keys()].filter((m) => rootOf(m) === i).sort((a, b) => a - b);
+      const members = memberIds.map((m) => `I${m + 1}`);
+      // A vote is a bucket and the status the item would be filed with there. The tie-break reading's is its answer for
+      // this item, or, when it left this one out, for the first item joined to it that it files.
+      const vote = (raw: RawItem, status: string) => `${raw.bucket}\n${asFiled(raw, status)}`;
       const said = tiebreak.votes?.get(id);
+      const saidFor = said === undefined ? undefined : [i, ...memberIds].map((m) => ({ m, v: tiebreak.votes!.get(`I${m + 1}`) })).find(({ v }) => typeof v === "string");
+      const tieVote = said === undefined ? undefined : saidFor ? vote(disputedItems[saidFor.m]!.raw, saidFor.v!) : null;
       const votes: (string | null)[] = [
-        ...Array.from({ length: n }, (_, k) => (c.byReading.has(k) ? asFiled(c, String(c.byReading.get(k)!.status ?? "")) : null)),
-        ...(said === undefined ? [] : [said === null ? null : asFiled(c, said)]),
+        ...Array.from({ length: n }, (_, k) => (c.byReading.has(k) ? vote(c.byReading.get(k)!, String(c.byReading.get(k)!.status ?? "")) : null)),
+        ...(tieVote === undefined ? [] : [tieVote]),
       ];
       const decided = said === undefined ? undefined : majority(votes);
       const entry = mergedItems.findIndex((m) => m.cluster === c);
-      const record = { id, bucket: c.raw.bucket, text: c.raw.text, source: c.raw.source, quote: c.raw.quote, said: saidItem(said), votes: votes.map(showItem), ...(members.length ? { joined: members } : {}) };
+      // Shown as the status alone in this item's own bucket; with the bucket's name in another.
+      const show = (v: string | null) => {
+        if (v === null) return "not filed";
+        const [b, s] = v.split("\n") as [string, string];
+        return b === c.raw.bucket ? s || "filed" : s ? `${b} ${s}` : b;
+      };
+      const record = { id, bucket: c.raw.bucket, text: c.raw.text, source: c.raw.source, quote: c.raw.quote, said: saidItem(said), votes: votes.map(show), ...(members.length ? { joined: members } : {}) };
       if (!decided) {
         if (said !== undefined) unsureItem.set(c.raw, `${unsureItem.get(c.raw)}; the tie-break reading said ${saidItem(said)}, so the readings are still split`);
         tiebreakLog.split.push(record);
@@ -850,11 +862,13 @@ export async function readingPass(
         tiebreakLog.decided.push({ ...record, decision: "left out" });
         return;
       }
-      // Filed with the status the majority gave, in the words of the first reading that gave it.
-      const k = [...c.byReading.keys()].sort((a, b) => a - b).find((x) => asFiled(c, String(c.byReading.get(x)!.status ?? "")) === decided.value)!;
+      // Filed in the bucket and with the status the majority gave, in the words of the first reading that gave it.
+      const k = [...c.byReading.keys()].sort((a, b) => a - b).find((x) => vote(c.byReading.get(x)!, String(c.byReading.get(x)!.status ?? "")) === decided.value)!;
       if (entry >= 0) mergedItems[entry]!.raw = c.byReading.get(k)!;
       tiebreakLog.filed++;
-      tiebreakLog.decided.push({ ...record, decision: decided.value ? `filed as ${decided.value}` : "filed" });
+      const [inBucket, status] = decided.value.split("\n") as [string, string];
+      const where = inBucket === c.raw.bucket ? "filed" : `filed in ${inBucket}`;
+      tiebreakLog.decided.push({ ...record, decision: status ? `${where} as ${status}` : where });
     });
     const showUpdate = (v: string | null) => v ?? "unchanged";
     const isFor = (target: string) => (u: RawUpdate) => !!u && typeof u === "object" && updateOk(u) && resolveId(u.id)?.id === target;

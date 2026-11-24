@@ -705,6 +705,12 @@
       in the same bucket, is joined before the vote. Tests: `reading.test.ts` (2 new: a join; joins within one reading
       or across buckets not made). Replayed on that pass with the real model: second copy filed 2 of 3 runs before, 0
       of 5 after (joined 5 of 5). Not handled: the same thing filed in two buckets.
+- [x] The tie-break joins the same thing filed in two buckets (found on the next live pass, 2026-11-24: two things
+      one reading filed as facts and the other as problems were filed in both). A join is made whatever the buckets;
+      each vote is a bucket and a status, two of three decide both, and the item is filed once. Tests: `reading.test.ts`
+      (2 new, 1 changed: a cross-bucket join filed in the first bucket, and in the other when the tie-break reading
+      files only that one; joins within one reading still not made). Replayed on both live passes, 5 runs each, with
+      the real model: filed twice in 2 of 10 runs before, none after.
 
 ## Faults the old system hit: the audit (2026-11-23)
 
