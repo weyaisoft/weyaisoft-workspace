@@ -179,6 +179,7 @@ describe("rule checks are configured in rules.json", () => {
       "reason_per_commit",
       "merge_when_clean",
       "done_means_checked",
+      "no_stop_on_promise",
       "known_faults",
       "skill_for_pptx",
       "docs_current",

@@ -197,6 +197,18 @@
       ]
     },
     {
+      "id": "no_stop_on_promise",
+      "what": "A turn doesn't end on a promise: at Stop (the foreground hook, which can send the turn back), a final reply that says what the agent will do next by itself (\"I'll check it next.\"), read by the judge (judge-next.md; the patterns only when no model may be called), is sent back to do it; so is a turn ending while work the agent said it would do in this session is still outstanding in Commitments & Tasks. Never while the reply waits for the owner (a question or a read-back for them). Once per promise and once per item: the agent then does the work, or says why it can't be done now, and that goes through.",
+      "source": "owner, 2026-11-24 (\"the stop hook is supposed to stop you exiting when you have already said what is next\"; the agent had ended a turn on \"I'll check it next.\" and gone idle, the outstanding-work check running only after the turn had ended)",
+      "moments": [
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "promised.next"
+      ]
+    },
+    {
       "id": "known_faults",
       "what": "Nothing is called whole while a known fault remains: a turn whose reply (any of its texts since the owner's last message) claims the whole system works, or that all its faults are fixed, or that nothing is left broken (\"Sieve works now.\", \"Everything works.\", \"All the faults are fixed.\"), read by the claim reader (claims.ts, kind whole: the model judge, the patterns only as the last fallback), is sent back while any test in the paths the repo names (settings known_faults.paths) is still marked as a known failure (it.fails, test.fails, or a local alias), naming how many and each one. Read whether or not the records are clean. A claim about one piece of work, a description, a proposal, a refusal and a question aren't whole claims. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead. Never sent back while the hold forbids changes (a read-back waits), nor when the reply is a read-back for the owner: then it is reported. With no paths named (the default), it does nothing.",
       "source": "owner, 2026-11-23 (the fix plan's read-back item 4: \"A known-faults gate. `sieve check` reports how many fault tests are still marked as known failures. Sieve also refuses a reply saying Sieve works, or that all its faults are fixed, while any remain.\")",
@@ -1640,6 +1652,13 @@
       "flags": "i",
       "must_match": ["No merge until the records are clean.", "Merge only when the records are clean.", "Sieve enforces this (done_means_checked, merge_when_clean, reason_per_commit)."],
       "must_not_match": ["Open and merge a pull request.", "Don't merge: the lead checks the records."]
+    },
+    "promised.next": {
+      "what": "A sentence of the agent's final reply saying what it will do next by itself (no_stop_on_promise), when no model may read it: I'll / I will / I'm going to ... next or now, Next: I'll / I'm ..., Now on to / Moving on to ... Not an offer, a question, nor a statement that nothing is next.",
+      "regex": "^(?!.*\\b(?:shall|should|want|if you|once|when you|after you)\\b)(?:(?:\\*\\*)?next(?:\\*\\*)?\\s*:?\\s*(?:\\*\\*)?\\s*(?:i['’]ll|i\\s+will|i['’]m|i\\s+am|on\\s+to)\\b|(?:now\\s+)?(?:moving\\s+)?on\\s+to\\b|.*\\b(?:i['’]ll|i\\s+will|i['’]m\\s+going\\s+to)\\b.*\\b(?:next|now|straight\\s+away)\\b)",
+      "flags": "i",
+      "must_match": ["Next: I'll fix the line-history fault.", "I'll check it next.", "**Next:** I'm fixing the hold.", "Moving on to the third fault.", "I will merge it now."],
+      "must_not_match": ["Next: no new piece is planned.", "Shall I check it next?", "I'll check it next if you want.", "Once CI passes I'll merge it now.", "The next step ran.", "I checked it."]
     },
     "rules.enforces_done_means_checked": {
       "what": "A rule file's line that done_means_checked enforces.",

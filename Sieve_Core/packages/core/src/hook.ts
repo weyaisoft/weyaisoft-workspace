@@ -23,6 +23,7 @@ import * as changes from "./parts/changes.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
 import * as records from "./parts/records.js";
+import * as promised from "./parts/promised.js";
 import * as rulecheck from "./parts/rulecheck.js";
 import * as skills from "./parts/skills.js";
 import * as standing from "./parts/standing.js";
@@ -293,6 +294,16 @@ const PARTS: Record<string, Part> = {
     // The turn's reply is read for claims by the claim reader (claims.ts: the judge, the patterns as the last fallback).
     onStop: async (c, folder, input, ctx) =>
       records.onStop(c, ctx.project, ctx.root, folder, input, new Date().toISOString(), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls),
+  },
+  // No stopping on a promise (foreground at Stop): a reply saying what the agent will do next, or its own work in this
+  // session still outstanding, sends the turn back.
+  promised: {
+    onStop: async (c, folder, input, ctx) => {
+      const session = folder.split(/[\\/]/).pop() ?? "";
+      const reply =
+        typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
+      return promised.onStop(c, ctx.root, folder, session, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
+    },
   },
 };
 

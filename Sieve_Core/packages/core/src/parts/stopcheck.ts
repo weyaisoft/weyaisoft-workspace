@@ -82,7 +82,7 @@ function actions(folder: string): Action[] {
 }
 
 /** Whether the agent's last reply asks the owner something or waits for their say. */
-function waitsForOwner(config: Config, reply: string): boolean {
+export function waitsForOwner(config: Config, reply: string): boolean {
   const text = prose(reply);
   return (
     pattern(config, "readback.mark").test(reply) || pattern(config, "readback.asks").test(text) || pattern(config, "readback.awaits").test(text)
