@@ -32,6 +32,7 @@ export {
   origins,
   recordChange,
   removeLinks,
+  untagPulls,
   type AtlasMap,
   type ChangeUnit,
   type Entry,

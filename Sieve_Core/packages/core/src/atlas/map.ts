@@ -41,7 +41,7 @@ import { run, snapshotEnv, type Repo } from "../repo.js";
 import { save } from "../state.js";
 import { loadCorrections, respectLinks } from "./corrections.js";
 import { key, MIN_BODY, MOST, resolve, share, type Answer } from "./identity.js";
-import { changedLines, originsByText, originsIn, trackLines, type Elsewhere, type PatchFile } from "./lines.js";
+import { changedLines, compress, expand, originsByText, originsIn, trackLines, type Elsewhere, type PatchFile } from "./lines.js";
 import {
   LINKS_SCHEMA,
   linksProblems,
@@ -1192,6 +1192,51 @@ export function saveMap(root: string, map: AtlasMap, checkout: string | null = n
   const problems = mapProblems(map);
   if (problems.length) throw new SchemaError(mapFile(root, checkout), problems);
   save(mapFile(root, checkout), map);
+}
+
+/**
+ * Takes the changes the records hold as pulls off the line origins of every checkout's map: a pull writes no one's
+ * lines. `pulls` maps a change id to the files it pulled, or null for all of them (a whole pull). Found live 2026-11-24:
+ * a call during which main was pulled, recorded before pulls were marked, kept every pulled line tagged as its own after
+ * `sieve tie-old` marked it a pull, so Sieve credited it with code it never touched, and carrying origins between
+ * checkouts spread the tags. Raw map files are read and written (corrections stay out of them), each under its lock.
+ * Returns how many lines were taken off.
+ */
+export function untagPulls(root: string, pulls: Map<string, Set<string> | null>, until = Infinity): number {
+  if (!pulls.size) return 0;
+  let taken = 0;
+  const keys: (string | null)[] = [null, ...(existsSync(checkoutsDir(root)) ? readdirSync(checkoutsDir(root)) : [])];
+  for (const key of keys) {
+    const release = lock(root, until, mapLock(key));
+    if (!release) continue;
+    try {
+      let map: AtlasMap | null;
+      try {
+        map = readMapFile(root, key);
+      } catch {
+        continue; // a map that doesn't fit is rebuilt by its next writer
+      }
+      if (!map) continue;
+      let changed = false;
+      for (const [path, runs] of Object.entries(map.lines)) {
+        if (!runs.some(([tag]) => pulls.has(tag) && (pulls.get(tag) === null || pulls.get(tag)!.has(path)))) continue;
+        const tags = expand(runs).map((tag) => {
+          const files = pulls.get(tag);
+          if (!pulls.has(tag) || (files !== null && !files!.has(path))) return tag;
+          taken++;
+          return "";
+        });
+        const kept = compress(tags);
+        if (kept.length) map.lines[path] = kept;
+        else delete map.lines[path];
+        changed = true;
+      }
+      if (changed) saveMap(root, map, key);
+    } finally {
+      release();
+    }
+  }
+  return taken;
 }
 
 /** SessionStart, in the background: the map at HEAD, once per repository. */

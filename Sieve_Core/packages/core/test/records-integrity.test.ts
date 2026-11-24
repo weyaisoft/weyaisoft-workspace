@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadLinks, removeLinks } from "../src/atlas/index.js";
+import { loadMap, saveMap } from "../src/atlas/map.js";
 import { loadConfig } from "../src/config.js";
 import { otherCopies, register } from "../src/copies.js";
 import { handle, type HookOutput } from "../src/hook.js";
@@ -483,6 +484,35 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     const again = await repair();
     expect(again.text).toContain("0 changes marked as pulls");
     expect(again.text).toContain("0 changes taken off");
+  });
+
+  // Found live 2026-11-24: a long call during which main was pulled (2026-11-24 00:14, before pulls were marked) had
+  // every line the pull brought tagged as its own in SemAtlas's line record. tie-old later marked it a pull, but the map
+  // kept the tags, so before an edit Sieve said that call "wrote 27 of its 27 lines" of code it never touched, and that
+  // earlier work there was "replaced since by" it; carrying origins between checkouts then spread the tags.
+  it("old records: a change tie-old marks as a pull no longer has lines in SemAtlas's line record, in any checkout", async () => {
+    put(other, "notes.txt", "notes, merged on GitHub\n");
+    gitIn(tree, "commit", "-qam", "merged elsewhere");
+    await call(fx, "Bash", "p1", { command: "git pull -q --ff-only" }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    // As the records and the map were before pulls were marked: no pull mark, and the pull's lines tagged as the call's.
+    unmark();
+    const tagged = (key: string | null) => {
+      const map = loadMap(fx.root, key);
+      if (!map) return;
+      map.lines["notes.txt"] = [["p1", 1]];
+      saveMap(fx.root, map, key);
+    };
+    tagged(null);
+    const keys = existsSync(join(fx.root, "atlas", "checkouts")) ? readdirSync(join(fx.root, "atlas", "checkouts")) : [];
+    for (const key of keys) tagged(key);
+    expect(loadMap(fx.root)?.lines["notes.txt"]).toEqual([["p1", 1]]);
+
+    const done = await repair();
+    expect(done.code).toBe(0);
+    expect(changeOf(fx, "p1")?.pull).toBeTruthy();
+    expect(loadMap(fx.root)?.lines["notes.txt"]).toBeUndefined();
+    for (const key of keys) expect(loadMap(fx.root, key)?.lines["notes.txt"]).toBeUndefined();
+    expect(done.text).toMatch(/line(s)? of \d+ pulls? taken off SemAtlas's line record/);
   });
 
   it("old records: a call that was partly a pull has its pulled files taken off its work, and only its own file asks a reason", async () => {
