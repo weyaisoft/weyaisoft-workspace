@@ -11,28 +11,28 @@
   "patterns": {
     "evidence.test_command": {
       "what": "A command that runs tests: the runner in command position (at the start, or after ; && || | or a bracket, past any VAR=value), also through a path (a venv's python or pytest) or a variable naming the interpreter ($PY -m pytest); never as an argument (found on this repo's records: `cat vitest.config.ts`).",
-      "regex": "(?:^|[;&|(])\\s*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun)(?: run)? test|npx (?:vitest|jest|mocha)|(?:[\\w.~:-]*[\\\\/])*(?:vitest|jest|mocha|pytest|py\\.test)|(?:(?:[\\w.~:-]*[\\\\/])*python[\\d.]*(?:\\.exe)?|\\$\\{?\\w+\\}?|py(?: -\\d[\\d.]*)?) -m (?:pytest|unittest)|go test|cargo test|dotnet test|mvnw? test|(?:\\./)?gradlew? test|rspec|phpunit|ctest|deno test)(?![\\w.-])",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun)(?: run)? test|npx (?:vitest|jest|mocha)|(?:[\\w.~:-]*[\\\\/])*(?:vitest|jest|mocha|pytest|py\\.test)|(?:(?:[\\w.~:-]*[\\\\/])*python[\\d.]*(?:\\.exe)?|\\$\\{?\\w+\\}?|py(?: -\\d[\\d.]*)?) -m (?:pytest|unittest)|go test|cargo test|dotnet test|mvnw? test|(?:\\./)?gradlew? test|rspec|phpunit|ctest|deno test)(?![\\w.-])",
       "flags": "i",
-      "must_match": ["npm test", "cd pkg && npx vitest run src/a.test.ts", "python -m pytest -q || python -m unittest", "go test ./...", "cargo test", "pnpm test -- --watch=false", "npm run test", "cd X; npm test 2>&1 | Select-Object -Last 5", "CI=1 npx vitest run", "$PY -m unittest", ".venv/bin/python -m pytest -q", ".venv/bin/pytest -q", "PYTHONPATH=. python3.12 -m unittest tests.test_app", "C:\\venv\\Scripts\\python.exe -m pytest"],
-      "must_not_match": ["git status", "grep -n test src/a.ts", "cat test/a.test.ts", "npm run build", "npx tsc --noEmit", "cat package.json; cat vitest.config.ts", "echo == claim/test-runner; grep -rniE 'pytest' src", "python -m pip install pytest", "ls .venv/bin/pytest-cov"]
+      "must_match": ["npm test", "cd pkg && npx vitest run src/a.test.ts", "python -m pytest -q || python -m unittest", "go test ./...", "cargo test", "pnpm test -- --watch=false", "npm run test", "cd X; npm test 2>&1 | Select-Object -Last 5", "CI=1 npx vitest run", "$PY -m unittest", ".venv/bin/python -m pytest -q", ".venv/bin/pytest -q", "PYTHONPATH=. python3.12 -m unittest tests.test_app", "C:\\venv\\Scripts\\python.exe -m pytest", "for i in 1 2 3; do npx vitest run packages/core/test/evidence.test.ts; done", "if true; then npm test; fi", "time pytest -q"],
+      "must_not_match": ["git status", "grep -n test src/a.ts", "cat test/a.test.ts", "npm run build", "npx tsc --noEmit", "cat package.json; cat vitest.config.ts", "echo == claim/test-runner; grep -rniE 'pytest' src", "python -m pip install pytest", "ls .venv/bin/pytest-cov", "echo do npm test", "git log --grep 'then npm test'", "grep -n done npm-test.log"]
     },
     "evidence.lint_command": {
       "what": "A command that lints or type-checks without building, in command position.",
-      "regex": "(?:^|[;&|(])\\s*(?:\\w+=\\S*\\s+)*(?:(?:npx )?tsc\\b[^;&|]*--noEmit|(?:npx )?eslint|ruff(?: check)?|flake8|pylint|mypy|cargo clippy|golangci-lint|(?:npm|yarn|pnpm)(?: run)? (?:lint|typecheck)|biome (?:check|lint)|stylelint)(?![\\w.-])",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:(?:npx )?tsc\\b[^;&|]*--noEmit|(?:npx )?eslint|ruff(?: check)?|flake8|pylint|mypy|cargo clippy|golangci-lint|(?:npm|yarn|pnpm)(?: run)? (?:lint|typecheck)|biome (?:check|lint)|stylelint)(?![\\w.-])",
       "flags": "i",
       "must_match": ["npx tsc -p packages/core --noEmit", "npx eslint src", "ruff check .", "mypy src", "npm run lint", "cargo clippy", "cd pkg && npx tsc --noEmit"],
       "must_not_match": ["npm run build", "npx tsc -b", "git log", "npm test", "cat .eslintrc.json", "cat mypy.ini"]
     },
     "evidence.build_command": {
       "what": "A command that builds, in command position.",
-      "regex": "(?:^|[;&|(])\\s*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun) (?:run )?build|(?:npx )?tsc|cargo build|go build|make|dotnet build|mvnw? (?:package|compile|install)|(?:\\./)?gradlew? (?:build|assemble)|(?:npx )?vite build|webpack|cmake --build)(?![\\w.-])",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun) (?:run )?build|(?:npx )?tsc|cargo build|go build|make|dotnet build|mvnw? (?:package|compile|install)|(?:\\./)?gradlew? (?:build|assemble)|(?:npx )?vite build|webpack|cmake --build)(?![\\w.-])",
       "flags": "i",
       "must_match": ["npm run build", "cargo build --release", "npx tsc -b packages/core", "go build ./...", "make", "pnpm build", "gh pr merge 1 && npm run build >/dev/null 2>&1"],
       "must_not_match": ["git status", "npm test", "cat Makefile", "grep build src", "cat tsconfig.json", "ls webpack.config.js"]
     },
     "evidence.check_command": {
       "what": "A command that runs a project's checks other than tests, lint and builds, in command position: a pull request's CI checks (gh pr checks, gh run watch), a project's validate, verify or check script, `sieve check` or `sieve test`. A passing one backs a done claim.",
-      "regex": "(?:^|[;&|(])\\s*(?:\\w+=\\S*\\s+)*(?:gh pr checks|gh run (?:view|watch)|(?:node|deno|bun|python3?)\\s+(?:[\\w.~:-]*[\\\\/])*[\\w.-]*(?:validate|verify|check)[\\w.-]*\\.(?:m?js|cjs|ts|py)|(?:npm|yarn|pnpm|bun)(?: run)? (?:validate|verify|check|ci)|(?:npx )?sieve (?:check|test)|node \\S*sieve\\.js (?:check|test))(?![\\w.-])",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:gh pr checks|gh run (?:view|watch)|(?:node|deno|bun|python3?)\\s+(?:[\\w.~:-]*[\\\\/])*[\\w.-]*(?:validate|verify|check)[\\w.-]*\\.(?:m?js|cjs|ts|py)|(?:npm|yarn|pnpm|bun)(?: run)? (?:validate|verify|check|ci)|(?:npx )?sieve (?:check|test)|node \\S*sieve\\.js (?:check|test))(?![\\w.-])",
       "flags": "i",
       "must_match": ["gh pr checks 12", "gh run watch 123", "node scripts/validate.mjs", "python tools/check_links.py", "npm run validate", "npx sieve check --records", "node packages/cli/dist/sieve.js check --records"],
       "must_not_match": ["git checkout main", "node scripts/build.mjs", "gh pr view 12", "cat scripts/validate.mjs", "npm run build", "grep check src"]

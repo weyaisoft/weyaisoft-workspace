@@ -23,7 +23,7 @@
  *   extension keeps evidence is judged.
  */
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { isAbsolute, join, posix, relative, resolve, win32 } from "node:path";
 import { claimsOf, patternNote, readClaims, type ClaimKind } from "../../claims.js";
 import { pattern, type Config } from "../../config.js";
 import type { Metric } from "../../extensions.js";
@@ -213,15 +213,20 @@ export function scopeOf(c: Config, raw: string): { scope: "whole" | "part"; targ
   return { scope: targets.length ? "part" : "whole", targets };
 }
 
-/** The folder a command's runner runs in: the cwd, moved by each `cd`, `pushd` or `Set-Location` before it. */
-export function folderOf(raw: string, cwd: string, upto: number): string {
+/**
+ * The folder a command's runner runs in: the cwd, moved by each `cd`, `pushd` or `Set-Location` before it. On Windows,
+ * Git Bash's `/d/...` is D:\... (found by the audit of 2026-11-24: 36 runs were recorded in D:\d\Projects\...).
+ */
+export function folderOf(raw: string, cwd: string, upto: number, platform: string = process.platform): string {
+  const resolveIn = platform === "win32" ? win32.resolve : posix.resolve;
   let dir = cwd;
   for (const p of segments(raw).slice(0, upto)) {
     const m = /^\s*(?:cd|pushd|Set-Location|sl)\s+(?:-LiteralPath\s+|-Path\s+)?("[^"]*"|'[^']*'|\S+)\s*$/i.exec(p.raw);
     if (!m) continue;
-    const to = m[1]!.replace(/^["']|["']$/g, "");
+    let to = m[1]!.replace(/^["']|["']$/g, "");
     if (/^[~$%]/.test(to)) return dir; // a home or variable path: not known here
-    dir = resolve(dir, to);
+    if (platform === "win32") to = to.replace(/^\/([a-zA-Z])(?=\/|$)/, (_, d: string) => `${d.toUpperCase()}:`);
+    dir = resolveIn(dir, to);
   }
   return dir;
 }
@@ -551,7 +556,9 @@ function onBrief(c: Config, ctx: HookContext): { context: string; owner: string 
    */
   const turnOf = (session: string, at: string, said?: string): Event[] | null => {
     const mine = of(session).filter((e) => !e.agent && e.at <= at);
-    const start = mine.filter((e) => e.type === "turn").at(-1);
+    // The turn its words were said in, when that is known: the item is filed after its turn, often after the next one
+    // began (found by the audit of 2026-11-24: the window ran from that later turn to words said before it, empty).
+    const start = mine.filter((e) => e.type === "turn" && (!said || e.at <= said)).at(-1);
     return start ? mine.filter((e) => e.at >= start.at && (!said || e.type === "turn" || e.at <= said)) : null;
   };
   const codeTask = pattern(c, "evidence.checkable_task");

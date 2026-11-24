@@ -711,6 +711,12 @@
       (2 new, 1 changed: a cross-bucket join filed in the first bucket, and in the other when the tie-break reading
       files only that one; joins within one reading still not made). Replayed on both live passes, 5 runs each, with
       the real model: filed twice in 2 of 10 runs before, none after.
+- [x] A resumed session reuses its compaction's comparison (found by the audit of 2026-11-24): PostCompact hashed the
+      summary it is given and a resume the transcript's copy, which carries Claude Code's framing, so they never
+      matched and each resume compared again (27 s at 03:38:05, 33 s at 14:12:44). The comparison counts as that
+      summary's when the summary came after the last PreCompact and the comparison too (`repair.ts`, onStart). Tests:
+      `repair.test.ts` (2 new: a framed summary not compared again, twice; a later compaction's summary still is).
+      Checked on this session's real record: summary 14:14:00.663 after PreCompact 14:12:45, comparison 14:14:01.
 
 ## Faults the old system hit: the audit (2026-11-23)
 
