@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/package@1",
- "name": "agentloop",
+ "name": "inworld",
  "version": "1.0.0",
  "publisher": "capsuleer",
  "requires": {
@@ -10,7 +10,7 @@
  "capsules": [
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn",
+   "id": "inworld.turn",
    "type": {
     "id": "script",
     "version": 1
@@ -18,15 +18,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.title",
+    "title_key": "capsule.inworld.turn.title",
     "intent": "Take one turn of the agent each time the person speaks or its tools have run.",
     "description": "On a message from the chat, or when the last turn's tools ran: builds the turn's request from the agent's skills, tools and memory, asks the model through the proxy (an outside call the person approves), runs the tools the model asks for, keeps the conversation and shows the chat and log. While the model asks for tools, the app starts the next turn."
    },
    "home": {
-    "capsule": "agentloop.agent",
+    "capsule": "inworld.agent",
     "host": "members"
    },
    "logic": {
@@ -37,389 +37,389 @@
    },
    "flow": [
     {
-     "from": "agentloop.turn.heard",
+     "from": "inworld.turn.heard",
      "exit": "next",
-     "to": "agentloop.turn.ask"
+     "to": "inworld.turn.ask"
     },
     {
-     "from": "agentloop.turn.goes_on",
+     "from": "inworld.turn.goes_on",
      "exit": "next",
-     "to": "agentloop.turn.ask"
+     "to": "inworld.turn.ask"
     },
     {
-     "from": "agentloop.turn.ask",
+     "from": "inworld.turn.ask",
      "exit": "next",
-     "to": "agentloop.turn.call"
+     "to": "inworld.turn.call"
     },
     {
-     "from": "agentloop.turn.call",
+     "from": "inworld.turn.call",
      "exit": "next",
-     "to": "agentloop.turn.read"
+     "to": "inworld.turn.read"
     },
     {
-     "from": "agentloop.turn.call",
+     "from": "inworld.turn.call",
      "exit": "catch",
-     "to": "agentloop.turn.read"
+     "to": "inworld.turn.read"
     },
     {
-     "from": "agentloop.turn.read",
+     "from": "inworld.turn.read",
      "exit": "next",
-     "to": "agentloop.turn.keep"
+     "to": "inworld.turn.keep"
     },
     {
-     "from": "agentloop.turn.keep",
+     "from": "inworld.turn.keep",
      "exit": "next",
-     "to": "agentloop.turn.show"
+     "to": "inworld.turn.show"
     },
     {
-     "from": "agentloop.turn.show",
+     "from": "inworld.turn.show",
      "exit": "next",
-     "to": "agentloop.turn.note"
+     "to": "inworld.turn.note"
     },
     {
-     "from": "agentloop.turn.note",
+     "from": "inworld.turn.note",
      "exit": "next",
-     "to": "agentloop.turn.end"
+     "to": "inworld.turn.end"
     }
    ],
    "wires": [
     {
      "from": {
-      "capsule": "agentloop.turn.heard",
+      "capsule": "inworld.turn.heard",
       "port": "value"
      },
      "to": {
-      "capsule": "agentloop.turn.message",
+      "capsule": "inworld.turn.message",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.no_words",
+      "capsule": "inworld.turn.no_words",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.message",
+      "capsule": "inworld.turn.message",
       "port": "otherwise"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.goes_on",
+      "capsule": "inworld.turn.goes_on",
       "port": "results"
      },
      "to": {
-      "capsule": "agentloop.turn.results",
+      "capsule": "inworld.turn.results",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.no_words",
+      "capsule": "inworld.turn.no_words",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.results",
+      "capsule": "inworld.turn.results",
       "port": "otherwise"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.results",
+      "capsule": "inworld.turn.results",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "results"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.agent",
+      "capsule": "inworld.turn.agent",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "agent"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.memory",
+      "capsule": "inworld.turn.memory",
       "port": "value"
      },
      "to": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "memory"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.message",
+      "capsule": "inworld.turn.message",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "message"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.model",
+      "capsule": "inworld.turn.model",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "model"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.effort",
+      "capsule": "inworld.turn.effort",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "effort"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.max_tokens",
+      "capsule": "inworld.turn.max_tokens",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "max_tokens"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.method",
+      "capsule": "inworld.turn.method",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "method"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.address",
+      "capsule": "inworld.turn.address",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "address"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.headers",
+      "capsule": "inworld.turn.headers",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "headers"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "body"
      },
      "to": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "body"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.key",
+      "capsule": "inworld.turn.key",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "secret"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.secret_header",
+      "capsule": "inworld.turn.secret_header",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "secret_header"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.agent",
+      "capsule": "inworld.turn.agent",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "agent"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.ask",
+      "capsule": "inworld.turn.ask",
       "port": "conversation"
      },
      "to": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "memory"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "status"
      },
      "to": {
-      "capsule": "agentloop.turn.status_given",
+      "capsule": "inworld.turn.status_given",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.status_given",
+      "capsule": "inworld.turn.status_given",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.status_known",
+      "capsule": "inworld.turn.status_known",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.no_status",
+      "capsule": "inworld.turn.no_status",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.status_known",
+      "capsule": "inworld.turn.status_known",
       "port": "otherwise"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.status_known",
+      "capsule": "inworld.turn.status_known",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "status"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "reply_body"
      },
      "to": {
-      "capsule": "agentloop.turn.body_given",
+      "capsule": "inworld.turn.body_given",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.body_given",
+      "capsule": "inworld.turn.body_given",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.body_known",
+      "capsule": "inworld.turn.body_known",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.no_text",
+      "capsule": "inworld.turn.no_text",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.body_known",
+      "capsule": "inworld.turn.body_known",
       "port": "otherwise"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.body_known",
+      "capsule": "inworld.turn.body_known",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "reply_body"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.call",
+      "capsule": "inworld.turn.call",
       "port": "error_reason"
      },
      "to": {
-      "capsule": "agentloop.turn.problem_given",
+      "capsule": "inworld.turn.problem_given",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.problem_given",
+      "capsule": "inworld.turn.problem_given",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.problem_known",
+      "capsule": "inworld.turn.problem_known",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.no_text",
+      "capsule": "inworld.turn.no_text",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.problem_known",
+      "capsule": "inworld.turn.problem_known",
       "port": "otherwise"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.problem_known",
+      "capsule": "inworld.turn.problem_known",
       "port": "out"
      },
      "to": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "problem"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "conversation"
      },
      "to": {
-      "capsule": "agentloop.turn.keep",
+      "capsule": "inworld.turn.keep",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "chat"
      },
      "to": {
-      "capsule": "agentloop.turn.show",
+      "capsule": "inworld.turn.show",
       "port": "value"
      }
     },
     {
      "from": {
-      "capsule": "agentloop.turn.read",
+      "capsule": "inworld.turn.read",
       "port": "log"
      },
      "to": {
-      "capsule": "agentloop.turn.note",
+      "capsule": "inworld.turn.note",
       "port": "value"
      }
     }
@@ -427,39 +427,39 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.agent",
+   "id": "inworld.agent",
    "type": {
     "id": "group",
     "version": 1
    },
    "revision": 1,
    "text": {
-    "title_key": "capsule.agentloop.agent.title",
+    "title_key": "capsule.inworld.agent.title",
     "intent": "An agent made of capsules: its loop and the field a person talks to it in.",
     "description": "The Agent group of the core 38 example: its loop takes a turn when the person sends a message or its tools have run."
    },
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.say",
+   "id": "inworld.say",
    "type": {
     "id": "input",
     "version": 1
@@ -467,15 +467,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.say.title",
+    "title_key": "capsule.inworld.say.title",
     "intent": "Type a message to the agent and send it with Enter.",
     "description": "A text field: Enter sends what is typed to the agent's loop, which answers in the chat above and builds in this world."
    },
    "home": {
-    "capsule": "agentloop.agent",
+    "capsule": "inworld.agent",
     "host": "members"
    },
    "content": {
@@ -486,14 +486,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.address",
+   "id": "inworld.turn.address",
    "type": {
     "id": "rule",
     "version": 1
@@ -501,15 +501,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.address.title",
+    "title_key": "capsule.inworld.turn.address.title",
     "intent": "Where the model call goes: the owner's CLIProxyAPI.",
     "description": "The Messages API's address at the owner's CLIProxyAPI on this computer, which calls the model on his subscription."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -528,14 +528,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.agent",
+   "id": "inworld.turn.agent",
    "type": {
     "id": "rule",
     "version": 1
@@ -543,15 +543,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.agent.title",
+    "title_key": "capsule.inworld.turn.agent.title",
     "intent": "Names the Agent whose turn this is.",
-    "description": "The Agent group agentloop: its skills, tools and chat."
+    "description": "The Agent group inworld: its skills, tools and chat."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -561,20 +561,20 @@
       "kind": "ref",
       "to": "capsule"
      },
-     "value": "agentloop.agent"
+     "value": "inworld.agent"
     }
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.ask",
+   "id": "inworld.turn.ask",
    "type": {
     "id": "step",
     "version": 1
@@ -582,15 +582,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.ask.title",
+    "title_key": "capsule.inworld.turn.ask.title",
     "intent": "Builds the turn's request to the model from the agent's own capsules.",
     "description": "agent_prompt: the Skills group's text, the Tools group's tools and the memory with the new words or results, as the Messages API's body."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -605,14 +605,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.body_given",
+   "id": "inworld.turn.body_given",
    "type": {
     "id": "rule",
     "version": 1
@@ -620,15 +620,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.body_given.title",
+    "title_key": "capsule.inworld.turn.body_given.title",
     "intent": "Wraps the answer's body, when the call gave it.",
     "description": "Wraps the answer's body for agent_reply; when the call took the other way, it is unknown."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -649,14 +649,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.body_known",
+   "id": "inworld.turn.body_known",
    "type": {
     "id": "rule",
     "version": 1
@@ -664,15 +664,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.body_known.title",
+    "title_key": "capsule.inworld.turn.body_known.title",
     "intent": "Gives the answer's body to the turn's reading, or none.",
     "description": "The answer's body when the call gave it; none when the call took the other way."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -727,14 +727,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.call",
+   "id": "inworld.turn.call",
    "type": {
     "id": "step",
     "version": 1
@@ -742,15 +742,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.call.title",
+    "title_key": "capsule.inworld.turn.call.title",
     "intent": "Calls the model through the proxy, once the person approves.",
     "description": "call_web_with_secret: POST the request to the proxy with its key; the person approves it, or approves the loop's calls for the session."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -765,14 +765,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.chat",
+   "id": "inworld.turn.chat",
    "type": {
     "id": "variable",
     "version": 1
@@ -780,15 +780,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.chat.title",
+    "title_key": "capsule.inworld.turn.chat.title",
     "intent": "Keep what the person and the agent said, for the chat to show.",
     "description": "Keep what the person and the agent said, for the chat to show. The loop sets it at the end of each turn; it lasts while the app is open."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -862,14 +862,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.effort",
+   "id": "inworld.turn.effort",
    "type": {
     "id": "rule",
     "version": 1
@@ -877,15 +877,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.effort.title",
+    "title_key": "capsule.inworld.turn.effort.title",
     "intent": "How hard the model thinks.",
     "description": "The Messages API's effort for each turn: high."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -907,14 +907,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.end",
+   "id": "inworld.turn.end",
    "type": {
     "id": "step",
     "version": 1
@@ -922,15 +922,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.end.title",
+    "title_key": "capsule.inworld.turn.end.title",
     "intent": "Ends this turn.",
     "description": "The turn's run ends; what it set is kept."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -941,14 +941,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.goes_on",
+   "id": "inworld.turn.goes_on",
    "type": {
     "id": "step",
     "version": 1
@@ -956,15 +956,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.goes_on.title",
+    "title_key": "capsule.inworld.turn.goes_on.title",
     "intent": "Starts the next turn once the last one's tools have run.",
     "description": "agent.continued, which the app raises once the tools the model asked for have run, starts a run with their results."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -973,21 +973,21 @@
      "on": "event",
      "ref": "agent.continued",
      "from": [
-      "agentloop.agent"
+      "inworld.agent"
      ]
     }
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.headers",
+   "id": "inworld.turn.headers",
    "type": {
     "id": "rule",
     "version": 1
@@ -995,15 +995,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.headers.title",
+    "title_key": "capsule.inworld.turn.headers.title",
     "intent": "The model call's headers besides the key.",
     "description": "The Messages API's version and that the body is JSON."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1056,14 +1056,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.heard",
+   "id": "inworld.turn.heard",
    "type": {
     "id": "step",
     "version": 1
@@ -1071,15 +1071,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.heard.title",
+    "title_key": "capsule.inworld.turn.heard.title",
     "intent": "Starts a turn when the person sends a message from the chat.",
     "description": "input.text from the chat's field starts a run with what was typed."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1088,21 +1088,21 @@
      "on": "event",
      "ref": "input.text",
      "from": [
-      "agentloop.say"
+      "inworld.say"
      ]
     }
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.keep",
+   "id": "inworld.turn.keep",
    "type": {
     "id": "step",
     "version": 1
@@ -1110,34 +1110,34 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.keep.title",
+    "title_key": "capsule.inworld.turn.keep.title",
     "intent": "Keeps the conversation for the next turn.",
     "description": "Sets the memory to the conversation after this turn."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
     "op": {
      "name": "set",
-     "variable": "agentloop.turn.memory"
+     "variable": "inworld.turn.memory"
     }
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.key",
+   "id": "inworld.turn.key",
    "type": {
     "id": "secret",
     "version": 1
@@ -1145,15 +1145,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.key.title",
+    "title_key": "capsule.inworld.turn.key.title",
     "intent": "The key the agent's model calls carry to the owner's CLIProxyAPI.",
     "description": "The proxy's client access key, kept in the operating system's key store and typed once in the call dialog; never shown or kept here."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1163,7 +1163,7 @@
       "kind": "secret",
       "purpose": "web_credential"
      },
-     "handle": "agentloop-proxy-key",
+     "handle": "inworld-proxy-key",
      "users": [
       {
        "kind": "person",
@@ -1178,14 +1178,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.log",
+   "id": "inworld.turn.log",
    "type": {
     "id": "variable",
     "version": 1
@@ -1193,15 +1193,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.log.title",
+    "title_key": "capsule.inworld.turn.log.title",
     "intent": "Keep each tool the agent ran and what came of it, for the log to show.",
     "description": "Keep each tool the agent ran and what came of it, for the log to show. The loop sets it at the end of each turn; it lasts while the app is open."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1275,14 +1275,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.max_tokens",
+   "id": "inworld.turn.max_tokens",
    "type": {
     "id": "rule",
     "version": 1
@@ -1290,15 +1290,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.max_tokens.title",
+    "title_key": "capsule.inworld.turn.max_tokens.title",
     "intent": "The most tokens one answer may take.",
     "description": "The largest answer one turn may take, in tokens; a longer one is cut off and the chat says so."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1316,14 +1316,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.memory",
+   "id": "inworld.turn.memory",
    "type": {
     "id": "variable",
     "version": 1
@@ -1331,15 +1331,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.memory.title",
+    "title_key": "capsule.inworld.turn.memory.title",
     "intent": "Keep the conversation with the agent, as the model reads it.",
     "description": "Keep the conversation with the agent, as the model reads it. The loop sets it at the end of each turn; it lasts while the app is open."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1373,14 +1373,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.message",
+   "id": "inworld.turn.message",
    "type": {
     "id": "rule",
     "version": 1
@@ -1388,15 +1388,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.message.title",
+    "title_key": "capsule.inworld.turn.message.title",
     "intent": "The person's words, or none when the turn goes on after tools.",
     "description": "What the chat's field sent when a message started the turn; empty when the agent's tools started it."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1442,14 +1442,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.method",
+   "id": "inworld.turn.method",
    "type": {
     "id": "rule",
     "version": 1
@@ -1457,15 +1457,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.method.title",
+    "title_key": "capsule.inworld.turn.method.title",
     "intent": "The model call's HTTP method.",
     "description": "The Messages API takes the request as a POST."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1487,14 +1487,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.model",
+   "id": "inworld.turn.model",
    "type": {
     "id": "rule",
     "version": 1
@@ -1502,15 +1502,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.model.title",
+    "title_key": "capsule.inworld.turn.model.title",
     "intent": "The model the agent asks.",
     "description": "The model the turn's request names: Claude Opus 5.5."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1527,14 +1527,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.no_status",
+   "id": "inworld.turn.no_status",
    "type": {
     "id": "rule",
     "version": 1
@@ -1542,15 +1542,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.no_status.title",
+    "title_key": "capsule.inworld.turn.no_status.title",
     "intent": "No answer's status.",
     "description": "None: the call gave no answer."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1571,14 +1571,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.no_text",
+   "id": "inworld.turn.no_text",
    "type": {
     "id": "rule",
     "version": 1
@@ -1586,15 +1586,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.no_text.title",
+    "title_key": "capsule.inworld.turn.no_text.title",
     "intent": "No answer's text.",
     "description": "None: the call gave no body or no reason."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1616,14 +1616,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.no_words",
+   "id": "inworld.turn.no_words",
    "type": {
     "id": "rule",
     "version": 1
@@ -1631,15 +1631,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.no_words.title",
+    "title_key": "capsule.inworld.turn.no_words.title",
     "intent": "Nothing new for the turn.",
     "description": "The empty text a turn sends for words or results it hasn't got."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1658,14 +1658,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.note",
+   "id": "inworld.turn.note",
    "type": {
     "id": "step",
     "version": 1
@@ -1673,34 +1673,34 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.note.title",
+    "title_key": "capsule.inworld.turn.note.title",
     "intent": "Shows what the agent did.",
     "description": "Sets the log to each tool the agent ran and what came of it."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
     "op": {
      "name": "set",
-     "variable": "agentloop.turn.log"
+     "variable": "inworld.turn.log"
     }
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.problem_given",
+   "id": "inworld.turn.problem_given",
    "type": {
     "id": "rule",
     "version": 1
@@ -1708,15 +1708,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.problem_given.title",
+    "title_key": "capsule.inworld.turn.problem_given.title",
     "intent": "Wraps why the call wasn't made or answered, when the call gave it.",
     "description": "Wraps why the call wasn't made or answered for agent_reply; when the call took the other way, it is unknown."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1737,14 +1737,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.problem_known",
+   "id": "inworld.turn.problem_known",
    "type": {
     "id": "rule",
     "version": 1
@@ -1752,15 +1752,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.problem_known.title",
+    "title_key": "capsule.inworld.turn.problem_known.title",
     "intent": "Gives why the call wasn't made or answered to the turn's reading, or none.",
     "description": "Why the call wasn't made or answered when the call gave it; none when the call took the other way."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1815,14 +1815,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.read",
+   "id": "inworld.turn.read",
    "type": {
     "id": "step",
     "version": 1
@@ -1830,15 +1830,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.read.title",
+    "title_key": "capsule.inworld.turn.read.title",
     "intent": "Reads the model's answer, and whether it asks for tools.",
     "description": "agent_reply: the answer joins the memory; the app then runs each tool asked for as its script, a checked change listed in History."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1853,14 +1853,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.results",
+   "id": "inworld.turn.results",
    "type": {
     "id": "rule",
     "version": 1
@@ -1868,15 +1868,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.results.title",
+    "title_key": "capsule.inworld.turn.results.title",
     "intent": "The last tools' results, or none when the person spoke.",
     "description": "What agent.continued carried when the tools' results started the turn; empty when the person's message started it."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1922,14 +1922,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.secret_header",
+   "id": "inworld.turn.secret_header",
    "type": {
     "id": "rule",
     "version": 1
@@ -1937,15 +1937,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.secret_header.title",
+    "title_key": "capsule.inworld.turn.secret_header.title",
     "intent": "The header that carries the proxy key.",
     "description": "CLIProxyAPI reads a client's access key from x-api-key."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -1964,14 +1964,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.show",
+   "id": "inworld.turn.show",
    "type": {
     "id": "step",
     "version": 1
@@ -1979,34 +1979,34 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.show.title",
+    "title_key": "capsule.inworld.turn.show.title",
     "intent": "Shows what was said.",
     "description": "Sets the chat to what the person and the agent have said."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
     "op": {
      "name": "set",
-     "variable": "agentloop.turn.chat"
+     "variable": "inworld.turn.chat"
     }
    },
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.status_given",
+   "id": "inworld.turn.status_given",
    "type": {
     "id": "rule",
     "version": 1
@@ -2014,15 +2014,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.status_given.title",
+    "title_key": "capsule.inworld.turn.status_given.title",
     "intent": "Wraps the answer's HTTP status, when the call gave it.",
     "description": "Wraps the answer's HTTP status for agent_reply; when the call took the other way, it is unknown."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -2042,14 +2042,14 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   },
   {
    "schema": "capsuleer/capsule@1",
-   "id": "agentloop.turn.status_known",
+   "id": "inworld.turn.status_known",
    "type": {
     "id": "rule",
     "version": 1
@@ -2057,15 +2057,15 @@
    "revision": 1,
    "owner": {
     "kind": "package",
-    "id": "agentloop"
+    "id": "inworld"
    },
    "text": {
-    "title_key": "capsule.agentloop.turn.status_known.title",
+    "title_key": "capsule.inworld.turn.status_known.title",
     "intent": "Gives the answer's HTTP status to the turn's reading, or none.",
     "description": "The answer's HTTP status when the call gave it; none when the call took the other way."
    },
    "home": {
-    "capsule": "agentloop.turn",
+    "capsule": "inworld.turn",
     "host": "steps"
    },
    "logic": {
@@ -2117,47 +2117,47 @@
    "origin": {
     "made_by": {
      "kind": "package",
-     "id": "agentloop"
+     "id": "inworld"
     },
     "created_ms": 1795996800000
    }
   }
  ],
  "text": {
-  "capsule.agentloop.agent.title": "Agent",
-  "capsule.agentloop.say.title": "Say",
-  "capsule.agentloop.turn.address.title": "Proxy address",
-  "capsule.agentloop.turn.agent.title": "The agent",
-  "capsule.agentloop.turn.ask.title": "Build the request",
-  "capsule.agentloop.turn.body_given.title": "Answer's body",
-  "capsule.agentloop.turn.body_known.title": "Answer's body",
-  "capsule.agentloop.turn.call.title": "Ask the model",
-  "capsule.agentloop.turn.chat.title": "Chat so far",
-  "capsule.agentloop.turn.effort.title": "Effort",
-  "capsule.agentloop.turn.end.title": "End the turn",
-  "capsule.agentloop.turn.goes_on.title": "on tools run",
-  "capsule.agentloop.turn.headers.title": "Headers",
-  "capsule.agentloop.turn.heard.title": "on a message",
-  "capsule.agentloop.turn.keep.title": "Keep the memory",
-  "capsule.agentloop.turn.key.title": "Proxy access key",
-  "capsule.agentloop.turn.log.title": "Log so far",
-  "capsule.agentloop.turn.max_tokens.title": "Most tokens",
-  "capsule.agentloop.turn.memory.title": "Memory",
-  "capsule.agentloop.turn.message.title": "What was said",
-  "capsule.agentloop.turn.method.title": "Method",
-  "capsule.agentloop.turn.model.title": "Model",
-  "capsule.agentloop.turn.no_status.title": "No status",
-  "capsule.agentloop.turn.no_text.title": "No text",
-  "capsule.agentloop.turn.no_words.title": "Nothing",
-  "capsule.agentloop.turn.note.title": "Show the log",
-  "capsule.agentloop.turn.problem_given.title": "Why it failed",
-  "capsule.agentloop.turn.problem_known.title": "Why it failed",
-  "capsule.agentloop.turn.read.title": "Read the answer",
-  "capsule.agentloop.turn.results.title": "What the tools gave",
-  "capsule.agentloop.turn.secret_header.title": "Key header",
-  "capsule.agentloop.turn.show.title": "Show the chat",
-  "capsule.agentloop.turn.status_given.title": "Answer's status",
-  "capsule.agentloop.turn.status_known.title": "Answer's status",
-  "capsule.agentloop.turn.title": "claude's loop"
+  "capsule.inworld.agent.title": "Agent",
+  "capsule.inworld.say.title": "Say",
+  "capsule.inworld.turn.address.title": "Proxy address",
+  "capsule.inworld.turn.agent.title": "The agent",
+  "capsule.inworld.turn.ask.title": "Build the request",
+  "capsule.inworld.turn.body_given.title": "Answer's body",
+  "capsule.inworld.turn.body_known.title": "Answer's body",
+  "capsule.inworld.turn.call.title": "Ask the model",
+  "capsule.inworld.turn.chat.title": "Chat so far",
+  "capsule.inworld.turn.effort.title": "Effort",
+  "capsule.inworld.turn.end.title": "End the turn",
+  "capsule.inworld.turn.goes_on.title": "on tools run",
+  "capsule.inworld.turn.headers.title": "Headers",
+  "capsule.inworld.turn.heard.title": "on a message",
+  "capsule.inworld.turn.keep.title": "Keep the memory",
+  "capsule.inworld.turn.key.title": "Proxy access key",
+  "capsule.inworld.turn.log.title": "Log so far",
+  "capsule.inworld.turn.max_tokens.title": "Most tokens",
+  "capsule.inworld.turn.memory.title": "Memory",
+  "capsule.inworld.turn.message.title": "What was said",
+  "capsule.inworld.turn.method.title": "Method",
+  "capsule.inworld.turn.model.title": "Model",
+  "capsule.inworld.turn.no_status.title": "No status",
+  "capsule.inworld.turn.no_text.title": "No text",
+  "capsule.inworld.turn.no_words.title": "Nothing",
+  "capsule.inworld.turn.note.title": "Show the log",
+  "capsule.inworld.turn.problem_given.title": "Why it failed",
+  "capsule.inworld.turn.problem_known.title": "Why it failed",
+  "capsule.inworld.turn.read.title": "Read the answer",
+  "capsule.inworld.turn.results.title": "What the tools gave",
+  "capsule.inworld.turn.secret_header.title": "Key header",
+  "capsule.inworld.turn.show.title": "Show the chat",
+  "capsule.inworld.turn.status_given.title": "Answer's status",
+  "capsule.inworld.turn.status_known.title": "Answer's status",
+  "capsule.inworld.turn.title": "claude's loop"
  }
 }
