@@ -14,9 +14,10 @@
  * - reason_per_commit (before a git commit): stopped while the session's uncommitted changes it would carry have no
  *   reason and the commit (its command, or the agent's words before it) names none (changes.ts ties what it names).
  * - merge_when_clean (before gh pr merge): stopped until the pull request's commits are clean.
- * - done_means_checked (a foreground Stop hook): a reply saying work is done is sent back while the session's records
- *   since the last clean check aren't clean; when Claude Code says the turn already went back once
- *   (stop_hook_active), it is reported instead, so a turn is never sent back twice.
+ * - done_means_checked (a foreground Stop hook): a turn whose texts say work is done (the claim reader, claims.ts) is
+ *   sent back while the records of the agent's own work since the last clean check aren't clean; when Claude Code says
+ *   the turn already went back once (stop_hook_active), while the hold forbids the commit it would ask for, or when the
+ *   reply is a read-back, it is reported to the owner instead. A change nothing could be the reason for is said once.
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -29,8 +30,10 @@ import { pattern, type Config } from "../config.js";
 import { elsewhere, type Copy } from "../copies.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
-import { lastAgentText, lastReply } from "../transcript.js";
+import { lastAgentText, replyPieces } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
+import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
+import { onTool as readbackHold } from "./readback.js";
 import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, readChanges, readLinks, samePlace, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
@@ -483,41 +486,120 @@ export async function beforeTool(
   return null;
 }
 
-/** The sentences of a reply that claim work is done (records.claims_done); questions and quoted words aren't claims. */
+/**
+ * The sentences of a reply that claim work is done, by the claim reader's patterns (claims.ts; its last fallback, and
+ * what a caller with no model uses). Descriptions, proposals, refusals, quotes, questions and split reports aren't.
+ */
 export function doneClaims(config: Config, reply: string): string[] {
-  const claim = pattern(config, "records.claims_done");
-  return reply
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`[^`\n]*`/g, "…")
-    .replace(/[*_]/g, "")
-    .replace(/"[^"\n]*"|“[^”\n]*”/g, "…")
-    .split(/\r?\n|(?<=[.!?])\s+/)
-    .map((s) => s.replace(/^\s*(?:[-•]|\d+\.)\s+/, "").trim())
-    .filter((s) => s && !s.endsWith("?") && claim.test(s));
+  return patternClaims(config, reply)
+    .filter((c) => c.kinds.includes("done"))
+    .map((c) => c.sentence);
 }
 
-/** Stop (foreground): the reply's done claim against the session's records; { block } sends the turn back. */
-export function onStop(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, now = new Date().toISOString()): string | { block: string } | undefined {
+/**
+ * The turn's reply, piece by piece: the agent's texts since the owner's last message (a claim made before the turn's
+ * tool calls counts as much as the last words), and the final message when it isn't on record yet.
+ */
+export function turnPieces(config: Config, input: Record<string, unknown>): string[] {
+  const transcript = String(input.transcript_path ?? "");
+  const pieces = transcript ? replyPieces(transcript, pattern(config, "readback.not_owner")).map((p) => p.text) : [];
+  const final = typeof input.last_assistant_message === "string" ? input.last_assistant_message : "";
+  if (final && !pieces.some((p) => p.includes(final))) pieces.push(final);
+  return pieces.filter((p) => p.trim());
+}
+
+/**
+ * Whether the fix the done check asks for (committing the work) is forbidden by another of Sieve's rules right now:
+ * the hold, while a read-back waits for the owner's yes. Asked of the hold itself, so the two never demand opposite
+ * things (found live, 2026-11-23: the hold blocked the commit while the done check sent every reply back until it was
+ * made).
+ */
+function fixForbidden(config: Config, folder: string, project: string): string | null {
+  return readbackHold(config, folder, "Bash", { command: "git commit -m done" }, project) ? "a read-back waits for the owner's yes, and the hold keeps the commit back until then" : null;
+}
+
+/** The session's own changes since a time: the agent's, not a sub-agent's (a sub-agent's work is its own, often unfinished in its own worktree). */
+function ownScope(root: string, folder: string, project: string, since: string): Scope {
+  const session = basename(folder);
+  const changes = readChanges(root).filter((c) => c.session === session && c.at > since && !c.agent);
+  return changesScope(root, project, changes, `this session's changes since ${since}`);
+}
+
+/**
+ * Changes of the session since a time that no owner request could cover: none has a reason, the session has no
+ * confirmed read-back, and no commitment is open to name (S99: a change the owner never asked for, made silently).
+ */
+function unrequested(root: string, folder: string, since: string): Change[] {
+  const session = basename(folder);
+  const all = readChanges(root);
+  const undone = undoes(all);
+  const mine = all.filter((c) => c.session === session && c.at > since && !c.agent && !c.note && c.id && !undone.has(c.id) && (c.files ?? []).length && !c.for?.items.length);
+  if (!mine.length) return [];
+  const confirmed = load<{ confirmed?: unknown[] }>(join(folder, "readback.json"), {}).confirmed ?? [];
+  if (confirmed.length) return [];
+  const open = load<{ items?: { status?: string }[] }>(join(root, "buckets", "commitments_tasks.json"), {}).items ?? [];
+  return open.some((i) => i.status === "outstanding") ? [] : mine;
+}
+
+/**
+ * Stop (foreground): the turn's done claims against the session's records. { block } sends the turn back, once per
+ * reply; a second time (stop_hook_active), or while the fix it asks for is forbidden by another rule (the hold), or when
+ * the reply is a read-back for the owner, the problems are reported to the owner instead, so a read-back is never
+ * buried under send-backs. Changes no owner request could cover are reported at every end of turn, claim or not.
+ */
+export async function onStop(
+  config: Config,
+  project: string,
+  root: string,
+  folder: string,
+  input: Record<string, unknown>,
+  now = new Date().toISOString(),
+  call: Omit<CallOptions, "system" | "user" | "accept"> | null = null,
+  calls: RoleResult[] = [],
+): Promise<string | { block: string } | undefined> {
   if (!ruleOn(config, "done_means_checked")) return undefined;
-  const reply = typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner"));
-  const claims = doneClaims(config, reply);
-  if (!claims.length) return undefined;
+  const pieces = turnPieces(config, input);
   project = homeProject(project);
   const file = join(folder, "records.json");
-  const state = load<{ clean_at?: string }>(file, {});
+  const state = load<{ clean_at?: string; unrequested_at?: string }>(file, {});
   const start = baseline(root, now);
   const since = state.clean_at && state.clean_at > start ? state.clean_at : start;
-  const report = checkRecords(config, root, sessionScope(root, folder, project, since));
-  if (report.clean) {
-    save(file, { clean_at: now });
-    return undefined;
+  const notes: string[] = [];
+  // A change nothing could be the reason for is said at once, once (S99).
+  const silentSince = state.unrequested_at && state.unrequested_at > since ? state.unrequested_at : since;
+  const silent = unrequested(root, folder, silentSince);
+  if (silent.length) {
+    notes.push(
+      `Sieve (done_means_checked): this session changed ${silent.map((c) => filesOf(c)).join("; ")} with no read-back confirmed and no open commitment to name, so nothing the owner asked for covers ${silent.length === 1 ? "it" : "them"}. Say what ${silent.length === 1 ? "it is" : "they are"} for (a read-back the owner confirms, or \`sieve commitment add\`), or put ${silent.length === 1 ? "it" : "them"} back.`,
+    );
+    save(file, { ...state, unrequested_at: now });
   }
-  const text = [
-    `Sieve (done_means_checked: nothing is done until it's checked on real use): your reply says "${claims[0]}", but the records of this work aren't clean.`,
+  if (!pieces.length) return notes.join("\n") || undefined;
+  const report = checkRecords(config, root, ownScope(root, folder, project, since));
+  if (report.clean) {
+    save(file, { ...load<object>(file, {}), clean_at: now });
+    return notes.join("\n") || undefined;
+  }
+  // Only now, with something to send back for, is the reply read for claims (the judge, or the patterns).
+  const readings = await readClaims(config, folder, pieces, call, calls, now);
+  const claims = claimsOf(readings, ["done"]);
+  if (!claims.length) return notes.join("\n") || undefined;
+  const by = patternNote(readings);
+  const lines = [
+    `Sieve (done_means_checked: nothing is done until it's checked on real use): your reply says "${claims[0]!.sentence}", but the records of this work aren't clean.${by ? ` (Read as a claim by the patterns: ${by}.)` : ""}`,
     ...reportLines(report),
-    "Fix them (commit the work naming its approved item or open commitment; `sieve check --records` shows the whole report), then say what is done and what isn't.",
-  ].join("\n");
-  return input.stop_hook_active === true ? text : { block: text };
+  ];
+  const forbidden = fixForbidden(config, folder, project);
+  const mark = pattern(config, "readback.mark");
+  const readbackReply = pieces.some((p) => p.split(/\r?\n/).some((l) => mark.test(l.replace(/[*_]/g, ""))));
+  if (forbidden || readbackReply) {
+    const why = forbidden ?? "the reply is a read-back for the owner";
+    return [...notes, ...lines, `Not sent back: ${why}. Fix the records once the owner has answered.`].join("\n");
+  }
+  lines.push("Fix them (commit the work naming its approved item or open commitment; `sieve check --records` shows the whole report), then say what is done and what isn't.");
+  const text = lines.join("\n");
+  if (input.stop_hook_active === true) return [...notes, text].join("\n");
+  return { block: [...notes, text].join("\n") };
 }
 
 /**

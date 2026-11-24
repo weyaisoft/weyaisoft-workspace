@@ -57,6 +57,12 @@ function lines(s: Section, items: BucketItem[], session: string): string[] {
   return out;
 }
 
+/**
+ * The current state's line. It is the reading pass's summary of what was said, so a "done" or "merged" in it is the
+ * agent's word, not a checked result: the line says so (S74).
+ */
+const stateLine = (state: BucketItem) => `Where things stand: ${state.text} (the reading pass's summary of what was said, not checked against runs or records: verify before relying on it)`;
+
 /** Every live item, by section, with the current state. */
 export function live(root: string): { state: BucketItem | null; sections: { section: Section; items: BucketItem[] }[] } {
   const state = loadBucket(root, "current_state")[0] ?? null;
@@ -70,7 +76,7 @@ export function fullBrief(root: string, session = ""): { text: string; shown: st
   if (!state && sections.every((s) => !s.items.length)) return { text: "", shown };
   const text = [
     HEADER,
-    ...(state ? [`Where things stand: ${state.text}`] : []),
+    ...(state ? [stateLine(state)] : []),
     ...sections.filter((s) => s.items.length).flatMap((s) => lines(s.section, s.items, session)),
   ].join("\n");
   for (const s of sections) shown.push(...s.items.map((i) => i.id));
@@ -84,7 +90,7 @@ function newSince(root: string, shown: Set<string>, session: string): { text: st
   const now: string[] = [];
   if (state) {
     now.push(`state:${state.text}`);
-    if (!shown.has(`state:${state.text}`)) out.push(`Where things stand: ${state.text}`);
+    if (!shown.has(`state:${state.text}`)) out.push(stateLine(state));
   }
   for (const { section, items } of sections) {
     const fresh = items.filter((i) => !shown.has(i.id));

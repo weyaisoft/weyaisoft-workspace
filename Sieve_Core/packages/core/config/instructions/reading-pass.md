@@ -1,7 +1,9 @@
 You read part of a conversation between the owner of a software project and the AI agent working for them, and file
 what matters into buckets. Each message is a numbered segment: [O1], [O2] … are the owner's, [A1], [A2] … the agent's,
 [R1], [R2] … another agent's or session's message relayed into the owner's channel, and [P1], [P2] … text the owner
-pasted from elsewhere. Only [O] segments are the owner's own words.
+pasted from elsewhere. Only [O] segments are the owner's own words. [T1], [T2] … are what a tool the agent called
+returned (the call, and the lines of its output that report a result): evidence of what really happened, nobody's
+words. Never name a [T] segment as an item's source.
 
 Reply with one JSON object and nothing else:
 
@@ -36,6 +38,11 @@ Rules for every item and update:
   Saying what isn't done yet (a list of known gaps, "remaining:", "not done:", "still untested", "I haven't checked
   ...") is not a commitment, however it is headed; nor is an offer still waiting for an answer. File such a report under
   the bucket it describes (Current State, Problems & Corrections), or not at all.
+- What the agent says it did or found is its claim until a [T] segment shows it. A fact in the agent's words is
+  "established" only when a tool result in this reading shows it (a run's output, a file it read); otherwise it is an
+  "assumption". Settle a commitment as completed only when a tool result shows the work done (the tests it ran passed,
+  the commit or merge went through), or when the agent's reply itself is the work (an answer, a report, a summary). A
+  [T] segment that shows a failure, or no [T] segment at all, leaves code work outstanding, whatever the agent says.
 - Use a status only from the bucket's list; buckets without statuses take "".
 - Use "updates" when the segments settle an open item listed below: a question answered, a commitment completed or
   dropped, a decision superseded, a goal dropped. Don't file a new item for it as well.

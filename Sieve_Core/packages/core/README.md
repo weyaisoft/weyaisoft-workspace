@@ -36,9 +36,10 @@ What it does, at Claude Code's hook moments:
 
 - **Extensions:** optional parts outside the core, each switched on or off per repository (`sieve extensions on|off
   <name>`, or the app). A new repository starts with every one off. Sieve ships its own in `extensions/`; another is
-  named by its folder. An extension can count numbers of its own, which the app's Extensions page shows. Shipped: `evidence`, which checks "tests pass", "builds" and "done" claims against the test,
-  build and lint runs (judged by the runner's own summary line), reports the ones the runs don't back, and lists work
-  marked done with no passing run behind it; and `guards`, which stops a force-push, a history rewrite, a write
+  named by its folder. An extension can count numbers of its own, which the app's Extensions page shows. Shipped: `evidence`, which checks "tests pass", "builds" and "done" claims (read by the core's
+  claim reader: the model judge, the patterns as the last fallback) against the test, build, lint and check runs
+  (judged by the runner's own summary line; each run knows what it covers and where it ran), reports the ones the runs
+  don't back, and lists work marked done with no passing run behind it, to the owner as well as the agent; and `guards`, which stops a force-push, a history rewrite, a write
   outside the repository (temp, Claude Code's memory and listed paths allowed), more than three sub-agents or
   delegates at once, and a detached run, before the tool runs. The owner's yes to a read-back naming a stopped call
   lets that one call through, and stands again if that call fails. And `meaning`, search by meaning: the batch model describes each unit of code in plain
