@@ -5,9 +5,16 @@ function ItemRow({ item }: { item: Item }) {
   return (
     <li className={item.settled ? "item settled" : "item"}>
       <div className="item-head">
-        {item.status && <span className={`badge status-${item.status}`}>{item.status}</span>} <span className="muted">[{item.id}]</span>
+        {item.status && <span className={`badge status-${item.status}`}>{item.status}</span>}{" "}
+        {item.unsure && (
+          <span className="badge status-unsure" title={item.unsure}>
+            unsure
+          </span>
+        )}{" "}
+        <span className="muted">[{item.id}]</span>
       </div>
       <LongText text={item.text} />
+      {item.unsure && <LongText className="muted" text={`unsure: ${item.unsure}`} />}
       {item.reason && <LongText className="muted" text={`because ${item.reason}`} />}
       {item.quote && (
         <blockquote>

@@ -38,7 +38,11 @@ function layer(): void {
       roles: { batch: { model: "a", effort: null, fallbacks: [{ model: "b", effort: null }] } },
     }),
   );
+  // These tests are about what one reading does (its calls, in order, and its answers); reading each piece twice, the
+  // default since 2026-11-24 (S59), is tested in "reading each piece twice" below.
+  writeFileSync(join(dir, "settings.json"), JSON.stringify(ONE_READING));
 }
+const ONE_READING = { reading: { runs: 1 } };
 
 /** A cliproxy whose models answer in turn from the list: text, or an HTTP status. */
 const proxy =
@@ -135,7 +139,7 @@ describe("the reading pass", () => {
       "export const parts = {};\nexport const answers = { 'reading.filed': (c, root, input) => input.items.map((i) => ({ id: i.id, related: [{ id: 'd-0ld00000', why: 'same words: redis, cache' }, { id: 'd-n0ne0000', why: 'not there' }] })) };\n",
     );
     mkdirSync(join(project, ".sieve", "config"), { recursive: true });
-    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ extensions: { rel: { enabled: true, path: ext } } }));
+    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ ...ONE_READING, extensions: { rel: { enabled: true, path: ext } } }));
     mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
     const old = { id: "d-0ld00000", text: "Cache in Redis", status: "current", source: { session: "S0", role: "owner", at: "t" }, history: [] };
     writeFileSync(join(project, ".sieve", "state", "buckets", "decisions.json"), JSON.stringify({ items: [old] }));
@@ -300,5 +304,163 @@ describe("the reading pass", () => {
       return { status: 200, body: { choices: [{ message: { content: JSON.stringify({ items: [], updates: [], current_state: "" }) } }] } };
     });
     expect(limit).toBe(Infinity);
+  });
+});
+
+// S59 (the reference: 8 of 39 cases gave different item sets across runs, and nothing reported it). The fault test
+// (reference-faults/readers-memory.test.ts) holds one case; these hold others: agreement in other words, another
+// bucket, statuses that differ, updates, a reading that fails, three readings, and one reading switched on.
+describe("reading each piece twice (S59)", () => {
+  const runs = (value?: number) => writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify(value === undefined ? {} : { reading: { runs: value } }));
+  const log = () => readFileSync(join(project, ".sieve", "state", "reading.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+  const read = (items: object[], updates: object[] = []) => JSON.stringify({ items, updates, current_state: "" });
+  beforeEach(() => runs());
+
+  it("two readings that file the same thing in other words file it once, not unsure, with no announcement, from the same prompt", async () => {
+    said(["owner", "ok use redis for the cache"], ["agent", "I checked: redis-cli is installed on the build box."]);
+    const out = await stop(
+      proxy(
+        read([
+          { bucket: "decisions", text: "Use Redis for the cache", status: "current", source: "O1", quote: "use redis for the cache" },
+          { bucket: "knowledge_facts", text: "redis-cli is installed on the build box", status: "assumption", source: "A1", quote: "redis-cli is installed" },
+        ]),
+        read([
+          { bucket: "knowledge_facts", text: "The build box has redis-cli", status: "assumption", source: "A1", quote: "redis-cli is installed on the build box" },
+          { bucket: "decisions", text: "Redis is the cache", status: "current", source: "O1", quote: "redis for the cache" },
+        ]),
+      ),
+    );
+    expect(out.systemMessage).toBeUndefined();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.user).toBe(calls[0]!.user);
+    expect(bucket("decisions")).toEqual([expect.objectContaining({ text: "Use Redis for the cache" })]);
+    expect(bucket("decisions")[0].unsure).toBeUndefined();
+    expect(bucket("knowledge_facts")).toHaveLength(1);
+    expect(bucket("knowledge_facts")[0].unsure).toBeUndefined();
+    expect(log().readings).toMatchObject({ asked: 2, answered: 2, items: 2, agreed: 2 });
+    expect(log().readings.unsure).toBeUndefined();
+  });
+
+  it("two items one reading files from one message stay two, and are matched each to its own in the other reading", async () => {
+    said(["agent", "Should I switch the API to GraphQL?"], ["owner", "No, keep REST."]);
+    const both = [
+      { bucket: "decisions", text: "Switch the API to GraphQL", status: "rejected", source: "O1", quote: "No, keep REST" },
+      { bucket: "decisions", text: "Keep REST", status: "current", source: "O1", quote: "keep REST" },
+    ];
+    await stop(proxy(read(both), read([...both].reverse())));
+    expect(bucket("decisions").map((d: { status: string; unsure?: string }) => [d.status, d.unsure])).toEqual([
+      ["rejected", undefined],
+      ["current", undefined],
+    ]);
+  });
+
+  it("an item the readings give different statuses is filed once, as the first reading has it, marked unsure", async () => {
+    said(["agent", "The export finishes in 40 seconds on the test data."]);
+    await stop(
+      proxy(
+        read([{ bucket: "knowledge_facts", text: "The export takes 40 seconds on the test data", status: "established", source: "A1", quote: "finishes in 40 seconds" }]),
+        read([{ bucket: "knowledge_facts", text: "Export takes 40 s", status: "assumption", source: "A1", quote: "The export finishes in 40 seconds" }]),
+      ),
+    );
+    const facts = bucket("knowledge_facts");
+    expect(facts).toHaveLength(1);
+    expect(facts[0].unsure).toMatch(/different statuses/);
+  });
+
+  it("a status change only one reading makes is applied, marked unsure in its history and in the brief; one both make is not", async () => {
+    const q = (id: string, text: string) => ({ id, text, status: "open", source: { session: "S0", role: "agent", at: "t" }, history: [] });
+    mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "buckets", "questions.json"), JSON.stringify({ items: [q("q-port0001", "Which port?"), q("q-name0001", "Rename reports.py?")] }));
+    said(["owner", "8080. And yes, rename it."]);
+    await stop(
+      proxy(
+        read([], [{ id: "q-port0001", status: "answered", source: "O1", quote: "8080" }, { id: "q-name0001", status: "answered", source: "O1", quote: "yes, rename it" }]),
+        read([], [{ id: "q-port0001", status: "answered", source: "O1", quote: "8080." }]),
+      ),
+    );
+    const [port, name] = bucket("questions");
+    expect(port.status).toBe("answered");
+    expect(port.unsure).toBeUndefined();
+    expect(name.status).toBe("answered");
+    expect(name.unsure).toMatch(/its change to answered: 1 of 2 readings/);
+    expect(name.history.at(-1).unsure).toBe(true);
+    expect(log().readings).toMatchObject({ updates: 2, updates_agreed: 1 });
+  });
+
+  it("a second reading setting an item to another status than the first is logged, and only the first reading's change applied", async () => {
+    const c = { id: "c-docs0001", text: "Update the README", status: "outstanding", who: "agent", source: { session: "S0", role: "agent", at: "t" }, history: [] };
+    mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "buckets", "commitments_tasks.json"), JSON.stringify({ items: [c] }));
+    said(["owner", "Forget the README for now."]);
+    await stop(
+      proxy(
+        read([], [{ id: "c-docs0001", status: "dropped", source: "O1", quote: "Forget the README" }]),
+        read([], [{ id: "c-docs0001", status: "completed", source: "O1", quote: "Forget the README" }]),
+      ),
+    );
+    const task = bucket("commitments_tasks")[0];
+    expect(task.status).toBe("dropped");
+    expect(task.unsure).toMatch(/different statuses/);
+    expect(log().readings.unsure.map((u: { why: string }) => u.why).join("\n")).toMatch(/reading 2 set it to completed/);
+  });
+
+  it("when one reading fails, what the other read is filed (not unsure), and the owner is told it rests on one reading", async () => {
+    said(["owner", "ok use redis for the cache"]);
+    const out = await stop(proxy(read([{ bucket: "decisions", text: "Use Redis for the cache", status: "current", source: "O1", quote: "use redis for the cache" }]), 500, 500));
+    expect(bucket("decisions")[0].unsure).toBeUndefined();
+    expect(out.systemMessage).toContain("Sieve (reading pass): 1 of 2 readings failed");
+    expect(out.systemMessage).toContain("unchecked against another");
+    expect(log().readings).toMatchObject({ asked: 2, answered: 1 });
+  });
+
+  it("when both readings fail, the same failure is announced once and the same text is read next time", async () => {
+    said(["owner", "ok use redis for the cache"]);
+    const out = await stop(async () => ({ status: 500, body: null }));
+    const said1 = String(out.systemMessage ?? "");
+    expect(said1.match(/a failed/g)?.length).toBe(1);
+    calls = [];
+    await stop(proxy(read([]), read([])));
+    expect(calls[0]!.user).toContain("[O1] ok use redis for the cache");
+  });
+
+  it("with three readings, what two of them file is unsure, '2 of 3'", async () => {
+    runs(3);
+    said(["owner", "Add a /health endpoint."]);
+    const task = { bucket: "commitments_tasks", text: "Add a /health endpoint", status: "outstanding", who: "agent", source: "O1", quote: "Add a /health endpoint" };
+    await stop(proxy(read([task]), read([task]), read([])));
+    expect(calls).toHaveLength(3);
+    expect(bucket("commitments_tasks")[0].unsure).toBe("filed by 2 of 3 readings");
+  });
+
+  it("with one reading switched on (runs 1), one call is made and nothing is marked unsure", async () => {
+    runs(1);
+    said(["owner", "Add a /health endpoint."]);
+    await stop(proxy(read([{ bucket: "commitments_tasks", text: "Add a /health endpoint", status: "outstanding", who: "agent", source: "O1", quote: "Add a /health endpoint" }])));
+    expect(calls).toHaveLength(1);
+    expect(bucket("commitments_tasks")[0].unsure).toBeUndefined();
+    expect(log().readings).toMatchObject({ asked: 1, answered: 1 });
+  });
+
+  it("nothing new to read calls no model, however many readings are set", async () => {
+    said(["owner", "ok use redis for the cache"]);
+    await stop(proxy(read([]), read([])));
+    await stop(proxy());
+    expect(calls).toHaveLength(2);
+  });
+
+  it("sieve check counts the disagreements over every pass read more than once, and refuses a runs that isn't a whole number from 1", async () => {
+    const { checkConfig, readingLine } = await import("../src/check.js");
+    said(["owner", "Add a /health endpoint, and log cache misses."]);
+    const health = { bucket: "commitments_tasks", text: "Add a /health endpoint", status: "outstanding", who: "agent", source: "O1", quote: "Add a /health endpoint" };
+    const misses = { bucket: "commitments_tasks", text: "Log cache misses", status: "outstanding", who: "agent", source: "O1", quote: "log cache misses" };
+    await stop(proxy(read([health, misses]), read([health])));
+    said(["owner", "Use port 9000."]);
+    const port = { bucket: "decisions", text: "Use port 9000", status: "current", source: "O1", quote: "Use port 9000" };
+    await stop(proxy(read([port]), read([port])));
+    const result = checkConfig(project, env);
+    expect(result.reading).toMatchObject({ passes: 2, items: 3, unsure: 1 });
+    expect(readingLine(result.reading!)).toMatch(/disagreed on 1 of 3 items \(33%\)/);
+    runs(0);
+    expect(checkConfig(project, env).problems.join("\n")).toMatch(/settings\.reading\.runs .*whole number/);
   });
 });

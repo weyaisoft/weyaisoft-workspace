@@ -45,8 +45,8 @@ function settings(value: object): void {
   mkdirSync(join(project, ".sieve", "config"), { recursive: true });
   writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify(value));
 }
-/** A cliproxy with a batch role, so the reading pass can run against a scripted answer. */
-function systems(): void {
+/** A cliproxy with a batch role (and, when asked, a judge role), so the reading pass can run against a scripted answer. */
+function systems(roles: string[] = ["batch"]): void {
   mkdirSync(join(project, ".sieve", "config"), { recursive: true });
   writeFileSync(
     join(project, ".sieve", "config", "systems.json"),
@@ -54,7 +54,7 @@ function systems(): void {
       machines: { box: { hostname: "BOX" } },
       proxies: { box: { machine: "box", url: "http://127.0.0.1:8317", key: null } },
       providers: { anthropic: { models: { a: {} } } },
-      roles: { batch: { model: "a", effort: null, fallbacks: [] } },
+      roles: Object.fromEntries(roles.map((r) => [r, { model: "a", effort: null, fallbacks: [] }])),
     }),
   );
 }
@@ -62,6 +62,17 @@ const proxy =
   (...answers: string[]): Post =>
   async () => {
     const a = answers.shift();
+    return a === undefined ? { status: 500, body: null } : { status: 200, body: { choices: [{ message: { content: a } }] } };
+  };
+/**
+ * A cliproxy scripted by call: the reading pass's calls (its instructions start "You read part of a conversation") get
+ * `reading` in turn, every other call (a judge's) gets `judge` in turn; a call with nothing left fails (500).
+ */
+const byCall =
+  (answers: { reading?: string[]; judge?: string[] }): Post =>
+  async (_url, _headers, body) => {
+    const system = String((body as { messages: { content: unknown }[] }).messages[0]?.content ?? "");
+    const a = (/^You read part of a conversation/.test(system) ? answers.reading : answers.judge)?.shift();
     return a === undefined ? { status: 500, body: null } : { status: 200, body: { choices: [{ message: { content: a } }] } };
   };
 const noModel: Post = async () => ({ status: 500, body: null });
@@ -362,18 +373,21 @@ describe("the brief", () => {
   // separate goals.
   // Group 4 (2026-11-24): the reader may now name the goal a new one refines ("refines"), kept when it is a live goal;
   // live, it named g-fast 3 of 3, and another wording's goal 3 of 3, and linked an unrelated goal 0 of 3 (scratchpad
-  // items-ties/live-refines.mjs). This test's scripted reader answer names no link, so it still fails: a link here
+  // items-ties/live-refines.mjs). This test's scripted reader answer names no link, so it still failed: a link here
   // would have to be guessed by Sieve from shared words ("exports"), which the owner's rules don't allow as a link.
-  it.fails("S73: a later, more specific wish is linked as refining the earlier one, not listed as an independent goal", async () => {
-    systems();
+  // Fixed (2026-11-24, item 5, group 4): when the reader files a goal and names no link, Sieve itself asks the judge,
+  // in one call, whether the new goal refines a current goal, and stores the link it names (reading.ts, refinesCheck);
+  // the reader no longer has to remember. What changed in this test, and why: only how it scripts the model. The proxy
+  // gave its answers in order, one per call, and held one; the pass now makes three calls (two readings, S59, then the
+  // judge's), so the judge's call would have got nothing. It now answers by call (byCall): the reading pass's calls get
+  // the same reader answer as before (which still names no link), the judge's call says new goal 1 refines g-fast; and
+  // a judge role is set up (systems), as on a real install. The assertion is unchanged.
+  it("S73: a later, more specific wish is linked as refining the earlier one, not listed as an independent goal", async () => {
+    systems(["batch", "judge"]);
     seed({ goals_requirements: [item("g-fast", "Exports should be fast", "current")] });
     said(["owner", "Exports must finish in under 10 seconds for 10k rows."]);
-    await hook(
-      "Stop",
-      {},
-      "S",
-      proxy(answer([{ bucket: "goals_requirements", text: "Exports must finish in under 10 seconds for 10k rows", status: "current", source: "O1", quote: "Exports must finish in under 10 seconds" }])),
-    );
+    const reading = answer([{ bucket: "goals_requirements", text: "Exports must finish in under 10 seconds for 10k rows", status: "current", source: "O1", quote: "Exports must finish in under 10 seconds" }]);
+    await hook("Stop", {}, "S", byCall({ reading: [reading, reading], judge: ["1: g-fast"] }));
     const g = bucket("goals_requirements").find((i) => i.id !== "g-fast");
     expect(JSON.stringify(g)).toContain("g-fast");
   });
@@ -484,6 +498,39 @@ describe("the reading pass", () => {
     const [pg, rename] = bucket("decisions");
     expect(q).toContain(pg.id);
     expect(q).not.toContain(rename.id);
+  });
+
+  // Came out in the reference: 8 of 39 cases gave different item sets across runs (B13: 3, 1, 2 items); each piece was
+  // read once and nothing reported it. Fixed (2026-11-24, item 5, group 4): each piece is read twice by default
+  // (settings reading.runs); what both readings file is filed as before, what only one files is filed marked unsure,
+  // shown so in the brief, logged and counted by sieve check.
+  it("S59: two readings that differ are reported: what only one files is marked unsure, logged, and counted by sieve check", async () => {
+    systems();
+    said(["owner", "Use PostgreSQL for storage. Also add a /health endpoint, and maybe cache the reports later."]);
+    const first = answer([
+      { bucket: "decisions", text: "Use PostgreSQL for storage", status: "current", source: "O1", quote: "Use PostgreSQL for storage" },
+      { bucket: "commitments_tasks", text: "Add a /health endpoint", status: "outstanding", who: "agent", source: "O1", quote: "add a /health endpoint" },
+    ]);
+    const second = answer([
+      { bucket: "decisions", text: "Storage is PostgreSQL", status: "current", source: "O1", quote: "PostgreSQL for storage" },
+      { bucket: "goals_requirements", text: "Reports may be cached later", status: "current", source: "O1", quote: "maybe cache the reports later" },
+    ]);
+    await hook("Stop", {}, "S", proxy(first, second));
+    const decision = bucket("decisions");
+    expect(decision).toHaveLength(1);
+    expect(decision[0].unsure).toBeUndefined();
+    const task = bucket("commitments_tasks")[0];
+    const goal = bucket("goals_requirements")[0];
+    expect(task.unsure).toMatch(/1 of 2 readings/);
+    expect(goal.unsure).toMatch(/1 of 2 readings/);
+    const brief = context(await hook("SessionStart", { source: "startup" }, "T"));
+    expect(lineOf(brief, task.id)).toMatch(/unsure/i);
+    expect(lineOf(brief, decision[0].id)).not.toMatch(/unsure/i);
+    const log = readFileSync(join(state(), "reading.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(log.at(-1).readings).toMatchObject({ asked: 2, answered: 2, items: 3, agreed: 1 });
+    expect(log.at(-1).readings.unsure).toHaveLength(2);
+    const { checkConfig } = await import("../../src/check.js");
+    expect(checkConfig(project, env).reading).toMatchObject({ passes: 1, items: 3, unsure: 2 });
   });
 
   it("S82: work left open in an earlier session is offered to the reader of the next one, so it can close it", () => {

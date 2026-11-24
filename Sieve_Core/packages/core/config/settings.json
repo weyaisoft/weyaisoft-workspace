@@ -22,6 +22,10 @@
     "what": "The known-faults gate (owner, 2026-11-23, the fix plan's read-back item 4; rule known_faults). paths: the folders or files of tests (relative to the project folder) whose known-failure marks count: a test call at the start of a line written it.fails(, test.fails(, or a local alias of either (const fails = ... it.fails, then fails(); not one in a comment, a string or prose. sieve check prints how many remain and names each; at the end of a turn, a reply claiming the whole system works or that all its faults are fixed (the claim reader's kind whole) is sent back once while any remain. Empty, the default: off.",
     "paths": []
   },
+  "reading": {
+    "what": "The reading pass at Stop (reading.ts; the reference's S59: a reader's answers vary across runs, 8 of 39 cases gave different item sets, and nothing reported it). runs: how many times the batch model reads each piece, in parallel. An item every reading files (the same bucket, from overlapping words of the same message) is filed as before; one that only some readings file is still filed, marked unsure (shown so in the brief and the app), and so is a status change only some readings make. Every disagreement is logged in the reading log (reading.jsonl) and counted by sieve check. 1 switches the second reading off. Measured cost: see docs/design/buckets.md, the reading pass.",
+    "runs": 2
+  },
   "readback": {
     "enabled": true,
     "impact": true,

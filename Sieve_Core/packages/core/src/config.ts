@@ -105,6 +105,8 @@ export interface Config {
     changes?: { enabled: boolean };
     /** SemAtlas: lasting code ids (atlas/, parts/atlas.ts). Search by meaning is the meaning extension's work. */
     atlas?: { enabled: boolean };
+    /** The reading pass: how many times each piece is read; items not every reading files are marked unsure (reading.ts). */
+    reading?: { what?: string; runs: number };
     readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean };
     /** The records rules: check_reason has the judge check a commit's named reason against its changes (parts/records.ts). */
     records?: { what?: string; check_reason: boolean };

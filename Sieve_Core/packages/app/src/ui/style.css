@@ -431,6 +431,11 @@ details.card > summary {
   color: var(--bad);
   border-color: color-mix(in srgb, var(--bad) 55%, transparent);
 }
+/* Not every reading of the reading pass filed it (S59). */
+.status-unsure {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+}
 
 /* Tables. */
 table {

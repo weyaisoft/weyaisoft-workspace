@@ -749,6 +749,20 @@
         "Use port 9000."
       ]
     },
+    "reading.refines_specific": {
+      "what": "A goal that states a measure: a number, a limit, a version or a deadline. The fallback for the refines check (reading.ts), used only when no model answers: a new goal that states one and shares a word of its aim (one reading.plain_word doesn't match) with a goal on record is kept as a guess that it may refine it (related, by the patterns), never as a link.",
+      "regex": "\\d|\\b(?:under|within|at (?:most|least)|no (?:more|less|later) than|fewer than|less than|more than|before|by (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|the end)|every|always|never|only)\\b",
+      "flags": "i",
+      "must_match": ["Exports must finish in under 10 seconds for 10k rows", "Support PostgreSQL 16", "Pages load within a second", "The login must never take more than two seconds"],
+      "must_not_match": ["Exports should be fast", "Support PostgreSQL", "The app should feel quick on mobile"]
+    },
+    "reading.plain_word": {
+      "what": "A word that says nothing of a goal's aim (must, should, the, finish, work …): two goals sharing only such words share no aim. Used by the refines check's fallback (reading.refines_specific).",
+      "regex": "^(?:a|an|the|and|or|but|of|for|to|in|on|at|by|with|from|into|as|is|are|be|been|being|was|were|it|its|this|that|these|those|we|our|you|your|they|their|must|should|shall|will|would|can|could|may|might|need|needs|have|has|had|do|does|done|make|makes|get|gets|all|any|some|each|every|more|less|most|least|very|than|then|so|not|no|under|within|over|only|always|never|also|still|just|work|works|run|runs|finish|finishes|take|takes|seconds?|minutes?|hours?|days?|rows?|times?)$",
+      "flags": "i",
+      "must_match": ["must", "should", "The", "finish", "seconds"],
+      "must_not_match": ["exports", "PostgreSQL", "login", "cache"]
+    },
     "readback.item": {
       "what": "A numbered item in a read-back: a line starting with its number.",
       "regex": "^[ \\t>*_]*\\d+[.)]\\s",

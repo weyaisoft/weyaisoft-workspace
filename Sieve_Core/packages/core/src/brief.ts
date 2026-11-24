@@ -4,7 +4,8 @@
  * outstanding work, and what went wrong. The whole brief when a session starts (or before its first message if it
  * had none); before each later owner message only what is new since the last brief. Settled items (answered,
  * superseded, rejected, completed, dropped) are left out. Rules aren't repeated: Claude Code already loads the files.
- * Each section lists its items by who wrote them, each line with its session and date (see `lines` below).
+ * Each section lists its items by who wrote them, each line with its session and date (see `lines` below), and says
+ * when an item is unsure: not every reading of the pass filed it (S59).
  */
 import { basename, join } from "node:path";
 import { AUTHOR_LABEL, authorOf, type Author } from "./author.js";
@@ -43,7 +44,9 @@ function line(s: Section, i: BucketItem, session: string): string {
   const said = i.source?.said_at || i.source?.at || "";
   const when = [i.source?.session === session ? "this session" : i.source?.session ? `session ${shortSession(i.source.session)}` : "", said.slice(0, 10)].filter(Boolean).join(", ");
   const handed = i.delegation && authorOf(i) === "agent" ? `the owner left this choice to the agent: "${i.delegation.quote}"` : "";
-  const meta = [handed, when].filter(Boolean).join("; ");
+  // Not every reading of the pass filed it, or made its last change (S59): shown, so it isn't taken as settled.
+  const unsure = i.unsure ? `unsure: ${i.unsure}` : "";
+  const meta = [unsure, handed, when].filter(Boolean).join("; ");
   return `- ${i.text}${i.reason ? ` (because ${i.reason})` : ""}${s.ids ? ` [${i.id}]` : ""}${meta ? ` (${meta})` : ""}`;
 }
 

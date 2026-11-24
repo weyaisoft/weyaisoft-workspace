@@ -30,6 +30,59 @@ export interface CheckResult {
   unhandled?: string[];
   /** The tests still marked as known failures, where the repo names paths (settings known_faults.paths; faults.ts). */
   faults?: KnownFaults;
+  /** How the reading pass's readings agreed, from the reading log (S59); absent when no pass was read more than once. */
+  reading?: ReadingAgreement;
+}
+
+/** The reading log's passes read more than once: items and updates filed, and how many not every reading agreed on. */
+export interface ReadingAgreement {
+  passes: number;
+  items: number;
+  unsure: number;
+  updates: number;
+  updatesUnsure: number;
+  /** When the first and last such pass ran. */
+  since: string;
+  last: string;
+}
+
+/**
+ * The disagreements between the reading pass's readings (reading.ts, settings reading.runs), from the reading log:
+ * every pass two or more readings answered, what they filed between them, and what not all of them agreed on.
+ */
+export function readingAgreement(root: string): ReadingAgreement | undefined {
+  let text: string;
+  try {
+    text = readFileSync(join(root, "reading.jsonl"), "utf8");
+  } catch {
+    return undefined;
+  }
+  const out: ReadingAgreement = { passes: 0, items: 0, unsure: 0, updates: 0, updatesUnsure: 0, since: "", last: "" };
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    let entry: { at?: string; readings?: { answered?: number; items?: number; agreed?: number; updates?: number; updates_agreed?: number } };
+    try {
+      entry = JSON.parse(line) as typeof entry;
+    } catch {
+      continue;
+    }
+    const r = entry.readings;
+    if (!r || typeof r.answered !== "number" || r.answered < 2) continue;
+    out.passes++;
+    out.items += r.items ?? 0;
+    out.unsure += (r.items ?? 0) - (r.agreed ?? 0);
+    out.updates += r.updates ?? 0;
+    out.updatesUnsure += (r.updates ?? 0) - (r.updates_agreed ?? 0);
+    if (entry.at && (!out.since || entry.at < out.since)) out.since = entry.at;
+    if (entry.at && entry.at > out.last) out.last = entry.at;
+  }
+  return out.passes ? out : undefined;
+}
+
+/** The agreement as one line for a report. */
+export function readingLine(r: ReadingAgreement): string {
+  const pct = (a: number, b: number) => (b ? ` (${Math.round((a / b) * 100)}%)` : "");
+  return `${r.passes} reading ${r.passes === 1 ? "pass was" : "passes were"} read more than once (${r.since.slice(0, 10)} to ${r.last.slice(0, 10)}); the readings disagreed on ${r.unsure} of ${r.items} items${pct(r.unsure, r.items)} and ${r.updatesUnsure} of ${r.updates} status changes${pct(r.updatesUnsure, r.updates)}, filed and marked unsure (each is in reading.jsonl).`;
 }
 
 /** The rule files' rules that no core or switched-on extension rule enforces (rules.ts, `enforces`). */
@@ -195,6 +248,11 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     if (skills.mode !== "all_except" && skills.mode !== "only") problems.push(`${at("mode")}: must be "all_except" or "only", not ${JSON.stringify(skills.mode)}`);
     if (!Array.isArray(skills.list) || skills.list.some((n) => typeof n !== "string" || !n)) problems.push(`${at("list")}: must be a list of skill names`);
   }
+  // The reading pass's readings per piece (reading.ts): a whole number, 1 or more.
+  const runs = config.settings.reading?.runs;
+  if (runs !== undefined && (!Number.isInteger(runs) || runs < 1)) {
+    problems.push(`settings.reading.runs (${config.origin["settings.reading.runs"] ?? "core"}): must be a whole number, 1 or more, not ${JSON.stringify(runs)}`);
+  }
   const sources = Object.keys(config.buckets.sources ?? {});
   for (const [key, bucket] of Object.entries(config.buckets.buckets ?? {})) {
     const where = `bucket ${key} (${label(config, `buckets.buckets.${key}`)})`;
@@ -243,7 +301,8 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     warnings.push(`the rule files couldn't be read for what enforces them: ${(error as Error).message}`);
   }
   const faults = faultPaths(config).length ? knownFaults(config, project) : undefined;
-  return { problems, warnings, layers: found, unenforced, unhandled: unhandledEvents(config), ...(faults ? { faults } : {}) };
+  const reading = readingAgreement(stateRoot(project, config.settings.state_dir, env));
+  return { problems, warnings, layers: found, unenforced, unhandled: unhandledEvents(config), ...(faults ? { faults } : {}), ...(reading ? { reading } : {}) };
 }
 
 /**
