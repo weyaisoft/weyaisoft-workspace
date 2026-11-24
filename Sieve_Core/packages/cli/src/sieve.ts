@@ -765,7 +765,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     // First the records written before pulls were marked: a pull is tied to nothing, and no commit carries it.
     const fixed = repairPulls(root, homeProject(project));
     const s = (n: number) => (n === 1 ? "" : "s");
-    print(`sieve tie-old: ${fixed.pulls} change${s(fixed.pulls)} marked as pulls (commits made elsewhere coming in, no one's work), and ${fixed.dropped} change${s(fixed.dropped)} taken off commits that carried them though they are pulls or were made in another checkout; ${fixed.added} change${s(fixed.added)} added to merge commits' records that missed them; ${fixed.withdrawn} earlier repair${s(fixed.withdrawn)} withdrawn (no longer found).`);
+    print(`sieve tie-old: ${fixed.pulls} change${s(fixed.pulls)} marked as pulls (commits made elsewhere coming in, no one's work), ${fixed.partly} change${s(fixed.partly)} partly a pull (the files that came in taken off its work), and ${fixed.dropped} change${s(fixed.dropped)} taken off commits that carried them though they are pulls or were made in another checkout; ${fixed.added} change${s(fixed.added)} added to merge commits' records that missed them; ${fixed.withdrawn} earlier repair${s(fixed.withdrawn)} withdrawn (no longer found).`);
     const got = tieOld(config, root, project);
     print(`sieve tie-old: tied ${got.changes} change${got.changes === 1 ? "" : "s"} of ${got.commits} old commit${got.commits === 1 ? "" : "s"} to what their messages name, and took ${got.untied} old silent tie${got.untied === 1 ? "" : "s"} to a read-back's only item off changes no commit carried. What no message names stays untied: sieve check --records lists it.`);
     if (config.settings.atlas?.enabled) {

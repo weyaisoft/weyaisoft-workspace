@@ -659,12 +659,12 @@ function activeRepairs(root: string): Map<string, Repair> {
  * Each run works from the records as written and writes what differs from the repairs in force: new ones, and
  * withdrawals of earlier ones it no longer finds. Kept in repairs.jsonl, read by readChanges and readLinks.
  */
-export function repairPulls(root: string, project: string, now = new Date().toISOString()): { pulls: number; dropped: number; added: number; withdrawn: number } {
+export function repairPulls(root: string, project: string, now = new Date().toISOString()): { pulls: number; partly: number; dropped: number; added: number; withdrawn: number } {
   let sessions: string[] = [];
   try {
     sessions = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   } catch {
-    return { pulls: 0, dropped: 0, added: 0, withdrawn: 0 };
+    return { pulls: 0, partly: 0, dropped: 0, added: 0, withdrawn: 0 };
   }
   const changes = sessions.flatMap((s) => sessionChanges(join(root, s), s));
   const byId = new Map(changes.map((c) => [c.id, c]));
@@ -765,7 +765,7 @@ export function repairPulls(root: string, project: string, now = new Date().toIS
     mkdirSync(root, { recursive: true });
     appendFileSync(join(root, REPAIRS), [...lines, ...withdrawn].map((l) => `${JSON.stringify(l)}\n`).join(""));
   }
-  return { pulls: lines.filter((r) => r.pull).length, dropped: lines.filter((r) => r.commit && !r.add).length, added: lines.filter((r) => r.add).length, withdrawn: withdrawn.length };
+  return { pulls: lines.filter((r) => r.pull).length, partly: lines.filter((r) => r.pulled).length, dropped: lines.filter((r) => r.commit && !r.add).length, added: lines.filter((r) => r.add).length, withdrawn: withdrawn.length };
 }
 
 function append(path: string, line: object): void {
