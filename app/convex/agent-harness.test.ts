@@ -298,7 +298,7 @@ test("REQ-0015: the agent's tools change its branch, not the shared world, until
   await expect(onBranch.mutation('rollback_capsules', { revision: 1, capsules: [], change_set: '{}' })).rejects.toThrow(/works on a branch/)
   await expect(onBranch.mutation('promote_branch', { branch, profile: 'claude' })).rejects.toThrow(/a person promotes the branch/)
   // A person promotes it: the table is in the shared world, made by the agent, listed in History.
-  await store.mutation('promote_branch', { branch, profile: 'owner' })
+  await store.mutation('promote_branch', { branch, profile: 'owner', changes: 1 })
   const made = await store.query('history', { limit: 1, person: null }) as { revision: number; made_by: { kind: string; id: string } }[]
   expect(made[0]).toMatchObject({ revision: shared[0].revision + 1, made_by: { kind: 'agent', id: 'claude' } })
   expect((await readImage(store)).image.capsules[table]?.declaration?.type?.id).toBe('table')

@@ -86,7 +86,7 @@ test("the person's own working state, saved on a branch's view, is the shared wo
 
 const branch = (id: number, extra: Partial<BranchSummary> = {}): BranchSummary =>
   ({ id, made_by: { kind: 'agent', id: 'claude' }, base: 41, made_ms: 0, changes: 2, edited_ms: 5, ...extra })
-const diff: BranchDiff = { revision: 43, refused: null,
+const diff: BranchDiff = { branch: { changes: 2 }, revision: 43, refused: null,
   capsules: [{ id: 'blank.reading-log', title: 'Reading log', change: 'made', fields: [] }, { id: 'blank.app', title: 'Blank', change: 'changed', fields: ['placement.order'] }],
   values: [{ capsule: 'blank.app', title: 'Blank', setting: 'layout.width', scope: 'shared', change: 'set', value: 1111, secret: false },
     { capsule: 'blank.app', title: 'Blank', setting: 'web.key', scope: 'shared', change: 'changed', value: null, secret: true }],
@@ -115,7 +115,7 @@ test('History lists each branch with its diff; Promote and Discard ask the store
   expect(show).toHaveBeenCalledWith(3)
   fireEvent.click(screen.getByRole('button', { name: "Promote claude (agent)'s branch 3 into the shared world" }))
   expect(await screen.findByText("claude (agent)'s branch 3 promoted: revisions 42 to 43, listed below.")).toBeInTheDocument()
-  expect(store.calls.find(c => c.name === 'promote_branch')).toMatchObject({ route: '/api/mutation', args: { branch: 3, profile: 'owner' } })
+  expect(store.calls.find(c => c.name === 'promote_branch')).toMatchObject({ route: '/api/mutation', args: { branch: 3, profile: 'owner', changes: 2 } })
   fireEvent.click(screen.getByRole('button', { name: "Discard claude (agent)'s branch 3" }))
   expect(await screen.findByText("claude (agent)'s branch 3 discarded; the shared world is as it was.")).toBeInTheDocument()
   expect(store.calls.find(c => c.name === 'discard_branch')).toMatchObject({ args: { branch: 3, profile: 'owner' } })

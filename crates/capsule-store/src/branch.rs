@@ -231,8 +231,9 @@ pub fn branch_undo(store: &mut impl Backend, id: u64, revision: u64, maker: &Mak
 /// (branch_world: a conflict or a change that no longer fits refuses the whole promote, naming why, with nothing written),
 /// then each of its change sets is rebased and applied to the shared world through apply_change_set, in order, each a
 /// revision of its own listed in History with its maker, and so undoable as any other; then the branch is dropped. Gives
-/// the revisions made.
-pub fn promote_branch(store: &mut impl Backend, id: u64, maker: &Maker, meter: &mut impl Meter) -> Result<Vec<u64>, String> {
+/// the revisions made. `seen` is how many change sets the branch held in the diff the person promoting it was shown: a
+/// branch that has had more saved on it since (its maker still working) is refused, so nothing they haven't seen is promoted.
+pub fn promote_branch(store: &mut impl Backend, id: u64, maker: &Maker, seen: u64, meter: &mut impl Meter) -> Result<Vec<u64>, String> {
     let name = label(id);
     if maker.kind != "person" || maker.id.is_empty() {
         return Err(refuse("R_BRANCH_PROMOTE", &name, format!("Only a person promotes a branch into the shared world, not {} {}", maker.kind, maker.id)));
@@ -240,6 +241,9 @@ pub fn promote_branch(store: &mut impl Backend, id: u64, maker: &Maker, meter: &
     let row = branch_row(store, id, &name)?;
     let changes = changes_of(&row)?;
     if changes.is_empty() { return Err(refuse("R_BRANCH_PROMOTE", &name, format!("Branch {id} holds no changes, so there is nothing to promote"))); }
+    if changes.len() as u64 != seen {
+        return Err(refuse("R_BRANCH_PROMOTE", &name, format!("Branch {id} now holds {} changes, not the {seen} shown; look at what it changes again before promoting it", changes.len())));
+    }
     // The whole promote is checked on a copy first, so a refusal part way writes nothing even where a store keeps each
     // commit as it is made.
     branch_world(store, &row, meter)?;

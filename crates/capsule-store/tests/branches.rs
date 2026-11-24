@@ -85,11 +85,11 @@ fn promote_applies_each_change_to_the_shared_world_as_an_undoable_change() {
         json!([]), json!({})).unwrap();
     // An agent never promotes, and nothing is written when it tries.
     let held = store.clone();
-    let error = promote_branch(&mut store, id, &agent(), &mut NoMeter).unwrap_err();
+    let error = promote_branch(&mut store, id, &agent(), 2, &mut NoMeter).unwrap_err();
     assert!(messages(&error)[0].contains("Only a person promotes a branch"), "{error}");
     assert!(store == held);
     // A person promotes it: two revisions in History, each the agent's, and the branch is gone.
-    assert_eq!(promote_branch(&mut store, id, &Maker::person("owner"), &mut NoMeter).unwrap(), vec![1, 2]);
+    assert_eq!(promote_branch(&mut store, id, &Maker::person("owner"), 2, &mut NoMeter).unwrap(), vec![1, 2]);
     assert!(store.branches.is_empty());
     assert_eq!(body(&store, "spec.branch.map").unwrap()["values"], json!({"appearance.show_title": false}));
     let listed = history(&store, 5, None).unwrap();
@@ -98,6 +98,22 @@ fn promote_applies_each_change_to_the_shared_world_as_an_undoable_change() {
     // Each is still undoable from History, as any agent change is.
     undo_change_set(&mut store, 2, &Maker::person("owner"), &mut NoMeter).unwrap();
     assert_eq!(body(&store, "spec.branch.map").unwrap()["values"], json!({}));
+}
+
+#[test]
+fn promote_refuses_a_branch_that_holds_more_than_the_person_was_shown() {
+    let mut store = loaded();
+    let id = branch_open(&mut store, &agent()).unwrap();
+    on_branch(&mut store, id, &agent(), "Add the map", json!([{"capsule":map("spec.branch.map", 1, json!({})),"replaces_revision":null}]), json!([]),
+        json!({"en-GB":{"spec.branch.map.title":"Branch map"}})).unwrap();
+    // The person reads the diff with one change; the agent saves another before they press Promote.
+    let seen = branch_diff(&store, id, "en-GB", Some("owner")).unwrap()["branch"]["changes"].as_u64().unwrap();
+    on_branch(&mut store, id, &agent(), "Hide its title", json!([{"capsule":map("spec.branch.map", 2, json!({"appearance.show_title":false})),"replaces_revision":1}]),
+        json!([]), json!({})).unwrap();
+    let held = store.clone();
+    let error = promote_branch(&mut store, id, &Maker::person("owner"), seen, &mut NoMeter).unwrap_err();
+    assert!(messages(&error)[0].contains("now holds 2 changes, not the 1 shown"), "{error}");
+    assert!(store == held, "a promote of more than was shown writes nothing");
 }
 
 #[test]
@@ -137,7 +153,7 @@ fn a_branch_whose_base_moved_is_checked_again_and_a_conflict_is_refused_naming_t
     shared(&mut store, &person, "Show A as a page", json!([{"capsule":map("spec.branch.a", 2, json!({"placement.order":3})),"replaces_revision":1}]),
         json!([]), json!({}));
     let held = store.clone();
-    let error = promote_branch(&mut store, id, &person, &mut NoMeter).unwrap_err();
+    let error = promote_branch(&mut store, id, &person, 1, &mut NoMeter).unwrap_err();
     assert_eq!(messages(&error), ["spec.branch.a changed in the shared world at revision 3, after this branch began at revision 1"]);
     let report: Value = serde_json::from_str(&error).unwrap();
     assert_eq!((report["refusals"][0]["code"].as_str(), report["refusals"][0]["capsule"].as_str()), (Some("R_BRANCH_CONFLICT"), Some("spec.branch.a")));
@@ -156,7 +172,7 @@ fn a_branch_whose_base_moved_without_conflict_promotes_on_the_newer_world() {
         json!({"en-GB":{"spec.branch.map.title":"Branch map"}})).unwrap();
     shared(&mut store, &person, "Another map", json!([{"capsule":map("spec.branch.other", 1, json!({})),"replaces_revision":null}]), json!([]),
         json!({"en-GB":{"spec.branch.other.title":"Other"}}));
-    assert_eq!(promote_branch(&mut store, id, &person, &mut NoMeter).unwrap(), vec![2]);
+    assert_eq!(promote_branch(&mut store, id, &person, 1, &mut NoMeter).unwrap(), vec![2]);
     assert!(body(&store, "spec.branch.map").is_some() && body(&store, "spec.branch.other").is_some());
 }
 

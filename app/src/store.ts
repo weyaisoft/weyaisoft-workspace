@@ -396,7 +396,8 @@ export async function loadBranches(address: StoreAddress, fetcher: Fetcher = (in
 // deletes, the stored values it sets, changes or removes that the profile may read (a secret's value never), and the text
 // it adds or changes; or why it can't be promoted as it stands (refused, the store's report), with nothing else.
 export interface BranchDiff {
-  revision: number | null; refused: string | null
+  // branch.changes: how many change sets the branch held when this diff was made, which a promote of it names.
+  branch: { changes: number }; revision: number | null; refused: string | null
   capsules: { id: string; title: string | null; change: 'made' | 'changed' | 'deleted'; fields: string[] }[]
   values: { capsule: string; title: string | null; setting: string; scope: string; change: 'set' | 'changed' | 'removed'; value: unknown; secret: boolean }[]
   text: { locale: string; key: string; change: 'added' | 'changed'; value: string | null }[]
@@ -404,7 +405,7 @@ export interface BranchDiff {
 export async function loadBranchDiff(address: StoreAddress, branch: number, locale: string, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<BranchDiff> {
   const reply = await call(shared(address), 'branch_diff', { branch, locale, person: address.profile }, fetcher)
-  if (!object(reply) || !Array.isArray(reply.capsules) || !Array.isArray(reply.values) || !Array.isArray(reply.text)
+  if (!object(reply) || !object(reply.branch) || !unsigned(reply.branch.changes) || !Array.isArray(reply.capsules) || !Array.isArray(reply.values) || !Array.isArray(reply.text)
     || !(reply.refused === null || text(reply.refused)) || !(reply.revision === null || unsigned(reply.revision))) throw failure('cas.store.branch_diff')
   return reply as unknown as BranchDiff
 }
@@ -417,10 +418,11 @@ export async function openBranch(address: StoreAddress, fetcher: Fetcher = (inpu
   return id
 }
 // Promotes a branch into the shared world, by the profile: each of its changes a revision of the shared world, in
-// History; gives those revisions. A conflict or a change that no longer fits rejects with the store's reasons, and nothing
-// is written.
-export async function promoteBranch(address: StoreAddress, branch: number, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<number[]> {
-  const made = await call(shared(address), 'promote_branch', { branch, profile: address.profile }, fetcher)
+// History; gives those revisions. `changes` is how many the diff shown to the person held (BranchDiff.branch.changes): a
+// branch with more saved on it since, a conflict or a change that no longer fits rejects with the store's reasons, and
+// nothing is written.
+export async function promoteBranch(address: StoreAddress, branch: number, changes: number, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<number[]> {
+  const made = await call(shared(address), 'promote_branch', { branch, profile: address.profile, changes }, fetcher)
   if (!Array.isArray(made) || !made.every(r => unsigned(r, 1))) throw failure('cas.store.branch_row')
   return made as number[]
 }

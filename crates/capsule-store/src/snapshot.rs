@@ -252,7 +252,7 @@ pub fn call(request: &Value) -> Result<Outcome, String> {
         "branch_apply" => branch_apply(s, arg(args, "branch")?, &arg::<String>(args, "name")?, &arg::<String>(args, "change_set")?, &mut NoMeter).map(Value::String),
         "branch_undo" => branch_undo(s, arg(args, "branch")?, arg(args, "revision")?, &Maker { kind: arg::<Option<String>>(args, "maker")?.unwrap_or_else(|| "person".into()),
             id: arg::<String>(args, "profile")? }, &mut NoMeter).map(Value::String),
-        "promote_branch" => promote_branch(s, arg(args, "branch")?, &Maker::person(&arg::<String>(args, "profile")?), &mut NoMeter).map(|v| json!(v)),
+        "promote_branch" => promote_branch(s, arg(args, "branch")?, &Maker::person(&arg::<String>(args, "profile")?), arg(args, "changes")?, &mut NoMeter).map(|v| json!(v)),
         "discard_branch" => discard_branch(s, arg(args, "branch")?, &Maker { kind: arg::<Option<String>>(args, "maker")?.unwrap_or_else(|| "person".into()),
             id: arg::<String>(args, "profile")? }).map(|_| Value::Null),
         "branches" => branches(s).map(|v| json!(v)),

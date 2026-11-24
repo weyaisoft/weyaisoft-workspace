@@ -69,12 +69,15 @@ export function Branches({ address, word, locale, revision, refresh }: { address
   if (!view || !list) return null
   const act = async (branch: BranchSummary, action: 'promote' | 'discard') => {
     if (busy.has(branch.id) && !busy.get(branch.id)!.error) return
+    // Promote applies what the person was shown: the store refuses a branch that has had more saved on it since.
+    const seen = reads.get(branch.id)?.diff?.branch.changes
+    if (action === 'promote' && seen === undefined) return
     setBusy(previous => new Map(previous).set(branch.id, {}))
     setOutcome(undefined)
     const name = branchLabel(branch, word)
     try {
       if (action === 'promote') {
-        const made = await promoteBranch(address, branch.id)
+        const made = await promoteBranch(address, branch.id, seen!)
         setOutcome(saidIn(word, made.length > 1 ? 'cas.branch.promoted.many' : 'cas.branch.promoted.one',
           { branch: name, first: made[0], last: made[made.length - 1] }))
       } else {
@@ -118,7 +121,7 @@ export function Branches({ address, word, locale, revision, refresh }: { address
                 ? <button type="button" className="reset-link" data-focus-stop="" onClick={() => view.show(undefined)}>{saidIn(word, 'cas.branch.back')}</button>
                 : <button type="button" className="reset-link" data-focus-stop="" aria-label={saidIn(word, 'cas.branch.show.label', { branch: name })}
                   onClick={() => view.show(branch.id)}>{saidIn(word, 'cas.branch.show')}</button>}
-              <button type="button" className="history-undo branch-promote" data-focus-stop="" disabled={branch.changes === 0 || refused !== undefined}
+              <button type="button" className="history-undo branch-promote" data-focus-stop="" disabled={branch.changes === 0 || !read?.diff || refused !== undefined}
                 aria-label={saidIn(word, 'cas.branch.promote.label', { branch: name })} aria-busy={!!state && state.error === undefined}
                 onClick={() => { void act(branch, 'promote') }}>{saidIn(word, 'cas.branch.promote')}</button>
               <button type="button" className="history-undo" data-focus-stop="" aria-label={saidIn(word, 'cas.branch.discard.label', { branch: name })}

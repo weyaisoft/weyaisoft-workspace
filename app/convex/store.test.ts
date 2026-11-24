@@ -395,7 +395,7 @@ test('a branch keeps the shared world as it was until a person promotes it, and 
   expect(await t.query(api.store.read_branch_revision, { key: KEY, branch: other })).toBeNull()
   expect(await revision(t)).toBe(start)
   // Promoted by a person: the change is a revision of the shared world, the agent's in History, and the branch is gone.
-  await expect(t.mutation(api.store.promote_branch, { key: KEY, branch: id, profile: 'owner' })).resolves.toEqual([start + 1])
+  await expect(t.mutation(api.store.promote_branch, { key: KEY, branch: id, profile: 'owner', changes: 1 })).resolves.toEqual([start + 1])
   expect(await revision(t)).toBe(start + 1)
   const history = await t.query(api.store.history, { key: KEY, limit: 1, person: 'owner' }) as { revision: number; made_by: { kind: string; id: string } }[]
   expect(history.map(h => [h.revision, h.made_by])).toEqual([[start + 1, { kind: 'agent', id: 'claude' }]])
@@ -407,7 +407,7 @@ test('a branch keeps the shared world as it was until a person promotes it, and 
   const mine = await widthChange(t, 'owner', 1555)
   await roundTrip(t, 'apply_change_set', { name: mine.id, change_set: JSON.stringify(mine) })
   const held = await rowsOf(t)
-  await expect(t.mutation(api.store.promote_branch, { key: KEY, branch: third, profile: 'owner' }))
+  await expect(t.mutation(api.store.promote_branch, { key: KEY, branch: third, profile: 'owner', changes: 1 }))
     .rejects.toThrow(/R_BRANCH_CONFLICT.*rooms\.main's layout\.width changed in the shared world at revision/)
   expect(await rowsOf(t)).toEqual(held)
   // Only a person promotes; the access key guards every branch call.

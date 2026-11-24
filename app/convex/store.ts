@@ -93,7 +93,8 @@ export const branch_apply = mutation({ args: { ...KEY, branch: v.number(), name:
   handler: async (ctx, args) => (await runStore(ctx, 'branch_apply', unlock(args))).result as string })
 export const branch_undo = mutation({ args: { ...KEY, branch: v.number(), revision: v.number(), profile: v.string(), maker },
   handler: async (ctx, args) => (await runStore(ctx, 'branch_undo', unlock(args))).result as string })
-export const promote_branch = mutation({ args: { ...KEY, branch: v.number(), profile: v.string() },
+// changes: how many change sets the branch held in the diff the person was shown; a branch holding more is refused.
+export const promote_branch = mutation({ args: { ...KEY, branch: v.number(), profile: v.string(), changes: v.number() },
   handler: async (ctx, args) => (await runStore(ctx, 'promote_branch', unlock(args))).result as number[] })
 export const discard_branch = mutation({ args: { ...KEY, branch: v.number(), profile: v.string(), maker },
   handler: (ctx, args) => write(ctx, 'discard_branch', args) })
