@@ -83,6 +83,31 @@ export const settle_request = mutation({ args: { ...KEY, id: v.number(), profile
 export const load_world_batch = mutation({ args: { ...KEY, batch: v.string(), finish: v.boolean() }, handler: (ctx, args) => write(ctx, 'load_world_batch', args) })
 export const adopt_shipped_core = mutation({ args: KEY, handler: async (ctx, args) => (await runStore(ctx, 'adopt_shipped_core', unlock(args))).result as string })
 
+// REQ-0015: branches of the world (crates/capsule-store/src/branch.rs). A branch holds change sets apart from the shared
+// world; only promote, by a person, writes them to it, each through apply_change_set. An agent opens, saves on and undoes
+// on its branch with maker 'agent' and its id as profile; a person leaves maker out.
+const maker = v.optional(v.union(v.literal('person'), v.literal('agent')))
+export const branch_open = mutation({ args: { ...KEY, profile: v.string(), maker },
+  handler: async (ctx, args) => (await runStore(ctx, 'branch_open', unlock(args))).result as number })
+export const branch_apply = mutation({ args: { ...KEY, branch: v.number(), name: v.string(), change_set: v.string() },
+  handler: async (ctx, args) => (await runStore(ctx, 'branch_apply', unlock(args))).result as string })
+export const branch_undo = mutation({ args: { ...KEY, branch: v.number(), revision: v.number(), profile: v.string(), maker },
+  handler: async (ctx, args) => (await runStore(ctx, 'branch_undo', unlock(args))).result as string })
+export const promote_branch = mutation({ args: { ...KEY, branch: v.number(), profile: v.string() },
+  handler: async (ctx, args) => (await runStore(ctx, 'promote_branch', unlock(args))).result as number[] })
+export const discard_branch = mutation({ args: { ...KEY, branch: v.number(), profile: v.string(), maker },
+  handler: (ctx, args) => write(ctx, 'discard_branch', args) })
+export const branches = query({ args: KEY, handler: (ctx, args) => read(ctx, 'branches', args) })
+// A branch's revision notice: the numbers a reader following the branch subscribes to, as read_world_revision's are for
+// the shared world, or null once the branch is promoted or discarded.
+export const read_branch_revision = query({ args: { ...KEY, branch: v.number() }, handler: (ctx, args) => read(ctx, 'read_branch_revision', args) })
+// One of the shared world's reads (app_image, setting_values, client_world, history, person_state, lasting), made of the
+// world as the branch has it; `args` are that read's own.
+export const branch_read = query({ args: { ...KEY, branch: v.number(), op: v.string(), args: v.any() },
+  handler: (ctx, args) => read(ctx, 'branch_read', args) })
+export const branch_diff = query({ args: { ...KEY, branch: v.number(), locale: v.string(), person: optional },
+  handler: (ctx, args) => read(ctx, 'branch_diff', args) })
+
 // Reads.
 export const rollback_plan = query({ args: { ...KEY, revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
   handler: (ctx, args) => read(ctx, 'rollback_plan', args) })

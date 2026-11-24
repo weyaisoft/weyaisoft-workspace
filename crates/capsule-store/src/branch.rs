@@ -30,14 +30,14 @@ pub struct BranchSummary { pub id: u64, pub made_by: Maker, pub base: u64, pub m
 pub struct BranchRevision { pub singleton: u8, pub world_revision: u64, pub image_revision: Option<u64>, pub base: u64, pub changes: u64 }
 
 /// A refusal as a report like the compiler's, one diagnostic per message, so callers show it as they show any.
-fn refusal(code: &str, name: &str, entries: Vec<(String, String)>) -> String {
+fn refusal(code: &'static str, name: &str, entries: Vec<(String, String)>) -> String {
     let refusals: Vec<Value> = entries.into_iter()
         .map(|(capsule, message)| capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, code, &capsule, name, message).json()).collect();
     json!({"refusals": refusals, "skipped": [], "documents": 0}).to_string()
 }
-fn refuse(code: &str, name: &str, message: String) -> String { refusal(code, name, vec![(String::new(), message)]) }
+fn refuse(code: &'static str, name: &str, message: String) -> String { refusal(code, name, vec![(String::new(), message)]) }
 /// A report's refusals led by a refusal of our own that says what it was refusing.
-fn led_by(code: &str, name: &str, message: String, report: &str) -> String {
+fn led_by(code: &'static str, name: &str, message: String, report: &str) -> String {
     let lead = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, code, "", name, message).json();
     let mut out: Value = serde_json::from_str(report).ok().filter(|v: &Value| v["refusals"].is_array())
         .unwrap_or_else(|| json!({"refusals": [capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, code, "", name, report.to_string()).json()],

@@ -50,8 +50,11 @@ export default defineSchema({
     started_ms: v.number(), finished_ms: v.number(),
   }),
   audit_state: defineTable({ singleton: v.number(), catalogues: v.string(), bytes: big }),
-  // The last live-state seq and effect-request id given, as the Fork's auto_inc columns kept them.
-  counters: defineTable({ live_seq: v.number(), request_seq: v.number() }),
+  // The last live-state seq, effect-request id and branch id given, as the Fork's auto_inc columns kept them.
+  counters: defineTable({ live_seq: v.number(), request_seq: v.number(), branch_seq: v.optional(v.number()) }),
+  // REQ-0015: an open branch of the world, its change sets held apart from the shared world until a person promotes it
+  // (crates/capsule-store/src/branch.rs). Only the store's functions read it, with the access key.
+  branch: defineTable({ id: v.number(), made_by: v.string(), base: v.number(), made_ms: v.number(), changes: big }).index('by_key', ['id']),
   // An outstanding scheduled job (checkpoint, image or audit): one at a time per kind coalesces the revisions it covers.
   job: defineTable({ kind: v.string() }).index('by_kind', ['kind']),
   // Pieces of a `big` text, in order, by the row and field that owns them.

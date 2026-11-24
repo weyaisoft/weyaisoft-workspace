@@ -105,7 +105,8 @@ fn discard_drops_the_branch_and_nothing_else() {
     let mut store = loaded();
     let before = world_of(&store);
     let id = branch_open(&mut store, &agent()).unwrap();
-    on_branch(&mut store, id, &agent(), "Add the map", json!([{"capsule":map("spec.branch.map", 1, json!({})),"replaces_revision":null}]), json!([]), json!({})).unwrap();
+    on_branch(&mut store, id, &agent(), "Add the map", json!([{"capsule":map("spec.branch.map", 1, json!({})),"replaces_revision":null}]), json!([]),
+        json!({"en-GB":{"spec.branch.map.title":"Branch map"}})).unwrap();
     // Another agent can't discard it; a person can.
     let error = discard_branch(&mut store, id, &Maker::agent("other")).unwrap_err();
     assert!(messages(&error)[0].contains("Branch 1 is builder's"), "{error}");
@@ -153,7 +154,8 @@ fn a_branch_whose_base_moved_without_conflict_promotes_on_the_newer_world() {
     let id = branch_open(&mut store, &agent()).unwrap();
     on_branch(&mut store, id, &agent(), "Add the map", json!([{"capsule":map("spec.branch.map", 1, json!({})),"replaces_revision":null}]), json!([]),
         json!({"en-GB":{"spec.branch.map.title":"Branch map"}})).unwrap();
-    shared(&mut store, &person, "Another map", json!([{"capsule":map("spec.branch.other", 1, json!({})),"replaces_revision":null}]), json!([]), json!({}));
+    shared(&mut store, &person, "Another map", json!([{"capsule":map("spec.branch.other", 1, json!({})),"replaces_revision":null}]), json!([]),
+        json!({"en-GB":{"spec.branch.other.title":"Other"}}));
     assert_eq!(promote_branch(&mut store, id, &person, &mut NoMeter).unwrap(), vec![2]);
     assert!(body(&store, "spec.branch.map").is_some() && body(&store, "spec.branch.other").is_some());
 }
@@ -205,7 +207,8 @@ fn the_store_call_writes_only_the_branch() {
     assert_eq!(writes[0]["new"], json!(true));
     let mut opened = store.clone();
     branch_open(&mut opened, &agent()).unwrap();
-    let set = change(&agent(), 0, "Add the map", json!([{"capsule":map("spec.branch.map", 1, json!({})),"replaces_revision":null}]), json!([]), json!({}));
+    let set = change(&agent(), 0, "Add the map", json!([{"capsule":map("spec.branch.map", 1, json!({})),"replaces_revision":null}]), json!([]),
+        json!({"en-GB":{"spec.branch.map.title":"Branch map"}}));
     let (_, writes) = call("branch_apply", json!({"branch": 1, "name": "change", "change_set": set}), read(&opened));
     assert_eq!(writes.len(), 1, "only the branch is written: {writes:?}");
     assert_eq!(writes[0]["new"], json!(false));
