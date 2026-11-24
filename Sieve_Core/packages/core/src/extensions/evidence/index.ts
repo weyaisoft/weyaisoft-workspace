@@ -556,7 +556,9 @@ function onBrief(c: Config, ctx: HookContext): { context: string; owner: string 
    */
   const turnOf = (session: string, at: string, said?: string): Event[] | null => {
     const mine = of(session).filter((e) => !e.agent && e.at <= at);
-    const start = mine.filter((e) => e.type === "turn").at(-1);
+    // The turn its words were said in, when that is known: the item is filed after its turn, often after the next one
+    // began (found by the audit of 2026-11-24: the window ran from that later turn to words said before it, empty).
+    const start = mine.filter((e) => e.type === "turn" && (!said || e.at <= said)).at(-1);
     return start ? mine.filter((e) => e.at >= start.at && (!said || e.type === "turn" || e.at <= said)) : null;
   };
   const codeTask = pattern(c, "evidence.checkable_task");
