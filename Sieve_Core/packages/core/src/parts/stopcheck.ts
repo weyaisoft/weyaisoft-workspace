@@ -10,6 +10,9 @@
  *   (a reply that asks or waits for the owner has a reason to stop).
  * - a rule check with a reminder (`at_stop`) whose covered files the turn changed, while neither the files that
  *   satisfy it changed nor its skill was used (the documents check: code changed, no document).
+ * - the rule checks that apply to replies (tools "Reply" in rules.json): a secret-looking value in the agent's last
+ *   reply, and at SubagentStop in a sub-agent's (the reference's S11: the hard rule "never print a token" applies to
+ *   replies too). It can't be unsaid, so it is reported, never sent back.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -19,7 +22,7 @@ import { loadBucket, type BucketItem } from "../reading.js";
 import { load, save } from "../state.js";
 import { loadSkills, usedSkills, type Skill } from "../skills.js";
 import { approvedItems, changesFiles, prose, type ReadbackState } from "./readback.js";
-import { changedFiles, covered, isSkill, needsSkill } from "./rulecheck.js";
+import { changedFiles, covered, findings, isSkill, needsSkill } from "./rulecheck.js";
 
 interface Seen {
   /** Lines of actions.jsonl already looked at. */
@@ -88,10 +91,29 @@ function list(lines: string[]): string {
   return lines.map((l) => `- ${l}`).join("\n");
 }
 
+/**
+ * The rule checks that apply to replies (checks naming "Reply" in rules.json: a secret-looking value, the reference's
+ * S11): what the reply breaks, said without repeating what matched. `whose` names the reply ("the agent's last reply",
+ * "the sub-agent's reply").
+ */
+export function replyCheck(config: Config, reply: string, whose: string): string {
+  if (!reply) return "";
+  const found = findings(config, "Reply", { text: reply });
+  if (!found.length) return "";
+  return `Sieve: ${whose} may break a rule:\n${list(found.map((f) => `${f.rule}: ${f.check.what ?? f.what}`))}`;
+}
+
+/** SubagentStop: the sub-agent's final reply, checked by the rules that apply to replies. */
+export function onSubagentStop(config: Config, reply: string): string {
+  return replyCheck(config, reply, "the sub-agent's reply");
+}
+
 /** Stop: what the owner should know about this turn, or "". */
 export function onStop(config: Config, project: string, root: string, folder: string, session: string, reply: string, now: string): string {
   const seen = load<Seen>(join(folder, "stopcheck.json"), { actions: 0, lastAt: "" });
   const said: string[] = [];
+  const broken = replyCheck(config, reply, "the agent's last reply");
+  if (broken) said.push(broken);
 
   const all = actions(folder);
   const fresh = all.slice(Math.min(seen.actions, all.length));

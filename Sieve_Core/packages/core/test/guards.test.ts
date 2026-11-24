@@ -462,6 +462,7 @@ describe("guards: its numbers", () => {
       "writes outside the repo": 1,
       "sub-agents over the limit": 0,
       "detached runs": 1,
+      "sub-agents run in the foreground": 0,
       "let through once after the owner's yes": 1,
     });
   });
@@ -520,7 +521,7 @@ describe("guards: its files", () => {
 
   it("carries no core checks, so the core's rule checks don't run its patterns a second time", () => {
     const rules = loadConfig(dir, env).rules.rules.filter((r) => r.id.startsWith("guards_"));
-    expect(rules.map((r) => r.id).sort()).toEqual(["guards_delegates", "guards_detached", "guards_force_push", "guards_history_rewrite", "guards_outside_writes"]);
+    expect(rules.map((r) => r.id).sort()).toEqual(["guards_delegates", "guards_detached", "guards_force_push", "guards_foreground", "guards_history_rewrite", "guards_outside_writes"]);
     expect(rules.every((r) => !r.checks)).toBe(true);
   });
 });

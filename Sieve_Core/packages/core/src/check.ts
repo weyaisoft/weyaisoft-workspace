@@ -4,9 +4,11 @@
  * final values and which layer set each, and what a layer took out of a list.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { EXTENSION_FILES, FILES, layers, loadConfig, readJson, type Config } from "./config.js";
-import { findExtensions } from "./extensions.js";
+import { eventParts, findExtensions } from "./extensions.js";
+import { enforcement, parseRules, ruleFiles } from "./rules.js";
 import { layersOf } from "./examples.js";
 import { plannedHooks } from "./install.js";
 import { stateRoot } from "./state.js";
@@ -18,6 +20,27 @@ export interface CheckResult {
   problems: string[];
   warnings: string[];
   layers: string[];
+  /**
+   * The rule files' rules no part of Sieve enforces (the reference's S35): Claude Code loads them, and nothing checks
+   * them. Listed, not a problem: most rules are the agent's to keep.
+   */
+  unenforced?: { file: string; line: number; text: string }[];
+  /** Events a hook moment names that no part (core or switched-on extension) handles (the reference's S139). */
+  unhandled?: string[];
+}
+
+/** The rule files' rules that no core or switched-on extension rule enforces (rules.ts, `enforces`). */
+export function unenforcedRules(config: Config, project: string, home: string): { file: string; line: number; text: string }[] {
+  return ruleFiles(project, home)
+    .flatMap((file) => parseRules(readFileSync(file, "utf8"), file, config.rules.patterns))
+    .filter((r) => r.kind === "rule" && !enforcement(config, r.text).enforced.length)
+    .map(({ file, line, text }) => ({ file, line, text }));
+}
+
+/** The events a moment names that no part handles. */
+export function unhandledEvents(config: Config): string[] {
+  const events = Object.values(config.hooks.moments ?? {}).flatMap((m) => m.events ?? []);
+  return events.filter((e) => !eventParts(config, e).length && !eventParts(config, e, true).length && !(config.hooks.foreground?.[e] ?? []).length);
 }
 
 const isObject = (v: unknown): v is Record<string, Json> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -126,6 +149,7 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     for (const name of r.patterns ?? []) {
       if (!config.rules.patterns?.[name]) problems.push(`rule ${r.id}: names a pattern "${name}" that isn't in rules.json`);
     }
+    if (r.enforces !== undefined && !config.rules.patterns?.[r.enforces]) problems.push(`rule ${r.id}: enforces names a pattern "${r.enforces}" that isn't in rules.json`);
     for (const name of r.lists ?? []) {
       if (!(name in (config.rules.lists ?? {}))) problems.push(`rule ${r.id}: names a list "${name}" that isn't in rules.json`);
     }
@@ -209,7 +233,13 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   problems.push(...systems.problems);
   warnings.push(...systems.warnings);
   warnings.push(...unrecognisedEntries(stateRoot(project, config.settings.state_dir, env)));
-  return { problems, warnings, layers: found };
+  let unenforced: CheckResult["unenforced"] = [];
+  try {
+    unenforced = unenforcedRules(config, project, env.HOME || env.USERPROFILE || homedir());
+  } catch (error) {
+    warnings.push(`the rule files couldn't be read for what enforces them: ${(error as Error).message}`);
+  }
+  return { problems, warnings, layers: found, unenforced, unhandled: unhandledEvents(config) };
 }
 
 /**

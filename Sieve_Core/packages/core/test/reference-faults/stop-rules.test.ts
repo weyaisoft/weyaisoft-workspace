@@ -669,7 +669,7 @@ describe("guards before a tool", () => {
 
   // Came out: null for both: a +refspec held in a shell variable, and switching off branch protection through the API,
   // are let through.
-  fails("S18: a force-push with its +refspec in a variable, and switching off branch protection, are stopped", () => {
+  it("S18: a force-push with its +refspec in a variable, and switching off branch protection, are stopped", () => {
     const passed = ['R="+refs/heads/*:refs/heads/*"; git push origin "$R"', "gh api -X DELETE repos/acme/app/branches/main/protection"].filter((c) => bash(c) === null);
     expect(passed).toEqual([]);
   });
@@ -682,14 +682,14 @@ describe("guards before a tool", () => {
 
   // Came out: "git filter-repo --dry-run --path secrets.txt --invert-paths" and "java -jar bfg.jar --help" were stopped
   // as history rewrites (only --version and --help straight after filter-repo/filter-branch are let through).
-  fails("S20: a rewrite tool's --version, --help and dry run rewrite nothing and pass", () => {
+  it("S20: a rewrite tool's --version, --help and dry run rewrite nothing and pass", () => {
     const stopped = ["git filter-repo --version", "git filter-branch --help", "git filter-repo --dry-run --path secrets.txt --invert-paths", "java -jar bfg.jar --help"].filter((c) => bash(c) !== null);
     expect(stopped).toEqual([]);
   });
 
   // Came out: for the worktree outside the main checkout: 'This writes outside the repository: ...wt\src\a.ts'. (Also
   // seen live in this audit: this session's write into the working copy, a worktree of the same monorepo, was stopped.)
-  fails("S22: an edit in a git worktree of the same repository is not a write outside it", () => {
+  it("S22: an edit in a git worktree of the same repository is not a write outside it", () => {
     const area = mkdtempSync(join(tmpdir(), "sieve-audit-wt-"));
     const saved = { TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR };
     try {
@@ -717,7 +717,7 @@ describe("guards before a tool", () => {
 
   // Came out: deny 'This writes outside the repository: ...repo\other\b.ts': the project is taken from the folder the
   // session started in (a subfolder), not the repository's top.
-  fails("S24: a session started in a subfolder may write elsewhere in the same repository", async () => {
+  it("S24: a session started in a subfolder may write elsewhere in the same repository", async () => {
     const area = mkdtempSync(join(tmpdir(), "sieve-audit-sub-"));
     const saved = { TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR };
     try {
@@ -834,7 +834,7 @@ describe("core rule checks before a tool (rulecheck)", () => {
 
   // Came out: warn "no_secrets: A command carrying a secret-looking value (warned, not stopped: full commit hashes look
   // the same)": an ordinary git command naming a full commit hash is warned about as a secret.
-  fails("S13: an ordinary git command naming a full commit hash is not warned about as a secret", () => {
+  it("S13: an ordinary git command naming a full commit hash is not warned about as a secret", () => {
     expect(check("Bash", { command: `git cherry-pick ${HASH1}` }).warn).toBeNull();
     expect(check("Bash", { command: `git show ${HASH2} --stat` }).warn).toBeNull();
   });
@@ -862,14 +862,14 @@ describe("core rule checks before a tool (rulecheck)", () => {
   // the guards checks a command that prints a secret). Warned as a secret: the curl call passing the token's variable in
   // an Authorization header (systems.secret_value matches the word Bearer followed by 12 characters, a variable's name
   // included; this audit's own edit of this comment was stopped the same way when it quoted that header).
-  fails("S25: a token piped into a login passes; printing a token to the output is stopped", async () => {
+  it("S25: a token piped into a login passes; printing a token to the output is stopped", async () => {
     const fine = [await fullPre("cat token.txt | gh auth login --with-token"), await fullPre(`curl -s -H "Authorization: ${BEARER}" https://api.github.com/user`)];
     const printing = [await fullPre("echo $GITHUB_TOKEN"), await fullPre("cat .env"), await fullPre("printenv OPENAI_API_KEY")];
     expect({ wronglyFlagged: fine.filter((r) => r.denied || r.warned), letThrough: printing.filter((r) => !r.denied && !r.warned).map((r) => r.command) }).toEqual({ wronglyFlagged: [], letThrough: [] });
   });
 
   // Came out: the Stop output says nothing about the token in the reply: no rule check reads the agent's reply.
-  fails("S11: a rule checked before tools is also checked on the reply: a secret in the final reply is reported", async () => {
+  it("S11: a rule checked before tools is also checked on the reply: a secret in the final reply is reported", async () => {
     mkdirSync(join(dir, ".sieve", "config"), { recursive: true });
     writeFileSync(join(dir, ".sieve", "config", "hooks.json"), JSON.stringify({ parts: { Stop: ["stopcheck"] } }));
     const input = { hook_event_name: "Stop", session_id: "S", cwd: dir, transcript_path: join(dir, "t.jsonl"), last_assistant_message: `Here is the token you asked about: ${GH_TOKEN}` };
@@ -909,14 +909,14 @@ describe("the Rules bucket", () => {
 
   // Came out: the pointer line is a Rule like any other ({ applies: null, moments: null }); nothing records that it is
   // only informational, because nothing fills a rule's "when it applies" (buckets.md, 1).
-  fails("S12: a pointer-only line is recorded as informational, never as a rule that applies", () => {
+  it("S12: a pointer-only line is recorded as informational, never as a rule that applies", () => {
     const [rule] = parseRules("- See docs/release.md for the release steps.\n", "CLAUDE.md");
     expect(rule!.applies === "never" || (rule as unknown as { kind?: string }).kind === "info").toBe(true);
   });
 
   // Came out: the Rules bucket's rules carry no enforcement field, and `sieve rules` prints only file, line and text:
   // "Every child process starts hidden" and "Model calls only through the cliproxy" (no detector) aren't listed as unenforced.
-  fails("S35: every hard rule is either enforced or listed as unenforced", () => {
+  it("S35: every hard rule is either enforced or listed as unenforced", () => {
     const proj = join(dir, "p");
     mkdirSync(proj, { recursive: true });
     writeFileSync(join(proj, "CLAUDE.md"), "## Hard rules\n\n- Every child process starts hidden.\n- Model calls only through the cliproxy.\n- No spending money without asking.\n");
@@ -1020,7 +1020,7 @@ describe("reading the transcript", () => {
 
 describe("hooks and the command line", () => {
   // Came out: hooks.json's moments name both events, but no part (core or shipped extension) runs at either.
-  fails("S139: PermissionRequest and SubagentStop each have a job (or are listed as unhandled)", () => {
+  it("S139: PermissionRequest and SubagentStop each have a job (or are listed as unhandled)", () => {
     const dir = mkdtempSync(join(tmpdir(), "sieve-audit-hooks-"));
     try {
       const c = loadConfig(dir, { SIEVE_HOME: join(dir, "h"), HOME: join(dir, "h") });

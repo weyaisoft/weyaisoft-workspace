@@ -69,6 +69,9 @@ describe("the extension slot", () => {
   it("leaves an extension out entirely while it is off: no layer, no settings, no rules, no parts", async () => {
     demo();
     repoFile("settings.json", { extensions: { demo: { enabled: false, path: ext } } });
+    // Every moment's event has a core part since 2026-11-24 (S139): this repo takes SubagentStop's away, so the event is
+    // the extension's alone.
+    repoFile("hooks.json", { parts: { SubagentStop: [] } });
     const config = loadConfig(project, env);
     expect(layers(project, env).map((l) => l.name)).toEqual(["core", "user", "repo"]);
     expect((config.settings as Record<string, unknown>).demo).toBeUndefined();
@@ -116,6 +119,7 @@ describe("the extension slot", () => {
   it("installs hooks for events only the extension uses, and takes them out again when it is switched off", () => {
     demo();
     on();
+    repoFile("hooks.json", { parts: { SubagentStop: [] } }); // the event is the extension's alone (see above)
     expect(Object.keys(plannedHooks(loadConfig(project, env)))).toContain("SubagentStop");
     installHooks(project, loadConfig(project, env));
     const settings = () => JSON.parse(readFileSync(join(project, ".claude", "settings.json"), "utf8"));

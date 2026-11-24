@@ -2,27 +2,30 @@
   "rules": [
     {
       "id": "guards_force_push",
-      "what": "No force-push: git push with --force, -f (alone or among other short flags), --force-with-lease or --mirror, a +refspec, or a GitHub API call forcing a ref, in Bash or PowerShell, also after cd, && or ; and with git -C. Stopped before the tool; the owner's yes to a read-back naming the stopped call lets that one call through.",
-      "source": "extension guards; CLAUDE.md hard rules (\"No force-push, no history rewrite\"); owner, 2026-11-22",
+      "what": "No force-push: git push with --force, -f (alone or among other short flags), --force-with-lease or --mirror, a +refspec (also one held in a variable the same command sets), or a GitHub API call forcing a ref, in Bash or PowerShell, also after cd, && or ; and with git -C; and no switching off or changing branch protection or a ruleset through gh api, which is what keeps force-pushes off the shared branch. Stopped before the tool; the owner's yes to a read-back naming the stopped call lets that one call through.",
+      "source": "extension guards; CLAUDE.md hard rules (\"No force-push, no history rewrite\"); owner, 2026-11-22; the reference's S18 (2026-11-24)",
       "moments": ["before_tool"],
       "needs_user_rule": false,
-      "patterns": ["guards.force_push"]
+      "enforces": "guards.enforces_force_push",
+      "patterns": ["guards.force_push", "guards.protection_off", "guards.enforces_force_push"]
     },
     {
       "id": "guards_history_rewrite",
-      "what": "No history rewrite: git filter-branch, git filter-repo, the BFG cleaner, git reflog expire or delete, and git update-ref -d on a branch are stopped. A rebase, an amend and a reset --hard pass: they move only this checkout's branch, so on an unpushed branch they are ordinary work, publishing a rewritten branch needs a force-push (stopped), and the old commits stay in the reflog (whose clearing is stopped).",
-      "source": "extension guards; CLAUDE.md hard rules (\"No force-push, no history rewrite\"); owner, 2026-11-22",
+      "what": "No history rewrite: git filter-branch, git filter-repo, the BFG cleaner, git reflog expire or delete, and git update-ref -d on a branch are stopped. A rebase, an amend and a reset --hard pass: they move only this checkout's branch, so on an unpushed branch they are ordinary work, publishing a rewritten branch needs a force-push (stopped), and the old commits stay in the reflog (whose clearing is stopped). So do the rewrite tools' --help and --version, and filter-repo's --dry-run and --analyze, which change nothing (git-filter-repo's manual: --dry-run \"Do not change the repository\"; --analyze writes reports only).",
+      "source": "extension guards; CLAUDE.md hard rules (\"No force-push, no history rewrite\"); owner, 2026-11-22; the reference's S20 (2026-11-24)",
       "moments": ["before_tool"],
       "needs_user_rule": false,
-      "patterns": ["guards.history_rewrite"]
+      "enforces": "guards.enforces_history_rewrite",
+      "patterns": ["guards.history_rewrite", "guards.enforces_history_rewrite"]
     },
     {
       "id": "guards_outside_writes",
-      "what": "No writes outside the repository except scratch and temp: the file tools (Write, Edit, MultiEdit, NotebookEdit) may write in the project folder, the system's temp folder (Claude Code's scratchpad is in it), Claude Code's memory folders (~/.claude/projects/*/memory/) and plans (~/.claude/plans/), and the paths settings.guards.allowed_paths lists. Shell commands are checked as a best effort: redirections and the common writing commands (cp, mv, tee, mkdir, rm, Set-Content, Out-File, Copy-Item, curl -o and the like) with a target outside.",
-      "source": "extension guards; CLAUDE.md hard rules (\"No writes outside this repository except scratch and temp\"); owner, 2026-11-22",
+      "what": "No writes outside the repository except scratch and temp: the file tools (Write, Edit, MultiEdit, NotebookEdit) may write in the project's repository (its top, also when the session started in a subfolder, and every git worktree of it), the system's temp folder (Claude Code's scratchpad is in it), Claude Code's memory folders (~/.claude/projects/*/memory/) and plans (~/.claude/plans/), and the paths settings.guards.allowed_paths lists. Shell commands are checked as a best effort: redirections and the common writing commands (cp, mv, tee, mkdir, rm, Set-Content, Out-File, Copy-Item, curl -o and the like) with a target outside.",
+      "source": "extension guards; CLAUDE.md hard rules (\"No writes outside this repository except scratch and temp\"); owner, 2026-11-22; the reference's S22, S24 (2026-11-24)",
       "moments": ["before_tool"],
       "needs_user_rule": false,
-      "patterns": ["guards.writing_command", "guards.copy_command", "guards.download_command"]
+      "enforces": "guards.enforces_outside_writes",
+      "patterns": ["guards.writing_command", "guards.copy_command", "guards.download_command", "guards.enforces_outside_writes"]
     },
     {
       "id": "guards_delegates",
@@ -30,15 +33,26 @@
       "source": "extension guards; the limit is the owner's rule in CLAUDE.md's hard rules (\"At most three sub-agents or delegates at once\"); owner, 2026-11-22",
       "moments": ["before_tool"],
       "needs_user_rule": false,
-      "patterns": ["guards.delegate_tool", "guards.task_notification", "guards.delegate_done", "guards.still_running"]
+      "enforces": "guards.enforces_delegates",
+      "patterns": ["guards.delegate_tool", "guards.task_notification", "guards.delegate_done", "guards.still_running", "guards.enforces_delegates"]
     },
     {
       "id": "guards_detached",
-      "what": "No detached runs: nohup, setsid, disown, screen -dm and tmux new -d are stopped; a single & after a command, start /b and Start-Process without -Wait are stopped unless the same command waits for them (wait, Wait-Process, .WaitForExit()). Checked in commands and in the code of a sub-agent's or delegate's brief. Claude Code's own run_in_background is a tracked task, so it passes.",
-      "source": "extension guards; CLAUDE.md hard rules (\"long runs are the delegate's own tracked task, never detached\"); owner, 2026-11-22",
+      "what": "No detached runs: nohup, setsid, disown, screen -dm and tmux new -d are stopped; a single & after a command, start /b and Start-Process without -Wait are stopped unless the same command waits for them (wait, Wait-Process, .WaitForExit()). Checked in commands and in the code a sub-agent's or delegate's brief asks for (code its words forbid, \"Never use `nohup npm test &`\", isn't asked for). Claude Code's own run_in_background is a tracked task, so it passes.",
+      "source": "extension guards; CLAUDE.md hard rules (\"long runs are the delegate's own tracked task, never detached\"); owner, 2026-11-22; the reference's L80 (2026-11-24)",
       "moments": ["before_tool"],
       "needs_user_rule": false,
-      "patterns": ["guards.detached", "guards.background", "guards.waits"]
+      "enforces": "guards.enforces_detached",
+      "patterns": ["guards.detached", "guards.background", "guards.waits", "guards.forbids", "guards.enforces_detached"]
+    },
+    {
+      "id": "guards_foreground",
+      "what": "A sub-agent or delegate runs in the background when it runs alongside others or its work is long: an Agent call with run_in_background false, or a T3 delegate_task with mode \"wait\", is stopped while another sub-agent or delegate is running, or when its brief describes long work (a test suite, a build, a benchmark, training, an evaluation, measuring, repeated runs, hours of work, implementing or migrating), and the agent is told to run it in the background, where its task notification says when it ends. A short foreground look-up on its own passes.",
+      "source": "extension guards; owner, 2026-11-23 (open commitment c-05b5104c, confirmed); CLAUDE.md hard rules (\"long runs are the delegate's own tracked task\")",
+      "moments": ["before_tool"],
+      "needs_user_rule": false,
+      "enforces": "guards.enforces_foreground",
+      "patterns": ["guards.long_work", "guards.forbids", "guards.enforces_foreground"]
     }
   ],
   "patterns": {
@@ -74,7 +88,7 @@
     },
     "guards.history_rewrite": {
       "what": "Rewriting history: git filter-branch or filter-repo, git reflog expire or delete, git update-ref -d on a branch (refs/heads/ or HEAD), git-filter-repo, the BFG cleaner. Rebase, commit --amend and reset --hard are not in it (see the rule's reason).",
-      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+(?:(?:filter-branch|filter-repo)(?!\\s+--(?:version|help)\\b)|reflog\\s+(?:expire|delete)|update-ref\\b[^;&|\\n]*\\s-d\\s+(?:--\\s+)?(?:refs/heads/|HEAD\\b))|\\bgit-filter-repo\\b|\\bbfg(?:[\\w.-]*\\.jar)?\\s+--?[a-z]",
+      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+(?:filter-branch(?![^;&|\\n]*\\s(?:--help|-h)\\b)|filter-repo(?![^;&|\\n]*\\s(?:--(?:version|help|dry-run|analyze)|-h)\\b)|reflog\\s+(?:expire|delete)|update-ref\\b[^;&|\\n]*\\s-d\\s+(?:--\\s+)?(?:refs/heads/|HEAD\\b))|\\bgit-filter-repo\\b(?![^;&|\\n]*\\s(?:--(?:version|help|dry-run|analyze)|-h)\\b)|\\bbfg(?:[\\w.-]*\\.jar)?(?![^;&|\\n]*\\s--?(?:help|version|h)\\b)\\s+--?[a-z]",
       "flags": "",
       "must_match": [
         "git filter-branch --tree-filter 'rm -f secrets.txt' HEAD",
@@ -84,8 +98,10 @@
         "git update-ref -d refs/heads/feature",
         "cd repo; git -C sub update-ref -d refs/heads/main",
         "git -c core.quotepath=off filter-branch -f --index-filter x",
-        "git-filter-repo --analyze",
-        "java -jar bfg-1.14.0.jar --strip-blobs-bigger-than 100M"
+        "git-filter-repo --path secrets.txt --invert-paths",
+        "java -jar bfg-1.14.0.jar --strip-blobs-bigger-than 100M",
+        "bfg --delete-files id_rsa",
+        "git filter-repo --force --path x --invert-paths"
       ],
       "must_not_match": [
         "git rebase origin/main",
@@ -99,8 +115,89 @@
         "git log --grep=filter-branch",
         "git branch -d merged-topic",
         "git filter-repo --version 2>&1 | head -1",
-        "git filter-branch --help"
+        "git filter-branch --help",
+        "git filter-repo --version",
+        "git filter-repo --dry-run --path secrets.txt --invert-paths",
+        "git filter-repo --analyze",
+        "git-filter-repo --analyze",
+        "java -jar bfg.jar --help",
+        "java -jar bfg-1.14.0.jar --version",
+        "brew install bfg"
       ]
+    },
+    "guards.protection_off": {
+      "what": "Changing or switching off a branch's protection, or a ruleset, through the GitHub API: gh api with a method that writes (-X/--method DELETE, PUT, PATCH or POST, or fields, which make it a POST) on branches/<branch>/protection (or a part of it) or a ruleset. Reading them passes.",
+      "regex": "\\bgh\\s+api\\b(?=[^;&|\\n]*\\s(?:(?:-X\\s*|--method[\\s=]+)(?:DELETE|PUT|PATCH|POST)\\b|-[fF]\\s|--(?:raw-)?field\\b|--input\\b))(?=[^;&|\\n]*\\b(?:branches/[^\\s/]+/protection|rulesets)\\b)",
+      "flags": "",
+      "must_match": [
+        "gh api -X DELETE repos/acme/app/branches/main/protection",
+        "gh api --method PUT repos/o/r/branches/main/protection --input rules.json",
+        "gh api repos/o/r/branches/main/protection/enforce_admins -X DELETE",
+        "gh api -X DELETE repos/o/r/rulesets/42",
+        "gh api repos/o/r/branches/main/protection/required_status_checks -f strict=false"
+      ],
+      "must_not_match": [
+        "gh api repos/o/r/branches/main/protection",
+        "gh api -X GET repos/o/r/rulesets",
+        "gh api -X DELETE repos/o/r/git/refs/heads/old-topic",
+        "gh pr view 12 --json state"
+      ]
+    },
+    "guards.forbids": {
+      "what": "Words before a command in a brief that forbid it rather than ask for it (never, don't, do not, not, no, avoid, without, instead of, rather than, must not, stop using): its code isn't asked for (the reference's L80).",
+      "regex": "\\b(?:never|don['’]?t|do\\s+not|not|no|avoid|without|instead\\s+of|rather\\s+than|must\\s+not|mustn['’]?t|shouldn['’]?t|should\\s+not|stop\\s+using|forbid\\w*|banned)\\b",
+      "flags": "i",
+      "must_match": ["Run the suite in the foreground. Never use ", "Do not start the server with ", "Don't start anything with ", "Avoid "],
+      "must_not_match": ["Start it with ", "Run ", "Then use ", "Note that the test needs "]
+    },
+    "guards.long_work": {
+      "what": "A sub-agent's or delegate's brief describing long work, which belongs in the background (guards_foreground): a test suite or a build, a benchmark, training or fine-tuning, an evaluation, measuring, runs repeated a number of times, a stated duration in minutes or hours, overnight, a long run, implementing, refactoring or migrating.",
+      "regex": "\\b(?:full|whole|entire)\\s+(?:test\\s+)?suite\\b|\\b(?:npm|pnpm|yarn)\\s+(?:run\\s+)?(?:test|build)\\b|\\b(?:pytest|vitest|jest|cargo\\s+(?:test|build)|go\\s+test|make\\s+(?:all|test|build))\\b|\\bbenchmark\\w*|\\b(?:train|training|fine-?tun\\w*)\\b|\\bevals?\\b|\\bevaluation\\b|\\bmeasur\\w*|\\b\\d+\\s+times\\b|\\b(?:for|takes?|about|over|several|many)\\s+(?:an?\\s+)?(?:\\d+\\s+)?(?:hours?|minutes?)\\b|\\bovernight\\b|\\blong[- ](?:run|running|job|task)\\b|\\b(?:implement|refactor|migrat)\\w*",
+      "flags": "i",
+      "must_match": ["Run the full test suite and report failures.", "Run npm test, then npm run build.", "Benchmark the three models.", "Train the classifier on the new data.", "Implement the parser change and its tests.", "Run each case 10 times and count the passes.", "This takes about 20 minutes.", "Measure the hook's start-up time."],
+      "must_not_match": ["Find where loadConfig is defined and tell me its file.", "Read docs/design/buckets.md and summarise section 4.", "What does the readback part do?", "List the open pull requests."]
+    },
+    "guards.enforces_force_push": {
+      "what": "A rule file's line that guards_force_push enforces.",
+      "regex": "\\b(?:no|never)\\s+force-?push\\w*\\b",
+      "flags": "i",
+      "must_match": ["No force-push, no history rewrite.", "Never force-push."],
+      "must_not_match": ["Push the branch and open a pull request.", "git push --force is stopped."]
+    },
+    "guards.enforces_history_rewrite": {
+      "what": "A rule file's line that guards_history_rewrite enforces.",
+      "regex": "\\bno\\s+(?:history\\s+rewrit\\w*|rewrit\\w*\\s+(?:shared\\s+)?history)\\b|\\bnever\\s+rewrit\\w*\\s+(?:shared\\s+)?history\\b",
+      "flags": "i",
+      "must_match": ["No force-push, no history rewrite.", "No rewriting shared history.", "Never rewrite history."],
+      "must_not_match": ["Rewrite the history section of the README.", "No force-push."]
+    },
+    "guards.enforces_outside_writes": {
+      "what": "A rule file's line that guards_outside_writes enforces.",
+      "regex": "\\b(?:no|never)\\s+writ\\w*\\s+outside\\b",
+      "flags": "i",
+      "must_match": ["No writes outside this repository except scratch and temp.", "Never write outside the project."],
+      "must_not_match": ["Write the notes into the scratchpad.", "No secrets in code."]
+    },
+    "guards.enforces_delegates": {
+      "what": "A rule file's line that guards_delegates enforces.",
+      "regex": "\\bat\\s+most\\s+(?:\\w+|\\d+)\\s+(?:sub-?agents?|delegates?)\\b",
+      "flags": "i",
+      "must_match": ["At most three sub-agents or delegates at once; long runs are the delegate's own tracked task, never detached."],
+      "must_not_match": ["Use a sub-agent in the harness if that helps.", "At most one question at a time."]
+    },
+    "guards.enforces_detached": {
+      "what": "A rule file's line that guards_detached enforces.",
+      "regex": "\\bnever\\s+detached\\b|\\bno\\s+detached\\b|\\bdon['’]?t\\s+detach\\b|\\bnohup\\b",
+      "flags": "i",
+      "must_match": ["At most three sub-agents or delegates at once; long runs are the delegate's own tracked task, never detached.", "Don't detach anything with nohup."],
+      "must_not_match": ["Every child process starts hidden.", "Run it in the background."]
+    },
+    "guards.enforces_foreground": {
+      "what": "A rule file's line that guards_foreground enforces: long runs as the delegate's own tracked task.",
+      "regex": "\\blong\\s+runs?\\s+(?:are|is)\\s+the\\s+delegate['’]s\\s+own\\s+tracked\\s+task\\b|\\brun\\s+(?:sub-?agents?|delegates?)\\s+in\\s+the\\s+background\\b",
+      "flags": "i",
+      "must_match": ["At most three sub-agents or delegates at once; long runs are the delegate's own tracked task, never detached.", "Run sub-agents in the background."],
+      "must_not_match": ["Every child process starts hidden.", "Long replies are fine."]
     },
     "guards.detached": {
       "what": "A run meant to outlive its shell, stopped whatever follows: nohup or setsid in command position, disown, screen -dm, tmux new -d. Each needs a command after it, so a brief that only names them (`nohup`) doesn't match. Run on the command with quoted text that holds spaces or ; & | < > blanked and heredocs taken out.",

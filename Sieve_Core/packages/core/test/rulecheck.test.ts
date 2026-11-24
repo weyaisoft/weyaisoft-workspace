@@ -181,8 +181,11 @@ describe("rule checks are configured in rules.json", () => {
       "done_means_checked",
       "skill_for_pptx",
       "docs_current",
+      "decisions_hold",
+      "commitments_gate",
     ]);
     expect(rules[1]).toMatchObject({ id: "no_secrets", source: "repo note" });
-    expect(rules[1]!.checks).toHaveLength(2);
+    // a file, a command, a command that prints a secret, and a reply (2026-11-24)
+    expect(rules[1]!.checks).toHaveLength(4);
   });
 });

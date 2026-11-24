@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "what": "The four hook moments, which parts run at which Claude Code event, and the hook command. `sieve install` writes Claude Code's hooks from this file. command: null runs the installed core's dist/hook.js; a layer may set its own. events gives an event its own settings: async runs it in the background (its output arrives on the next turn). background names parts that run in a second, async hook for an event (the same command with --background), so the session never waits for them: SemAtlas's first map at SessionStart. foreground names core parts that run in a hook the session waits for (--foreground), at an event whose main hook is async: the records rules' done check at Stop, which can send a turn back while the reading pass stays in the background. Sieve sets no time limit of its own (owner's rule: no cap without proof it is needed); a layer may set timeout_seconds, for all events or one. claude_code records the limits Claude Code itself imposes, with where they are documented. SemAtlas (part atlas, switched by settings atlas.enabled) also takes each change's code ids and moves its map after changes and commits; that rides on the part changes, which has the trees. A switched-on extension's parts (its extension.json) run after the core's parts for the same event, except the core parts named in last, which stay last: before a tool, compaction repair hands over what a summary lost only after every part that may stop the call has let it through (a stopped call's context never reaches the agent), and the change memory snapshots last, so a call another part stops takes no snapshot.",
+  "what": "The four hook moments, which parts run at which Claude Code event, and the hook command. `sieve install` writes Claude Code's hooks from this file. command: null runs the installed core's dist/hook.js; a layer may set its own. events gives an event its own settings: async runs it in the background (its output arrives on the next turn). background names parts that run in a second, async hook for an event (the same command with --background), so the session never waits for them: SemAtlas's first map at SessionStart. foreground names core parts that run in a hook the session waits for (--foreground), at an event whose main hook is async: the records rules' done check at Stop, which can send a turn back while the reading pass stays in the background. Sieve sets no time limit of its own (owner's rule: no cap without proof it is needed); a layer may set timeout_seconds, for all events or one. claude_code records the limits Claude Code itself imposes, with where they are documented. SemAtlas (part atlas, switched by settings atlas.enabled) also takes each change's code ids and moves its map after changes and commits; that rides on the part changes, which has the trees. A switched-on extension's parts (its extension.json) run after the core's parts for the same event, except the core parts named in last, which stay last: before a tool, compaction repair hands over what a summary lost only after every part that may stop the call has let it through (a stopped call's context never reaches the agent), and the change memory snapshots last, so a call another part stops takes no snapshot. Every event a moment names has a part (sieve check lists one that has none as unhandled): PermissionRequest runs the core rule checks' stops (a call that reaches the permission dialog without a PreToolUse decision, from a part that failed or ran out of time, is denied rather than put to the owner), SubagentStop checks a sub-agent's final reply by the rules that apply to replies, SessionEnd runs the turn's on-stop work when no Stop hook ran. Before a tool, the readback part also checks the call against the decisions and open commitments it touches (decisions_hold, commitments_gate).",
   "command": null,
   "events": {
     "Stop": {
@@ -74,6 +74,9 @@
       "repair",
       "changes"
     ],
+    "PermissionRequest": [
+      "rulecheck"
+    ],
     "PostToolUse": [
       "record",
       "skills",
@@ -87,6 +90,9 @@
       "reading",
       "stopcheck",
       "skills"
+    ],
+    "SubagentStop": [
+      "stopcheck"
     ],
     "PreCompact": [
       "repair"

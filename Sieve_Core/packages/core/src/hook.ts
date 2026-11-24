@@ -25,6 +25,7 @@ import * as record from "./parts/record.js";
 import * as records from "./parts/records.js";
 import * as rulecheck from "./parts/rulecheck.js";
 import * as skills from "./parts/skills.js";
+import * as standing from "./parts/standing.js";
 import * as stopcheck from "./parts/stopcheck.js";
 import * as brief from "./brief.js";
 import * as repair from "./repair.js";
@@ -92,6 +93,13 @@ export interface Part {
   onPostCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => void | Promise<void>;
   /** At SessionEnd. Claude Code discards what SessionEnd hooks say (hooks.md, "SessionEnd"), so it returns nothing. */
   onEnd?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<void>;
+  /** At SubagentStop, when a sub-agent finishes (with its last_assistant_message): text for the owner and the agent. */
+  onSubagentStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
+  /**
+   * At PermissionRequest, when Claude Code is about to ask the owner to permit a call: the reason to deny it, or null.
+   * The input has the call's tool and input but no tool_use_id (hooks.md, "PermissionRequest").
+   */
+  onPermission?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | null;
 }
 
 /** When the session's last turn started and when its on-stop work last finished (handle() keeps it). */
@@ -142,10 +150,17 @@ const PARTS: Record<string, Part> = {
       }
       return readback.onPrompt(c, folder, before, prompt, new Date().toISOString(), decision);
     },
-    onTool: (c, folder, input, ctx) =>
-      readback.onTool(c, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, ctx.project),
+    // The hold while a read-back waits; then what stands (decisions_hold, commitments_gate: standing.ts), whose stops
+    // the owner's confirmed read-back releases too.
+    onTool: async (c, folder, input, ctx) => {
+      const tool = String(input.tool_name ?? "");
+      const args = (input.tool_input ?? {}) as Record<string, unknown>;
+      return readback.onTool(c, folder, tool, args, ctx.project) ?? (await standing.onTool(c, ctx.root, folder, tool, args, new Date().toISOString(), models(ctx), ctx.calls, agentOf(input)));
+    },
   },
-  // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about.
+  // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about. At PermissionRequest
+  // the same stops deny the permission: the owner isn't asked to permit what a core rule forbids, where the PreToolUse
+  // check didn't decide (a part that failed, or ran out of time, lets the call through to the permission dialog).
   rulecheck: {
     onTool: (c, folder, input, ctx) => {
       const { stop, warn } = rulecheck.onTool(c, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, {
@@ -155,6 +170,12 @@ const PARTS: Record<string, Part> = {
       });
       return stop ?? (warn ? { warn } : null);
     },
+    onPermission: (c, folder, input, ctx) =>
+      rulecheck.onTool(c, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, {
+        folder,
+        root: ctx.root,
+        cwd: typeof input.cwd === "string" && input.cwd ? input.cwd : ctx.project,
+      }).stop,
   },
   // Skills: the bucket refreshed and a typed /name that isn't allowed blocked, first among the parts that read the
   // owner's message; a Skill call that isn't allowed stopped; uses recorded; the turn summed up at Stop.
@@ -224,6 +245,8 @@ const PARTS: Record<string, Part> = {
         typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
       return stopcheck.onStop(c, ctx.project, ctx.root, folder, session, reply, new Date().toISOString());
     },
+    // A sub-agent's final reply, checked by the rules that apply to replies (a secret in it).
+    onSubagentStop: (c, _folder, input) => stopcheck.onSubagentStop(c, typeof input.last_assistant_message === "string" ? input.last_assistant_message : ""),
   },
   // The brief: what is still live in the buckets, whole at the start, then only what is new.
   // Compaction repair: what must survive (with the owner's words not yet filed), what the summary dropped, changed or
@@ -248,8 +271,8 @@ const PARTS: Record<string, Part> = {
     onPrompt: (_c, folder, _input, ctx) => brief.onPrompt(ctx.root, folder, new Date().toISOString()),
   },
   rules: {
-    onPrompt: (_c, _folder, _input, ctx) => {
-      refreshRules(ctx.project, ctx.home, ctx.root, new Date().toISOString());
+    onPrompt: (c, _folder, _input, ctx) => {
+      refreshRules(ctx.project, ctx.home, ctx.root, new Date().toISOString(), c);
       return "";
     },
   },
@@ -414,6 +437,13 @@ export async function handle(
         part.onAfterTool(config, folder, input, event === "PostToolUse", ctx);
       } else if (event === "SessionEnd" && part.onEnd) {
         await part.onEnd(config, folder, input, ctx);
+      } else if (event === "SubagentStop" && part.onSubagentStop) {
+        const text = await part.onSubagentStop(config, folder, input, ctx);
+        if (text) reports.push(text);
+      } else if (event === "PermissionRequest" && part.onPermission) {
+        const reason = part.onPermission(config, folder, input, ctx);
+        // Denying: the decision object; message "tells Claude why" (hooks.md, "PermissionRequest", decision control).
+        if (reason) return { hookSpecificOutput: { hookEventName: event, decision: { behavior: "deny", message: reason } } };
       }
     } catch (error) {
       problems.push(`${name}: ${(error as Error).message}`);
