@@ -140,7 +140,7 @@ export async function reply(store: Store, options: Omit<HarnessOptions, 'agent'>
   const messages = conversationOf(args.memory)
   const stopped = (note: string) => ({ memory: JSON.stringify(messages), chat: chatOf(image, args.agent, messages, note), log: logOf(messages), done: true })
   if (args.status === undefined || args.reply_body === undefined) return stopped(`The model wasn't asked: ${args.problem || 'the call wasn\'t made'}.`)
-  let answer: Json
+  let answer: Json | undefined
   try { answer = JSON.parse(args.reply_body) } catch { answer = undefined }
   if (args.status !== 200 || !answer || typeof answer !== 'object') {
     const said = typeof answer?.error?.message === 'string' ? answer.error.message : args.reply_body.slice(0, 500)
