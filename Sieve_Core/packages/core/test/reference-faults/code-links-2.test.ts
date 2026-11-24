@@ -642,7 +642,7 @@ describe("which owner messages approve", () => {
 
   // Came out (core default: patterns, judge off): "ok, add retries to fetch()" confirmed the read-back "1. Rename beta to
   // shout", so the rename is approved by a message asking for something else. (Live judge: live-code-links-2.mjs.)
-  it.fails("S131: 'ok go ahead and do it' confirms the read-back; 'ok, add retries to fetch()' is a new request, not a yes to a read-back about something else", async () => {
+  it("S131: 'ok go ahead and do it' confirms the read-back; 'ok, add retries to fetch()' is a new request, not a yes to a read-back about something else", async () => {
     said(["agent", readback(["Rename beta to shout"])]);
     await owner("ok, add retries to fetch()");
     expect(rb().confirmed).toEqual([]);

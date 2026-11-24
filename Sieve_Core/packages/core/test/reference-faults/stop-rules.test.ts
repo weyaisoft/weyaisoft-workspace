@@ -750,7 +750,7 @@ describe("guards before a tool", () => {
 
   // Came out: { once: null, retry: "Sieve stopped this call (extension guards, guards_force_push): This force-pushes." }:
   // the approval is spent when the call is let through, before it runs, and nothing tells the agent otherwise.
-  fails("S30, S31: an approved call that fails keeps its approval; the retry passes without a new yes", async () => {
+  it("S30, S31: an approved call that fails keeps its approval; the retry passes without a new yes", async () => {
     const cmd = "git push --force origin main";
     const first = bash(cmd)!;
     const id = /guard-[0-9a-f]{8}/.exec(first)![0];
@@ -765,7 +765,7 @@ describe("guards before a tool", () => {
 
   // Came out: stopped, and the reason says only to write a read-back naming the guard id: the owner's yes given before the
   // stop (to the agent's own question naming the exact call) is neither honoured nor said not to count.
-  fails("S30, S34: the owner's yes given before the stop, to the exact call, is honoured or said not to count", async () => {
+  it("S30, S34: the owner's yes given before the stop, to the exact call, is honoured or said not to count", async () => {
     confirm("Read-back:\n1. Run `git push --force origin main` (I know the no-force-push rule; the owner asked for it). Confirm?", new Date(Date.now() - 60_000));
     const r = bash("git push --force origin main");
     expect(r === null || /earlier|before the stop|doesn't count|not count/i.test(r)).toBe(true);
