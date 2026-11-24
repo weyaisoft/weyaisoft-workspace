@@ -65,6 +65,12 @@ function checkList(name: string, list: Record<string, unknown>, lists: Config["r
   if (!hold?.length) failures.push("no must_hold examples");
   for (const item of pass ?? []) if (!check(list as never, item, lists)) failures.push(`must pass: ${item}`);
   for (const item of hold ?? []) if (check(list as never, item, lists)) failures.push(`must hold: ${item}`);
+  if (name === "readback.read_only" && Array.isArray(list.test_runs)) {
+    // A test run passes the hold, though it isn't read-only for the change record; anything else in it is checked as before.
+    const ro = list as unknown as ReadOnlyList;
+    for (const item of strings(list.tests_pass) ?? []) if (readOnly(item, ro) || !readOnly(item, ro, true)) failures.push(`passes as a test run: ${item}`);
+    for (const item of strings(list.tests_hold) ?? []) if (readOnly(item, ro, true)) failures.push(`holds though it runs tests: ${item}`);
+  }
   return failures;
 }
 

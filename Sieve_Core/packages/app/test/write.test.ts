@@ -49,10 +49,10 @@ describe("setValue", () => {
 
   it("removes a value from the repo layer, so the earlier layer's applies again", () => {
     mkdirSync(join(project, ".sieve", "config"), { recursive: true });
-    writeFileSync(repo("settings.json"), JSON.stringify({ readback: { judge: true } }));
+    writeFileSync(repo("settings.json"), JSON.stringify({ readback: { judge: false } }));
     expect(setValue(project, env, "settings.json", "readback.judge", undefined).saved).toBe(true);
     expect(read("settings.json")).toEqual({});
-    expect(loadConfig(project, env).settings.readback.judge).toBe(false);
+    expect(loadConfig(project, env).settings.readback.judge).toBe(true);
   });
 
   it("changes hooks.json and says that sieve install must run", () => {

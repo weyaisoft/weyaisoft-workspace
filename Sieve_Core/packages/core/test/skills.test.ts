@@ -301,7 +301,7 @@ describe("the judge names an allowed skill that fits, in its one call", () => {
     await say("make me a deck", proxy("other"));
     expect(asked[0]!.user).not.toContain("pptx");
     expect(asked[0]!.system).not.toContain("skills:");
-    repoLayer("settings.json", {});
+    repoLayer("settings.json", { readback: { judge: false } });
     asked = [];
     const out = await say("make me a deck", proxy("other\nskills: pptx"));
     expect(asked).toEqual([]);

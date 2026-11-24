@@ -62,5 +62,33 @@ have no item is stopped until it names one (or an open commitment), and what it 
 T3's "From <name>: …" and delegate results, `readback.not_owner`), or text the owner only pasted, asks for no
 read-back, confirms none and ends none, so a relayed "yes" can't approve anything.
 
+**How long an approval lasts (owner, 2026-11-23).** A confirmed read-back's items stay approved until a later
+confirmed read-back replaces it (it says it replaces it, `readback.replaces`, or repeats all its items), or the owner
+withdraws it ("scrap the plan") or some of its items ("drop item 2", `readback.owner_withdraws`). A question, thanks or
+any other owner message ends nothing (until then, any message that wasn't a yes ended it: a question after a five-item
+plan made every later commit naming "item 5" unreasoned). Several confirmed read-backs can be open at once. A commit or
+change naming "item N" takes the latest open read-back that has an item N, and the record says so when more than one
+has; an item's lasting id (`r-` and 8 hex digits, given to the agent when a new read-back shares numbers with an open
+one) names exactly one. A new request from the owner is recorded: after it, the agent's words tie a change only to
+items confirmed since, and an earlier item is tied by a commit naming it (the reference's L38). Whether an item is done
+is not tracked: it stays approved until replaced or withdrawn. Records from before this carry an `ended` with no
+`ended_why`; such a read-back is open.
+
+- **A step of an item:** an item that says it is a step or part of another item of the same read-back ("(a step of
+  item 1)", "part of 2", `readback.item_parent`) brings that item with it: a change or commit for the step is tied to
+  both.
+- **A go-ahead to resume:** with a confirmed read-back open and no new read-back shown, a message that only says to
+  carry on ("continue", "keep going", "resume", `readback.resume`) goes straight through, whatever the judge or the
+  patterns read it as (found live, 2026-11-23: after an interrupt, "continue" was held for a second confirm). It
+  approves nothing new.
+- **An owner's statement that prompts work** ("the keys are now in my .env", `readback.owner_reports`) is read back like
+  an answer, so the work after it is tied to the read-back's items (the reference's L41 and S132).
+- **What the hold lets through:** commands that only read, also inside a loop or a condition, through `awk` that only
+  prints, and with input read from a file; and test runs (`test_runs` in `readback.read_only`), until a run since the
+  read-back began is on record as having changed files. Test runs still count as changes for the change record.
+- **The pattern fallback** reads "ok, add retries to fetch()" as no yes to a read-back about something else (a yes is
+  plain only when what follows carries it on or is about the read-back's items: `readback.yes_continues`), an opening
+  "ok" or "thanks" before a question as a question (`readback.owner_ack`), and "ok back to work" as approving nothing.
+
 Not yet: Sieve's own lookup of what a decision replaces (the agent uses what is in its context); linking confirmed
 answers to decision records.

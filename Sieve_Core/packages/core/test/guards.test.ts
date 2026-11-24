@@ -380,6 +380,66 @@ describe("guards: the owner's yes lets one stopped call through", () => {
     const saved = JSON.parse(readFileSync(join(folder, "guards.json"), "utf8"));
     expect(saved.stopped.some((s: { id: string; used?: string }) => s.id === id && s.used)).toBe(true);
   });
+
+  // The reference's S30, S31: an approved call that failed used up the yes, and nothing said so. Other tools and shapes
+  // than the fault test's: a PowerShell force-push, and a write outside the repository by the Write tool.
+  const after = (tool: string, toolInput: Record<string, unknown>, ok: boolean) =>
+    parts["guards.track"]!.onAfterTool!(loadConfig(dir, env), folder, { hook_event_name: ok ? "PostToolUse" : "PostToolUseFailure", session_id: "S", tool_name: tool, tool_input: toolInput }, ok, ctx());
+  const pass = (tool: string, toolInput: Record<string, unknown>) => {
+    const out = parts["guards.check"]!.onTool!(loadConfig(dir, env), folder, { hook_event_name: "PreToolUse", session_id: "S", cwd: REPO, tool_name: tool, tool_input: toolInput, tool_use_id: `toolu_test${n++}` }, ctx());
+    return typeof out === "string" ? out : ((out as { context?: string } | null)?.context ?? "");
+  };
+  for (const [tool, input] of [
+    ["PowerShell", { command: "git push -f origin release" }],
+    ["Write", { file_path: join(OUTSIDE, "notes.txt"), content: "x" }],
+  ] as [string, Record<string, unknown>][]) {
+    it(`keeps the yes for exactly that call while it fails, and spends it when it succeeds: ${tool}`, () => {
+      const id = /guard-[0-9a-f]{8}/.exec(guard(tool, input) ?? "")![0];
+      confirm(`Read-back:\n1. Make the stopped call ${id} once.`, new Date(Date.now() + 1000));
+      expect(pass(tool, input)).toMatch(/let this call through once/);
+      after(tool, input, false);
+      // the retry goes through, and says why
+      expect(pass(tool, input)).toMatch(/failed before, so that yes still stood/);
+      after(tool, input, false);
+      expect(pass(tool, input)).toMatch(/let this call through once/);
+      after(tool, input, true);
+      // succeeded: the yes is spent, and the stop says so plainly
+      expect(guard(tool, input)).toMatch(/does not count again: it was used by the same call/);
+      // a failure of some other call gives nothing back
+      after(tool, { ...input, other: 1 }, false);
+      expect(guard(tool, input)).toMatch(/guards_/);
+    });
+  }
+
+  // The reference's S30, S34: a yes given before the stop, to a read-back naming the exact call, was neither honoured
+  // nor said not to count. Other shapes: a fenced block with other lines and a comment, extra spaces; and the cases that
+  // don't count, each said plainly.
+  it("honours a yes given before the stop to a read-back naming the exact command in its code, once", () => {
+    confirm("Read-back:\n1. Rewrite the release branch on the server:\n```\ncd repo\ngit   push --force origin release   # the owner asked\n```\nConfirm?", new Date(Date.now() - 60_000));
+    expect(pass("Bash", { command: "git push --force origin release" })).toMatch(/naming this exact call/);
+    expect(bash("git push --force origin release")).toMatch(/does not count again/);
+  });
+
+  it("says plainly why an earlier yes doesn't count: another command, or the command only in words", () => {
+    confirm("Read-back:\n1. Run `git push --force origin main`.\n2. Force-push the dev branch too.\nConfirm?", new Date(Date.now() - 60_000));
+    const reason = bash("git push --force origin dev") ?? "";
+    expect(reason).toMatch(/No yes the owner gave so far counts for it: a yes counts only for a confirmed read-back that names guard-[0-9a-f]{8} or this exact command in its code \(`git push --force origin dev`\)/);
+    // no read-back confirmed at all: nothing to explain
+    rmSync(join(folder, "readback.json"));
+    expect(bash("git push --force origin other")).not.toMatch(/No yes the owner gave/);
+  });
+
+  it("takes no yes from a read-back the owner withdrew or a later one replaced", () => {
+    const id = /guard-[0-9a-f]{8}/.exec(bash("git push --force origin main") ?? "")![0];
+    const at = new Date(Date.now() + 1000).toISOString();
+    for (const ended_why of ["withdrawn", "replaced"]) {
+      writeFileSync(join(folder, "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: `Read-back:\n1. Allow ${id}.`, owner: "yes", at, ended: at, ended_why }] }));
+      expect(bash("git push --force origin main"), ended_why).toMatch(/guards_force_push/);
+    }
+    // a record from before 2026-11-23, ended by any other owner message, is open (the owner overruled that rule)
+    writeFileSync(join(folder, "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: `Read-back:\n1. Allow ${id}.`, owner: "yes", at, ended: at }] }));
+    expect(bash("git push --force origin main")).toBeNull();
+  });
 });
 
 describe("guards: its numbers", () => {

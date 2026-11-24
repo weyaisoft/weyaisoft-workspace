@@ -193,14 +193,19 @@ describe("the read-back hears only the owner (nothing special done by the agent)
     expect(rb().confirmed.map((c) => c.owner)).toEqual(["yes"]);
   });
 
-  it("a relayed message doesn't end a confirmed read-back; the owner moving on does", async () => {
+  // A confirmed read-back stays open until replaced or withdrawn (owner, 2026-11-23): the owner's new request ends
+  // nothing, but is recorded, so the agent's words after it tie no change to the older items. A relayed message is
+  // neither.
+  it("a relayed message is no new request; the owner's is, and neither ends a confirmed read-back", async () => {
     await pendingReadback();
     await hook("UserPromptSubmit", { prompt: "yes" });
     expect(rb().confirmed).toHaveLength(1);
     await hook("UserPromptSubmit", { prompt: "From the Evo_Auth lead: our VM is gone." });
     expect(rb().confirmed[0]!.ended).toBeUndefined();
+    expect((rb() as { request?: unknown }).request).toBeUndefined();
     await hook("UserPromptSubmit", { prompt: "thanks, now look at the logs" });
-    expect(rb().confirmed[0]!.ended).toBeTruthy();
+    expect(rb().confirmed[0]!.ended).toBeUndefined();
+    expect((rb() as { request?: { owner: string } }).request?.owner).toBe("thanks, now look at the logs");
   });
 });
 

@@ -52,7 +52,8 @@ import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, pause, RETRY_MS, save, transient } from "../state.js";
 import { lastAgentText } from "../transcript.js";
-import { changesFiles, itemId, lastReadback, type ReadbackState } from "./readback.js";
+import { itemId } from "../ids.js";
+import { approvedList, changesFiles, isOpen, itemIds, itemNumbers, openItems, resolveItems, type NamedItem, type ReadbackState, type Resolved } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
 import { commandDir, commandMatch } from "./rulecheck.js";
 
@@ -72,6 +73,8 @@ export interface ItemRef {
   text: string;
   /** "commitment": an open commitment from the Commitments & Tasks bucket, not a read-back's item. */
   kind?: "commitment";
+  /** The number of the item (in the same read-back) this one is a step of (readback.item_parent). */
+  parent?: number;
 }
 
 /** How a change's reason is named to a reader: "item 2", or "commitment c-0a1b2c3d". */
@@ -144,6 +147,8 @@ export interface CommitLink {
   without_item?: number;
   /** Changes that had no item and took what the commit named. */
   tied?: { change: string; readback_at: string; items: ItemRef[] }[];
+  /** How what the commit named was read: an item number in several open read-backs, taken from the latest. */
+  note?: string;
 }
 
 interface Pending {
@@ -794,58 +799,50 @@ function closeUnfinished(config: Config, home: string, root: string, folder: str
 
 // ------------------------------------------------------------------------------------------ approved items
 
-/** The items a read-back approves: its numbered lines, less those it marks still open, with number and text. */
-export function approvedList(config: Config, readback: string): ItemRef[] {
-  const item = pattern(config, "readback.item");
-  const open = pattern(config, "readback.item_open");
-  // Only the reply's last read-back: a reply may hold an earlier one, or numbered lists, above the one confirmed.
-  return lastReadback(config, readback)
-    .split("\n")
-    .filter((line) => item.test(line) && !open.test(line))
-    .map((line) => ({
-      number: Number(/\d+/.exec(line)?.[0]),
-      text: line
-        .replace(/^[ \t>*_]*\d+[.)]\s+/, "")
-        .replace(/\*\*|__/g, "")
-        .trim(),
-    }));
-}
+/** The items a read-back approves (readback.ts, where the read-back's own parsing lives). */
+export { approvedList };
 
-/** The item numbers a text names, by each mention in order (changes.item_ref). */
-function mentions(config: Config, text: string): number[][] {
-  const ref = pattern(config, "changes.item_ref");
-  const all = new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`);
-  return [...text.matchAll(all)].map((m) => (m[0].match(/\d+/g) ?? []).map(Number));
+/** An item resolved by the read-back, as a change or commit records it. */
+const asRef = (i: NamedItem): ItemRef => ({ id: i.id, number: i.number, text: i.text, ...(i.parent !== undefined ? { parent: i.parent } : {}) });
+
+/** What a resolution leaves to say: numbers no open read-back approves, older read-backs passed over, ambiguity settled. */
+function noteOf(r: Resolved, request?: { owner: string; at: string }): string | undefined {
+  const notes = [...r.notes];
+  if (r.stray.length) notes.push(`names ${r.stray.length === 1 ? "item" : "items"} ${r.stray.join(", ")}, which no open read-back approves`);
+  for (const o of r.older) {
+    notes.push(`names item ${o.number} of the read-back confirmed ${o.readback_at}, but the owner made a new request since ("${(request?.owner ?? "").replace(/\s+/g, " ").trim().slice(0, 80)}"); a commit naming the item ties it`);
+  }
+  return notes.length ? notes.join("; ") : undefined;
 }
 
 function itemFor(config: Config, folder: string, description: string, transcript: string): ChangeFor | undefined {
   if (!config.settings.readback.enabled) return undefined;
   const state = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
-  const last = state.confirmed.at(-1);
-  // A read-back the owner has moved on from binds nothing: a wrong link is worse than none (the reference's C8 trial
-  // failed on edits given to whatever was open, not to what governed them).
-  if (!last || last.ended) return undefined;
-  const at = last.at;
-  const session = basename(folder);
-  const approved = approvedList(config, last.readback).map((i) => ({ id: itemId(session, at, i.number), ...i }));
+  // Confirmed read-backs stay open until replaced or withdrawn (owner, 2026-11-23); with none open, nothing binds.
+  const open = (state.confirmed ?? []).filter((r) => isOpen(r));
+  const latest = open.at(-1);
+  if (!latest) return undefined;
   // One approved item no longer ties every change made after it (owner, 2026-11-23, read-back item 3: unrelated work
   // had been tied to a read-back's only item, such as hook code to "Create the .env for the npm token"): a change is
   // tied when something names its item, as with several, or by the commit that carries it.
-  if (!approved.length) return { readback_at: at, how: "unnumbered", items: [] };
+  if (!open.some((r) => openItems(config, r).length)) return { readback_at: latest.at, how: "unnumbered", items: [] };
   // The call's description names its item(s); else the agent's words before the call, where the item it names last is
   // the one it is working on ("Item 1 is done. Now for 2").
   let how = "description";
-  let named = [...new Set(mentions(config, description).flat())];
-  if (!named.length && transcript) {
+  let named = [...new Set(itemNumbers(config, description).flat())];
+  let ids = itemIds(description);
+  if (!named.length && !ids.length && transcript) {
     how = "reply";
-    named = [...new Set(mentions(config, lastAgentText(transcript)).at(-1) ?? [])];
+    const said = lastAgentText(transcript);
+    named = [...new Set(itemNumbers(config, said).at(-1) ?? [])];
+    ids = itemIds(said);
   }
-  const items = approved.filter((i) => named.includes(i.number));
-  const stray = named.filter((n) => !approved.some((i) => i.number === n));
-  const note = stray.length
-    ? `names ${stray.length === 1 ? "item" : "items"} ${stray.join(", ")}, which the read-back doesn't approve`
-    : undefined;
-  return { readback_at: at, how: items.length ? how : "unnamed", items, ...(note ? { note } : {}) };
+  // After the owner's latest new request, the agent's words tie a change only to items confirmed since (the
+  // reference's L38); an earlier item is tied by a commit naming it.
+  const resolved = resolveItems(config, folder, named, ids, { since: state.request?.at });
+  const items = resolved.items.map(asRef);
+  const note = noteOf(resolved, state.request);
+  return { readback_at: resolved.items[0]?.readback_at ?? latest.at, how: items.length ? how : "unnamed", items, ...(note ? { note } : {}) };
 }
 
 // ------------------------------------------------------------------------------------------------ commits
@@ -856,18 +853,17 @@ function itemFor(config: Config, folder: string, description: string, transcript
  * moved on from, a number it doesn't approve and a commitment that isn't outstanding name nothing. With `asOf`, the
  * read-back open at that time is the one (an old commit's), and a commitment counts unless it was dropped.
  */
-export function namedReasons(config: Config, root: string, folder: string, text: string, asOf?: string): { readback_at: string; items: ItemRef[] } {
+export function namedReasons(config: Config, root: string, folder: string, text: string, asOf?: string): { readback_at: string; items: ItemRef[]; note?: string } {
   const items: ItemRef[] = [];
   let at = "";
-  const state = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
-  const last = asOf ? state.confirmed.filter((r) => r.at <= asOf && !(r.ended && r.ended <= asOf)).at(-1) : state.confirmed.at(-1);
-  if (config.settings.readback.enabled && last && (asOf || !last.ended)) {
-    const named = new Set(mentions(config, text).flat());
-    const session = basename(folder);
-    for (const i of approvedList(config, last.readback)) {
-      if (named.has(i.number)) items.push({ id: itemId(session, last.at, i.number), ...i });
-    }
-    if (items.length) at = last.at;
+  let note: string | undefined;
+  if (config.settings.readback.enabled) {
+    // Every read-back still open (then, with `asOf`) can be named: a number in several is the latest's, and the note
+    // says so; an item's lasting id names exactly one (owner, 2026-11-23).
+    const resolved = resolveItems(config, folder, [...new Set(itemNumbers(config, text).flat())], itemIds(text), { asOf });
+    items.push(...resolved.items.map(asRef));
+    at = resolved.items[0]?.readback_at ?? "";
+    note = noteOf(resolved);
   }
   const ref = pattern(config, "records.commitment_ref");
   const ids = new Set([...text.matchAll(new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`))].map((m) => m[0].toLowerCase()));
@@ -876,7 +872,7 @@ export function namedReasons(config: Config, root: string, folder: string, text:
     const counts = (status: string) => (asOf ? status !== "dropped" : status === "outstanding");
     for (const c of open) if (counts(c.status) && ids.has(c.id.toLowerCase())) items.push({ kind: "commitment", id: c.id, number: 0, text: c.text });
   }
-  return { readback_at: at, items };
+  return { readback_at: at, items, ...(note ? { note } : {}) };
 }
 
 /**
@@ -906,7 +902,7 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
   // Only the changes made in the checkout the commit was made in (found live, 2026-11-23: a pull in the main
   // checkout, to the same files, was carried and tied by a worktree's commit).
   const mine = sessionChanges(folder, session).filter((c) => !c.note && c.id && samePlace(c.checkout ?? main, project));
-  const named = said ? namedReasons(config, root, folder, said) : { readback_at: "", items: [] };
+  const named: { readback_at: string; items: ItemRef[]; note?: string } = said ? namedReasons(config, root, folder, said) : { readback_at: "", items: [] };
   const sameItem = (a: { readback_at: string } & ItemRef, b: { readback_at: string } & ItemRef) =>
     a.kind === "commitment" || b.kind === "commitment" ? a.id === b.id : a.readback_at === b.readback_at && a.number === b.number;
   for (const commit of shas) {
@@ -931,6 +927,7 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
     const link: CommitLink = { at: now, session, commit, subject, files: committed, items, changes: picked.map((c) => c.id) };
     if (without) link.without_item = without;
     if (tied.length) link.tied = tied;
+    if (tied.length && named.note) link.note = named.note;
     append(join(root, "links.jsonl"), link);
     // SemAtlas's links for the changes just tied, by the code ids each change touched when it was made.
     if (tied.length && atlasOn(config)) {

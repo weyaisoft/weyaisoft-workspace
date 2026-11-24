@@ -38,7 +38,8 @@ changes.
    where`, `sieve units`, `sieve governs`; SemAtlas's corrections and labelled cases: `sieve atlas`); the records rules (a commit whose changes have no reason, a merge whose records aren't
    clean, and a reply saying work is done before its records are clean are stopped: `sieve check --records`, `sieve
    commitment add`); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
-   stopped call goes through once only after the owner confirms a read-back naming its `guard-` id), and `meaning`
+   stopped call goes through once only after the owner confirms a read-back naming its `guard-` id or the exact
+   command, and again if that call fails), and `meaning`
    (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
