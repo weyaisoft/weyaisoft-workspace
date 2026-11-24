@@ -87,6 +87,9 @@ pub struct MemoryStore {
     /// Effect requests by id (goal 25c), and the last id given, as the module's auto_inc gives them.
     pub requests: BTreeMap<u64, EffectRequest>,
     pub request_seq: u64,
+    /// Open branches by id (REQ-0015), and the last id given.
+    pub branches: BTreeMap<u64, Branch>,
+    pub branch_seq: u64,
 }
 impl MemoryStore {
     /// Runs the audit the module would schedule, batch after batch, until none is due; gives how many runs it took.
@@ -166,6 +169,19 @@ impl Backend for MemoryStore {
             self.requests.insert(row.id, row);
             self.request_seq
         }).collect())
+    }
+    fn branches(&self) -> Vec<Branch> { self.branches.values().cloned().collect() }
+    fn branch_seq(&self) -> u64 { self.branch_seq }
+    fn put_branch(&mut self, row: Branch) -> Result<(), String> {
+        if !self.branches.contains_key(&row.id) {
+            if row.id != self.branch_seq + 1 { return Err(format!("branch {} is neither kept nor the next id", row.id)); }
+            self.branch_seq = row.id;
+        }
+        self.branches.insert(row.id, row);
+        Ok(())
+    }
+    fn drop_branch(&mut self, id: u64) -> Result<(), String> {
+        self.branches.remove(&id).map(|_| ()).ok_or_else(|| format!("branch {id} is not kept"))
     }
     fn now_ms(&self) -> u64 { self.clock_ms }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }

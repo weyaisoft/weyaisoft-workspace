@@ -18,8 +18,8 @@ pub struct Snapshot {
     loaded: BTreeSet<&'static str>,
     pub writes: Vec<Value>,
 }
-const TABLES: [&str; 16] = ["world", "documents", "capsules", "text", "settings", "states", "lasting", "checkpoint", "image",
-    "notification", "log", "live", "requests", "audit", "audit_state", "counters"];
+const TABLES: [&str; 17] = ["world", "documents", "capsules", "text", "settings", "states", "lasting", "checkpoint", "image",
+    "notification", "log", "live", "requests", "audit", "audit_state", "counters", "branches"];
 
 fn field<T: DeserializeOwned>(tables: &Value, name: &str) -> Result<T, String> {
     serde_json::from_value(tables[name].clone()).map_err(|e| format!("table {name}: {e}"))
@@ -57,7 +57,10 @@ impl Snapshot {
             let count = |name: &str| counters[name].as_u64().ok_or_else(|| format!("table counters: {name} is not a count"));
             store.live_seq = count("live_seq")?;
             store.request_seq = count("request_seq")?;
+            // A store from before branches (REQ-0015) has given none.
+            store.branch_seq = if counters["branch_seq"].is_null() { 0 } else { count("branch_seq")? };
         }
+        if has("branches") { store.branches = field::<Vec<Branch>>(tables, "branches")?.into_iter().map(|b| (b.id, b)).collect(); }
         Ok(Self { store, loaded, writes: vec![] })
     }
     fn need(&self, table: &str) {
@@ -85,7 +88,8 @@ impl Snapshot {
                 "requests" => json!(s.requests.values().collect::<Vec<_>>()),
                 "audit" => json!(s.audit),
                 "audit_state" => json!(s.audit_state),
-                "counters" => json!({"live_seq": s.live_seq, "request_seq": s.request_seq}),
+                "counters" => json!({"live_seq": s.live_seq, "request_seq": s.request_seq, "branch_seq": s.branch_seq}),
+                "branches" => json!(s.branches.values().collect::<Vec<_>>()),
                 _ => unreachable!(),
             };
             out.insert(table.to_string(), value);
@@ -164,6 +168,22 @@ impl Backend for Snapshot {
         self.writes.push(json!({"settle": row}));
         Ok(())
     }
+    fn branches(&self) -> Vec<Branch> { self.need("branches"); self.store.branches() }
+    fn branch_seq(&self) -> u64 { self.need("counters"); self.store.branch_seq() }
+    fn put_branch(&mut self, row: Branch) -> Result<(), String> {
+        self.need("branches");
+        let new = !self.store.branches.contains_key(&row.id);
+        if new { self.need("counters"); }
+        self.store.put_branch(row.clone())?;
+        self.writes.push(json!({"put_branch": row, "new": new}));
+        Ok(())
+    }
+    fn drop_branch(&mut self, id: u64) -> Result<(), String> {
+        self.need("branches");
+        self.store.drop_branch(id)?;
+        self.writes.push(json!({"drop_branch": id}));
+        Ok(())
+    }
     fn add_requests(&mut self, rows: Vec<EffectRequest>) -> Result<Vec<u64>, String> {
         self.need("counters");
         let ids = self.store.add_requests(rows)?;
@@ -226,6 +246,19 @@ pub fn call(request: &Value) -> Result<Outcome, String> {
         "effect_requests" => Ok(json!(effect_requests(s, &arg::<String>(args, "profile")?, arg(args, "since_ms")?))),
         "effect_request" => Ok(json!(effect_request(s, &arg::<String>(args, "profile")?, arg(args, "id")?))),
         "client_world" => client_world(s, arg::<Option<String>>(args, "profile")?.as_deref()).map(Value::String),
+        // REQ-0015: branches of the world. Opening, saving on, undoing on, promoting and discarding one write; the rest read.
+        "branch_open" => branch_open(s, &Maker { kind: arg::<Option<String>>(args, "maker")?.unwrap_or_else(|| "person".into()), id: arg::<String>(args, "profile")? })
+            .map(|id| json!(id)),
+        "branch_apply" => branch_apply(s, arg(args, "branch")?, &arg::<String>(args, "name")?, &arg::<String>(args, "change_set")?, &mut NoMeter).map(Value::String),
+        "branch_undo" => branch_undo(s, arg(args, "branch")?, arg(args, "revision")?, &Maker { kind: arg::<Option<String>>(args, "maker")?.unwrap_or_else(|| "person".into()),
+            id: arg::<String>(args, "profile")? }, &mut NoMeter).map(Value::String),
+        "promote_branch" => promote_branch(s, arg(args, "branch")?, &Maker::person(&arg::<String>(args, "profile")?), &mut NoMeter).map(|v| json!(v)),
+        "discard_branch" => discard_branch(s, arg(args, "branch")?, &Maker { kind: arg::<Option<String>>(args, "maker")?.unwrap_or_else(|| "person".into()),
+            id: arg::<String>(args, "profile")? }).map(|_| Value::Null),
+        "branches" => branches(s).map(|v| json!(v)),
+        "read_branch_revision" => branch_revision(s, arg(args, "branch")?).map(|v| json!(v)),
+        "branch_read" => branch_read(s, arg(args, "branch")?, &arg::<String>(args, "op")?, &args["args"]),
+        "branch_diff" => branch_diff(s, arg(args, "branch")?, &arg::<String>(args, "locale")?, arg::<Option<String>>(args, "person")?.as_deref()),
         _ => return Err(format!("no store call is called {op}")),
     };
     Ok(match outcome {
