@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { loadLinks, removeLinks } from "../src/atlas/index.js";
 import { loadConfig } from "../src/config.js";
 import { otherCopies, register } from "../src/copies.js";
 import { handle, type HookOutput } from "../src/hook.js";
@@ -308,6 +309,212 @@ describe("a pull is no one's work, and a commit carries only changes made in its
     expect(link?.changes).toEqual(["e1"]);
     expect(link?.tied?.map((t) => [t.change, t.items.map((i) => i.id)])).toEqual([["e1", [reason]]]);
     expect(check([headOf(tree)])).toMatchObject({ clean: true });
+  });
+});
+
+describe("a merge of commits made elsewhere is no one's work, and old records are repaired (found live, 2026-11-24)", () => {
+  // As live: `git merge origin/main` in a pull request's worktree (b1550270) was reported as work made outside a
+  // recorded commit; and the records written before pulls were marked (6c562925) kept failing the check.
+  let tree: string;
+  let other: string;
+  let reason: string;
+  beforeEach(() => {
+    tree = join(fx.project, "temp", "wt");
+    gitIn(fx.repo, "worktree", "add", "-q", "-b", "work", tree);
+    other = join(tree, "proj");
+    reason = addCommitment(fx.root, "Make sure everything Sieve does works");
+  });
+  const w = () => other.replace(/\\/g, "/");
+  const headOf = (dir: string) => gitIn(dir, "rev-parse", "HEAD").trim();
+  const carried = (sha: string) => readLinks(fx.root).filter((l) => l.commit === sha).flatMap((l) => l.changes);
+  const check = (shas: string[]) => {
+    const config = loadConfig(fx.project, fx.env);
+    return checkRecords(config, fx.root, commitScope(config, fx.root, shas, fx.project));
+  };
+  const sessionProblems = () => checkRecords(loadConfig(fx.project, fx.env), fx.root, sessionScope(fx.root, join(fx.root, "A"), fx.project, "2000-01-01")).problems.join("\n");
+  const workThere = async (text: string) => {
+    await call(fx, "Edit", "e1", { file_path: join(other, "src", "a.ts"), old_string: "1", new_string: "2" }, () => put(other, "src/a.ts", `export function a(n: number): number {\n  return n + ${text};\n}\n`));
+    await call(fx, "Bash", "c1", { command: `cd ${w()} && git commit -qam "a adds ${text} (${reason})"` }, () => gitIn(tree, "commit", "-qam", `a adds ${text} (${reason})`));
+  };
+  /** The records as Sieve wrote them before pulls were marked: no change says it is a pull. */
+  const unmark = () => {
+    const file = join(fx.root, "A", "changes.jsonl");
+    const old = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => {
+        const { pull: _pull, ...c } = JSON.parse(l) as Record<string, unknown>;
+        return JSON.stringify(c);
+      });
+    writeFileSync(file, `${old.join("\n")}\n`);
+  };
+  const repair = () => output(["tie-old", "--project", fx.project], fx.env);
+
+  it("Bash: `git merge main` in a worktree, with no conflict, is marked a pull and needs no reason", async () => {
+    await workThere("2");
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "commit", "-qam", "main moves on");
+    await call(fx, "Bash", "g1", { command: `cd ${w()} && git merge --no-edit main` }, () => gitIn(tree, "merge", "-q", "--no-edit", "main"));
+    const merge = headOf(tree);
+    expect(gitIn(tree, "show", "-s", "--format=%P", merge).trim().split(" ")).toHaveLength(2);
+    expect(changeOf(fx, "g1")?.pull).toMatchObject({ to: merge });
+    expect(carried(merge)).toEqual([]);
+    expect(check([merge])).toMatchObject({ clean: true });
+    expect(sessionProblems()).not.toMatch(/\bg1\b/);
+  });
+
+  it("PowerShell: the same merge, with the branch's own work in other files", async () => {
+    await workThere("2");
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "commit", "-qam", "main moves on");
+    await call(fx, "PowerShell", "g1", { command: `Set-Location ${other}; git merge --no-edit main` }, () => gitIn(tree, "merge", "-q", "--no-edit", "main"));
+    expect(changeOf(fx, "g1")?.pull).toBeTruthy();
+    expect(sessionProblems()).not.toMatch(/\bg1\b/);
+  });
+
+  it("but a merge whose conflict is resolved by hand is work, carried by its commit", async () => {
+    await workThere("2");
+    put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");
+    gitIn(fx.project, "commit", "-qam", "main adds five");
+    await call(fx, "Bash", "g1", { command: `cd ${w()} && git merge main; git add -A && git commit -q --no-edit` }, () => {
+      try {
+        gitIn(tree, "merge", "-q", "main");
+      } catch {
+        // the conflict
+      }
+      put(other, "src/a.ts", "export function a(n: number): number {\n  return n + 7;\n}\n");
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-q", "--no-edit");
+    });
+    expect(changeOf(fx, "g1")?.pull).toBeUndefined();
+    expect(carried(headOf(tree))).toContain("g1");
+  });
+
+  it("old records: pulls with no mark and a commit linked where it wasn't made are repaired, and the check comes out clean", async () => {
+    // Work tried in the main checkout, then a long call during which a worktree's commit is pulled there.
+    await call(fx, "Edit", "m1", { file_path: join(fx.project, "src", "a.ts"), old_string: "1", new_string: "9" }, () => put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 9;\n}\n"));
+    await call(fx, "Bash", "m2", { command: "git checkout -- src/a.ts" }, () => gitIn(fx.project, "checkout", "--", "src/a.ts"));
+    const long = { command: "cd /tmp/scratch && timeout 580 node donecheck-real.mjs" };
+    await pre(fx, "Bash", "long", long);
+    await workThere("2");
+    const sha = headOf(tree);
+    await call(fx, "Bash", "p1", { command: `gh pr merge 7 --merge && cd ${fx.project.replace(/\\/g, "/")} && git pull -q --ff-only` }, () => gitIn(fx.project, "merge", "--ff-only", "-q", "work"));
+    await post(fx, "Bash", "long", long);
+    // And a merge of main into the worktree's branch.
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "commit", "-qam", "main moves on");
+    await call(fx, "Bash", "g1", { command: `cd ${w()} && git merge --no-edit main` }, () => gitIn(tree, "merge", "-q", "--no-edit", "main"));
+    // As the records were before: no pull marks, and the commit also linked in the main checkout, carrying its changes.
+    unmark();
+    appendFileSync(
+      join(fx.root, "links.jsonl"),
+      `${JSON.stringify({ at: new Date().toISOString(), session: "A", commit: sha, subject: `a adds 2 (${reason})`, files: ["src/a.ts"], items: [], changes: ["m1", "m2", "p1", "long"], without_item: 4 })}\n`,
+    );
+    expect(changeOf(fx, "p1")?.pull).toBeUndefined();
+    expect(check([sha]).problems.join("\n")).toContain("no reason");
+    expect(sessionProblems()).toMatch(/\bp1\b/);
+
+    const first = await repair();
+    expect(first.code).toBe(0);
+    expect(first.text).toContain("3 changes marked as pulls");
+    expect(changeOf(fx, "p1")?.pull).toMatchObject({ to: sha });
+    expect(changeOf(fx, "long")?.pull).toMatchObject({ to: sha });
+    expect(changeOf(fx, "g1")?.pull).toBeTruthy();
+    expect(changeOf(fx, "m1")?.pull).toBeUndefined();
+    // The commit carries only the change made where it was made.
+    expect(carried(sha)).toEqual(["e1"]);
+    expect(check([sha])).toMatchObject({ clean: true });
+    expect(sessionProblems()).not.toMatch(/\b(p1|long|g1|m1|m2)\b/);
+    // Safe to run again: nothing more to repair.
+    const again = await repair();
+    expect(again.text).toContain("0 changes marked as pulls");
+    expect(again.text).toContain("0 changes taken off");
+  });
+
+  it("old records: a merge recorded with no files (git showed it none) gets the change that resolved it", async () => {
+    // As live (2026-11-24, e508b678): the conflict resolved with file edits, then `git commit`; the old record listed
+    // no files and carried nothing, so the edits looked committed outside a recorded commit.
+    await workThere("2");
+    put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");
+    gitIn(fx.project, "commit", "-qam", "main adds five");
+    try {
+      gitIn(tree, "merge", "-q", "main");
+    } catch {
+      // the conflict, outside any call
+    }
+    await call(fx, "Edit", "r1", { file_path: join(other, "src", "a.ts"), old_string: "<<<", new_string: "7" }, () => put(other, "src/a.ts", "export function a(n: number): number {\n  return n + 7;\n}\n"));
+    await call(fx, "Bash", "c2", { command: `cd ${w()} && git add -A && git commit -q -m "merge main (${reason})"` }, () => {
+      gitIn(tree, "add", "-A");
+      gitIn(tree, "commit", "-q", "-m", `merge main (${reason})`);
+    });
+    const merge = headOf(tree);
+    expect(carried(merge)).toEqual(["r1"]);
+    // As the old code wrote it.
+    const file = join(fx.root, "links.jsonl");
+    const old = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => {
+        const link = JSON.parse(l) as Record<string, unknown>;
+        return JSON.stringify(link.commit === merge ? { at: link.at, session: link.session, commit: merge, subject: link.subject, files: [], items: [], changes: [] } : link);
+      });
+    // ... and, as live, the commit the merge brought in (made in the main checkout) recorded as carrying the change.
+    const brought = gitIn(tree, "rev-parse", `${merge}^2`).trim();
+    old.push(JSON.stringify({ at: new Date().toISOString(), session: "A", commit: brought, subject: "main adds five", files: ["src/a.ts"], items: [], changes: ["r1"] }));
+    writeFileSync(file, `${old.join("\n")}\n`);
+    expect(carried(merge)).toEqual([]);
+    const got = await repair();
+    expect(got.text).toContain("1 change taken off");
+    expect(got.text).toContain("1 change added to merge commits' records");
+    expect(carried(brought)).toEqual([]);
+    expect(carried(merge)).toEqual(["r1"]);
+    expect(changeOf(fx, "r1")?.for?.items.map((i) => i.id)).toEqual([reason]);
+    expect(check([merge])).toMatchObject({ clean: true });
+    expect(sessionProblems()).not.toMatch(/\br1\b/);
+    expect((await repair()).text).toContain("0 changes added");
+  });
+
+  it("a worktree removed with its folder left behind isn't read as the main checkout: its commits keep their changes", async () => {
+    // As live (2026-11-24): removed worktrees' folders stayed inside the main checkout, where git reads the main
+    // checkout's reflog, which never shows the worktree's commits; the first repair took 1,116 changes off them.
+    await workThere("2");
+    const sha = headOf(tree);
+    gitIn(fx.repo, "worktree", "remove", "--force", tree);
+    put(other, "src/a.ts", "left behind\n");
+    unmark();
+    const got = await repair();
+    expect(got.text).toContain("0 changes taken off");
+    expect(carried(sha)).toEqual(["e1"]);
+  });
+
+  it("an earlier repair that no longer holds is withdrawn, and an untie applies only while no commit carries the change", async () => {
+    await workThere("2");
+    const sha = headOf(tree);
+    // What the first version of the repair wrote, wrongly: e1 taken off its own commit; and tie-old's untie after it.
+    appendFileSync(join(fx.root, "repairs.jsonl"), `${JSON.stringify({ at: "2026-11-24T01:07:54.001Z", commit: sha, change: "e1", how: "taken off the commit's record: it was made in elsewhere" })}\n`);
+    appendFileSync(join(fx.root, "ties.jsonl"), `${JSON.stringify({ at: "2026-11-24T01:07:54.001Z", change: "e1", readback_at: "", items: [], how: "untied: a read-back's only item, carried by no commit" })}\n`);
+    // ... and the untie took e1's SemAtlas links away with it.
+    removeLinks(fx.root, new Set(["e1"]), null, Infinity);
+    expect(carried(sha)).toEqual([]);
+    const got = await repair();
+    expect(got.text).toContain("1 earlier repair withdrawn");
+    expect(got.text).toContain("1 tied change's missing SemAtlas links restored");
+    expect(Object.values(loadLinks(fx.root)).flat().some((l) => l.change === "e1" && l.item === reason)).toBe(true);
+    expect(carried(sha)).toEqual(["e1"]);
+    expect(changeOf(fx, "e1")?.for?.items.map((i) => i.id)).toEqual([reason]);
+    expect(check([sha])).toMatchObject({ clean: true });
+  });
+
+  it("a change carried by a commit made in its own checkout is kept, and a change that isn't a pull is never marked", async () => {
+    await call(fx, "Bash", "s1", { command: `sed -i s/1/3/ src/a.ts && git commit -qam "a adds three (${reason})"` }, () => {
+      put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 3;\n}\n");
+      gitIn(fx.project, "commit", "-qam", `a adds three (${reason})`);
+    });
+    unmark();
+    await repair();
+    expect(changeOf(fx, "s1")?.pull).toBeUndefined();
+    expect(carried(headOf(fx.project))).toEqual(["s1"]);
+    expect(check([headOf(fx.project)])).toMatchObject({ clean: true });
   });
 });
 

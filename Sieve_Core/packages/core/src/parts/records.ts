@@ -34,7 +34,7 @@ import { lastAgentText, replyPieces } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { onTool as readbackHold } from "./readback.js";
-import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
+import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -197,24 +197,9 @@ function subjectOf(dir: string, sha: string): string {
   }
 }
 
-/**
- * A merge commit that is exactly git's own automatic merge of its parents: it brings work in and adds none, so it
- * needs no record (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree made one, and
- * merge_when_clean stopped the pull request over it). A merge whose tree differs from that (a conflict resolved by
- * hand, an edit made in the merge) is work of its own and still needs its record.
- */
-function plainMerge(dir: string, sha: string): boolean {
-  try {
-    const parents = run(dir, ["show", "-s", "--format=%P", sha]).trim().split(/\s+/).filter(Boolean);
-    if (parents.length !== 2) return false;
-    const tree = run(dir, ["show", "-s", "--format=%T", sha]).trim();
-    // --write-tree exits 1 on a conflict, so run() throws and the merge counts as its own work.
-    const auto = run(dir, ["merge-tree", "--write-tree", parents[0]!, parents[1]!]).trim().split(/\r?\n/)[0];
-    return Boolean(tree) && auto === tree;
-  } catch {
-    return false;
-  }
-}
+// A merge commit that is exactly git's own automatic merge of its parents (changes.plainMerge) needs no record
+// (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree made one, and merge_when_clean stopped
+// the pull request over it); a merge whose tree differs from that still needs its record.
 
 /**
  * The scope of some commits: each needs its record, and the changes their records carry are checked. A commit with
