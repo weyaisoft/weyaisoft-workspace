@@ -18,8 +18,8 @@ import { schemaDigests } from './schema-digest'
 import type { FoldStore } from './fold'
 import { watchRevision, type RevisionRow, type Watcher } from './store-watch'
 import { prepareChecks } from './precheck'
-import { callStore, loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, resolvedSettings, type StoreAddress,
-  type StoredValueError } from './store'
+import { branchRows, callStore, loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, resolvedSettings, type BranchSummary,
+  type StoreAddress, type StoredValueError } from './store'
 import { said } from './words'
 
 export interface StoreView { image: AppImage; compiled: AppImage; errors: StoredValueError[]; store: FoldStore }
@@ -37,6 +37,8 @@ export interface LiveStore {
   reading?: number
   // Newer type versions the store holds, which the app takes when it restarts.
   waiting?: WaitingType[]
+  // REQ-0015: the open branches of the world, as the store last sent them (none from a store from before branches).
+  branches?: BranchSummary[]
 }
 export interface WaitingType { type: string; version: number }
 
@@ -176,7 +178,8 @@ class Live {
       },
       row: row => { if (current()) this.seen(row) },
       lost,
-    })
+      branches: rows => { if (!current()) return; try { this.set({ branches: branchRows(rows) }) } catch { /* a malformed list keeps the last */ } },
+    }, this.address.branch)
   }
 
   // A fresh read of the profile's values and person state at least as new as the store's revision now (ticket 1741).

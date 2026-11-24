@@ -60,7 +60,7 @@ const revision = async (t: T) => (await notice(t)).world_revision
 
 // Rows sorted by their key, so the module's order and Convex's compare.
 const KEYS: Record<string, string> = { documents: 'ordinal', capsules: 'id', text: 'id', settings: 'id', states: 'id', lasting: 'id',
-  log: 'revision', live: 'seq', requests: 'id' }
+  log: 'revision', live: 'seq', requests: 'id', branches: 'id' }
 const sorted = (table: string, value: unknown) => Array.isArray(value)
   ? [...value].sort((a, b) => String(a[KEYS[table]]).localeCompare(String(b[KEYS[table]]), 'en', { numeric: true })) : value
 
@@ -315,9 +315,10 @@ test('only the revision notice and the module\'s answers are public; the owner r
   expect(functions.filter(([, f]) => f.isPublic && !('key' in JSON.parse(f.exportArgs()).value)).map(([n]) => n)).toEqual(['read_world_revision'])
   expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['file_by_hash', 'file_bytes', 'keep_file', 'kick_jobs', 'owner_tables', 'run_job', 'run_jobs'])
   expect(functions.filter(([, f]) => f.isPublic).map(([n]) => n).sort()).toEqual(['adopt_shipped_core', 'app_image', 'apply_change_set',
-    'apply_command', 'client_world', 'effect_request', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',
-    'person_state', 'put_file', 'read_file', 'read_store_audit', 'read_world_revision', 'record_live_state', 'request_effects',
-    'rollback_capsules', 'rollback_plan', 'setting_values', 'setting_values_as_of', 'setting_values_as_of_time', 'settle_request',
+    'apply_command', 'branch_apply', 'branch_diff', 'branch_open', 'branch_read', 'branch_undo', 'branches', 'client_world', 'discard_branch',
+    'effect_request', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',
+    'person_state', 'promote_branch', 'put_file', 'read_branch_revision', 'read_file', 'read_store_audit', 'read_world_revision', 'record_live_state',
+    'request_effects', 'rollback_capsules', 'rollback_plan', 'setting_values', 'setting_values_as_of', 'setting_values_as_of_time', 'settle_request',
     'undo_change_set'])
   // The notice the app subscribes to holds the revisions only: nothing of a capsule, setting, person or text.
   const t = await loaded()
@@ -356,4 +357,60 @@ test('file content is kept once by its hash and read only with the access key; a
     requests: JSON.stringify([{ effect: 'notify', ports: { to: 'mia', message: 'cas.command.saved' } }]) })).rejects.toThrow(/not an effect a run can ask/)
   expect(await rowsOf(t)).toEqual(held)
   expect((before as { requests: unknown[] }).requests).toEqual([])
+})
+
+// REQ-0015 (TST-0009): a branch's writes keep exactly the module's rows and touch only the branch; the shared world is
+// unchanged while the branch is read as it would look; promote writes each change to the shared world as a revision in
+// History; discard drops another branch; a conflict refuses the promote naming the capsule, and keeps nothing.
+test('a branch keeps the shared world as it was until a person promotes it, and a conflict keeps nothing', async () => {
+  const t = await loaded()
+  const start = await revision(t)
+  const shared = await rowsOf(t)
+  const open = async (maker: 'agent' | undefined, profile: string) => {
+    await roundTrip(t, 'branch_open', { profile, ...maker ? { maker } : {} })
+    return Math.max(...(await t.query(api.store.branches, { key: KEY }) as { id: number }[]).map(b => b.id))
+  }
+  const id = await open('agent', 'claude')
+  const at = async (branch: number) => (await t.query(api.store.read_branch_revision, { key: KEY, branch }) as { world_revision: number }).world_revision
+  const edit = async (branch: number, value: number) => ({ ...await widthChange(t, 'owner', value, await at(branch)), made_by: { kind: 'agent', id: 'claude' } })
+  const first = await edit(id, 1111)
+  await roundTrip(t, 'branch_apply', { branch: id, name: first.id, change_set: JSON.stringify(first) })
+  // Nothing of the shared world moved: only the branch row and its counter were written.
+  const after = await rowsOf(t)
+  for (const table of Object.keys(shared)) if (table !== 'branches' && table !== 'counters') expect(after[table], table).toEqual(shared[table])
+  expect(await revision(t)).toBe(start)
+  // The branch is read as it would look: its revision, image and stored values carry the change.
+  expect(await at(id)).toBe(start + 1)
+  const image = await t.query(api.store.branch_read, { key: KEY, branch: id, op: 'app_image', args: {} }) as { revision: number }
+  expect(image.revision).toBe(start + 1)
+  const values = await t.query(api.store.branch_read, { key: KEY, branch: id, op: 'setting_values', args: { capsule: 'rooms.main', person: 'owner' } }) as { setting: string; body: string }[]
+  expect(values.filter(v => v.setting === 'layout.width').map(v => JSON.parse(v.body).value)).toEqual([1111])
+  const diff = await t.query(api.store.branch_diff, { key: KEY, branch: id, locale: 'en-GB', person: 'owner' }) as { values: { capsule: string; setting: string; change: string; value: unknown }[] }
+  expect(diff.values.map(v => [v.capsule, v.setting, v.change, v.value])).toEqual([['rooms.main', 'layout.width', 'changed', 1111]])
+  // Another branch, discarded: gone, and the shared world untouched.
+  const other = await open('agent', 'claude')
+  const second = await edit(other, 1333)
+  await roundTrip(t, 'branch_apply', { branch: other, name: second.id, change_set: JSON.stringify(second) })
+  await roundTrip(t, 'discard_branch', { branch: other, profile: 'owner' })
+  expect(await t.query(api.store.read_branch_revision, { key: KEY, branch: other })).toBeNull()
+  expect(await revision(t)).toBe(start)
+  // Promoted by a person: the change is a revision of the shared world, the agent's in History, and the branch is gone.
+  await expect(t.mutation(api.store.promote_branch, { key: KEY, branch: id, profile: 'owner', changes: 1 })).resolves.toEqual([start + 1])
+  expect(await revision(t)).toBe(start + 1)
+  const history = await t.query(api.store.history, { key: KEY, limit: 1, person: 'owner' }) as { revision: number; made_by: { kind: string; id: string } }[]
+  expect(history.map(h => [h.revision, h.made_by])).toEqual([[start + 1, { kind: 'agent', id: 'claude' }]])
+  expect(await t.query(api.store.branches, { key: KEY })).toEqual([])
+  // A branch that changes what the shared world changed since it began is refused, naming the capsule, and keeps nothing.
+  const third = await open('agent', 'claude')
+  const late = await edit(third, 1444)
+  await roundTrip(t, 'branch_apply', { branch: third, name: late.id, change_set: JSON.stringify(late) })
+  const mine = await widthChange(t, 'owner', 1555)
+  await roundTrip(t, 'apply_change_set', { name: mine.id, change_set: JSON.stringify(mine) })
+  const held = await rowsOf(t)
+  await expect(t.mutation(api.store.promote_branch, { key: KEY, branch: third, profile: 'owner', changes: 1 }))
+    .rejects.toThrow(/R_BRANCH_CONFLICT.*rooms\.main's layout\.width changed in the shared world at revision/)
+  expect(await rowsOf(t)).toEqual(held)
+  // Only a person promotes; the access key guards every branch call.
+  await expect(t.mutation(api.store.branch_open, { profile: 'claude', maker: 'agent' })).rejects.toThrow(/access key/)
+  await expect(t.query(api.store.read_branch_revision, { branch: third })).rejects.toThrow(/access key/)
 })

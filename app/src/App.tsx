@@ -40,6 +40,7 @@ import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { boundProgram, contentValues, readsPorts } from './content'
 import { fittedImage, storedValues, withStoredValues, type StoredValue, type StoredValueError } from './store'
 import { RedrawContext, useRedraw, withBanner } from './redraw'
+import { BranchContext, branchLabel, type BranchView } from './branches'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
@@ -1212,7 +1213,24 @@ function useLongPressMenu(id: string, capsule: Parameters<typeof setting>[0]): H
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0028 ARC-0015 IMP-0014 TST-0012
 const defaultImage = new URL('../cas-image.json', import.meta.url).href
 export function App() {
-  const query = useMemo(() => new URLSearchParams(window.location.search), [])
+  const given = useMemo(() => new URLSearchParams(window.location.search), [])
+  // REQ-0015: the branch of the world the app is drawn on (&branch=, none for the shared world). Showing another reads the
+  // store again at that address, drawing what is on screen until it arrives, and puts it in the page's address.
+  const [branch, setBranch] = useState(() => given.get('branch'))
+  const query = useMemo(() => {
+    const at = new URLSearchParams(given)
+    if (branch === null) at.delete('branch')
+    else at.set('branch', branch)
+    return at
+  }, [given, branch])
+  const showBranch = useCallback((id?: number) => {
+    const next = id === undefined ? null : String(id)
+    setBranch(next)
+    const at = new URLSearchParams(window.location.search)
+    if (next === null) at.delete('branch')
+    else at.set('branch', next)
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${at.size ? `?${at}` : ''}${window.location.hash}`)
+  }, [])
   // compiled is the image as the store emitted it, which the runtime opens; image has the stored values in its layers.
   const [loaded, setLoaded] = useState<{ image?: AppImage; compiled?: AppImage; errors?: StoredValueError[]; store?: FoldStore; error?: string }>({})
   // With ?store=, the image, its stored values and the profile's person state come from the store and follow its
@@ -1220,6 +1238,9 @@ export function App() {
   // its error in place of the frame, and the static image is never drawn instead.
   const live = useLiveStore(query)
   const view = live.active ? { ...live.view, error: live.error } : loaded
+  const shownBranch = live.active && branch !== null && /^[1-9][0-9]*$/.test(branch) ? Number(branch) : undefined
+  const branches = useMemo((): BranchView | undefined => live.active ? { shown: shownBranch, show: showBranch, list: live.branches } : undefined,
+    [live.active, shownBranch, showBranch, live.branches])
   const locale = query.get('locale') ?? 'en-GB'
   // Goal 24d: while a History entry's redraw shows, the app draws the image and values as of its revision in place of now,
   // read-only (src/redraw.tsx); live updates keep reaching now, drawn again on Back.
@@ -1270,20 +1291,29 @@ export function App() {
     void load()
     return () => controller.abort()
   }, [query, live.active])
-  if (view.error) return <p role="alert">{view.error}</p>
+  // A branch that can't be read (gone, say) still offers the way back to the shared world.
+  if (view.error) return <p role="alert">{view.error}{shownBranch !== undefined && <> <button type="button" className="reset-link"
+    onClick={() => showBranch(undefined)}>{said('cas.branch.back')}</button></>}</p>
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
   if (!installed.current) return null
   // The app root draws the store's notes in its own flow (ticket 2645), so they lie over no bar or capsule.
   // A newer type version waits for a restart (goal 20): the app keeps drawing what it started on.
   const waiting = live.waiting?.map(({ type, version }) => said('cas.live.waiting.type', { type, version })).join(', ')
-  const notices = live.problem || live.offline || waiting ? <>
+  // REQ-0015: drawn on a branch, the app says so above everything, with the way back; one promoted or discarded says it is gone.
+  const held = shownBranch === undefined ? undefined : live.branches?.find(b => b.id === shownBranch)
+  const onBranch = shownBranch !== undefined && <p role="status" className="live-status branch-status">
+    <span>{held ? said('cas.branch.banner', { branch: branchLabel(held) }) : live.branches ? said('cas.branch.gone', { id: shownBranch })
+      : said('cas.branch.banner', { branch: shownBranch })}</span>
+    <button type="button" className="history-undo" onClick={() => showBranch(undefined)}>{said('cas.branch.back')}</button></p>
+  const notices = live.problem || live.offline || waiting || onBranch ? <>
+    {onBranch}
     {live.problem && <p role="alert" className="capsule-error live-problem">{live.problem}</p>}
     {live.offline && <p role="status" className="live-status">{said('cas.live.offline')}</p>}
     {waiting && <p role="status" className="live-status live-waiting">{said(live.waiting!.length > 1 ? 'cas.live.waiting.many' : 'cas.live.waiting.one', { types: waiting })}</p>}
   </> : undefined
-  return shown.image ? <RedrawContext.Provider value={redraw}>
+  return shown.image ? <RedrawContext.Provider value={redraw}><BranchContext.Provider value={branches}>
     <ImageView image={shown.image} locale={locale} barRuntime={barRuntime} storedErrors={shown.errors} store={view.store}
       compiled={shown.compiled} notices={then ? undefined : notices} storeState={live.active ? storeState : undefined}
       appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
-  </RedrawContext.Provider> : null
+  </BranchContext.Provider></RedrawContext.Provider> : null
 }

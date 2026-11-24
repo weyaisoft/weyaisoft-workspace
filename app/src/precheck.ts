@@ -60,7 +60,8 @@ function serial<T>(work: () => Promise<T>): Promise<T> {
   queue = next.catch(() => undefined)
   return next
 }
-const keyOf = (address: StoreAddress) => JSON.stringify([address.store, address.db, address.profile])
+// A branch's world (REQ-0015) is held apart from the shared world's, whose revisions its own may equal.
+const keyOf = (address: StoreAddress) => JSON.stringify([address.store, address.db, address.profile, address.branch ?? null])
 function base(text: string): { base?: number; checkOnly: boolean } {
   try {
     const change = JSON.parse(text) as { base_world_revision?: unknown; check_only?: unknown }

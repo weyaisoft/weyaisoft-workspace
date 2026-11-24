@@ -14,11 +14,14 @@ type Row = Record<string, unknown>
 
 // A store table by the name the module uses (snapshot.rs TABLES).
 export type Table = 'world' | 'documents' | 'capsules' | 'text' | 'settings' | 'states' | 'lasting' | 'checkpoint' | 'image' |
-  'notification' | 'log' | 'live' | 'requests' | 'audit' | 'audit_state' | 'counters'
+  'notification' | 'log' | 'live' | 'requests' | 'audit' | 'audit_state' | 'counters' | 'branches'
 
 // The tables of the world a write checks against, which a session rebuilt from rows needs.
 const WORLD: Table[] = ['world', 'documents', 'capsules', 'text', 'settings', 'states', 'lasting', 'checkpoint', 'notification']
 const ROWS: Table[] = ['world', 'documents', 'capsules', 'text', 'settings']
+// REQ-0015: a branch's world is the shared world with its change sets replayed on a copy, checked against the log for
+// conflicts (crates/capsule-store/src/branch.rs branch_world).
+const BRANCH: Table[] = [...WORLD, 'log', 'branches']
 // What each store call reads (snapshot.rs call). A call that reaches for another table stops (snapshot.rs Snapshot::need).
 export const NEEDS: Record<string, Table[]> = {
   apply_change_set: WORLD,
@@ -46,6 +49,16 @@ export const NEEDS: Record<string, Table[]> = {
   effect_requests: ['requests'],
   effect_request: ['requests'],
   client_world: [...ROWS, 'states', 'lasting'],
+  branch_open: ['world', 'branches', 'counters'],
+  branch_apply: BRANCH,
+  branch_undo: BRANCH,
+  promote_branch: BRANCH,
+  discard_branch: ['branches'],
+  branches: ['branches'],
+  read_branch_revision: ['world', 'branches'],
+  branch_read: BRANCH,
+  // The image marks the confidential settings, whose values a diff never gives.
+  branch_diff: [...BRANCH, 'image'],
   // Row reads (store.ts).
   app_image: ['image'],
   read_world_revision: ['notification'],
@@ -71,11 +84,12 @@ const SPEC: Record<Exclude<Table, 'counters'>, { table: TableNames; key: string;
   requests: { table: 'effect_request', key: 'id', big: [] },
   audit: { table: 'store_audit', key: 'singleton', big: ['refusals'] },
   audit_state: { table: 'audit_state', key: 'singleton', big: ['bytes'] },
+  branches: { table: 'branch', key: 'id', big: ['changes'] },
 }
 const SINGLETONS = new Set<Table>(['world', 'checkpoint', 'image', 'notification', 'audit', 'audit_state'])
 const INDEX: Partial<Record<TableNames, string>> = {
   document: 'by_ordinal', capsule: 'by_key', text_entry: 'by_key', setting_value: 'by_key', stored_person_state: 'by_key',
-  stored_lasting: 'by_key', change_set_log: 'by_revision', live_history: 'by_seq', effect_request: 'by_key',
+  stored_lasting: 'by_key', change_set_log: 'by_revision', live_history: 'by_seq', effect_request: 'by_key', branch: 'by_key',
 }
 
 // Text up to this many UTF-8 bytes stays in its row; longer text goes to chunk rows of at most CHUNK UTF-16 units (at
@@ -120,9 +134,9 @@ async function single(db: Reader, table: Table): Promise<Row | null> {
   return doc ? plain(db, table, doc) : null
 }
 
-export async function counters(db: Reader): Promise<{ live_seq: number; request_seq: number }> {
+export async function counters(db: Reader): Promise<{ live_seq: number; request_seq: number; branch_seq: number }> {
   const row = await db.query('counters').first()
-  return row ? { live_seq: row.live_seq, request_seq: row.request_seq } : { live_seq: 0, request_seq: 0 }
+  return row ? { live_seq: row.live_seq, request_seq: row.request_seq, branch_seq: row.branch_seq ?? 0 } : { live_seq: 0, request_seq: 0, branch_seq: 0 }
 }
 
 // The rows a call needs, keyed as the module takes them. `profile` narrows live and requests to that profile's rows,
@@ -143,7 +157,7 @@ export async function readTables(db: Reader, op: string, profile?: string, reque
   // A store from before the revision notice recovers its image revision from the image (lib.rs apply_cached); the
   // notice is written with the world's first image, so only a store whose notice is gone reads the image here.
   if ((op === 'apply_change_set' || op === 'apply_command' || op === 'undo_change_set' || op === 'rollback_capsules'
-    || op === 'adopt_shipped_core') && tables.notification === null) tables.image = await single(db, 'image')
+    || op === 'adopt_shipped_core' || op === 'promote_branch') && tables.notification === null) tables.image = await single(db, 'image')
   return tables
 }
 
@@ -237,7 +251,7 @@ export async function schedule(db: Writer, scheduler: Scheduler, kind: Kind, run
   if (jobs.length === 0) await scheduler.runAfter(0, internal.store.run_jobs, {})
 }
 
-async function setCounters(db: Writer, patch: Partial<{ live_seq: number; request_seq: number }>) {
+async function setCounters(db: Writer, patch: Partial<{ live_seq: number; request_seq: number; branch_seq: number }>) {
   const row = await db.query('counters').first()
   if (row) await db.patch(row._id, patch)
   else await db.insert('counters', { live_seq: 0, request_seq: 0, ...patch })
@@ -299,6 +313,17 @@ export async function applyWrites(db: Writer, scheduler: Scheduler, writes: Row[
       const rows = write.add_requests as Row[]
       for (const row of rows) await insertNew(db, 'requests', row)
       if (rows.length) await setCounters(db, { request_seq: Math.max(...rows.map(r => r.id as number)) })
+    } else if ('put_branch' in write) {
+      // REQ-0015: a branch kept, new (its id the counter's next) or replaced.
+      const row = write.put_branch as Row
+      if (write.new) { await insertNew(db, 'branches', row); await setCounters(db, { branch_seq: row.id as number }) }
+      else {
+        if (!await find(db, 'branches', row.id)) throw new Error(`Branch ${row.id} is not kept`)
+        await replace(db, 'branches', row)
+      }
+    } else if ('drop_branch' in write) {
+      if (!await find(db, 'branches', write.drop_branch)) throw new Error(`Branch ${write.drop_branch} is not kept`)
+      await deleteKey(db, 'branches', write.drop_branch)
     } else if ('settle' in write) {
       const row = write.settle as Row
       if (!await find(db, 'requests', row.id)) throw new Error(`Effect request ${row.id} is not kept`)

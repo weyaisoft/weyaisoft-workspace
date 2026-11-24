@@ -4,6 +4,7 @@
 // trace: REQ-0031 IMP-0016
 // trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 // trace: REQ-0038
+// trace: REQ-0015
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -18,7 +19,9 @@ import { makeFunctionReference } from 'convex/server'
 import { ConvexError } from 'convex/values'
 import { failure, said } from './words'
 
-export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
+// branch (REQ-0015): the app is drawn on that branch of the world, and the person works on it: every read of the world is
+// the branch's and every change set is saved on it (onBranch), never in the shared world.
+export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch'; branch?: number }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
 export interface StoredValue {
   schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
@@ -42,7 +45,8 @@ const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
 // ?store=<url>&db=<database>&profile=<id>. No store parameter means the static image; a store that isn't loopback
 // http(s), or a store without its db and profile, is refused before any request. &fault=layout-switch (goal 10,
 // REQ-0038) makes every layout switch fail part way, so a person can watch the store refuse it whole and the shell keep
-// its layout (src/layouts.tsx); any other fault is refused.
+// its layout (src/layouts.tsx); any other fault is refused. &branch=<id> (REQ-0015) draws that branch of the world; it is
+// a whole number from 1.
 export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   if (!query.has('store')) return undefined
   let url: URL
@@ -55,13 +59,47 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   const fault = query.get('fault')
   if (fault !== null && fault !== 'layout-switch')
     throw failure('cas.store.address.fault', { fault: JSON.stringify(fault) })
-  return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile, ...(fault ? { fault } : {}) }
+  const branch = query.get('branch')
+  if (branch !== null && !/^[1-9][0-9]{0,14}$/.test(branch)) throw failure('cas.store.address.branch', { branch: JSON.stringify(branch) })
+  return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile, ...(fault ? { fault } : {}), ...(branch ? { branch: Number(branch) } : {}) }
 }
 
 type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 // The store's entry points (app/convex/store.ts) that write: Convex mutations. Every other one is a query.
 const WRITES = new Set(['apply_change_set', 'apply_command', 'undo_change_set', 'rollback_capsules', 'record_live_state', 'settle_request',
-  'request_effects'])
+  'request_effects', 'branch_open', 'branch_apply', 'branch_undo', 'promote_branch', 'discard_branch'])
+// REQ-0015: the shared world's reads a branch answers as the world it has (crates/capsule-store/src/branch.rs BRANCH_READS).
+// The person's own working state (folds, lasting values: BRN-0135, not what a change makes) stays the shared world's on a
+// branch too, read there and saved there (personalOnly), so a person looking at someone else's branch still folds.
+const BRANCH_READS = new Set(['app_image', 'setting_values', 'client_world', 'history'])
+// Whether a change set holds only the person's own working state: person state and lasting values, nothing of the world.
+function personalOnly(text: string): boolean {
+  let change: unknown
+  try { change = JSON.parse(text) } catch { return false }
+  if (!object(change)) return false
+  const empty = (field: string) => change[field] === undefined || (Array.isArray(change[field]) && change[field].length === 0)
+  const words = change.text === undefined || (object(change.text) && Object.values(change.text).every(keys => object(keys) && Object.keys(keys).length === 0))
+  return ['put', 'delete', 'set', 'reset', 'themes', 'catalogues', 'types'].every(empty) && words
+    && ['state', 'state_reset', 'lasting', 'lasting_reset'].some(field => !empty(field))
+}
+// A call at an address on a branch, as the store makes it there: the world's reads are the branch's, its notice is the
+// branch's, a change set is saved on the branch and an undo undoes a change on it. A command that asks for effects and a
+// rollback aren't made on a branch; the rest (effect requests, live state, as-of reads, person state) are the store's own.
+function onBranch(address: StoreAddress, name: string, args: Record<string, unknown>): [string, Record<string, unknown>] {
+  const branch = address.branch
+  if (branch === undefined) return [name, args]
+  if (BRANCH_READS.has(name)) return ['branch_read', { branch, op: name, args }]
+  switch (name) {
+    case 'read_world_revision': return ['read_branch_revision', { branch }]
+    case 'apply_command':
+      if (args.requests !== '[]') throw failure('cas.branch.no_requests')
+      return ['branch_apply', { branch, name: args.name, change_set: args.change_set }]
+    case 'apply_change_set': return ['branch_apply', { branch, name: args.name, change_set: args.change_set }]
+    case 'undo_change_set': return ['branch_undo', { branch, revision: args.revision, profile: args.profile, ...args.maker ? { maker: args.maker } : {} }]
+    case 'rollback_capsules': case 'rollback_plan': throw failure('cas.branch.not_here')
+    default: return [name, args]
+  }
+}
 // Goal 28e: the entry points that keep and read file content in Convex file storage are actions.
 const ACTIONS = new Set(['put_file', 'read_file'])
 // The store's refusal of a call, with its reason: a compiler report's JSON for a refused change set, or the store's words.
@@ -76,10 +114,17 @@ export class StoreRefused extends Error {
 // record) outlive it.
 // A change set is checked first against the world the app holds (goal 26b, src/precheck.ts): one the compiler refuses
 // is refused here, with its codes, and not sent; once the store saves one, the held world takes it too.
-async function call(address: StoreAddress, name: string, args: Record<string, unknown>, fetcher: Fetcher, keepalive = false): Promise<unknown> {
+async function call(address: StoreAddress, asked: string, given: Record<string, unknown>, fetcher: Fetcher, keepalive = false): Promise<unknown> {
   // apply_command (goal 25c) carries its change set as apply_change_set does.
-  const change = (name === 'apply_change_set' || name === 'apply_command') && typeof args.name === 'string' && typeof args.change_set === 'string'
-    ? [args.name, args.change_set] as const : undefined
+  const change = (asked === 'apply_change_set' || asked === 'apply_command') && typeof given.name === 'string' && typeof given.change_set === 'string'
+    ? [given.name, given.change_set] as const : undefined
+  let [name, args] = onBranch(address, asked, given)
+  // The person's own working state, made on a branch's view, is saved in the shared world, at its revision.
+  if (address.branch !== undefined && asked === 'apply_change_set' && change && personalOnly(change[1])) {
+    const { branch: _, ...plain } = address
+    const at = worldRevisionRow(await call(plain, 'read_world_revision', {}, fetcher), said('cas.store.world_revision_row')).world
+    ;[name, args] = [asked, { ...given, change_set: JSON.stringify({ ...JSON.parse(change[1]), base_world_revision: at }) }]
+  }
   if (change) {
     const refused = await precheck(address, ...change)
     // The report goes with it, so a caller can say where each refusal is (src/script-text.ts names the line).
@@ -328,6 +373,64 @@ export async function undoChangeSet(address: StoreAddress, revision: number, fet
   Promise<void> {
   if (!unsigned(revision, 1)) throw failure('cas.store.revision.one')
   await post(address, 'undo_change_set', { revision, profile: address.profile }, fetcher)
+}
+
+// REQ-0015: branches of the world. A branch holds change sets apart from the shared world (crates/capsule-store/src/
+// branch.rs); these calls are the shared world's, whatever branch the app is drawn on.
+export interface BranchSummary { id: number; made_by: { kind: string; id: string }; base: number; made_ms: number; changes: number; edited_ms: number }
+const shared = (address: StoreAddress): StoreAddress => { const { branch: _, ...rest } = address; return rest }
+// The store's branches read, each checked; anything malformed is refused.
+export function branchRows(value: unknown): BranchSummary[] {
+  if (!Array.isArray(value)) throw failure('cas.store.reply.list', { name: 'branches' })
+  return value.map(row => {
+    const made = object(row) ? row.made_by : undefined
+    if (!object(row) || !unsigned(row.id, 1) || !object(made) || !text(made.kind) || !text(made.id) || !unsigned(row.base) || !unsigned(row.made_ms)
+      || !unsigned(row.changes) || !unsigned(row.edited_ms)) throw failure('cas.store.branch_row')
+    return { id: row.id, made_by: { kind: made.kind, id: made.id }, base: row.base, made_ms: row.made_ms, changes: row.changes, edited_ms: row.edited_ms }
+  })
+}
+export async function loadBranches(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<BranchSummary[]> {
+  return branchRows(await call(shared(address), 'branches', {}, fetcher))
+}
+// What a branch changes, as the store's branch_diff gives it: the capsules it makes, changes (the fields that differ) or
+// deletes, the stored values it sets, changes or removes that the profile may read (a secret's value never), and the text
+// it adds or changes, and the themes it adds or changes; or why it can't be promoted as it stands (refused, the store's report), with nothing else.
+export interface BranchDiff {
+  // branch.changes: how many change sets the branch held when this diff was made, which a promote of it names.
+  branch: { changes: number }; revision: number | null; refused: string | null
+  capsules: { id: string; title: string | null; change: 'made' | 'changed' | 'deleted'; fields: string[] }[]
+  values: { capsule: string; title: string | null; setting: string; scope: string; change: 'set' | 'changed' | 'removed'; value: unknown; secret: boolean }[]
+  // The themes it adds or changes, titled by their labels (none from a store from before themes were listed).
+  themes?: { id: string; title: string | null; change: 'added' | 'changed' }[]
+  text: { locale: string; key: string; change: 'added' | 'changed'; value: string | null }[]
+}
+export async function loadBranchDiff(address: StoreAddress, branch: number, locale: string, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<BranchDiff> {
+  const reply = await call(shared(address), 'branch_diff', { branch, locale, person: address.profile }, fetcher)
+  if (!object(reply) || !object(reply.branch) || !unsigned(reply.branch.changes) || !Array.isArray(reply.capsules) || !Array.isArray(reply.values) || !Array.isArray(reply.text)
+    || !(reply.refused === null || text(reply.refused)) || !(reply.revision === null || unsigned(reply.revision))) throw failure('cas.store.branch_diff')
+  return reply as unknown as BranchDiff
+}
+// A refusal's words: each refusal of a report, or the text itself when it isn't one.
+export const refusalWords = (reason: string) => refusalMessages(reason).join('; ') || reason
+// Opens a branch of the profile's own at the shared world's revision now; gives its id.
+export async function openBranch(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<number> {
+  const id = await call(shared(address), 'branch_open', { profile: address.profile }, fetcher)
+  if (!unsigned(id, 1)) throw failure('cas.store.branch_row')
+  return id
+}
+// Promotes a branch into the shared world, by the profile: each of its changes a revision of the shared world, in
+// History; gives those revisions. `changes` is how many the diff shown to the person held (BranchDiff.branch.changes): a
+// branch with more saved on it since, a conflict or a change that no longer fits rejects with the store's reasons, and
+// nothing is written.
+export async function promoteBranch(address: StoreAddress, branch: number, changes: number, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<number[]> {
+  const made = await call(shared(address), 'promote_branch', { branch, profile: address.profile, changes }, fetcher)
+  if (!Array.isArray(made) || !made.every(r => unsigned(r, 1))) throw failure('cas.store.branch_row')
+  return made as number[]
+}
+// Discards a branch: it is dropped, and the shared world is untouched.
+export async function discardBranch(address: StoreAddress, branch: number, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  await post(shared(address), 'discard_branch', { branch, profile: address.profile }, fetcher)
 }
 
 // A stored value the store's as-of read can't give (goal 7), with the store's reason: one from before its log began, or

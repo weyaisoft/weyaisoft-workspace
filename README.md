@@ -251,6 +251,10 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   the person using CAS can undo any of them: each agent change's row has Undo, which goes through the same
   `undo_change_set` with the same checks (a later change to what it changed is refused, naming the revision to undo
   first) and is listed as the person's own change.
+- The tool changes the shared world, as it always has, unless `CAS_AGENT_BRANCH=1` is in its `env`: then it works on a
+  branch of the world of its own (REQ-0015, `branch.ts`), opened at its first change: its reads are the branch's, its
+  changes are saved on it, its screenshots show the app drawn on it, and the person promotes or discards it in CAS's
+  History (below).
 - The tool changes the blank world and nothing else unless told otherwise: `CAS_WORLD` (in `.mcp.json`'s `env`) names
   the world, `blank` by default or `cas` for CAS's own. It finds that world's store, started by `scripts/cas.py` or
   `scripts/dev_store.py` from this checkout, by the world its record says it holds; `CAS_DATA_DIR` names one data folder,
@@ -298,6 +302,14 @@ conversation is kept for the session (a reload starts it again). The model calls
 for this session approves that loop's calls to that address with that secret until the notice it leaves is dismissed
 or the page reloads; the local handler records the grant, its revocation and each call made under it, and every other
 outside call still asks each time ([capsuleer-schemas README](capsuleer-schemas/README.md#the-agent-harness-req-0014-core-38)).
+
+The agent inside CAS works on a branch of the world of its own (REQ-0015): what it builds from the chat is saved on its
+branch, opened at its first change, and the shared world stays as it was. History, which the chat holds, lists each
+open branch at its top with what it changes (capsules made, changed and deleted, values and words), and Show draws the
+whole app on it as it would look, where the person can also work on it (New branch opens one of their own). Promote
+applies it to the shared world, each change a revision in History, still undoable there; Discard drops it. A branch the
+shared world has moved under is checked again, and one that changes what the shared world changed since it began can't
+be promoted: it says so, naming the capsules ([capsule store README](crates/capsule-store/README.md#branches-of-the-world-req-0015)).
 
 `app/convex/agent-tool.test.ts` and `app/convex/agent-logic.test.ts` run the change and logic tools, as tool scripts in
 the runtime, against the real store module on the blank world with `packages/agent/` taken in; `agent-tool.test.ts` also

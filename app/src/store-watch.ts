@@ -16,16 +16,25 @@ export interface WatchHandlers {
   row(row: RevisionRow): void
   // The connection failed or dropped, or the subscription failed: the watcher stops; the caller decides when to watch again.
   lost(): void
+  // REQ-0015: the open branches, as the store's branches gives them, sent once subscribed and on every change.
+  branches?(rows: unknown): void
 }
 
 export const REVISION_QUERY = 'store:read_world_revision'
+// REQ-0015: a branch's notice, the same numbers for the world as the branch has it, read with the store's access key; null
+// once the branch is promoted or discarded.
+export const BRANCH_REVISION_QUERY = 'store:read_branch_revision'
+// The open branches, re-sent whenever one opens, changes or closes (src/branches.tsx lists them in History).
+export const BRANCHES_QUERY = 'store:branches'
 
 // The watch the app opens. Unit tests mock this module; the screen-timing page (screen-harness.tsx), built with the app
 // for a real browser, puts its fake connection here instead.
 export const connection = { watch: convexWatch }
-export function watchRevision(store: string, handlers: WatchHandlers): Watcher { return connection.watch(store, handlers) }
+// branch (REQ-0015): follow that branch's notice in place of the shared world's.
+export function watchRevision(store: string, handlers: WatchHandlers, branch?: number): Watcher { return connection.watch(store, handlers, branch) }
+const storeKey = () => import.meta.env.VITE_CAS_STORE_KEY as string | undefined
 
-function convexWatch(store: string, handlers: WatchHandlers): Watcher {
+function convexWatch(store: string, handlers: WatchHandlers, branch?: number): Watcher {
   const client = new ConvexClient(store, { skipConvexDeploymentUrlCheck: true, unsavedChangesWarning: false, logger: false })
   let closed = false, up = false, unwatch = () => {}, unsubscribe = () => {}
   const stop = () => { if (!closed) { closed = true; unwatch(); unsubscribe(); void client.close() } }
@@ -36,12 +45,21 @@ function convexWatch(store: string, handlers: WatchHandlers): Watcher {
     // A drop, or a first connection that keeps failing, is the caller's to retry.
     else if (!state.isWebSocketConnected && (up || state.connectionRetries > 0)) lose()
   })
-  unsubscribe = client.onUpdate(makeFunctionReference<'query'>(REVISION_QUERY), {}, (row: unknown) => {
+  const key = storeKey()
+  const [query, args] = branch === undefined ? [REVISION_QUERY, {}] : [BRANCH_REVISION_QUERY, { branch, ...key ? { key } : {} }]
+  unsubscribe = client.onUpdate(makeFunctionReference<'query'>(query), args, (row: unknown) => {
     if (closed || row === null || typeof row !== 'object') return
     const { world_revision, image_revision } = row as RevisionRow
     if (Number.isSafeInteger(world_revision) && (image_revision === null || Number.isSafeInteger(image_revision)))
       handlers.row({ world_revision, image_revision })
   }, () => lose()).unsubscribe
+  // The open branches, on the same connection, with the store's access key; a store from before branches answers none.
+  if (handlers.branches) {
+    const revision = unsubscribe
+    const listed = client.onUpdate(makeFunctionReference<'query'>(BRANCHES_QUERY), key ? { key } : {},
+      (rows: unknown) => { if (!closed) handlers.branches!(rows) }, () => undefined).unsubscribe
+    unsubscribe = () => { revision(); listed() }
+  }
   if (closed) { unwatch(); unsubscribe() }
   return { close: stop }
 }

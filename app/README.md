@@ -121,7 +121,13 @@ overrides into each open layer. A stored value that doesn't fit its setting's va
 an error on its capsule. That error shows even on a closed or hidden bar, and on the app root, naming the capsule,
 when the capsule isn't drawn. The runtime opens the image as the store emitted it; the stored values are for drawing.
 A store that can't be reached, has no image yet or replies with anything malformed shows its error in place of the
-frame; the static image is never drawn instead. The profile's person state is read there too, and its folds are
+frame; the static image is never drawn instead.
+`&branch=<id>` (REQ-0015) draws that branch of the world instead of the shared world, and the person works on it: every
+read of the world is the branch's (`branch_read`), its notice is followed live (`read_branch_revision`), and every
+change set the app saves goes on the branch (`branch_apply`), never the shared world; a command that asks for effects
+and a rollback aren't made there. A note above the app says which branch is drawn, with Back to the shared world.
+History's Branches section (`src/branches.tsx`) lists the open branches live, each with what it changes, Show (which
+draws the app on it), Promote, Discard and New branch; `src/branches.test.tsx` checks the routing and the section. The profile's person state is read there too, and its folds are
 saved there (Fold, below); a malformed `person_state` reply, or a row for another profile, is refused the same way.
 Replies are Convex's: a value is the Rust struct as named JSON fields, with null for an absent one, and a function
 the store refused answers HTTP 560 with the store's reason as the error's data (a compiler report's JSON for a

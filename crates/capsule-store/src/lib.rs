@@ -12,6 +12,8 @@ pub mod embedded { include!(concat!(env!("OUT_DIR"), "/embedded.rs")); }
 mod abi;
 pub mod snapshot;
 pub mod native;
+pub mod branch;
+pub use branch::*;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Document {
@@ -355,6 +357,14 @@ pub trait Backend {
     /// Adds effect requests a run asked for (goal 28e), each given the store's next id, in one transaction. Returns the
     /// ids given, in order.
     fn add_requests(&mut self, rows: Vec<EffectRequest>) -> Result<Vec<u64>, String>;
+    /// Every open branch of the world (REQ-0015), in id order.
+    fn branches(&self) -> Vec<Branch>;
+    /// The last branch id given, as the module's auto_inc gives them.
+    fn branch_seq(&self) -> u64;
+    /// Keeps a branch: a new one (its id the next after branch_seq, which moves on to it) or a replacement by id.
+    fn put_branch(&mut self, row: Branch) -> Result<(), String>;
+    /// Drops the branch with this id.
+    fn drop_branch(&mut self, id: u64) -> Result<(), String>;
 }
 /// Timers are observational. A refusal never records anything in a database table.
 pub trait Meter { fn start(&mut self, phase: &'static str); fn end(&mut self); }

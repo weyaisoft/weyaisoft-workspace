@@ -76,6 +76,19 @@
         "packages/agent/agent.claude.loop.effort.json",
         "capsuleer-schemas/catalogue/core.json"
       ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "REQ-0015, agent-made choices (not the owner's): a branch is a row in the store (id, maker, base revision, its change sets) and its world is never stored; every read replays its change sets, each rebased, on a copy of the shared world through apply_change_set. Conflicts are the capsules, setting addresses and text keys touched in the shared log after the branch's base and also by the branch. Only a person promotes (a dry run on a copy, then each change set through apply_change_set, each its own undoable revision); only the maker changes a branch, and a person may discard an agent's. On a branch's view the person's own working state (folds, lasting values) is saved in the shared world, and a command asking for effects or a rollback is refused. The in-world agent works on its own branch; the MCP tool stays on the shared world unless CAS_AGENT_BRANCH=1.",
+      "why": "The brief: build on change sets, history, as-of reads and compiler checks with no second copy of the world's data model, and only promote writes the shared world. Folds made while looking at someone else's branch would otherwise be refused, as only the maker changes a branch",
+      "files": [
+        "crates/capsule-store/src/branch.rs",
+        "app/convex/tables.ts",
+        "app/src/store.ts",
+        "app/src/branches.tsx",
+        "scripts/agent-tool/branch.ts",
+        "app/src/agent-effects.ts"
+      ]
     }
   ]
 }
