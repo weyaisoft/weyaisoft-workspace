@@ -112,7 +112,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   2026-11-23 (owner approved) an extension can also add CLI commands (`commands`: word -> function in its code's
   `commands`, called with the arguments and `{ project, root, config, print }`), and answer questions by name
   (`answers`: its own, which other parts ask with `askExtensions`, or the core's `CORE_QUESTIONS`; the reading pass asks
-  `reading.filed` with the items it just filed, and keeps each answer's "may be the same as" as `related` on the item).
+  `reading.filed` with the items it just filed, and keeps each answer's "may be the same as" as `related` on the item;
+  the on-stop check asks `stopcheck.delegated` with `{ session, folder, transcript_path }`, and each answer lists the
+  sub-agents and delegates still running as `{ id, what, brief, files? }`, which **guards** gives, below).
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
     command in command position that runs tests, lints, builds or a project's checks (`gh pr checks`, a validate
     script, `sieve check`; quoted text and heredoc bodies taken out first; a runner asked for `--help` runs nothing) is
@@ -171,7 +173,14 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     fenced block, before the stop too), the same call goes through once, while that read-back is open. A call let
     through that fails (PostToolUseFailure) gives the yes back, so exactly the same call goes through again; one that
     succeeds spends it. A stop says plainly why no earlier yes counts (none named the id or the exact command, or the
-    yes was used by a call that succeeded). Settings
+    yes was used by a call that succeeded). It answers the core's `stopcheck.delegated` (2026-11-24): the sub-agents
+    and delegates running now, as counted above, plus a background agent that had finished and was resumed by a
+    `SendMessage` and hasn't ended again, each with its description, its brief (a resumed one's adds the messages) and
+    the text of the `.md` or `.txt` files its brief names (a brief kept in a file). The on-stop check (`parts/stopcheck.ts`)
+    then says work the agent said it would do is "with a background agent still running", naming the agent, instead
+    of "left undone", when its id is in such an agent's description, brief or files, or two in three of its words are
+    (plain words, and how-words such as "test first" or "background agent", left out; of several, the one whose own
+    brief holds most). With guards off, nothing answers and every such item is reported as before. Settings
     `guards.force_push`, `history_rewrite`, `outside_writes`, `allowed_paths`, `delegates`, `delegate_limit` (3, the
     owner's rule), `detached`, `foreground`; a layer may also switch a rule off. Its rules carry no core `checks`, so `rulecheck`
     doesn't run its patterns again. Not caught: a relative path after a `cd` the guard can't resolve (a variable),
@@ -254,7 +263,9 @@ matching words or meaning. The core should record the link when the change is ma
    can see it. (Built 2026-11-21 as a record only: each commit and its items go into `.sieve/state/links.jsonl`; the
    brief for the work said not to rewrite the agent's command or install git hooks.) Since 2026-11-23 (owner: "there
    needs to be new rules and enforcement to prevent these failings", after most of a day's changes were found tied to
-   nothing), a commit's changes with no item take what the commit names (its command, or the agent's words before it):
+   nothing), a commit's changes with no item take what the commit names (its command, its message, or the agent's words
+   before it in the same turn: since 2026-11-24 a turn begins at the owner's message, the end of the last Stop, or a
+   background task's notice that started it, so words of an earlier turn name nothing; `transcript.ts` `turnText`):
    an approved item's number, or an open commitment's id, filed with `sieve commitment add` for a fault found along the
    way. Which of them take it (2026-11-24, the reference's L39, B56, B64): all, when the judge found the commit's work
    fits what it names; otherwise (no model answered, or no judge checks) by rule, and each tie says so: a step of the
@@ -265,13 +276,20 @@ matching words or meaning. The core should record the link when the change is ma
    back (ties.jsonl, "untied: the judge ..."; and SemAtlas's links), so the next commit naming the real reason ties
    them. A change made before the owner approved the item it takes is tied with a note saying so (Appendix B, timing).
    The core rule `reason_per_commit` stops a commit whose changes would stay without a reason (it reads the command,
-   a message file it is given with `-F` or `--file`, and the agent's words before it); `merge_when_clean`
+   a message file it is given with `-F` or `--file`, and the agent's words before it in this turn); what it names that
+   doesn't count is said, not dropped: an item number no open read-back approves, a commitment id that isn't open (in
+   the stop's reason, or, beside a reason that counts, as a warning); `merge_when_clean`
    stops `gh pr merge` until the pull request's records are clean; `done_means_checked` sends a turn whose texts say
    work is done (read by the claim reader) back (once) while the records of the agent's own work aren't clean (a
-   sub-agent's work is its own). It never sends back while the commit it asks for is held (a read-back waits), nor a
-   reply that is a read-back: then it reports to the owner. A change nothing could be the reason for (no confirmed
-   read-back, no open commitment) is said at the end of the turn, once, claim or not. The check itself is
-   `sieve check --records` (`parts/records.ts`).
+   sub-agent's work is its own). Only this turn's texts are read (from the owner's message, the end of the last Stop,
+   or a background task's notice that began the turn: found live 2026-11-24, when turns a background agent's notice
+   began were sent back over a sentence of the day before). It never sends back while the commit it asks for is held
+   (a read-back waits), nor a reply that is a read-back: then it reports to the owner. A change nothing could be the
+   reason for (no confirmed read-back, no open commitment) is said at the end of the turn, once, claim or not. The
+   check itself is `sieve check --records` (`parts/records.ts`). A committed change with no reason is listed under its
+   commit, with what the commit named, from all its records: "names item 2, but this change it carries isn't tied to
+   it" when what it named tied other changes (by the judge, or by rule), "named no approved item or open commitment"
+   only when it named none, and the note of what it named that didn't count (an item no open read-back approves).
    **The known-faults gate** (owner, 2026-11-23, the fix plan's read-back item 4; `src/faults.ts`, rule
    `known_faults`): a repo names the tests whose known-failure marks count in settings `known_faults.paths` (folders or
    files, relative to the project folder; this repo's layer names `packages/core/test/reference-faults`). A mark is a

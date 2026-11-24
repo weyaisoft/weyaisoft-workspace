@@ -54,7 +54,7 @@ import { checkoutFor, homeProject, projectHeads, type Checkout } from "../checko
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, pause, RETRY_MS, save, transient } from "../state.js";
-import { lastAgentText } from "../transcript.js";
+import { lastAgentText, turnText } from "../transcript.js";
 import { itemId } from "../ids.js";
 import { approvedList, changesFiles, isOpen, itemIds, itemNumbers, openItems, resolveItems, type NamedItem, type ReadbackState, type Resolved } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
@@ -163,7 +163,10 @@ export interface CommitLink {
    * rule), and when the change was made before the owner approved the item.
    */
   tied?: { change: string; readback_at: string; items: ItemRef[]; note?: string }[];
-  /** How what the commit named was read: an item number in several open read-backs, taken from the latest. */
+  /**
+   * How what the commit named was read: an item number in several open read-backs, taken from the latest; an item no
+   * open read-back approves (the records check says so for a change left with no reason).
+   */
   note?: string;
 }
 
@@ -967,7 +970,8 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
       : "No change inside what Sieve records (the project's folder, less paths git ignores); a write outside it isn't seen.";
     append(join(folder, "changes.jsonl"), line);
   }
-  const said = () => `${String(args.command ?? "")}\n${lastAgentText(String(input.transcript_path ?? ""))}`;
+  // The agent's words of this turn only (found live, 2026-11-24: a commit took c-05b5104c from the reply of the day before).
+  const said = () => `${String(args.command ?? "")}\n${turnText(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner"))}`;
   if (pending.heads) {
     // Every checkout whose HEAD moved while the call ran: its new commits are linked. In the checkout where the
     // command's own git commit runs, all of them (as before); in another (the command reached it through a variable,
@@ -1334,7 +1338,8 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
     const link: CommitLink = { at: now, session, commit, subject, files: committed, items, changes: picked.map((c) => c.id) };
     if (without) link.without_item = without;
     if (tied.length) link.tied = tied;
-    if (tied.length && named.note) link.note = named.note;
+    // Also when nothing was tied: the records check says what the commit named that didn't count.
+    if (named.note) link.note = named.note;
     append(join(root, "links.jsonl"), link);
     // SemAtlas's links for the changes just tied, by the code ids each change touched when it was made.
     if (tied.length && atlasOn(config)) {

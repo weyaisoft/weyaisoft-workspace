@@ -102,6 +102,53 @@ export function replyPieces(path: string, notOwner?: RegExp): { text: string; at
   return pieces;
 }
 
+/**
+ * Whether an entry starts a new turn of the agent's other than by the owner's message (ownerSpoke): Claude Code's summary
+ * of the Stop hooks (a system entry, subtype "stop_hook_summary", written once they have run, also when one sent the turn
+ * back), or a message of another origin that began a turn while the agent was idle (a user entry with origin.kind, such
+ * as "task-notification" for a background agent's or task's notice; one that comes while the agent works is an
+ * attachment absorbed into its turn instead). Both checked in this project's transcripts, 2026-11-24 (Claude Code
+ * 2.1.330). A sub-agent's own lines (isSidechain) mark nothing.
+ */
+function turnMark(entry: Entry & { subtype?: string }): boolean {
+  if (entry.isSidechain) return false;
+  if (entry.type === "system") return entry.subtype === "stop_hook_summary";
+  if (entry.type !== "user" || entry.isMeta || entry.isCompactSummary) return false;
+  const kind = entry.origin?.kind;
+  if (!kind || kind === "human") return false;
+  const content = entry.message?.content;
+  return typeof content === "string" ? !!content.trim() : Array.isArray(content) && content.some((p) => p?.type === "text" && !!p.text);
+}
+
+/**
+ * The agent's text of the current turn, piece by piece with when each was written: since the owner's last message, the
+ * end of the last Stop, or another origin's message that began the turn (turnMark). The reply since the owner's last
+ * message (replyPieces) reaches back over turns a background agent's notice began; their words were judged at their own
+ * Stop (found live, 2026-11-24: three Stops sent back over a sentence written the day before).
+ */
+export function turnReplyPieces(path: string, notOwner?: RegExp): { text: string; at: string }[] {
+  let pieces: { text: string; at: string }[] = [];
+  for (const line of tail(path)) {
+    if (!line.trim()) continue;
+    let entry: Entry & { subtype?: string };
+    try {
+      entry = JSON.parse(line) as Entry & { subtype?: string };
+    } catch {
+      continue;
+    }
+    if (ownerSpoke(entry, notOwner) || turnMark(entry)) pieces = [];
+    else if (entry.type === "assistant" && !entry.isSidechain && Array.isArray(entry.message?.content)) {
+      for (const part of entry.message.content) if (part?.type === "text" && part.text) pieces.push({ text: part.text, at: entry.timestamp ?? "" });
+    }
+  }
+  return pieces;
+}
+
+/** The agent's latest words in the current turn (turnReplyPieces), or "" when it has written none since the turn began. */
+export function turnText(path: string, notOwner?: RegExp): string {
+  return turnReplyPieces(path, notOwner).at(-1)?.text ?? "";
+}
+
 /** One entry of the agent's latest reply, in file order: a piece of its text, or a tool call it made. */
 export type TurnEntry =
   | { kind: "text"; text: string; at: string; line: number }
