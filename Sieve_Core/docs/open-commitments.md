@@ -698,6 +698,13 @@
       filed (an agent's fact with no tool result is an assumption either way).
       Not done: whether the third reading's choices are right is not scored against labels (no labelled set of real
       disputed items exists yet); items marked unsure before this are out of the brief too, without a tie-break.
+- [x] The tie-break joins the same thing in other words (found on the first live tie-break, 2026-11-24, fixed without
+      asking under d-491c8f28). Each reading filed one fact from a different line of the agent's report; their words
+      didn't overlap, so they stayed two disputed items, and the tie-break reading filed both: the fact was filed
+      twice. The tie-break reading now names disputed items that are the same thing (`same`); one from another reading,
+      in the same bucket, is joined before the vote. Tests: `reading.test.ts` (2 new: a join; joins within one reading
+      or across buckets not made). Replayed on that pass with the real model: second copy filed 2 of 3 runs before, 0
+      of 5 after (joined 5 of 5). Not handled: the same thing filed in two buckets.
 
 ## Faults the old system hit: the audit (2026-11-23)
 

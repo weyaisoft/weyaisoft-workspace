@@ -412,7 +412,7 @@ async function tiebreakReading(
   targets: string[],
   describe: (id: string) => { what: string; text: string; statuses: string[]; status: string },
   options: Omit<CallOptions, "system" | "user" | "maxTokens" | "accept">,
-): Promise<{ call: RoleResult; votes: Map<string, string | null> | null }> {
+): Promise<{ call: RoleResult; votes: Map<string, string | null> | null; same: Map<number, number> }> {
   const statusesOf = (bucket?: string) => (bucket ? config.buckets.buckets[bucket]?.statuses ?? [] : []);
   // The candidates, never what the readings answered for them (the statuses they gave, the changes they proposed): shown
   // that, the tie-break reading agreed with it (measured live, 2026-11-24: shown "the readers filed it as", it filed 21
@@ -462,7 +462,24 @@ async function tiebreakReading(
     return out;
   };
   const call = await callRole(config, "batch", { ...options, system, user, accept: (t) => parse(t) !== null });
-  return { call, votes: call.text ? parse(call.text) : null };
+  const votes = call.text ? parse(call.text) : null;
+  // Which disputed items it says are the same thing as an earlier one (by index, from 0): kept as given; which joins
+  // can be made (same bucket, different readings) is decided by the caller. Anything else in "same" is ignored.
+  const same = new Map<number, number>();
+  if (votes) {
+    const body = call.text!.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    const given = (JSON.parse(body) as { same?: unknown }).same;
+    if (given && typeof given === "object") {
+      for (const [later, earlier] of Object.entries(given as Record<string, unknown>)) {
+        const l = /^I(\d+)$/i.exec(later.trim());
+        const e = typeof earlier === "string" ? /^I(\d+)$/i.exec(earlier.trim()) : null;
+        if (!l || !e) continue;
+        const [li, ei] = [Number(l[1]) - 1, Number(e[1]) - 1];
+        if (ei >= 0 && li > ei && li < disputedItems.length) same.set(li, ei);
+      }
+    }
+  }
+  return { call, votes, same };
 }
 
 /** Stop: one reading pass over what is new in the transcript. */
@@ -767,7 +784,7 @@ export async function readingPass(
   // The readings' own agreement, before the tie-break: what the reading log and sieve check count as disagreements.
   const agreedBefore = clusters.length - disputedItems.length;
   const updatesAgreedBefore = [...updateClusters.values()].filter((u) => !unsureUpdate.has(u.raw)).length;
-  const tiebreakLog = tiebreak ? { asked: disputedItems.length + disputedTargets.length, items: disputedItems.length, updates: disputedTargets.length, answered: !!tiebreak.votes, calls: tiebreak.call.attempts.length, ms: tiebreak.call.attempts.reduce((sum, a) => sum + a.ms, 0), ...(tiebreak.call.used ? { model: tiebreak.call.used } : {}), settled: 0, filed: 0, left_out: 0, changed: 0, unchanged: 0, still_split: 0, decided: [] as Record<string, unknown>[], split: [] as Record<string, unknown>[] } : null;
+  const tiebreakLog = tiebreak ? { asked: disputedItems.length + disputedTargets.length, items: disputedItems.length, updates: disputedTargets.length, answered: !!tiebreak.votes, calls: tiebreak.call.attempts.length, ms: tiebreak.call.attempts.reduce((sum, a) => sum + a.ms, 0), ...(tiebreak.call.used ? { model: tiebreak.call.used } : {}), settled: 0, filed: 0, left_out: 0, joined: 0, changed: 0, unchanged: 0, still_split: 0, decided: [] as Record<string, unknown>[], split: [] as Record<string, unknown>[] } : null;
   if (tiebreak && tiebreakLog) {
     /** The value more than half of the votes give, if one does. */
     const majority = (votes: (string | null)[]): { value: string | null } | undefined => {
@@ -784,8 +801,33 @@ export async function readingPass(
       const segment = bySegment.get(String(c.raw.source ?? ""));
       return c.raw.bucket === "knowledge_facts" && status === "established" && segment && segment.role !== "owner" && !toolInTurn(segment) ? "assumption" : status;
     };
+    // Joins (found live, 2026-11-24: one fact each reading filed in its own words, from different lines of one message,
+    // was filed twice): an item the tie-break reading says is the same thing as an earlier one, in the same bucket and
+    // from readings the earlier one (with what is joined to it) doesn't have, becomes part of it, so each reading votes
+    // once on the one item. Within one reading two items stay two, as when the readings are put together.
+    const joinedTo = new Map<number, number>();
+    const rootOf = (i: number): number => (joinedTo.has(i) ? rootOf(joinedTo.get(i)!) : i);
+    for (const [later, earlier] of [...tiebreak.same].sort((a, b) => a[0] - b[0])) {
+      const root = rootOf(earlier);
+      const into = disputedItems[root]!;
+      const from = disputedItems[later]!;
+      if (into.raw.bucket !== from.raw.bucket || [...from.readings].some((k) => into.readings.has(k))) continue;
+      for (const [k, raw] of from.byReading) into.byReading.set(k, raw);
+      for (const k of from.readings) into.readings.add(k);
+      joinedTo.set(later, root);
+    }
     disputedItems.forEach((c, i) => {
       const id = `I${i + 1}`;
+      if (joinedTo.has(i)) {
+        const entry = mergedItems.findIndex((m) => m.cluster === c);
+        if (entry >= 0) mergedItems.splice(entry, 1);
+        unsureItem.delete(c.raw);
+        tiebreakLog.settled++;
+        tiebreakLog.joined++;
+        tiebreakLog.decided.push({ id, bucket: c.raw.bucket, text: c.raw.text, source: c.raw.source, quote: c.raw.quote, decision: `joined to I${rootOf(i) + 1}` });
+        return;
+      }
+      const members = [...joinedTo].filter(([, r]) => rootOf(r) === i).map(([m]) => `I${m + 1}`);
       const said = tiebreak.votes?.get(id);
       const votes: (string | null)[] = [
         ...Array.from({ length: n }, (_, k) => (c.byReading.has(k) ? asFiled(c, String(c.byReading.get(k)!.status ?? "")) : null)),
@@ -793,7 +835,7 @@ export async function readingPass(
       ];
       const decided = said === undefined ? undefined : majority(votes);
       const entry = mergedItems.findIndex((m) => m.cluster === c);
-      const record = { id, bucket: c.raw.bucket, text: c.raw.text, source: c.raw.source, quote: c.raw.quote, said: saidItem(said), votes: votes.map(showItem) };
+      const record = { id, bucket: c.raw.bucket, text: c.raw.text, source: c.raw.source, quote: c.raw.quote, said: saidItem(said), votes: votes.map(showItem), ...(members.length ? { joined: members } : {}) };
       if (!decided) {
         if (said !== undefined) unsureItem.set(c.raw, `${unsureItem.get(c.raw)}; the tie-break reading said ${saidItem(said)}, so the readings are still split`);
         tiebreakLog.split.push(record);
