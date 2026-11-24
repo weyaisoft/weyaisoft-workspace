@@ -513,6 +513,65 @@ class CasRefreshTests(unittest.TestCase):
         self.restart()
         self.assertEqual((host.changes, host.snapshot()), ([], before))
 
+    def test_req_0014_a_store_that_took_the_agent_package_in_before_the_harness_takes_it_in_and_draws_the_agent_once(self):
+        self.loaded()
+        host = self.host
+        names = ("loop", "chat", "chat_skill")
+        roots = [dev_store.AGENT_ADDITIONS[name] for name in names]
+        mine = lambda id: any(id == root or id.startswith(root + ".") for root in roots)
+        # A store that took packages/agent in before the harness: no loop, chat or chat skill, and the Agent hidden.
+        for id in [id for id in host.capsules if mine(id)]:
+            del host.capsules[id], host.sources[id]
+        for address in [address for address in host.text if mine(address[1])]:
+            del host.text[address]
+        for id, values in dev_store.AGENT_SHOWN.items():
+            host.capsules[id]["values"] = dict(values)
+        # The agent has rewritten another tool's description.
+        words = "Gives a capsule a new title, the name people see, in one checked change."
+        host.capsules["agent.claude.tools.rename"]["text"]["description"] = words
+        revision = host.revision
+        output = self.restart()
+        changes = self.saved_changes()
+        # The Agent is drawn as soon as its chat is in, before the chat skill comes.
+        self.assertEqual([change["intent"] for change in changes],
+                         [f"Add {root} to the agent from packages/agent" for root in roots[:2]] + ["Draw the Agent for its chat from packages/agent",
+                          f"Add {roots[2]} to the agent from packages/agent"])
+        self.assertEqual([change["base_world_revision"] for change in changes], [revision + n for n in range(4)])
+        for name, at in zip(names, (0, 1, 3)):
+            self.assertEqual(changes[at], dev_store.agent_addition(name, revision + at, self.package))
+        package = lambda id: json.loads((Path(self.package) / dev_store.AGENT / f"{id}.json").read_text(encoding="utf-8"))
+        self.assertEqual({put["capsule"]["id"]: put["capsule"].get("values") for put in changes[2]["put"]},
+                         {id: package(id).get("values") for id in dev_store.AGENT_SHOWN})
+        self.assertNotIn("values", host.capsules["agent.claude"], "the Agent is drawn")
+        self.assertEqual(host.capsules["agent.claude.skills"]["values"], {"placement.order": 1, "placement.shown": False})
+        self.assertEqual(host.capsules["agent.claude.tools.rename"]["text"]["description"], words)
+        self.assertIn("CAS refresh drew the Agent for its chat; capsules: put 3.", output)
+        # Once: the next start takes nothing in and draws nothing, even after the person hid the Agent again.
+        host.capsules["agent.claude"]["values"] = {"placement.shown": False}
+        before = host.snapshot()
+        self.fresh()
+        host.changes.clear()
+        self.restart()
+        self.assertEqual((host.changes, host.snapshot()), ([], before))
+
+    def test_req_0014_the_agent_or_a_group_changed_since_keeps_its_values(self):
+        self.loaded()
+        host = self.host
+        roots = [dev_store.AGENT_ADDITIONS[name] for name in ("loop", "chat", "chat_skill")]
+        mine = lambda id: any(id == root or id.startswith(root + ".") for root in roots)
+        for id in [id for id in host.capsules if mine(id)]:
+            del host.capsules[id], host.sources[id]
+        for address in [address for address in host.text if mine(address[1])]:
+            del host.text[address]
+        for id, values in dev_store.AGENT_SHOWN.items():
+            host.capsules[id]["values"] = dict(values)
+        # The person moved the Tools group: it keeps their order and stays drawn; the others take the new values.
+        host.capsules["agent.claude.tools"]["values"] = {"placement.order": 7}
+        self.restart()
+        (shown,) = [change for change in self.saved_changes() if change["intent"].startswith("Draw the Agent")]
+        self.assertEqual(sorted(put["capsule"]["id"] for put in shown["put"]), ["agent.claude", "agent.claude.skills"])
+        self.assertEqual(host.capsules["agent.claude.tools"]["values"], {"placement.order": 7})
+
     def test_2244_owner_tables_are_read_in_one_query_with_the_admin_key(self):
         self.loaded()
         self.host.requests.clear()

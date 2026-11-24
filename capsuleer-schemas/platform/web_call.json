@@ -167,6 +167,13 @@
       }
     },
     {
+      "name": "approve_session",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
       "name": "deny",
       "direction": "in",
       "value_type": {

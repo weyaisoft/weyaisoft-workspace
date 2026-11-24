@@ -1,0 +1,428 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.title",
+    "intent": "Take one turn of the agent each time the person speaks or its tools have run.",
+    "description": "On a message from the chat, or when the last turn's tools ran: builds the turn's request from the agent's skills, tools and memory, asks the model through the proxy (an outside call the person approves), runs the tools the model asks for, keeps the conversation and shows the chat and log. While the model asks for tools, the app starts the next turn."
+  },
+  "home": {
+    "capsule": "agent.claude",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 3,
+    "placement.shown": false
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 5
+    }
+  },
+  "flow": [
+    {
+      "from": "agent.claude.loop.heard",
+      "exit": "next",
+      "to": "agent.claude.loop.ask"
+    },
+    {
+      "from": "agent.claude.loop.goes_on",
+      "exit": "next",
+      "to": "agent.claude.loop.ask"
+    },
+    {
+      "from": "agent.claude.loop.ask",
+      "exit": "next",
+      "to": "agent.claude.loop.call"
+    },
+    {
+      "from": "agent.claude.loop.call",
+      "exit": "next",
+      "to": "agent.claude.loop.read"
+    },
+    {
+      "from": "agent.claude.loop.call",
+      "exit": "catch",
+      "to": "agent.claude.loop.read"
+    },
+    {
+      "from": "agent.claude.loop.read",
+      "exit": "next",
+      "to": "agent.claude.loop.keep"
+    },
+    {
+      "from": "agent.claude.loop.keep",
+      "exit": "next",
+      "to": "agent.claude.loop.show"
+    },
+    {
+      "from": "agent.claude.loop.show",
+      "exit": "next",
+      "to": "agent.claude.loop.note"
+    },
+    {
+      "from": "agent.claude.loop.note",
+      "exit": "next",
+      "to": "agent.claude.loop.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.loop.heard",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.message",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_words",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.message",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.goes_on",
+        "port": "results"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.results",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_words",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.results",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.results",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "results"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.agent",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "agent"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.memory",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "memory"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.message",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "message"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.model",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "model"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.effort",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "effort"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.max_tokens",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "max_tokens"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.method",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.call",
+        "port": "method"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.address",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.call",
+        "port": "address"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.headers",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.call",
+        "port": "headers"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "body"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.call",
+        "port": "body"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.key",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.call",
+        "port": "secret"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.secret_header",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.call",
+        "port": "secret_header"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.agent",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.read",
+        "port": "agent"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.ask",
+        "port": "conversation"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.read",
+        "port": "memory"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.call",
+        "port": "status"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.status_given",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.status_given",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.status_known",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_status",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.status_known",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.status_known",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.read",
+        "port": "status"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.call",
+        "port": "reply_body"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.body_given",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.body_given",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.body_known",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_text",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.body_known",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.body_known",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.read",
+        "port": "reply_body"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.call",
+        "port": "error_reason"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.problem_given",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.problem_given",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.problem_known",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.no_text",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.problem_known",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.problem_known",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.read",
+        "port": "problem"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.read",
+        "port": "conversation"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.keep",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.read",
+        "port": "chat"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.show",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.loop.read",
+        "port": "log"
+      },
+      "to": {
+        "capsule": "agent.claude.loop.note",
+        "port": "value"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

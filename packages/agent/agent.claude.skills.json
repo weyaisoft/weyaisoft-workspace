@@ -20,7 +20,8 @@
     "host": "members"
   },
   "values": {
-    "placement.order": 1
+    "placement.order": 1,
+    "placement.shown": false
   },
   "origin": {
     "made_by": {

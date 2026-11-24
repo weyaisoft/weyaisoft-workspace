@@ -1,0 +1,38 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.read",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.read.title",
+    "intent": "Reads the model's answer, and whether it asks for tools.",
+    "description": "agent_reply: the answer joins the memory; the app then runs each tool asked for as its script, a checked change listed in History."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "effect",
+      "action": "agent_reply",
+      "moves_money": false,
+      "needs_approval": false,
+      "timeout_ms": 300000
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

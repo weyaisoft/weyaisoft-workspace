@@ -68,6 +68,9 @@ export interface BarRuntime {
   cancelRun?(run: number): void
   // REQ-0013: the answer or failure of the effect a waiting live run waits at (src/web-effects.tsx); why it was refused.
   complete?(run: number, step: string, outputs: Record<string, unknown>): string | undefined
+  // REQ-0014: the store's image revision the machines on screen run (store.image when they started, or when a new image
+  // kept them), so a host that changed the world can wait until an event it raises reaches the session that shows it.
+  imageRevision?(): number | undefined
   popOut(id: string): string | undefined
   floating(id: string): boolean
   hasPopOut(id: string): boolean
@@ -112,6 +115,10 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   const lasting = useRef<LastingHost | undefined>(undefined)
   const [version, redraw] = useState(0)
   const takers = useRef(new Set<(effect: HandedEffect) => void>())
+  // REQ-0014: the store as this render has it, and the image revision of the machines on screen.
+  const storeNow = useRef(store)
+  storeNow.current = store
+  const installedImage = useRef<number | undefined>(undefined)
   const hand = useCallback((effects: Effect[], capsule: string, files?: Record<string, string>, request?: number, run?: number) => {
     for (const effect of effects) for (const take of [...takers.current])
       take({ ...effect, capsule, ...files && { files }, ...request !== undefined && { request }, ...run !== undefined && { run } })
@@ -156,7 +163,11 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     const inputs = machineInputs(image)
     const on = opening.current
     if (installed.current && on && on.locale === locale && on.inputs === inputs && on.app === app
-      && (on.compiled === compiled || (on.compiled && compiled && compiledSource(on.compiled) === compiledSource(compiled)))) return
+      && (on.compiled === compiled || (on.compiled && compiled && compiledSource(on.compiled) === compiledSource(compiled)))) {
+      installedImage.current = storeNow.current?.image
+      return
+    }
+    const opensFor = storeNow.current?.image
     const controller = new AbortController()
     let cancelled = false, opened: CapsuleMachines | undefined
     void (async () => {
@@ -169,6 +180,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
         // The new session wakes script timers from now on; the one it replaces stops (goal 28d).
         installed.current?.rest()
         installed.current = opened; opening.current = { compiled, locale, inputs, app }; setLoaded({ machines: opened }); opened = undefined
+        installedImage.current = opensFor
       } catch (cause) {
         opened?.close(); opened = undefined
         if (!cancelled) opening.current = undefined
@@ -258,6 +270,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       if (!current) return said('cas.logic.not_open')
       try { return current.complete(id, step, outputs) } finally { redraw(previous => previous + 1) }
     },
+    imageRevision: () => installedImage.current,
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),

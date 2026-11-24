@@ -1,0 +1,76 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.headers",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.headers.title",
+    "intent": "The model call's headers besides the key.",
+    "description": "The Messages API's version and that the body is JSON."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "list",
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max_bytes": {
+                  "limit": "data.text_bytes"
+                },
+                "format": "plain"
+              },
+              "value": {
+                "kind": "text",
+                "max_bytes": {
+                  "limit": "data.text_bytes"
+                },
+                "format": "plain"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ]
+          },
+          "max_items": {
+            "limit": "data.list_items"
+          }
+        }
+      },
+      "value": [
+        {
+          "name": "anthropic-version",
+          "value": "2023-06-01"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        }
+      ]
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

@@ -271,21 +271,41 @@ claude, holding a Skills group with the builder skill (how to build in a world w
 one script per operation above, each saying what it does and what each input means. A second skill, "Your skills",
 tells the agent where its skills are and how to add one: a text entry holds at most 2,000 characters (each packaged skill
 stays at 1,900 or under, so edits have room), so more words go in another text capsule in the Skills group, which the
-tool joins into its instructions after these two, in placement order. Every world (CAS's, the blank world
-and the demo) takes it in as a seed set of its own after its other contents, with the Agent in its app root, hidden on
-every page; a store made before it existed takes it in at its next start, and a store that took it in before a later
+tool joins into its instructions in placement order, after these two and a third, the chat skill (how to answer in the
+Agent's chat, REQ-0014). Every world (CAS's, the blank world
+and the demo) takes it in as a seed set of its own after its other contents, with the Agent in its app root, drawn
+beside every page with its chat (below) and its Skills and Tools groups hidden; a store made before it existed takes it in at its next start, and a store that took it in before a later
 addition to it (a new tool, listed in `scripts/dev_store.py` `AGENT_ADDITIONS`) takes that addition in at its next
 start, once, as a seed set of its own. It is never refreshed, so what the agent
-changes in its own skill and tools is kept and can be undone from History (the Undo on that change's row), and `--export` leaves it out. To see it in
-CAS, open Map, search for Agent: its row is marked Hidden; zoom in for Skills and Tools, or Restore it to draw it in
-place. The agent tool runs these scripts and offers them as its tools (above).
+changes in its own skill and tools is kept and can be undone from History (the Undo on that change's row), and `--export` leaves it out. To see its Skills and
+Tools in CAS, open Map, search for Agent and zoom in: their rows are marked Hidden, and Restore draws one in place. A
+store that took the Agent in while it was hidden draws it at its next start, once, unless the Agent or those groups were
+changed since. The agent tool runs these scripts and offers them as its tools (above).
+
+The Agent also runs inside CAS, with no Claude Code (REQ-0014, core 38): its Chat group holds what was said, a field to
+type in (Enter sends), the log of what the agent did and History, and its loop script (hidden) takes a turn each time
+the person sends a message or its tools have run. A turn is three steps: `agent_prompt`, which the app answers with the
+request body (the agent's skills as its instructions, its tool scripts as its tools, read from the world as it is now,
+so a change to its own tools or skills reaches its next turn); a `call_web_with_secret` call to the owner's model proxy
+(CLIProxyAPI's Messages API, `POST /v1/messages`, never a provider API key), whose access key is the loop's secret
+`cliproxyapi-access-key`, kept in the operating system's key store and typed once in the call dialog like any other
+secret; and `agent_reply`, which the app answers with the conversation, chat and log. When the model asks for tools,
+the app runs each as the agent tool would, as the Tools group's scripts through the same operations and sight, so each
+change is the agent's own in History (`claude (agent)`) and can be undone there, and then raises `agent.continued` for
+the next turn. The model, effort (`claude-opus-5-5`, `high`), `max_tokens` and the proxy address are constants in the
+loop, which a person changes like any other capsule; the address is `http://127.0.0.1:8317/v1/messages`. The
+conversation is kept for the session (a reload starts it again). The model calls ask once: the call dialog's Approve
+for this session approves that loop's calls to that address with that secret until the notice it leaves is dismissed
+or the page reloads; the local handler records the grant, its revocation and each call made under it, and every other
+outside call still asks each time ([capsuleer-schemas README](capsuleer-schemas/README.md#the-agent-harness-req-0014-core-38)).
 
 `app/convex/agent-tool.test.ts` and `app/convex/agent-logic.test.ts` run the change and logic tools, as tool scripts in
 the runtime, against the real store module on the blank world with `packages/agent/` taken in; `agent-tool.test.ts` also
 drives the MCP server's methods (`mcp.ts`): the tool list and instructions from the capsules, the notice when the agent
 changes its own tool, what is left out and why, and one call at a time. `app/src/agent-sight.test.ts` runs the sight
 operations on a box map saved from the walkthrough and on the CAS image; `app/convex/agent-package.test.ts` loads
-`packages/agent/` into each world.
+`packages/agent/` into each world, and `app/convex/agent-harness.test.ts` runs the in-world agent's turns against a
+stand-in model server.
 
 ## Checks
 

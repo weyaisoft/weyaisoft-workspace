@@ -1179,6 +1179,10 @@ Core 37 (REQ-0013) adds the outside call actions `call_web` and `call_web_with_s
 `answers`, the agent tool's `add_secret` and `add_call` change actions and the `call_failed` error; it removes and
 narrows nothing, so a store adopts it as it is. [Outside calls](#outside-calls-req-0013-core-37) says what they do.
 
+Core 38 (REQ-0014) adds the agent harness: the `agent_prompt` and `agent_reply` change actions, the `agent.continued`
+event and the `agent_failed` error; it also removes and narrows nothing. [The agent harness](#the-agent-harness-req-0014-core-38)
+says what they do.
+
 A store holding an older catalogue adopts core 35 after its catalogue step, since core 35's group policy names catalogue
 15's settings: the dev store's refresh tries the core first and, refused while a step is due, steps the catalogue and
 then adopts it. [core_adoption.rs](../crates/capsule-store/tests/core_adoption.rs) proves it on a store holding main's
@@ -1641,6 +1645,31 @@ answer and keeps why when the call is refused or fails. Refused: [outside-call-u
 drops the approval the action needs (`L_APPROVAL`), [outside-call-secret-as-text.json](examples/invalid/outside-call-secret-as-text.json)
 wires a text constant into the secret port (`L_SECRET_WIRE`), and [input-masked-outside-dialog.json](examples/invalid/input-masked-outside-dialog.json)
 puts a masked field on a page (`T_INPUT_MASKED`).
+
+### The agent harness (REQ-0014, core 38)
+
+Core 38 lets an Agent group's own script be the agent's loop. `agent_prompt` (handler `change`) takes the Agent, the
+conversation so far (`memory`), the person's words or the tools' results (`results`, tool_result blocks as JSON) and
+the model settings (`model`, `effort`, `max_tokens`), and answers the Messages API request `body`, the `conversation`
+with those words appended and the `chat` (who said what) to show. `agent_reply` takes the call's `status`,
+`reply_body` and `problem` (each optional: a refused or failed call leaves them unknown) and answers the
+`conversation` with the model's reply appended, the `chat`, the `log` of tools it ran (each tool and its outcome) and
+`done`. The app runs both, for a script in an Agent group only, from the world as it is when they run: the request's
+instructions are the Agent's skills and its tools are its Tools group's scripts. While the model asks for tools, the
+app runs them as the agent's change sets and raises `agent.continued` on the Agent with their results, which the loop
+takes as a trigger. Only the engine raises it, so a script can't loop the agent's turns itself (`L_EMIT_SOURCE`), and
+the compiler refuses a script that re-triggers itself anyway. A failure of either action carries `agent_failed`.
+
+The call between them is an ordinary `call_web_with_secret`. The `cas.web_call` dialog gains Approve for this session
+(`approve_session`): the page approves this call and later ones from the same script, effect, method, address, secret
+and header, at the same revision, without asking, until the standing notice it shows is dismissed (which revokes the
+grant) or the page reloads. The local handler records the grant and its revocation (`use: grant`) and marks each call
+made under it with the grant (`approval: {session}`), where an approved one is `once`.
+
+[harness-loop.json](examples/valid/harness-loop.json) is the Agent's loop as its own package: a turn when the person
+sends a message or the tools have run, the model call with its secret, and the conversation, chat and log kept for the
+session. Refused: [agent-loop-raises-itself.json](examples/invalid/agent-loop-raises-itself.json) raises
+`agent.continued` from a script (`L_EMIT_SOURCE`).
 
 The `log(level, message_key)` step has no value ports and writes only to the run
 trace, exiting through `next`, `catch` or `finally`. Levels come from core.json's

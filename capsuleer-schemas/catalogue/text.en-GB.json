@@ -1753,6 +1753,8 @@
   "cas.call.keep": "Set value",
   "cas.call.replace": "Replace value",
   "cas.call.approve": "Approve and call",
+  "cas.call.approve_session": "Approve for this session",
+  "cas.call.session_granted": "{script}'s calls to {call} are approved for this session. Dismiss this to be asked again.",
   "cas.call.deny": "Deny",
   "cas.call.no_headers": "No headers.",
   "cas.call.more_body": "({count} more characters)",

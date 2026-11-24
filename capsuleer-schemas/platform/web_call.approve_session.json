@@ -1,0 +1,82 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.web_call.approve_session",
+  "type": {
+    "id": "control",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.call.approve_session",
+    "intent": "Approve the call and the script's calls like it for this session.",
+    "description": "Makes the call, and for the rest of the page's session makes every call the same script makes to the same address with the same secret without asking; dismissing the notice that says so asks again."
+  },
+  "home": {
+    "capsule": "cas.web_call.actions",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "kind": "button"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "context",
+        "ref": "approve_session"
+      }
+    }
+  ],
+  "values": {
+    "placement.moves": "nowhere",
+    "placement.order": 3,
+    "placement.display": "inline",
+    "design.parts": {
+      "label": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "text_colour": {
+            "token": "text"
+          },
+          "font_weight": 600,
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            16,
+            6,
+            16
+          ]
+        },
+        "hover": {
+          "shadow": "glow"
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795996800000
+  }
+}

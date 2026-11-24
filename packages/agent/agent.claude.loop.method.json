@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.method",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.method.title",
+    "intent": "The model call's HTTP method.",
+    "description": "The Messages API takes the request as a POST."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "choice",
+        "values": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ]
+      },
+      "value": "post"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

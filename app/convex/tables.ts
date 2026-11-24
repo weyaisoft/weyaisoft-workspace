@@ -44,6 +44,7 @@ export const NEEDS: Record<string, Table[]> = {
   lasting: ['lasting'],
   live_history_as_of: ['live'],
   effect_requests: ['requests'],
+  effect_request: ['requests'],
   client_world: [...ROWS, 'states', 'lasting'],
   // Row reads (store.ts).
   app_image: ['image'],
@@ -108,6 +109,12 @@ async function all(db: Reader, table: Table, profile?: string): Promise<Row[]> {
   return Promise.all(docs.map(doc => plain(db, table, doc)))
 }
 
+// One of a profile's requests by id, alone (none when it isn't theirs).
+async function oneRequest(db: Reader, profile: string, id: number): Promise<Row[]> {
+  const docs = await db.query('effect_request').withIndex('by_profile', q => q.eq('profile', profile).eq('id', id)).collect()
+  return Promise.all(docs.map(doc => plain(db, 'requests', doc)))
+}
+
 async function single(db: Reader, table: Table): Promise<Row | null> {
   const doc = await db.query(SPEC[table as Exclude<Table, 'counters'>].table).first()
   return doc ? plain(db, table, doc) : null
@@ -119,14 +126,17 @@ export async function counters(db: Reader): Promise<{ live_seq: number; request_
 }
 
 // The rows a call needs, keyed as the module takes them. `profile` narrows live and requests to that profile's rows,
-// the only ones the call reads (live_rows and requests filter by it).
-export async function readTables(db: Reader, op: string, profile?: string): Promise<Record<string, unknown>> {
+// the only ones the call reads (live_rows and requests filter by it); `request` narrows requests to that one, for a call
+// that names one (REQ-0014: an agent's model calls each keep a whole conversation, so a profile's every request would
+// soon be more than one transaction may read).
+export async function readTables(db: Reader, op: string, profile?: string, request?: number): Promise<Record<string, unknown>> {
   const needs = NEEDS[op]
   if (!needs) throw new Error(`No store call is called ${op}`)
   const tables: Record<string, unknown> = {}
   for (const table of needs) {
     if (table === 'counters') tables.counters = await counters(db)
     else if (SINGLETONS.has(table)) tables[table] = await single(db, table)
+    else if (table === 'requests' && request !== undefined) tables[table] = await oneRequest(db, profile ?? '', request)
     else if (table === 'live' || table === 'requests') tables[table] = await all(db, table, profile ?? '')
     else tables[table] = await all(db, table)
   }

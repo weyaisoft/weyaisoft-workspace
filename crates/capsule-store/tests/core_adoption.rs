@@ -382,11 +382,15 @@ fn words_since_15() -> Vec<String> {
 /// A document as a store from before core 37 (REQ-0013) held it, or None when it came with core 37: the outside call
 /// example, the agent's add_secret and add_call tools (with their words and agent-tools.json's harness for them),
 /// error-handling.json's call_failed rule and the cas.web_call dialog all name what core 37 (or, for the dialog's
-/// data.text_bytes ports, a later setting catalogue) added, so an older store refuses them.
+/// data.text_bytes ports, a later setting catalogue) added, so an older store refuses them. Likewise the agent harness's
+/// documents, which came with core 38 (REQ-0014): the agent loop example and the Agent's loop, chat and chat skill name
+/// its agent_prompt and agent_reply effects and agent.continued event, or the loop's variables.
 fn before_37(path: &str, text: &str) -> Option<String> {
-    let tool = |p: &str| p.contains("agent.claude.tools.add_secret") || p.contains("agent.claude.tools.add_call");
+    let tool = |p: &str| p.contains("agent.claude.tools.add_secret") || p.contains("agent.claude.tools.add_call")
+        || p.contains("agent.claude.loop") || p.contains("agent.claude.chat") || p.contains("agent.claude.skills.chat");
     let dialog = path.rsplit('/').next().is_some_and(|f| f.starts_with("web_call")) && path.contains("platform/");
-    if path.ends_with("examples/valid/outside-call.json") || tool(path) || dialog { return None }
+    let harness = path.ends_with("examples/valid/harness-loop.json");
+    if path.ends_with("examples/valid/outside-call.json") || harness || tool(path) || dialog { return None }
     if path.ends_with("examples/valid/error-handling.json") {
         let mut doc: Value = serde_json::from_str(text).unwrap();
         doc["capsules"].as_array_mut().unwrap().retain(|c| c["id"] != "errorcases.failure.call_failed");

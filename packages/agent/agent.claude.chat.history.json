@@ -1,0 +1,34 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.chat.history",
+  "type": {
+    "id": "history",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.chat.history.title",
+    "intent": "List every change made to this world, newest first, with Undo.",
+    "description": "The store's history: each saved change, newest first, with who made it and what it did; Undo takes one back, the agent's too."
+  },
+  "home": {
+    "capsule": "agent.claude.chat",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 4,
+    "behaviour.foldable": true,
+    "behaviour.folded_default": true
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

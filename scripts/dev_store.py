@@ -223,8 +223,17 @@ APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
 # its own named AGENT + name (agent_addition), so its agent gets the new tool and keeps its own changes to the others; a
 # world that took the package in with the addition already in it has it. Either way the store then holds the addition's
 # text, which no change set removes, so it never comes in twice, even once the agent has changed or deleted it.
+# REQ-0014: the agent harness comes in as three: its loop (with its memory, chat and log variables) before the chat,
+# whose tables bind those variables, and its chat skill.
 AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.claude.tools.add_input",
-                   "add_secret": "agent.claude.tools.add_secret", "add_call": "agent.claude.tools.add_call"}
+                   "add_secret": "agent.claude.tools.add_secret", "add_call": "agent.claude.tools.add_call",
+                   "loop": "agent.claude.loop", "chat": "agent.claude.chat", "chat_skill": "agent.claude.skills.chat"}
+# REQ-0014: from the harness on, the Agent is drawn, for its chat, and its Skills and Tools groups are hidden in its place.
+# A store that took packages/agent/ in before then holds them as they were (the Agent hidden): when it takes the chat in,
+# each of the three that still holds its old values takes its new ones (agent_shown), so its chat shows; one the agent or
+# a person changed keeps what they made of it.
+AGENT_SHOWN = {"agent.claude": {"placement.shown": False}, "agent.claude.skills": {"placement.order": 1},
+               "agent.claude.tools": {"placement.order": 2}}
 # REQ-0010 step 4 (ARC-0007 point 1): the world's Platform settings capsule, which holds the world's value of each
 # platform limit. Every new world takes packages/platform/ in as a seed set of its own after packages/agent/, the capsule
 # at the world's top level (no home); a store made before it existed takes it in once at its next start, as an
@@ -397,7 +406,8 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
         stepped = revision + 1
     elif world is not None:
         # A store that took packages/agent/ in before an addition takes the addition in, once each.
-        for name in agent_additions_due(rows):
+        due = agent_additions_due(rows)
+        for name in due:
             addition = agent_addition(name, revision)
             try:
                 apply(server, key, AGENT + name, addition)
@@ -408,6 +418,17 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
                 continue
             print(f"CAS refresh brought in {AGENT_ADDITIONS[name]} from {AGENT}; capsules: put {len(addition['put'])}.")
             revision = stepped = revision + 1
+            if name == "chat":
+                shown = agent_shown(rows, revision)
+                if shown is None:
+                    continue
+                try:
+                    apply(server, key, AGENT + "shown", shown)
+                except StoreError as error:
+                    print(f"CAS refresh couldn't draw the Agent for its chat; store reason: {error.reason}")
+                    continue
+                print(f"CAS refresh drew the Agent for its chat; capsules: put {len(shown['put'])}.")
+                revision = stepped = revision + 1
     if world is not None and platform_due(rows):
         # A store made before packages/platform existed takes it in once, after everything else.
         try:
@@ -866,6 +887,32 @@ def agent_addition(name, base, root=ROOT):
     change.pop("themes", None)
     change["intent"] = f"Add {AGENT_ADDITIONS[name]} to the agent from {AGENT.rstrip('/')}"
     return change
+
+
+def agent_shown(rows, base, root=ROOT):
+    """The set that gives the Agent and its Skills and Tools groups packages/agent/'s values now (AGENT_SHOWN), for each of
+    them a store whose owner tables are rows still holds with its values from before the harness, on revision base; None
+    when none does."""
+    stored = {row["id"]: row for row in rows["capsule"]}
+    put = []
+    for id, before in AGENT_SHOWN.items():
+        row = stored.get(id)
+        if row is None:
+            continue
+        old = json.loads(row["body"])
+        if old.get("values", {}) != before:
+            continue
+        doc = json.loads((Path(root) / AGENT / f"{id}.json").read_text(encoding="utf-8"))
+        values = doc.get("values")
+        new = {key: value for key, value in old.items() if key != "values"}
+        if values:
+            new["values"] = values
+        put.append({"capsule": dict(new, revision=old["revision"] + 1), "replaces_revision": old["revision"]})
+    if not put:
+        return None
+    return dict(schema="capsuleer/change-set@1", id="world.seed", made_by=MAKER,
+                intent=f"Draw the Agent for its chat from {AGENT.rstrip('/')}", base_world_revision=base, check_only=False,
+                put=put, delete=[], text={})
 
 
 def platform_seed(base, root=ROOT):

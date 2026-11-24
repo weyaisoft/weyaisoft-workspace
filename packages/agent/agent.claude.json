@@ -15,9 +15,6 @@
     "intent": "The agent called claude: the skills and tools it works with.",
     "description": "Holds the agent's skills (text capsules it reads) and its tools (one script per agent tool operation). Hidden on every page; the Map lists it. The agent can change its own skills and tools through checked, undoable changes."
   },
-  "values": {
-    "placement.shown": false
-  },
   "origin": {
     "made_by": {
       "kind": "agent",

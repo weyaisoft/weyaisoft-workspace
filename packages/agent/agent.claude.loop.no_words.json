@@ -1,0 +1,42 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.no_words",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.no_words.title",
+    "intent": "Nothing new for the turn.",
+    "description": "The empty text a turn sends for words or results it hasn't got."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      },
+      "value": ""
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

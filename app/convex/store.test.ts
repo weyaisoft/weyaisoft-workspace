@@ -131,6 +131,10 @@ test('an edit, an undo, a command, its settling and live state keep exactly the 
   const requests = await t.query(api.store.effect_requests, { key: KEY, profile: 'mia', since_ms: 0 }) as { id: number; state: string; revision: number }[]
   expect(requests.map(r => [r.state, r.revision])).toEqual([['awaiting', start + 4]])
   expect(await t.query(api.store.effect_requests, { key: KEY, profile: 'owner', since_ms: 0 })).toEqual([])
+  // REQ-0014: one request by id, read alone, as the list gives it; none for another profile or another id.
+  expect(await t.query(api.store.effect_request, { key: KEY, profile: 'mia', id: requests[0].id })).toEqual(requests[0])
+  expect(await t.query(api.store.effect_request, { key: KEY, profile: 'owner', id: requests[0].id })).toBeNull()
+  expect(await t.query(api.store.effect_request, { key: KEY, profile: 'mia', id: requests[0].id + 1 })).toBeNull()
   await roundTrip(t, 'settle_request', { id: requests[0].id, profile: 'mia', state: 'done', reason: '' }, 'mia')
   await expect(t.mutation(api.store.settle_request, { key: KEY, id: requests[0].id, profile: 'mia', state: 'done', reason: '' })).rejects.toThrow()
   // Live state: recorded for owner, read back as of now, and not given to mia.
@@ -311,7 +315,7 @@ test('only the revision notice and the module\'s answers are public; the owner r
   expect(functions.filter(([, f]) => f.isPublic && !('key' in JSON.parse(f.exportArgs()).value)).map(([n]) => n)).toEqual(['read_world_revision'])
   expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['file_by_hash', 'file_bytes', 'keep_file', 'kick_jobs', 'owner_tables', 'run_job', 'run_jobs'])
   expect(functions.filter(([, f]) => f.isPublic).map(([n]) => n).sort()).toEqual(['adopt_shipped_core', 'app_image', 'apply_change_set',
-    'apply_command', 'client_world', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',
+    'apply_command', 'client_world', 'effect_request', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',
     'person_state', 'put_file', 'read_file', 'read_store_audit', 'read_world_revision', 'record_live_state', 'request_effects',
     'rollback_capsules', 'rollback_plan', 'setting_values', 'setting_values_as_of', 'setting_values_as_of_time', 'settle_request',
     'undo_change_set'])

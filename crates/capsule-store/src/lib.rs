@@ -2325,6 +2325,12 @@ pub fn effect_requests(store: &impl Backend, profile: &str, since_ms: u64) -> Ve
         row
     }).filter(|row| row.state == "awaiting" || row.ended_ms >= since_ms).collect()
 }
+/// One of a profile's effect requests by id, as effect_requests reads it, or None: the local handler reads the request it
+/// carries out alone (REQ-0014), since an agent's model calls each keep a whole conversation and every request a profile
+/// made would soon be more than one read may return.
+pub fn effect_request(store: &impl Backend, profile: &str, id: u64) -> Option<EffectRequest> {
+    effect_requests(store, profile, 0).into_iter().find(|row| row.id == id)
+}
 fn ensure_cached(store: &mut impl Backend, meter: &mut impl Meter, cache: &mut SessionCache) -> Result<World,String> {
     if !store.world().ready { return Err("world loading is not complete".into()); }
     let world = store.world();

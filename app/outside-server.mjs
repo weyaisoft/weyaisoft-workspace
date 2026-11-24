@@ -6,6 +6,10 @@
 //   POST /__cas/call    {profile, request}                  carries out an approved outside call request
 //   GET  /__cas/secret?profile=&capsule=                     which revision of a secret has a value
 //   POST /__cas/secret  {profile, capsule, revision, value}  keeps a value a person typed for a secret, once
+//   POST /__cas/grant   {profile, grant, state, covers}      records a person's approval of a script's calls for the page's
+//                                                            session, or its end (REQ-0014), in the use log
+//   POST /__cas/sight   {name, width, height, boxes, db, profile}  a shot (and box map) of this app for the agent inside
+//                                                            CAS (REQ-0014), taken with app/shots.mjs as the agent tool's is
 //
 // Each request must carry the store's access key (x-cas-key, which Vite gives only to pages of the app's own origin), come
 // to the loopback address it was started on (no other Host, so a page elsewhere can't rebind a name to it) and, from a
@@ -20,6 +24,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { call, Refused, secretState, setSecret } from './outside-calls.ts'
+import { shotsCamera } from '../scripts/agent-tool/camera.ts'
 
 const VAULT = fileURLToPath(new URL('../scripts/os_vault.py', import.meta.url))
 
@@ -106,7 +111,7 @@ const send = (response, status, value) => {
 export function outsideMiddleware(options, key) {
   return async (request, response, next) => {
     const url = new URL(request.url ?? '/', 'http://x')
-    if (url.pathname !== '/__cas/call' && url.pathname !== '/__cas/secret') return next()
+    if (!['/__cas/call', '/__cas/secret', '/__cas/grant', '/__cas/sight'].includes(url.pathname)) return next()
     try {
       if (!options || !key) throw new Refused('Outside calls and secrets need CAS started by scripts/cas.py, which gives this handler its store and key store.', 503)
       const host = request.headers.host ?? ''
@@ -127,7 +132,27 @@ export function outsideMiddleware(options, key) {
       if (!who) throw new Refused('Name the profile.', 400)
       if (url.pathname === '/__cas/call') {
         if (!Number.isSafeInteger(body.request) || body.request < 1) throw new Refused('Name the request.', 400)
-        return send(response, 200, await call(options, who, body.request))
+        // REQ-0014: a call the person approved for the page's session (a grant they made in the cas.web_call dialog) names
+        // that grant, which the use log records with it.
+        const grant = typeof body.grant === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(body.grant) ? body.grant : undefined
+        return send(response, 200, await call(options, who, body.request, grant))
+      }
+      if (url.pathname === '/__cas/grant') {
+        if (typeof body.grant !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(body.grant) || !['granted', 'revoked'].includes(body.state))
+          throw new Refused('Name the grant and whether it was granted or revoked.', 400)
+        const covers = body.covers && typeof body.covers === 'object' && !Array.isArray(body.covers) ? body.covers : {}
+        await options.record?.({ at: Date.now(), use: 'grant', grant: body.grant, state: body.state, by: who,
+          covers: Object.fromEntries(['script', 'revision', 'effect', 'method', 'address', 'secret', 'header'].filter(k => k in covers).map(k => [k, String(covers[k]).slice(0, 2048)])) })
+        return send(response, 200, { grant: body.grant, state: body.state })
+      }
+      if (url.pathname === '/__cas/sight') {
+        const { name, width, height, boxes, db } = body
+        if (typeof name !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(name) || !Number.isSafeInteger(width) || width < 320 || width > 3840
+          || !Number.isSafeInteger(height) || height < 240 || height > 2160 || typeof db !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(db))
+          throw new Refused('Name the shot (1 to 40 letters, digits, - or _), its window from 320x240 to 3840x2160 and the store.', 400)
+        const store = process.env.CAS_STORE_URL
+        const app = `http://${host}/?store=${encodeURIComponent(store)}&db=${encodeURIComponent(db)}&profile=${encodeURIComponent(who)}`
+        return send(response, 200, await shotsCamera(async () => app).take({ name, width, height, boxes: boxes === true }))
       }
       if (typeof body.capsule !== 'string' || !Number.isSafeInteger(body.revision) || typeof body.value !== 'string')
         throw new Refused('Name the secret capsule, its revision and its value.', 400)
