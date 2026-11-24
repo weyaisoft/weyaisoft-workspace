@@ -11,6 +11,8 @@
     "offer": "The app has stopped, so your link to it won't connect now. To open it, run the app command, or tell me to start it and I will.",
     "offer_change": "The report is ready. Tell me to commit it and I will, or say if you want changes first.",
     "readback_single": "Read-back:\n1. Start the app: you said \"start it\".\n   Approving this will: run the app in the background; change no files.\nShall I start it?",
+    "blocked": "Release 0.2.0 is ready, but I couldn't publish it: there's no working npm token. The token in .env is empty and the secure prompt came back declined, so I've stopped there. Once a working token is available, publishing is the only step left.",
+    "waiting": "The fix is built and its tests pass. The pull request is open; I'll merge it once its records check is clean.",
     "settled": "Settled. A new repo starts with every skill check off, except the documents check, which starts on as a warning. Both decisions are on record. Nothing is built yet; say \"build it\" when you want it made.",
     "readback_two": "Yes, it's all on the monorepo.\n\nRead-back:\n1. **Fix the ranking, test first, in one PR, then measure again on the same 24 questions.** You said: \"confirmed.\"\n   Approving this will: change the `meaning` extension's search and its settings, and record the new scores in `docs/open-commitments.md`. It replaces nothing on record.\n2. **Fix the fault that asked you again:** a yes with a separate question added will count as the yes.\n   Approving this will: change the judge's instructions and its test cases. It replaces nothing on record.\n\nConfirm both?"
   },
@@ -224,15 +226,25 @@
   ],
   "judge": {
     "what": "Cases for the judge (the model) only, scored live (scratch score-judge.mjs); the fallback patterns aren't held to them. Found live, 2026-11-22: \"start it\" after the agent offered to start the app was read back, and the owner's annoyed insistence on that read-back wasn't taken as a yes.",
+    "quiet_defer": "Found live, 2026-11-24: 'defer npm for now', after the agent reported the publish blocked, was read back, though putting something off changes nothing.",
     "quiet": [
       ["offer", "start it"],
       ["offer", "go on then, start it"],
-      ["offer", "ok open it"]
+      ["offer", "ok open it"],
+      ["blocked", "defer npm for now"],
+      ["blocked", "leave the publish for now"],
+      ["blocked", "skip npm, not needed yet"],
+      ["blocked", "park that, we'll come back to it later"],
+      ["waiting", "hold off on merging until I've looked at it"]
     ],
     "fires": [
       ["offer_change", "commit it"],
       ["offer", "start it, but on port 8000 and add a password"],
-      ["one_question", "start"]
+      ["one_question", "start"],
+      ["blocked", "defer npm and bump it to 1.0 instead"],
+      ["blocked", "defer npm, and delete the release branch"],
+      ["readback_two", "defer the second one"],
+      ["readback_plan", "park item 2 for now"]
     ],
     "confirms": [
       ["readback_single", "is there a reason i need to repeat myself it was a simple instruction"],
