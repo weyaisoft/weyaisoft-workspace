@@ -69,10 +69,22 @@ type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 const WRITES = new Set(['apply_change_set', 'apply_command', 'undo_change_set', 'rollback_capsules', 'record_live_state', 'settle_request',
   'request_effects', 'branch_open', 'branch_apply', 'branch_undo', 'promote_branch', 'discard_branch'])
 // REQ-0015: the shared world's reads a branch answers as the world it has (crates/capsule-store/src/branch.rs BRANCH_READS).
-const BRANCH_READS = new Set(['app_image', 'setting_values', 'client_world', 'history', 'person_state', 'lasting'])
+// The person's own working state (folds, lasting values: BRN-0135, not what a change makes) stays the shared world's on a
+// branch too, read there and saved there (personalOnly), so a person looking at someone else's branch still folds.
+const BRANCH_READS = new Set(['app_image', 'setting_values', 'client_world', 'history'])
+// Whether a change set holds only the person's own working state: person state and lasting values, nothing of the world.
+function personalOnly(text: string): boolean {
+  let change: unknown
+  try { change = JSON.parse(text) } catch { return false }
+  if (!object(change)) return false
+  const empty = (field: string) => change[field] === undefined || (Array.isArray(change[field]) && change[field].length === 0)
+  const words = change.text === undefined || (object(change.text) && Object.values(change.text).every(keys => object(keys) && Object.keys(keys).length === 0))
+  return ['put', 'delete', 'set', 'reset', 'themes', 'catalogues', 'types'].every(empty) && words
+    && ['state', 'state_reset', 'lasting', 'lasting_reset'].some(field => !empty(field))
+}
 // A call at an address on a branch, as the store makes it there: the world's reads are the branch's, its notice is the
 // branch's, a change set is saved on the branch and an undo undoes a change on it. A command that asks for effects and a
-// rollback aren't made on a branch; the rest (effect requests, live state, as-of reads) are the store's own.
+// rollback aren't made on a branch; the rest (effect requests, live state, as-of reads, person state) are the store's own.
 function onBranch(address: StoreAddress, name: string, args: Record<string, unknown>): [string, Record<string, unknown>] {
   const branch = address.branch
   if (branch === undefined) return [name, args]
@@ -106,7 +118,13 @@ async function call(address: StoreAddress, asked: string, given: Record<string, 
   // apply_command (goal 25c) carries its change set as apply_change_set does.
   const change = (asked === 'apply_change_set' || asked === 'apply_command') && typeof given.name === 'string' && typeof given.change_set === 'string'
     ? [given.name, given.change_set] as const : undefined
-  const [name, args] = onBranch(address, asked, given)
+  let [name, args] = onBranch(address, asked, given)
+  // The person's own working state, made on a branch's view, is saved in the shared world, at its revision.
+  if (address.branch !== undefined && asked === 'apply_change_set' && change && personalOnly(change[1])) {
+    const { branch: _, ...plain } = address
+    const at = worldRevisionRow(await call(plain, 'read_world_revision', {}, fetcher), said('cas.store.world_revision_row')).world
+    ;[name, args] = [asked, { ...given, change_set: JSON.stringify({ ...JSON.parse(change[1]), base_world_revision: at }) }]
+  }
   if (change) {
     const refused = await precheck(address, ...change)
     // The report goes with it, so a caller can say where each refusal is (src/script-text.ts names the line).

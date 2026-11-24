@@ -185,6 +185,16 @@ fn only_the_branchs_maker_changes_it_and_an_undo_on_it_is_kept_on_it() {
     let mine = branch_open(&mut store, &Maker::person("owner")).unwrap();
     on_branch(&mut store, mine, &Maker::person("owner"), "Mine", json!([]), json!([]), json!({"en-GB":{"spec.branch.mine":"Mine"}})).unwrap();
     assert_eq!(branch_diff(&store, mine, "en-GB", None).unwrap()["text"], json!([{"locale":"en-GB","key":"spec.branch.mine","change":"added","value":"Mine"}]));
+    // A personal value on it is listed for its person only, never for another reader (REQ-0022).
+    let width = json!({"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width","scope":"personal","person":"mia",
+        "value":1234,"revision":1,"changed_ms":SAVED_MS,"changed_by":"mia"});
+    let hers = branch_open(&mut store, &Maker::person("mia")).unwrap();
+    let at = branch_at(&store, hers);
+    let set = json!({"schema":"capsuleer/change-set@1","id":"settings.mia","made_by":{"kind":"person","id":"mia"},"intent":"Mia's width",
+        "base_world_revision":at,"check_only":false,"put":[],"delete":[],"text":{},"set":[{"value":width,"replaces_revision":null}],"reset":[]});
+    branch_apply(&mut store, hers, "settings", &set.to_string(), &mut NoMeter).unwrap();
+    let listed = |person| branch_diff(&store, hers, "en-GB", person).unwrap()["values"].as_array().unwrap().len();
+    assert_eq!((listed(Some("mia")), listed(Some("owner")), listed(None)), (1, 0, 0));
 }
 
 /// The store call the Convex functions make, over the rows they read: opening and saving on a branch writes only the

@@ -57,7 +57,8 @@ export const NEEDS: Record<string, Table[]> = {
   branches: ['branches'],
   read_branch_revision: ['world', 'branches'],
   branch_read: BRANCH,
-  branch_diff: BRANCH,
+  // The image marks the confidential settings, whose values a diff never gives.
+  branch_diff: [...BRANCH, 'image'],
   // Row reads (store.ts).
   app_image: ['image'],
   read_world_revision: ['notification'],

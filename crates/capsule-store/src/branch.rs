@@ -349,7 +349,9 @@ pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&
     let readable = |values: Vec<SettingValue>| -> BTreeMap<String, Value> {
         values.into_iter().filter_map(|v| serde_json::from_str::<Value>(&v.body).ok().map(|d| (v.id, d))).collect() };
     let (before, after) = (readable(setting_values(store, None, person)), readable(setting_values(&scratch, None, person)));
-    let hidden = confidential_settings(&scratch);
+    // A setting the shared world's image marks confidential, or one held secret on either side, never shows its value.
+    let mut hidden = confidential_settings(store);
+    hidden.extend(confidential_settings(&scratch));
     let mut values = vec![];
     for (address, (capsule, setting)) in &touched.values {
         let (b, a) = (before.get(address), after.get(address));

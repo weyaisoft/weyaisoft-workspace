@@ -69,6 +69,21 @@ test('on a branch the world is read from the branch and every change set is save
   expect(store.calls.at(-1)?.name).toBe('app_image')
 })
 
+test("the person's own working state, saved on a branch's view, is the shared world's, at its revision", async () => {
+  const store = fake(name => name === 'read_world_revision' ? { singleton: 0, world_revision: 7, image_revision: 7 } : null)
+  const branch = at('&branch=4')
+  await callStore(branch, 'person_state', { profile: 'owner', capsule: null }, store.fetcher)
+  const fold = { schema: 'capsuleer/change-set@1', id: 'state.owner', made_by: { kind: 'person', id: 'owner' }, base_world_revision: 9, check_only: false,
+    put: [], delete: [], text: {}, state: [{ capsule: 'blank.first', field: 'folded', profile: 'owner', value: true, replaces_revision: null }] }
+  await callStore(branch, 'apply_change_set', { name: 'state.owner', change_set: JSON.stringify(fold) }, store.fetcher)
+  expect(store.calls.map(c => c.name)).toEqual(['person_state', 'read_world_revision', 'apply_change_set'])
+  expect(JSON.parse(store.calls[2].args.change_set as string)).toEqual({ ...fold, base_world_revision: 7 })
+  // A change set that changes the world as well goes on the branch.
+  const both = { ...fold, text: { 'en-GB': { 'blank.first.title': 'Hi' } } }
+  await callStore(branch, 'apply_change_set', { name: 'person.rename', change_set: JSON.stringify(both) }, store.fetcher)
+  expect(store.calls.at(-1)).toMatchObject({ name: 'branch_apply', args: { branch: 4, change_set: JSON.stringify(both) } })
+})
+
 const branch = (id: number, extra: Partial<BranchSummary> = {}): BranchSummary =>
   ({ id, made_by: { kind: 'agent', id: 'claude' }, base: 41, made_ms: 0, changes: 2, edited_ms: 5, ...extra })
 const diff: BranchDiff = { revision: 43, refused: null,
