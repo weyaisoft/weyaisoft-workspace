@@ -251,12 +251,22 @@ disagreements." It refines the reading twice above without replacing it.
   not unsure; or left out; a status change is made, not unsure, or not made. Still split (each vote different, or with
   three readings a two-two split) or no answer: as before, filed marked unsure, and the `unsure` text adds what the
   tie-break reading said.
+- **The same thing in other words.** Readings are put together by their words (the same bucket and segment, and quotes
+  or lines that overlap), so one thing each reading filed in its own words from different lines of a message stays
+  two items, each "filed by 1 of 2". The tie-break reading also names, under `same`, each disputed item that states the
+  same thing as an earlier one in the same bucket; when the two are from different readings, the later one is joined
+  to the earlier before the vote (each reading votes once on the one item) and logged as `joined to I<n>`. A join it
+  names within one reading, or across buckets, is not made. Found on the first live tie-break (2026-11-24): one fact
+  each reading filed from a different line of the agent's report was filed twice. Replayed with the real model on
+  that pass (scratch `tie-same/replay.mjs`): before, the second copy was filed in 2 of 3 runs; after, joined in 5 of 5,
+  and the related facts of the same message were never joined. Not handled: the same thing filed in two buckets (a
+  fact by one reading, a decision by the other), still decided as two items.
 - **The brief** leaves out every item still marked unsure, and so does compaction repair, which keeps to the brief's
   items (`brief.ts::live`). The app and the bucket files keep them, shown as unsure. Items marked unsure before the
   tie-break existed are left out of the brief too.
 - **The log.** Each pass's `readings` in `reading.jsonl` keeps the readings' own agreement as before (`agreed`,
   `updates_agreed`, each disagreement), and a `tiebreak` entry: how many candidates were asked (items, status changes),
-  whether it answered, its calls and time, the model, how many it settled (filed, left out, changed, unchanged) and how
+  whether it answered, its calls and time, the model, how many it settled (filed, left out, joined, changed, unchanged) and how
   many stay split, and for each candidate what it said and every vote. `sieve check` adds to its reading line how many
   disputed items and status changes a tie-break reading settled, how many stay split, and the extra calls.
 
