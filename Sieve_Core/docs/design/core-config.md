@@ -527,7 +527,20 @@ SemAtlas's exact links give nothing, and to say which earlier items a newly file
 1. Settings and switches into `settings.json`.
 2. Patterns into `rules.json`, each with its examples, and `sieve test`.
 3. Model instructions into files.
-4. `hooks.json`, and the installer writing Claude Code's hooks from it.
+4. `hooks.json`, and the installer writing Claude Code's hooks from it. The command it writes runs the core's
+   launcher, `packages/core/launch.js`, never `dist/hook.js` itself, so a hook never runs a half-written build (found
+   live 2026-11-24, problem p-c2a3dea2: a hook that started while `npm run build` rewrote dist file by file loaded a
+   mix of old and new modules, and the guards extension failed on an export the old module lacked). `npm run build`
+   ends its compile with `launch.js --seal`, which copies the finished dist to a sealed build `.dist-<id>` beside it
+   and then points `.dist-current` at it with an atomic rename; the launcher runs the build the pointer names. Nothing
+   writes into a sealed build again, so a hook has one complete build, old or new, for its whole run, also for an
+   extension's code it loads late (shipped extensions name their code in dist; a sealed build loads it from itself).
+   There is no wait and no time limit: a hook that starts during a build runs the last sealed one at once. A running
+   hook records itself in its build (`.users/<pid>`); a seal removes an old build only when no live process is
+   recorded there. A sealed build sits at the same depth as dist, so the code's paths relative to its own files
+   (`../config`, `../extensions`) are unchanged. Where nothing was ever sealed (a published package, which ships a
+   finished dist and never builds), the launcher runs dist. A `tsc -b` run by hand isn't sealed: hooks keep the last
+   sealed build until the next `npm run build`.
 5. The buckets' entries.
 6. The layers, `sieve check` and `sieve explain`.
 

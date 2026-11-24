@@ -16,7 +16,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Config } from "./config.js";
 
@@ -279,9 +279,21 @@ export function codeFile(source: string, built: string, fromSource: boolean = FR
   return fromSource && newer(source, built) ? source : built;
 }
 
+/**
+ * A built file of the core's own dist, taken from the build that is running instead: a hook runs a sealed copy of
+ * dist (../launch.js), and a shipped extension's extension.json names its code in dist, which a build in progress may
+ * be rewriting (problem p-c2a3dea2). Files outside the core's dist, and the core running from dist itself, are kept.
+ */
+export function builtFile(file: string, here: string = HERE): string {
+  const dist = resolve(here, "..", "dist");
+  const inside = relative(dist, resolve(file));
+  if (resolve(here) === dist || inside.startsWith("..") || isAbsolute(inside)) return file;
+  return join(here, inside);
+}
+
 /** An extension's code, loaded once per file. */
 function codeOf(ext: Extension): Promise<Module> {
-  const built = join(ext.dir, ext.manifest!.main);
+  const built = builtFile(join(ext.dir, ext.manifest!.main));
   const source = ext.manifest!.source ? join(ext.dir, ext.manifest!.source) : "";
   const file = codeFile(source, built);
   if (!modules.has(file)) modules.set(file, import(pathToFileURL(file).href) as Promise<Module>);

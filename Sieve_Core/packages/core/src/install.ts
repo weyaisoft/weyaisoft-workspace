@@ -13,11 +13,15 @@ import { skillAllowed } from "./skills.js";
 
 /** Marks a hook command as Sieve's, so a later install finds and replaces it. */
 export const SIEVE_MARK = "# sieve-core";
-const HOOK_JS = resolve(CORE_CONFIG, "..", "dist", "hook.js").replace(/\\/g, "/");
-const DEFAULT_HOOK_BASE = `node "${HOOK_JS}"`;
+/**
+ * The hook runs the core's launcher, never dist/hook.js itself: it runs the last sealed, complete build, so a hook that
+ * starts while a build is rewriting dist never loads half of it (problem p-c2a3dea2; launch.js says how).
+ */
+const LAUNCHER = resolve(CORE_CONFIG, "..", "launch.js").replace(/\\/g, "/");
+const DEFAULT_HOOK_BASE = `node "${LAUNCHER}"`;
 export const DEFAULT_HOOK_COMMAND = `${DEFAULT_HOOK_BASE} ${SIEVE_MARK}`;
 /** Sieve's entries from before the mark: hand-written commands that ran the core's hook entry point. */
-const OLD_SIEVE = /packages\/core\/dist\/hook\.js|\bsieve-hook\b/;
+const OLD_SIEVE = /packages\/core\/dist\/hook\.js|packages\/core\/launch\.js|\bsieve-hook\b/;
 
 type HookEntry = { type?: string; command?: string; timeout?: number } & Record<string, unknown>;
 type HookGroup = { matcher?: string; hooks?: HookEntry[] } & Record<string, unknown>;

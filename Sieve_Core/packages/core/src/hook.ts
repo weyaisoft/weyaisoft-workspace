@@ -542,7 +542,8 @@ function whole(config: Config, folder: string, event: string, name: string, text
   return text.slice(0, max - note.length) + note;
 }
 
-async function main(): Promise<void> {
+/** Runs one hook: the event on stdin, the answer on stdout. The launcher (../launch.js) calls it in a sealed build. */
+export async function main(): Promise<void> {
   // Node keeps compiled code between runs (in the system's temp folder): loading the TypeScript compiler, which
   // SemAtlas reads code with, took 79-81 ms without it and 30-31 ms with it (windows-host, 2026-11-21, scratch ts-load.mjs).
   try {
