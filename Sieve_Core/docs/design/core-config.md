@@ -497,7 +497,15 @@ in, so they are no one's, like a step outside any recorded call; in such a step 
 back word for word in another (a function moved into a new file, a block moved down) keeps the change that wrote it.
 In such a step a line also takes the change another checkout's map says wrote the same text in the same file: a
 worktree's work merged or pulled into the main checkout keeps its recorded changes' lines (found live 2026-11-24: they
-had all read "replaced outside recorded sessions"). A fold reads the other checkouts' maps only when commits came in
+had all read "replaced outside recorded sessions"). A line with no word in it (a blank line, a brace, a comment
+marker) can't be matched by its text, so it takes the origin of the code it belongs to: a closing line the code
+above's, an opening line the code below's, any other only when above and below agree (found 2026-11-24: 33 of 78 lines
+of a pulled file read "written outside recorded sessions", all such lines). Work that came in before origins were
+carried is given them back by `sieve tie-old`: in the main checkout's map, a line credited to no one takes the origin
+another checkout's map keeps for its text in the same file, only from a change carried by a commit in the main
+checkout's history (work thrown away in a worktree never reached it), then its wordless neighbours as above (on this
+repo, 2026-11-24: 13,995 lines given back, 99.9% of the word lines found among their change's added lines; without the
+history test a first try credited 634,891 lines across 78 maps). A fold reads the other checkouts' maps only when commits came in
 outside a recorded call (HEAD isn't the commit the map knows); reading them all took about 210 ms here. A change the
 records hold as a pull (marked when made, or repaired since by `sieve tie-old`) is credited with no lines: tie-old takes
 its tags off the line record of every checkout's map (found live 2026-11-24: 316,926 lines in 78 maps were credited to

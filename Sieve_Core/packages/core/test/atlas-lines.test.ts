@@ -52,6 +52,41 @@ describe("line origins follow lines moved outside any recorded call", () => {
     expect(expand(map.lines["shout.ts"])).toEqual(["m2", "m2", "m2", "m2"]);
   });
 
+  // Found 2026-11-24 on this repo's map: of a worktree's file pulled into the main checkout, 33 of 78 lines read "written
+  // outside recorded sessions": every blank line, brace and comment marker, since a line with no word can't be matched by
+  // its text. Such a line, come back from another checkout's work, takes the origin of the lines around it when they
+  // agree (or the one there is, at the file's start or end); between lines of different origins it stays no one's.
+  it("from another checkout: a line with no word takes the origin of the lines around it when they agree", () => {
+    const map = mapWith({});
+    const patch = [
+      "diff --git a/b.ts b/b.ts",
+      "new file mode 100644",
+      "--- /dev/null",
+      "+++ b/b.ts",
+      "@@ -0,0 +1,9 @@",
+      "+/**",
+      "+ * Sums rows.",
+      "+ */",
+      "+export function sum(rows: number[]): number {",
+      "+  return rows.reduce((a, b) => a + b, 0);",
+      "+}",
+      "+",
+      "+export const twice = (n: number) => n * 2;",
+      "+}",
+      "",
+    ].join("\n");
+    const there = new Map([
+      ["* Sums rows.", ["w1"]],
+      ["export function sum(rows: number[]): number {", ["w1"]],
+      ["return rows.reduce((a, b) => a + b, 0);", ["w1"]],
+      ["export const twice = (n: number) => n * 2;", ["w2"]],
+    ]);
+    trackLines(map, patch, "", (path) => (path === "b.ts" ? new Map([...there].map(([k, v]) => [k, [...v]])) : undefined));
+    // "/**" at the start takes the one after it; " */" and "}" sit inside w1's lines; the blank line between w1's and
+    // w2's stays no one's; the last "}" takes w2's, the one before it at the end
+    expect(expand(map.lines["b.ts"])).toEqual(["w1", "w1", "w1", "w1", "w1", "w1", "", "w2", "w2"]);
+  });
+
   it("a line with no word (a brace) or no recorded origin isn't carried, and one origin is carried once", () => {
     const map = mapWith({ "a.ts": [["e1", 2]] });
     const patch = ["diff --git a/a.ts b/a.ts", "--- a/a.ts", "+++ b/a.ts", "@@ -1,2 +1,3 @@", "-}", "-  x = 1;", "+}", "+  x = 1;", "+  x = 1;", ""].join("\n");

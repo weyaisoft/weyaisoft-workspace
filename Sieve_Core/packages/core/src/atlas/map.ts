@@ -41,7 +41,7 @@ import { run, snapshotEnv, type Repo } from "../repo.js";
 import { save } from "../state.js";
 import { loadCorrections, respectLinks } from "./corrections.js";
 import { key, MIN_BODY, MOST, resolve, share, type Answer } from "./identity.js";
-import { changedLines, compress, expand, originsByText, originsIn, trackLines, type Elsewhere, type PatchFile } from "./lines.js";
+import { changedLines, compress, expand, fillWordless, originsByText, originsIn, trackLines, type Elsewhere, type PatchFile } from "./lines.js";
 import {
   LINKS_SCHEMA,
   linksProblems,
@@ -1237,6 +1237,89 @@ export function untagPulls(root: string, pulls: Map<string, Set<string> | null>,
     }
   }
   return taken;
+}
+
+/**
+ * Gives back origins lost when work came in from another checkout before origins were carried across (found live
+ * 2026-11-24: lines a worktree's recorded change wrote, merged and pulled into the main checkout that morning, still in
+ * the file, credited to no one, so Sieve said the change's lines were "replaced since, outside recorded sessions").
+ * In the main checkout's map, each line credited to no one takes, by the same rule as a pull does now (trackLines), the
+ * origin another checkout's map keeps for the same text in the same file, one origin carried once, but only the origin
+ * of a change whose work reached the main checkout: one carried by a commit in its history (`merged`). Work tried in a
+ * worktree and thrown away never did, and a run on this repo's maps without that test credited 634,891 lines across 78
+ * maps (2026-11-24). Then the lines given back are joined by the wordless lines around them (fillWordless). A pull's own
+ * tags are never carried. The raw map file, under its lock. Safe to run again. Returns how many lines got an origin.
+ */
+export function restoreOrigins(project: string, root: string, repo: Repo, merged: Set<string>, pulls: Map<string, Set<string> | null> = new Map(), until = Infinity): number {
+  if (!merged.size) return 0;
+  const git = new AtlasGit(project, root, repo);
+  const keys: (string | null)[] = [null, ...(existsSync(checkoutsDir(root)) ? readdirSync(checkoutsDir(root)) : [])];
+  const all = new Map<string | null, AtlasMap>();
+  for (const key of keys) {
+    try {
+      const m = readMapFile(root, key);
+      if (m) all.set(key, m);
+    } catch {
+      // a map that doesn't fit is rebuilt by its next writer
+    }
+  }
+  const isPull = (tag: string, path: string) => pulls.has(tag) && (pulls.get(tag) === null || pulls.get(tag)!.has(path));
+  const texts = new Map<string, string | null>();
+  const textOf = (blob: string) => {
+    if (!texts.has(blob)) texts.set(blob, git.texts([blob]).get(blob) ?? null);
+    return texts.get(blob)!;
+  };
+  let restored = 0;
+  for (const key of [null]) {
+    const self = all.get(key);
+    if (!self) continue;
+    const release = lock(root, until, mapLock(key));
+    if (!release) continue;
+    try {
+      const map = readMapFile(root, key);
+      if (!map) continue;
+      let changed = false;
+      for (const [path, blob] of Object.entries(map.files)) {
+        const sources = [...all].filter(([k, m]) => k !== key && m.lines[path]?.length && m.files[path]);
+        if (!sources.length) continue;
+        const text = textOf(blob);
+        if (typeof text !== "string") continue;
+        const lines = text.replace(/\r\n?/g, "\n").split("\n");
+        const tags = expand(map.lines[path]);
+        while (tags.length < lines.length) tags.push("");
+        const open = lines.map((_, i) => i + 1).filter((n) => !tags[n - 1]);
+        if (!open.length) continue;
+        const there = new Map<string, string[]>();
+        for (const [, m] of sources) {
+          const t = textOf(m.files[path]!);
+          if (typeof t !== "string") continue;
+          for (const [line, origins] of originsByText(t, m.lines[path])) {
+            const kept = origins.filter((o) => merged.has(o) && !isPull(o, path));
+            if (kept.length) there.set(line, [...(there.get(line) ?? []), ...kept]);
+          }
+        }
+        if (!there.size) continue;
+        let got = 0;
+        for (const n of open) {
+          const origin = there.get(lines[n - 1]!.trim())?.shift();
+          if (origin && /[A-Za-z]/.test(lines[n - 1]!)) {
+            tags[n - 1] = origin;
+            got++;
+          }
+        }
+        if (!got) continue;
+        const before = tags.filter(Boolean).length;
+        fillWordless(tags, { added: open, addedText: new Map(open.map((n) => [n, lines[n - 1]!])) });
+        restored += got + tags.filter(Boolean).length - before;
+        map.lines[path] = compress(tags);
+        changed = true;
+      }
+      if (changed) saveMap(root, map, key);
+    } finally {
+      release();
+    }
+  }
+  return restored;
 }
 
 /** SessionStart, in the background: the map at HEAD, once per repository. */

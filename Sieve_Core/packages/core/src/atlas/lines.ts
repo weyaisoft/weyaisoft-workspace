@@ -187,10 +187,41 @@ export function trackLines(map: AtlasMap, patch: string, tag: string, elsewhere?
       const key = (text ?? "").trim();
       return moved.get(key)?.shift() ?? there?.get(key)?.shift() ?? "";
     };
-    const runs = compress(step(expand(old), f, tag, tag ? undefined : carry));
+    const tags = step(expand(old), f, tag, tag ? undefined : carry);
+    if (there?.size) fillWordless(tags, f);
+    const runs = compress(tags);
     if (runs.length) map.lines[f.to] = runs;
     else delete map.lines[f.to];
   }
+}
+
+/**
+ * The lines with no word that came back from another checkout's work (an added line holding no letter: a blank line,
+ * a brace, a comment marker), given the origin of the code they belong to, since their text can't be matched (found
+ * 2026-11-24 on this repo's map: 33 of 78 lines of a worktree's file pulled into the main checkout read "written outside
+ * recorded sessions", every one of them such a line). A closing line (only closing brackets, `;`, `,` or `*\/`) belongs
+ * to the code above it; an opening line (`/**`, `{`, `(`, `[`) to the code below; any other (a blank line, ` *`) only
+ * when the code above and below agree. "The code above" is the nearest line that isn't one of these (none at the file's
+ * start: then the other side alone decides, and the same at its end). A line whose side has no origin stays no one's.
+ */
+export function fillWordless(tags: string[], f: Pick<PatchFile, "added" | "addedText">): void {
+  const wordless = (n: number) => f.addedText.has(n) && !/[A-Za-z0-9]/.test(f.addedText.get(n) ?? "");
+  const nearest = (n: number, dir: -1 | 1): string | null => {
+    for (let i = n + dir; i >= 1 && i <= tags.length; i += dir) if (!wordless(i)) return tags[i - 1] ?? "";
+    return null;
+  };
+  const fill: [number, string][] = [];
+  for (const n of f.added) {
+    if (!wordless(n) || tags[n - 1]) continue;
+    const text = (f.addedText.get(n) ?? "").trim();
+    const up = nearest(n, -1);
+    const down = nearest(n, 1);
+    const closing = text !== "" && /^[)\]}>;,*/\s]+$/.test(text) && !text.startsWith("/");
+    const opening = text !== "" && /^(?:\/\*\*?|[{([]+)$/.test(text);
+    const origin = closing ? (up ?? down) : opening ? (down ?? up) : up === null ? down : down === null ? up : up === down ? up : "";
+    if (origin) fill.push([n, origin]);
+  }
+  for (const [n, origin] of fill) tags[n - 1] = origin;
 }
 
 /** The paths of a patch whose origins are kept (old side), so a step outside recorded calls needs only their diff. */

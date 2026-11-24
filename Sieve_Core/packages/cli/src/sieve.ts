@@ -37,6 +37,8 @@ import {
   relinkTied,
   pullChanges,
   untagPulls,
+  restoreOrigins,
+  mergedChanges,
   linkTurnWork,
   transcriptsFor,
   type Scope,
@@ -779,6 +781,10 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       print(`sieve tie-old: ${untagged} line${untagged === 1 ? "" : "s"} of ${pulls.size} pull${pulls.size === 1 ? "" : "s"} taken off SemAtlas's line record (a pull is no one's work).`);
       const relinked = relinkTied(root);
       print(`sieve tie-old: ${relinked} tied change${relinked === 1 ? "'s" : "s'"} missing SemAtlas links restored.`);
+      // Lines that came in from another checkout before origins were carried across take them back from its map.
+      const repo = findRepo(project, root);
+      const back = repo ? restoreOrigins(project, root, repo, mergedChanges(root, project), pulls) : 0;
+      print(`sieve tie-old: ${back} line${back === 1 ? "" : "s"} given back the origin another checkout's map keeps for them (work that came in before origins were carried across).`);
     }
     // Decisions in the agent's words take the changes of the turn they were said in, read from each session's transcript.
     const turns = linkTurnWork(root, transcriptsFor(root, env), project);
