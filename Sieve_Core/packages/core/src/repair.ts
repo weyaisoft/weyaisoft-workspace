@@ -528,7 +528,12 @@ export async function onStart(
     save(file(folder, agent), { ...state, restarts, restarted: true } satisfies State);
   } else {
     const found = lastSummary(transcript);
-    if (found && state.summary === hash(found.text)) {
+    // The comparison made at this summary's compaction: PostCompact hashes the summary it is given, while the
+    // transcript's copy carries Claude Code's framing, so the hashes differ (found by the audit of 2026-11-24: each
+    // resume compared again, 27 s and 33 s). It is that compaction's when the transcript's summary came after the last
+    // PreCompact and the comparison after it too.
+    const ofThisCompaction = !!found && !!state.summary && !!state.pre && !!state.at && found.at > state.pre && state.at >= state.pre;
+    if (found && (state.summary === hash(found.text) || ofThisCompaction)) {
       // This summary was compared already (at its compaction or an earlier resume): said again, from what stands now,
       // with no second model call (one took 25 s on this repo's real summary of 172 items).
       text = correction(root, state);
