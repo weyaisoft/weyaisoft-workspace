@@ -39,6 +39,7 @@ export function diffLines(diff: BranchDiff, word?: Word): string[] {
     ...diff.capsules.map(c => saidIn(word, `cas.branch.diff.${c.change}`, { capsule: named(c.title, c.id), fields: c.fields.join(', ') })),
     ...diff.values.map(v => saidIn(word, `cas.branch.diff.value.${v.change}`, { setting: v.setting, capsule: named(v.title, v.capsule),
       value: v.secret ? saidIn(word, 'cas.branch.diff.secret') : shortValue(v.value) })),
+    ...(diff.themes ?? []).map(t => saidIn(word, `cas.branch.diff.theme.${t.change}`, { theme: named(t.title, t.id) })),
     ...diff.text.map(t => saidIn(word, `cas.branch.diff.text.${t.change}`, { key: t.key, value: t.value ?? '' })),
   ]
 }

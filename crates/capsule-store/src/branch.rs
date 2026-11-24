@@ -73,9 +73,9 @@ pub fn branch_open(store: &mut impl Backend, maker: &Maker) -> Result<u64, Strin
 }
 
 /// What a change set touches, by the capsule each names: capsules it puts or deletes, stored values it sets or resets, and
-/// text entries it writes.
+/// text entries it writes; and the themes it saves, by id, which only the diff lists.
 #[derive(Default)]
-struct Touched { capsules: BTreeSet<String>, values: BTreeMap<String, (String, String)>, text: BTreeSet<(String, String)> }
+struct Touched { capsules: BTreeSet<String>, values: BTreeMap<String, (String, String)>, text: BTreeSet<(String, String)>, themes: BTreeSet<String> }
 impl Touched {
     fn add(&mut self, change: &Value) {
         for entry in list(&change["put"]).iter().chain(list(&change["widened"])) {
@@ -89,6 +89,7 @@ impl Touched {
         for (locale, entries) in change["text"].as_object().into_iter().flatten() {
             for key in entries.as_object().into_iter().flatten().map(|(k, _)| k) { self.text.insert((locale.clone(), key.clone())); }
         }
+        for theme in list(&change["themes"]) { if let Some(id) = theme["id"].as_str() { self.themes.insert(id.into()); } }
     }
 }
 /// The conflicts between a branch and the shared world: each capsule, stored value and text entry the branch touches that a
@@ -323,14 +324,14 @@ pub fn branch_read(store: &impl Backend, id: u64, op: &str, args: &Value) -> Res
 /// What branch `id` changes, as the world as it has it differs from the shared world now (its net effect: a capsule it
 /// made and then deleted isn't listed): each capsule made, changed (with the fields and setting values that differ) or
 /// deleted, each stored value set, changed or removed that `person` may read (another person's personal value is left
-/// out, and a secret's value is never given), and each text entry added or changed. Titles are the capsules' own words in
+/// out, and a secret's value is never given), each theme added or changed, and each text entry added or changed. Titles are the capsules' own words in
 /// `locale`. A branch that conflicts or no longer fits gives its refusal (`refused`, a report) and nothing else.
 pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&str>) -> Result<Value, String> {
     let row = branch_row(store, id, "branch_diff")?;
     let summary = json!({"id": id, "base": row.base, "made_by": maker_of(&row), "changes": changes_of(&row)?.len()});
     let scratch = match branch_world(store, &row, &mut NoMeter) {
         Ok(scratch) => scratch,
-        Err(report) => return Ok(json!({"branch": summary, "revision": null, "refused": report, "capsules": [], "values": [], "text": []})),
+        Err(report) => return Ok(json!({"branch": summary, "revision": null, "refused": report, "capsules": [], "values": [], "themes": [], "text": []})),
     };
     let mut touched = Touched::default();
     for change in changes_of(&row)? { if let Ok(parsed) = serde_json::from_str::<Value>(&change.change_set) { touched.add(&parsed); } }
@@ -372,6 +373,14 @@ pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&
         values.push(json!({"capsule": capsule, "title": words, "setting": setting, "scope": held["scope"], "change": change,
             "value": if secret { Value::Null } else { a.map_or(Value::Null, |d| d["value"].clone()) }, "secret": secret}));
     }
+    // Each theme the branch saves, as the world as it has it holds it beside the shared world's, titled by its label.
+    let (held_before, held_after) = (themes_held(store, &touched.themes), themes_held(&scratch, &touched.themes));
+    let mut themes = vec![];
+    for (id, after) in &held_after {
+        let change = match held_before.get(id) { None => "added", Some(before) if before != after => "changed", _ => continue };
+        let words = after["label_key"].as_str().and_then(|key| scratch.text(&text_id(locale, key)).or_else(|| store.text(&text_id(locale, key)))).map(|t| t.value);
+        themes.push(json!({"id": id, "title": words, "change": change}));
+    }
     let mut text = vec![];
     for (at, key) in &touched.text {
         let (b, a) = (store.text(&text_id(at, key)), scratch.text(&text_id(at, key)));
@@ -382,7 +391,18 @@ pub fn branch_diff(store: &impl Backend, id: u64, locale: &str, person: Option<&
         };
         text.push(json!({"locale": at, "key": key, "change": change, "value": a.map(|t| t.value)}));
     }
-    Ok(json!({"branch": summary, "revision": scratch.metadata.revision, "refused": null, "capsules": capsules, "values": values, "text": text}))
+    Ok(json!({"branch": summary, "revision": scratch.metadata.revision, "refused": null, "capsules": capsules, "values": values, "themes": themes, "text": text}))
+}
+/// The themes with these ids a store's world holds, each by its newest version among the active documents.
+fn themes_held(store: &impl Backend, ids: &BTreeSet<String>) -> BTreeMap<String, Value> {
+    let mut held: BTreeMap<String, Value> = BTreeMap::new();
+    if ids.is_empty() { return held; }
+    for document in store.rows().documents.into_iter().filter(|d| d.active) {
+        let Ok(theme) = serde_json::from_str::<Value>(&document.template) else { continue };
+        let Some(id) = theme["id"].as_str().filter(|id| theme["schema"] == "capsuleer/theme@1" && ids.contains(*id)) else { continue };
+        if held.get(id).is_none_or(|old| old["version"].as_u64() < theme["version"].as_u64()) { held.insert(id.to_string(), theme); }
+    }
+    held
 }
 fn capsule_body(store: &impl Backend, id: &str) -> Option<Value> { store.capsule(id).and_then(|row| serde_json::from_str(&row.body).ok()) }
 fn title_of(store: &impl Backend, capsule: &Value, locale: &str) -> Option<String> {

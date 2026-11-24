@@ -12987,6 +12987,8 @@
    "cas.branch.diff.secret": {"source":{"path":"/entries/cas.branch.diff.secret","text":"en-GB"},"text":"a secret, kept hidden"},
    "cas.branch.diff.text.added": {"source":{"path":"/entries/cas.branch.diff.text.added","text":"en-GB"},"text":"Added text {key}: {value}"},
    "cas.branch.diff.text.changed": {"source":{"path":"/entries/cas.branch.diff.text.changed","text":"en-GB"},"text":"Changed text {key} to: {value}"},
+   "cas.branch.diff.theme.added": {"source":{"path":"/entries/cas.branch.diff.theme.added","text":"en-GB"},"text":"Added theme {theme}"},
+   "cas.branch.diff.theme.changed": {"source":{"path":"/entries/cas.branch.diff.theme.changed","text":"en-GB"},"text":"Changed theme {theme}"},
    "cas.branch.diff.value.changed": {"source":{"path":"/entries/cas.branch.diff.value.changed","text":"en-GB"},"text":"Changed {setting} on {capsule} to {value}"},
    "cas.branch.diff.value.removed": {"source":{"path":"/entries/cas.branch.diff.value.removed","text":"en-GB"},"text":"Removed {setting} on {capsule}"},
    "cas.branch.diff.value.set": {"source":{"path":"/entries/cas.branch.diff.value.set","text":"en-GB"},"text":"Set {setting} on {capsule} to {value}"},

@@ -240,3 +240,35 @@ fn the_store_call_writes_only_the_branch() {
     assert_eq!(writes[0]["new"], json!(false));
     assert!(writes[0]["put_branch"]["changes"].as_str().unwrap().contains("Add the map"));
 }
+
+/// An agent's theme, `builder_glow`, at `version`: the light theme's tokens with its accent `accent`, labelled by
+/// theme.builder_glow.
+fn glow(version: u64, accent: &str) -> Value {
+    let mut theme: Value = serde_json::from_str(include_str!("../../../capsuleer-schemas/themes/light.json")).unwrap();
+    theme["id"] = json!("builder_glow");
+    theme["version"] = json!(version);
+    theme["label_key"] = json!("theme.builder_glow");
+    theme["tokens"]["accent"]["value"] = json!(accent);
+    theme
+}
+fn themed(maker: &Maker, base: u64, intent: &str, theme: Value) -> String {
+    let mut set: Value = serde_json::from_str(&change(maker, base, intent, json!([]), json!([]), json!({"en-GB":{"theme.builder_glow":"Glow"}}))).unwrap();
+    set["themes"] = json!([theme]);
+    set.to_string()
+}
+
+// Review (PR 1051): a branch that only changes a theme's tokens, its label kept, showed "No changes yet." while Promote
+// would change the theme in the shared world; the diff lists the theme.
+#[test]
+fn a_theme_changed_on_a_branch_is_in_its_diff() {
+    let mut store = loaded();
+    let at = store.metadata.revision;
+    apply_change_set(&mut store, "change", &themed(&agent(), at, "Add the glow theme", glow(1, "#1d5fd6")), &mut NoMeter).unwrap();
+    let id = branch_open(&mut store, &agent()).unwrap();
+    let at = branch_at(&store, id);
+    branch_apply(&mut store, id, "change", &themed(&agent(), at, "A deeper accent", glow(2, "#174ea6")), &mut NoMeter).unwrap();
+    let diff = branch_diff(&store, id, "en-GB", Some("owner")).unwrap();
+    assert_eq!(diff["refused"], Value::Null);
+    assert_eq!(diff["themes"], json!([{"id":"builder_glow","title":"Glow","change":"changed"}]));
+    assert_eq!((diff["capsules"].clone(), diff["text"].clone()), (json!([]), json!([])));
+}

@@ -394,12 +394,14 @@ export async function loadBranches(address: StoreAddress, fetcher: Fetcher = (in
 }
 // What a branch changes, as the store's branch_diff gives it: the capsules it makes, changes (the fields that differ) or
 // deletes, the stored values it sets, changes or removes that the profile may read (a secret's value never), and the text
-// it adds or changes; or why it can't be promoted as it stands (refused, the store's report), with nothing else.
+// it adds or changes, and the themes it adds or changes; or why it can't be promoted as it stands (refused, the store's report), with nothing else.
 export interface BranchDiff {
   // branch.changes: how many change sets the branch held when this diff was made, which a promote of it names.
   branch: { changes: number }; revision: number | null; refused: string | null
   capsules: { id: string; title: string | null; change: 'made' | 'changed' | 'deleted'; fields: string[] }[]
   values: { capsule: string; title: string | null; setting: string; scope: string; change: 'set' | 'changed' | 'removed'; value: unknown; secret: boolean }[]
+  // The themes it adds or changes, titled by their labels (none from a store from before themes were listed).
+  themes?: { id: string; title: string | null; change: 'added' | 'changed' }[]
   text: { locale: string; key: string; change: 'added' | 'changed'; value: string | null }[]
 }
 export async function loadBranchDiff(address: StoreAddress, branch: number, locale: string, fetcher: Fetcher = (input, init) => fetch(input, init)):
