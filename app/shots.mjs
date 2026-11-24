@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'time', 'resize', 'drag', 'scroll', 'dblclick', 'release']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'select', 'hover', 'waitFor', 'gone', 'wait', 'shot', 'boxes', 'time', 'resize', 'drag', 'scroll', 'dblclick', 'release']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -114,6 +114,9 @@ async function step(page, entry, out, timeout) {
   // Scrolls the window so the top of the first match is at the top of the window (or as near as the page allows).
   else if ('scroll' in entry) await page.locator(entry.scroll).first().evaluate(element => element.scrollIntoView({ block: 'start' }))
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
+  // Waits until no match has shown for `for` ms in a row (3000 by default), within the visit's timeout: the end of work
+  // that shows an indicator while it runs and may pause between parts, such as an agent's turns (REQ-0014).
+  else if ('gone' in entry) await gone(page, entry.gone, entry.for ?? 3000, timeout)
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
   else if ('boxes' in entry) await boxes(page, entry.boxes, out, timeout)
   else if ('time' in entry) await time(page, entry.time, out, timeout)
@@ -186,6 +189,15 @@ async function time(page, name, out, timeout) {
 
 // Waits for any element the selector matches to show, not only the first (CAS keeps some capsules hidden).
 const visible = (page, selector, timeout) => page.locator(selector).filter({ visible: true }).first().waitFor({ timeout })
+async function gone(page, selector, quiet, timeout) {
+  const until = Date.now() + timeout
+  let since = Date.now()
+  while (Date.now() - since < quiet) {
+    if (Date.now() > until) throw Error(`gone: ${selector} still showed within ${timeout} ms`)
+    if (await page.locator(selector).filter({ visible: true }).count()) since = Date.now()
+    await page.waitForTimeout(250)
+  }
+}
 
 async function shoot(page, name, out, fullPage = false) {
   const path = join(out, `${name}.png`)

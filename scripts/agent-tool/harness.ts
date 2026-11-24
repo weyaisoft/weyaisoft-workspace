@@ -92,7 +92,8 @@ function outcomeOf(result: Block | undefined): string {
     const reply = JSON.parse(content)
     if (reply && typeof reply === 'object' && typeof reply.intent === 'string') return `${reply.revision !== undefined ? `Revision ${reply.revision}: ` : ''}${line(reply.intent)}`
   } catch { /* not JSON: its first line */ }
-  return line(content.split('\n')[0] ?? '')
+  // A read's result, as a line.
+  return line(content.replace(/\s+/g, ' ').trim())
 }
 /** The log: each tool the agent ran in the conversation, oldest first, with what came of it. */
 export function logOf(messages: Message[]): LogRow[] {

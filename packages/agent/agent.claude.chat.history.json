@@ -21,7 +21,8 @@
   },
   "values": {
     "placement.order": 4,
-    "behaviour.foldable": true
+    "behaviour.foldable": true,
+    "behaviour.folded_default": true
   },
   "origin": {
     "made_by": {
