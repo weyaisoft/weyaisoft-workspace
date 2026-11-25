@@ -1331,3 +1331,11 @@ failures:
     status: closed
     fix: 'PR 1113: the page passes its browser''s time zone to the agent''s turn, and the system prompt says it (an IANA zone name or UTC only), to use wherever a time is recorded or shown'
     test: {file: app/convex/agent-harness.test.ts, name: 'the agent is told the person''s time zone, so a time it records is in their zone, not a guessed one (FAIL-0166)'}
+  - id: FAIL-0167
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 rerun on main at 50938661: after an undo took the reading log Summary''s body_key away, the Summary drew an empty box, but the in-world agent''s answer to "What did you build?" still described a summary line counting the books; tree showed the Summary''s props without body_key and said nothing of what it draws.'
+    concerns: {code: scripts/agent-tool/sight.ts}
+    status: closed
+    fix: 'PR 1116: tree says a text capsule draws nothing, and why, when it has no body_key or its body_key has no words'
+    test: {file: app/src/agent-sight.test.ts, name: 'tree says a text capsule draws nothing when it has no body_key or its key has no words (FAIL-0167)'}
