@@ -209,6 +209,33 @@
       ]
     },
     {
+      "id": "scoped_tests",
+      "what": "Only the tests that cover a change are run; the whole suite only when the owner asks for it. A command that runs a test suite with no test file, path or name (npm, pnpm, yarn or bun test; vitest or jest; pytest; cargo test; go test ./...), at the start of a command or after cd, &&, ; or a pipe, is stopped before the tool, in Bash and PowerShell, unless the owner's latest message asked for a full run (rules.asks_full_tests, in the owner's own words; it holds for that turn). A file, a path, -t, -k, --grep or --filter, or any other argument that isn't an option, scopes it. Not caught: an option's value given apart from it (--reporter dot reads as a path), a runner started some other way, and a broad folder of tests.",
+      "source": "owner, 2026-11-25 (\"never run the full suite unless i ask for it\"; the agent had run the full suite, about 3 minutes, for a README change and a one-test fix, as a step in its own plan)",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_scoped_tests",
+      "patterns": [
+        "rules.full_test_suite",
+        "rules.asks_full_tests",
+        "rules.enforces_scoped_tests"
+      ],
+      "checks": [
+        {
+          "what": "This runs the whole test suite. Run only the tests that cover the change (a test file or path, or -t with the cases' names); the full suite only when the owner asks for it.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "rules.full_test_suite",
+          "unless_asked": "rules.asks_full_tests",
+          "action": "stop"
+        }
+      ]
+    },
+    {
       "id": "known_faults",
       "what": "Nothing is called whole while a known fault remains: a turn whose reply (any of its texts since the owner's last message) claims the whole system works, or that all its faults are fixed, or that nothing is left broken (\"Sieve works now.\", \"Everything works.\", \"All the faults are fixed.\"), read by the claim reader (claims.ts, kind whole: the model judge, the patterns only as the last fallback), is sent back while any test in the paths the repo names (settings known_faults.paths) is still marked as a known failure (it.fails, test.fails, or a local alias), naming how many and each one. Read whether or not the records are clean. A claim about one piece of work, a description, a proposal, a refusal and a question aren't whole claims. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead. Never sent back while the hold forbids changes (a read-back waits), nor when the reply is a read-back for the owner: then it is reported. With no paths named (the default), it does nothing.",
       "source": "owner, 2026-11-23 (the fix plan's read-back item 4: \"A known-faults gate. `sieve check` reports how many fault tests are still marked as known failures. Sieve also refuses a reply saying Sieve works, or that all its faults are fixed, while any remain.\")",
@@ -1812,6 +1839,75 @@
         ".envrc",
         "notes/.env/readme.md",
         ".env.template"
+      ]
+    },
+    "rules.full_test_suite": {
+      "what": "A command that runs a whole test suite: npm, pnpm, yarn or bun test (or run test), vitest or jest (npx, pnpm exec, yarn, bunx), pytest (or python -m pytest), cargo test, at the start of a command (after cd, &&, ;, a pipe or an environment setting), with no argument that isn't an option and no -t, -k, --grep or --filter before the next |, ;, & or >; and go test ./....",
+      "regex": "(?:^|[;&|(\\n]\\s*)(?:[A-Za-z_]\\w*=\\S*\\s+)*(?:(?:(?:npm|pnpm|yarn|bun)\\s+(?:run\\s+)?(?:test|t)|(?:npx\\s+|pnpm\\s+(?:exec\\s+)?|yarn\\s+|bunx\\s+)?(?:vitest|jest)(?:\\s+run)?|(?:python3?\\s+-m\\s+)?pytest|cargo\\s+test)(?=\\s|$|[|;&>)])(?![^|;&>\\n]*?\\s(?:-t|--testNamePattern|--grep|-k|--filter)\\b)(?![^|;&>\\n]*?\\s(?!-)(?!\\d+>)[^\\s|;&>]+)|go\\s+test(?:\\s+-\\S+)*\\s+\\.\\/\\.\\.\\.)",
+      "flags": "",
+      "must_match": [
+        "npm test",
+        "npm test 2>&1 | tail -5",
+        "cd packages/core && npm run test",
+        "CI=1 pnpm test --reporter=dot",
+        "yarn test; echo done",
+        "npx vitest run",
+        "npx vitest run --reporter=verbose > out.txt",
+        "npx jest --ci",
+        "python -m pytest -q",
+        "pytest",
+        "go test ./...",
+        "cargo test",
+        "Set-Location temp/wt; npm test 2>&1 | Select-Object -Last 8"
+      ],
+      "must_not_match": [
+        "npx vitest run packages/core/test/rulecheck.test.ts",
+        "npx vitest run packages/core/test/x.test.ts -t \"B60\" 2>&1 | Select-Object -Last 6",
+        "npm test -- packages/core/test/x.test.ts",
+        "npm test -- -t 'the read-back'",
+        "npx jest src/a.test.ts",
+        "pytest tests/test_api.py::test_login -q",
+        "python -m pytest -k login",
+        "go test ./internal/store",
+        "cargo test parses_header",
+        "npm run test:unit -- a.test.ts",
+        "npm install",
+        "npm run build",
+        "git commit -m \"run npm test before merging\"",
+        "echo npm test"
+      ]
+    },
+    "rules.asks_full_tests": {
+      "what": "The owner asking for a whole test run: run, do, start or kick off the full, whole, entire or complete (test) suite, test run or tests, or run all (of the) tests; not after never, not, no, don't, without or stop in the same sentence, and not in a question.",
+      "regex": "(?<!\\b(?:never|not|no|don'?t|without|stop)\\b[^.?!\\n]{0,20})\\b(?:(?:run|do|start|kick\\s+off)\\s+(?:the\\s+|a\\s+)?(?:full|whole|entire|complete)\\s+(?:test\\s+)?(?:suite|test\\s+run|run|tests)|run\\s+(?:all|every)\\s+(?:of\\s+)?(?:the\\s+)?tests)\\b(?![^.!?\\n]*\\?)",
+      "flags": "i",
+      "must_match": [
+        "run the full suite before we publish",
+        "please run all the tests",
+        "do a full test run",
+        "Run the whole test suite and report",
+        "yes, run the entire suite"
+      ],
+      "must_not_match": [
+        "never run the full suite unless i ask for it",
+        "why are you running the full test suite did you change any code?",
+        "so for 2 small changes your running a full suite instead of scoped testing?",
+        "don't run the whole suite",
+        "should we run the full suite?",
+        "run the tests for the parser"
+      ]
+    },
+    "rules.enforces_scoped_tests": {
+      "what": "A rule file's line that scoped_tests enforces.",
+      "regex": "\\bscoped_tests\\b|\\bnever\\s+the\\s+full\\s+suite\\b|\\bonly\\s+the\\s+tests\\s+that\\s+cover\\b",
+      "flags": "i",
+      "must_match": [
+        "Run only the tests that cover the change; never the full suite unless the owner asks for it (owner, 2026-11-25).",
+        "Sieve's scoped_tests rule stops it."
+      ],
+      "must_not_match": [
+        "Tests run fail-fast; test first for every fix.",
+        "Run the full suite and report"
       ]
     }
   },

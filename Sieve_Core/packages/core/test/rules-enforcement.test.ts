@@ -124,7 +124,8 @@ describe("the permission dialog (S139)", () => {
     expect(denied).toMatchObject({ hookSpecificOutput: { hookEventName: "PermissionRequest", decision: { behavior: "deny" } } });
     expect(JSON.stringify(denied)).toMatch(/edit_with_tools/);
     expect(await ask("cat .env")).toMatchObject({ hookSpecificOutput: { decision: { behavior: "deny" } } });
-    expect(JSON.stringify(await ask("npm test"))).not.toContain("deny");
+    // a scoped run (a bare `npm test` is stopped by scoped_tests since 2026-11-25)
+    expect(JSON.stringify(await ask("npx vitest run test/a.test.ts"))).not.toContain("deny");
   });
 
   it("every event a hook moment names has a part, and one a layer empties is listed as unhandled", () => {

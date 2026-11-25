@@ -22,7 +22,8 @@ What it does, at Claude Code's hook moments:
   never filed as the owner's.
 - **Before a tool:** the hold on changes while a read-back waits (commands that only read, and test runs, still run), the core rules
   checked by pattern (no secrets written into files or printed by a command; files edited with the edit tools, not
-  shell commands), a call that puts back a decision the owner replaced, goes against a current one, or does what an
+  shell commands; a whole test suite, with no test file or name, only in a turn whose owner message asked for a full
+  run: `scoped_tests`), a call that puts back a decision the owner replaced, goes against a current one, or does what an
   open commitment says must wait ("before anything runs"), judged by the model and stopped until the owner's yes,
   skills the repository doesn't allow stopped, and context on the code about to be edited. The same core stops deny a
   call at the permission dialog.

@@ -280,7 +280,9 @@ const PARTS: Record<string, Part> = {
     onPrompt: (_c, folder, _input, ctx) => brief.onPrompt(ctx.root, folder, new Date().toISOString()),
   },
   rules: {
-    onPrompt: (c, _folder, _input, ctx) => {
+    onPrompt: (c, folder, input, ctx) => {
+      // Which checks the owner's message sets aside for this turn (unless_asked: scoped_tests, a full run asked for).
+      rulecheck.onPrompt(c, folder, ownerWords(authorPatterns(c), String(input.prompt ?? "")));
       refreshRules(ctx.project, ctx.home, ctx.root, new Date().toISOString(), c);
       return "";
     },

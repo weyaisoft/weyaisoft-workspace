@@ -9,7 +9,8 @@
  * once that skill has been used in the session (skills, owner approved 2026-11-21; core rule skill_for_pptx, off).
  */
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { pattern, type Config, type RuleCheck } from "../config.js";
 import { loadSkills, skillAllowed, usedSkills, type Skill } from "../skills.js";
 
@@ -64,8 +65,35 @@ export function covered(config: Config, check: RuleCheck, files: string[] | null
   return hit.length ? hit : null;
 }
 
-function breaks(config: Config, check: RuleCheck, tool: string, input: Record<string, unknown>, used: string[], work: () => string[] | null): string[] | null {
+const askedFile = (folder: string) => join(folder, "asked.json");
+
+/**
+ * UserPromptSubmit: which `unless_asked` patterns of the enabled checks the owner's message (their own words) matches,
+ * kept in the session's folder until the next message, so a check the owner asked to set aside stays aside for the
+ * whole turn and only that turn. Only the names are kept, never the message.
+ */
+export function onPrompt(config: Config, folder: string, ownerText: string): void {
+  const names = new Set((config.rules.rules ?? []).filter((r) => r.enabled !== false).flatMap((r) => (r.checks ?? []).map((c) => c.unless_asked ?? "")));
+  names.delete("");
+  const asked = ownerText ? [...names].filter((n) => pattern(config, n).test(ownerText)) : [];
+  if (!names.size && !existsSync(askedFile(folder))) return;
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(askedFile(folder), JSON.stringify({ asked }));
+}
+
+/** The `unless_asked` patterns the owner's latest message matched (none before any message). */
+export function askedIn(folder: string): string[] {
+  try {
+    const asked = (JSON.parse(readFileSync(askedFile(folder), "utf8")) as { asked?: unknown }).asked;
+    return Array.isArray(asked) ? asked.filter((a): a is string => typeof a === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function breaks(config: Config, check: RuleCheck, tool: string, input: Record<string, unknown>, used: string[], work: () => string[] | null, asked: string[]): string[] | null {
   if (!check.tools.includes(tool)) return null;
+  if (check.unless_asked && asked.includes(check.unless_asked)) return null;
   if (check.except_paths && target(input) && pattern(config, check.except_paths).test(target(input))) return null;
   if (check.paths && !(target(input) && pattern(config, check.paths).test(target(input)))) return null;
   if (check.requires_skill && used.some((u) => isSkill(u, check.requires_skill!))) return null;
@@ -86,13 +114,13 @@ function breaks(config: Config, check: RuleCheck, tool: string, input: Record<st
  * Every check this call breaks; `used` is the skills used so far in the session (for checks that require one), `cwd`
  * the session's folder (a command's own cd is followed to find its git repo, for checks on the changed files).
  */
-export function findings(config: Config, tool: string, input: Record<string, unknown>, used: string[] = [], cwd = process.cwd()): Finding[] {
+export function findings(config: Config, tool: string, input: Record<string, unknown>, used: string[] = [], cwd = process.cwd(), asked: string[] = []): Finding[] {
   const out: Finding[] = [];
   let work: string[] | null | undefined;
   const changes = () => (work === undefined ? (work = branchChanges(commandDir(texts(tool, input)[0] ?? "", cwd))) : work);
   for (const rule of (config.rules.rules ?? []).filter((r) => r.enabled !== false)) {
     for (const check of rule.checks ?? []) {
-      const files = breaks(config, check, tool, input, used, changes);
+      const files = breaks(config, check, tool, input, used, changes, asked);
       if (files) out.push({ rule: rule.id, what: rule.what, check, files });
     }
   }
@@ -197,7 +225,7 @@ export function onTool(
   input: Record<string, unknown>,
   state?: { folder: string; root: string; cwd?: string },
 ): { stop: string | null; warn: string | null } {
-  const found = findings(config, tool, input, state ? usedSkills(state.folder) : [], state?.cwd);
+  const found = findings(config, tool, input, state ? usedSkills(state.folder) : [], state?.cwd, state ? askedIn(state.folder) : []);
   const skills = state && found.some((f) => f.check.requires_skill) ? loadSkills(state.root) : [];
   const say = (f: Finding) => `${f.rule}: ${f.check.what ?? "the call matches what this rule forbids"}${changedFiles(f.files)}${needsSkill(config, f.check, skills)} (the rule: ${f.what})`;
   const stops = found.filter((f) => f.check.action === "stop");
