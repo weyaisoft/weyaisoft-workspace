@@ -5,6 +5,7 @@ hooks. Install it with the `sieve` command from `sieve-core-cli`:
 
 ```
 npm install --save-dev sieve-core-cli
+npx sieve setup        # describes this machine, its cliproxy and models in .sieve/config/systems.json
 npx sieve install      # writes Sieve's hooks into .claude/settings.json, and its skills into .claude/skills
 npx sieve check        # validates Sieve's configuration
 npx sieve app          # a local page that shows and configures Sieve
@@ -29,8 +30,11 @@ What it does, at Claude Code's hook moments:
   lasting ids for the code it touched.
 - **On stop and compaction:** what was said is filed into buckets by a model through the local cliproxy, each piece
   read twice by default (`reading.runs`): what only one reading files is filed marked unsure, and every disagreement
-  is logged and counted by `sieve check`; changes made
-  without approval, promises left undone (or said to be with a background agent still running, when the guards
+  is logged and counted by `sieve check`; each decision is tied to the recorded changes of the turn it was said in
+  (and of the pulls and merged pull requests it names), so a question about it finds its code. A turn that ends on a
+  promise ("I'll check it next.") or while work the agent said it would do is still outstanding is sent back once to
+  do it, or to say why it can't be done now (`no_stop_on_promise`; never while the reply waits for the owner); changes
+  made without approval, promises left undone (or said to be with a background agent still running, when the guards
   extension knows it), and a secret in the agent's or a sub-agent's reply are reported; what a compaction summary dropped, changed or reversed is
   brought back as the record has it, and a write that uses the summary's wrong value is stopped. In a one-shot
   `claude -p` run, where the background stop work never starts, it runs at session end.
@@ -58,7 +62,8 @@ What it does, at Claude Code's hook moments:
   run, before the tool runs. The owner's yes to a read-back naming a stopped call
   lets that one call through, and stands again if that call fails. And `meaning`, search by meaning: the batch model describes each unit of code in plain
   words (in the background), and word search over those descriptions, the code, the buckets, the changes and the
-  commits gives ranked guesses: `sieve find "<question>"`, the decisions and tasks that may be related to code about
+  commits gives ranked guesses: `sieve find "<question>"` (when the best match is a decision or item with a recorded
+  link to its code, it is shown first as on record, with that code), the decisions and tasks that may be related to code about
   to be edited where no recorded link exists, and the earlier items a newly filed one may be the same as. Every result
   is marked as a guess, never an answer or a link.
 
