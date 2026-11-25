@@ -66,12 +66,14 @@ export interface World {
   themes: Map<string, Json>
   // The core catalogue's logic ops by name, as the compiler reads each op's exits (issue 886).
   ops: Map<string, Json>
+  // The events the world declares (the core catalogue's and its packages'), by id, so a trigger names one that exists.
+  events: Map<string, Json>
 }
 
 // The world as the store gives it (client_world): its revision and every document, materialised from its rows.
 export async function readWorld(store: Store): Promise<World> {
   const reply = JSON.parse(await store.query('client_world', { profile: null }) as string) as { world_revision: number; documents: [string, string][] }
-  const world: World = { revision: reply.world_revision, capsules: new Map(), text: new Map(), types: new Map(), settings: new Map(), themes: new Map(), ops: new Map() }
+  const world: World = { revision: reply.world_revision, capsules: new Map(), text: new Map(), types: new Map(), settings: new Map(), themes: new Map(), ops: new Map(), events: new Map() }
   for (const [, source] of reply.documents) {
     const doc = JSON.parse(source)
     if (!doc || typeof doc !== 'object') continue
@@ -80,6 +82,7 @@ export async function readWorld(store: Store): Promise<World> {
     for (const c of doc.capsules ?? []) world.capsules.set(c.id, c)
     for (const t of doc.types ?? []) world.types.set(t.id, t)
     if (doc.schema === 'capsuleer/core@1') for (const op of doc.ops ?? []) world.ops.set(op.name, op)
+    if (doc.schema === 'capsuleer/core@1' || doc.schema === 'capsuleer/package@1') for (const e of doc.events ?? []) world.events.set(e.id, e)
     if (doc.schema === 'capsuleer/text@1' && doc.locale === LOCALE) for (const [k, v] of Object.entries(doc.entries ?? {})) world.text.set(k, v as string)
     if (doc.schema === 'capsuleer/package@1') for (const [k, v] of Object.entries(doc.text ?? {})) world.text.set(k, v as string)
     if (doc.schema === 'capsuleer/setting-catalogue@1') for (const s of doc.settings ?? []) world.settings.set(s.id, s)

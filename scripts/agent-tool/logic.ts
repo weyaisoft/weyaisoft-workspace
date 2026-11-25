@@ -227,10 +227,16 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json, b
 }
 
 // A trigger op: a press on `from` (a button trigger, which hears gesture.press on its capsule), or a catalogued event
-// it raises (an event trigger naming it in from).
+// it raises (an event trigger naming it in from). An event the world doesn't declare is refused with the events the
+// renderer raises and what each is for, so the agent picks one instead of guessing names (FAIL-0154).
 function triggerOp(world: World, from: unknown, event: unknown): Json {
   const source = capsule(world, from)
   const on = event === undefined ? PRESS : text(event, 'event')
+  if (on !== PRESS && !world.events.has(on)) {
+    const raised = [...world.events.values()].filter(e => (e.raised_by ?? []).includes('renderer'))
+      .map(e => `${e.id}: ${String(e.purpose ?? '').split(/(?<=\.)\s/)[0]}`)
+    throw new Refused(`There is no event ${on}. The events a capsule raises are: ${raised.join(' ')}`)
+  }
   return on === PRESS ? { name: 'trigger', on: 'button', ref: source.id } : { name: 'trigger', on: 'event', ref: on, from: [source.id] }
 }
 const sourceOf = (op: Json): string | undefined => op.on === 'button' ? op.ref : op.from?.[0]
