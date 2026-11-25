@@ -10,6 +10,7 @@
 // operations (IMP-0005: presses, wires, opening pages) join OPERATIONS the same way. Since REQ-0007 the agent doesn't
 // call them by name: it calls the tool scripts in its Agent's Tools group, and the change handler (capsules.ts) carries
 // out each script's effect with the operation of the same name here.
+import contracts from '../../capsuleer-schemas/schemas/renderer-contracts.json'
 import { SIGHT_OPERATIONS } from './sight.ts'
 import { LOGIC_OPERATIONS } from './logic.ts'
 
@@ -429,13 +430,19 @@ async function listTypes(store: Store, _options: Options, a: Json) {
   const t = world.types.get(a.type)
   if (!drawable(t)) throw new Refused(`${JSON.stringify(a.type)} isn't a drawable type in this world.`)
   const settings = [...world.settings.values()].map(s => ({ s, p: policy(t!, s) })).filter(({ p }) => p !== 'off')
+  // Its renderer's inputs (renderer-contracts.json), each set as content.props.<name>: without them the agent found a
+  // table's tones, label_keys and value_keys only by guessing a name and reading the refusal (FAIL-0164).
+  const contract = (contracts.const.renderers as Record<string, Json>)[t!.renderer]
+  const props = Object.entries((contract?.props ?? {}) as Record<string, Json>).map(([name, p]) => ({ name, purpose: p.purpose,
+    value_type: p.value_type, ...(p.required ? { required: true } : { default: p.default }) }))
   return {
     type: t!.id, version: t!.version, purpose: t!.purpose, defaults: t!.defaults ?? {},
     hosts: t!.hosts ?? [], parts: (t!.parts ?? []).map((p: Json) => p.name),
     // Each setting in the catalogue's own words (the label and help people see in Settings), so it can be chosen by meaning.
     settings: settings.map(({ s, p }) => ({ id: s.id, label: world.text.get(s.label_key), help: world.text.get(s.help_key),
       value_type: s.value_type, default: s.default, ...(p === 'locked' ? { locked: true } : {}) })),
-    text: ['text.title', 'text.help', 'text.purpose', 'text.intent', 'text.description'], content: 'content.props.<name>: an input for the type\'s renderer; content.props: several at once, as an object',
+    text: ['text.title', 'text.help', 'text.purpose', 'text.intent', 'text.description'], content: 'content.props.<name>: an input for the type\'s renderer, one of props; content.props: several at once, as an object',
+    props,
   }
 }
 
