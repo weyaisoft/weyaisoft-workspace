@@ -1,5 +1,5 @@
 Bucket 4, Decisions: Historical decisions, current decisions, reasoning, rejected alternatives and superseded decisions.
-(Definition from docs/design/buckets.md, a draft the owner has not yet approved.)
+(Definition from docs/design/buckets.md; in use since 2026-11-20, changed only through approved work.)
 
 Belongs: one choice being settled, by you or by the agent, with the reasoning (the entry's `reason`) and
 whatever was turned down (each its own entry, status `rejected`, with why, linked to the choice made instead).

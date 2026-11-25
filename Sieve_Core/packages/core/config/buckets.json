@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "what": "The ten buckets (docs/design/buckets.md). Each: what it holds, its reader's instructions file, what the brief shows from it, the hook moments that use it, its status values (with the default an item has when none is given, default_status) and where its entries may come from. A layer adds a bucket with an entry here and an instructions file. Status values and what the brief shows are approved (owner, 2026-11-17; problems' statuses and tasks' deferred added 2026-11-24, from an audit of real use); the definitions and moments are a draft.",
+  "what": "The ten buckets (docs/design/buckets.md). Each: what it holds, its reader's instructions file, what the brief shows from it, the hook moments that use it, its status values (with the default an item has when none is given, default_status) and where its entries may come from. A layer adds a bucket with an entry here and an instructions file. Status values and what the brief shows are approved (owner, 2026-11-17; problems' statuses and tasks' deferred added 2026-11-24, from an audit of real use); the definitions and moments have been in use since 2026-11-20 and are treated as settled (owner, 2026-11-25).",
   "sources": {
     "rule_files": "CLAUDE.md and the files it loads (fills Rules only)",
     "owner": "the owner's messages",

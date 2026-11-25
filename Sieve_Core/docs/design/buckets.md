@@ -2,8 +2,9 @@
 
 # Bucket definitions
 
-**Status: the definitions and moments are a draft, not approved** (what an agent needs to know and the status values
-were approved, 2026-11-17 and 2026-11-22). This is the agent's reading of the owner's ten-bucket table; the reading
+**Status: settled and in use** (what an agent needs to know and the status values were approved, 2026-11-17 and
+2026-11-22; the definitions and moments have been in use since 2026-11-20, every change to them made through approved
+work, and the owner treats them as settled, 2026-11-25). This is the agent's reading of the owner's ten-bucket table; the reading
 pass is now built on it (`packages/core/src/reading.ts`). The definitions are now in the core's configuration
 (2026-11-20): `packages/core/config/buckets.json` (names, what the brief shows, moments, status values, sources) and one
 reader's instructions file per bucket, `packages/core/config/instructions/bucket-<key>.md`. This file stays the design
