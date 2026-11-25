@@ -29,8 +29,9 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   it repairs records written before pulls were marked: old changes that were pulls or plain merges of commits made
   elsewhere are marked as such, and changes a commit carried though they are pulls or were made in another checkout
   are taken off it. Last, each decision with no work on record takes the recorded changes of the turn it was said in
-  (and of the pulls and merged pull requests that turn or its words name), read from its session's transcript. Safe to
-  run again.
+  (and of the pulls and merged pull requests that turn or its words name), read from its session's transcript; and
+  lines of the main checkout that came in from another checkout before origins were carried across take back the
+  origin that checkout's map keeps for them. Safe to run again.
 - `sieve explain [path]`: what each layer changed (or every value under a path) and where it came from.
 - `sieve setup [--remote <ssh name>]`: describe the machines, the cliproxy and its models in `systems.json`, then list
   the questions left; `sieve setup questions`, `sieve setup answer <path> <value>`, `sieve setup skip <path>`.
@@ -52,7 +53,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   when; `sieve atlas corrections` lists them; `sieve atlas eval` scores SemAtlas on its labelled cases.
 - A switched-on extension can add its own commands (`sieve extensions` lists them), getting every argument after its
   word: the extension `meaning` adds `sieve find "<question>" [--all]`, ranked guesses by word match over the code's
-  descriptions, the buckets, the changes and the commits.
+  descriptions, the buckets, the changes and the commits; a best match that is a decision or item with a recorded link
+  to its code is printed first, as on record.
 
 The project is `--project`, else `SIEVE_PROJECT`, else `CLAUDE_PROJECT_DIR`, else the current folder. `sieve` with no
 command prints the full usage.
