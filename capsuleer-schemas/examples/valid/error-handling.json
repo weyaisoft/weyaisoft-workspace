@@ -1400,6 +1400,38 @@
           "reason_key": "errorcases.reason.call_failed"
         }
       }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "errorcases.failure.agent_failed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "errorcases"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.errorcases.failure.agent_failed.title",
+        "intent": "Declares the error-handling contract for failure.agent_failed.",
+        "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+      },
+      "logic": {
+        "op": {
+          "name": "fail",
+          "code": "agent_failed",
+          "reason_key": "errorcases.reason.agent_failed"
+        }
+      }
     }
   ],
   "text": {
@@ -1457,6 +1489,8 @@
     "capsule.errorcases.s.recover.title": "s recover",
     "capsule.errorcases.s.cleanup.title": "s cleanup",
     "errorcases.reason.call_failed": "The run failed with call failed.",
-    "capsule.errorcases.failure.call_failed.title": "failure call_failed"
+    "capsule.errorcases.failure.call_failed.title": "failure call_failed",
+    "errorcases.reason.agent_failed": "The run failed with agent failed.",
+    "capsule.errorcases.failure.agent_failed.title": "failure agent_failed"
   }
 }

@@ -285,6 +285,36 @@ for (const width of [1440]) for (const undocked of [false, true]) test(
   } finally { await page.close() }
 }, 250000)
 
+// PR 1079 review: an app whose settings hold no child_gap keeps the look's own spacing (workbench.css, pad x 1.67), not
+// the catalogue's 16 that setting() falls back to.
+test("an app with no child_gap of its own keeps the look's gap between its children at 1440px", async () => {
+  // A bar beside the app gives it the frame whose main column the look spaces, as the Edge case above does.
+  current = await fixture(capsules => {
+    const bar = capsule('edge', 'bar'); capsules.edge = bar
+    for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 80,
+      'behaviour.show': 'always', 'placement.phone': 'keep' })) setFixed(bar, key, value)
+    for (const [order, id] of ['one', 'two', 'three'].entries()) {
+      capsules[id].home = { capsule: 'app', host: 'contents', revision: 1 }; setFixed(capsules[id], 'placement.order', order)
+    }
+    setFixed(capsules.dest, 'placement.shown', false)
+  })
+  current.text['en-GB']['edge.title'] = { text: 'Edge' }
+  current.text['en-GB']['cas.app.move'] = { text: 'Move' }
+  const { page, errors } = await open(1440)
+  try {
+    expect(await page.locator('[data-capsule-id="app"] .frame-main').count(), 'the app draws its frame').toBe(1)
+    const [gap, look] = await page.evaluate(() => {
+      const one = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const two = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      const pad = parseFloat(getComputedStyle(document.querySelector('[data-capsule-id="app"]')).getPropertyValue('--theme-pad'))
+      return [Math.round(two.top - one.bottom), Math.round(pad * 1.67)]
+    })
+    expect(look).toBeGreaterThan(16)
+    expect(gap, "the look's gap, not the catalogue default").toBe(look)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
 // Review round 2 (task-2178-finding-1): every way a host lays out its children reads the rows the host actually drew, so
 // a child's gap_before and gap_after move the distance to its neighbour in the direction that neighbour was drawn:
 // across a row, down a column, and down once a wrapping host puts each child on a line of its own. The middle child asks

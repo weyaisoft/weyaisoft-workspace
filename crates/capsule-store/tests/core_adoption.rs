@@ -384,7 +384,8 @@ fn words_since_15() -> Vec<String> {
 /// error-handling.json's call_failed rule and the cas.web_call dialog all name what core 37 (or, for the dialog's
 /// data.text_bytes ports, a later setting catalogue) added, so an older store refuses them. Likewise the agent harness's
 /// documents, which came with core 38 (REQ-0014): the agent loop example and the Agent's loop, chat and chat skill name
-/// its agent_prompt and agent_reply effects and agent.continued event, or the loop's variables.
+/// its agent_prompt and agent_reply effects and agent.continued event, or the loop's variables, and error-handling.json's
+/// agent_failed rule names its error.
 fn before_37(path: &str, text: &str) -> Option<String> {
     let tool = |p: &str| p.contains("agent.claude.tools.add_secret") || p.contains("agent.claude.tools.add_call")
         || p.contains("agent.claude.loop") || p.contains("agent.claude.chat") || p.contains("agent.claude.skills.chat");
@@ -393,8 +394,9 @@ fn before_37(path: &str, text: &str) -> Option<String> {
     if path.ends_with("examples/valid/outside-call.json") || harness || tool(path) || dialog { return None }
     if path.ends_with("examples/valid/error-handling.json") {
         let mut doc: Value = serde_json::from_str(text).unwrap();
-        doc["capsules"].as_array_mut().unwrap().retain(|c| c["id"] != "errorcases.failure.call_failed");
-        doc["text"].as_object_mut().unwrap().retain(|k, _| !k.contains("call_failed"));
+        let newer = |id: &str| id.contains("call_failed") || id.contains("agent_failed");
+        doc["capsules"].as_array_mut().unwrap().retain(|c| !newer(c["id"].as_str().unwrap_or_default()));
+        doc["text"].as_object_mut().unwrap().retain(|k, _| !newer(k));
         return Some(doc.to_string());
     }
     if path.ends_with("examples/valid/agent-tools.json") {

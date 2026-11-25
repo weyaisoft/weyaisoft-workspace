@@ -70,10 +70,11 @@ fn state_and_typed_values_use_runtime_parsing_and_validation() {
     assert_eq!(expected.value("climate.guard.tight","out").unwrap().to_json(),json!({"state":"known","value":"9"}));
     assert_eq!(ok(json!({"op":"evaluate","session":id,"program":"climate.guard",
         "inputs":{"state":[["lifetimes.panel","reading","9"]]}})),lasting(expected.to_json()));
-    // Preserve unvalidated reasons until the runtime admits them; do not clip them in the wrapper.
+    // Preserve unvalidated reasons until the runtime admits them; do not clip them in the wrapper. A reason past the old
+    // 200 bytes passes through whole (issue 985 removed that cap; data.text_bytes bounds it now).
     let reason = "x".repeat(201);
     let expected = native.evaluate("climate.guard", &Inputs::new().value("climate.guard.check","a",Runtime::Unknown(reason.clone()))).unwrap();
-    assert_eq!(expected.value("climate.guard.check","out").unwrap().to_json()["code"],"parse_failed");
+    assert_eq!(expected.value("climate.guard.check","out").unwrap().to_json(),json!({"state":"unknown","reason":reason}));
     assert_eq!(ok(json!({"op":"evaluate","session":id,"program":"climate.guard",
         "inputs":{"values":[["climate.guard.check","a",{"state":"unknown","reason":reason}]]}})),lasting(expected.to_json()));
     ok(json!({"op":"close","session":id}));

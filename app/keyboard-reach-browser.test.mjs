@@ -46,10 +46,8 @@ const word = key => cas.text['en-GB'][key]?.text
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // The image's word for Back: a text key named back, else any word that is exactly "Back". A missing word is the first
 // expected failure: the ticket needs a Back entry and the catalogue has no word for one yet (the lead's design call).
-const backWord = () => {
-  const entries = Object.entries(cas.text['en-GB'])
-  return entries.find(([key]) => /(^|\.)back$/i.test(key))?.[1].text ?? entries.map(([, entry]) => entry.text).find(text => /^back$/i.test(text))
-}
+// The submenu's Back entry reads cas.menu.back (src/menu.tsx); other keys end in back too (cas.branch.back, REQ-0015).
+const backWord = () => word('cas.menu.back')
 // The catalogue default of content.menu.items, in order, minus its separator (src/menu.tsx draws every action).
 const labels = () => ['settings', 'move', 'fold', 'rename', 'help', 'hide'].map(action => word(`action.${action}.label`))
 
@@ -97,6 +95,18 @@ const place = (page, id) => page.evaluate(id => {
     floating: element.dataset.floating === 'true', box: [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)] }
 }, id)
 const box = (page, id) => page.locator(`[data-capsule-id="${id}"]`).boundingBox()
+// A box once it holds still for two readings 200 ms apart: under a loaded full run the page can still be settling its
+// layout when the capsule first has focus, which moved the floating capsule 104 px between two readings.
+async function settledBox(page, id) {
+  let last = await box(page, id)
+  for (let i = 0; i < 50; i++) {
+    await page.waitForTimeout(200)
+    const now = await box(page, id)
+    if (JSON.stringify(now) === JSON.stringify(last)) return now
+    last = now
+  }
+  throw Error(`${id} never held still`)
+}
 
 // Tab until the capsule holds focus, as a keyboard-only person would.
 async function tabTo(page, id, limit = 90) {
@@ -382,7 +392,7 @@ for (const width of [1440]) test(`at ${width} px a keyboard move cancelled with 
         document.activeElement.getAttribute('aria-label') === name, move)
     }
     expect(onGrip, 'Tab reaches the floating capsule\'s move grip').toBe(true)
-    const before = await box(page, id)
+    const before = await settledBox(page, id)
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('ArrowDown')
     const moved = await box(page, id)

@@ -15,7 +15,7 @@ const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
   'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
   'src/reset-all.test.tsx', 'src/drag-move.test.tsx', 'src/keep-focus.test.tsx', 'src/make-default.test.tsx',
   'src/bar-size.test.tsx', 'src/command-line.test.tsx', 'src/shown.test.tsx', 'src/live-history.test.tsx',
-  'src/file-effects.test.tsx', 'src/map-canvas.test.tsx']
+  'src/file-effects.test.tsx', 'src/map-canvas.test.tsx', 'tailnet-gate.test.mjs']
 // Leave room for the shared 10 s async assertions and real waits, even when the machine is loaded.
 const unitTestTimeout = 60000
 // The store's Convex functions (convex/) run in Convex's edge runtime; their tests use convex-test.
@@ -38,8 +38,11 @@ export default defineConfig({
     projects: [
       { extends: true, test: { name: 'unit', testTimeout: unitTestTimeout,
         exclude: [...configDefaults.exclude, ...browsers, ...timers, ...convex], sequence: { groupOrder: 0 } } },
+      // Real-timer files run after the unit files, each in its own process. singleFork ran them all in one process
+      // with one shared jsdom, which kept every file's memory until the fork passed its 4 GB heap (map-canvas,
+      // setting-field-edit, shown, then live-store died at 3.9 GB).
       { extends: true, test: { name: 'timers', include: timers, testTimeout: unitTestTimeout,
-        pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
+        pool: 'forks', sequence: { groupOrder: 1 } } },
       // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
       // browser.close() reaching a 10 s hook, with every assertion passing, so the hook patience grows; a loaded
       // sign-off run also exhausted poll and Playwright defaults while loading a second window.

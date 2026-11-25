@@ -116,13 +116,16 @@ pub(crate) fn sha256(bytes: &[u8]) -> String {
         0x1f83d9ab,
         0x5be0cd19,
     ];
-    let mut data = bytes.to_vec();
-    data.push(0x80);
-    while data.len() % 64 != 56 {
-        data.push(0)
+    // Whole blocks are read in place; only the last one or two, with the padding, are copied, so hashing a large
+    // checkpoint never allocates a buffer of its size (state_memory.rs).
+    let whole = bytes.len() / 64 * 64;
+    let mut tail = bytes[whole..].to_vec();
+    tail.push(0x80);
+    while tail.len() % 64 != 56 {
+        tail.push(0)
     }
-    data.extend_from_slice(&((bytes.len() as u64) * 8).to_be_bytes());
-    for chunk in data.chunks_exact(64) {
+    tail.extend_from_slice(&((bytes.len() as u64) * 8).to_be_bytes());
+    for chunk in bytes[..whole].chunks_exact(64).chain(tail.chunks_exact(64)) {
         let mut w = [0u32; 64];
         for (i, b) in chunk.chunks_exact(4).enumerate() {
             w[i] = u32::from_be_bytes(b.try_into().unwrap());
@@ -172,6 +175,23 @@ mod tests {
             sha256(b"abc"),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
+    }
+    #[test]
+    fn hash_vectors_either_side_of_a_block_and_its_padding() {
+        // Bytes i % 251 for each length; the digests are Python hashlib's.
+        for (n, digest) in [
+            (55, "463eb28e72f82e0a96c0a4cc53690c571281131f672aa229e0d45ae59b598b59"),
+            (56, "da2ae4d6b36748f2a318f23e7ab1dfdf45acdc9d049bd80e59de82a60895f562"),
+            (63, "29af2686fd53374a36b0846694cc342177e428d1647515f078784d69cdb9e488"),
+            (64, "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"),
+            (65, "4bfd2c8b6f1eec7a2afeb48b934ee4b2694182027e6d0fc075074f2fabb31781"),
+            (119, "da18797ed7c3a777f0847f429724a2d8cd5138e6ed2895c3fa1a6d39d18f7ec6"),
+            (128, "471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5"),
+            (1000, "4e4c294b331f7a2099a379bec34b9f9fc03dc46ab465d998f4d683da53487e6d"),
+        ] {
+            let bytes: Vec<u8> = (0..n).map(|i| (i % 251) as u8).collect();
+            assert_eq!(sha256(&bytes), digest, "{n} bytes");
+        }
     }
     #[test]
     fn javascript_numbers_and_utf16_keys() {

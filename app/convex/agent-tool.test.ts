@@ -173,10 +173,12 @@ test('REQ-0010 step 4: the agent changes a platform limit with set_setting on pl
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   const call = (name: string, args: Record<string, unknown> = {}) => callTool(storeOf(t), OPTIONS, name, args)
   const before = await revision(t)
-  // Outside the range: refused with the range, nothing written.
-  const refused = await call('set_setting', { capsule: 'platform.settings', setting: 'data.list_items', value: 250000 })
+  // Outside the range, which the shipped catalogue states (measured, catalogue 16): refused with it, nothing written.
+  const { min, max } = (JSON.parse(FILES['capsuleer-schemas/catalogue/settings.json']).settings as { id: string; value_type: { min: number; max: number } }[])
+    .find(entry => entry.id === 'data.list_items')!.value_type
+  const refused = await call('set_setting', { capsule: 'platform.settings', setting: 'data.list_items', value: max + 1 })
   expect(refused.isError).toBe(true)
-  expect(refused.content[0].text).toMatch(/platform\.settings: .*250000 is outside 1\.\.249999/)
+  expect(refused.content[0].text).toContain(`platform.settings: integer outside declared bounds: ${max + 1} is outside ${min}..${max}`)
   expect(await revision(t)).toBe(before)
   // Inside it: one checked change through apply_change_set, made by the agent, listed in History.
   const done = await call('set_setting', { capsule: 'platform.settings', setting: 'data.list_items', value: 2100 })

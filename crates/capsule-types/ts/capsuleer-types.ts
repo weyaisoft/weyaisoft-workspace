@@ -2558,7 +2558,7 @@ export namespace core_schema {
   export type TriggerKindName = "call" | "event" | "button" | "clock" | "change" | "timer";
 
   /**
-   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
+   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up, or (from core 37, REQ-0013) calls an outside web address once a person approves it, run outside the page by the local handler beside the store; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152), except agent_prompt and agent_reply, which the app runs for a script in an Agent group, the agent's own loop (from core 38, REQ-0014).
    */
   export type EffectActionHandler = "notice" | "navigate" | "request" | "signals" | "files" | "change";
 
@@ -2803,10 +2803,14 @@ export namespace core_schema {
     id: value_types.DottedId;
     purpose: string;
     /**
-     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
+     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up, or (from core 37, REQ-0013) calls an outside web address once a person approves it, run outside the page by the local handler beside the store; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152), except agent_prompt and agent_reply, which the app runs for a script in an Agent group, the agent's own loop (from core 38, REQ-0014).
      */
     handler: EffectActionHandler;
     ports: Array<EffectParameter>;
+    /**
+     * What the action gives back to its step (from core 37, REQ-0013): the step's outputs, which the host's completion of the effect gives once it has run; a live run waits at the step until then, and a failed completion fails the step with its error, which a catch exit can take. Absent, the action gives nothing back. A command can't request an action that answers.
+     */
+    answers?: Array<EffectParameter>;
     moves_money: boolean;
     needs_approval: boolean;
     /**
@@ -3688,6 +3692,14 @@ export namespace renderer_contracts {
           };
           menu: {
             purpose: "A choice input that draws its choices as a drop-down list, one line high, instead of a row of buttons: for more choices than fit across its capsule, such as a recipe for each day of a week. Only a choice input takes it.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+          masked: {
+            purpose: "A text input inside a dialog capsule that hides what is typed behind dots, for a secret's value (REQ-0013): what it holds goes only where its dialog sends it, never to a variable, a run, the store or a change set.";
             value_type: {
               kind: "bool";
             };

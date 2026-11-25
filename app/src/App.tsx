@@ -13,7 +13,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
-import { givenImage, hostsFor, keepsHome, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
+import { givenImage, hostsFor, keepsHome, numberSetting, object, opName, placement, readImage, refusedEntriesOf, resolve, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
 import { layoutLocked, shellsOf, withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
@@ -58,6 +58,15 @@ import { limitHeading } from './platform-limits'
 import type { RequestsView } from './requests'
 import { sizeStyle } from './sizes'
 import { failure, said, word } from './words'
+
+// Whether a capsule's layout.child_gap comes from a layer above the catalogue's default, which a left-out entry is filled
+// from (image.ts), so a look can keep its own gap for a capsule that sets none.
+const ownGap = (capsule: Capsule) => {
+  const entry = capsule.settings?.['layout.child_gap']
+  if (!entry || entry.policy === 'off') return false
+  const { value, layer } = resolve(entry, undefined)
+  return value !== undefined && layer !== 'catalogue_default'
+}
 
 type Point = { x: number; y: number }
 export interface CapsuleBox {
@@ -1122,7 +1131,11 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         // Issue #659: a capsule's layout.min_height above the catalogue's 40 px floor is the least height it is drawn at.
         ...(numberSetting(capsule, 'layout.min_height', 40) > 40 ? { minHeight: numberSetting(capsule, 'layout.min_height', 40) } : {}),
         ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle,
-        '--child-gap': `${numberSetting(capsule, 'layout.child_gap', 16)}px`, '--capsule-opacity': opacity } as CSSProperties}
+        '--child-gap': `${numberSetting(capsule, 'layout.child_gap', 16)}px`,
+        // Only a gap held above the catalogue's default (own, type, shared or personal), never inherited (initial), so a
+        // look's own spacing (workbench.css) gives way to it and keeps its own otherwise; setting() alone falls back to 16.
+        '--child-gap-set': ownGap(capsule) ? `${numberSetting(capsule, 'layout.child_gap', 16)}px` : 'initial',
+        '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {

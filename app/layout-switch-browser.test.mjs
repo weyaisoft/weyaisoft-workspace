@@ -20,6 +20,9 @@ const outDir = tempFolder('layout-switch')
 let server, browser, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS starts with the shell's layout lock on, which takes the bars' grips away; these tests drive the
+  // grips, so their copy starts unlocked, as layout-lock-browser.test.mjs's unlocked case does.
+  cas.capsules['cas.shell'].settings['layout.locked'].layers.own.value = false
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
