@@ -19,8 +19,20 @@ import { unreviewed, writesProposal } from "../src/parts/content.js";
 let proj: string;
 let env: NodeJS.ProcessEnv;
 const state = () => join(proj, ".sieve", "state");
-const stop = (reply: string, post?: Post) =>
-  handle({ hook_event_name: "Stop", session_id: "S", cwd: proj, transcript_path: join(proj, "none.jsonl"), last_assistant_message: reply, stop_hook_active: false }, env, post, { foreground: true });
+const stop = (reply: string, post?: Post, transcript = join(proj, "none.jsonl")) =>
+  handle({ hook_event_name: "Stop", session_id: "S", cwd: proj, transcript_path: transcript, last_assistant_message: reply, stop_hook_active: false }, env, post, { foreground: true });
+/** A transcript whose current turn began with the owner's message at `at`. */
+function turnBegan(at: string): string {
+  const path = join(proj, "t.jsonl");
+  const lines = [
+    { type: "user", timestamp: "2026-11-25T09:00:00.000Z", message: { role: "user", content: "write the design" } },
+    { type: "assistant", timestamp: "2026-11-25T09:01:00.000Z", message: { role: "assistant", content: [{ type: "text", text: "Written." }] } },
+    { type: "user", timestamp: at, message: { role: "user", content: "now fix the hold" } },
+    { type: "assistant", timestamp: at, message: { role: "assistant", content: [{ type: "text", text: "Fixed." }] } },
+  ];
+  writeFileSync(path, lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+  return path;
+}
 const judgeRole = () =>
   writeFileSync(
     join(proj, ".sieve", "config", "systems.json"),
@@ -32,12 +44,20 @@ const judgeRole = () =>
     }),
   );
 let asked: string[];
-/** The judge's verdict on whether a read-back put the work's content to the owner. */
+let itemsAsked: string[];
+/**
+ * The judge: its verdict on whether a read-back put the work's content to the owner, and on whether an item asks for a
+ * document of the agent's own choices (PROPOSAL, unless the item contains one of `notWriting`).
+ */
 const judge =
-  (verdict: "CONTENT" | "WORK"): Post =>
+  (verdict: "CONTENT" | "WORK", notWriting: string[] = []): Post =>
   async (_url, _headers, body) => {
     const [system, user] = (body as { messages: { content: string }[] }).messages.map((m) => m.content);
     if (/put the content of a piece of\s+written work/.test(system!)) asked.push(user!);
+    if (/asks an AI agent to write a document/.test(system!)) {
+      itemsAsked.push(user!);
+      return { status: 200, body: { choices: [{ message: { content: notWriting.some((n) => user!.includes(n)) ? "OTHER | builds a check" : "PROPOSAL | a design to write" } }] } };
+    }
     return { status: 200, body: { choices: [{ message: { content: /written work/.test(system!) ? `${verdict} | judged` : "none" } }] } };
   };
 const call = (post: Post) => ({ deadlineMs: 60_000, home: env.HOME!, host: "BOX", post });
@@ -76,6 +96,7 @@ beforeEach(() => {
   // The other Stop checks are tested on their own; here only this rule speaks.
   rules([]);
   asked = [];
+  itemsAsked = [];
 });
 const OTHERS = [{ id: "done_means_checked", enabled: false }, { id: "no_false_attribution", enabled: false }];
 const rules = (extra: object[]) => writeFileSync(join(proj, ".sieve", "config", "rules.json"), JSON.stringify({ rules: [...OTHERS, ...extra] }));
@@ -103,8 +124,30 @@ describe("which approved items approve writing something whose content is a choi
       "Merge PR #527 (the visual identity design doc, design only).",
       "Restart the owner's app on the new code.",
       "Drop Evo_Auth and Synapse_HUD from the research.",
+      // Found live at the first Stop after #528: "run ... brief" read a guard item as writing a brief.
+      "Group 7: a guard that stops a sub-agent or delegate run in the foreground when other agents run alongside it or its brief is long work, telling the agent to run it in the background",
+      "Run the tests and brief me on what failed.",
+      "Run the benchmark against the plan's targets.",
     ])
       expect(writesProposal(config, text), text).toBe(false);
+  });
+
+  it("an item that only talks about designs, which the judge finds doesn't ask for one to be written, isn't counted (found live: the item that built this rule)", async () => {
+    judgeRole();
+    const config = loadConfig(proj, env);
+    const builds = [
+      "Approving the work isn't approving its content. When a read-back item approves writing a design, plan or proposal, writing it is allowed, but its choices must come back to you as their own read-back before anything is merged or acted on. Sieve enforces this, test first, in its own PR.",
+      "Stop agents writing a plan without the owner's read-back: a check before the merge.",
+    ];
+    const at = "2026-11-25T12:00:00.000Z";
+    builds.forEach((text, n) => change("S", `toolu_b${n}`, `2026-11-25T12:1${n}:00.000Z`, `packages/core/src/parts/c${n}.ts`, { readback_at: at, number: n + 1, text }));
+    change("S", "toolu_1", "2026-11-25T15:44:28.131Z", "docs/design/visual-atlas.md", ITEM2);
+    const open = await unreviewed(config, state(), readChanges(state()), [], call(judge("WORK", ["Approving the work", "Stop agents writing"])));
+    expect(open.map((g) => g.files)).toEqual([["docs/design/visual-atlas.md"]]);
+    expect(itemsAsked).toHaveLength(3);
+    // Each item is asked once: the answer is kept.
+    await unreviewed(config, state(), readChanges(state()), [], call(judge("WORK", ["Approving the work", "Stop agents writing"])));
+    expect(itemsAsked).toHaveLength(3);
   });
 });
 
@@ -170,6 +213,15 @@ describe("at the end of a turn", () => {
     // A later change to it asks again.
     change("S", "toolu_3", "2026-11-25T16:00:00.000Z", "docs/design/visual-atlas.md", ITEM2);
     expect(sentBack(await stop("Revised."))).not.toBe("");
+  });
+
+  it("only work written in this turn: work from an earlier turn waits for the merge check (found live at the first Stop after #528, which sent back two days of work)", async () => {
+    confirmed("S", DESIGN_RB, DESIGN_AT);
+    change("S", "toolu_1", "2026-11-25T15:44:28.131Z", "docs/design/visual-atlas.md", ITEM2);
+    expect(sentBack(await stop("The hold is fixed.", undefined, turnBegan("2026-11-25T16:30:00.000Z")))).toBe("");
+    // Written in this turn: sent back.
+    change("S", "toolu_3", "2026-11-25T16:40:00.000Z", "docs/design/visual-atlas.md", ITEM2);
+    expect(sentBack(await stop("Revised.", undefined, turnBegan("2026-11-25T16:30:00.000Z")))).toContain("visual-atlas.md");
   });
 
   it("switched off with the rule", async () => {

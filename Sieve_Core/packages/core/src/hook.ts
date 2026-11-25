@@ -35,7 +35,7 @@ import * as repair from "./repair.js";
 import { readingPass } from "./reading.js";
 import { linkTurnWork } from "./decision-work.js";
 import { refreshRules } from "./rules.js";
-import { lastReply, lastReplyMatching, lastReplyMatchingSince } from "./transcript.js";
+import { lastReply, lastReplyMatching, lastReplyMatchingSince, turnStart } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
 
 export type HookInput = { hook_event_name?: string; session_id?: string; transcript_path?: string; cwd?: string } & Record<
@@ -327,7 +327,8 @@ const PARTS: Record<string, Part> = {
       const session = folder.split(/[\\/]/).pop() ?? "";
       const reply =
         typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
-      return content.onStop(c, ctx.root, folder, session, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
+      const since = turnStart(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
+      return content.onStop(c, ctx.root, folder, session, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls, since);
     },
   },
   // The agent can't put words in the owner's mouth (foreground at Stop): a reply saying the owner said or asked something

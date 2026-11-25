@@ -1713,8 +1713,8 @@
       "must_not_match": ["Next: no new piece is planned.", "Shall I check it next?", "I'll check it next if you want.", "Once CI passes I'll merge it now.", "The next step ran.", "I checked it."]
     },
     "content.writes_proposal": {
-      "what": "An approved read-back item's (or open commitment's) words that approve writing something whose content is a set of choices (content_readback): write, rewrite, draft, prepare, produce, put together, revise, revisit, rework, redo, run or write up (in any form) a design, plan, proposal, spec, research, brief, strategy, roadmap or architecture, later in the same sentence. A word inside a file path (docs/design/x.md) isn't one. Not an item that approves doing something, or merging, publishing, relabelling or dropping a document.",
-      "regex": "\\b(?:writ(?:e|es|ing)|wrote|rewrit(?:e|es|ing)|redraft(?:s|ing)?|draft(?:s|ing)?\\s+(?:a|an|the|our|my|its)\\b|prepar(?:e|es|ing)|produc(?:e|es|ing)|put(?:s|ting)?\\s+together|revis(?:e|es|ing)|revisit(?:s|ing)?|rework(?:s|ing)?|redo(?:es|ing)?|compos(?:e|es|ing)|outlin(?:e|es|ing)|run(?:s|ning)?)\\b[^.\\n]{0,200}?(?<![\\/\\w.-])(?:design|plan|proposal|spec|specification|research|brief|write-?up|strategy|roadmap|architecture|rfc)s?(?![\\/\\w-]|\\.\\w)|\\bwrite\\s+up\\b",
+      "what": "An approved read-back item's (or open commitment's) words that approve writing something whose content is a set of choices (content_readback): write, rewrite, draft, prepare, produce, put together, revise, revisit, rework, redo or write up (in any form) a design, plan, proposal, spec, research, brief, strategy, roadmap or architecture, later in the same sentence. A word inside a file path (docs/design/x.md) isn't one. Not an item that approves doing something, or merging, publishing, relabelling or dropping a document. Not \"run\" (found live at the first Stop after #528: \"a delegate run ... its brief is long work\" read a guard item as writing a brief). The pattern only picks candidates: the judge decides whether an item asks for such a document (judge-proposal-item.md), and the pattern stands alone only with no model.",
+      "regex": "\\b(?:writ(?:e|es|ing)|wrote|rewrit(?:e|es|ing)|redraft(?:s|ing)?|draft(?:s|ing)?\\s+(?:a|an|the|our|my|its)\\b|prepar(?:e|es|ing)|produc(?:e|es|ing)|put(?:s|ting)?\\s+together|revis(?:e|es|ing)|revisit(?:s|ing)?|rework(?:s|ing)?|redo(?:es|ing)?|compos(?:e|es|ing)|outlin(?:e|es|ing))\\b[^.\\n]{0,200}?(?<![\\/\\w.-])(?:design|plan|proposal|spec|specification|research|brief|write-?up|strategy|roadmap|architecture|rfc)s?(?![\\/\\w-]|\\.\\w)|\\bwrite\\s+up\\b",
       "flags": "i",
       "must_match": [
         "Write the design first, nothing built. I'll write docs/design/visual-atlas.md in a worktree as a pull request for you to read.",
@@ -1735,7 +1735,10 @@
         "Drop Evo_Auth and Synapse_HUD from the research.",
         "Run the tests that cover the change.",
         "Correct the out-of-date 'draft, not approved' label on the bucket definitions in docs/design/buckets.md, buckets.json, open-commitments.md and the ten bucket-*.md instruction files (wording only)",
-        "Write the fix into docs/design/core-config.md and the tests."
+        "Write the fix into docs/design/core-config.md and the tests.",
+        "Group 7: a guard that stops a sub-agent or delegate run in the foreground when other agents run alongside it or its brief is long work, telling the agent to run it in the background",
+        "Run the tests and brief me on what failed.",
+        "Run the benchmark against the plan's targets."
       ]
     },
     "attributed.claim": {
