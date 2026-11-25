@@ -1282,3 +1282,11 @@ failures:
     status: closed
     fix: 'PR 1093: binding an input''s value port to a variable, with no script yet on that field''s input event, gives back a note naming the event and the script and set step that keep what is typed'
     test: {file: app/convex/agent-logic.test.ts, name: 'binding a field''s value to a variable says it keeps nothing typed, and how to keep it (FAIL-0160)'}
+  - id: FAIL-0161
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 live run 7 on Windows: after the agent''s branch was promoted from History, a fresh chat''s "What did you build?" answer described the app correctly but ended "All of this is on my own branch, so it reaches the shared world only once you promote it from History." Its skills say each change goes on its own branch, and nothing told it whether a branch was still open, so it could not tell promoted work from unpromoted.'
+    concerns: {code: scripts/agent-tool/harness.ts}
+    status: closed
+    fix: 'PR 1103: each turn''s system prompt says whether the agent''s branch is open (what it reads includes changes the shared world lacks until promoted) or not (what it reads is the shared world, so what it built there is shared already)'
+    test: {file: app/convex/agent-harness.test.ts, name: 'the agent is told each turn whether its branch is open or its work is already shared (FAIL-0161)'}
