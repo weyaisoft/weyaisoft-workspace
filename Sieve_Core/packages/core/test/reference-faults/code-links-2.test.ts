@@ -740,8 +740,18 @@ describe("guards, secrets and the installed hook", () => {
     expect(ran).toBe(true);
   });
 
+  // Claude Code's shell on Windows is Git Bash (CLAUDE_CODE_GIT_BASH_PATH, else Git's own), not whatever `bash` the
+  // PATH finds first: from PowerShell that is WSL's launcher (C:\Windows\System32\bash.exe), which failed with no Linux
+  // installed ("execvpe(/bin/bash) failed"), so this test failed when the suite ran from PowerShell (2026-11-25).
+  const claudeBash = (): string => {
+    if (process.platform !== "win32") return "bash";
+    if (process.env.CLAUDE_CODE_GIT_BASH_PATH) return process.env.CLAUDE_CODE_GIT_BASH_PATH;
+    const core = execFileSync("git", ["--exec-path"], { encoding: "utf8", windowsHide: true }).trim();
+    return join(core, "..", "..", "..", "bin", "bash.exe");
+  };
+
   it("B60, S121: the installed hook command runs when started through bash -c (Claude Code's shell)", () => {
-    const { got, ran } = runInstalled("bash", (cmd) => ["-c", cmd]);
+    const { got, ran } = runInstalled(claudeBash(), (cmd) => ["-c", cmd]);
     expect(got.status, got.stderr).toBe(0);
     expect(ran).toBe(true);
   });
