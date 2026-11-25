@@ -301,7 +301,9 @@ describe('floating placement in the browser', () => {
       const bar = at(page, 'float.header'), home = await at(page, HOME).elementHandle()
       const followsContent = async floating => {
         const content = await rect(at(page, ROOT).locator(floating ? ':scope > .host-contents' : ':scope > .frame > .frame-main'))
-        expect(content.x).toBeGreaterThan(0); expect(content.y).toBeGreaterThan(0)
+        // The Workbench look draws the app root with no padding (workbench.css), so its main area can start at the page's
+        // edge: the float must sit at the content's origin, wherever that is on the page (issue 1078).
+        expect(content.x).toBeGreaterThanOrEqual(0); expect(content.y).toBeGreaterThanOrEqual(0)
         for (const id of floating ? [FLOAT, 'float.header'] : [FLOAT]) {
           await expect.poll(async () => {
             const box = await rect(at(page, id))
@@ -445,7 +447,11 @@ describe('floating placement in the browser', () => {
       }
       expect(await page.getByRole('alert').allTextContents()).toEqual([])
       inside(await rect(at(page,id)),1440)
-      expect(await rect(at(page,HOME))).toEqual(await rect(at(hidden,HOME)))
+      // No line or gap: Home starts where it does with the capsule removed and is as wide, and what follows it is placed
+      // the same. Under the Workbench look a frame whose bar floats keeps its full-height main area, so Home, which draws
+      // nothing of its own, is 900 px tall against 715 with the capsule removed: nothing on the page moves (issue 1078).
+      const { height: _floating, ...homeFloating } = await rect(at(page,HOME)), { height: _removed, ...homeRemoved } = await rect(at(hidden,HOME))
+      expect(homeFloating).toEqual(homeRemoved)
       expect(await rect(at(page,'float.after'))).toEqual(await rect(at(hidden,'float.after')))
       if (kind.startsWith('bar')) expect(await at(page,id).evaluate(e => e.style.height)).toBe('auto')
       if (kind === 'bar-machine') {
