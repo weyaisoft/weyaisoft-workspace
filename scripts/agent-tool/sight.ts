@@ -22,7 +22,9 @@ const LOCALE = 'en-GB'
 
 /** One drawn capsule in the page's box map, as window.capsuleBoxes gives it, with the drawn capsule it is drawn in. */
 export interface CapsuleBox { id: string; box: Rect; centre: { x: number; y: number }; corners: Record<string, { x: number; y: number }>
-  parent: string | null }
+  parent: string | null
+  // How far its content runs past the right and bottom of its own box, drawn over what is beside it (FAIL-0156).
+  spills?: { right: number; bottom: number } }
 /** The page's box map as shots.mjs's boxes step saves it. */
 export interface BoxMap { page: string; screen: { width: number; height: number }; boxes: CapsuleBox[] }
 /** What the camera took: the PNG's path, its size in bytes and SHA-256 (hex), which the change handler hands back as the
@@ -60,6 +62,8 @@ const roundPoint = (p: { x: number; y: number }) => ({ x: round(p.x), y: round(p
  * inside (the drawn capsule CAS draws it in, as the box map says: where its placement put it, and still there when it
  * is scrolled or spills out of that capsule's box), and which capsules inside the same one it is left of, above and
  * overlapping, and how far it is from each of them (px between their nearest points, 0 when they touch or overlap).
+ * A capsule whose content runs past its own box (a row of choices wider than its field) says how far, in
+ * spills_past_box, so the agent sees what its box alone hides (FAIL-0156).
  * `only` keeps the entries for those capsules; the relations still count every capsule beside them.
  */
 export function positions(map: BoxMap, image: Image = { capsules: {}, text: {} }, only?: string[]) {
@@ -82,6 +86,7 @@ export function positions(map: BoxMap, image: Image = { capsules: {}, text: {} }
       above: against.filter(a => a.r.above).map(a => a.id),
       overlapping: against.filter(a => a.r.overlapping).map(a => a.id),
       distance: Object.fromEntries(against.map(a => [a.id, round(Number(a.r.distance))])),
+      ...(entry.spills ? { spills_past_box: entry.spills } : {}),
     }]
   })
   return { screen: map.screen, capsules: entries, ...(missing.length ? { not_drawn: missing } : {}) }
