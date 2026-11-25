@@ -1,0 +1,125 @@
+{
+  "id": "tool.part_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "part_get",
+  "description": "One part on screen by its key as scene_get lists it (a dock's id, or owner/container_id for a container): what it is, its monitor and rect, moved_by_owner, its items as drawn (label and what each does), its show rule, visible and hidden_because, the layout and skin it follows and its kind; with item_id just that item.",
+  "order": 76,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "part_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,63})?$",
+          "description": "A part's key as scene_get lists it: a dock's id, or owner/container_id."
+        },
+        "item_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "key"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "part": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "monitor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rect": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "moved_by_owner": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "rule": {
+          "type": "object"
+        },
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hidden_because": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "theme": {
+          "type": "object"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "scene.part"
+  },
+  "settings": {},
+  "permissions": []
+}

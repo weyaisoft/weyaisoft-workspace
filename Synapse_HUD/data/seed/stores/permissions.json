@@ -258,6 +258,26 @@
     },
     {
       "who": "agent:*",
+      "what": "tool:items",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:items",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:styles",
+      "answer": "ask"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:styles",
+      "answer": "ask"
+    },
+    {
+      "who": "agent:*",
       "what": "action:screen_layout_set",
       "answer": "allow"
     }

@@ -1,0 +1,68 @@
+{
+  "id": "tool.dock_apps",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "dock_apps",
+  "description": "The Start menu's apps a dock can hold, as the dock's Add an app lists them: each app's id (pass it to dock_add) and name; with search, those whose name holds it. At once (a read).",
+  "order": 88,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "dock_apps",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "search": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "apps": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "docks.apps"
+  },
+  "settings": {},
+  "permissions": []
+}

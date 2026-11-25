@@ -1,0 +1,79 @@
+{
+  "id": "tool.events_wait",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "events_wait",
+  "description": "Wait up to timeout_s for your events after seq after: button states and results (command or program), named events with their controls' values, containers closed. Only the owner's own clicks make them. A result over config.containers' result_inline characters comes as result_chars and result_summary: read it with event_result. Returns events, last_seq to pass as after next time, and more when more are ready now (up to wait_budget characters); the last events_kept are kept.",
+  "order": 73,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "events_wait",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 30
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "last_seq": {
+          "type": "integer"
+        },
+        "more": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "events.wait"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,80 @@
+{
+  "id": "tool.container_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "container_get",
+  "description": "A container of yours, or one another client shares (owner), and its items as stored; a button's action is shown as its kind (and an event's name), never what it runs.",
+  "order": 67,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "container_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "description": "Another client's shared container: its owner's name. Default: your own."
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "container_id"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "container": {
+          "type": "object"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "containers.get"
+  },
+  "settings": {},
+  "permissions": []
+}

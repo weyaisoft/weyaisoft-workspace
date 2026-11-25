@@ -1,0 +1,52 @@
+{
+  "id": "config.agent_tools",
+  "parent_id": "store.config",
+  "kind": "agent_tools",
+  "label": "Agent tools",
+  "description": "The words and record names the scene, style, layout, dock and Overlay on agent tools use (Synapse_Overlay's agent_tools.py): each ask's and refusal's words, and the dock menu behaviours they go through.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "dock_entries": {
+      "add": "behaviour.add_app",
+      "rename": "behaviour.rename_dock",
+      "remove": "behaviour.remove_node"
+    },
+    "words": {
+      "ask_title": "{caller} asks to change your setup",
+      "dock_add": "Add {app} to {dock}? Adding it does not start it.",
+      "dock_rename": "Rename {dock}? The new name is above, under who asks.",
+      "dock_unlabel": "Give {dock} back its own name?",
+      "dock_lock": "Lock {dock}? It cannot be moved, resized, added to or emptied until you unlock it.",
+      "dock_unlock": "Unlock {dock}?",
+      "dock_remove": "Remove {dock} and its {n} apps?",
+      "overlay_off": "Switch the overlay off? Everything but the control dock hides, and stays hidden after a restart.",
+      "overlay_on": "Switch the overlay back on?",
+      "where_docks": "Docks: one of your docks",
+      "where_overlay": "Settings: Overlay on",
+      "not_a_dock": "no dock {dock} of the owner's (docks_list lists them)",
+      "locked": "the dock is locked: ask to unlock it first (dock_edit)",
+      "locked_remove": "the dock is locked: ask to unlock it first",
+      "full": "{full}",
+      "no_app": "no such app in the Start menu (dock_apps lists them)",
+      "rename_label": "rename needs the label",
+      "label_rename_only": "label goes with rename only",
+      "no_slot": "no slot {slot} on {dock} (docks_list lists them)",
+      "slot_running": "it is still running",
+      "no_part": "no part {key} on screen (scene_get lists them)",
+      "no_item": "no item {item_id} in {key}",
+      "no_skin": "no skin {skin_id} (skins_list lists them)",
+      "no_theme": "no theme {theme_id}: save the theme first",
+      "built_in": "{id} is a built-in {kind}: save yours under another id",
+      "no_layout": "no layout {layout_id} (layouts_list lists them)",
+      "no_containers": "you have no containers to save as a layout",
+      "layout_taken": "layout {layout_id} is another client's",
+      "from_layout": "container {container_id} already exists and is not from layout {layout_id}; delete it first",
+      "not_on_screen": "{container_id} is not on screen (a container shows while it holds an item)",
+      "monitor_other": "{container_id} is drawn on {drawn}, not {monitor}"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

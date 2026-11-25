@@ -1,0 +1,77 @@
+{
+  "id": "tool.dock_slot_start",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "dock_slot_start",
+  "description": "Start the program on a slot of one of the owner's docks, as his click on it does, run as you: checked as capability:program.start (an ask for agents unless a rule allows it). status running or failed; refused while it still runs.",
+  "order": 90,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "dock_slot_start",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dock": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "slot": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "dock",
+        "slot"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "failed"
+          ]
+        },
+        "run": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "docks.slot_start"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,92 @@
+{
+  "id": "tool.dock_add",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "dock_add",
+  "description": "Ask the owner to add an app from the Start menu (app_id as dock_apps lists it, never a path) to one of his docks (docks_list). Always asked first (status asked with ask_id; call again with the grant); unchanged when the dock holds it; a locked or full dock is refused. Adding never starts it.",
+  "order": 89,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "dock_add",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dock": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "app_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "dock",
+        "app_id"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "asked",
+            "unchanged",
+            "done"
+          ]
+        },
+        "dock": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string"
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "docks.add"
+  },
+  "settings": {},
+  "permissions": []
+}

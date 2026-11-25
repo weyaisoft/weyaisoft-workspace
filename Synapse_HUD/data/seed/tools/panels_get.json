@@ -1,0 +1,66 @@
+{
+  "id": "tool.panels_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "panels_get",
+  "description": "What each of Synapse's own panels is and does, from its records: title, what it is, the keys that open it and each key it holds (label, icon, tooltip, what it does, the panel it opens). refused is always empty.",
+  "order": 87,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "panels_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "refused": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "panels.get"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -40,6 +40,86 @@
             }
           },
           "description": "A dock Make makes (Synapse_Overlay docks.py new, dock_name): its kind of dock (family), numbered within that kind with the lowest number free, and the words it is named by (\"Programs {n}\", \"Scripts {n}\") until the owner renames it; Rename with nothing typed gives that name back."
+        },
+        "container": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "container_id",
+            "part",
+            "group_id",
+            "shared",
+            "version",
+            "created",
+            "updated",
+            "ends",
+            "from_layout",
+            "spec"
+          ],
+          "properties": {
+            "container_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+            },
+            "part": {
+              "enum": [
+                "panel",
+                "dock",
+                "hud",
+                "toast",
+                "launcher",
+                "marks"
+              ]
+            },
+            "group_id": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                }
+              ]
+            },
+            "shared": {
+              "type": "boolean"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "created": {
+              "type": "number"
+            },
+            "updated": {
+              "type": "number"
+            },
+            "ends": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "When a lifetime in seconds ends it; null: none."
+            },
+            "from_layout": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                }
+              ],
+              "description": "The saved layout layout_show made it from."
+            },
+            "spec": {
+              "type": "object",
+              "description": "Its container fields as container_create took them, defaults filled in (Synapse_Overlay overlay-container.v1)."
+            }
+          },
+          "description": "An agent's container (container_create, Synapse_Overlay's hub.py): its id among its owner's, its part, group, whether it is shared, its version (+1 with each change to it or an item in it) and its fields as given. Only the containers tools write it."
         }
       }
     },

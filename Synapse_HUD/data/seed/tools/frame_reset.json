@@ -1,0 +1,74 @@
+{
+  "id": "tool.frame_reset",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "frame_reset",
+  "description": "Forget the owner's moves, sizes, opacity, lock and click-through for a container of yours, so it is drawn as created again. The HUD keeps one frame per dock, so monitor (default *) names no other.",
+  "order": 82,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "frame_reset",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "monitor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "container_id"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "reset": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:styles",
+    "capability": "frames.reset"
+  },
+  "settings": {},
+  "permissions": []
+}

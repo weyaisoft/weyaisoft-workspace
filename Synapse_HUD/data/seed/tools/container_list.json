@@ -1,0 +1,63 @@
+{
+  "id": "tool.container_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "container_list",
+  "description": "Your containers and those other clients share, as stored (without their items).",
+  "order": 66,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "container_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "containers.list"
+  },
+  "settings": {},
+  "permissions": []
+}

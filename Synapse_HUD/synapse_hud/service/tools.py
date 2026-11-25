@@ -68,6 +68,7 @@ is answered for that caller and goes through the permission engine (core/permiss
 from __future__ import annotations
 
 import json
+import re
 
 from jsonschema import Draft202012Validator
 from referencing import Registry
@@ -77,6 +78,10 @@ from synapse_hud.core.attention import AttentionError
 from synapse_hud.core.cameras.cameras import CameraError
 from synapse_hud.core.screens.screens import ScreenError
 from synapse_hud.core import approvals as approvals_mod
+from synapse_hud.core import apps as apps_mod
+from synapse_hud.core import containers as containers_mod
+from synapse_hud.core import scene_read
+from synapse_hud.core import themes as themes_mod
 from synapse_hud.core import docks as docks_mod
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
@@ -151,7 +156,7 @@ class Call:
 class Tools:
     def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
                  lights=None, attention=None, providers=None, linked=None, runner=None, voice=None, modes=None,
-                 scene=None, monitor=None):
+                 scene=None, monitor=None, services=None, containers=None, apps=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
         self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
@@ -164,6 +169,9 @@ class Tools:
         self.scene = scene  # The scene's pictures (core/scene.py): scene_capture, scene_snapshot.
         self.monitor = monitor  # The window host (its monitor_listing): monitor_get; set once the host is made.
         self.renders = renders or Renders(store, behaviours)
+        # Agents' containers and items (core/containers.py): container_*, item_*, events_wait, event_result.
+        self.containers = containers or containers_mod.Containers(store, behaviours, services)
+        self.apps = apps  # The Start menu's apps (core/apps.py Windows): dock_apps and dock_add; made when first used.
         self.tree = Tree(store)
         self.settings_values = SettingsValues(store)  # settings_get: the owner's settings with their version.
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -193,7 +201,21 @@ class Tools:
                              "feed.access": self.feed_access, "screens.layout": self.screen_layout_set,
                              "approvals.ask": self.approval_ask, "approvals.wait": self.ask_wait,
                              "approvals.redeem": self.grant_redeem, "approvals.mode_get": self.approval_mode_get,
-                             "approvals.mode_request": self.approval_mode_request}
+                             "approvals.mode_request": self.approval_mode_request,
+                             "containers.create": self.container_create, "containers.list": self.container_list,
+                             "containers.get": self.container_get, "containers.delete": self.container_delete,
+                             "items.add": self.item_add, "items.update": self.item_update,
+                             "items.move": self.item_move, "items.remove": self.item_remove,
+                             "events.wait": self.events_wait, "events.result": self.event_result,
+                             "styles.list": self.skins_list, "styles.skin_set": self.skin_set,
+                             "styles.theme_save": self.theme_save, "styles.skin_save": self.skin_save,
+                             "frames.reset": self.frame_reset, "frames.set": self.frame_set,
+                             "layouts.list": self.layouts_list, "layouts.save": self.layout_save,
+                             "layouts.show": self.layout_show, "panels.get": self.panels_get,
+                             "scene.get": self.scene_get, "scene.part": self.part_get, "docks.list": self.docks_list,
+                             "docks.apps": self.dock_apps, "docks.add": self.dock_add,
+                             "docks.slot_start": self.dock_slot_start, "docks.edit": self.dock_edit,
+                             "overlay.on_request": self.overlay_on_request}
 
     # Records.
 
@@ -227,7 +249,7 @@ class Tools:
             raise Refused(409, "stale", str(e)) from None
         except NotFound as e:
             raise Refused(404, "not_found", str(e)[:2000]) from None
-        except (StoreError, CapabilityError, AttentionError) as e:
+        except (StoreError, CapabilityError, AttentionError, containers_mod.ContainerError) as e:
             raise Refused(400, "refused", str(e)[:2000]) from None
 
     # Permission.
@@ -326,6 +348,19 @@ class Tools:
                 "revision": node["revision"], "fields": fields, "settings": node["settings"],
                 "permissions": node["permissions"]}
 
+    def seen(self, caller, node):
+        """shown(), with a container's command or program button's does, and its behaviour's description (each names
+        its tool or program), in the overlay's words that hide them for anyone but its owner and the owner (REQ-0048), as
+        scene_get and part_get read it."""
+        out = self.shown(node)
+        hidden = None if caller in (OWNER, node["owner"]) else scene_read.hidden_does(self.store, node)
+        if hidden is not None:
+            if "does" in out["fields"]:
+                out["fields"]["does"] = hidden
+            if node["kind"] == "behaviour":
+                out["description"] = hidden
+        return out
+
     def runs_with(self, node, action):
         """(permission, nodes) for doing action on node; permission None when the node cannot do it."""
         if action in VIEW_ACTIONS:
@@ -387,7 +422,7 @@ class Tools:
                 behaviour = {"id": found["id"], **{k: v for k, v in self.shown(found)["fields"].items()
                                                     if k in ("capability", "inputs")}}
         f = kind["fields"]
-        return {"answer": "allow", "node": self.shown(node),
+        return {"answer": "allow", "node": self.seen(call.caller, node),
                 "where": [{"id": n["id"], "kind": n["kind"], "label": n["label"]}
                           for n in self.tree.path(node["id"])[:-1]],
                 "holds": [{"id": c["id"], "kind": c["kind"], "label": c["label"]}
@@ -409,7 +444,8 @@ class Tools:
         for node in nodes:
             if "kind" in a and node["kind"] != a["kind"]:
                 continue
-            if text and not any(text in (node[k] or "").lower() for k in ("id", "label", "description")):
+            said = self.seen(call.caller, node)["description"]  # Matched on what the caller may read, never more.
+            if text and not any(text in (v or "").lower() for v in (node["id"], node["label"], said)):
                 continue
             if not self.visible(call.caller, node):
                 continue
@@ -419,7 +455,7 @@ class Tools:
             if self.answer(call.caller, call.permission, node["id"]) != "allow":
                 continue
             found.append({"id": node["id"], "kind": node["kind"], "label": node["label"],
-                          "description": node["description"], "parent_id": node["parent_id"]})
+                          "description": said, "parent_id": node["parent_id"]})
         return {"answer": "allow", "found": found[:limit], "more": len(found) > limit}
 
     def matrix(self, call):
@@ -537,6 +573,372 @@ class Tools:
         except (NotAllowed, StoreError) as e:
             raise Refused(409, "refused", str(e)[:600]) from None
         return {"answer": "allow", "status": "applied", **self.permissions.approval_mode_info(caller)}
+
+    # Containers and items (core/containers.py, Synapse_Overlay's hub.py): checked as the tool's permission (tool:items,
+    # which the permission defaults allow for agents and providers) on the permission defaults for a new container,
+    # the caller's list and its events, and on the container itself otherwise. An item that starts a program is checked
+    # as tool:programs as well (Synapse_Overlay's programs scope; an ask for agents by the permission defaults), in
+    # config.containers' words, the grant bound to the call's inputs.
+
+    def _items_permit(self, call, node_id, items=(), also=()):
+        actions, say = [call.permission, *also], None
+        if self.containers.has_program(items):
+            words = self.containers.config()["words"]
+            none = words["programs_none"]  # the owner approves what runs: each line names its arguments and folder too.
+
+            def line(a):  # One pass, so a value's own {args} or {cwd} is never filled again; the agent's text escaped,
+                values = {"program": a["program"], "cwd": a.get("cwd") or none,  # so it draws no line of its own.
+                          "args": json.dumps(a["args"], ensure_ascii=False) if a.get("args") else none}
+                return re.sub(r"\{(program|args|cwd)\}", lambda m: containers_mod.escaped(values[m.group(1)]),
+                              words["programs_line"])
+            programs = [line(i["action"]) for i in items if i.get("type") == "button"
+                        and (i.get("action") or {}).get("kind") == "program"]
+            what = fill_words(words["programs_what"], caller=call.caller) + "\n\n" + "\n".join(programs)
+            most = self.containers.config()["programs_ask_max"]
+            if len(what) > most:  # Refused, never cut: the owner sees every program he approves.
+                raise Refused(400, "refused", fill_words(words["programs_too_long"], max=most))
+            say = {"what": what, "where": words["programs_where"]}
+            actions.append("tool:programs")
+        return self.permit(call, [node_id], actions, words=say)
+
+    def _container(self, call):
+        try:
+            return self.containers.find(call.caller, call.args["container_id"], call.args.get("owner"))
+        except containers_mod.ContainerError as e:
+            raise Refused(400, "refused", str(e)) from None
+
+    def container_create(self, call):
+        a = call.args
+        items = a.get("items", [])
+        asked = self._items_permit(call, BASE, items)
+        if asked:
+            return asked
+        return {"answer": "allow", **self.containers.create(call.caller, a["container_id"], a.get("container"),
+                                                           items)}
+
+    def container_list(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        return asked or {"answer": "allow", **self.containers.list(call.caller)}
+
+    def container_get(self, call):
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.get(call.caller, call.args["container_id"],
+                                                                  call.args.get("owner"))}
+
+    def container_delete(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.delete(call.caller, a["container_id"],
+                                                                     a["expected_version"])}
+
+    def item_add(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self._items_permit(call, node["id"], [a["item"]])
+        return asked or {"answer": "allow", **self.containers.item_add(call.caller, a["container_id"], a["item"],
+                                                                       a.get("owner"), a.get("position"))}
+
+    def item_update(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self._items_permit(call, node["id"], [a["item"]])
+        return asked or {"answer": "allow", **self.containers.item_update(
+            call.caller, a["container_id"], a["item_id"], a["expected_version"], a["item"], a.get("owner"))}
+
+    def item_move(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.item_move(
+            call.caller, a["container_id"], a["item_id"], a["expected_version"], a["position"], a.get("owner"))}
+
+    def item_remove(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.item_remove(
+            call.caller, a["container_id"], a["item_id"], a["expected_version"], a.get("owner"))}
+
+    def events_wait(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        if asked:
+            return asked
+        timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]
+                                .get("default", 0))
+        return {"answer": "allow", **self.containers.events_wait(call.caller, call.args.get("after", 0), timeout)}
+
+    def event_result(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        return asked or {"answer": "allow", **self.containers.event_result(call.caller, call.args["seq"],
+                                                                           call.args.get("offset", 0))}
+
+    # Styles (core/themes.py; Synapse_Overlay's skins_list, skin_set, theme_save and skin_save): checked as the tool's
+    # permission on the themes store (tool:describe for the list; tool:styles for the rest, an ask for agents and
+    # providers by the permission defaults, so the owner allows it per agent as he grants the overlay's styles scope per
+    # token). A theme or skin saved is the owner's own; an agent's never takes a built-in's id, and the trusted ask
+    # surface is drawn in built-in looks only (themes.trusted_look).
+
+    def _tool_words(self):
+        try:
+            return docks_mod.tool_config(self.store)["words"]
+        except CapabilityError as e:
+            raise Refused(501, "no_capability", str(e)) from None
+
+    def skins_list(self, call):
+        asked = self.permit(call, [themes_mod.STORE_ID], [call.permission])
+        return asked or {"answer": "allow", **themes_mod.listing(self.store)}
+
+    def skin_set(self, call):
+        asked = self.permit(call, [themes_mod.STORE_ID], [call.permission])
+        if asked:
+            return asked
+        try:
+            themes_mod.use_skin(self.store, call.args["skin_id"])
+        except NotFound:
+            raise Refused(404, "not_found", fill_words(self._tool_words()["no_skin"],
+                                                       skin_id=call.args["skin_id"])) from None
+        return {"answer": "allow", "active_skin": call.args["skin_id"]}
+
+    def _not_built_in(self, call, kind, record_id):
+        if call.caller != OWNER and themes_mod.built_in(self.store, record_id):
+            raise Refused(409, "built_in", fill_words(self._tool_words()["built_in"], kind=kind,
+                                                      id=record_id.partition(".")[2]))
+
+    def theme_save(self, call):
+        v2, fields = themes_mod.theme_fields(_copy(call.args["theme"]))
+        self._not_built_in(call, "theme", f"theme.{v2['theme_id']}")
+        asked = self.permit(call, [themes_mod.STORE_ID], [call.permission])
+        if asked:
+            return asked
+        themes_mod.save(self.store, "theme", f"theme.{v2['theme_id']}", v2["label"], fields,
+                        f"The {v2['label']} theme, saved with theme_save.")
+        return {"answer": "allow", "saved": v2["theme_id"], "refused": []}
+
+    def skin_save(self, call):
+        doc = _copy(call.args["skin"])
+        self._not_built_in(call, "skin", f"skin.{doc['skin_id']}")
+        asked = self.permit(call, [themes_mod.STORE_ID], [call.permission])
+        if asked:
+            return asked
+        theme = self.store.get(f"theme.{doc['theme_id']}")
+        if theme is None or theme["kind"] != "theme":
+            raise Refused(404, "not_found", fill_words(self._tool_words()["no_theme"], theme_id=doc["theme_id"]))
+        themes_mod.save(self.store, "skin", f"skin.{doc['skin_id']}", doc["label"], themes_mod.skin_fields(doc),
+                        f"The {doc['label']} skin, saved with skin_save.")
+        return {"answer": "allow", "saved": doc["skin_id"], "refused": []}
+
+    # Frames and saved container layouts (core/containers.py; Synapse_Overlay's frame_set, frame_reset, layouts_list,
+    # layout_save and layout_show): only the caller's own containers, checked as tool:styles (an ask for agents by the
+    # defaults) on the container or on store.container_layouts; layout_save and layout_show as tool:items too, and a
+    # program item as tool:programs.
+
+    def frame_set(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.frame_set(
+            call.caller, a["container_id"], a.get("monitor"), a.get("opacity"), a.get("locked"),
+            a.get("click_through"), a.get("size"))}
+
+    def frame_reset(self, call):
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.frame_reset(call.caller, call.args["container_id"],
+                                                                          call.args.get("monitor", "*"))}
+
+    def layouts_list(self, call):
+        asked = self.permit(call, [containers_mod.LAYOUTS], [call.permission])
+        return asked or {"answer": "allow", **self.containers.layouts()}
+
+    def layout_save(self, call):
+        asked = self.permit(call, [containers_mod.LAYOUTS], [call.permission, "tool:items"])
+        if asked:
+            return asked
+        skin = themes_mod.active_skin(self.store)
+        a = call.args
+        return {"answer": "allow", **self.containers.layout_save(
+            call.caller, a["layout_id"], a.get("label") or a["layout_id"],
+            skin["id"].removeprefix("skin.") if skin else None)}
+
+    def layout_show(self, call):
+        layout_id = call.args["layout_id"]
+        try:
+            layout = self.containers.layout(layout_id)  # Read once: the programs asked about are the ones shown.
+        except containers_mod.ContainerError as e:
+            raise Refused(404, "not_found", str(e)) from None
+        if call.caller not in (OWNER, layout["owner"]):  # Its buttons whole, their results to their new owner.
+            raise Refused(403, "not_yours", fill_words(self._tool_words()["layout_taken"], layout_id=layout_id))
+        doc = layout["fields"]
+        items = [i for c in doc["containers"] for i in c["items"]]
+        asked = self._items_permit(call, containers_mod.LAYOUTS, items, also=["tool:items"])
+        if asked:
+            return asked
+        shown = self.containers.layout_show(call.caller, layout)
+        missing = None
+        if doc["skin_id"] is not None:
+            try:
+                themes_mod.use_skin(self.store, doc["skin_id"])
+            except NotFound:
+                missing = doc["skin_id"]  # Gone since: the skin in use stays, and the reply says so.
+        skin = themes_mod.active_skin(self.store)
+        return {"answer": "allow", **shown, "active_skin": skin["id"].removeprefix("skin.") if skin else None,
+                "skin_missing": missing}
+
+    # The scene as agents read it (core/scene_read.py; Synapse_Overlay's scene_get, part_get, docks_list and
+    # panels_get): checked as the tool's permission (tool:describe), each dock read only where the rules allow the
+    # caller that on it and it can see it; where a dock is and whether it shows come from the window host.
+
+    def _docks_seen(self, call):
+        return [d for d in self.store.children(None) if d["kind"] == "dock" and self.visible(call.caller, d)
+                and self.answer(call.caller, call.permission, d["id"]) == "allow"]
+
+    def scene_get(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        return asked or {"answer": "allow", **scene_read.scene(self.store, self._docks_seen(call), self.monitor,
+                                                               self.behaviours.view)}
+
+    def part_get(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        if asked:
+            return asked
+        key, words = call.args["key"], self._tool_words()
+        node = scene_read.find(self.store, key, self._docks_seen(call))
+        if node is None:
+            raise Refused(404, "not_found", fill_words(words["no_part"], key=key))
+        out = scene_read.part(self.store, node, self.monitor)
+        if "item_id" in call.args:
+            out["items"] = [i for i in out["items"] if i["id"] == call.args["item_id"]]
+            if not out["items"]:
+                raise Refused(404, "not_found", fill_words(words["no_item"], item_id=call.args["item_id"], key=key))
+        return {"answer": "allow", **out}
+
+    def panels_get(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        return asked or {"answer": "allow", **scene_read.panels(self.store, self._docks_seen(call))}
+
+    # the owner's docks (core/docks.py; Synapse_Overlay's docks_list, dock_apps, dock_add, dock_slot_start and dock_edit):
+    # the reads at once; dock_add and dock_edit change his setup, so each is an ask (owner_says: only his Approve lets
+    # it through) as action:dock_add or action:dock_edit on the dock, in config.agent_tools' words, and with his grant
+    # it is done as his own click on the dock's menu does it. dock_slot_start runs the slot as the caller, as act does
+    # (capability:program.start, an ask for agents by the permission defaults).
+
+    def docks_list(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        if asked:
+            return asked
+        shown = (lambda d: self.monitor.part_state(d)["visible"]) if self.monitor is not None else None
+        return {"answer": "allow", **docks_mod.listing(self.store, self.behaviours, shown)}
+
+    def _start_apps(self):
+        if self.apps is None:
+            self.apps = apps_mod.Windows()
+        try:
+            return self.apps.start_apps()
+        except (apps_mod.AppsError, OSError) as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+
+    def dock_apps(self, call):
+        asked = self.permit(call, [docks_mod.TOOL_CONFIG], [call.permission])
+        if asked:
+            return asked
+        search = (call.args.get("search") or "").lower()
+        return {"answer": "allow", "apps": [{"id": a["id"], "name": a["name"]} for a in self._start_apps()
+                                            if search in a["name"].lower()]}
+
+    def dock_add(self, call):
+        a, words = call.args, self._tool_words()
+        dock = docks_mod.find_dock(self.store, a["dock"])
+        if self.tree.locked(dock["id"]):
+            raise Refused(409, "locked", words["locked"])
+        room, full = self.tree.room(dock["id"])
+        if room == 0:
+            raise Refused(409, "full", full)
+        app = next((x for x in self._start_apps() if x["id"] == a["app_id"]), None)
+        if app is None:
+            raise Refused(404, "not_found", words["no_app"])
+        if apps_mod._key(app) in apps_mod._held(self.store, dock["id"]):
+            return {"answer": "allow", "status": "unchanged"}
+        say = {"what": fill_words(words["ask_title"], caller=call.caller),  # Who asks, as every ask names it.
+               "where": fill_words(words["dock_add"], app=app["name"], dock=dock["label"])}
+        asked = self.permit(call, [dock["id"]], ["action:dock_add", call.permission], words=say, owner_says=True)
+        if asked:
+            return {**asked, "status": "asked"}
+        entry = docks_mod.entry(self.store, dock["id"], docks_mod.tool_config(self.store)["dock_entries"]["add"])
+        run = self.behaviours.run(OWNER, entry["id"], subject=dock["id"], choice=app["id"])  # His Approve: his Add.
+        return {"answer": "allow", "status": "done", "dock": dock["id"], "app_id": app["id"], "run": run["state"]}
+
+    def dock_slot_start(self, call):
+        dock, slot = docks_mod.find_slot(self.store, self.behaviours, call.args["dock"], call.args["slot"])
+        asked = self.permit(call, [slot["id"]], [call.permission])
+        if asked:
+            return asked
+        run = self.behaviours.run(call.caller, slot["id"], grant=call.grant)
+        if run["state"] == "waiting":
+            return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
+                    "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+        return {"answer": "allow", "status": "failed" if run["state"] == "failed" else "running"}
+
+    def dock_edit(self, call):
+        a, words = call.args, self._tool_words()
+        op, label = a["op"], a.get("label")
+        dock = docks_mod.find_dock(self.store, a["dock"])
+        if op == "rename" and label is None:
+            raise Refused(400, "refused", words["rename_label"])
+        if op != "rename" and label is not None:
+            raise Refused(400, "refused", words["label_rename_only"])
+        locked = self.tree.locked(dock["id"])
+        if (op == "lock" and locked) or (op == "unlock" and not locked) or (
+                op == "rename" and label.strip() and dock["label"] == label.strip()):
+            return {"answer": "allow", "status": "unchanged"}
+        if op == "remove" and locked:
+            raise Refused(409, "locked", words["locked_remove"])
+        key = "dock_unlabel" if op == "rename" and not label.strip() else f"dock_{op}"
+        n = len(docks_mod.slots(self.store, dock["id"]))
+        title = fill_words(words["ask_title"], caller=call.caller)  # Who asks; the agent's label under it, in what.
+        say = {"what": title + "\n\n" + containers_mod.escaped(label.strip()) if op == "rename" and label.strip()
+               else title,
+               "where": fill_words(words[key], dock=dock["label"], n=n)}  # His own words, never the agent's label.
+        asked = self.permit(call, [dock["id"]], ["action:dock_edit", call.permission], words=say, owner_says=True)
+        if asked:
+            return {**asked, "status": "asked"}
+        entries = docks_mod.tool_config(self.store)["dock_entries"]
+        if op in ("lock", "unlock"):
+            settings = _copy(dock["settings"])
+            settings["frame"] = {**(settings.get("frame") or {}), "locked": op == "lock"}
+            self.store.update(dock["id"], {"settings": settings}, dock["revision"])
+            return {"answer": "allow", "status": "done", "dock": dock["id"], "op": op}
+        entry = docks_mod.entry(self.store, dock["id"], entries[op])
+        if entry is None:
+            raise Refused(409, "refused", fill_words(words["not_a_dock"], dock=dock["id"]))
+        given = {"label": label} if op == "rename" else None
+        run = self.behaviours.run(OWNER, entry["id"], subject=dock["id"], given=given)  # His Approve: his click.
+        if run["state"] == "failed":
+            raise Refused(409, "refused", RUN_FAILED)
+        return {"answer": "allow", "status": "done", "dock": dock["id"], "op": op}
+
+    def overlay_on_request(self, call):
+        """Synapse_Overlay's overlay_on_request: the owner's Overlay on switch, unchanged when already so; otherwise an ask
+        (owner_says) as action:overlay_on_request on its settings record, in config.agent_tools' words; with his
+        grant it is set as his own switch sets it (the settings registry)."""
+        registry, words, on = SettingsRegistry(self.store), self._tool_words(), call.args["on"]
+        record = registry.by_path("overlay_on")
+        if record is None:
+            raise Refused(501, "no_capability", "there is no Overlay on setting")
+        if bool(registry.look().get("overlay_on", True)) == on:
+            return {"answer": "allow", "status": "unchanged", "on": on}
+        say = {"what": fill_words(words["ask_title"], caller=call.caller),
+               "where": words["overlay_on" if on else "overlay_off"]}
+        asked = self.permit(call, [record["id"]], ["action:overlay_on_request", call.permission], words=say,
+                            owner_says=True)
+        if asked:
+            return {**asked, "status": "asked"}
+        try:
+            registry.apply(record["id"], {"op": "set", "value": on})
+        except SettingsError as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+        return {"answer": "allow", "status": "done", "on": on}
 
     # Attention items (core/attention.py): the caller's own only.
 
@@ -1225,6 +1627,10 @@ class Tools:
         kind = self.store.kinds.by_name.get(record["kind"])
         if kind is None:
             raise Refused(400, "refused", "record.kind: there is no kind of that name")
+        if call.caller != OWNER and str(record.get("id")).startswith((containers_mod.CONTAINER_PREFIX,
+                                                                         containers_mod.ITEM_PREFIX)):
+            raise Refused(403, "refused", "ids starting ct. or it. are containers' and items': use container_create "
+                                          "and item_add")
         if self.store.shipped_removed(record.get("id")):  # Code and the owner's records may still name it (PR 304).
             raise Refused(403, "refused", f"{record['id']} is a removed shipped record: its id is never taken by "
                                           "another record")

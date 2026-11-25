@@ -87,7 +87,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
-        self.assertEqual(manual["manual_version"], "1.6.0")  # 1.6.0: the Feed's reads, io_update, access, layouts.
+        self.assertEqual(manual["manual_version"], "1.7.0")  # 1.7.0: the agent tools (issue 354).
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
@@ -110,6 +110,15 @@ class ServiceTests(unittest.TestCase):
                                         "monitor_get", "monitor_panel",  # The stack monitor's agent tools.
                                         "approval_ask", "ask_wait", "grant_redeem",  # A service's own asks.
                                         "approval_mode_get", "approval_mode_request",  # Approval modes.
+                                        "container_create", "container_list", "container_get",  # Containers
+                                        "container_delete", "item_add", "item_update", "item_move",  # (issue 354).
+                                        "item_remove", "events_wait", "event_result",
+                                        "scene_get", "part_get", "docks_list", "panels_get",  # The scene's reads,
+                                        "skins_list", "skin_set", "theme_save", "skin_save",  # styles,
+                                        "frame_reset", "frame_set", "layouts_list", "layout_save",  # frames and
+                                        "layout_show",  # container layouts,
+                                        "dock_apps", "dock_add", "dock_slot_start", "dock_edit",  # the owner's docks
+                                        "overlay_on_request",  # and his Overlay on switch (issue 354).
                                         "io_update", "input_read", "output_read",  # The Feed's streams (issue 344).
                                         "io_access_request", "screen_layout_set"})
         for t in manual["tools"]:

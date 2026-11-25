@@ -1,0 +1,98 @@
+{
+  "id": "tool.item_move",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "item_move",
+  "description": "Move an item of yours to a position; the items after it shift.",
+  "order": 71,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "item_move",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "item_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The version you expect; a different stored one changes nothing and the reply carries what is stored now."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "0-based; past the end means last."
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "description": "Another client's shared container: its owner's name. Default: your own."
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "container_id",
+        "item_id",
+        "expected_version",
+        "position"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "item": {
+          "type": "object"
+        },
+        "container_version": {
+          "type": "integer"
+        },
+        "item_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "items.move"
+  },
+  "settings": {},
+  "permissions": []
+}

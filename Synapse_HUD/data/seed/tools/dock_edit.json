@@ -1,0 +1,99 @@
+{
+  "id": "tool.dock_edit",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "dock_edit",
+  "description": "Ask the owner to rename (label; empty gives it back its own name), lock, unlock or remove one of his docks. Always asked first (status asked with ask_id; call again with the grant); unchanged when it is already so; a locked dock is not removed.",
+  "order": 91,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "dock_edit",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dock": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "op": {
+          "enum": [
+            "rename",
+            "lock",
+            "unlock",
+            "remove"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "dock",
+        "op"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "asked",
+            "unchanged",
+            "done"
+          ]
+        },
+        "dock": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string"
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "docks.edit"
+  },
+  "settings": {},
+  "permissions": []
+}

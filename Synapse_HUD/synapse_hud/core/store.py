@@ -352,6 +352,13 @@ class Store:
         with self.lock:
             return self.db.execute("SELECT 1 FROM seed_removed WHERE id = ?", (node_id,)).fetchone() is not None
 
+    def from_seed(self, node_id):
+        """Whether node_id's row was loaded from data/seed (a built-in record, with any change the owner made to it): a
+        row a tool call made never is."""
+        with self.lock:
+            row = self.db.execute("SELECT seed_hash FROM nodes WHERE id = ?", (node_id,)).fetchone()
+            return row is not None and row["seed_hash"] is not None
+
     def children(self, parent_id):
         with self.lock:
             rows = self.db.execute('SELECT * FROM nodes WHERE parent_id IS ? ORDER BY "order", id', (parent_id,))

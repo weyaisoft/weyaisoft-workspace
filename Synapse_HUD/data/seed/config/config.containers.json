@@ -1,0 +1,117 @@
+{
+  "id": "config.containers",
+  "parent_id": "store.config",
+  "kind": "containers",
+  "label": "Containers",
+  "description": "How agents' containers and items work (Synapse_Overlay's hub.py): limits, Synapse's own ids, the items each part holds, the event log and long results, and the words of each refusal and ask.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "items_max": 60,
+    "reserved_prefixes": [
+      "approvals-",
+      "settings-",
+      "attention-",
+      "programs-",
+      "monitor-",
+      "camera-",
+      "io-feed",
+      "io-voice"
+    ],
+    "parts": {
+      "panel": null,
+      "toast": null,
+      "dock": [
+        "button"
+      ],
+      "hud": [
+        "heading",
+        "text",
+        "status"
+      ],
+      "launcher": [
+        "heading",
+        "button"
+      ],
+      "marks": [
+        "mark_box",
+        "mark_arrow",
+        "mark_label",
+        "mark_spot"
+      ]
+    },
+    "mark_types": [
+      "mark_box",
+      "mark_arrow",
+      "mark_label",
+      "mark_spot"
+    ],
+    "value_types": [
+      "toggle",
+      "choice",
+      "text_input",
+      "number_input"
+    ],
+    "toast_max_s": 600,
+    "events_kept": 1000,
+    "wait_max_s": 300,
+    "wait_budget": 40000,
+    "result_inline": 4000,
+    "result_page": 40000,
+    "results_kept_chars": 20000000,
+    "inputs_max": 20000,
+    "summary_keys": 50,
+    "summary_text": 200,
+    "text_max_length": 200,
+    "programs_ask_max": 2000,
+    "sweep_s": 1,
+    "words": {
+      "exists": "container {container_id} already exists; delete it first or change its items",
+      "no_container": "no container {container_id}",
+      "no_container_of": "no container {container_id} of {owner}",
+      "ambiguous_owner": "more than one client named {owner} has a container {container_id}",
+      "not_owner": "container {container_id} belongs to {owner}",
+      "taken": "{container_id} cannot be made: its place is held by a record that is not your container",
+      "reserved": "ids starting with {prefixes} belong to Synapse",
+      "full": "container {container_id} already holds {items_max} items, the most a container holds",
+      "too_many": "items must be a list of at most {items_max}",
+      "no_item": "no item {item_id} in {container_id}",
+      "item_not_yours": "item {item_id} belongs to {owner}",
+      "duplicate": "item {item_id} is already in this container",
+      "item_id_fixed": "item_id cannot change; remove the item and add another",
+      "part_holds": "item {item_id}: a {part} holds {types} items only, not {type}",
+      "marks_only": "item {item_id}: mark items go in a marks part",
+      "toast_lifetime": "a toast needs lifetime until seconds, at most {toast_max_s}",
+      "frame_min_max": "frame: {low} is above {high}",
+      "choice_ids": "item {item_id}: option ids must differ",
+      "choice_value": "item {item_id}: value is not one of the options",
+      "number_min_max": "item {item_id}: min is above max",
+      "number_value": "item {item_id}: value is outside min and max, or not whole",
+      "text_length": "item {item_id}: value is longer than max_length",
+      "binding": "item {item_id}: input {name}: a $control binding must name a toggle, choice or input of yours in the same container",
+      "grant_input": "item {item_id}: grant is Synapse's to add, after the owner approves",
+      "inputs_long": "item {item_id}: inputs must be an object of at most {inputs_max} characters of JSON",
+      "no_services": "buttons cannot call services here (no services are set up)",
+      "button_problem": "item {item_id}: {problem}",
+      "no_result": "no long result kept for event {seq}",
+      "offset_past": "offset {offset} is past the result's end ({chars} characters)",
+      "programs_what": "{caller} asks to add a button that starts a program. Approve lets it add this one.",
+      "programs_where": "Containers: a button that starts a program",
+      "programs_line": "{program}\n  arguments: {args}\n  folder: {cwd}",
+      "programs_none": "none",
+      "programs_too_long": "the programs to approve need more than {max} characters to show: add fewer program buttons in one call",
+      "scene_command": "Runs one of {owner}'s commands (its tool and inputs are not shown to agents)",
+      "scene_program": "Starts a program (its path and arguments are not shown to agents)",
+      "runs_command": "Runs {tool} on {service}",
+      "runs_program": "Starts {program}",
+      "runs_event": "Tells its owner: {event}",
+      "runs_close": "Closes this",
+      "container_description": "{owner}'s container {container_id}, made with container_create.",
+      "item_description": "Item {item_id} in {owner}'s container {container_id}.",
+      "owner_only_click": "only the owner's own click on a container's button runs it"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

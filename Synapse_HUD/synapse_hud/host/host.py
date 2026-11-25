@@ -701,6 +701,7 @@ class Host:
                  modes=None, kept=None, providers=None, runtime=None, approvals=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.approvals = approvals  # core/approvals.py: Settings' Approvals group and the bypass warnings.
+        self.containers = None  # core/containers.py, set by run_host: agents' containers (the owner's x, typed values).
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
         self.screens = screens  # the owner's screens (screens.Screens): the screen lists' cards.
@@ -1906,6 +1907,21 @@ class Host:
                 out.append({"key": key, "rect": [int(v) for v in rect], "visible": shown})
         return out
 
+    def part_state(self, dock_id):
+        """scene_get's and part_get's view of a dock (core/scene_read.py): visible, hidden_because (why_not's code, None
+        while it shows) and rect (where Windows has its window while it shows, else null)."""
+        why = self.why_not(dock_id, self._overlay_off())
+        with self.lock:
+            window = self.windows.get(dock_id)
+        shown = bool(window is not None and window.visible and window.hwnd and why is None)
+        rect = win32.rect(window.hwnd) if shown else None
+        return {"visible": shown, "hidden_because": why, "rect": [int(v) for v in rect] if rect else None}
+
+    @staticmethod
+    def monitor_list():
+        """The monitors as scene_get lists them: name, primary and rect."""
+        return [{"name": m["name"], "primary": bool(m["primary"]), "rect": list(m["rect"])} for m in win32.monitors()]
+
     @staticmethod
     def monitor_rects():
         return [m["rect"] for m in win32.monitors()]
@@ -2764,6 +2780,8 @@ class Host:
             elif kind == "choose":  # A menu's entries are drawn and chosen in the menu window, never in a dock's.
                 window.press = None
                 self.log(f"{window.node_id}: choose ignored: a menu entry counts only in the menu window")
+            elif kind == "change":  # the owner typed in a field: kept as an agent's container item's value.
+                self.container_value(window, message)
             elif kind == "launcher":  # Its Escape, or its window lost the keyboard: put away (acts for no one).
                 self.launcher_message(window, message)
             elif kind == "launch":  # Enter in its search: only the owner's real Enter while it has the keyboard.
@@ -3089,6 +3107,17 @@ class Host:
         self.want_apps(None)  # An Add an app list shut with its menu.
         if menu is not None:
             menu.let_go_keys()  # A field there may have had the keyboard: it goes back to the window that had it.
+
+    def container_value(self, window, message):
+        """the owner's value in a field of an agent's container (core/containers.py set_value): kept on the item, which a
+        command button binds at his click; one that does not fit the field is refused and logged."""
+        node = self._own_node(window, message.get("node"))
+        if node is None or self.containers is None or not self.containers.is_container(node["parent_id"]):
+            return
+        try:
+            self.containers.set_value(node["id"], message.get("value"))
+        except Exception as e:  # noqa: BLE001 - logged; the field keeps what is stored.
+            self.log(f"{window.node_id}: value for {node['id']} refused: {type(e).__name__}: {str(e)[:200]}")
 
     def _own_node(self, window, node_id):
         """The node, if it is one the window drew (a page speaks only for what it shows)."""
@@ -3572,6 +3601,9 @@ class Host:
                 caller = self.approvals.warning_closed(window.node_id)
                 if caller is not None:
                     self.log(f"bypass off for {caller}: the owner closed its warning")
+        elif control == "close" and self.containers is not None and self.containers.is_container(window.node_id):
+            self.containers.dismiss(window.node_id)  # An agent's container: it goes and its owners hear it closed.
+            self.log(f"{window.node_id}: an agent's container closed by its x")
         elif control == "close":  # Kept closed across restarts until Docks opens it (Synapse_Overlay docks.dismiss).
             try:
                 set_shown(self.store, self.view, window.node_id, "close")
@@ -3849,7 +3881,7 @@ class Host:
         words = {"{caller}": ask["caller"], "{action}": ask["action"], "{node_id}": ask["node_id"],
                  "{node}": node["label"] if node else ask["node_id"]}
         own = ask.get("words") or {}  # The capability's own words (a Disable: what Synapse will do), in their place.
-        model = drawing.model(self.store, ASK_DOCK, {"edit": False, "text_scale": self.text_scale,
+        model = drawing.model(self.store, ASK_DOCK, {"edit": False, "text_scale": self.text_scale, "trusted": True,
                                                      **({"frame": window.frame} if window.frame else {})})
         for text_id, key in zip(ASK_TEXTS, ("what", "where")):
             if text_id in model["nodes"]:

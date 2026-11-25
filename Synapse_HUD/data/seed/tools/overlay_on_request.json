@@ -1,0 +1,84 @@
+{
+  "id": "tool.overlay_on_request",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "overlay_on_request",
+  "description": "Ask the owner to switch the overlay off (everything but the control dock hidden, kept across restarts) or back on: his Overlay on switch. Always asked first (status asked with ask_id; call again with the grant); unchanged when it is already so.",
+  "order": 92,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "overlay_on_request",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "type": "boolean"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "on"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "asked",
+            "unchanged",
+            "done"
+          ]
+        },
+        "dock": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string"
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "overlay.on_request"
+  },
+  "settings": {},
+  "permissions": []
+}

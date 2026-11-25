@@ -1,0 +1,66 @@
+{
+  "id": "tool.layouts_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "layouts_list",
+  "description": "The saved container layouts (Synapse_Overlay's overlay-container-layout.v2): each one's layout_id, label, skin, owner and container ids, as layout_show reads it. refused is always empty: each is a checked record.",
+  "order": 84,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "layouts_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "layouts": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "refused": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "layouts.list"
+  },
+  "settings": {},
+  "permissions": []
+}

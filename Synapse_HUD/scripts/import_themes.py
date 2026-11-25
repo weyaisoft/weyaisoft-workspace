@@ -24,6 +24,9 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from synapse_hud.core.themes import as_v2, without_size, without_size_skin  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "data" / "seed"
 DEFAULT_SOURCE = Path("D:/Projects/Synapse_Overlay")
@@ -62,43 +65,6 @@ SOURCE_SCHEMA = {
 def read_json(path):
     raw = Path(path).read_bytes()
     return json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
-
-
-def _light(hex_):
-    n = int(hex_[1:], 16)
-    r, g, b = n >> 16, (n >> 8) & 255, n & 255
-    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5
-
-
-def as_v2(doc):
-    """A theme as v2: a v2 doc as it is, a v1 doc as the solid theme the overlay builds from its colours, font, radius
-    and edge (Synapse_Overlay synapse_overlay/style.py as_v2)."""
-    if doc["schema_version"] == 2:
-        return doc
-    t = doc["tokens"]
-    return {
-        "schema_version": 2, "theme_id": doc["theme_id"], "label": doc["label"], "light": _light(t["paper"]),
-        "palette": {"surface": t["paper"], "raised": t["soft"], "ink": t["ink"], "muted": t["muted"], "line": t["line"],
-                    "accent": t["accent"], "accent_2": t["accent"], "on_accent": t["paper"], "ok": t["ok"],
-                    "warn": t["alert"], "bad": t["alert"], "info": t["accent"]},
-        "categories": dict(doc.get("categories") or {}),
-        "material": {"kind": "solid", "opacity": 1, "blur": 0, "highlight": 0},
-        "shape": {"radius": doc["radius"], "control_radius": min(16, round(doc["radius"] * 0.6, 1)),
-                  "border": min(3, doc["edge"]), "border_style": "solid" if doc["edge"] else "none", "corner": "round"},
-        "depth": {"shadow": "none", "glow": 0},
-        "type": {"ui": doc["font"], "heading": doc["font"], "mono": "Consolas", "heading_case": "none",
-                 "heading_tracking": 0, "heading_weight": 700, "label_style": "plain"},
-        "controls": {"button": "soft", "active": "fill"}, "density": 1,
-        "effects": {"scanlines": False, "grid": False, "text_glow": 0, "gradient_header": False}}
-
-
-def without_size(doc):
-    """The overlay never reads a theme's text size (its style.without_size): an older file's size is left out."""
-    if doc.get("schema_version") == 1 and "scale" in doc:
-        doc = {k: v for k, v in doc.items() if k != "scale"}
-    elif isinstance(doc.get("type"), dict) and "size" in doc["type"]:
-        doc = {**doc, "type": {k: v for k, v in doc["type"].items() if k != "size"}}
-    return doc
 
 
 # ----- the records
@@ -206,15 +172,6 @@ def build(source):
             raise SystemExit(f"{path.name}: not a valid overlay-skin.v1 naming a theme of the set: {problems[:3]}")
         out[f"skins/{path.stem}.json"] = skin_record(without_size_skin(doc), order)
     return out, counts
-
-
-def without_size_skin(doc):
-    """A skin part's older per-part scale is never used by the overlay (its style.without_size)."""
-    if isinstance(doc.get("parts"), dict):
-        parts = {p: ({k: v for k, v in o.items() if k != "scale"} if isinstance(o, dict) else o)
-                 for p, o in doc["parts"].items()}
-        doc = {**doc, "parts": parts}
-    return doc
 
 
 def render(record):

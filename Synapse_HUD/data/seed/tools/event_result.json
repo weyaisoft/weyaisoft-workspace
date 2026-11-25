@@ -1,0 +1,82 @@
+{
+  "id": "tool.event_result",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "event_result",
+  "description": "A long result of yours (an event with result_chars) as its JSON text, up to config.containers' result_page characters from offset; more says whether text remains. Kept while its event is.",
+  "order": 74,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "event_result",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "seq"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "result_chars": {
+          "type": "integer"
+        },
+        "more": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "events.result"
+  },
+  "settings": {},
+  "permissions": []
+}

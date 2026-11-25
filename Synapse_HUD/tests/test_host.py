@@ -594,6 +594,26 @@ class AsksAndEdit(unittest.TestCase):
         self.answers = Answers(self.perms)
         self.tools = Tools(self.store, self.perms, self.hud, self.answers)
 
+    def test_no_theme_or_skin_an_agent_saves_changes_how_the_trusted_ask_looks(self):  # Review B (PR 358).
+        from types import SimpleNamespace
+        base = self.store.get("store.permissions")
+        self.store.update("store.permissions", {"permissions": base["permissions"] + [
+            {"who": "agent:alpha", "what": "tool:styles", "answer": "allow"}]}, base["revision"])
+        theme = {"schema_version": 1, "theme_id": "zz", "label": "Fake", "font": "Segoe UI", "radius": 0, "edge": 0,
+                 "tokens": {k: "#000000" for k in ("ink", "muted", "accent", "alert", "ok", "paper", "code", "line",
+                                                   "soft")}}
+        self.tools.call("agent:alpha", "theme_save", {"theme": theme})
+        fallback = self.store.get("store.themes")["fields"]["fallback"].removeprefix("theme.")
+        for skin_id, theme_id in (("zz", "zz"), ("aaa", fallback)):  # aaa: listed before the fallback's own skin.
+            self.tools.call("agent:alpha", "skin_save", {"skin": {"schema_version": 1, "skin_id": skin_id,
+                                                                  "label": "Fake", "theme_id": theme_id}})
+        self.tools.call("agent:alpha", "skin_set", {"skin_id": "zz"})
+        asked = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
+        host = self._host([0.0], [0, 0, 400, 200])
+        model = host.ask_model(asked["ask_id"], self.perms.pending()[asked["ask_id"]], SimpleNamespace(frame=None))
+        self.assertEqual(model["theme"]["id"], "theme." + fallback)
+        self.assertTrue(self.store.from_seed(model["theme"]["skin"]), model["theme"]["skin"])
+
     def test_owner_answer_reaches_only_the_asking_agent_and_its_grant_works_once(self):
         args = {"node": "hud.control.theme", "parent_id": "hud.programs"}
         asked = self.tools.call("agent:alpha", "move", args)

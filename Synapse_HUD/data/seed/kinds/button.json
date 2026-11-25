@@ -91,6 +91,71 @@
             "does": {
               "$ref": "urn:synapse-hud:node#/$defs/line",
               "description": "A plain line saying what it does."
+            },
+            "item": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "item_id",
+                "type",
+                "version"
+              ],
+              "properties": {
+                "item_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                },
+                "type": {
+                  "enum": [
+                    "heading",
+                    "text",
+                    "list",
+                    "code",
+                    "status",
+                    "button",
+                    "toggle",
+                    "choice",
+                    "text_input",
+                    "number_input",
+                    "mark_box",
+                    "mark_arrow",
+                    "mark_label",
+                    "mark_spot"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "action": {
+                  "enum": [
+                    "command",
+                    "program",
+                    "event",
+                    "close"
+                  ]
+                },
+                "event": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                },
+                "group": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "icon": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4
+                },
+                "source_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "description": "An item of an agent's container (item_add, Synapse_Overlay's hub.py): its id there, its type and version, a button's action kind and event name, and what the HUD keeps without drawing (a button's group and one-to-four-character icon, a block's source_ref). Only the containers tools write it."
             }
           }
         }
@@ -143,6 +208,8 @@
       "render"
     ],
     "capabilities": [
+      "container.close",
+      "container.event",
       "edit",
       "event.send",
       "feature.not_built",

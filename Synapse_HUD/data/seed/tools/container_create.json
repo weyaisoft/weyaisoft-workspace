@@ -1,0 +1,1178 @@
+{
+  "id": "tool.container_create",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "container_create",
+  "description": "Create a container of yours (container_id unique among yours; config.containers' reserved prefixes are Synapse's) with its fields (Synapse_Overlay's overlay-container.v1) and first items (overlay-item.v1; all or none), drawn as a dock of yours while it holds an item. A button runs a command (one answering needs_approval asks the owner), a program, an event or close, on the owner's own click only. A program item is checked as tool:programs too.",
+  "order": 65,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "container_create",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "not": {
+            "pattern": "^(approvals|settings|attention)-"
+          }
+        },
+        "container": {
+          "title": "Overlay container v1",
+          "description": "A container's fields as container_create takes them: which part it is, where it goes and how it is drawn. Every field is optional; container_get reads them back as stored, defaults filled in. The overlay also checks what a schema cannot: the monitor exists, a frame's min is not above its max.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "part": {
+              "enum": [
+                "panel",
+                "dock",
+                "hud",
+                "toast",
+                "launcher",
+                "marks"
+              ],
+              "description": "panel (default), dock (a bar of buttons), hud (a compact strip that passes clicks through), toast (needs lifetime seconds, at most 600), launcher (a searchable command list), marks (boxes, arrows, labels and spots over other apps; mark items only)."
+            },
+            "monitor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A monitor id the overlay knows; null or absent: the primary monitor."
+            },
+            "pin": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "window"
+                  ],
+                  "description": "Keep the container on another app's window.",
+                  "properties": {
+                    "window": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "minProperties": 1,
+                      "properties": {
+                        "process": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "title_contains": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "class_name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    },
+                    "anchor": {
+                      "enum": [
+                        "full",
+                        "left",
+                        "right",
+                        "top",
+                        "bottom",
+                        "top_left",
+                        "top_right",
+                        "bottom_left",
+                        "bottom_right",
+                        "centre"
+                      ],
+                      "description": "Default top_right."
+                    },
+                    "offset_x": {
+                      "type": "integer",
+                      "minimum": -2000,
+                      "maximum": 2000
+                    },
+                    "offset_y": {
+                      "type": "integer",
+                      "minimum": -2000,
+                      "maximum": 2000
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3840
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2160
+                    },
+                    "show_when": {
+                      "enum": [
+                        "foreground",
+                        "visible"
+                      ],
+                      "description": "Default foreground."
+                    }
+                  }
+                }
+              ]
+            },
+            "frame": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "How the part is drawn; owner's own changes on screen win until he resets them.",
+                  "properties": {
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 1
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "click_through": {
+                      "type": "boolean"
+                    },
+                    "auto_hide_s": {
+                      "type": "integer",
+                      "anyOf": [
+                        {
+                          "const": 0
+                        },
+                        {
+                          "minimum": 5,
+                          "maximum": 3600
+                        }
+                      ],
+                      "description": "0 (never) or 5 to 3600 seconds."
+                    },
+                    "min_width": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20000
+                    },
+                    "min_height": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20000
+                    },
+                    "max_width": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20000
+                    },
+                    "max_height": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20000
+                    }
+                  }
+                }
+              ]
+            },
+            "group_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+              "description": "Closing one container closes its owner's others in the same group."
+            },
+            "shared": {
+              "type": "boolean",
+              "description": "Default false. Other clients may add items to a shared container and change or remove their own."
+            },
+            "lifetime": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "until"
+                  ],
+                  "properties": {
+                    "until": {
+                      "const": "acknowledged"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "until",
+                    "seconds"
+                  ],
+                  "properties": {
+                    "until": {
+                      "const": "seconds"
+                    },
+                    "seconds": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              ],
+              "description": "null or absent: until deleted or closed."
+            },
+            "layout": {
+              "enum": [
+                "stack",
+                "columns",
+                "card",
+                "ticker"
+              ],
+              "description": "Default stack."
+            },
+            "size": {
+              "enum": [
+                "small",
+                "normal",
+                "large"
+              ],
+              "description": "Default normal."
+            },
+            "region": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "anchor"
+                  ],
+                  "properties": {
+                    "anchor": {
+                      "enum": [
+                        "left",
+                        "right",
+                        "top",
+                        "bottom",
+                        "top_left",
+                        "top_right",
+                        "bottom_left",
+                        "bottom_right",
+                        "centre",
+                        "full"
+                      ]
+                    },
+                    "size": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1,
+                      "description": "Share of the monitor."
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    },
+                    "height": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              ],
+              "description": "Where on the monitor, as an edge or corner with a share, or x, y, width and height as fractions. Default: the right edge."
+            },
+            "orientation": {
+              "enum": [
+                "row",
+                "column"
+              ],
+              "description": "A dock's only. Default row."
+            },
+            "item_style": {
+              "enum": [
+                "icons",
+                "labels",
+                "both"
+              ],
+              "description": "A dock's only. Default both."
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  }
+                }
+              ],
+              "description": "A dock's only: the theme's category colour and a label."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "orientation"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "item_style"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "category"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "part"
+                ],
+                "properties": {
+                  "part": {
+                    "const": "dock"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "part"
+                ],
+                "properties": {
+                  "part": {
+                    "const": "toast"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "lifetime"
+                ],
+                "properties": {
+                  "lifetime": {
+                    "type": "object",
+                    "required": [
+                      "until",
+                      "seconds"
+                    ],
+                    "properties": {
+                      "until": {
+                        "const": "seconds"
+                      },
+                      "seconds": {
+                        "maximum": 600
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "part"
+                ],
+                "properties": {
+                  "part": {
+                    "const": "launcher"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "pin": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "title": "Overlay item v1",
+            "description": "One item in a container: a block (heading, text, list, code, status), a control (button, toggle, choice, text_input, number_input) or a mark (mark_box, mark_arrow, mark_label, mark_spot; a marks container holds marks only). A button's action is a command (a tool in a service's UTCP manual, its inputs checked against that tool's schema; an input may be {\"$control\": item_id} to take that control's value at the click), a program (the full path of an .exe, its arguments and working folder; started with no shell and no console window, and needs the programs scope), an event (tells the button's owner, with its controls' values) or close (closes the container and its owner's others in the same group). The overlay also checks what a schema cannot: ids unique in the container, a choice's value among its options, a number within min and max, the program existing.",
+            "type": "object",
+            "required": [
+              "item_id",
+              "type"
+            ],
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+                "not": {
+                  "pattern": "^approvals-"
+                },
+                "description": "Unique in its container; a control's id. Ids starting approvals- belong to the overlay."
+              },
+              "type": {
+                "enum": [
+                  "heading",
+                  "text",
+                  "list",
+                  "code",
+                  "status",
+                  "button",
+                  "toggle",
+                  "choice",
+                  "text_input",
+                  "number_input",
+                  "mark_box",
+                  "mark_arrow",
+                  "mark_label",
+                  "mark_spot"
+                ]
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "A block's opaque reference to where its content came from (for example a client's record it was resolved from). Kept and returned as given; never drawn or read by the overlay. Blocks only: heading, text, list, code, status."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "not": {
+                        "enum": [
+                          "heading",
+                          "text",
+                          "list",
+                          "code",
+                          "status"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "source_ref"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "heading"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "text"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "tone": {
+                      "enum": [
+                        "plain",
+                        "hint",
+                        "warning",
+                        "success"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "list"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "numbered": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "code"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 20000
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "status"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "progress": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "button"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "label",
+                    "action"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "icon": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4
+                    },
+                    "group": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "action": {
+                      "type": "object",
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "command",
+                            "program",
+                            "event",
+                            "close"
+                          ]
+                        }
+                      },
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": {
+                              "kind": {
+                                "const": "command"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "service",
+                              "tool"
+                            ],
+                            "properties": {
+                              "service": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$"
+                              },
+                              "tool": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+                              },
+                              "inputs": {
+                                "type": "object",
+                                "description": "The tool's inputs; a value may be {\"$control\": item_id}."
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "properties": {
+                              "kind": {
+                                "const": "program"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "program"
+                            ],
+                            "properties": {
+                              "program": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The full path of an .exe."
+                              },
+                              "args": {
+                                "type": "array",
+                                "maxItems": 50,
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 1000
+                                }
+                              },
+                              "cwd": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The full path of a folder."
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "properties": {
+                              "kind": {
+                                "const": "event"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "event"
+                            ],
+                            "properties": {
+                              "event": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "toggle"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "value": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "choice"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "label",
+                    "options"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "options": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 12,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "label"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 120
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "An option's id, or null."
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "text_input"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "value": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "placeholder": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "max_length": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2000,
+                      "description": "Default 200."
+                    },
+                    "multiline": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "number_input"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "step": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "integer": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "mark_box"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    },
+                    "height": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    },
+                    "tone": {
+                      "enum": [
+                        "plain",
+                        "hint",
+                        "warning",
+                        "success",
+                        "accent"
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "mark_arrow"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "from_x",
+                    "from_y",
+                    "to_x",
+                    "to_y"
+                  ],
+                  "properties": {
+                    "from_x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "from_y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "to_x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "to_y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "tone": {
+                      "enum": [
+                        "plain",
+                        "hint",
+                        "warning",
+                        "success",
+                        "accent"
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "mark_label"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "x",
+                    "y",
+                    "text"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "tone": {
+                      "enum": [
+                        "plain",
+                        "hint",
+                        "warning",
+                        "success",
+                        "accent"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "mark_spot"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "x",
+                    "y",
+                    "radius"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 0.5
+                    },
+                    "tone": {
+                      "enum": [
+                        "plain",
+                        "hint",
+                        "warning",
+                        "success",
+                        "accent"
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "container_id"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "container": {
+          "type": "object"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "containers.create"
+  },
+  "settings": {},
+  "permissions": []
+}

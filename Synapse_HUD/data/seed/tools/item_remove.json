@@ -1,0 +1,91 @@
+{
+  "id": "tool.item_remove",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "item_remove",
+  "description": "Remove an item of yours, or any item in a container of yours.",
+  "order": 72,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "item_remove",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "item_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The version you expect; a different stored one changes nothing and the reply carries what is stored now."
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "description": "Another client's shared container: its owner's name. Default: your own."
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "container_id",
+        "item_id",
+        "expected_version"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "item": {
+          "type": "object"
+        },
+        "container_version": {
+          "type": "integer"
+        },
+        "item_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "items.remove"
+  },
+  "settings": {},
+  "permissions": []
+}

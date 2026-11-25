@@ -1,0 +1,81 @@
+{
+  "id": "tool.container_delete",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "container_delete",
+  "description": "Delete a container of yours; clients with items in it get a closed event. A version other than the stored one answers conflict with what is stored.",
+  "order": 68,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "container_delete",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The version you expect; a different stored one changes nothing and the reply carries what is stored now."
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "container_id",
+        "expected_version"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "container_id": {
+          "type": "string"
+        },
+        "container": {
+          "type": "object"
+        },
+        "items": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:items",
+    "capability": "containers.delete"
+  },
+  "settings": {},
+  "permissions": []
+}
