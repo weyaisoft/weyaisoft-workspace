@@ -1,5 +1,5 @@
 Bucket 9, Problems & Corrections: Mistakes, failures, contradictions, user corrections, attempted fixes and lessons learned.
-(Definition from docs/design/buckets.md, a draft the owner has not yet approved.)
+(Definition from docs/design/buckets.md; in use since 2026-11-20, changed only through approved work.)
 
 Belongs: something that went wrong and what was done about it: a mistake, a failure, a contradiction, you
 correcting the agent, an attempted fix, a lesson. Labelled failures are filed by the mechanical pass.

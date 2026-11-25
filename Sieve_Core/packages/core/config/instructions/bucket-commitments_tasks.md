@@ -1,5 +1,5 @@
 Bucket 5, Commitments & Tasks: What someone agreed to do, what's assigned, what's outstanding and what's completed.
-(Definition from docs/design/buckets.md, a draft the owner has not yet approved.)
+(Definition from docs/design/buckets.md; in use since 2026-11-20, changed only through approved work.)
 
 Belongs: someone agreeing to do something, or being told to: who, what, and whether it is done.
 Does not belong: the doing of it (Actions), or the outcome wanted (Goals & Requirements).

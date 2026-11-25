@@ -1,5 +1,5 @@
 Bucket 8, Knowledge & Facts: Established information, discoveries, technical details, relationships and assumptions.
-(Definition from docs/design/buckets.md, a draft the owner has not yet approved.)
+(Definition from docs/design/buckets.md; in use since 2026-11-20, changed only through approved work.)
 
 Belongs: something that stays true beyond the action that revealed it: a discovery, a technical detail, how two
 things relate. An unverified one is kept and marked as an assumption. One later shown false is retracted; one that was

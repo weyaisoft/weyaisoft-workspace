@@ -1,5 +1,5 @@
 Bucket 1, Rules: Instructions, restrictions, permissions, preferences, exceptions and conditions.
-(Definition from docs/design/buckets.md, a draft the owner has not yet approved.)
+(Definition from docs/design/buckets.md; in use since 2026-11-20, changed only through approved work.)
 
 Belongs: what the written rule files say: `CLAUDE.md` and the files it loads. One rule is one line of such a
 file. A rule is fixed by the file, not by the conversation, so it changes only when the file changes. The transcript

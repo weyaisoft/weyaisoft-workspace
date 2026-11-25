@@ -29,8 +29,8 @@
             sets it, so a session started one folder above (T3 worktrees) uses `Sieve_Core/.sieve/` too.
       - [x] 5. The buckets' entries: `config/buckets.json` (what each holds, what the brief shows, moments, status
             values, sources), keyed so a layer can add one, and one reader's instructions file each
-            (`instructions/bucket-<key>.md`, from `docs/design/buckets.md`). Which moments use which bucket is my
-            draft; the definitions themselves are still the owner's unapproved draft. The reading pass (part 3, below)
+            (`instructions/bucket-<key>.md`, from `docs/design/buckets.md`). The definitions and which moments use
+            which bucket have been in use since and are treated as settled (owner, 2026-11-25). The reading pass (part 3, below)
             now reads each bucket's instructions.
       - [x] 6. `sieve check` (valid JSON; settings of the right type and none Sieve doesn't know; rules, patterns,
             hooks and buckets naming only what exists; a warning when a layer drops items from a list) and
