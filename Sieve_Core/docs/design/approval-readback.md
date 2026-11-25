@@ -44,7 +44,13 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
   and commits are tied to the approved items (`changes.jsonl`, `links.jsonl`). Items the reading pass files in the
   buckets link to the approved read-back items they carry out (`readback_items`, `buckets.md`). Each confirmed item
   becomes the owner's decision (decision 3 above): the reading pass shows the items beside the owner's yes, and files
-  any that no decision carries as the owner's decision in the item's words (2026-11-24; `buckets.md`).
+  any that no decision carries as the owner's decision in the item's words (2026-11-24; `buckets.md`). The owner's
+  yes approves the item; the wording stays the agent's: such items carry `wording: "agent"` and the brief lists them
+  as approved in a read-back, with the owner's own words beside each (2026-11-25). A reply saying the owner said or
+  asked something their own messages don't say is sent back (`no_false_attribution`, `core-config.md`).
+- **Approving the work isn't approving its content (2026-11-25):** an item that approves writing a design, plan,
+  proposal or research approves the writing only. What the work proposes comes back as its own read-back before it is
+  merged or acted on (`content_readback`, `core-config.md`).
 - **Before execution (UserPromptSubmit):** after the owner answers, the agent is told to read back what is being
   approved, before it acts.
 - **On stop (Stop):** a check that the agent didn't act on a question the owner never confirmed.

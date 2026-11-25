@@ -378,6 +378,8 @@ describe("items tied to the approved read-back items they carry out", () => {
     const one = await confirm(["Rename reports.py to summaries.py"], "yes, rename it");
     await stop(proxy(answer([{ bucket: "decisions", text: "Rename reports.py to summaries.py", status: "current", source: "O1", quote: "yes, rename it" }])));
     expect(bucket("decisions")[0].readback_items).toEqual([{ id: itemId("S", one, 1), readback_at: one, number: 1, how: "confirmation" }]);
+    // Filed from the owner's yes, in the read-back's words: approved by the owner, worded by the agent.
+    expect(bucket("decisions")[0].wording).toBe("agent");
     const both = await confirm(["Add the cache", "Add the counter"], "yes to both");
     // a new pass: its segments are numbered afresh
     await stop(proxy(answer([{ bucket: "decisions", text: "Owner approved the cache and the counter", status: "current", source: "O1", quote: "yes to both" }])));
@@ -400,6 +402,16 @@ describe("items tied to the approved read-back items they carry out", () => {
     expect(confirmed.text).toBe("Rename reports.py to summaries.py");
     expect(bump.text).toBe("Bump the version");
     expect(bump.readback_items).toBeUndefined();
+  });
+
+  it("an item the owner states in their own words with the yes is theirs, not the read-back's wording", async () => {
+    await confirm(["Rename reports.py to summaries.py"], "yes, rename reports.py to summaries.py");
+    await stop(proxy(answer([{ bucket: "decisions", text: "Rename reports.py to summaries.py", status: "current", source: "O1", quote: "rename reports.py to summaries.py" }])));
+    const [rename] = bucket("decisions");
+    // Tied by its words (the owner's own say the item), so it is the owner's own decision.
+    expect(rename.readback_items?.[0]?.how).toBe("words");
+    expect(rename.wording).toBeUndefined();
+    expect(rename.author).toBe("owner");
   });
 
   it("the owner's words dropping an approved item settle it; the agent's words don't", async () => {

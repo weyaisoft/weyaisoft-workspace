@@ -694,6 +694,24 @@
       under its commitment. That piece (c-696500ec): `sieve tie-old` also takes old silent ties to a read-back's only
       item off changes no commit carried (pulls and the like), from the record (`ties.jsonl`, how "untied: ...") and
       from SemAtlas's links; a pull of #430 had been shown as the "Redesign the app" item behind unrelated code.
+- [x] Approving the work isn't approving its content, and the agent can't put words in the owner's mouth (owner
+      confirmed, 2026-11-25, items 1 and 2: `r-f4d1eec9`, `r-b1eb37b6`). Found live: the visual atlas design (#527) was
+      written under "write the design" and never had its content read back, and the agent told the owner they had
+      asked for it to stay unmerged until they'd read it, which they never said.
+      1. `content_readback` (`parts/content.ts`, `judge-content.md`): work done under an item or commitment that
+         approves writing a design, plan, proposal, research and the like (pattern `content.writes_proposal`) is open
+         until a read-back confirmed after its last change, naming its file or pull request, sets out its main choices
+         (the judge: CONTENT, not WORK). The end of a turn that wrote it is sent back once per version to put its
+         content to the owner; `gh pr merge` of a pull request carrying it is stopped. No model, no pass. Live, 3 runs
+         each: #527 and #524 open (#524's only read-back settled one point), #525 clean; the nine-item design
+         read-back judged CONTENT 3 of 3.
+      2. `no_false_attribution` (`parts/attributed.ts`, `judge-attribution.md`): a reply's sentences saying the owner
+         said, asked, wanted, decided or approved something (pattern `attributed.claim`) are checked by the judge
+         against the owner's own messages in the session, with confirmed read-backs shown as the agent's wording; one
+         they don't support sends the turn back, once per sentence. Live, 3 runs each: the real false claim caught 3 of
+         3, another false claim 3 of 3, a true approval passed 3 of 3. Items filed from a confirmation carry `wording:
+         "agent"` and the brief lists them as "approved by the owner in a read-back; the wording is the agent's", with
+         the owner's own words beside each.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

@@ -24,6 +24,8 @@ import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
 import * as records from "./parts/records.js";
 import * as promised from "./parts/promised.js";
+import * as content from "./parts/content.js";
+import * as attributed from "./parts/attributed.js";
 import * as rulecheck from "./parts/rulecheck.js";
 import * as skills from "./parts/skills.js";
 import * as standing from "./parts/standing.js";
@@ -316,6 +318,25 @@ const PARTS: Record<string, Part> = {
       const reply =
         typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
       return promised.onStop(c, ctx.root, folder, session, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
+    },
+  },
+  // Approving the writing isn't approving what it says (foreground at Stop): work written for an item that approves
+  // writing a design, plan or proposal sends the turn back until its content is put to the owner as its own read-back.
+  content: {
+    onStop: async (c, folder, input, ctx) => {
+      const session = folder.split(/[\\/]/).pop() ?? "";
+      const reply =
+        typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
+      return content.onStop(c, ctx.root, folder, session, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
+    },
+  },
+  // The agent can't put words in the owner's mouth (foreground at Stop): a reply saying the owner said or asked something
+  // their own messages don't say is sent back.
+  attributed: {
+    onStop: async (c, folder, input, ctx) => {
+      const transcript = String(input.transcript_path ?? "");
+      const reply = typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(transcript, pattern(c, "readback.not_owner"));
+      return attributed.onStop(c, folder, transcript, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
     },
   },
 };

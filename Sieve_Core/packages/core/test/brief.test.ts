@@ -36,6 +36,27 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(project, { recursive: true, force: true }));
 
+describe("what the owner approved in a read-back, in the agent's words", () => {
+  // Owner, 2026-11-25 (r-b1eb37b6): the brief listed the agent's read-back line "left unmerged until the owner says"
+  // under "Current decisions (the owner's)"; the agent then told the owner they had asked for it.
+  it("is listed apart from the owner's own words, as approved by the owner and worded by the agent, with what the owner said", async () => {
+    buckets({
+      decisions: [
+        item("d-own00001", "Park the research for now", "current", { author: "owner", quote: "park the research for now" }),
+        item("d-rb000001", "Write the design doc as a pull request, left unmerged until the owner says", "current", { author: "owner", quote: "confirm", wording: "agent" }),
+      ],
+    });
+    const text = context(await start());
+    const own = text.indexOf("Current decisions (the owner's):");
+    const approved = text.indexOf("Current decisions (approved by the owner in a read-back; the wording is the agent's, not the owner's own words):");
+    expect(own).toBeGreaterThanOrEqual(0);
+    expect(approved).toBeGreaterThan(own);
+    expect(text.slice(own, approved)).toContain("Park the research for now");
+    expect(text.slice(own, approved)).not.toContain("left unmerged");
+    expect(text.slice(approved)).toMatch(/left unmerged until the owner says \[d-rb000001\] \(the owner's own words: "confirm"/);
+  });
+});
+
 describe("the brief at session start", () => {
   it("shows what is still live, bucket by bucket, and leaves out what is settled", async () => {
     buckets({

@@ -113,7 +113,9 @@
   "foreground": {
     "Stop": [
       "records",
-      "promised"
+      "promised",
+      "content",
+      "attributed"
     ]
   },
   "last": {

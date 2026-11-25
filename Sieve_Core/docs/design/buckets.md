@@ -177,7 +177,9 @@ replayed with the change, both items were filed as the owner's decisions in 3 of
 Every item carries `author` (who wrote the words it came from). A decision in the agent's words that the owner had
 left to the agent ("your call", `reading.delegates`) carries `delegation`, the owner's words that handed it over: the
 reader's own citation when its words are the owner's, else the nearest such owner sentence before it. A relayed or
-pasted message can't settle the owner's decisions or goals. The brief lists each section's items by writer, under
+pasted message can't settle the owner's decisions or goals. An owner item filed from their yes to a read-back, in
+the read-back's words rather than their own, carries `wording: "agent"` (2026-11-25): the brief lists it under "approved
+by the owner in a read-back; the wording is the agent's", with the owner's own words beside it. The brief lists each section's items by writer, under
 their own headings ("the owner's", "the agent's own, not the owner's", relayed, pasted, and "author not recorded" for
 items filed before authors were kept: an agent's words were always the agent's, the rest may have been anyone's), each
 line with its session and the date it was said. Entry kinds the reader doesn't know (`transcript.kinds` in

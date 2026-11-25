@@ -316,6 +316,20 @@ matching words or meaning. The core should record the link when the change is ma
    works.", "All the faults in group 5 are fixed."), one with an exception, a description, a proposal, a refusal ("Not
    everything works yet.") and a question are not whole claims. The marks are counted in the checkout the session
    works in (a worktree's own tests). With no paths named, the default, nothing is counted and nothing happens.
+   **Content read-backs** (owner, 2026-11-25, `r-f4d1eec9`; rule `content_readback`, `parts/content.ts`): approving
+   the writing of a design, plan, proposal or research isn't approving what it says. Changes tied to an item or
+   commitment whose words approve such writing (pattern `content.writes_proposal`) are grouped per item; a group is
+   open until a read-back the owner confirmed after its last change names its file or pull request and, by the judge
+   (`judge-content.md`, cached in `content-verdicts.json`), sets out its main choices (CONTENT), not only approves
+   doing the work or settles one point (WORK). In the same foreground Stop hook, a turn that wrote such work is sent
+   back once per version (`content.json`) to put its content to the owner as its own read-back (not when the reply is
+   that read-back); `gh pr merge` of a pull request carrying an open group is stopped after its records are clean.
+   With no model, nothing is reviewed. **Attributions** (owner, 2026-11-25, `r-b1eb37b6`; rule
+   `no_false_attribution`, `parts/attributed.ts`): at the end of a turn, the reply's sentences saying the owner said,
+   asked, wanted, decided or approved something (pattern `attributed.claim`) go to the judge (`judge-attribution.md`)
+   with the owner's own messages of the session and, separately, the read-backs they confirmed as the agent's
+   wording; a sentence they don't support sends the turn back once (`attributed.json`), to quote the owner or say the
+   wording was the agent's. With no model, nothing is sent back.
 4. **SemAtlas carries them forward.** The change's code id follows the code through renames and moves, so "where is
    decision X now" is a lookup, not a search.
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.

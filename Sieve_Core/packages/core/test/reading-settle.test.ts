@@ -130,6 +130,10 @@ describe("a confirmed read-back's items are filed as the owner's decisions", () 
       "Leave the CLI flags as they are.",
     ]);
     expect(decisions.every((d: { author: string; quote: string }) => d.author === "owner" && d.quote === "go ahead with all of that")).toBe(true);
+    // The owner approved them; the words are the agent's read-back (owner, 2026-11-25, r-b1eb37b6: the agent's own
+    // wording "unmerged until you say" came back in the brief as the owner's decision, and the agent repeated it as
+    // the owner's request).
+    expect(decisions.every((d: { wording?: string }) => d.wording === "agent")).toBe(true);
   });
 
   it("files nothing more for an item the reader filed as a decision from the yes in the item's words; an item it filed only as a task is the owner's decision too", async () => {

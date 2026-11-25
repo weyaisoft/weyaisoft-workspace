@@ -10,7 +10,7 @@
  * marked unsure (the readings of the pass, and the tie-break reading, didn't agree on them) are left out (see `live`).
  */
 import { basename, join } from "node:path";
-import { AUTHOR_LABEL, authorOf, type Author } from "./author.js";
+import { APPROVED_LABEL, AUTHOR_LABEL, authorOf, groupOf, type Author } from "./author.js";
 import { loadBucket, type BucketItem } from "./reading.js";
 import { load, save } from "./state.js";
 
@@ -51,7 +51,8 @@ const shownKey = (s: Section, i: BucketItem) => (s.key ? `${s.key}:${i.id}` : i.
  * pasted, and from items filed before Sieve kept who wrote them ("author not recorded", never shown as the owner's).
  * Each line says the session and the date it was said; an agent's choice the owner left to it cites the owner's words.
  */
-const ORDER: (Author | "unknown")[] = ["owner", "agent", "relayed", "pasted", "unknown"];
+const ORDER: (Author | "unknown" | "approved")[] = ["owner", "approved", "agent", "relayed", "pasted", "unknown"];
+const LABEL = (who: Author | "unknown" | "approved") => (who === "approved" ? APPROVED_LABEL : AUTHOR_LABEL[who]);
 
 const shortSession = (s: string) => (/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(s) ? s.slice(0, 8) : s);
 
@@ -59,7 +60,10 @@ function line(s: Section, i: BucketItem, session: string): string {
   const said = i.source?.said_at || i.source?.at || "";
   const when = [i.source?.session === session ? "this session" : i.source?.session ? `session ${shortSession(i.source.session)}` : "", said.slice(0, 10)].filter(Boolean).join(", ");
   const handed = i.delegation && authorOf(i) === "agent" ? `the owner left this choice to the agent: "${i.delegation.quote}"` : "";
-  const meta = [handed, when].filter(Boolean).join("; ");
+  // What the owner actually wrote, beside the agent's wording they approved.
+  const quote = (i.quote ?? "").replace(/\s+/g, " ").trim();
+  const own = groupOf(i) === "approved" && quote ? `the owner's own words: "${quote.length > 120 ? `${quote.slice(0, 117)}...` : quote}"` : "";
+  const meta = [own, handed, when].filter(Boolean).join("; ");
   return `- ${i.text}${i.reason ? ` (because ${i.reason})` : ""}${s.ids ? ` [${i.id}]` : ""}${meta ? ` (${meta})` : ""}`;
 }
 
@@ -67,8 +71,8 @@ function line(s: Section, i: BucketItem, session: string): string {
 function lines(s: Section, items: BucketItem[], session: string): string[] {
   const out: string[] = [];
   for (const who of ORDER) {
-    const mine = items.filter((i) => authorOf(i) === who);
-    if (mine.length) out.push(`${s.title} (${AUTHOR_LABEL[who]}):`, ...mine.map((i) => line(s, i, session)));
+    const mine = items.filter((i) => groupOf(i) === who);
+    if (mine.length) out.push(`${s.title} (${LABEL(who)}):`, ...mine.map((i) => line(s, i, session)));
   }
   return out;
 }
