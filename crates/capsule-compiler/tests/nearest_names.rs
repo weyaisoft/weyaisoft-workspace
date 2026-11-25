@@ -152,12 +152,13 @@ macro_rules! distant {
             let d = refusal(&case, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
             let expected = match case["kind"].as_str().unwrap() {
                 "event" if $case.starts_with("emit") => ["nearestnames.eventz", "alerts.alert", "lifetimes.finished"],
-                "event" => ["gesture.resize", "nearestnames.eventz", "alerts.alert"],
+                // Core 38's agent.continued (REQ-0014) comes before alerts.alert at the same distance, by lexical order.
+                "event" => ["gesture.resize", "nearestnames.eventz", "agent.continued"],
                 "effect" if $case == "secret_effect" => ["relayuse.post_a", "relayuse.post_b", "vault.post_status"],
                 // Core 22's list_folder joined the effect names; core 29's change effects (BRN-0152) did too, and
-                // core 32's add_input; add_input and add_output come first of every name at the same distance, by
-                // lexical order.
-                "effect" => ["nearestnames.effectz", "add_input", "add_output"],
+                // core 32's add_input, and core 37's add_call (REQ-0013); add_call and add_input come first of every
+                // name at the same distance, by lexical order.
+                "effect" => ["nearestnames.effectz", "add_call", "add_input"],
                 "type" => ["nearestnames.typez", "acme.heatmap", "app"],
                 kind => panic!("unexpected name kind {kind}"),
             };
