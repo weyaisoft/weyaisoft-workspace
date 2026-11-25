@@ -3939,6 +3939,25 @@ export namespace renderer_contracts {
             default: Record<string, never>;
             values_of: "rows";
           };
+          value_keys: {
+            purpose: "A label for values of the records' choice fields: each value named draws as the words of its text key, as a choice input's or a chip's choices label it; a value not named draws as the value itself.";
+            value_type: {
+              kind: "map";
+              value: {
+                kind: "text";
+                max_bytes: {
+                  limit: "data.text_bytes";
+                };
+                format: "text_key";
+              };
+              max_entries: {
+                limit: "data.list_items";
+              };
+            };
+            required: false;
+            default: Record<string, never>;
+            values_of: "rows";
+          };
           plain: {
             purpose: "True draws a table to read, not to work in: its headings are plain labels that do not sort, it shows no row count, and its rows are not focus stops and are not selected by a press. More rows than a page still page. For a short fixed list such as a capsule's Help actions.";
             value_type: {

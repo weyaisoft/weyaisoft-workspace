@@ -219,6 +219,24 @@ test('a table with checks draws a named check box per row that sends its key; ch
   expect([...container.querySelectorAll('tbody tr')].map(tr => tr.getAttribute('data-key'))).toEqual(['cas.floating', 'cas.navigation', 'spec.gone'])
 })
 
+// FAIL-0163 (TST-0008 run 7): a reading log's form offered Want to read, but its table showed the stored token planned.
+// value_keys labels a choice field's values as a choice input's choices do; a value it doesn't name shows as itself.
+test('FAIL-0163: a table draws a choice value in the words value_keys gives it, and any other value as itself', () => {
+  const base = view('cas.pages.wholesale.table', { rows: variable('cas.pages.wholesale.orders') })
+  const v = { ...base, inputs: { ...base.inputs, value_keys: { roasting: 'test.roasting', packed: 'test.missing' } },
+    word: (key: string) => key === 'test.roasting' ? 'In the roaster' : base.word(key) }
+  const { container } = render(<renderers.table {...v} />)
+  const chips = [...container.querySelectorAll('.table-chip')]
+  const roasting = chips.filter(chip => chip.getAttribute('data-value') === 'roasting')
+  expect(roasting.length).toBeGreaterThan(0)
+  for (const chip of roasting) expect(chip.textContent).toBe('In the roaster')
+  // Every other value, and one whose key has no words, still reads as the value itself.
+  const others = chips.filter(chip => chip.getAttribute('data-value') !== 'roasting')
+  expect(others.length).toBeGreaterThan(0)
+  for (const chip of others) expect(chip.textContent).not.toBe('In the roaster')
+  for (const chip of chips.filter(chip => chip.getAttribute('data-value') === 'packed')) expect(chip.textContent).toBe('Packed')
+})
+
 // FAIL-0120: Housemates' Settle up plan ticks a payment once made, so its box column reads Paid?, not Chosen. The checks
 // field's label_keys entry heads the box column as it heads any other; without one it stays Chosen.
 test('FAIL-0120: a table with checks heads its box column by label_keys for the checks field', () => {
