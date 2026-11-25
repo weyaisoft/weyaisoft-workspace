@@ -115,6 +115,9 @@ export interface PromptArgs {
   // The profile of the person whose page runs the chat, said in the system prompt so the agent can name them where a
   // capsule asks who may approve or use something, such as a secret's users (FAIL-0159).
   person?: string
+  // The time zone of that person's browser (an IANA name such as Europe/Paris), said in the system prompt so a time the
+  // agent records or shows is in the person's zone, not one it guessed (FAIL-0166).
+  time_zone?: string
 }
 // The tool_result blocks a turn that goes on after tools carries (agent.continued's results), each answering a tool_use.
 function resultsOf(text: unknown): Block[] {
@@ -165,8 +168,12 @@ export async function prompt(store: Store, args: PromptArgs) {
   }
   const toolset = toolsOf(image, name)
   const person = typeof args.person === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(args.person) ? args.person : undefined
+  // Only a zone's name (Area/Location, or UTC): anything else the page sends isn't said.
+  const zone = typeof args.time_zone === 'string' && /^(?:UTC|[A-Z][A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){1,2})$/.test(args.time_zone) ? args.time_zone : undefined
   const system = [skillsOf(image, name), person && `The person typing to you in the chat is ${person}, by profile: name ${person} where a capsule asks `
-    + "who may approve or use something, such as a secret's users.", await branchNow(store)].filter(Boolean).join('\n\n')
+    + "who may approve or use something, such as a secret's users.",
+  zone && `Their time zone is ${zone}: use it wherever a time or date is recorded or shown in their time.`,
+  await branchNow(store)].filter(Boolean).join('\n\n')
   const body = {
     model: args.model, max_tokens: args.max_tokens, output_config: { effort: args.effort },
     // No cache_control: the owner's proxy places the prompt cache's breakpoints itself, at its own lifetime, and answers
