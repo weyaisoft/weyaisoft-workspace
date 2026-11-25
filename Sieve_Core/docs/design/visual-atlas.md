@@ -4,10 +4,12 @@
 the scope; r-1b577287 the first draft; r-2dbffd8e the revision after analysing how Sieve's existing systems work;
 r-3f51812b the extension for the owner's review comment on PR #527: visual-to-origin links (§12), historical captures
 kept apart from accepted visual intent (§13), and what the visual system exposes to conditional context delivery
-(§14)). Nothing in it is approved until the owner confirms a read-back of its content. Each experiment and any build
-comes back as its own read-back.
+(§14); r-a26db777 the owner's three follow-up comments on PR #527: co-change, traced dependency and demonstrated
+cause kept apart (§12), what makes two captures comparable (§15), and capture boundaries for sensitive content (§16)).
+Nothing in it is approved until the owner confirms a read-back of its content. Each experiment and any build comes
+back as its own read-back.
 
-Labels: **checked (code)** read in the source at `main` f11a1782 (§§1-11) or `main` c07f41e3 (§§12-14), with the
+Labels: **checked (code)** read in the source at `main` f11a1782 (§§1-11) or `main` c07f41e3 (§§12-16), with the
 place; **checked (run)** tried on this PC on 2026-11-25; **assumption** not yet checked, with how it would be.
 
 ## What it is for
@@ -62,8 +64,10 @@ And one new thing: an image store with a schema, since Sieve keeps no binary con
 
 §§12-14 add to this: ids for entries inside structured data files (§12, in the visual module first, in SemAtlas only
 if the owner chooses), a fingerprint of each screen's declared data sources at capture time (§12), a reference store
-with its own approval and replacement (§13), and an event log and record query other mechanisms can read (§14). None
-of these needs a further core change beyond the five above, unless entry ids go into SemAtlas.
+with its own approval and replacement (§13), and an event log and record query other mechanisms can read (§14). §§15-16
+add a comparison context recorded with each capture, and capture boundaries: declared masks, an audit record kept
+apart from the image bytes, and retention. None of these needs a further core change beyond the five above, unless
+entry ids go into SemAtlas.
 
 ## 2. Visual units and their ids
 
@@ -87,8 +91,10 @@ of these needs a further core change beyond the five above, unless entry ids go 
 | **Structural** | which regions appeared, went, moved, resized, changed text, role, accessible name or computed style | observed | sees only what the structure carries |
 | **Described** | a model's words for what changed | judged | can be wrong; always labelled; never the only evidence for a claim |
 
-Each diff is between two captures of the same unit at two exact commits and is tied to the recorded changes between
-them (the change record already holds each change's trees, `changes.ts:100-155`). Two derived checks:
+Each diff is between two captures of the same unit, each with its comparison context (§15), and is tied to the
+recorded changes between them (the change record already holds each change's trees, `changes.ts:100-155`). An exact
+commit isn't enough: the same commit can render differently, so a diff counts as evidence only when §15 finds the two
+captures comparable. Two derived checks:
 
 - **Unintended change**: a region whose look or structure changed though no code the change touched draws it.
 - **Change against a decision**: a region governed by a look-and-feel decision changed without an item replacing it.
@@ -103,7 +109,8 @@ them (the change record already holds each change's trees, `changes.ts:100-155`)
 | After a commit | captures become evidence for that commit; earlier evidence for regions whose drawing code changed is marked stale | SemAtlas's links from regions to units |
 | When asked | `sieve visual look <screen or picture>`, `sieve visual where`/`governs` for a region, `sieve visual diff <screen> [from] [to]` (names provisional) | extension commands |
 
-Captures never block a tool call; every child process starts hidden.
+Captures never block a tool call; every child process starts hidden. What is captured, masked and kept, and what may
+go to a model, is bounded by §16; automatic capture isn't switched on before V10.
 
 ## 5. How a capture is taken (open; V0)
 
@@ -117,14 +124,17 @@ only. Either way it runs on the machine the code is on (the Ubuntu PC for heavy 
 Read from the message's `image` part (or the saved path T3 adds), matched against the latest captures: which screen
 (by look and by its text), then which region (a point, a box, or what the owner's words name), mapped to the capture's
 regions at the same scale. The answer is the region's record. A match that isn't sure says so and offers the
-candidates (V5).
+candidates (V5). The picture is read where it already is (the transcript, T3's attachment); Sieve keeps its own copy
+only if the owner promotes it to a reference (§§13, 16).
 
 ## 7. Evidence and staleness
 
-A capture and its diffs are evidence about one exact commit and screen state; once core change 3 exists, "the visual
-work is done" needs a capture after the last change to code drawing that screen, its diffs shown, and nothing
-unintended left unexplained. Evidence goes stale when the code drawing its regions changes (SemAtlas links), the same
-question the parked research asks of evidence in general.
+A capture and its diffs are evidence about one observed visual state: an exact commit plus the comparison context of
+§15; once core change 3 exists, "the visual work is done" needs a capture after the last change to code drawing that
+screen, its diffs shown, and nothing unintended left unexplained. Evidence goes stale when the code drawing its
+regions changes (SemAtlas links), and also when the declared data, the state steps, the viewport and theme set or the
+renderer it relied on change (§15): it is then stale or not comparable, never silently reused. The same question the
+parked research asks of evidence in general.
 
 ## 8. Where it sits
 
@@ -144,12 +154,14 @@ the desktop redesign, d-dab6f6b1).
 | V1 | Does a region keep its id across real changes? | capture the app's screens at the commits in its UI history; label by hand, before tuning, which region is which; score the rule | structure alone; position alone; pixels alone | no better than the best single signal, or merges regions a person says differ |
 | V2 | Can a region be tied to the code that draws it? | dev build: read each region's recorded source; strip the column; `governs file:line` at the capture's commit. Also a build step writing source onto elements | text and class-name matching | most visible regions get no exact link, or links hit the wrong unit on a checked sample |
 | V3 | How noisy is the pixel diff? | the same commit captured repeatedly, headless and not | — | noise can't be told from a one-pixel real change at any tolerance |
+| V3b | What must a comparison context hold? (§15) | the same commit, one input changed at a time: other app data, other theme, other viewport, a live versus a frozen clock, animation running versus paused; each pair also captured with nothing changed | the commit alone as the context | a pair the context calls comparable differs beyond V3's noise (an input is missing from the context); or a recorded field never moves a pixel on any screen (the format is bigger than it needs to be: that field stays optional) |
 | V4 | Does the regional diff catch unintended change? | planted leaks (a shared style edited for one screen alters another) and clean changes | whole-page pixel diff | misses planted leaks the baseline catches, or flags clean changes more |
 | V5 | Can a pasted screenshot be matched to its screen and region? | real pasted screenshots and new ones at other sizes, each with the region meant | — | names the wrong screen with confidence |
 | V6 | Are model descriptions of a change reliable enough to show? | planted changes with written ground truth; Claude and GPT through the cliproxy (images checked to work) | the structural diff's own words | adds wrong claims more than real ones |
-| V7 | Can a change caused by data alone be attributed to its origin? (§12) | on a copy of Sieve's app state, change only data the app draws from (a bucket item's status, a rule's `enabled`), no code change; capture before and after; attribute | code-only attribution (V2), which can only say "no code changed" | the region change is put down to code, or left unexplained though the data change was recorded or fingerprinted |
-| V8 | Can the running app say which data fed a region? (§12) | in a throwaway worktree of the app, mark rendered elements with the data entry they show (e.g. a bucket item's id); compare with matching the region's text against the data | text matching alone | traced links are wrong on a checked sample, or no better than text matching |
+| V7 | Can a change caused by data alone be attributed, and at which level? (§§12, 15) | on a copy of Sieve's app state, code unchanged: change one data entry the app draws from (a bucket item's status, a rule's `enabled`) and, in the same step, an irrelevant change (another entry this screen doesn't draw, a stylesheet rule for another screen); capture before and after. Then reproduce: apply only the data change to the earlier state, and revert only it from the later state, capturing each | code-only attribution (V2), which can only say "no code changed"; co-change alone, which names both changes | the region change is put down to code; or either change is called the cause without the reproduction; or the reproduction credits the irrelevant change or misses the real one; or a data change that wasn't fingerprinted is explained instead of reported as not observed |
+| V8 | Can the running app say which data fed a region, and how often is a traced dependency not the cause? (§12) | in a throwaway worktree of the app, mark rendered elements with the data entry they show (e.g. a bucket item's id); compare with matching the region's text against the data; on V7's cases, count traced dependencies that co-changed but didn't cause the region's change (e.g. a traced value that feeds text when the colour moved) | text matching alone | traced links are wrong on a checked sample, or no better than text matching. Reported either way: how often "dependency traced" would have been read as cause |
 | V9 | Does a clean diff ever pass as "looks as intended"? (§13) | a capture taken as a stand-in reference, then a planted regression, then two further captures of the regressed screen | — | anything counts the clean diff between the two regressed captures as evidence the screen is right, or misses that both differ from the reference |
+| V10 | Does masking keep sensitive content out of what is stored and sent? (§16) | a test screen with planted fake content (a string matching Sieve's secret pattern, a fake email, a fake customer name), some in regions declared masked and some not; capture, store, crop as for a model, and write the record. Fake data only; nothing goes to a model in the test | no masking | any masked content can be read in a stored image, a crop, the structure's text or the record. Reported either way: how much undeclared planted content got through, which decides whether masking by declaration is enough |
 
 ## 10. Beyond web UIs
 
@@ -162,7 +174,10 @@ scripted input. Not first; in scope.
 
 A matching pixel diff isn't "the UI is right": it says nothing changed, not that it is what was wanted; only a
 comparison with a reference the owner approved speaks to intent (§13), and even that says "matches what was approved",
-not that it is good. An inferred origin is a guess and labelled so (§12). A model's
+not that it is good. An inferred origin is a guess and labelled so (§12); an origin that changed at the same time, or
+one the region was traced to depend on, isn't shown to be the cause until a controlled reproduction shows it (§12). A
+diff between captures that aren't comparable isn't evidence of anything but difference (§15). A hash of a capture
+isn't privacy (§16). A model's
 description is judgement. A clean record says who changed what and why, never that it looks right. Captures cover the
 declared screens and states only; anything undeclared is unknown, and said so.
 
@@ -197,11 +212,24 @@ token or an asset changed instead. A region is linked to **every origin** that f
   its own id field where it has one, else its path of keys); a whole file (a stylesheet, an asset, an unparsed
   schema); data outside the repo (a state file, a database row, remote config, an environment value); runtime only
   (time, the user, randomness), which can't be an origin on record and is named as such.
-- **Three link strengths, always labelled, never merged:** *recorded* (the origin's change is in a record between
-  the two captures: the change record for tracked files, the data fingerprint below for the rest); *traced* (the
-  running app reported which data fed the element, as React's source location reports code: V8); *inferred* (the
-  region's text or values match a data entry, or a model's guess). Only recorded and traced links can explain a
-  change as fact; inferred ones are offered as guesses, as the `meaning` extension's are.
+- **A tie and an attribution are kept apart** (revised for the owner's follow-up comment: an earlier draft said
+  recorded and traced links "explain a change as fact", which overstated the evidence). A **tie** says a region may
+  depend on an origin: *traced* (the running app reported the code or data that fed the element: React's source
+  location for code, V8 for data) or *inferred* (the region's text or values match a data entry, or a model's guess;
+  offered as guesses, as the `meaning` extension's are). An **attribution** says how far one particular change is put
+  down to an origin, at three levels, always labelled, never merged:
+  - **co-changed**: the origin changed between the two captures (in the change record for tracked files, by its
+    fingerprint for declared data) and the region changed. Only co-change: a stylesheet and a data value may change
+    together, and the region may depend on neither.
+  - **dependency traced**: co-changed, and the region is traced to depend on the origin. Still not cause: the traced
+    value may not feed the property that moved.
+  - **causally demonstrated**: a controlled reproduction shows it: applying only that origin's change to the earlier
+    state reproduces the region's change, and reverting only it removes it, with the concurrent changes left in place
+    (V7). Only this level says "caused".
+
+  For code, SemAtlas's link "this change wrote these lines of this unit" is authorship of the code, recorded as fact
+  about the code; for a visual change it is co-change (or dependency traced, when the region's source location points
+  into the unit), not cause.
 - **Entry ids for structured files:** a sibling identity rule to SemAtlas's, held to the same standard (schema,
   corrections, labelled cases): an entry continues across edits by its own id field, else by its key path checked
   against its content. In `src/visual/` first; whether SemAtlas itself should give data files sub-file units (useful
@@ -210,12 +238,16 @@ token or an asset changed instead. A region is linked to **every origin** that f
   reads (files, a read-only database query, an endpoint). Each capture records a fingerprint of each declared source;
   where the source is readable, an entry-level diff between two captures' sources says which entries changed.
   *Assumption:* a read-only query is enough for databases; nothing here reads a database yet.
-- **Attribution order:** a region's change is explained by recorded code and data changes linked to it, then by
-  traced data; with neither, it is **unexplained**. The unintended-change check (§3) covers data too: a region that
-  changed with no code and no declared data changed points at an undeclared source (a dependency, the environment,
-  time), and says so.
-- **New uncertainty, new experiments:** V7 (a change caused by data alone, on Sieve's own app) and V8 (whether the
-  running app can report its data origins cheaply), in §9.
+- **Attribution never claims more than the evidence:** a region's change gets the highest level its evidence
+  supports. Several co-changed origins with no reproduction are reported as such ("co-changed with X and Y; cause not
+  shown"); an origin that wasn't observed in both captures (§15) can't be credited ("data source X not observed");
+  with no co-changed origin at all, the change is **unexplained**. The unintended-change check (§3) covers data too: a
+  region that changed with no code and no declared data changed points at an undeclared source (a dependency, the
+  environment, time), and says so. A reproduction runs only on request or where attribution is the claim (a "done"
+  claim saying this change did that), never by default.
+- **New uncertainty, new experiments:** V7 (a change caused by data alone, attributed at the right level, with a
+  reproduction against a concurrent irrelevant change) and V8 (whether the running app can report its data origins
+  cheaply, and how often a traced dependency isn't the cause), in §9.
 
 ## 13. How it looked versus how it should look
 
@@ -281,9 +313,94 @@ changes, show me Y": a search for subscribe, watch, trigger, notify and tag in `
   change record before any capture: "the toolbar's data changed").
 - **Payloads**, by id, on request: the region's last accepted appearance (its open reference, else none, said so),
   the decisions governing it, its change history with earlier regressions (past diffs flagged unintended or against a
-  reference), and its origin links with their strength.
+  reference), and its origin ties (traced or inferred) with each change's attribution level (§12).
 - **Requirements:** ids that last (V1); events kept in an append-only log in the extension's store, readable by any
   other mechanism; payloads labelled with their assurance and link strength; a command that answers a record query
   (`sieve visual record <id>`, name provisional). Who writes subscriptions, where they live, when they are delivered
   and how they are deduplicated belong to that separate idea.
 - No new experiment: the interface stands on V1 (identity), V4 and V9 (events), and V7 (origins).
+
+## 15. What makes two captures comparable
+
+The same commit can produce different pixels: other data, another signed-in user, another app state, viewport, theme,
+fonts, browser or platform, the time, an animation's frame, a remote response. A commit alone doesn't say two captures
+show the same visual state.
+
+**What exists (checked, code):**
+
+- A change records code state only: the checkout, a shell call's HEAD when it began, and the trees before and after
+  (`parts/changes.ts:100-155`), of the files inside the project folder git tracks or would track; ignored and outside
+  paths are only named as outside what it records (`changes.ts:134`).
+- Evidence runs record when, the command, the folder and the scope, with no commit, tree or other input
+  (`extensions/evidence/index.ts:37-57`); a run is stale when a recorded change is newer (`:507-529`): an order in
+  time, not a comparison of inputs.
+- SemAtlas's maps are per checkout (`atlas/map.ts:100-104`). Nothing in Sieve records the non-code inputs of an
+  observation today.
+
+**Proposal:**
+
+- **A comparison context recorded with each capture,** kept as small as V3b and V7 allow. Starting candidates, each
+  marked *observed* (a value or a fingerprint), *declared, not observed* (it couldn't be read this time) or *not
+  controlled* (known to vary: the clock, remote responses, animation):
+  - code: the checkout, the commit, and the working tree if it had uncommitted changes;
+  - declared data sources: their fingerprints (§12);
+  - the state reached: the screen's declared steps, and the user or role it ran as (by a name, never credentials);
+  - viewport, device scale, theme and colour scheme;
+  - renderer: browser and version, headless or not, platform, a fingerprint of the fonts present;
+  - steadiers applied: animations paused, the clock frozen, remote calls stubbed, or not.
+- **Three answers when two captures are put side by side:** *comparable* (every field the comparison relies on is
+  observed and equal, apart from the change under study); *comparable with gaps* (some inputs weren't observed: the
+  diff is shown with them named, "data source X wasn't read; the change may come from it"); *not comparable* (a
+  relied-on field differs: another viewport, another user): shown side by side, never offered as evidence.
+- **No exact explanation with a missing source:** while a relied-on input wasn't observed in both captures, the
+  attribution can't rise above what was observed (§12), and an unexplained change stays unexplained.
+- **Staleness covers more than code** (§7): evidence goes stale, or not comparable, when any field it relied on
+  changes.
+- **No snapshot format locked in yet:** the fields above are candidates. V3b (same commit, one input changed at a
+  time) and V7 (code unchanged, data changed) decide which ones move pixels on Sieve's own app; only those become
+  required, the rest stay optional notes.
+
+## 16. Capture boundaries and sensitive content
+
+Automatic captures and pasted pictures can hold credentials, personal or customer data, or other content that
+shouldn't be kept for ever or sent to a model. Sieve's text records redact secrets, but nothing protects image bytes,
+and a hash is an id for identical bytes, not privacy.
+
+**What exists (checked, code):**
+
+- Text redaction is a pattern over text: the action and change records pass text through `redact` with the
+  `systems.secret_value` pattern before writing (`parts/record.ts:19-23`; `parts/changes.ts:987-988,1010,1175`). It
+  can't see inside an image.
+- Binary content isn't kept: new binaries are left out of the snapshot store, with a stand-in naming size and git
+  blob id (`changes.ts:40-42,348-379`). The store can be cleaned while the records keep their blob ids (`cleanStore`,
+  `changes.ts:1764`; `sieve store --clean`): Sieve already keeps an audit record apart from the bytes.
+- Nothing in the state folder expires; it is kept until cleaned by hand. It is git-ignored (`.gitignore:4`), on the
+  machine only, and readable by whoever can read the user's files: it has no access control of its own.
+- Text sent to models (the reading pass, the judges) isn't redacted first (`reading.ts:543,648,707`; `redact` is
+  called only in `record.ts` and `changes.ts`); it goes to the local cliproxy, which forwards it to the owner's
+  subscriptions.
+- A pasted picture is already in Claude Code's transcript, and in T3's attachments folder: a copy in Sieve would be a
+  third.
+
+**Proposal: a policy boundary, kept small:**
+
+- **Scope:** only declared screens and states (§2), run against the data the repo declares for captures (test or
+  sample data where it has them). A screen declared as showing real user or customer data isn't captured
+  automatically, only on request.
+- **Masks before the shot:** a repo declares regions to blank (by role, test id or selector: password fields, tokens,
+  emails, names). They are blanked in the page before the screenshot, so they never reach the store, and the capture
+  records which masks were applied. Text read from the structure (names, text content) goes through the same `redact`
+  as other records.
+- **An audit record apart from the bytes:** every capture leaves a record (screen, context, region ids, hashes, diff
+  numbers, masks applied). Image bytes are kept apart, for as long as the repo sets, and those an open reference or a
+  claim cites stay until that ends. Bytes can be deleted without breaking the record, as `cleanStore` does for
+  snapshots; a record whose image was deleted says so.
+- **Pasted pictures** are read where they already are, and kept in the store only if promoted to a reference by a
+  confirmed read-back (§13).
+- **Who reads:** the store is as private as the state folder: on the machine, git-ignored, never committed, served by
+  the app on 127.0.0.1 only. *Assumption:* enough for one owner on their own PCs; a shared machine would need more.
+- **To a model:** no picture goes to a model unless the repo switches it on; then only masked captures, cropped to
+  the regions in question. Described diffs (§3) are optional for that reason.
+- **Not claimed:** masks by declaration miss sensitive content nobody declared. V10 measures how much gets through,
+  before any automatic capture, storage or model dispatch is switched on; whether a detector is needed comes from that
+  result, not in advance.
