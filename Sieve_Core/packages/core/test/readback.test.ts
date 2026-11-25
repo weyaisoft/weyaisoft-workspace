@@ -487,6 +487,40 @@ describe("what a read-back waits on and binds", () => {
     expect(isPending(folder)).toBe(false);
   });
 
+  // Found live, 2026-11-25: after a read-back, a message meant for another chat ("ironhand gauntlets armour 27. shes not
+  // even wearing any gauntlets"), then "ignore that wrong chat", were judged "other", yet the agent was told each one
+  // answered or approved something and to read back the owner's answers. The hold stays as for an answer; what the
+  // agent is told is what the judge found: the message doesn't answer the read-back, which still waits.
+  it("after a read-back, tells the agent a message the judge reads as unrelated doesn't answer it, and keeps the hold", () => {
+    const readback = "Read-back:\n1. Accept the purpose.\n   Approving this will: accept it.\n2. Accept the scope.\nConfirm all?";
+    for (const [n, words] of [
+      ["A", "ironhand gauntlets armour 27.  shes not even wearing any gauntlets"],
+      ["B", "ignore that wrong chat"],
+      ["C", "thanks"],
+      ["D", "npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported"],
+    ] as const) {
+      const folder = join(project, ".sieve", "state", n);
+      mkdirSync(folder, { recursive: true });
+      const told = onPrompt(config(), folder, readback, words, "2026-11-25T22:14:08.000Z", "other");
+      expect(told).not.toMatch(/answers or approves|Start your reply with a line "Read-back:"/);
+      expect(told).toMatch(/doesn't answer your read-back/);
+      expect(told).toMatch(/still waits/);
+      expect(isPending(folder)).toBe(true); // nothing it asks for changes files without a confirmed read-back
+    }
+  });
+
+  it("still asks for a read-back after one when the judge reads the message as an answer, and when no judge decided", () => {
+    const readback = "Read-back:\n1. Accept the purpose.\n2. Accept the scope.\nConfirm all?";
+    for (const [n, decision] of [["E", "answer"], ["F", undefined]] as const) {
+      const folder = join(project, ".sieve", "state", n);
+      mkdirSync(folder, { recursive: true });
+      const told = onPrompt(config(), folder, readback, "change item 2 to web UIs only", "2026-11-25T22:20:00.000Z", decision);
+      expect(told).toContain("Read-back:");
+      expect(told).not.toMatch(/doesn't answer your read-back/);
+      expect(isPending(folder)).toBe(true);
+    }
+  });
+
   it("has judge instructions that say a separate question doesn't stop a yes confirming, but a question about an item does", () => {
     const text = config().instructions("judge-readback");
     expect(text).toMatch(/separate question/i);

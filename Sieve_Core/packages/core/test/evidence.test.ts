@@ -540,6 +540,35 @@ describe("work marked done on words alone", () => {
     expect(context(await prompt())).toContain("Fix the date parser [c-11]");
   });
 
+  // Found live, 2026-11-25: "Revise visual-atlas.md on #527 ... Pushed as commit d5936797" was listed as "nothing in
+  // its turn changed visual-atlas.md", though fifteen edits to it were in that turn's evidence: the check of the files a
+  // task names looked only at code changes, and a Markdown document isn't code (evidence.not_code). Whether the turn
+  // touched a named file is read from every change; only the runs a change needs are judged by code.
+  it("counts a change to a named document, and needs no run for work that changed only documents", async () => {
+    on();
+    await prompt();
+    await changed("docs/design/visual-atlas.md");
+    await changed("notes/plan.txt");
+    await changed("README.md");
+    await new Promise((r) => setTimeout(r, 5));
+    bucket("commitments_tasks", [
+      item("c-d1", "Revise visual-atlas.md on #527 for the review comments. Pushed, PR unmerged.", "completed", new Date().toISOString()),
+      item("c-d2", "Update notes/plan.txt and README.md with the new steps", "completed", new Date().toISOString()),
+    ]);
+    expect(context(await prompt())).not.toMatch(/on words alone/);
+    // Still listed: a named document the turn didn't touch, and code changed with no run after it.
+    await prompt();
+    await changed("src/c.ts");
+    await new Promise((r) => setTimeout(r, 5));
+    bucket("commitments_tasks", [
+      item("c-d3", "Revise guide.md for the new flag", "completed", new Date().toISOString()),
+      item("c-d4", "Update c.ts and its notes in docs/c.md", "completed", new Date().toISOString()),
+    ]);
+    const said = context(await prompt());
+    expect(said).toContain("[c-d3] (nothing in its turn changed guide.md)");
+    expect(said).toContain("[c-d4] (no passing test or build after its last change)");
+  });
+
   it("doesn't list a task done in a turn that changed no files", async () => {
     on();
     await prompt();

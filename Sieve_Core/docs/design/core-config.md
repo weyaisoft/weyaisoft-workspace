@@ -143,7 +143,7 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     passing narrower run after a failing whole suite is reported to the owner and the agent; never blocked; a "done"
     only in a turn that changed files. Before each owner message (and at the start), a task the reading pass marked
     completed with no passing test or build after its last change and before it was called done, a code task completed
-    in a turn with no change and no passing run, and none since it was opened (a delegate's runs count for it), a task naming files nothing in its turn changed, and a fact about runs
+    in a turn with no change and no passing run, and none since it was opened (a delegate's runs count for it), a task naming files nothing in its turn changed (any change counts there, a document's too; a task whose turn changed only the documents it names needs no run), and a fact about runs
     marked established with no passing run in its turn, are listed once as claimed, to the owner (a system message) as
     well as the agent. Only turns whose start the extension saw are judged. Settings `evidence.claims`,
     `evidence.brief`.
