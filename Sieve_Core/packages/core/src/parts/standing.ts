@@ -265,7 +265,7 @@ const label = (c: Candidate) =>
       ? `current decision: ${c.item.text}`
       : `open commitment: ${c.item.text}`;
 
-export function standingInput(tool: string, input: Record<string, unknown>, list: Candidate[], done: string[]): string {
+export function standingInput(tool: string, input: Record<string, unknown>, list: Candidate[], done: string[], approved: string[] = []): string {
   const call = callText(tool, input);
   const lines = [`The call: ${tool}`];
   if (call.about) lines.push(`About it: ${call.about}`);
@@ -273,6 +273,10 @@ export function standingInput(tool: string, input: Record<string, unknown>, list
   lines.push(SHELLS.has(tool) ? "The command:" : "It writes:", "<<<", call.added, ">>>");
   lines.push("What stands:", ...list.map((c) => `[${c.item.id}] ${label(c)}`));
   if (done.length) lines.push("What the session did since the oldest of those commitments was made (tool calls):", ...done);
+  if (approved.length) {
+    lines.push("What the owner confirmed since those items were filed (read-backs the owner said yes to, oldest first):");
+    for (const r of approved) lines.push("<<<", r, ">>>");
+  }
   return lines.join("\n");
 }
 
@@ -323,7 +327,11 @@ const stateFile = (folder: string) => join(folder, "standing.json");
 const callId = (tool: string, input: unknown) => `standing-${createHash("sha256").update(`${tool}\n${JSON.stringify(input)}`).digest("hex").slice(0, 8)}`;
 const lastAt = (i: BucketItem) => [i.source?.said_at, i.source?.at, ...(i.history ?? []).map((h) => h.said_at ?? h.at)].filter((t): t is string => !!t).sort().at(-1) ?? "";
 
-/** The owner's newer word on an item: a confirmed read-back, still open, newer than the item, naming its id or the value. */
+/**
+ * The owner's newer word on an item, by the patterns: a confirmed read-back, still open, newer than the item, naming its
+ * id or the replaced value put back. A current decision's held value named in a read-back isn't enough ("0.2.0 stays
+ * published", "keep it at 60" name it without approving its change): the model, shown those read-backs, decides.
+ */
 function ownerSaid(readback: ReadbackState, c: Candidate): boolean {
   const since = lastAt(c.item);
   return readback.confirmed.some((r) => isOpen(r) && r.at > since && (r.readback.includes(c.item.id) || (c.kind === "replaced" && !!c.value && stands(c.value, r.readback))));
@@ -367,10 +375,14 @@ export async function onTool(
   if (!list.length) return null;
   const oldest = list.filter((c) => c.kind === "before").map((g) => lastAt(g.item)).sort()[0];
   const readback = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
+  // What the owner approved after the items were filed (found live, 2026-11-25: a version bump the owner had just
+  // confirmed was stopped as going against the one-off "publish 0.2.0", since the judge saw only the decision).
+  const firstItem = list.map((c) => lastAt(c.item)).sort()[0] ?? "";
+  const approved = readback.confirmed.filter((r) => isOpen(r) && r.at > firstItem).map((r) => r.readback);
   const result = await callRole(config, "judge", {
     ...options,
     system: config.instructions("judge-standing"),
-    user: standingInput(tool, input, list, oldest ? actionsSince(folder, oldest) : []),
+    user: standingInput(tool, input, list, oldest ? actionsSince(folder, oldest) : [], approved),
     accept: (t) => parseStanding(t, list.map((c) => c.item.id)) !== null,
   });
   const verdicts = result.text ? parseStanding(result.text, list.map((c) => c.item.id)) : null;

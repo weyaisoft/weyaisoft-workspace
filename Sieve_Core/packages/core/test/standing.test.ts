@@ -1,6 +1,6 @@
 // Decisions and commitments before a tool (standing.ts; the reference's S84, S92, B43), on other wordings, values and
 // repo shapes than the fault tests, with the agent doing nothing special: the hook alone, as Claude Code runs it.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -177,6 +177,37 @@ describe("the release", () => {
     seed({ decisions: [item("d-old", "Serve on port 8080", "superseded"), item("d-new", "Serve on port 9000", "current")] });
     confirm("P", "Read-back:\n1. Change the port from 9000 to 8080 in settings.py.\nConfirm?", "2026-11-24T10:00:00.000Z");
     expect(denied(await pre("Edit", { file_path: join(project, "settings.py"), old_string: "PORT = 9000", new_string: "PORT = 8080" }, noModel, "P"))).toBe(false);
+  });
+
+  // Found live, 2026-11-25: the version bump to 0.2.1 was stopped as going against "Publish 0.2.0 ... now" (a one-off
+  // already done), minutes after the owner confirmed a read-back to publish 0.2.1: the judge never saw that read-back.
+  it("shows the judge what the owner confirmed since the item, and its OK on that lets the call through", async () => {
+    systems();
+    seed({ decisions: [item("d-pub", "Publish 0.2.0 of sieve-core, sieve-core-cli and sieve-app now", "current", "2026-11-25T00:00:00.000Z")] });
+    confirm("R", "Read-back:\n1. Publish 0.2.1 of all three packages from main.\n   Approving this will: put the new work on npm. 0.2.0 stays published.\nConfirm?", "2026-11-25T04:00:00.000Z");
+    // an older confirmed read-back isn't the owner's newer word, and isn't shown
+    const file = join(state(), "R", "readback.json");
+    const s = JSON.parse(readFileSync(file, "utf8"));
+    s.confirmed.unshift({ readback: "Read-back:\n1. Rename the logger.\nConfirm?", owner: "yes", at: "2026-11-24T00:00:00.000Z" });
+    writeFileSync(file, JSON.stringify(s));
+    let shown = "";
+    const judge = model((user) => {
+      shown = user;
+      return /confirmed since[\s\S]*Publish 0\.2\.1/.test(user) ? "d-pub: OK" : "d-pub: STOP it takes out 0.2.0";
+    });
+    const bump = { file_path: join(project, "package.json"), old_string: '"sieve-core": "0.2.0"', new_string: '"sieve-core": "0.2.1"' };
+    expect(denied(await pre("Edit", bump, judge, "R"))).toBe(false);
+    expect(shown).toContain("Publish 0.2.1 of all three packages from main.");
+    expect(shown).not.toContain("Rename the logger");
+    // and with nothing confirmed since, the same judge stops it
+    expect(denied(await pre("Edit", bump, judge, "Q"))).toBe(true);
+  });
+
+  it("with no model, a newer read-back that only names a current decision's value doesn't release it", async () => {
+    seed({ decisions: [item("d-ttl", "Keep the cache TTL at 60 seconds", "current")] });
+    const edit = { file_path: join(project, "cache.ts"), old_string: "const TTL_SECONDS = 60; // cache ttl", new_string: "const TTL_SECONDS = 300; // cache ttl" };
+    confirm("T", "Read-back:\n1. Leave the cache TTL at 60 seconds and add a metric for misses.\nConfirm?", "2026-11-24T10:00:00.000Z");
+    expect(denied(await pre("Edit", edit, noModel, "T"))).toBe(true);
   });
 
   it("is switched off with its rule in a layer's rules.json", async () => {

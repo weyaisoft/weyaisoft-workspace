@@ -87,7 +87,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   current decision's value that an edit, or a Write over the file, takes out, or a command names, with its subject;
   one line of the call holding most of its key words; a commitment whose gate the call does. A command that only
   reads, and the prose a command carries (a commit message, a heredoc), touch nothing. The judge role decides
-  (`judge-standing.md`; it is shown the session's calls since a commitment was made, to tell whether it was met);
+  (`judge-standing.md`; it is shown the session's calls since a commitment was made, to tell whether it was met, and,
+  since 2026-11-25, the read-backs the owner confirmed after the items were filed: a call doing what one approves is
+  the owner's newer word, and a one-off decision, "publish 0.2.0 now", is carried out by doing it);
   when no model answers, the patterns do (a replaced value written again, a current value replaced on a line of the
   same shape, a gate's call), and the stop says so. Measured on this repo's 9,300 real tool calls (2026-11-24): 2%
   touch something (one judge call each, about 2 s); the live judge stopped none of 60 such real calls, and stopped
