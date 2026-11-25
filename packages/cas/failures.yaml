@@ -1323,3 +1323,11 @@ failures:
     status: closed
     fix: 'PR 1111: order takes to as the script itself to end a line, so a trigger can lead to steps of its own (Add''s trigger to the clear steps) while the keep steps end their run; the order and add_trigger tool descriptions say how; ending a line no exit of the step has is refused rather than reported ended (PR 1111 review)'
     test: {file: app/convex/agent-logic.test.ts, name: 'FAIL-0165: a trigger gets steps of its own and a line ends at the script, so one script keeps a field and clears it on Add'}
+  - id: FAIL-0166
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 live run 7 on Windows: the reading log stamped each book''s Added date with a time zone the agent guessed; it said the added date uses UK time (Europe/London) because the world doesn''t give it the person''s time zone, though the page knows the browser''s.'
+    concerns: {code: scripts/agent-tool/harness.ts}
+    status: closed
+    fix: 'PR 1113: the page passes its browser''s time zone to the agent''s turn, and the system prompt says it (an IANA zone name or UTC only), to use wherever a time is recorded or shown'
+    test: {file: app/convex/agent-harness.test.ts, name: 'the agent is told the person''s time zone, so a time it records is in their zone, not a guessed one (FAIL-0166)'}
