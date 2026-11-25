@@ -576,6 +576,16 @@ function wired(draft: Draft, holderId: string, from: End, to: End) {
   return { from, to }
 }
 
+// What an op takes, from the core catalogue, said with a refused rule so the agent reads an op's params and ports
+// instead of guessing them (FAIL-0153): an op the catalogue lacks is answered with the ops it has.
+function opGuide(world: World, name: string): string {
+  const entry = world.ops.get(name)
+  if (!entry) return `There is no op ${name}; the ops are ${[...world.ops.keys()].sort().join(', ')}.`
+  const params = Object.entries((entry.params ?? {}) as Record<string, string>).map(([key, purpose]) => `${key}: ${purpose}`)
+  const ports = ((entry.ports ?? []) as Json[]).map(p => `${p.name} (${p.direction}${p.required === false ? ', optional' : ''}, ${JSON.stringify(p.type)})`)
+  return `${name}: ${entry.purpose} Its params, beside name: ${params.length ? params.join(' ') : 'none.'} Its ports: ${ports.length ? ports.join('; ') : 'none'}.`
+}
+
 // A rule in a script or program: one op of the logic engine (record_make, records_put, math, compare, clock, format...),
 // its inputs bound to variables (bind) or wired from rules and triggers in the same script or program (inputs), its
 // output read by a set step's from, another rule's input or a program's output.
@@ -599,9 +609,17 @@ async function addRule(store: Store, options: Options, a: Json) {
     { logic: { op }, ...(a.ports?.length ? { ports: a.ports } : {}), ...(bindings.length ? { bindings } : {}), ...startValues(a) })
   const wires = Object.entries((a.inputs ?? {}) as Record<string, unknown>).map(([port, from]) => wired(draft, s.id, endOf(from, `inputs.${port}`), { capsule: id, port }))
   if (wires.length) draft.edit(s.id, next => { next.wires = [...(next.wires ?? []), ...wires] })
-  const done = await send(store, world, options, 'add_rule', say(options, 'cas.operation.intent.add_rule', { name, holder: titleOf(world, s) },
-    `Add rule "${name}" (${op.name}) to ${titleOf(world, s)}`), draft.change())
-  return { ...done, rule: id }
+  try {
+    const done = await send(store, world, options, 'add_rule', say(options, 'cas.operation.intent.add_rule', { name, holder: titleOf(world, s) },
+      `Add rule "${name}" (${op.name}) to ${titleOf(world, s)}`), draft.change())
+    return { ...done, rule: id }
+  } catch (error) {
+    if (!(error instanceof Refused) || error.key !== 'cas.operation.refused.store') throw error
+    const guide = opGuide(world, op.name)
+    throw new Refused(`${error.message}
+${guide}`, error.key, { ...error.values, reason: `${error.values.reason ?? ''}
+${guide}` })
+  }
 }
 
 // A port takes one wire: a new one into it replaces the old.
