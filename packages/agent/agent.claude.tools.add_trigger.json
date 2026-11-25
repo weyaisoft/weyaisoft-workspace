@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.tools.add_trigger.title",
     "intent": "Start a script on a press on a capsule, or another event it raises.",
-    "description": "Gives a script another trigger, as one checked change made by the agent; each trigger runs the script's steps from the first. Inputs: script, the script; from, the capsule the press or event comes from. Optional: event, a catalogued event that capsule raises (absent: a press, gesture.press)."
+    "description": "Gives a script another trigger, as one checked change made by the agent; each trigger runs the script's steps from the first; order gives a trigger steps of its own. Inputs: script, the script; from, the capsule the press or event comes from. Optional: event, a catalogued event that capsule raises (absent: a press, gesture.press)."
   },
   "home": {
     "capsule": "agent.claude.tools",

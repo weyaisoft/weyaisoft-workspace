@@ -100,6 +100,16 @@
         "scripts/tailnet-people.schema.json",
         "app/src/store.ts"
       ]
+    },
+    {
+      "date": "2026-11-25",
+      "text": "agent-made choice, for the owner to confirm: the agent tool's order ends a script's line when to names the script itself, rather than through a new optional to port, which would need core 39 (#1097, FAIL-0165).",
+      "why": "core 38's order action takes to as a capsule reference; making it optional is a core release that re-pins about 18 files and store adoption, past the smallest complete version (as decision of 2026-11-24 on #1038). No step can lead to its own script otherwise, so the script as to can only mean the end.",
+      "files": [
+        "scripts/agent-tool/logic.ts",
+        "packages/agent/agent.claude.tools.order.json",
+        "capsuleer-schemas/catalogue/core.json"
+      ]
     }
   ]
 }
