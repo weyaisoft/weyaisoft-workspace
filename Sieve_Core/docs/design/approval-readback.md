@@ -26,7 +26,10 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    answer doesn't repeat it, the judge is shown that read-back too (still unconfirmed, the owner's messages since it
    judged only questions), so a yes to it as it stands confirms it (found live, 2026-11-25: "yes to all 3" was read
    back again); a yes after a reply that proposes or asks something new is still an answer. The patterns, the last
-   fallback, judge against the last reply alone.
+   fallback, judge against the last reply alone. After a read-back, a message the judge reads as about something else
+   (a message meant for another chat, thanks, pasted output) holds changes as an answer would, but the agent is told it
+   doesn't answer the read-back, which still waits, rather than to read it back as the owner's answer (found live,
+   2026-11-25).
 2. **A partial answer stays partial.** "No, I meant only questions 3 and 2" approves those two. The rest stay open
    and still need a decision.
 3. **Each confirmed question is linked directly to its decision,** with who decided and the owner's exact words.

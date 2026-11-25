@@ -328,6 +328,12 @@ export function instructions(config: Config, name: "readback" | "readback-upfron
     .trim();
 }
 
+/** After a read-back, a message the judge reads as about something else: the read-back still waits, changes stay held. */
+export const NOT_AN_ANSWER =
+  "The owner's message doesn't answer your read-back (the judge read it as about something else): don't read it back as " +
+  "their answer. Your read-back still waits for the owner, and changes stay held until they confirm a read-back. Reply " +
+  "to what the message says; if it asks for work that changes files, put that work into a read-back.";
+
 export const STILL_WAITS =
   "The owner asked a question; answer it. The earlier answer still waits for the owner to confirm your read-back, " +
   "so changes stay held until they do.";
@@ -529,6 +535,11 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
     return "The owner gave the go-ahead on work they already confirmed. Do that work now, exactly as it was confirmed; ask for no further read-back. It approves nothing new: anything you proposed since that read-back still needs its own.";
   }
   if (does === "confirm" && !shown) does = "answer";
+  // After a read-back, a message the judge reads as about something else holds changes as an answer would, so nothing
+  // it asks for changes files without a confirmed read-back; but the agent is told what the judge found, not that the
+  // owner answered (found live, 2026-11-25: a message meant for another chat, then "ignore that wrong chat", were each
+  // passed on as answering the read-back, with the instruction to read their answers back).
+  const unrelated = does === "other" && shown && decision === "other";
   if (does === "other" && shown) does = "answer";
   if (does === "confirm") {
     const readback = before;
@@ -572,7 +583,7 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
     return tell("");
   }
   save(file(folder), { ...state, pending: { owner: prompt, at: now } });
-  return instructions(config);
+  return unrelated ? NOT_AN_ANSWER : instructions(config);
 }
 
 /** SessionStart: ask the agent to write the read-back into its first reply (owner, 2026-11-22). */

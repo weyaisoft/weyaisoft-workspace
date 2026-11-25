@@ -583,10 +583,16 @@ function onBrief(c: Config, ctx: HookContext): { context: string; owner: string 
     if (!turn) continue;
     const changes = turn.filter(isCode);
     const files = named(t.text);
-    const touched = (f: string) => changes.some((e) => e.file.replace(/\\/g, "/").endsWith(f));
+    // Whether its turn touched a file it names is read from every change, documents included (found live, 2026-11-25:
+    // "Revise visual-atlas.md ..." was said to have changed nothing, though its turn edited that file fifteen times);
+    // only what needs a run after it is judged by code changes.
+    const all = turn.filter((e): e is Changed => e.type === "change");
+    const touched = (f: string) => all.some((e) => e.file.replace(/\\/g, "/").endsWith(f));
     let why = "";
     if (files.length && !files.some(touched)) why = `nothing in its turn changed ${files.join(", ")}`;
-    else if (changes.length) {
+    else if (files.length && !changes.length) {
+      // It names files its turn changed, none of them code: no test or build shows a document's change.
+    } else if (changes.length) {
       const last = changes.reduce((m, e) => (e.at > m ? e.at : m), "");
       if (!turn.some((e) => e.at >= last && passing(e, ["test", "build"]))) why = done.said ? "no passing test or build after its last change, before it was called done" : "no passing test or build after its last change";
     } else if (codeTask.test(t.text) && !turn.some((e) => passing(e, ["test", "build", "lint", "check"]))) {
