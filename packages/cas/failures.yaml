@@ -1225,3 +1225,11 @@ failures:
     status: closed
     fix: 'PR 1081: a refused add_rule says the op''s purpose, params and ports from the core catalogue, and an op the catalogue lacks is answered with the ops it has'
     test: {file: app/convex/agent-logic.test.ts, name: 'a refused rule says what its op takes, and an unknown op the ops there are (FAIL-0153)'}
+  - id: FAIL-0154
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 live run 3 on Windows: building a reading log, the in-world agent made the form but could not write the scripts that keep each field''s value: add_script''s when.event takes an event name, nothing told it the names, and the refusal said only "unknown event input.submit"; it guessed input, input.submit, input.value, gesture.input, input.changed and gesture.submit, all refused, never input.text, and stopped with no working save.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 1083: a trigger naming an event the world does not declare is refused by the agent tool with the events the renderer raises and what each is for'
+    test: {file: app/convex/agent-logic.test.ts, name: 'a trigger on an event the world lacks is refused with the events capsules raise (FAIL-0154)'}

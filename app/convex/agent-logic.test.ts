@@ -194,6 +194,24 @@ test('a refused rule says what its op takes, and an unknown op the ops there are
   expect(unknown.content[0].text).toMatch(/There is no op append; the ops are .*record_make.*records_put/)
 })
 
+test('a trigger on an event the world lacks is refused with the events capsules raise (FAIL-0154)', async () => {
+  const t = await loaded()
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(storeOf(t), OPTIONS, name, args)
+  expect((await call('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })).isError).toBeFalsy()
+  expect((await call('create', { type: 'input', parent: 'blank.first', name: 'Title', id: 'blank.title', intent: "Type a book's title.",
+    description: 'Enter keeps what is typed.' })).isError).toBeFalsy()
+  const save = (event: string) => call('add_script', { name: 'Keep title', intent: 'Keep what is typed.', description: 'Enter in the field keeps the title.',
+    when: { from: 'blank.title', event }, steps: [] })
+  const guessed = await save('input.submit')
+  expect(guessed.isError).toBe(true)
+  expect(guessed.content[0].text).toContain('There is no event input.submit.')
+  expect(guessed.content[0].text).toContain('input.text: A text input sent its text: Enter in the field, with text in it.')
+  expect(guessed.content[0].text).toContain('gesture.press:')
+  expect(guessed.content[0].text).not.toContain('tree.read')
+  const named = await save('input.text')
+  expect(named.isError, named.content[0].text).toBeFalsy()
+})
+
 test('an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in', async () => {
   const t = await loaded()
   const store = storeOf(t)
