@@ -11,7 +11,7 @@
 // stops nor selected by a press (a capsule's Help actions). More rows than a page still page. The checks prop draws a check
 // box at the start of each row (issue 752, Roll back's capsules): pressing it sends the row's key as selecting the row does.
 // The headings_row prop takes the first record as the headings (a file save's preview, whose columns are the file's own).
-import { useId, useMemo, useState, type KeyboardEvent } from 'react'
+import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { RendererView } from './renderers'
 import { compare, fill, recordFields, records, sayFrom, shownParts, words, type Say, type ValueType } from './content'
 import { drawn } from './text-body'
@@ -40,6 +40,7 @@ export function Table({ view }: { view: RendererView }) {
   const pinFirst = view.readSetting('content.table.pinned_first') !== false && pinned !== undefined
   const labels = (view.inputs.label_keys ?? {}) as Record<string, string>
   const tones = (view.inputs.tones ?? {}) as Record<string, string>
+  const valueKeys = (view.inputs.value_keys ?? {}) as Record<string, string>
   const plain = view.inputs.plain === true
   // A check box per row (issue 752): its record field, and the field that turns a row's box off. Its column is headed
   // by label_keys for that field when given (FAIL-0120: a Paid? column), else Chosen.
@@ -123,7 +124,7 @@ export function Table({ view }: { view: RendererView }) {
                 aria-labelledby={label} aria-describedby={about}
                 {...(off !== undefined && record[off] === true ? {} : { 'data-focus-stop': '' })}
                 onChange={() => view.select?.(place, named ?? '')} /></td>}
-            {columns.map((column, n) => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} say={say}
+            {columns.map((column, n) => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} valueKeys={valueKeys} say={say}
               id={checks !== undefined ? `${cells}-${place}-${n}` : undefined} />)}
           </tr>
         })}</tbody>
@@ -142,12 +143,16 @@ export function Table({ view }: { view: RendererView }) {
   </div>
 }
 
-// One cell: numbers right-aligned in tabular figures, a choice as a chip in the tone the table's tones prop gives its value.
+// One cell: numbers right-aligned in tabular figures, a choice as a chip in the tone the table's tones prop gives its value,
+// in the words value_keys gives it, else the value itself (FAIL-0163).
 // Issue 596: a cell's text is its row's value, marked data-filled as a filled value is, any word of the table in it
 // (a month, Yes or No) marked data-word.
-function Cell({ view, value, type, tones, say, id }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string>; say: Say; id?: string }) {
+function Cell({ view, value, type, tones, valueKeys, say, id }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string>; valueKeys: Record<string, string>; say: Say; id?: string }) {
   const text = drawn(shownParts(value, type, say))
-  if (type?.kind === 'choice' && typeof value === 'string')
-    return <td id={id} {...view.part('cell')}><span className="table-chip" data-value={value} data-filled="" data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{text}</span></td>
+  if (type?.kind === 'choice' && typeof value === 'string') {
+    let label: ReactNode = text
+    if (Object.hasOwn(valueKeys, value)) try { label = view.word(valueKeys[value]) } catch { /* a key with no words shows the value */ }
+    return <td id={id} {...view.part('cell')}><span className="table-chip" data-value={value} data-filled="" data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{label}</span></td>
+  }
   return <td id={id} data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} data-filled="" {...view.part('cell')}>{text}</td>
 }

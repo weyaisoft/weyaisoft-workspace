@@ -1813,7 +1813,8 @@ The renderers:
   none), sorted by `content.table.sort` until a heading is pressed, `content.table.page_size` to a page with a pager.
   Props: `key` names the field that identifies a row, `pinned` a true/false field whose rows draw first in the
   `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
-  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
+  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips,
+  `value_keys` a text key for values of its choice fields, whose chips draw in its words (any other value as itself), and
   `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
   focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
   shows (Roll back's `cas.rollback.rows`): a box at the start of each row, in a column headed by `label_keys` for that
@@ -1839,7 +1840,7 @@ unbound input port (`T_PORT_UNBOUND`), a prop the port needs (`T_PORT_NEEDS`), a
 that the records lack (`T_FIELD_UNKNOWN`) or whose kind it can't take (`T_FIELD_KIND`), series that mix units
 (`T_FIELD_UNIT`), a tone for a value no choice field has (`T_FIELD_VALUE`), an output binding to no program's output
 (`T_BINDING_SOURCE`) or of another type (`T_BINDING_TYPE`, as for a variable binding), and a body whose placeholders and
-input ports differ in any locale (`TXT_PLACEHOLDER_PORT`). The text keys `body_key` and `label_keys` name must resolve
+input ports differ in any locale (`TXT_PLACEHOLDER_PORT`). The text keys `body_key`, `label_keys` and `value_keys` name must resolve
 (`TXT_MISSING_KEY`). `examples/valid/content-display.json` uses all three renderers and both binding kinds; each check
 has a refused `examples/invalid/content-*.json`, pinned in `expect-capc.json`. CAS's Wholesale page
 (`packages/cas/frame/pages.wholesale*.json`) is built from them.

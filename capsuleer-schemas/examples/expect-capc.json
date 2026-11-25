@@ -769,6 +769,16 @@
   "path": ".capsules[0].content.props.tones.lost",
   "message": "table.tones: lost is not a value of a choice field of rows's records"
  },
+ "content-value-keys-value.json": {
+  "code": "T_FIELD_VALUE",
+  "path": ".capsules[0].content.props.value_keys.lost",
+  "message": "table.value_keys: lost is not a value of a choice field of rows's records"
+ },
+ "content-value-keys-text.json": {
+  "code": "TXT_MISSING_KEY",
+  "path": ".capsules[0].content.props.value_keys.open",
+  "message": "text key sales.open_words has no en-GB text"
+ },
  "content-output-source.json": {
   "code": "T_BINDING_SOURCE",
   "path": ".capsules[0].bindings[0].source.ref",

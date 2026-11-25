@@ -1298,6 +1298,15 @@ failures:
     status: closed
     fix: 'PR 1104: tree gives each capsule its intent, description and maker (made_by kind and id) from the image'
     test: {file: app/src/agent-sight.test.ts, name: 'tree gives each capsule its intent, description and maker, so a change to a tool''s words reads back (FAIL-0162)'}
+  - id: FAIL-0163
+    date: '2026-11-25'
+    kind: schema_gap
+    what_failed: 'TST-0008 live run 7 on Windows: the reading log''s Status input labelled its choices Want to read, Reading and Finished, but the Books table bound to the same records showed the stored tokens (planned, finished). The agent said the world only allows short lower-case codes for these values, not the labels the form shows: the table contract had tones for choice values but nothing that gave a value words.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 1105: the table takes value_keys, a text key by value of the records'' choice fields (values_of rows, as tones), and draws each named value in its words, any other as the value itself; capc refuses a value_keys key with no en-GB text (TXT_MISSING_KEY), as for label_keys'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0163: a table draws a choice value in the words value_keys gives it, and any other value as itself'}
+    examples: [capsuleer-schemas/examples/invalid/content-value-keys-value.json, capsuleer-schemas/examples/invalid/content-value-keys-text.json]
   - id: FAIL-0164
     date: '2026-11-25'
     kind: platform_code
