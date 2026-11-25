@@ -1298,3 +1298,11 @@ failures:
     status: closed
     fix: 'PR 1104: tree gives each capsule its intent, description and maker (made_by kind and id) from the image'
     test: {file: app/src/agent-sight.test.ts, name: 'tree gives each capsule its intent, description and maker, so a change to a tool''s words reads back (FAIL-0162)'}
+  - id: FAIL-0164
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'PR 1105''s live check on Windows: asked for a table of books whose status is stored as a code but shown as Want to read, Reading or Finished, the in-world agent read list_types for table, which gave its settings, hosts and parts but none of its renderer''s props. It set a made-up prop to read the refusal, never found value_keys, and built two programs mapping each code to words instead.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 1107: list_types with a type gives its renderer''s props from renderer-contracts.json, each with its purpose, value type and default (or required)'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0164: list_types with a type gives its renderer''s props, each with its purpose, value type and default'}
