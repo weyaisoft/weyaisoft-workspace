@@ -1122,7 +1122,11 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         // Issue #659: a capsule's layout.min_height above the catalogue's 40 px floor is the least height it is drawn at.
         ...(numberSetting(capsule, 'layout.min_height', 40) > 40 ? { minHeight: numberSetting(capsule, 'layout.min_height', 40) } : {}),
         ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle,
-        '--child-gap': `${numberSetting(capsule, 'layout.child_gap', 16)}px`, '--capsule-opacity': opacity } as CSSProperties}
+        '--child-gap': `${numberSetting(capsule, 'layout.child_gap', 16)}px`,
+        // Only a gap the capsule's settings hold, never inherited (initial), so a look's own spacing (workbench.css)
+        // gives way to it and keeps its own otherwise.
+        '--child-gap-set': setting(capsule, 'layout.child_gap') === undefined ? 'initial' : `${numberSetting(capsule, 'layout.child_gap', 16)}px`,
+        '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {

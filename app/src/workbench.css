@@ -20,7 +20,8 @@
 /* A sticky edge (style.css) is a stacking context of its own, so the side bars' menus and panels stay over the page
    only when the edge itself is raised. */
 .edge-left, .edge-right { z-index: 30; }
-.frame-main { padding: calc(var(--theme-pad) * 2.25) calc(var(--theme-pad) * 3.25) calc(var(--theme-pad) * 3.25); gap: calc(var(--theme-pad) * 1.67); }
+/* The app's own layout.child_gap, when its settings hold one, wins over the look's spacing. */
+.frame-main { padding: calc(var(--theme-pad) * 2.25) calc(var(--theme-pad) * 3.25) calc(var(--theme-pad) * 3.25); gap: var(--child-gap-set, calc(var(--theme-pad) * 1.67)); }
 
 /* A page lies on the app's surface; its title is the screen's heading and its lead line says what it is for. */
 [data-renderer="page"] { padding: 0; border: 0; border-radius: 0; background: none; }

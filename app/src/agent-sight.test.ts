@@ -80,9 +80,13 @@ test('tree gives what is inside what from the store\'s image, with each capsule\
   const bar = JSON.parse(result.text)
   expect(bar).toMatchObject({ id: 'cas.bar.bottom', type: 'bar', renderer: 'bar', host: cas.capsules['cas.bar.bottom'].home!.host,
     settings: { 'layout.edge': 'bottom', 'layout.thickness': 40 } })
-  expect(bar.inside.map((c: { id: string }) => c.id)).toEqual(['cas.bar.bottom.command'])
-  expect(bar.inside[0]).toMatchObject({ type: 'command', host: 'body' })
   expect(typeof bar.name).toBe('string')
+  // The command line sits in the side bar since #659, with the side bar's own parts, in the image's order.
+  const side = JSON.parse(reply(await callTool(store, { agent: 'claude' }, 'tree', { root: 'cas.sidebar' })).text)
+  const inSide = Object.entries(cas.capsules as Record<string, { home?: { capsule: string } }>)
+    .filter(([, c]) => c.home?.capsule === 'cas.sidebar').map(([id]) => id)
+  expect(side.inside.map((c: { id: string }) => c.id)).toEqual(inSide)
+  expect(side.inside.find((c: { id: string }) => c.id === 'cas.bar.bottom.command')).toMatchObject({ type: 'command', host: 'body' })
 
   const roots = JSON.parse(reply(await callTool(store, { agent: 'claude' }, 'tree', {})).text) as { id: string }[]
   expect(roots.every(r => !(cas.capsules as Record<string, { home?: unknown }>)[r.id].home)).toBe(true)
