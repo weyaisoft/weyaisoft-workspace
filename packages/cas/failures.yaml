@@ -1242,3 +1242,11 @@ failures:
     fix: 'PR 1085: L_WIRE_TYPE says the type each side of the wire gives and takes'
     test: {file: crates/capsule-compiler/tests/corpus.rs, name: every_example_passes_or_gives_its_pinned_refusal}
     examples: [capsuleer-schemas/examples/invalid/agent-order-to-text.json, capsuleer-schemas/examples/invalid/agent-tool-result-type.json]
+  - id: FAIL-0156
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 live run 5 on Windows: the in-world agent built the reading log''s form with five fields side by side; the Rating choice''s row of six options ran 186 px past its field and under the Add book button, and Status''s 19 px. The agent checks layout with positions (its screenshot gives only a path, issue 1040), and positions gave each capsule''s box alone, so content spilling out of its own box never showed and it never turned the choice input''s menu on.'
+    concerns: {code: scripts/agent-tool/sight.ts}
+    status: closed
+    fix: 'PR 1087: shots.mjs''s box map says how far a capsule''s content runs past its box where the box lets it show, and positions passes it on as spills_past_box'
+    test: {file: app/src/agent-sight.test.ts, name: 'positions says how far a capsule''s content spills past its own box, and nothing for one that fits (FAIL-0156)'}

@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.tools.positions.title",
     "intent": "Measure where each drawn capsule is on screen, with a screenshot of that moment.",
-    "description": "Reads CAS's own box map at a window size and returns (result) each drawn capsule's box, centre and corners in px from the page's top left, the capsule it is inside, and which capsules beside it it is left of, above and overlapping, with the distance in px from each; image is the screenshot taken at the same moment. Optional inputs: size, the window's WIDTHxHEIGHT in px from 320x240 to 3840x2160 (absent: 1440x900); name, a short name for the files (1 to 40 letters, digits, - or _); capsules, only these capsules' entries (absent: every drawn capsule)."
+    "description": "Reads CAS's own box map at a window size and returns (result) each drawn capsule's box, centre and corners in px from the page's top left, the capsule it is inside, and which capsules beside it it is left of, above and overlapping, with the distance in px from each, and spills_past_box when its content runs past its own box (right and bottom, in px), drawn over what is beside it: fix those, such as a row of choices too wide for its field (turn its menu on); image is the screenshot taken at the same moment. Optional inputs: size, the window's WIDTHxHEIGHT in px from 320x240 to 3840x2160 (absent: 1440x900); name, a short name for the files (1 to 40 letters, digits, - or _); capsules, only these capsules' entries (absent: every drawn capsule)."
   },
   "home": {
     "capsule": "agent.claude.tools",
