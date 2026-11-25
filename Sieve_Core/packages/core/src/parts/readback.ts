@@ -377,6 +377,35 @@ export function isPending(folder: string): boolean {
   return load<ReadbackState>(file(folder), structuredClone(EMPTY)).pending !== null;
 }
 
+/** Whether this read-back (a reply's text) is in one the owner already confirmed in this session. */
+export function wasConfirmed(folder: string, readback: string): boolean {
+  const text = readback.trim();
+  return load<ReadbackState>(file(folder), structuredClone(EMPTY)).confirmed.some((c) => c.readback.includes(text) || text.includes(c.readback.trim()));
+}
+
+/**
+ * Whether the owner's last `count` messages (judged.jsonl) only asked (question) or set something aside (aside): so a
+ * read-back given before them is still unanswered (found live, 2026-11-25). None logged: no.
+ */
+export function onlyAskedSince(folder: string, count: number): boolean {
+  if (count < 1) return false;
+  let lines: string[];
+  try {
+    lines = readFileSync(join(folder, "judged.jsonl"), "utf8").trim().split("\n").filter(Boolean);
+  } catch {
+    return false;
+  }
+  const last = lines.slice(-count);
+  if (last.length < count) return false;
+  return last.every((l) => {
+    try {
+      return ["question", "aside"].includes(String((JSON.parse(l) as { category?: unknown }).category));
+    } catch {
+      return false;
+    }
+  });
+}
+
 /**
  * What the owner's message does, by the patterns: confirms the read-back, answers or approves something, only asks,
  * or none of these. The judge (judge.ts) gives the same four when a model reads it instead.

@@ -131,3 +131,58 @@ describe("the read-back with the judge", () => {
     expect(existsSync(join(project, ".sieve", "state", "models.jsonl"))).toBe(false);
   });
 });
+
+// Found live, 2026-11-25: the agent proposed three things as a finished read-back; the owner asked "wwud" (what would
+// you do); the agent recommended all three without repeating the read-back; the owner's "yes to all 3" was judged
+// against that last reply alone, as an answer, and the read-back was asked for again ("OMFG this is getting fucking
+// annoying"). An unconfirmed read-back the owner has only asked questions about since is shown to the judge too.
+describe("a yes after a question about a read-back given up front", () => {
+  const UPFRONT = "Read-back:\n1. Publish 0.2.0.\n   Approving this will: publish three packages.\n2. Add the rule to CLAUDE.md.\n   Approving this will: change one line.\nConfirm which.";
+  const RECOMMEND = "I'd do both: 1 first, so the packages go out now, then 2. Say yes to go ahead with both, or name the ones you want.";
+  function conversation(...turns: [string, string][]): void {
+    const lines = turns.map(([who, text]) =>
+      who === "owner" ? { type: "user", message: { role: "user", content: text } } : { type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } },
+    );
+    writeFileSync(transcript, lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+  }
+  /** A judge that answers by the owner's message (the last <<< >>> block of its input), recording what it was shown. */
+  const judgeBy =
+    (answers: Record<string, string>): Post =>
+    async (_url, _headers, body) => {
+      const input = (body as { messages: { content: string }[] }).messages[1]!.content;
+      asked.push(input);
+      const owner = input.split("The owner's message:\n<<<\n")[1]?.split("\n>>>")[0] ?? "";
+      return { status: 200, body: { choices: [{ message: { content: answers[owner] ?? "other" } }] } };
+    };
+
+  it("shows the judge the read-back the owner only asked about, and a yes then confirms it", async () => {
+    layer({ readback: { judge: true } }, { judge: { model: "a", effort: null } });
+    const post = judgeBy({ wwud: "question", "yes to both": "confirm" });
+    conversation(["owner", "fix it"], ["agent", UPFRONT]);
+    await say("wwud", post);
+    conversation(["owner", "fix it"], ["agent", UPFRONT], ["owner", "wwud"], ["agent", RECOMMEND]);
+    const out = await say("yes to both", post);
+    expect(asked.at(-1)).toContain("1. Publish 0.2.0.");
+    expect(asked.at(-1)).toContain(RECOMMEND);
+    expect(context(out)).toContain("confirmed your read-back");
+    const state = JSON.parse(readFileSync(join(project, ".sieve", "state", "S", "readback.json"), "utf8"));
+    expect(state.confirmed.at(-1).readback).toContain("1. Publish 0.2.0.");
+  });
+
+  it("doesn't, when the owner answered or changed it in between, or it was already confirmed", async () => {
+    layer({ readback: { judge: true } }, { judge: { model: "a", effort: null } });
+    // answered in between: the owner's middle message changed the read-back
+    let post = judgeBy({ "drop 2": "answer", yes: "confirm" });
+    conversation(["owner", "fix it"], ["agent", UPFRONT]);
+    await say("drop 2", post);
+    conversation(["owner", "fix it"], ["agent", UPFRONT], ["owner", "drop 2"], ["agent", "Read-back:\n1. Publish 0.2.0.\n2. Dropped.\nConfirm?"]);
+    await say("yes", post);
+    // a later question and a recommendation: the read-back the owner confirmed isn't shown again
+    post = judgeBy({ why: "question", "yes please": "answer" });
+    await say("why", post);
+    conversation(["owner", "fix it"], ["agent", UPFRONT], ["owner", "drop 2"], ["agent", "Read-back:\n1. Publish 0.2.0.\n2. Dropped.\nConfirm?"], ["owner", "yes"], ["owner", "why"], ["agent", "Because the old one is stale. Should I also bump the app?"]);
+    asked = [];
+    await say("yes please", post);
+    expect(asked[0]).not.toContain("Read-back:");
+  });
+});

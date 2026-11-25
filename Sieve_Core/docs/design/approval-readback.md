@@ -22,7 +22,11 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    comes first:** at the start of every session Sieve tells the agent to write any proposal or request for approval
    as a finished read-back in that same reply (`instructions/readback-upfront.md`), including the doing itself, so
    the owner's plain yes confirms it in one round. An answer that changes, adds to or only partly approves it is still
-   read back after it, as above.
+   read back after it, as above. When the owner only asks about it first ("wwud", "why item 2?") and the agent's
+   answer doesn't repeat it, the judge is shown that read-back too (still unconfirmed, the owner's messages since it
+   judged only questions), so a yes to it as it stands confirms it (found live, 2026-11-25: "yes to all 3" was read
+   back again); a yes after a reply that proposes or asks something new is still an answer. The patterns, the last
+   fallback, judge against the last reply alone.
 2. **A partial answer stays partial.** "No, I meant only questions 3 and 2" approves those two. The rest stay open
    and still need a decision.
 3. **Each confirmed question is linked directly to its decision,** with who decided and the owner's exact words.
