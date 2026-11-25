@@ -33,7 +33,7 @@ import * as repair from "./repair.js";
 import { readingPass } from "./reading.js";
 import { linkTurnWork } from "./decision-work.js";
 import { refreshRules } from "./rules.js";
-import { lastReply, lastReplyMatching } from "./transcript.js";
+import { lastReply, lastReplyMatching, lastReplyMatchingSince } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
 
 export type HookInput = { hook_event_name?: string; session_id?: string; transcript_path?: string; cwd?: string } & Record<
@@ -143,13 +143,24 @@ const PARTS: Record<string, Part> = {
         const waiting = lastReplyMatching(path, pattern(c, "readback.mark"), notOwner);
         if (waiting) before = `${waiting}\n\n${before}`;
       }
+      // A read-back given up front that the owner has only asked questions about since (found live, 2026-11-25: "wwud",
+      // a recommendation without the read-back, then "yes to all 3", read back again): the judge is shown it too, and
+      // decides whether the owner's yes is to it. Only the judge: the patterns can't tell a yes to it from a yes to
+      // something new the last reply asks.
+      let earlier = "";
+      if (!readback.isPending(folder) && !pattern(c, "readback.mark").test(before)) {
+        const { reply, ownerAfter } = lastReplyMatchingSince(path, pattern(c, "readback.mark"), notOwner);
+        if (reply && readback.onlyAskedSince(folder, ownerAfter) && !readback.wasConfirmed(folder, reply)) earlier = reply;
+      }
       let decision;
       if (c.settings.readback.enabled && c.settings.readback.judge) {
-        const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.skills?.offer, readback.confirmedBefore(folder));
+        const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.skills?.offer, readback.confirmedBefore(folder), earlier);
         ctx.calls.push(judged.result);
         decision = judged.decision ?? undefined;
         if (ctx.skills) ctx.skills.suggested = judged.skills;
       }
+      // Confirmed: what the owner approved is that read-back, so it is what is kept.
+      if (earlier && decision === "confirm") before = `${earlier}\n\n${before}`;
       return readback.onPrompt(c, folder, before, prompt, new Date().toISOString(), decision);
     },
     // The hold while a read-back waits; then what stands (decisions_hold, commitments_gate: standing.ts), whose stops

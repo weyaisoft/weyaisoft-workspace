@@ -17,6 +17,11 @@ confirm: the agent's last reply is a read-back (it lists what it takes the owner
   adding, removing or changing anything ("build it", "go", "3 confirmations already, just build what I asked").
   Only when the agent's last reply itself says the owner already confirmed or agreed that work: a proposal, design or
   question that is still open ("open until you say go") was never confirmed, so a go-ahead or pushback on it is answer.
+  Also confirm, when you are shown an earlier read-back the owner hasn't answered (they only asked questions since):
+  the agent's last reply answers their question and points back to that read-back or recommends exactly its items
+  ("I'd do all three", "say yes and I'll go ahead"), proposing or asking nothing new, and the owner says yes to it as
+  it stands ("yes to all 3", "yes", "go with your recommendation"). If the last reply proposes, recommends or asks
+  anything the read-back didn't have, or the owner adds, drops or changes anything, it is answer.
 answer: the owner responds to something the agent's last reply asked, proposed, recommended or read back: a yes or no,
   a choice between options (even a bare option name with a question mark, like "Postgres?"), a correction, a counter-
   proposal ("why not just use the built-in one?", "can we leave out the second part?"), a pushback that

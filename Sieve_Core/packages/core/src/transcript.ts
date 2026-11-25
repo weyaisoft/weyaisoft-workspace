@@ -55,11 +55,24 @@ export function lastAgentText(path: string): string {
 
 /** The agent's latest reply (all its text between two owner messages) that the pattern matches, or "". */
 export function lastReplyMatching(path: string, pattern: RegExp, notOwner?: RegExp): string {
+  return lastReplyMatchingSince(path, pattern, notOwner).reply;
+}
+
+/**
+ * The agent's latest reply the pattern matches (or ""), and how many owner messages came after it (the message being
+ * sent now isn't in the transcript yet).
+ */
+export function lastReplyMatchingSince(path: string, pattern: RegExp, notOwner?: RegExp): { reply: string; ownerAfter: number } {
   let found = "";
+  let ownerAfter = 0;
   let texts: string[] = [];
-  const close = () => {
+  const close = (owner: boolean) => {
     const reply = texts.join("\n");
-    if (reply && pattern.test(reply)) found = reply;
+    if (reply && pattern.test(reply)) {
+      found = reply;
+      ownerAfter = 0;
+    }
+    if (owner && found) ownerAfter++;
     texts = [];
   };
   for (const line of tail(path)) {
@@ -70,13 +83,13 @@ export function lastReplyMatching(path: string, pattern: RegExp, notOwner?: RegE
     } catch {
       continue;
     }
-    if (ownerSpoke(entry, notOwner)) close();
+    if (ownerSpoke(entry, notOwner)) close(true);
     else if (entry.type === "assistant" && Array.isArray(entry.message?.content)) {
       for (const part of entry.message.content) if (part?.type === "text" && part.text) texts.push(part.text);
     }
   }
-  close();
-  return found;
+  close(false);
+  return { reply: found, ownerAfter };
 }
 
 /** The agent's last reply to the owner: the text of the assistant entries after the owner's last message. */
