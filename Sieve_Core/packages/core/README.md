@@ -17,7 +17,8 @@ What it does, at Claude Code's hook moments:
   work, what went wrong), each line saying who decided it (the owner, the agent, a relayed message, a paste) and the
   session and date; and the approval read-back: the agent writes each proposal as a read-back of what it will
   do and what that changes, so the owner's yes confirms it in one round; an answer that changes it is read back
-  again, and nothing changes until the owner says yes. Only the owner's own words count: another agent's message
+  again, and nothing changes until the owner says yes; a yes after the owner only asked questions about a read-back
+  confirms it as it stands, with no second round. Only the owner's own words count: another agent's message
   relayed into the owner's channel, Claude Code's summary or text the owner pasted never confirms anything and is
   never filed as the owner's.
 - **Before a tool:** the hold on changes while a read-back waits (commands that only read, and test runs, still run), the core rules
