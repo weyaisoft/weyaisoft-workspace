@@ -62,7 +62,12 @@ export async function options(argv, cwd = process.cwd()) {
       const kind = STEPS.filter(key => key in (step ?? {}))
       if (kind.length !== 1) throw Error(`${visit.name}: each step is one of ${STEPS.join(', ')}: ${JSON.stringify(step)}`)
       if (kind[0] === 'shot' && !NAME.test(step.shot)) throw Error(`${visit.name}: shot names are letters, digits, - _ or .`)
-      if (kind[0] === 'fill' && typeof step.text !== 'string') throw Error(`${visit.name}: a fill step needs text`)
+      // textEnv names an environment variable holding the text, for a secret that mustn't sit in the steps file; only
+      // the name is ever shown.
+      if (kind[0] === 'fill' && (typeof step.text === 'string') === (typeof step.textEnv === 'string'))
+        throw Error(`${visit.name}: a fill step needs text or textEnv, not both`)
+      if (kind[0] === 'fill' && typeof step.textEnv === 'string' && !process.env[step.textEnv])
+        throw Error(`${visit.name}: the environment variable ${step.textEnv} is not set`)
       if (kind[0] === 'choose') {
         if (!Array.isArray(step.files) || !step.files.length || !step.files.every(file => typeof file === 'string'))
           throw Error(`${visit.name}: a choose step needs files, a list of paths`)
@@ -106,7 +111,7 @@ async function step(page, entry, out, timeout) {
     await chooser.setFiles(entry.files)
   }
   else if ('press' in entry) await page.keyboard.press(entry.press)
-  else if ('fill' in entry) await page.fill(entry.fill, entry.text)
+  else if ('fill' in entry) await page.fill(entry.fill, entry.textEnv === undefined ? entry.text : process.env[entry.textEnv])
   else if ('select' in entry) await page.selectOption(entry.select, entry.value)
   else if ('hover' in entry) await page.hover(entry.hover)
   // A double-click on the first match, at its middle or at `at` pixels from its top left (the Map canvas's empty space).
