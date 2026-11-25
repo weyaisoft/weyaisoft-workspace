@@ -60,7 +60,8 @@ changes.
 
 - This is the `Sieve_Core/` project of the `weyaisoft-workspace` monorepo. Follow the monorepo's README: its shared
   folder takes no commits; work in a worktree, push a branch, open and merge a pull request.
-- Install, build and test from this folder: `npm install`, `npm run build`, `npm test` (fail-fast). On the Ubuntu PC,
+- Install, build and test from this folder: `npm install`, `npm run build`, and the tests that cover the change
+  (`npx vitest run <file> [-t <name>]`; `npm test`, the full suite, only when the owner asks). On the Ubuntu PC,
   where npm isn't installed system-wide, run npm through corepack with caches in temp:
   `COREPACK_HOME=/tmp/claude-1000/corepack npm_config_cache=/tmp/claude-1000/npm-cache corepack npm@10.9.2 <command>`.
 - **This project's own hooks run `packages/core/launch.js`** (`.claude/settings.json`, written by
@@ -114,6 +115,7 @@ new design, tested here, and its record says where it came from. Faults it found
 - Every child process starts hidden (`windowsHide: true` in Node).
 - No force-push, no history rewrite.
 - No writes outside this repository except scratch and temp.
-- Tests run fail-fast; test first for every fix.
+- Tests run fail-fast; test first for every fix. Run only the tests that cover the change; never the full suite
+  unless the owner asks for it (owner, 2026-11-25).
 - At most three sub-agents or delegates at once; long runs are the delegate's own tracked task, never detached.
 - Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
