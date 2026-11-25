@@ -307,7 +307,7 @@ function confirmationNotes(here: ConfirmedHere[]): Map<string, string> {
 const EVIDENCE_FILE = "task-evidence.json";
 
 /** The branch work is merged into: the remote's default branch, else a local main or master. Null outside git. */
-function mainBranch(project: string): string | null {
+export function mainBranch(project: string): string | null {
   for (const ref of ["origin/HEAD", "origin/main", "origin/master", "main", "master"]) {
     try {
       run(project, ["rev-parse", "--verify", "-q", `${ref}^{commit}`]);

@@ -33,6 +33,7 @@ import { itemId } from "../ids.js";
 import { checkoutFor, homeProject } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { elsewhere, type Copy } from "../copies.js";
+import { mainBranch } from "../reading.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
 import { turnReplyPieces, turnText } from "../transcript.js";
@@ -864,4 +865,50 @@ export function addCommitment(root: string, text: string, now = new Date().toISO
   const item = { id, text, status: "outstanding", who: "agent", source: { session, role: "agent", at: now }, history: [{ at: now, status: "outstanding", session }] };
   save(path, { items: [...items, item] });
   return id;
+}
+
+/**
+ * Settles an open commitment as completed, with what shows the work is in: a pull request merged into the main branch
+ * (`#7`, found by GitHub's merge message), or a commit on it (`sieve commitment done <id> --by <ref>`). Found
+ * 2026-11-25: 11 of 12 open commitments were done but stayed open, since only a merged commit naming a task's own id
+ * settled it (reading.ts, taskEvidence), and these were finished under another id (the same work filed twice), by a
+ * check, or before they were filed; the agent saying so settled nothing. Nothing is settled without the merge: work on
+ * another branch, a pull request not merged, or a ref git doesn't know is refused, and so is an id that isn't open.
+ */
+export function settleCommitment(root: string, project: string, id: string, ref: string, now = new Date().toISOString()): { ok: true; evidence: string } | { ok: false; why: string } {
+  const path = join(root, "buckets", "commitments_tasks.json");
+  const items = load<{ items?: Record<string, unknown>[] }>(path, {}).items ?? [];
+  const item = items.find((i) => i.id === id && i.status === "outstanding");
+  if (!item) return { ok: false, why: `there is no open commitment ${id}` };
+  const branch = mainBranch(project);
+  if (!branch) return { ok: false, why: "this project has no main branch in git to check the work against" };
+  const git = (args: string[]) => {
+    try {
+      return run(project, args).trim();
+    } catch {
+      return "";
+    }
+  };
+  let sha = "";
+  const pr = /^#(\d+)$/.exec(ref.trim());
+  if (pr) {
+    // GitHub's merge commit for the pull request, on the main branch.
+    sha = git(["log", branch, "--merges", "-E", `--grep=^Merge pull request #${pr[1]} `, "--format=%H", "-1"]);
+    if (!sha) return { ok: false, why: `no merge of pull request ${ref} is on the main branch (${branch})` };
+  } else {
+    if (!/^[0-9a-f]{4,40}$/i.test(ref.trim())) return { ok: false, why: `"${ref}" is neither a pull request (#N) nor a commit id` };
+    sha = git(["rev-parse", "--verify", "-q", `${ref.trim()}^{commit}`]);
+    if (!sha) return { ok: false, why: `git doesn't know the commit ${ref}` };
+    try {
+      run(project, ["merge-base", "--is-ancestor", sha, branch]);
+    } catch {
+      return { ok: false, why: `commit ${ref} isn't on the main branch (${branch})` };
+    }
+  }
+  const evidence = `merged into ${branch}: ${sha.slice(0, 8)} "${git(["show", "-s", "--format=%s", sha])}"`;
+  item.status = "completed";
+  const history = (item.history as Record<string, unknown>[] | undefined) ?? [];
+  item.history = [...history, { at: now, status: "completed", session: "sieve-cli", by: "agent", evidence, quote: `sieve commitment done ${id} --by ${ref.trim()}` }];
+  save(path, { items });
+  return { ok: true, evidence };
 }
