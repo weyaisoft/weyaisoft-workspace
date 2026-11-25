@@ -910,6 +910,8 @@ export function kindWords(say: Say, type: unknown, vars: Record<string, TypeVar>
     : shape.cases && typeof shape.cases === 'object' ? [Object.keys(shape.cases).join(', ')] : Array.isArray(shape.values) ? [shape.values.map(String).join(', ')] : []
   const details = [
     ...names,
+    // A secret names its purpose, so two secret port groups (status_api, web_credential) read apart.
+    ...(typeof shape.purpose === 'string' ? [shape.purpose] : []),
     ...(typeof shape.unit === 'string' ? [say('cas.map.drive_unit', { list: shape.unit })] : []),
     ...(Array.isArray(shape.units) ? [say('cas.map.drive_unit', { list: shape.units.join(', ') })] : []),
     ...(typeof shape.format === 'string' ? [say('cas.map.drive_format', { list: shape.format })] : []),

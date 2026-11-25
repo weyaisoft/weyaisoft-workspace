@@ -95,6 +95,18 @@ const place = (page, id) => page.evaluate(id => {
     floating: element.dataset.floating === 'true', box: [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)] }
 }, id)
 const box = (page, id) => page.locator(`[data-capsule-id="${id}"]`).boundingBox()
+// A box once it holds still for two readings 200 ms apart: under a loaded full run the page can still be settling its
+// layout when the capsule first has focus, which moved the floating capsule 104 px between two readings.
+async function settledBox(page, id) {
+  let last = await box(page, id)
+  for (let i = 0; i < 50; i++) {
+    await page.waitForTimeout(200)
+    const now = await box(page, id)
+    if (JSON.stringify(now) === JSON.stringify(last)) return now
+    last = now
+  }
+  throw Error(`${id} never held still`)
+}
 
 // Tab until the capsule holds focus, as a keyboard-only person would.
 async function tabTo(page, id, limit = 90) {
@@ -380,7 +392,7 @@ for (const width of [1440]) test(`at ${width} px a keyboard move cancelled with 
         document.activeElement.getAttribute('aria-label') === name, move)
     }
     expect(onGrip, 'Tab reaches the floating capsule\'s move grip').toBe(true)
-    const before = await box(page, id)
+    const before = await settledBox(page, id)
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('ArrowDown')
     const moved = await box(page, id)
