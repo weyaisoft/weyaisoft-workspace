@@ -235,6 +235,38 @@ test("binding a field's value to a variable says it keeps nothing typed, and how
   expect((await ok('bind', { capsule: 'blank.title', port: 'value', variable: draft })).note).toBeUndefined()
 })
 
+// FAIL-0165 (TST-0008 run 7): one script may set a variable (L_VARIABLE_WRITERS), and every trigger ran its steps from the
+// first, so the script keeping what was typed couldn't also clear the field after Add. order gives Add's trigger steps
+// of its own and, to the script itself, ends the line out of the keep step, so typing keeps and only Add clears.
+test('FAIL-0165: a trigger gets steps of its own and a line ends at the script, so one script keeps a field and clears it on Add', async () => {
+  const t = await loaded()
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(storeOf(t), OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  await ok('create', { type: 'input', parent: 'blank.first', name: 'Title', id: 'blank.title', intent: "Type a book's title.", description: 'Enter keeps what is typed.' })
+  await ok('create', { type: 'control', parent: 'blank.first', name: 'Add', id: 'blank.add', intent: 'Add the book typed.', description: 'A press adds the book and clears the form.' })
+  const TEXT = { kind: 'text', max_bytes: { limit: 'data.text_bytes' }, format: 'plain' }
+  const draft = (await ok('add_variable', { attach_to: 'blank.first', name: 'New title', value_type: TEXT, value: '', intent: 'Hold the title typed.',
+    description: 'The title typed in the form, until it is added.' })).variable
+  const form = await ok('add_script', { name: 'Form', intent: 'Keep the title typed and clear it on Add.', description: 'Enter in the field keeps the title; Add clears it.',
+    when: { from: 'blank.title', event: 'input.text' }, steps: [] })
+  const keep = (await ok('add_step', { script: form.script, step: { do: 'set', capsule: draft, from: { capsule: form.trigger, port: 'value' } } })).step
+  const onAdd = (await ok('add_trigger', { script: form.script, from: 'blank.add' })).trigger
+  const clear = (await ok('add_step', { script: form.script, step: { do: 'set', capsule: draft, value: '' } })).step
+  // Add's trigger leads to the clear step, and the line out of the keep step ends at the script: two runs of their own.
+  await ok('order', { script: form.script, from: { step: onAdd, exit: 'next' }, to: clear })
+  const ended = await ok('order', { script: form.script, from: { step: keep, exit: 'next' }, to: form.script })
+  expect(ended.intent).toMatch(/^In Form, the run ends after .+ by its next exit$/)
+  const flow = (await world(t)).capsules.get(form.script).flow as { from: string; exit: string; to: string }[]
+  expect(flow).toEqual(expect.arrayContaining([{ from: form.trigger, exit: 'next', to: keep }, { from: onAdd, exit: 'next', to: clear }]))
+  expect(flow.filter(f => f.from === keep)).toEqual([])
+  expect(flow.filter(f => f.to === keep).map(f => f.from)).toEqual([form.trigger])
+})
+
 test('an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in', async () => {
   const t = await loaded()
   const store = storeOf(t)

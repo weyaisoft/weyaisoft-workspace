@@ -1700,6 +1700,7 @@
   "cas.operation.intent.remove_logic": "Delete {capsule} from {holder}",
   "cas.operation.intent.wire": "Wire {from_port} of {from} into {to_port} of {to}",
   "cas.operation.intent.order": "In {script}, {from} leads to {to} by its {exit} exit",
+  "cas.operation.intent.order_end": "In {script}, the run ends after {from} by its {exit} exit",
   "cas.operation.intent.bind": "Connect {port} of {capsule} to {variable}",
   "cas.operation.intent.bind_output": "Connect {port} of {capsule} to {output} of {program}",
   "cas.operation.intent.unbind": "Disconnect {port} of {capsule}",

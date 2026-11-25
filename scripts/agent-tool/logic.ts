@@ -692,7 +692,11 @@ function effectBound(draft: Draft, scriptId: string): number {
 }
 
 // One line of a script's running order (core 30, REQ-0008: the Map page's thick lines): the exit `exit` of step
-// `from.step` leads to step `to`, both steps of the script, replacing the line already leaving that exit. The compiler
+// `from.step` leads to step `to`, both steps of the script, replacing the line already leaving that exit; `to` the script
+// itself (or null, for a caller that may pass one) takes that line away, so the run ends there (FAIL-0165): core 38's
+// order action takes `to` as a capsule, so ending a line needs no new core. A trigger is a step too, so its next line
+// can lead to steps of its own: a form's script keeps what is typed from each field's trigger and clears the fields only
+// from Add's. The compiler
 // judges the rest: that the step has that exit, that every step is still reached and that the order doesn't loop.
 async function order(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
@@ -701,16 +705,20 @@ async function order(store: Store, options: Options, a: Json) {
   const from = a.from as Json
   if (!from || typeof from !== 'object') throw new Refused('from is an object such as {"step": "blank.water.is-dry", "exit": "then"}: the step the line leaves and the exit it leaves by.',
     'cas.operation.refused.not_an_exit', { field: 'from' })
-  const step = text(from.step, 'from\'s step', 1, 'from.step'), exit = text(from.exit, 'from\'s exit', 1, 'from.exit'), to = text(a.to, 'to')
+  const step = text(from.step, 'from\'s step', 1, 'from.step'), exit = text(from.exit, 'from\'s exit', 1, 'from.exit')
+  const to = a.to === null || a.to === s.id ? undefined : text(a.to, 'to')
   const steps = draft.homedIn(s.id).filter(c => c.type?.id === 'step').map(c => c.id)
   const named = (id: string) => world.capsules.has(id) ? titleOf(world, world.capsules.get(id)!) : id
-  for (const id of [step, to]) if (!steps.includes(id)) throw new Refused(`${id} isn't one of ${s.id}'s steps, so its running order can't join it; they are ${steps.join(', ') || 'none yet'}.`,
+  for (const id of to === undefined ? [step] : [step, to]) if (!steps.includes(id)) throw new Refused(`${id} isn't one of ${s.id}'s steps, so its running order can't join it; they are ${steps.join(', ') || 'none yet'}.`,
     'cas.operation.refused.not_a_step_of', { step: named(id), script: titleOf(world, s) })
-  draft.edit(s.id, next => { next.flow = [...(next.flow ?? []).filter((f: Json) => !(f.from === step && f.exit === exit)), { from: step, exit, to }] })
+  draft.edit(s.id, next => { next.flow = [...(next.flow ?? []).filter((f: Json) => !(f.from === step && f.exit === exit)), ...to === undefined ? [] : [{ from: step, exit, to }]] })
   const most = effectBound(draft, s.id)
   if (most > (opOf(draft.get(s.id)).max_effects ?? 0)) draft.edit(s.id, next => { next.logic = { op: { ...opOf(next), max_effects: most } } })
-  const done = await send(store, world, options, 'order', say(options, 'cas.operation.intent.order', { script: titleOf(world, s), from: named(step), exit, to: named(to) },
-    `In ${titleOf(world, s)}, ${named(step)} leads to ${named(to)} by its ${exit} exit`), draft.change())
+  const intent = to === undefined
+    ? say(options, 'cas.operation.intent.order_end', { script: titleOf(world, s), from: named(step), exit }, `In ${titleOf(world, s)}, the run ends after ${named(step)} by its ${exit} exit`)
+    : say(options, 'cas.operation.intent.order', { script: titleOf(world, s), from: named(step), exit, to: named(to) },
+      `In ${titleOf(world, s)}, ${named(step)} leads to ${named(to)} by its ${exit} exit`)
+  const done = await send(store, world, options, 'order', intent, draft.change())
   return { ...done, script: s.id }
 }
 
