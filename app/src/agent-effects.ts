@@ -97,7 +97,8 @@ export function useAgentEffects(runtime: BarRuntime | undefined, address: StoreA
         const memory = (known(effect, 'memory') ?? '') as string
         outputs = effect.action === 'agent_prompt'
           ? await prompt(store, { agent, memory, message: known(effect, 'message') as string | undefined, results: known(effect, 'results') as string | undefined,
-            model: known(effect, 'model') as string, effort: known(effect, 'effort') as string, max_tokens: known(effect, 'max_tokens') as number })
+            model: known(effect, 'model') as string, effort: known(effect, 'effort') as string, max_tokens: known(effect, 'max_tokens') as number,
+            person: address.profile })
           : await reply(store, { agent, memory, status: known(effect, 'status') as number | undefined,
             reply_body: known(effect, 'reply_body') as string | undefined, problem: known(effect, 'problem') as string | undefined })
       } catch (error) { fail((error as Error).message || String(error)); return }
