@@ -2028,7 +2028,8 @@
         "check-ignore",
         "merge-base",
         "rev-list",
-        "for-each-ref"
+        "for-each-ref",
+        "ls-remote"
       ],
       "find_forbidden": [
         "-delete",
@@ -2057,6 +2058,8 @@
         "ssh -o ConnectTimeout=5 linux-host \"ls <workspace>\"",
         "ssh linux-host ls <workspace>",
         "git ls-tree -r --name-only reference-2026-11-20",
+        "git ls-remote --heads origin",
+        "git ls-remote --heads origin | grep law",
         "git cat-file -p HEAD",
         "sed -n '10,20p' src/a.ts",
         "cd \"C:/Users/me/AppData/Local/Temp/claude/x/scratchpad\" && grep \"| PRESENT\\|| MISSING\" results.md | awk -F'|' '{print $2 \"|\" $3 \"|\" substr($5,1,220)}'; head -20 results.md | grep -n \"^|\" | head -3",
@@ -2199,6 +2202,7 @@
         "else"
       ],
       "must_pass": [
+        "git ls-remote --heads origin | Select-String -Pattern 'law|brief|research|sieve'",
         "Get-ChildItem -Recurse -Filter *.ts | Select-Object FullName",
         "Get-NetTCPConnection -LocalPort 7341 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess",
         "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object CommandLine -match 'sieve.js' | Select-Object ProcessId, CommandLine",
