@@ -9,6 +9,10 @@ Parent: ops.
 
 1. **Is it yours?** Stop only what you started or were asked to stop. Anything else needs the owner's yes, with what
    you want to stop and why. That holds for reviewers too.
+   **Synapse HUD itself is the exception:** restart it whenever work needs it (after a merge or a fix it runs), with
+   no ask: it is in development and restarting it is harmless (the owner, 25 November 2026). Use `.venv\Scripts\python.exe
+   scripts\hud_service.py stop` then `start`, and confirm with `status` showing a port (start's "did not start" can be
+   false, issue 324).
 2. **One restart.** Finish every change first so a single restart covers them.
 3. **Only the app's own setting.** Back up his config first; check the app works afterwards; put the old values back
    yourself if it broke, and undo side effects on his devices.
