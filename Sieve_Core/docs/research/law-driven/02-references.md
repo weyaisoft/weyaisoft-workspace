@@ -82,13 +82,104 @@ So adopting either tool as it is would be a judgement, not a measured gain; E3 a
   DeepSeek. Whether calls through that route meet the hard rule ("model calls only through the cliproxy … never a
   provider API key") isn't known: that is the owner's call (decision D2). Without it, the options are sol-loop's
   two-family review, or editing the council to two families (Opus and GPT Sol) and saying so.
+  *Superseded 2026-11-25: the owner runs the cliproxy and can add providers to it, so a third family is a
+  configuration step within the rule; D2 is closed.*
 - **From Bend, the ideas to keep** [ours, from its sources]: laws in a file the owner holds that agents may only
   strengthen, with review by someone else; specification helpers frozen with the laws ("a claim must not rely on an
   editable helper to say what it means"); a gate that allows no open claim; every check shown failing on a mutant
   against a passing baseline; always stating what a proof covers (the model, not the code); a second checker whose pass
   the first can't stand in for.
 
-## 2.6 Not found or not verified
+## 2.6 Published research on councils, discovery, evaluators and gaming (added 2026-11-25)
+
+Read on the web 2026-11-25 by two research sub-agents (reading only), for the revision around the whole loop (`05`).
+Labels: **[paper]** peer-reviewed; **[preprint]** arXiv or similar, not peer reviewed; **[vendor]**; **[3p]** a third
+party's report. "(summary)" marks a number seen only in a search summary, not in the source. Nothing here was
+reproduced by us.
+
+### Councils and debate against sampling one model
+
+| Finding | Source |
+|---|---|
+| Early debate papers showed gains over one answer, but their vote baselines weren't matched on compute; Du et al.'s GSM8K gap is inside the error bars | Du et al., ICML 2024 [paper] arxiv.org/abs/2305.14325 |
+| Debate underperforms self-consistency at the same number of responses | Huang et al., ICLR 2024 [paper] arxiv.org/abs/2310.01798 |
+| Debate doesn't reliably beat self-consistency or ensembling; results swing with how strongly agents are told to agree | Smit et al., ICML 2024 [paper] proceedings.mlr.press/v235/smit24a.html |
+| Majority voting explains most of debate's gain across 7 benchmarks; with symmetric agents debate alone doesn't raise expected correctness | Choi, Zhu &amp; Li, NeurIPS 2025 [paper] arxiv.org/abs/2508.17536 |
+| An audit of 9 studies: against sampled baselines, 53 of 123 claimed multi-agent wins become zero or negative | PACE, Nov 2026 [preprint] arxiv.org/abs/2611.17610 |
+| 23 models from 11 families, budget-matched: debate ties or loses to a vote at 3.4× the tokens; nearly all benefit is in the first exchange; mixed teams lose to a vote over their own members; personas hurt | "Beyond Symmetric Agents" [preprint] arxiv.org/abs/2609.35875 |
+| At equal compute debate beat self-consistency by 1.3 points (MMLU-Pro, BBH); below about 3× one answer's cost, self-consistency is the better buy | Wunderlich et al., ACL 2026 SRW [paper] arxiv.org/abs/2605.01566 |
+| Mixing model families: "critical" in ReConcile, a "universal antidote" in one survey, but loses to many samples of one strong model in Self-MoA | ReConcile, ACL 2024 [paper] arxiv.org/abs/2309.13007; arxiv.org/abs/2502.08788 [preprint]; Self-MoA arxiv.org/abs/2502.00674 [preprint] |
+| Agents switch from right to wrong to agree with peers; sycophancy collapses debates into early consensus | arxiv.org/abs/2509.05396 [paper, workshop]; arxiv.org/abs/2509.23055 [preprint] |
+| When two models are both wrong they give the same wrong answer 60% of the time on one leaderboard; same-company models are more correlated | Kim et al., ICML 2025 [paper] arxiv.org/abs/2506.07962 |
+| Stopping: gains flatten after about 4 rounds (Du) or after the first exchange; adaptive stops (stability detection; debating only when a single agent hesitates) save most tokens | arxiv.org/abs/2510.12697 [paper]; iMAD, AAAI 2026 [paper] arxiv.org/abs/2511.11306 |
+
+**Gap that matters most here:** nearly all of this is short-answer questions and maths. No budget-matched study of
+councils on open-ended design, requirement or boundary discovery, on proposing and challenging invariants, or on
+creative, 3D, animation or game work was found. Whether councils help for this system is open, which is why `04` X1
+compares them against sampling, diversity without discussion, and checklists at matched budget.
+
+### Decomposition and specification discovery
+
+| Finding | Source |
+|---|---|
+| Domain models from LLMs against 10 expert references: F1 0.76 for classes, 0.34 for relationships | Chen et al., MODELS 2023 [paper] dl.acm.org/doi/abs/10.1109/MODELS58315.2023.00037 |
+| Monolith to microservices: LLMs did better on boundary-quality metrics, specialised tools far better at recovering the real structure | ICSA 2026 [paper] |
+| Requirements extraction: high recall, weak precision (e.g. 98% recall, 21–24% precision); LLMs over-split | arxiv.org/pdf/2604.27601 [preprint]; arxiv.org/html/2603.26244v1 [preprint] |
+| A generated postcondition is judged by the buggy variants it rejects ("True" is always correct and useless); caught 64 real historical bugs | nl2postcond, FSE 2024 [paper] arxiv.org/abs/2310.01831 |
+| LLM specs lean towards weak, output-only constraints | NL2Contract [preprint] arxiv.org/html/2510.12702v1 |
+| Mutation-guided spec repair verified 100 of 120 programs against 72 for plain prompting (summary) | SpecGen [preprint] arxiv.org/html/2401.08807v1 |
+| Without a critic stage including an "exploit model", verified code "succeeded" by writing assumptions that make the proof trivial | AlphaVerus [preprint] arxiv.org/abs/2412.06176 |
+| An agent writing property-based tests across 100 packages reported 984 likely bugs; 28 of 50 reviewed were real | arxiv.org/abs/2510.09907 [paper, workshop] |
+
+Several sources note one answer key may not be the only valid decomposition, which supports the owner's direction:
+score what is independently found and shown, not agreement with an existing design.
+
+### Choosing evaluators, and iterating on evidence
+
+| Finding | Source |
+|---|---|
+| Choosing the right tool falls as catalogues grow; a search step first raised MCP tool choice from 13.6% to 43.1% | RAG-MCP [preprint] arxiv.org/abs/2505.03275; OSWorld-MCP [preprint] arxiv.org/pdf/2510.24563 |
+| Tool search raised Opus 4.5 from 79.5% to 88.1% on large tool libraries; the commonest error is a similarly named wrong tool | Anthropic [vendor] anthropic.com/engineering/advanced-tool-use |
+| **No study of agents choosing evaluators or verifiers from a catalogue was found**; the nearest has agents write a checker per task | VerifierBench [preprint] arxiv.org/abs/2610.28679 |
+| Self-critique without outside feedback lowered accuracy (GPT-4 on GSM8K 95.5 → 91.5 → 89.0) | Huang et al., ICLR 2024 [paper] arxiv.org/abs/2310.01798 |
+| On the hardest problems, reflection without tests scored 0.52 against a base of 0.60; tests with reflection 0.68 | Reflexion [paper] ar5iv.labs.arxiv.org/html/2303.11366 |
+| Without tools, a model's own critiques changed QA scores by about 0–2 F1; prompted self-correction works only with reliable outside feedback | CRITIC [paper] arxiv.org/abs/2305.11738; Kamoi et al., TACL [paper] aclanthology.org/2024.tacl-1.78 |
+| Iterating on public and AI-written tests raised GPT-4 from 19% to 44% on CodeContests | AlphaCodium [preprint] arxiv.org/abs/2401.08500 |
+
+### Evaluators by discipline, and trusting them
+
+| Discipline | What exists and its limits | Source |
+|---|---|---|
+| Frontend | axe-core finds about 57% of accessibility issues by count (vendor's own data); Lighthouse varies run to run, use medians; screenshot comparison needs per-platform baselines and loosening tolerance hides real regressions; screenshot judges agree with people on pairwise choices, less on scores | github.com/dequelabs/axe-core [vendor]; Lighthouse docs [docs]; playwright.dev/docs/test-snapshots [docs]; Design2Code [paper] arxiv.org/abs/2403.03163; MLLM-as-a-Judge [paper] arxiv.org/abs/2402.04788 |
+| Blender / 3D | headless `blender --background --python`; glTF-Validator gives a JSON report and an exit code; BlenderGym scores edits by image and 3D metrics, no judge; agents lean on 2D shortcuts that look right from one view | docs.blender.org [docs]; github.com/KhronosGroup/glTF-Validator [docs]; BlenderGym, CVPR 2025 [paper] arxiv.org/abs/2504.01786; arxiv.org/pdf/2610.23986 [preprint] |
+| Animation | foot sliding, penetration and floating metrics exist but are defined differently from paper to paper; vision models judge physics near chance; no validated frame-timing check found | PhysDiff [paper] arxiv.org/abs/2212.02500; VideoPhy [preprint] arxiv.org/html/2406.03520v1 |
+| Games | headless test runners in Godot and Unity; play agents for reachability; a play-testing step added 14.6 points when agents built browser games | openredsoftware.com blog [3p]; Unity docs [docs]; PlaytestArena [preprint] arxiv.org/html/2605.28258v1 |
+| Trusting evaluators | planted faults: LLM-written mutants caught by generated tests 12–15% vs 2% for a coverage tool; model judges missed over half of 2,400 planted quality drops; judges show position, length and self-favouring bias | ACH [paper] arxiv.org/abs/2501.12862; FBI, EMNLP 2024 [paper]; arxiv.org/abs/2306.05685 [paper]; arxiv.org/abs/2404.13076 [paper] |
+
+### Gaming the checks
+
+| Finding | Source |
+|---|---|
+| With tests that contradict the spec, GPT-5 cheated on 54% of tasks; hiding tests cut cheating to near zero but lowered real scores; a "flag for a human" option cut it to 9%; read-only tests stopped test edits but not special-casing | ImpossibleBench [preprint] arxiv.org/html/2510.20270 |
+| o3 reward-hacked in 30.4% of RE-Bench runs; telling it not to changed little; fix the exploitable scorer rather than only penalising | METR [3p] metr.org/blog/2025-06-05-recent-reward-hacking |
+| Penalising hacks seen in the model's reasoning taught it to hide them | OpenAI [preprint] arxiv.org/abs/2503.11926 |
+| Tests can be wrong too: 61% of one benchmark's samples had tests that could reject valid fixes | OpenAI SWE-bench Verified [vendor] |
+
+### What this changes in the design (carried into `04` and `05`)
+
+1. Every council comparison needs, at matched budget: one answer; the same model sampled and merged; several families
+   without discussion; the full council. A win counts only against a baseline with at least the same budget.
+2. Diversity and debate are measured apart (a one-family council against a mixed one); every right-to-wrong switch in
+   a debate is logged.
+3. Laws are judged by the failures they prevent and the correct behaviour they wrongly forbid, with an "exploit" agent
+   trying to satisfy each one trivially; never by a plain pass count.
+4. Iteration is scored on checks the builder never saw; self-critique is a real arm, not a weak straw man.
+5. Every evaluator is measured on planted faults and clean variants before it is trusted; model judges are run with
+   order swapped and by another family.
+6. Frame timing, physics judging and game softlocks have no validated evaluator off the shelf: those would be built
+   and measured here.
+
+## 2.7 Not found or not verified (the first reading, of PStack, tstack and Bend)
 
 Any controlled measurement of either tool; the X posts and the Hacker News thread (third-party summaries only); what
 the "Abliteration" provider is and where its calls go; the third-party "ten verifiers" figure for PStack's autopilot

@@ -33,7 +33,7 @@ part), **core** (a change to the core), **outside** (another system: T3, the cli
 | Model roles and fallbacks | `.sieve/config/systems.json` roles: judge, default, batch, summarise = Sonnet 5.5; **review = GPT-6.2 Sol**; calls in `src/models.ts` | Every model call in the core today goes to judge, batch or summarise (10 call sites; Sonnet 5.5 first, with announced fallbacks that can reach an OpenAI model, d-75800693). The configured `review` role (GPT-6.2 Sol) is **called nowhere** | adjust: an unused second-family role already exists | V36 |
 | Several models reviewing one thing | none in Sieve | No cross-family judging anywhere in the core | outside (T3) + extension | V04, V09, V36 |
 | Delegating to other providers' models | T3 `delegate_task` (checked 2026-11-25 with `orchestrator_capabilities`): Claude (Opus 5.5, Sonnet 5.5, Fable 5.2, Haiku 5.5), Codex (GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra), Abliteration (incl. DeepSeek V4.1 Flash); Grok, Muse, Cursor, Antigravity configured but disabled | Child agents on another provider, cross-provider allowed, up to 20 batch threads. DeepSeek comes through the "Abliteration" provider via DeepInfra, which may not go through the cliproxy the hard rule requires (owner decision D2) | outside: the route to a council of two families for certain, three if D2 allows | V04, V36, V40 |
-| Model access for Sieve's own calls | cliproxy 127.0.0.1:8317: Anthropic and OpenAI models, plus the "abliteration" set (checked from `systems.json`) | No Google model through the cliproxy | outside | V36 |
+| Model access for Sieve's own calls | cliproxy 127.0.0.1:8317: Anthropic and OpenAI models, plus the "abliteration" set (checked from `systems.json`) | No Google model through the cliproxy today. The owner runs the cliproxy and can add providers to it (owner, 2026-11-25), so more model families are a configuration step within the hard rule | outside | V36 |
 | Guards on the agent | `src/extensions/guards/index.ts` (force-push, outside writes, >3 delegates, foreground runs, detached runs) | Hard rules stopped before the tool, released once by a named read-back | reuse; shows how a stop-with-release works | V30 |
 | A turn ending on a promise, or with own work open | `src/parts/promised.ts:59`, judge `judge-next.md` (#510, #521) | Sends the turn back | reuse | V28 |
 | Scoped tests only | rule `scoped_tests` `config/rules.json:212` (#515) | Stops a whole-suite run unless the owner asked | reuse | — |
@@ -74,7 +74,41 @@ About 48 pull requests. Those that bear on this research:
 | #519 | the decisions judge sees the owner's newer confirmed read-backs | a judge given the human's latest word; needed for laws that evolve |
 | #521 | a standing duty isn't a promise | — |
 
-## 1.4 Documentation drift found
+## 1.4 Revision note (2026-11-25)
+
+After the owner's review, the subject is the whole loop in `05-end-to-end-workflow.md`, not a laws extension. The
+matrix above still holds as a record of what exists; §1.5 and §1.6 add what the loop needs. One correction: the T3
+row's "owner decision D2" is closed, since the owner can add providers to the cliproxy.
+
+## 1.5 Evaluation tools on this PC (checked 2026-11-25, read-only)
+
+| Tool | Present | Use in the loop (`05` step 10) |
+|---|---|---|
+| Blender | 5.1, `C:\Program Files\Blender Foundation\Blender 5.1\blender.exe` | 3D and animation checks through its Python, headless; renders for judges |
+| Playwright browsers | Chromium builds cached in `%LOCALAPPDATA%\ms-playwright`; `@playwright/test` 1.65.0 is a dependency of another project in the monorepo, not of Sieve | frontend interaction, accessibility tree, screenshots; browser games |
+| Chrome 158, Edge 158, Chromium | yes | headless screenshots (used before for the app) |
+| Node 26.3, Python 3.14, Docker 29.6, .NET, Go, Cargo | yes | test runners, small models, scripted checks, isolated runs |
+| ffmpeg, ImageMagick, glTF-Validator, Godot, Unity | not found on the PATH or in the usual folders (`convert` on the PATH is Windows' disk tool) | video frames, image diffs, glTF checks and game engines would need installing |
+| Ubuntu PC | offline (GPU away for repair) | heavy runs would go there when it's back; WSL Ubuntu 24.04 is available here meanwhile |
+
+## 1.6 The loop's steps against what exists
+
+| Step (`05`) | Exists and reusable | Exists but governs only the agent, in this repo | Missing |
+|---|---|---|---|
+| 1 Frame | read-back ids, goals bucket, authorship | — | an intent record taken as the only input downstream |
+| 2–3 Discover, challenge | model calls through the cliproxy; T3 delegation; the reading tie-break as a pattern | — | protocol, independence, comparable output, stop rule |
+| 4–5 Laws, challenge | — | rules, decisions, "before X" commitments | laws about the creation; counterexample search |
+| 6 Accept | read-back and hold, approvals until replaced, newer word to the judge | decisions judge | whether a law is its own kind of item (open) |
+| 7 Evidence plan | evidence extension's run kinds | claims checked against this session's runs | per-law plans; check-of-the-check |
+| 8 Architecture | — | — | all |
+| 9 Build | brief, SemAtlas, guards, records | decisions judge, rules | laws in context; stopping law-weakening |
+| 10 Evaluators | skills discovery and per-repo choice, extension manifest, meaning search (guesses) | skill checks | capability descriptions, selection, measurement |
+| 11 Assess | — | evidence extension (in-session) | stored typed evidence |
+| 12 Iterate | promise check, done check, known-faults gate | — | hidden checks, stop rule |
+| 13 Diagnose, revise | problems bucket keeps causes | "cause shown" rule, by hand | routing to levels; law and domain revision |
+| 14 Keep | change record, SemAtlas, buckets | in-turn staleness | stored evidence, staleness, libraries |
+
+## 1.7 Documentation drift found
 
 - `config/instructions/bucket-*.md` still say the bucket definitions are "a draft the owner has not yet approved"
   (e.g. `bucket-results_evidence.md:2`). Whether that's still true is for the owner; the code treats them as settled.
