@@ -81,6 +81,12 @@ export interface BucketItem {
    */
   author?: Author;
   /**
+   * "agent": the owner approved it, but its words are the agent's (owner, 2026-11-25, r-b1eb37b6): filed from the
+   * owner's yes to a read-back, in the read-back's wording, not in words the owner wrote. The brief lists it apart from
+   * the owner's own words, so the agent never takes its own read-back wording for the owner's.
+   */
+  wording?: "agent";
+  /**
    * A choice the agent made because the owner left it to them: the owner's words that handed it over, and where they
    * were said. Decisions in the agent's words only.
    */
@@ -1150,6 +1156,10 @@ export async function readingPass(
       it.bucket === "goals_requirements"
         ? [...new Set((Array.isArray(it.refines) ? it.refines : it.refines ? [it.refines] : []).map((r) => resolveId(r)).filter((r) => r?.bucket === "goals_requirements" && items(r.bucket).some((g) => g.id === r.id && g.status !== "dropped")).map((r) => r!.id))]
         : [];
+    const tied = readbackTies(it.quote!, segment!, it.carries, it.text);
+    // Filed from the owner's yes to a read-back, carrying its item, and not in the owner's own words (what they add in
+    // their own words beside the yes is theirs): approved by the owner, worded by the agent.
+    const approvedWording = segment!.role === "owner" && !!tied.readback_items?.some((t) => t.how === "confirmation") && !namesItem(it.quote!, it.text);
     items(it.bucket!).push({
       id,
       text: it.text.trim(),
@@ -1158,10 +1168,11 @@ export async function readingPass(
       quote: it.quote!,
       ...(it.bucket === "commitments_tasks" && WHO.includes(String(it.who)) ? { who: String(it.who) } : {}),
       author: segment!.role,
+      ...(approvedWording ? { wording: "agent" as const } : {}),
       ...delegation(it.bucket!, segment!, it.delegated_by),
       source: { session, role: segment!.role, at: now, ...(segment!.uuid ? { message: segment!.uuid } : {}), ...(saidAt(segment!, it.quote!) ? { said_at: saidAt(segment!, it.quote!) } : {}) },
       history: [{ at: now, status, session, quote: it.quote! }],
-      ...readbackTies(it.quote!, segment!, it.carries, it.text),
+      ...tied,
       ...(refines.length ? { refines } : {}),
       ...(unsureItem.has(raw) ? { unsure: unsureItem.get(raw)! } : {}),
     });
@@ -1266,6 +1277,8 @@ export async function readingPass(
         reason: "the owner confirmed it in a read-back",
         quote,
         author: s.role,
+        // The read-back's item, in the agent's words: approved by the owner, not written by them.
+        wording: "agent",
         source: { session, role: s.role, at: now, ...(s.uuid ? { message: s.uuid } : {}), ...(s.at ? { said_at: s.at } : {}) },
         history: [{ at: now, status: "current", session, quote, by: s.role, ...(s.at ? { said_at: s.at } : {}) }],
         readback_items: [{ id: a.id, readback_at: a.readback_at, number: a.number, how: "confirmation" }],

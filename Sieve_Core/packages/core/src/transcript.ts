@@ -1,6 +1,6 @@
 /** Reading Claude Code's session transcript (one JSON entry per line). */
 import { readFileSync } from "node:fs";
-import { authorPatterns, ownerSpoke as sent } from "./author.js";
+import { authorPatterns, ownerSpoke as sent, readEntry, type AuthorPatterns, type Entry as AuthorEntry } from "./author.js";
 
 type Part = { type?: string; text?: string };
 type Entry = {
@@ -238,6 +238,27 @@ export function taskNotices(path: string): TaskNotice[] {
       const task = tag(block, "task-id");
       if (task) out.push({ task, file: tag(block, "output-file"), status: tag(block, "status"), summary: tag(block, "summary"), at: entry.timestamp ?? "" });
     }
+  }
+  return out;
+}
+
+/**
+ * Every message the owner wrote in the session, in their own words only (author.ts: a relayed message, a paste, Claude
+ * Code's notices and summaries, tool results and the agent's words are left out), oldest first. What the owner typed
+ * while the agent was busy (a queued command marked as a human's) counts too.
+ */
+export function ownerMessages(path: string, p: AuthorPatterns = authorPatterns()): { text: string; at: string }[] {
+  const out: { text: string; at: string }[] = [];
+  for (const line of tail(path)) {
+    if (!line.trim()) continue;
+    let entry: AuthorEntry;
+    try {
+      entry = JSON.parse(line) as AuthorEntry;
+    } catch {
+      continue;
+    }
+    const own = readEntry(p, entry).pieces.filter((x) => x.author === "owner").map((x) => x.text.trim()).filter(Boolean);
+    if (own.length) out.push({ text: own.join("\n\n"), at: String(entry.timestamp ?? "") });
   }
   return out;
 }

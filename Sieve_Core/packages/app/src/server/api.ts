@@ -9,8 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import {
-  AUTHOR_LABEL,
-  authorOf,
+  groupLabel,
   checkConfig,
   explainConfig,
   FILES,
@@ -116,8 +115,9 @@ export function getBuckets(project: string, env: NodeJS.ProcessEnv, settled: boo
       // A bucket kept elsewhere has a file of its own shape (the Rules bucket's holds rules, not items), so it is
       // not read as items; any other file without an items list reads as empty.
       const loaded = ELSEWHERE[key] ? [] : loadBucket(root, key);
-      // Who wrote the words each item came from (author.ts); items filed before that was kept say "author not recorded".
-      const all: Item[] = (Array.isArray(loaded) ? loaded : []).map((item) => ({ ...item, settled: SETTLED.has(item.status), author: AUTHOR_LABEL[authorOf(item)] }));
+      // Who wrote the words each item came from (author.ts); items filed before that was kept say "author not recorded";
+      // the owner's approval of the agent's read-back wording says so (groupLabel).
+      const all: Item[] = (Array.isArray(loaded) ? loaded : []).map((item) => ({ ...item, settled: SETTLED.has(item.status), author: groupLabel(item) }));
       const shown = settled ? all : all.filter((item) => !item.settled);
       return {
         key,

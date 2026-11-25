@@ -41,6 +41,7 @@ import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { faultPaths, faultsLine, knownFaults } from "../faults.js";
 import { onTool as readbackHold } from "./readback.js";
+import { unreviewed, unreviewedLines } from "./content.js";
 import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
@@ -592,12 +593,23 @@ export async function beforeTool(
     if (!shas) {
       return "Sieve stopped this merge (merge_when_clean): it couldn't tell which commits the pull request carries (gh couldn't say, and the checkout has none its default branch lacks). Run the merge from the pull request's checkout, or name the pull request's number. If the rule is wrong here, ask the owner.";
     }
-    const report = checkRecords(config, root, commitScope(config, root, shas, checkout.project, number ? `pull request ${number}` : "the branch's commits"));
+    const scope = commitScope(config, root, shas, checkout.project, number ? `pull request ${number}` : "the branch's commits");
+    const report = checkRecords(config, root, scope);
     if (!report.clean) {
       return [
         "Sieve stopped this merge (merge_when_clean: no merge until the records are clean).",
         ...reportLines(report),
         "Fix them first: a commit with no record or a change with no reason is committed again naming its item or open commitment. If the rule is wrong here, ask the owner.",
+      ].join("\n");
+    }
+    // Work written for an item that approves writing a design, plan or proposal: merged only once the owner has
+    // confirmed a read-back of its content (content.ts; owner, 2026-11-25, r-f4d1eec9).
+    const open = ruleOn(config, "content_readback") ? await unreviewed(config, root, scope.committed, number ? [number] : [], call ?? null, calls) : [];
+    if (open.length) {
+      return [
+        "Sieve stopped this merge (content_readback: approving the writing isn't approving what it says). It carries",
+        ...unreviewedLines(open),
+        "and no read-back of its content has been confirmed since its last change. Put what it proposes to the owner as its own read-back, naming the file or the pull request, and merge after their yes. If the rule is wrong here, ask the owner.",
       ].join("\n");
     }
   }

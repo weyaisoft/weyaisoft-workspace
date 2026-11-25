@@ -259,3 +259,21 @@ export const AUTHOR_LABEL: Record<Author | "unknown", string> = {
   pasted: "pasted by the owner from elsewhere, not the owner's own words",
   unknown: "author not recorded",
 };
+
+/**
+ * What the owner approved in a read-back, in the agent's words (BucketItem.wording "agent"; owner, 2026-11-25,
+ * r-b1eb37b6): listed apart from the owner's own words, so the agent's wording is never taken for what the owner said.
+ */
+export const APPROVED_LABEL = "approved by the owner in a read-back; the wording is the agent's, not the owner's own words";
+
+/** Who an item is listed under: who wrote it, or, for the owner's approval of the agent's read-back wording, "approved". */
+export function groupOf(item: { author?: string; wording?: string; source?: { role?: string } }): Author | "unknown" | "approved" {
+  const who = authorOf(item);
+  return who === "owner" && item.wording === "agent" ? "approved" : who;
+}
+
+/** The label of an item's group (brief.ts, the app). */
+export const groupLabel = (item: { author?: string; wording?: string; source?: { role?: string } }) => {
+  const g = groupOf(item);
+  return g === "approved" ? APPROVED_LABEL : AUTHOR_LABEL[g];
+};

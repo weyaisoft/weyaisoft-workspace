@@ -209,6 +209,31 @@
       ]
     },
     {
+      "id": "content_readback",
+      "what": "Approving the writing isn't approving what it says: a change made for an approved item that approves writing a design, plan, proposal, spec, research or the like (content.writes_proposal) is unreviewed until a read-back naming what it wrote (the file, or its pull request) is confirmed after its last change. At Stop (the foreground hook) a turn leaving such work unreviewed is sent back to put its content to the owner as its own read-back, once per version of the work; a reply that is that read-back (the read-back mark, naming the file) goes through. Before gh pr merge, a pull request carrying unreviewed work is stopped (content.ts, with merge_when_clean).",
+      "source": "owner, 2026-11-25, r-f4d1eec9 (\"i have no idea what the fucking design is as I have had 0 readback\"; the owner had confirmed a read-back item to write a design document covering some topics, and the agent decided the design's placement, core changes and experiments itself, then only summarised it)",
+      "moments": [
+        "before_tool",
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "content.writes_proposal"
+      ]
+    },
+    {
+      "id": "no_false_attribution",
+      "what": "The agent can't put words in the owner's mouth: at Stop (the foreground hook), the reply's sentences that say what the owner said, asked, wanted, decided or approved (attributed.claim) go to the judge (judge-attribution.md) with the owner's own messages of the session and, apart, the read-backs the owner confirmed (approval of their items, never the owner's words); a sentence the owner's own words don't support sends the turn back, once per sentence. With no model to judge, nothing is sent back.",
+      "source": "owner, 2026-11-25, r-b1eb37b6 (\"why you were able to say i said somehting when i clearly fucking didnt\"; the agent had told the owner a pull request stayed unmerged \"which you asked to stay unmerged until you've read it\", from its own read-back wording)",
+      "moments": [
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "attributed.claim"
+      ]
+    },
+    {
       "id": "scoped_tests",
       "what": "Only the tests that cover a change are run; the whole suite only when the owner asks for it. A command that runs a test suite with no test file, path or name (npm, pnpm, yarn or bun test; vitest or jest; pytest; cargo test; go test ./...), at the start of a command or after cd, &&, ; or a pipe, is stopped before the tool, in Bash and PowerShell, unless the owner's latest message asked for a full run (rules.asks_full_tests, in the owner's own words; it holds for that turn). A file, a path, -t, -k, --grep or --filter, or any other argument that isn't an option, scopes it. Not caught: an option's value given apart from it (--reporter dot reads as a path), a runner started some other way, and a broad folder of tests.",
       "source": "owner, 2026-11-25 (\"never run the full suite unless i ask for it\"; the agent had run the full suite, about 3 minutes, for a README change and a one-test fix, as a step in its own plan)",
@@ -1686,6 +1711,55 @@
       "flags": "i",
       "must_match": ["Next: I'll fix the line-history fault.", "I'll check it next.", "**Next:** I'm fixing the hold.", "Moving on to the third fault.", "I will merge it now."],
       "must_not_match": ["Next: no new piece is planned.", "Shall I check it next?", "I'll check it next if you want.", "Once CI passes I'll merge it now.", "The next step ran.", "I checked it."]
+    },
+    "content.writes_proposal": {
+      "what": "An approved read-back item's (or open commitment's) words that approve writing something whose content is a set of choices (content_readback): write, rewrite, draft, prepare, produce, put together, revise, revisit, rework, redo, run or write up (in any form) a design, plan, proposal, spec, research, brief, strategy, roadmap or architecture, later in the same sentence. A word inside a file path (docs/design/x.md) isn't one. Not an item that approves doing something, or merging, publishing, relabelling or dropping a document.",
+      "regex": "\\b(?:writ(?:e|es|ing)|wrote|rewrit(?:e|es|ing)|redraft(?:s|ing)?|draft(?:s|ing)?\\s+(?:a|an|the|our|my|its)\\b|prepar(?:e|es|ing)|produc(?:e|es|ing)|put(?:s|ting)?\\s+together|revis(?:e|es|ing)|revisit(?:s|ing)?|rework(?:s|ing)?|redo(?:es|ing)?|compos(?:e|es|ing)|outlin(?:e|es|ing)|run(?:s|ning)?)\\b[^.\\n]{0,200}?(?<![\\/\\w.-])(?:design|plan|proposal|spec|specification|research|brief|write-?up|strategy|roadmap|architecture|rfc)s?(?![\\/\\w-]|\\.\\w)|\\bwrite\\s+up\\b",
+      "flags": "i",
+      "must_match": [
+        "Write the design first, nothing built. I'll write docs/design/visual-atlas.md in a worktree as a pull request for you to read.",
+        "Revise the research and proposal around the whole system, not a Sieve laws extension.",
+        "Analyse first, then revise the design.",
+        "Draft a migration plan for the database move.",
+        "Put together a proposal for the new billing flow.",
+        "Write up the spec for the export API.",
+        "Run the research: what Sieve already does, producing the matrix and the plan.",
+        "Revisit the research and proposal around the whole end-to-end system.",
+        "The research run itself: what Sieve already does. It produces the code-pinned matrix, V01-V40 with a status, the decompositions, the law and evidence models, an experiment register with pass/fail criteria set in advance, and the plan."
+      ],
+      "must_not_match": [
+        "Fix the hold, test first, in its own pull request.",
+        "Publish 0.2.1 of all three packages from main.",
+        "Merge PR #527 (the visual identity design doc, design only).",
+        "Restart the owner's app on the new code.",
+        "Drop Evo_Auth and Synapse_HUD from the research.",
+        "Run the tests that cover the change.",
+        "Correct the out-of-date 'draft, not approved' label on the bucket definitions in docs/design/buckets.md, buckets.json, open-commitments.md and the ten bucket-*.md instruction files (wording only)",
+        "Write the fix into docs/design/core-config.md and the tests."
+      ]
+    },
+    "attributed.claim": {
+      "what": "A sentence of the agent's reply that says what the owner said, asked, wanted, decided or approved (no_false_attribution): you said / asked / wanted / told me / chose / approved ..., as you asked, per your request, your words, which you asked. Not a question to the owner, an offer, or a conditional (if, once, when you ...).",
+      "regex": "(?<!\\b(?:if|once|when|after|until|unless|before|whether|do|did|would|could|should)\\s+)\\byou(?:['’]ve|['’]d)?\\s+(?:(?:already|clearly|explicitly|just|also|earlier|originally|specifically)\\s+)?(?:said|asked|wanted|told|requested|chose|decided|approved|agreed|confirmed|insisted|preferred|mentioned|specified|instructed|wrote|meant)\\b|\\bas\\s+you\\s+(?:said|asked|requested|wanted|put\\s+it|suggested|told)\\b|\\b(?:per|at)\\s+your\\s+(?:request|instruction|words|direction)\\b|\\byour\\s+(?:own\\s+)?(?:words|request|instruction|decision|choice)\\b",
+      "flags": "i",
+      "must_match": [
+        "Its commitment closes when you merge that PR, which you asked to stay unmerged until you've read it.",
+        "As you asked, the research is parked.",
+        "You said to park the research, so it's parked.",
+        "Per your request, it's parked.",
+        "You wanted it merged before Friday.",
+        "You've already approved the scope.",
+        "Your words: all of them."
+      ],
+      "must_not_match": [
+        "You can merge it when you're ready.",
+        "Shall I merge it?",
+        "Do you want it merged?",
+        "If you approved it, I'd merge.",
+        "Once you've confirmed, I'll merge.",
+        "You'll see the pull request shortly.",
+        "What did you mean by parked?"
+      ]
     },
     "rules.enforces_done_means_checked": {
       "what": "A rule file's line that done_means_checked enforces.",

@@ -43,7 +43,10 @@ changes.
    clean, and a reply saying work is done before its records are clean are stopped: `sieve check --records`, `sieve
    commitment add`); the known-faults gate (`sieve check` counts the tests still marked as known failures in the paths
    a repo names, `known_faults.paths`; a reply saying the whole system works or all its faults are fixed is sent back
-   while any remain); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
+   while any remain); content read-backs (a design, plan, proposal or research written under an approval to write
+   it is sent back, and its merge stopped, until its content has its own confirmed read-back: `content_readback`);
+   attributions (a reply saying the owner said or asked something their messages don't say is sent back:
+   `no_false_attribution`; items approved in a read-back are listed as the agent's wording); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
    stopped call goes through once only after the owner confirms a read-back naming its `guard-` id or the exact
    command, and again if that call fails), and `meaning`
    (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
