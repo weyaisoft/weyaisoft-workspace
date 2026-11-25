@@ -156,11 +156,12 @@ export function tree(image: Image, root?: string) {
     if (d.content?.props && Object.keys(d.content.props).length) out.props = d.content.props
     if (words.has(id)) out.text = words.get(id)
     // A text capsule draws its body_key's words; with no body_key, or one with no words, its box is empty, which the
-    // agent described from memory after an undo took its body_key away (FAIL-0167).
+    // agent described from memory after an undo took its body_key away (FAIL-0167). A titled one still draws its title.
     if (c.renderer === 'text') {
-      const key = d.content?.props?.body_key
-      if (typeof key !== 'string') out.draws = 'nothing: it has no body_key, so its box is empty'
-      else if (typeof image.text[LOCALE]?.[key]?.text !== 'string') out.draws = `nothing: its body_key ${key} has no words, so its box is empty`
+      const key = d.content?.props?.body_key, titled = titles.has(id)
+      const shows = titled ? 'only its title' : 'nothing', so = titled ? 'nothing shows under its title' : 'its box is empty'
+      if (typeof key !== 'string') out.draws = `${shows}: it has no body_key, so ${so}`
+      else if (typeof image.text[LOCALE]?.[key]?.text !== 'string') out.draws = `${shows}: its body_key ${key} has no words, so ${so}`
     }
     const inner = (children.get(id) ?? []).filter(child => !seen.has(child))
     if (inner.length) out.inside = inner.map(child => node(child, new Set([...seen, child])))

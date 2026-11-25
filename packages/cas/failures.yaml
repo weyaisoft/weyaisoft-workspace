@@ -1337,5 +1337,5 @@ failures:
     what_failed: 'TST-0008 rerun on main at 50938661: after an undo took the reading log Summary''s body_key away, the Summary drew an empty box, but the in-world agent''s answer to "What did you build?" still described a summary line counting the books; tree showed the Summary''s props without body_key and said nothing of what it draws.'
     concerns: {code: scripts/agent-tool/sight.ts}
     status: closed
-    fix: 'PR 1116: tree says a text capsule draws nothing, and why, when it has no body_key or its body_key has no words'
+    fix: 'PR 1116: tree says a text capsule draws nothing, and why, when it has no body_key or its body_key has no words; a titled one draws only its title (review: the blank world''s welcome capsule has a title and no body_key)'
     test: {file: app/src/agent-sight.test.ts, name: 'tree says a text capsule draws nothing when it has no body_key or its key has no words (FAIL-0167)'}
