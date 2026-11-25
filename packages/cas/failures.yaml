@@ -1290,3 +1290,11 @@ failures:
     status: closed
     fix: 'PR 1103: each turn''s system prompt says whether the agent''s branch is open (what it reads includes changes the shared world lacks until promoted) or not (what it reads is the shared world, so what it built there is shared already)'
     test: {file: app/convex/agent-harness.test.ts, name: 'the agent is told each turn whether its branch is open or its work is already shared (FAIL-0161)'}
+  - id: FAIL-0162
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 live run 7 on Windows: asked to change its tree tool''s description, the in-world agent set text.description on agent.claude.tools.tree (accepted, listed in History), then said tree doesn''t show the description, so it couldn''t confirm the new wording. In the #1100 live check it also said it couldn''t tell from the world who made a capsule. tree gave id, type, name, host, settings and text entries, but not text.intent, text.description or origin.made_by.'
+    concerns: {code: scripts/agent-tool/sight.ts}
+    status: closed
+    fix: 'PR 1104: tree gives each capsule its intent, description and maker (made_by kind and id) from the image'
+    test: {file: app/src/agent-sight.test.ts, name: 'tree gives each capsule its intent, description and maker, so a change to a tool''s words reads back (FAIL-0162)'}

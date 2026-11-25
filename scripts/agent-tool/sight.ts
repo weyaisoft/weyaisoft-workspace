@@ -6,8 +6,8 @@
 //   shot: each drawn capsule's box, centre and corners, the capsule it sits inside, and which of the capsules beside
 //   it (inside the same capsule) it is left of, above and overlapping, and how far it is from each, by
 //   app/src/relation.ts's measure.
-// - tree: what is inside what, from the store's image (app_image), with each capsule's id, type, name, own settings and
-//   own text (the en-GB words of the text entries whose keys start with its id, none of a child capsule's).
+// - tree: what is inside what, from the store's image (app_image), with each capsule's id, type, name, intent,
+//   description, maker, own settings and own text (the en-GB words of the text entries whose keys start with its id, none of a child capsule's).
 //
 // Each is an operation of the change handler (core 29): a tool script's effect step of the same name runs it (capsules.ts).
 //
@@ -128,8 +128,8 @@ function textOf(image: Image) {
 }
 
 /**
- * What is inside what, from the image: each capsule with its id, type, renderer, name, the host of its parent it sits
- * in, its own settings (catalogue values set on it) and content props, its own text (key to words, en-GB; a text entry
+ * What is inside what, from the image: each capsule with its id, type, renderer, name, intent, description, who made it,
+ * the host of its parent it sits in, its own settings (catalogue values set on it) and content props, its own text (key to words, en-GB; a text entry
  * belongs to the longest capsule id its key starts with, so a parent leaves out its children's), and the capsules
  * inside it. From `root`, or every capsule with no home.
  */
@@ -145,6 +145,12 @@ export function tree(image: Image, root?: string) {
     const out: Json = { id, type: d.type?.id ?? null }
     if (c.renderer) out.renderer = c.renderer
     if (titles.has(id)) out.name = titles.get(id)
+    // Its intent and description, where a tool's and a skill's own words live, and who made it, so the agent can read
+    // back a change to them and tell its own capsules from others' (FAIL-0162).
+    const own = d.text ?? c.text ?? {}, maker = d.origin?.made_by
+    if (typeof own.intent === 'string') out.intent = own.intent
+    if (typeof own.description === 'string') out.description = own.description
+    if (typeof maker?.kind === 'string' && typeof maker?.id === 'string') out.made_by = { kind: maker.kind, id: maker.id }
     if (c.home?.host) out.host = c.home.host
     if (d.values && Object.keys(d.values).length) out.settings = d.values
     if (d.content?.props && Object.keys(d.content.props).length) out.props = d.content.props
