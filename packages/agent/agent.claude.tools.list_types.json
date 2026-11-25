@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.tools.list_types.title",
     "intent": "Read the drawable types this world offers, or one type's settings.",
-    "description": "Reads the world's drawable types with their hosts and parts, and returns them (result). Optional input: type, one type whose settings to list instead, each with its label and help (what it does), value type, default and whether it is locked."
+    "description": "Reads the world's drawable types with their hosts and parts, and returns them (result). Optional input: type, one type whose settings to list instead, each with its label and help (what it does), value type, default and whether it is locked, and its renderer's props (set as content.props.<name>), each with its purpose, value type and default."
   },
   "home": {
     "capsule": "agent.claude.tools",

@@ -16,6 +16,7 @@ import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { mcpServer } from '../../scripts/agent-tool/mcp.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
 import { chooseStore, opens, WORLD_DIRS } from '../../scripts/agent-tool/world.ts'
+import contracts from '../../capsuleer-schemas/schemas/renderer-contracts.json'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -164,6 +165,22 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
   expect(history.slice(0, -2).every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
   expect(history.slice(0, 4).map(entry => entry.intent)).toEqual(['Delete main and the 1 capsule inside it', 'Move app 1 into main',
     'Undo revision 8', 'Undo revision 9'])
+})
+
+// FAIL-0164 (PR 1105's live check): asked for a table showing labels for stored codes, the agent found a table's props
+// only by setting a made-up one and reading the refusal, and never found the one that labels values.
+test("FAIL-0164: list_types with a type gives its renderer's props, each with its purpose, value type and default", async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const listed = await callTool(store, OPTIONS, 'list_types', { type: 'table' })
+  expect(listed.isError, listed.content[0].text).toBeFalsy()
+  const table = JSON.parse(listed.content[0].text)
+  const names = table.props.map((p: { name: string }) => p.name)
+  expect(names).toEqual(Object.keys(contracts.const.renderers.table.props))
+  expect(names).toEqual(expect.arrayContaining(['label_keys', 'tones']))
+  const tones = table.props.find((p: { name: string }) => p.name === 'tones')
+  expect(tones).toEqual({ name: 'tones', purpose: contracts.const.renderers.table.props.tones.purpose,
+    value_type: contracts.const.renderers.table.props.tones.value_type, default: {} })
 })
 
 test('REQ-0010 step 4: the agent changes a platform limit with set_setting on platform.settings, refused outside its range, and undo takes it back', async () => {
