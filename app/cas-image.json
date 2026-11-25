@@ -22666,6 +22666,7 @@
    "cas.operation.refused.no_capsule": {"source":{"path":"/entries/cas.operation.refused.no_capsule","text":"en-GB"},"text":"There is no capsule {capsule} in this world."},
    "cas.operation.refused.no_host": {"source":{"path":"/entries/cas.operation.refused.no_host","text":"en-GB"},"text":"{capsule} has no host called {host}."},
    "cas.operation.refused.no_host_for": {"source":{"path":"/entries/cas.operation.refused.no_host_for","text":"en-GB"},"text":"{capsule} can't hold capsules of type {type}."},
+   "cas.operation.refused.no_line": {"source":{"path":"/entries/cas.operation.refused.no_line","text":"en-GB"},"text":"No line leaves {step} by its {exit} exit, so there is none to end."},
    "cas.operation.refused.no_op": {"source":{"path":"/entries/cas.operation.refused.no_op","text":"en-GB"},"text":"A rule needs to say what it works out."},
    "cas.operation.refused.no_operation": {"source":{"path":"/entries/cas.operation.refused.no_operation","text":"en-GB"},"text":"There is no operation {operation}."},
    "cas.operation.refused.no_output": {"source":{"path":"/entries/cas.operation.refused.no_output","text":"en-GB"},"text":"{program} has no output {output}."},

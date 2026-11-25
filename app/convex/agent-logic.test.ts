@@ -265,6 +265,13 @@ test('FAIL-0165: a trigger gets steps of its own and a line ends at the script, 
   expect(flow).toEqual(expect.arrayContaining([{ from: form.trigger, exit: 'next', to: keep }, { from: onAdd, exit: 'next', to: clear }]))
   expect(flow.filter(f => f.from === keep)).toEqual([])
   expect(flow.filter(f => f.to === keep).map(f => f.from)).toEqual([form.trigger])
+  // An exit with no line leaving it (misnamed, or already ended) is refused rather than reported ended, and nothing is written.
+  const at = await revision(t)
+  for (const exit of ['nxt', 'next']) {
+    const none = await call('order', { script: form.script, from: { step: keep, exit }, to: form.script })
+    expect([none.isError, none.content[0].text]).toEqual([true, `No line leaves ${keep} by its ${exit} exit, so there is none to end; its lines leave by none.`])
+  }
+  expect(await revision(t)).toBe(at)
 })
 
 test('an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in', async () => {

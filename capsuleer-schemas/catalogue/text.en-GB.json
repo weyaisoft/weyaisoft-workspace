@@ -1766,6 +1766,7 @@
   "cas.operation.refused.step_part": "A set step sets a value or whether a capsule is shown, not {part}.",
   "cas.operation.refused.no_value_port": "{capsule} has no value to set. Set a variable, or show or hide it instead.",
   "cas.operation.refused.not_a_step_of": "{step} isn't one of the steps of {script}.",
+  "cas.operation.refused.no_line": "No line leaves {step} by its {exit} exit, so there is none to end.",
   "cas.operation.refused.no_steps": "A script needs its list of steps, even if it is empty.",
   "cas.operation.refused.no_attach": "A script with no steps and nothing to start it needs a capsule in the app to hold it.",
   "cas.operation.refused.not_a_value_type": "{field} must be a value type.",

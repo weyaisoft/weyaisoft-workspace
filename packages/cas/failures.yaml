@@ -1321,5 +1321,5 @@ failures:
     what_failed: 'TST-0008 live run 7 on Windows: the reading log''s form kept its typed title and author after Add. Only one script may set a variable (L_VARIABLE_WRITERS), and the agent''s tools ran every trigger from a script''s first step and could not end a line, so the script keeping what was typed could not also clear the fields only when Add was pressed; the agent said the Add script could not empty them.'
     concerns: {code: scripts/agent-tool/logic.ts}
     status: closed
-    fix: 'PR 1111: order takes to as the script itself to end a line, so a trigger can lead to steps of its own (Add''s trigger to the clear steps) while the keep steps end their run; the order and add_trigger tool descriptions say how'
+    fix: 'PR 1111: order takes to as the script itself to end a line, so a trigger can lead to steps of its own (Add''s trigger to the clear steps) while the keep steps end their run; the order and add_trigger tool descriptions say how; ending a line no exit of the step has is refused rather than reported ended (PR 1111 review)'
     test: {file: app/convex/agent-logic.test.ts, name: 'FAIL-0165: a trigger gets steps of its own and a line ends at the script, so one script keeps a field and clears it on Add'}

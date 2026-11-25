@@ -711,6 +711,10 @@ async function order(store: Store, options: Options, a: Json) {
   const named = (id: string) => world.capsules.has(id) ? titleOf(world, world.capsules.get(id)!) : id
   for (const id of to === undefined ? [step] : [step, to]) if (!steps.includes(id)) throw new Refused(`${id} isn't one of ${s.id}'s steps, so its running order can't join it; they are ${steps.join(', ') || 'none yet'}.`,
     'cas.operation.refused.not_a_step_of', { step: named(id), script: titleOf(world, s) })
+  // Ending a line the step hasn't got (an exit misnamed, or one already ending) would change nothing yet say it ended.
+  const leaving = (s.flow ?? []).filter((f: Json) => f.from === step).map((f: Json) => f.exit as string)
+  if (to === undefined && !leaving.includes(exit)) throw new Refused(`No line leaves ${step} by its ${exit} exit, so there is none to end; its lines leave by ${leaving.join(', ') || 'none'}.`,
+    'cas.operation.refused.no_line', { step: named(step), exit })
   draft.edit(s.id, next => { next.flow = [...(next.flow ?? []).filter((f: Json) => !(f.from === step && f.exit === exit)), ...to === undefined ? [] : [{ from: step, exit, to }]] })
   const most = effectBound(draft, s.id)
   if (most > (opOf(draft.get(s.id)).max_effects ?? 0)) draft.edit(s.id, next => { next.logic = { op: { ...opOf(next), max_effects: most } } })
