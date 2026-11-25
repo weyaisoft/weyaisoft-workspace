@@ -111,6 +111,9 @@ export function logOf(messages: Message[]): LogRow[] {
 
 export interface PromptArgs {
   agent: string; memory?: string; message?: string; results?: string; model: string; effort: string; max_tokens: number
+  // The profile of the person whose page runs the chat, said in the system prompt so the agent can name them where a
+  // capsule asks who may approve or use something, such as a secret's users (FAIL-0159).
+  person?: string
 }
 // The tool_result blocks a turn that goes on after tools carries (agent.continued's results), each answering a tool_use.
 function resultsOf(text: unknown): Block[] {
@@ -148,7 +151,9 @@ export async function prompt(store: Store, args: PromptArgs) {
     throw new Refused('There is nothing for the agent to answer: the conversation doesn\'t end with the person\'s words or its tools\' results.')
   }
   const toolset = toolsOf(image, name)
-  const system = skillsOf(image, name)
+  const person = typeof args.person === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(args.person) ? args.person : undefined
+  const system = [skillsOf(image, name), person && `The person typing to you in the chat is ${person}, by profile: name ${person} where a capsule asks `
+    + "who may approve or use something, such as a secret's users."].filter(Boolean).join('\n\n')
   const body = {
     model: args.model, max_tokens: args.max_tokens, output_config: { effort: args.effort },
     // No cache_control: the owner's proxy places the prompt cache's breakpoints itself, at its own lifetime, and answers

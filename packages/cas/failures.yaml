@@ -1266,3 +1266,11 @@ failures:
     status: closed
     fix: 'PR 1091: the chat skill says the chat shows its words as they are, so it writes no markdown'
     test: {file: app/convex/agent-package.test.ts, name: 'the ${world} world takes packages/agent in: the Agent drawn in ${app} for its chat, its skills and its ${OPERATIONS.length} tools'}
+  - id: FAIL-0159
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0007 live run on Windows: asked for a button that calls the store with a secret in a header, the in-world agent made the secret with add_secret, which needs the profiles of the people who may approve its use; nothing told it who was typing, so it guessed owner, and pressing the button opened a call dialog that said "You aren''t one of the people who may use Test key, so this call can only be denied."'
+    concerns: {code: scripts/agent-tool/harness.ts}
+    status: closed
+    fix: 'PR 1092: the page passes its profile to the agent''s turn, and the system prompt says who is typing, by profile, to name where a capsule asks who may approve or use something'
+    test: {file: app/convex/agent-harness.test.ts, name: 'the agent is told the profile of the person typing, so it can name them in a secret''s users (FAIL-0159)'}
