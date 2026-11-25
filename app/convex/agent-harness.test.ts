@@ -318,3 +318,26 @@ test("REQ-0015: the agent's tools change its branch, not the shared world, until
   expect((await readImage(store)).image.capsules[table]?.declaration?.type?.id).toBe('table')
   expect(await onBranch.branch()).toBeUndefined()
 })
+
+test('the agent is told each turn whether its branch is open or its work is already shared (FAIL-0161)', async () => {
+  const { store, handler } = await world([
+    { content: [toolUse('tu1', 'create', { type: 'table', parent: 'blank.app', name: 'Reading log', intent: 'List the books read.',
+      description: 'A table of the books read.' })], stop_reason: 'tool_use' },
+  ])
+  const onBranch = branchStore(store, { kind: 'agent', id: 'claude' })
+  const system = (on: Store) => prompt(on, { agent: 'agent.claude', memory: '', message: 'what did you build?', model: 'claude-opus-5-5',
+    effort: 'high', max_tokens: 16000 }).then(p => JSON.parse(p.body).system as string)
+  const shared = /no open branch now: the world you read is the shared world/, onIt = /Your branch is open/
+  expect(await system(onBranch)).toMatch(shared)
+  const one = await turn(onBranch, handler, said(await open(store), 'build me a reading log'))
+  await runTools(onBranch, { runtime }, 'agent.claude', one.answers.find(a => a.action === 'agent_reply')!.conversation)
+  const branch = await onBranch.branch()
+  expect(await system(onBranch)).toMatch(onIt)
+  expect(await system(onBranch)).not.toMatch(shared)
+  // Once a person promotes it, the next turn is told its work is shared, not still on its branch.
+  await store.mutation('promote_branch', { branch, profile: 'owner', changes: 1 })
+  expect(await system(onBranch)).toMatch(shared)
+  // A store with no branch in front of it (the MCP server without CAS_AGENT_BRANCH) says neither.
+  const plain = await system(store)
+  expect(plain).not.toMatch(shared); expect(plain).not.toMatch(onIt)
+})

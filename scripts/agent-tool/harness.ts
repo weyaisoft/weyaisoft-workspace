@@ -21,6 +21,7 @@
 // No Node code here, so app/convex/agent-harness.test.ts runs it against a real store module, as the app does.
 import { callTool, readImage, skillsOf, toolsOf, type HarnessOptions, type Image } from './capsules.ts'
 import { Refused, type Json, type Store } from './tools.ts'
+import type { BranchStore } from './branch.ts'
 
 const LOCALE = 'en-GB'
 export const TURN_EFFECTS = ['agent_prompt', 'agent_reply'] as const
@@ -125,6 +126,18 @@ function resultsOf(text: unknown): Block[] {
   }
   return blocks
 }
+// Where the agent's changes are now, asked each turn, since a person may promote or discard its branch between turns: the
+// skills say its changes go on a branch, but not whether one is open, so after a promote it said its work was still on
+// it (FAIL-0161). Only a store in front of a branch (branch.ts) has one.
+async function branchNow(store: Store): Promise<string | undefined> {
+  const branch = (store as Partial<BranchStore>).branch
+  if (typeof branch !== 'function') return undefined
+  return await branch.call(store) === undefined
+    ? 'You have no open branch now: the world you read is the shared world, so anything you built that is in it was promoted '
+      + 'and is shared already; anything you built that is missing was discarded.'
+    : 'Your branch is open: the world you read includes its changes, which the shared world doesn\'t have until the person '
+      + 'promotes the branch from History.'
+}
 /** agent_prompt: the turn's request body, the conversation with the person's new words or the tools' results, and the chat. */
 export async function prompt(store: Store, args: PromptArgs) {
   const { image } = await readImage(store)
@@ -153,7 +166,7 @@ export async function prompt(store: Store, args: PromptArgs) {
   const toolset = toolsOf(image, name)
   const person = typeof args.person === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(args.person) ? args.person : undefined
   const system = [skillsOf(image, name), person && `The person typing to you in the chat is ${person}, by profile: name ${person} where a capsule asks `
-    + "who may approve or use something, such as a secret's users."].filter(Boolean).join('\n\n')
+    + "who may approve or use something, such as a secret's users.", await branchNow(store)].filter(Boolean).join('\n\n')
   const body = {
     model: args.model, max_tokens: args.max_tokens, output_config: { effort: args.effort },
     // No cache_control: the owner's proxy places the prompt cache's breakpoints itself, at its own lifetime, and answers
