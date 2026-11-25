@@ -27,7 +27,7 @@
  "agent-order-to-text.json": {
   "code": "L_WIRE_TYPE",
   "path": ".capsules[0].wires[2]",
-  "message": "wire stray.order -> stray.order.do joins different value types or units"
+  "message": "wire stray.order -> stray.order.do joins different value types or units: stray.order gives {\"kind\":\"text\",\"max_bytes\":160,\"format\":\"plain\"}, stray.order.do takes {\"kind\":\"ref\",\"to\":\"capsule\"}"
  },
  "agent-tool-action-not-effect.json": {
   "code": "R_UNKNOWN_NAME",
@@ -42,7 +42,7 @@
  "agent-tool-result-type.json": {
   "code": "L_WIRE_TYPE",
   "path": ".capsules[4].wires[9]",
-  "message": "wire typed.create.result -> typed.create.end joins different value types or units"
+  "message": "wire typed.create.result -> typed.create.end joins different value types or units: typed.create.result gives {\"kind\":\"ref\",\"to\":\"capsule\"}, typed.create.end takes {\"kind\":\"text\",\"max_bytes\":128,\"format\":\"plain\"}"
  },
  "app-reach-const.json": {
   "code": "R_APP_REACH",
@@ -932,7 +932,7 @@
  "data-interval-unit-wire.json": {
   "code": "L_WIRE_TYPE",
   "path": "examples/valid/data-value-types.json.capsules[0].wires[6]",
-  "message": "wire datatypes.p.interval -> datatypes.p.interval_cache joins different value types or units"
+  "message": "wire datatypes.p.interval -> datatypes.p.interval_cache joins different value types or units: datatypes.p.interval gives {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"unit\":\"percent\",\"min\":\"-100\",\"max\":\"100\"},\"with_best\":true}, datatypes.p.interval_cache takes {\"with_best\":true,\"of\":{\"max\":\"100\",\"min\":\"-100\",\"unit\":\"ratio\",\"kind\":\"decimal\"},\"kind\":\"interval\"}"
  },
  "data-list-duplicate.json": {
   "code": "T_VALUE",
@@ -967,7 +967,7 @@
  "data-optional-wire.json": {
   "code": "L_WIRE_TYPE",
   "path": "examples/valid/data-value-types.json.capsules[0].wires[1]",
-  "message": "wire datatypes.p.optional_present -> datatypes.p.optional_present_cache joins different value types or units"
+  "message": "wire datatypes.p.optional_present -> datatypes.p.optional_present_cache joins different value types or units: datatypes.p.optional_present gives {\"kind\":\"optional\",\"of\":{\"kind\":\"list\",\"item\":{\"kind\":\"object\",\"fields\":{\"label\":{\"kind\":\"text\",\"max_bytes\":32,\"format\":\"plain\"},\"active\":{\"kind\":\"bool\"}},\"required\":[\"active\"]},\"max_items\":3}}, datatypes.p.optional_present_cache takes {\"of\":{\"kind\":\"bool\"},\"kind\":\"optional\"}"
  },
  "data-record-extra.json": {
   "code": "T_VALUE",
@@ -1027,7 +1027,7 @@
  "data-union-wire.json": {
   "code": "L_WIRE_TYPE",
   "path": "examples/valid/data-value-types.json.capsules[0].wires[2]",
-  "message": "wire datatypes.p.union -> datatypes.p.union_cache joins different value types or units"
+  "message": "wire datatypes.p.union -> datatypes.p.union_cache joins different value types or units: datatypes.p.union gives {\"kind\":\"union\",\"cases\":{\"ready\":{\"kind\":\"object\",\"fields\":{\"at\":{\"kind\":\"date\"},\"value\":{\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"unit\":\"percent\",\"min\":\"-100\",\"max\":\"100\"},\"with_best\":true}},\"required\":[\"at\",\"value\"]},\"none\":{\"kind\":\"optional\",\"of\":{\"kind\":\"bool\"}}}}, datatypes.p.union_cache takes {\"cases\":{\"none\":{\"of\":{\"kind\":\"bool\"},\"kind\":\"optional\"},\"ready\":{\"required\":[\"at\",\"value\"],\"fields\":{\"value\":{\"with_best\":true,\"of\":{\"max\":\"100\",\"min\":\"-100\",\"unit\":\"percent\",\"kind\":\"decimal\"},\"kind\":\"interval\"},\"at\":{\"kind\":\"zone\"}},\"kind\":\"object\"}},\"kind\":\"union\"}"
  },
  "data-zone-shape.json": {
   "code": "T_VALUE",
@@ -2737,7 +2737,7 @@
  "spatial-speed-as-position.json": {
   "code": "L_WIRE_TYPE",
   "path": ".capsules[0].wires[0]",
-  "message": "wire spatialbad.p.vector -> spatialbad.p.vector_cache joins different value types or units"
+  "message": "wire spatialbad.p.vector -> spatialbad.p.vector_cache joins different value types or units: spatialbad.p.vector gives {\"kind\":\"object\",\"fields\":{\"x\":{\"kind\":\"decimal\",\"unit\":\"px_per_ms\"},\"y\":{\"kind\":\"decimal\",\"unit\":\"px_per_ms\"}},\"required\":[\"x\",\"y\"]}, spatialbad.p.vector_cache takes {\"kind\":\"object\",\"fields\":{\"x\":{\"kind\":\"decimal\",\"unit\":\"px\"},\"y\":{\"kind\":\"decimal\",\"unit\":\"px\"}},\"required\":[\"x\",\"y\"]}"
  },
  "state-all-writes-self-trigger.json": {
   "code": "L_RETRIGGER",
@@ -3332,7 +3332,7 @@
  "wire-unit-mismatch.json": {
   "code": "L_WIRE_TYPE",
   "path": ".capsules[0].wires[0]",
-  "message": "wire unit.age -> unit.gate joins different value types or units"
+  "message": "wire unit.age -> unit.gate joins different value types or units: unit.age gives {\"kind\":\"decimal\",\"unit\":\"ms\"}, unit.gate takes {\"kind\":\"decimal\",\"unit\":\"percent\"}"
  },
  "limit-on-group.json": {
   "code": "A_LIMIT_PLACE",
