@@ -87,7 +87,8 @@ Each would come to the owner as its own read-back before running (cost, tools, w
 - Data: Evo_Auth's own two-paragraph description as the proposal; its recorded requirements and architecture ids
   (REQ/ARC, already in its repo) as the answer key, fixed before running. Reading Evo_Auth only.
 - Variants: Opus 5.5 alone; GPT-6.2 Sol alone; council of Opus 5.5, GPT-6.2 Sol and DeepSeek V4.1 through T3's
-  delegation, merged by one of them.
+  delegation (only if D2 allows that route; otherwise the two-family council, labelled so), merged by one of them.
+  Effort set explicitly (tstack issue #5: Sol defaults to low).
 - Measured: share of key items found, items with no basis, boundary items found, cost and time.
 - Passes if the council finds clearly more with no more unsupported items; inconclusive otherwise, with the smallest
   next observation named.
@@ -135,10 +136,24 @@ and S4 give them objects to attach to.
 
 ## 4.6 PStack and tstack
 
-Their contents, overlap with Sieve and adoption options are in `02-references.md`. How they fit the plan, in short:
-the council skill is the ready-made candidate for S5 and for E3/E4's council variant; PStack's practices (measured
-baselines, one change at a time, real-use verification) overlap with Sieve's done and evidence checks and are the
-candidate for S6's evaluator method. Whether to install either is decision D6.
+Their contents, overlap with Sieve and adoption options are in `02-references.md`. What it changes in the plan:
+
+- **Neither is adopted as it is.** Both are instructions with nothing enforcing them, and both clash with Sieve in
+  places (PStack: never ask a person, no extra gates, routine force-with-lease, panels over three agents, a user-wide
+  rules file; tstack: full-send/full-stop override project rules, the council refuses to run on fewer than three
+  providers and has no round limit). Sieve supplies the enforcement they lack.
+- **Their methods become the method of this plan.** Every experiment E1–E6 follows hillclimb's discipline (baseline,
+  frozen harness proven to tell cases apart, one change, a stop rule with a minimum of attempts); E4 follows blinded
+  eval (grade from transcripts, a judge from another family); every evaluator in S6 must be shown failing on a broken
+  variant against a passing baseline (PStack's formal-verification skill, roundup's mutants) and on a real past mistake
+  (`correct`) before use.
+- **The second-family review starts with sol-loop's shape, not the council's:** one GPT Sol reviewer, a round budget,
+  "timeout is not approval", the owner decides deadlocks. It fits two providers and the three-agent limit, and the
+  `review` role Sieve already configures. Its known faults (Sol at low effort, no deadline) are fixed in our version.
+- **The council (E3, S5)** runs as three families only if D2 allows DeepSeek through T3's Abliteration route; otherwise
+  as two families (Opus, GPT Sol), labelled as such.
+- **Bend's ideas carried into S3:** laws in a file the owner holds that agents may only strengthen through independent
+  review; specification helpers frozen with the laws; every verdict says what it covers.
 
 ## 4.7 Open decisions for the owner
 
@@ -146,14 +161,18 @@ Only the ones that are the owner's to make; each comes with the analysis above.
 
 - **D1. Where the laws work is built:** its own repo as an extension, which is also the fresh-project test (leaning),
   or inside Sieve's shipped extensions.
-- **D2. Model diversity and cost:** keep the council to the three families T3 reaches today (Claude, OpenAI, DeepSeek),
-  or switch on more providers in T3 (Grok, Muse, Antigravity are configured but off); and whether council runs are
+- **D2. Model diversity and cost:** the hard rule says model calls go only through the cliproxy. T3 reaches a third
+  family (DeepSeek V4.1 Flash) only through its "Abliteration" provider via DeepInfra, which may not go through the
+  cliproxy. Choices: allow that route for council runs; or keep to Claude and OpenAI (two families, labelled so); or
+  switch on more providers in T3 (Grok, Muse, Antigravity are configured but off). And whether council runs are
   acceptable at their measured cost.
 - **D3. Application domains and the ten buckets:** keep domains and laws in their own store linked to buckets by ids
   (leaning, so the buckets stay session memory), or add a bucket.
 - **D4. Evo_Auth as the test project:** reading its docs as E3's answer key now; later, laws enforced inside it (S7)
   would need its lead's agreement.
 - **D5. Serving other agents (V40):** CLI only for now, or an MCP interface like Synapse_HUD's bridge.
-- **D6. PStack and tstack:** install either in the fresh project to try on real work (an experiment with its own
-  read-back), adopt parts as skills under Sieve's per-repo choice, or learn from them only.
+- **D6. PStack and tstack:** neither fits as it is (§4.6). Choices: take their methods in as skills under Sieve's
+  per-repo choice, rewritten to keep Sieve's rules (leaning: hillclimb, blinded eval, `correct`, the formal-verification
+  skill, sol-loop); install PStack as a plugin in the fresh project to try on real work, accepting its user-wide rules
+  file and its clashes (an experiment with its own read-back); or learn from them only.
 - **D7. The bucket definitions:** their files still say "a draft the owner has not yet approved"; confirm or reopen.
