@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   addCommitment,
+  settleCommitment,
   answer,
   baseline,
   changesScope,
@@ -103,6 +104,7 @@ const USAGE = [
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
+  "  sieve commitment done <id> --by <#PR or commit>   settle an open commitment as completed, once that pull request is merged or that commit is on the main branch (checked in git; refused otherwise)",
   "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment); first, old records' pulls and plain merges are marked, and changes a commit carried though they are pulls or were made in another checkout are taken off it; then each decision with no work on record takes its turn's changes, from its session's transcript; last, lines that came in from another checkout before origins were carried across take back that checkout's origin for them",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
@@ -789,7 +791,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   const portAt = args.indexOf("--port");
   const itemAt = args.indexOf("--item");
   const item = itemAt >= 0 ? (args[itemAt + 1] ?? "") : undefined;
-  const words = args.filter((a, i) => !a.startsWith("--") && !["--project", "--remote", "--port", "--item", "--why", "--who"].includes(args[i - 1] ?? ""));
+  const words = args.filter((a, i) => !a.startsWith("--") && !["--project", "--remote", "--port", "--item", "--why", "--who", "--by"].includes(args[i - 1] ?? ""));
   const [command, prefix = ""] = words;
   if (command === "app") return app(project, env, portAt >= 0 ? (args[portAt + 1] ?? "") : undefined, print);
   if (command === "setup") {
@@ -842,6 +844,18 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   }
   if (command === "commitment") {
     const text = words.slice(2).join(" ").trim();
+    if (words[1] === "done") {
+      const byAt = args.indexOf("--by");
+      const by = byAt >= 0 ? (args[byAt + 1] ?? "") : "";
+      if (!text || !by) return (print(USAGE), 2);
+      const got = settleCommitment(stateRoot(project, config.settings.state_dir, env), homeProject(project), text, by);
+      if (!got.ok) {
+        print(`sieve commitment: ${text} not settled: ${got.why}.`);
+        return 1;
+      }
+      print(`sieve commitment: settled ${text} as completed, by ${got.evidence}.`);
+      return 0;
+    }
     if (words[1] !== "add" || !text) return (print(USAGE), 2);
     const id = addCommitment(stateRoot(project, config.settings.state_dir, env), text);
     print(`sieve commitment: filed ${id} as an open commitment (Commitments & Tasks): ${text}`);

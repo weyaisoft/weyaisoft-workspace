@@ -94,6 +94,8 @@ describe("work the agent said it would do in this session, still outstanding", (
     const first = sentBack(await stop("Merged #509."));
     expect(first).toContain("Check the line-history warning [c-11111111]");
     expect(first).not.toMatch(/c-22222222|c-33333333|c-44444444/);
+    // Saying it's done settles nothing: the message names the command that settles it with evidence (2026-11-25).
+    expect(first).toContain("sieve commitment done <id> --by <#PR or commit>");
     expect(sentBack(await stop("Merged #509, and checked."))).toBe("");
   });
 

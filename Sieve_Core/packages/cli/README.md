@@ -23,6 +23,9 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   not in the repository is left out); `--clean` removes what nothing needs any more.
 - `sieve commitment add <what>`: file an open commitment (a fault found along the way, say) and print its id, which a
   commit can name.
+- `sieve commitment done <id> --by <#PR or commit>`: settle an open commitment as completed, once that pull request is
+  merged or that commit is on the main branch (checked in git; refused otherwise). For work finished under another id,
+  or before the commitment was filed: a merged commit naming the commitment's own id settles it without this.
 - `sieve tie-old`: tie the untied changes of commits recorded before commits tied anything to what each commit's
   message names (an item of the read-back open when it was made, or a commitment); what no message names stays untied.
   It also takes old silent ties to a read-back's only item off changes no commit carried (pulls and the like). First

@@ -45,7 +45,7 @@ What it does, at Claude Code's hook moments:
   turn that says work is done while the records of the agent's own work aren't clean is sent back once
   (`done_means_checked`); and where a repository names its fault tests (`known_faults.paths`), a turn claiming the
   whole system works or every fault is fixed is sent back while any is still marked as a known failure
-  (`known_faults`). `sieve check --records` shows the report; `sieve commitment add` files a fault found along the way.
+  (`known_faults`). `sieve check --records` shows the report; `sieve commitment add` files a fault found along the way, and `sieve commitment done <id> --by <#PR or commit>` settles one whose work is merged.
 - **Skills:** which skills a repository allows (`sieve skills on|off <name>`), a suggestion when one fits the owner's
   message, and a record of what was used. A rule can require a skill for certain work: when a commit, pull request
   or publish includes changes the skill covers, and at the end of a turn that made them. Every such check starts off
