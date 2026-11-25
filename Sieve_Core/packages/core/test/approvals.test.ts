@@ -217,9 +217,11 @@ describe("the hold is on changes only", () => {
   });
 
   it("holds test runs again once one since the read-back began changed files", async () => {
-    expect(await denied("npm test")).toBe(false);
-    appendFileSync(join(folder(), "changes.jsonl"), `${JSON.stringify({ id: "t1", at: T(1), tool: "Bash", input: "npm test", files: [{ path: "snap/a.snap" }] })}\n`);
-    const out = JSON.stringify(await pre("npm test"));
+    // A scoped run: a bare `npm test` is stopped by scoped_tests since 2026-11-25, whatever the hold says.
+    const run = "npx vitest run test/a.test.ts";
+    expect(await denied(run)).toBe(false);
+    appendFileSync(join(folder(), "changes.jsonl"), `${JSON.stringify({ id: "t1", at: T(1), tool: "Bash", input: run, files: [{ path: "snap/a.snap" }] })}\n`);
+    const out = JSON.stringify(await pre(run));
     expect(out).toContain("deny");
     expect(out).toContain("snap/a.snap");
   });

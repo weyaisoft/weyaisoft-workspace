@@ -116,6 +116,6 @@ new design, tested here, and its record says where it came from. Faults it found
 - No force-push, no history rewrite.
 - No writes outside this repository except scratch and temp.
 - Tests run fail-fast; test first for every fix. Run only the tests that cover the change; never the full suite
-  unless the owner asks for it (owner, 2026-11-25).
+  unless the owner asks for it (owner, 2026-11-25; Sieve's `scoped_tests` rule stops it).
 - At most three sub-agents or delegates at once; long runs are the delegate's own tracked task, never detached.
 - Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

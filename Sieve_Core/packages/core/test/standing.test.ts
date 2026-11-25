@@ -82,7 +82,8 @@ describe("a replaced decision's value written again", () => {
     seed({ decisions: [item("d-old", "Serve on port 8080", "superseded"), item("d-new", "Serve on port 9000", "current")] });
     expect(denied(await pre("Write", { file_path: join(project, "notes.txt"), content: "Line 8080 of the log had the error.\n" }))).toBe(false);
     expect(denied(await pre("Edit", { file_path: join(project, "settings.py"), old_string: "PORT = 8080", new_string: "PORT = 9000" }))).toBe(false);
-    expect(denied(await pre("Bash", { command: "npm test" }))).toBe(false);
+    // a scoped run (a bare `npm test` is stopped by scoped_tests since 2026-11-25)
+    expect(denied(await pre("Bash", { command: "npx vitest run test/a.test.ts" }))).toBe(false);
   });
 });
 

@@ -107,7 +107,8 @@ describe("no file edits through shell commands", () => {
   }
   const allowed = [
     "git status",
-    "npm test 2>&1 | tail -5",
+    // a scoped run: a bare `npm test` is stopped by scoped_tests since 2026-11-25, not by this rule
+    "npx vitest run test/a.test.ts 2>&1 | tail -5",
     "node scratch/add-checks.cjs",
     "sed -n 1,20p src/x.ts",
     "node -e \"console.log(require('fs').readFileSync('a.json','utf8'))\"",
@@ -180,6 +181,7 @@ describe("rule checks are configured in rules.json", () => {
       "merge_when_clean",
       "done_means_checked",
       "no_stop_on_promise",
+      "scoped_tests",
       "known_faults",
       "skill_for_pptx",
       "docs_current",

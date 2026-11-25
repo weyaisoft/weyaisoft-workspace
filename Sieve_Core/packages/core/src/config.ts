@@ -104,6 +104,11 @@ export interface RuleCheck {
   unless_changed?: string;
   /** Also remind at the end of a turn whose changes the check covers (needs `changed`). */
   at_stop?: boolean;
+  /**
+   * The owner asked for it, by a pattern's name: the check doesn't apply in a turn whose owner message (the owner's own
+   * words) matches it (scoped_tests: the whole suite when the owner asks for a full run; owner, 2026-11-25).
+   */
+  unless_asked?: string;
   action: "stop" | "warn";
 }
 

@@ -65,6 +65,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   files: before a command, what its git repo's branch changed from the default branch, committed or not, following
   the command's own `cd` or `git -C`; at the end of a turn, the files the turn's tools changed); `unless_changed`
   names changed files that satisfy it; and `at_stop` also reminds at the end of a turn (`src/parts/stopcheck.ts`).
+  `unless_asked` (2026-11-25) names a pattern for the owner's message: a turn whose owner message (their own words)
+  matches it sets the check aside for that turn (kept as `asked.json` in the session's folder, names only); the core
+  rule `scoped_tests` uses it, so the whole test suite runs only when the owner asks for a full run.
   Skills Sieve ships are in `config/skills/` and `sieve install` copies them into the repo's `.claude/skills` (a copy
   without Sieve's mark is the owner's and is left alone; a skill the repo doesn't allow isn't copied). Every skill
   check starts off in a new repo except `docs_current`, the documents check with the `keep-docs-current` skill, which
