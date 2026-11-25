@@ -1,0 +1,14 @@
+{
+  "name": "sieve-core",
+  "version": "0.2.0",
+  "license": "UNLICENSED",
+  "description": "Keeps the right things in an agent's context and enforces the owner's rules, through Claude Code hooks.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bin": { "sieve-hook": "launch.js" },
+  "files": ["dist", "config", "extensions", "launch.js"],
+  "dependencies": { "typescript": "5.6.3" },
+  "engines": { "node": ">=22" }
+}

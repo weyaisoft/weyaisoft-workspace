@@ -1,0 +1,130 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --background # sieve-core",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core",
+            "async": true
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --background # sieve-core",
+            "async": true
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --foreground # sieve-core"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" # sieve-core",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -3,16 +3,16 @@
 
 This project is the `Evo_Auth/` folder of the private monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace). Push, pull requests, merges and pulls are plain `git` and `gh`; `AGENTS.md` gives the steps. The shared clone stays on `main`, and every branch is worked in its own worktree.
 
-EVO_AUTH is a self-hosted sign-in system for web apps. It signs users in with GitHub, keeps them signed in with three first-party cookies, and issues short-lived signed tokens that your backend (Convex is the supported one) accepts as proof of who the user is. It is three packages: `@evo-auth/core` (no runtime dependency, plus the `evo-auth` command), `@evo-auth/convex` (a Convex component and server API) and `@evo-auth/react` (provider, hooks and components). It is MIT licensed, and nothing is published to npm.
+EVO_AUTH is a self-hosted sign-in system for web apps. It signs users in with GitHub, keeps them signed in with three first-party cookies, and issues short-lived signed tokens that your backend (Convex is the supported one) accepts as proof of who the user is. It is three packages: `@evo-auth/core` (no runtime dependency, plus the `evo-auth` command), `@evo-auth/convex` (a Convex component and server API) and `@evo-auth/react` (provider, hooks and components). It is MIT licensed and published on npm.
 
 ## Quick start
 
 For an app that uses Convex and a React server such as TanStack Start. You need Node `^22.18.0 || >=23.6.0` (the `engines` range of `@evo-auth/core`), a git repository for your project, and a GitHub account. Each command runs in your project's folder. Each step links to the page that explains it.
 
-1. **Install the three tarballs.** Nothing is on npm. Release tarballs are `evo-auth-core-0.1.0.tgz`, `evo-auth-convex-0.1.0.tgz` and `evo-auth-react-0.1.0.tgz`, made by `pnpm pack` in each package. Put them in a folder and install them by path. To install by URL, the owner of the project must have published the tarballs at that address, for example under their git remote. Join the URL prefix (ending in `/`) and each file name: `npm install <URL prefix>evo-auth-core-0.1.0.tgz <URL prefix>evo-auth-convex-0.1.0.tgz <URL prefix>evo-auth-react-0.1.0.tgz`. You cannot run `evo-auth init` before this install, because the command comes from the core package. Once installed, `evo-auth init --from <URL prefix>` prints the same command.
+1. **Install the three packages from npm.** You cannot run `evo-auth init` before this install, because the command comes from the core package. Once installed, `evo-auth init` prints the same command.
 
    ```
-   npm install ./evo-auth-core-0.1.0.tgz ./evo-auth-convex-0.1.0.tgz ./evo-auth-react-0.1.0.tgz
+   npm install @evo-auth/core@0.1.1 @evo-auth/convex@0.1.1 @evo-auth/react@0.1.1
    ```
 
    Your project also needs the peer packages it uses: `convex` and `react`.

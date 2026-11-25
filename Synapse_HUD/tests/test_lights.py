@@ -66,6 +66,17 @@ class FakeKeptIcue(FakeRoute):
         self.told.append(("leave",))
 
 
+class FakeOpenRgb(FakeRoute):
+    """The OpenRGB route, which can rescan: back (when set) is what its detection finds again."""
+
+    back = None
+
+    def rescan(self):
+        self.told.append(("rescan",))
+        if self.back is not None:
+            self.devices = self.back
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="hud-lights-"))
@@ -275,6 +286,93 @@ class WorkerTests(Base):
         self.step()
         self.assertEqual([r["available"] for r in self.values()["lighting_devices"]], [True, False])
         self.assertEqual(self.lights.status[GPU], ("stopped", "Disconnected"))
+
+    def rescan_route(self):
+        """WorkerTests with an OpenRGB route that can rescan, its GPU listed once and then missed."""
+        gpu = list(self.rgb.devices)
+        self.rgb = FakeOpenRgb("openrgb", gpu)
+        L.set_values(self.store, {"lighting_follow": True})
+        self.step(3)
+        self.rgb.devices = []
+        return gpu
+
+    def rescans(self):
+        return self.rgb.told.count(("rescan",))
+
+    def test_a_device_openrgb_missed_is_found_by_a_rescan_and_painted_again(self):
+        """The 22 November 2026 start: OpenRGB's detection missed the board and the GPU, and nothing asked again."""
+        gpu = self.rescan_route()
+        timing = self.values()["lighting_timing"]
+        self.assertEqual((timing["rescan_s"], timing["rescans"]), (20, 3))
+        painted = len(self.rgb.paints())
+        self.now[0] += timing["find_s"]
+        self.rgb.back = gpu
+        self.step()  # Missed, so it asks for a rescan...
+        self.assertEqual(self.rescans(), 1)
+        self.now[0] += timing["soon_s"]
+        self.step()  # ...and lists again soon: the GPU is back and painted anew.
+        self.assertTrue(self.values()["lighting_devices"][1]["available"])
+        self.assertEqual(len(self.rgb.paints()), painted + 1)
+        self.assertEqual(self.lights.status[GPU][0], "running")
+        self.now[0] += timing["find_s"]
+        self.step()
+        self.assertEqual(self.rescans(), 1)  # Nothing missing: no more.
+
+    def test_rescans_stop_at_their_limit_and_wait_rescan_s_between(self):
+        self.rescan_route()
+        timing = self.values()["lighting_timing"]
+        self.now[0] += timing["find_s"]  # 1030: past rescan_s since it opened at 1000.
+        self.step()
+        self.now[0] += timing["soon_s"]  # 1032: listed soon, still missing, but rescan_s has not passed.
+        self.step()
+        self.assertEqual(self.rescans(), 1)
+        self.now[0] = 1030 + timing["rescan_s"]  # Listed soon again: rescan_s after the first.
+        self.step()
+        self.assertEqual(self.rescans(), 2)
+        for _ in range(6):
+            self.now[0] += timing["find_s"]
+            self.step()
+        self.assertEqual(self.rescans(), 3)
+
+    def test_no_rescan_for_a_device_owner_has_off_or_when_set_to_zero(self):
+        self.rescan_route()
+        rows = self.values()["lighting_devices"]
+        L._set_settings(self.store, LIST, {"lighting_devices": [rows[0], {**rows[1], "on": False}]})
+        self.now[0] += self.values()["lighting_timing"]["find_s"]
+        self.step()
+        self.assertEqual(self.rescans(), 0)
+        L._set_settings(self.store, LIST, {"lighting_devices": rows,
+                                           "lighting_timing": {**SHIPPED["lighting_timing"], "rescans": 0}})
+        self.now[0] += self.values()["lighting_timing"]["find_s"]
+        self.step()
+        self.assertEqual(self.rescans(), 0)
+
+    def test_after_a_rescan_the_devices_still_listed_wait_for_the_next_listing_to_be_painted(self):
+        """A rescan empties OpenRGB's list and makes each device anew, so the devices it still listed are not painted
+        through their old objects in the step that asked; the next listing paints them, Direct mode set again."""
+        board = {"id": "openrgb-000000000003", "name": "ProArt Z790", "zone": "case", "fixed": None}
+        self.rgb.devices = [*self.rgb.devices, dict(board)]
+        found = self.rescan_route()
+        self.rgb.devices = [dict(board)]  # The GPU is missed; the board is still listed.
+        timing = self.values()["lighting_timing"]
+        self.now[0] += timing["find_s"]
+        self.rgb.back = found
+        self.step()
+        told = self.rgb.told
+        self.assertEqual(told[-1], ("rescan",))  # Nothing painted after it in that step.
+        self.now[0] += timing["soon_s"]
+        self.step()
+        self.assertEqual(sorted(t[1] for t in told[told.index(("rescan",)) + 1:] if t[0] == "paint"),
+                         [GPU, board["id"]])
+        self.assertEqual(self.lights.status[board["id"]][0], "running")
+
+    def test_openrgbs_rescan_sends_packet_140(self):
+        sent = []
+        route = drivers.OpenRgb("OpenRGB.exe", [], self.tmp, 6744, 30, {}, "case", {}, lambda: {})
+        route.client = SimpleNamespace(comms=SimpleNamespace(send_header=lambda *a: sent.append(a)))
+        route.ready = {GPU}
+        route.rescan()
+        self.assertEqual((sent, route.ready), ([(0, 140, 0)], set()))
 
     def test_a_stop_leaves_icue_with_the_keeper_and_ends_openrgb(self):
         L.set_values(self.store, {"lighting_follow": True})

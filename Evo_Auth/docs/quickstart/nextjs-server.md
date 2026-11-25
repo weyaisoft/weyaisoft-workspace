@@ -10,7 +10,7 @@ This page takes you from an empty folder to a Next.js app where you sign up with
 
 The commands below are for a Unix shell (macOS, Linux, or WSL). Run each block as a whole. Steps 7 and 8 each need their own terminal, so keep this one for the rest.
 
-Step 2 installs from the npm registry, so it works once Evo Auth has been published there.
+Step 2 installs from the npm registry.
 
 ## The steps
 
@@ -27,7 +27,7 @@ test -d .git || git init
 ### 2. Install the packages
 
 ```
-pnpm add @evo-auth/core@0.1.0 @evo-auth/react@0.1.0 @evo-auth/server@0.1.0 @evo-auth/nextjs@0.1.0
+pnpm add @evo-auth/core@0.1.1 @evo-auth/react@0.1.1 @evo-auth/server@0.1.1 @evo-auth/nextjs@0.1.1
 ```
 
 ### 3. Run init

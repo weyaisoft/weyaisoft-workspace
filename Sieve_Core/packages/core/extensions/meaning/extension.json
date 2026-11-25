@@ -1,0 +1,18 @@
+{
+  "name": "meaning",
+  "what": "Search by meaning, SemAtlas's method on Sieve's ids: the batch model describes each unit of code in plain words (in the background), and word search (BM25) over those descriptions, the code, the buckets, the changes and the commits gives ranked guesses: `sieve find`, before an edit the bucket items that may be related where no exact link exists, and the earlier items a newly filed one may be the same as. Every result is a pointer marked as a guess, never an answer or a recorded link.",
+  "main": "../../dist/extensions/meaning/index.js",
+  "source": "../../src/extensions/meaning/index.ts",
+  "parts": {
+    "PreToolUse": ["meaning.before_edit"]
+  },
+  "background": {
+    "SessionStart": ["meaning.describe"],
+    "Stop": ["meaning.describe"]
+  },
+  "metrics": "meaning.counts",
+  "commands": {
+    "find": "meaning.find"
+  },
+  "answers": ["meaning.search", "reading.filed"]
+}

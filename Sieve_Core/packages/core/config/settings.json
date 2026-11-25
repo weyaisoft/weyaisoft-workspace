@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "state_dir": ".sieve/state",
+  "record": {
+    "enabled": true
+  },
+  "changes": {
+    "enabled": true
+  },
+  "atlas": {
+    "enabled": true
+  },
+  "records": {
+    "what": "The records rules (rules.json: reason_per_commit, merge_when_clean, done_means_checked). check_reason: at each commit the judge role checks that the reason the commit names fits its changes, and stops the commit when it doesn't (judge-reason.md; measured 2026-11-23 on this repo's real commits: 51 of 51 right over three runs, every wrong reason caught, no right one stopped). When no model answers, the commit goes through with a warning.",
+    "check_reason": true
+  },
+  "claims": {
+    "what": "The claim reader (claims.ts), which the done check (done_means_checked) and the evidence extension ask whether the agent's reply claims tests pass, a build is clean, or work is done. judge: the judge role reads it wherever a model is set up (owner, 2026-11-23, the fix plan's item 3); the patterns (rules.json claims.*) only when no model answers or none is set up, which every report built on them says. false: the patterns always.",
+    "judge": true
+  },
+  "known_faults": {
+    "what": "The known-faults gate (owner, 2026-11-23, the fix plan's read-back item 4; rule known_faults). paths: the folders or files of tests (relative to the project folder) whose known-failure marks count: a test call at the start of a line written it.fails(, test.fails(, or a local alias of either (const fails = ... it.fails, then fails(); not one in a comment, a string or prose. sieve check prints how many remain and names each; at the end of a turn, a reply claiming the whole system works or that all its faults are fixed (the claim reader's kind whole) is sent back once while any remain. Empty, the default: off.",
+    "paths": []
+  },
+  "reading": {
+    "what": "The reading pass at Stop (reading.ts; the reference's S59: a reader's answers vary across runs, 8 of 39 cases gave different item sets, and nothing reported it). runs: how many times the batch model reads each piece, in parallel. An item every reading files (the same bucket, from overlapping words of the same message) is filed as before. 1 switches the second reading off. tiebreak (owner, 2026-11-24, r-a655753a): when the readings disagree (an item only some file, an item given different statuses, a status change only some make, or made differently), one more reading is asked about just the disputed items, and what more than half of all the readings agree on decides: filed, or left out, or the change made or not; with two readings, two of three. What is still split is filed marked unsure: shown so in the app, and left out of the brief. No disagreement, no extra call. false: disputed items are filed marked unsure without the extra reading. Every disagreement and tie-break is logged in the reading log (reading.jsonl) and counted by sieve check. Measured cost: see docs/design/buckets.md, the reading pass.",
+    "runs": 2,
+    "tiebreak": true
+  },
+  "readback": {
+    "enabled": true,
+    "impact": true,
+    "judge": true
+  },
+  "skills": {
+    "enabled": true,
+    "mode": "all_except",
+    "list": [],
+    "suggest": true
+  },
+  "extensions": {}
+}

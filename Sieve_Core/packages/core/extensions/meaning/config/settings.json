@@ -1,0 +1,40 @@
+{
+  "meaning": {
+    "describe": true,
+    "before_edit": true,
+    "before_edit_buckets": ["decisions", "commitments_tasks", "goals_requirements"],
+    "k1": 1.2,
+    "b": 0.75,
+    "test_weight": 0.5,
+    "definition_weight": 0.5,
+    "definition_kinds": ["interface", "type", "enum", "variable", "namespace"],
+    "own_weight": 0.5,
+    "candidates": 15,
+    "fields": true,
+    "related_ratio": 0.6,
+    "show": 10,
+    "stopwords": [
+      "a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "by", "for", "with", "from", "into", "about", "as",
+      "is", "are", "was", "were", "be", "been", "being", "it", "its", "this", "that", "these", "those",
+      "what", "which", "who", "whom", "where", "when", "why", "how", "do", "does", "did", "done", "can", "could",
+      "should", "would", "will", "shall", "may", "might", "must", "there", "here", "we", "us", "our", "you", "your",
+      "my", "me", "any", "some", "than", "then", "so", "if"
+    ],
+    "what": {
+      "describe": "Whether the batch model describes the units of code (in the background, at the start of a session and after each turn). Off, search still reads names, code, buckets, changes and commits.",
+      "before_edit": "Whether, before an edit of code SemAtlas has no recorded link for, the bucket items that may be related are offered as a guess.",
+      "before_edit_buckets": "The buckets whose items may be offered before an edit: the decisions, tasks and goals that could govern the code.",
+      "k1": "BM25's term saturation: how much a second or third use of a question's word in a document still adds. 1.2 is the usual value (Robertson and Zaragoza).",
+      "b": "BM25's length normalisation: how much a long document is marked down against the average length. 0.75 is the usual value.",
+      "test_weight": "What test code's score is multiplied by, so it ranks below working code with the same words: the reference's C10 named a test as where the work lives.",
+      "definition_weight": "What a definition's score is multiplied by (a unit of one of definition_kinds: a type, an interface, a constant), so it ranks below the function that does the work with the same words. Measured on this repo, 2026-11-23: short definitions ranked first because their few words all matched. 0.5, as test_weight; not tuned to the questions.",
+      "definition_kinds": "The kinds of unit that only define (no work of their own): what definition_weight applies to.",
+      "own_weight": "What the score of the search's own code (the pattern meaning.own_code: this extension's source and the script that scores it) is multiplied by, so it ranks below other code with the same words: searching code for questions is what it is about, so it holds the words every question about code shares. Found 2026-11-23 (p-dbf4bc64). 0.5, as test_weight; not tuned to the questions.",
+      "related_ratio": "How close counts as possibly related. For a newly filed item: an earlier item must score at least this share of what the new item scores for its own words. Before an edit: the unit's words must score at least this share of what the item scores for its own words.",
+      "candidates": "How many units of code come first in the results, best word match first, before the changes, decisions and commits; `sieve find` prints them for the agent to pick the one that does the work. Measured 2026-11-23, code units only: the right unit was among the first 15 for 21 of 24 questions (tools/meaning-questions.json) and 30 of 30 fresh ones (tools/meaning-heldout.json), and an agent reading those lists picked it first every time it was there.",
+      "fields": "Whether a unit's name, path and description are scored apart from its code, each against its own average length (BM25F), so a long function's code doesn't dilute what its description says. Measured 2026-11-23: a 114-line function ranked 17th for a question its description answers; scored apart, it came into the first 15, with nothing lost on the second question set.",
+      "show": "How many of the changes, decisions and commits `sieve find` prints after the code (a display default only: --all prints every result).",
+      "stopwords": "Words too common to tell documents apart, left out of questions and documents alike."
+    }
+  }
+}

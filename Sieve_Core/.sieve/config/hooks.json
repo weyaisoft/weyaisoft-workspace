@@ -1,0 +1,4 @@
+{
+  "what": "This repository's layer: the hook command finds Sieve_Core/ whether a session starts in it or one folder above it (T3 worktrees), and names it as the project (SIEVE_PROJECT), so this layer and the state in Sieve_Core/.sieve/ are used either way. It runs the core's launcher, which runs the last sealed, complete build, never a build in progress (packages/core/launch.js).",
+  "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\""
+}

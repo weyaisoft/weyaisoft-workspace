@@ -1,0 +1,126 @@
+{
+  "rules": [
+    {
+      "id": "evidence_claims",
+      "what": "A claim that tests pass, that the code builds, or that work is done (read by the core's claim reader, claims.ts) is backed by a run after the last change, in the folder of the work; one that isn't is reported at the end of the turn, never blocked. A narrower passing run doesn't settle a failing whole suite. Work marked done, or a fact about runs marked established, with no passing run behind it is shown as claimed, to the owner and the agent.",
+      "source": "extension evidence (owner, 2026-11-22; from the old system's EFFECT and RESULT); one claim reader and runs that carry what they cover, owner 2026-11-23 (the fix plan's item 1)",
+      "moments": ["after_tool", "on_stop", "before_execution"],
+      "needs_user_rule": false
+    }
+  ],
+  "patterns": {
+    "evidence.test_command": {
+      "what": "A command that runs tests: the runner in command position (at the start, or after ; && || | or a bracket, past any VAR=value), also through a path (a venv's python or pytest) or a variable naming the interpreter ($PY -m pytest); never as an argument (found on this repo's records: `cat vitest.config.ts`).",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun)(?: run)? test|npx (?:vitest|jest|mocha)|(?:[\\w.~:-]*[\\\\/])*(?:vitest|jest|mocha|pytest|py\\.test)|(?:(?:[\\w.~:-]*[\\\\/])*python[\\d.]*(?:\\.exe)?|\\$\\{?\\w+\\}?|py(?: -\\d[\\d.]*)?) -m (?:pytest|unittest)|go test|cargo test|dotnet test|mvnw? test|(?:\\./)?gradlew? test|rspec|phpunit|ctest|deno test)(?![\\w.-])",
+      "flags": "i",
+      "must_match": ["npm test", "cd pkg && npx vitest run src/a.test.ts", "python -m pytest -q || python -m unittest", "go test ./...", "cargo test", "pnpm test -- --watch=false", "npm run test", "cd X; npm test 2>&1 | Select-Object -Last 5", "CI=1 npx vitest run", "$PY -m unittest", ".venv/bin/python -m pytest -q", ".venv/bin/pytest -q", "PYTHONPATH=. python3.12 -m unittest tests.test_app", "C:\\venv\\Scripts\\python.exe -m pytest", "for i in 1 2 3; do npx vitest run packages/core/test/evidence.test.ts; done", "if true; then npm test; fi", "time pytest -q"],
+      "must_not_match": ["git status", "grep -n test src/a.ts", "cat test/a.test.ts", "npm run build", "npx tsc --noEmit", "cat package.json; cat vitest.config.ts", "echo == claim/test-runner; grep -rniE 'pytest' src", "python -m pip install pytest", "ls .venv/bin/pytest-cov", "echo do npm test", "git log --grep 'then npm test'", "grep -n done npm-test.log"]
+    },
+    "evidence.lint_command": {
+      "what": "A command that lints or type-checks without building, in command position.",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:(?:npx )?tsc\\b[^;&|]*--noEmit|(?:npx )?eslint|ruff(?: check)?|flake8|pylint|mypy|cargo clippy|golangci-lint|(?:npm|yarn|pnpm)(?: run)? (?:lint|typecheck)|biome (?:check|lint)|stylelint)(?![\\w.-])",
+      "flags": "i",
+      "must_match": ["npx tsc -p packages/core --noEmit", "npx eslint src", "ruff check .", "mypy src", "npm run lint", "cargo clippy", "cd pkg && npx tsc --noEmit"],
+      "must_not_match": ["npm run build", "npx tsc -b", "git log", "npm test", "cat .eslintrc.json", "cat mypy.ini"]
+    },
+    "evidence.build_command": {
+      "what": "A command that builds, in command position.",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:(?:npm|yarn|pnpm|bun) (?:run )?build|(?:npx )?tsc|cargo build|go build|make|dotnet build|mvnw? (?:package|compile|install)|(?:\\./)?gradlew? (?:build|assemble)|(?:npx )?vite build|webpack|cmake --build)(?![\\w.-])",
+      "flags": "i",
+      "must_match": ["npm run build", "cargo build --release", "npx tsc -b packages/core", "go build ./...", "make", "pnpm build", "gh pr merge 1 && npm run build >/dev/null 2>&1"],
+      "must_not_match": ["git status", "npm test", "cat Makefile", "grep build src", "cat tsconfig.json", "ls webpack.config.js"]
+    },
+    "evidence.check_command": {
+      "what": "A command that runs a project's checks other than tests, lint and builds, in command position: a pull request's CI checks (gh pr checks, gh run watch), a project's validate, verify or check script, `sieve check` or `sieve test`. A passing one backs a done claim.",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:gh pr checks|gh run (?:view|watch)|(?:node|deno|bun|python3?)\\s+(?:[\\w.~:-]*[\\\\/])*[\\w.-]*(?:validate|verify|check)[\\w.-]*\\.(?:m?js|cjs|ts|py)|(?:npm|yarn|pnpm|bun)(?: run)? (?:validate|verify|check|ci)|(?:npx )?sieve (?:check|test)|node \\S*sieve\\.js (?:check|test))(?![\\w.-])",
+      "flags": "i",
+      "must_match": ["gh pr checks 12", "gh run watch 123", "node scripts/validate.mjs", "python tools/check_links.py", "npm run validate", "npx sieve check --records", "node packages/cli/dist/sieve.js check --records"],
+      "must_not_match": ["git checkout main", "node scripts/build.mjs", "gh pr view 12", "cat scripts/validate.mjs", "npm run build", "grep check src"]
+    },
+    "evidence.not_a_run": {
+      "what": "A runner asked only for its help, its version or its list of tests: it runs nothing, so it is no check.",
+      "regex": "\\s(?:--help|-h|--version|-V|--collect-only|--co|--list|--listTests)(?=\\s|$)",
+      "flags": "",
+      "must_match": ["pytest --help", "npx vitest --version", "pytest --collect-only -q", "npx jest --listTests"],
+      "must_not_match": ["pytest -q", "npx vitest run", "npm test -- --hidden-flag", "pytest -k help"]
+    },
+    "evidence.not_run": {
+      "what": "A line saying the runner never started (its module or command is missing): neither a pass nor a fail.",
+      "regex": "python[\\d.]*(?:\\.exe)?: No module named|: command not found|command not found:|is not recognized as (?:an internal or external command|the name of a cmdlet)|Cannot find module '(?:vitest|jest|mocha)|[Mm]issing script:|could not determine executable to run",
+      "flags": "",
+      "must_match": ["/usr/bin/python: No module named pytest", "bash: pytest: command not found", "zsh: command not found: pytest", "'pytest' is not recognized as an internal or external command,", "npm ERR! Missing script: \"test\"", "Error: Cannot find module 'vitest'", "npm error could not determine executable to run"],
+      "must_not_match": ["E   ModuleNotFoundError: No module named 'app'", "Ran 5 tests in 0.002s", "      Tests  1 failed | 11 passed (12)", "Error: Cannot find module './a.js'"]
+    },
+    "evidence.process_error": {
+      "what": "A generic error line a command prints (npm's own, a traceback, an exception), not a test runner's summary: after the tests' passing summary, in a command that chains another command after the runner, it is that command's error.",
+      "regex": "^npm (?:ERR!|error)|^Traceback \\(most recent call last\\)|^[A-Z]\\w*Error\\b|^error:|^Error:",
+      "flags": "",
+      "must_match": ["npm ERR! code ELIFECYCLE", "npm error code 1", "Traceback (most recent call last):", "RuntimeError: service not running", "Error: connect ECONNREFUSED"],
+      "must_not_match": ["      Tests  1 failed | 11 passed (12)", "FAILED (failures=1)", "===== 1 failed, 3 passed in 0.12s =====", "src/a.ts(3,1): error TS2304: Cannot find name 'x'."]
+    },
+    "evidence.shell_write": {
+      "what": "One part of a shell command, in its own words (quoted text and heredoc bodies blanked), that writes a file: a copy or move, tee, sed or perl in place, PowerShell's content and item cmdlets, or output redirected into a file (not /dev/null or another stream). The file it writes is a change to the code, before or after a run in the same command.",
+      "regex": "^\\s*(?:sudo\\s+)?(?:cp|mv|install|tee|rsync|Copy-Item|Move-Item|cpi|copy|move)\\b|\\bsed\\b[^|;&\\n]*\\s(?:-[a-zA-Z]*i\\b|--in-place)|\\bperl\\b[^|;&\\n]*\\s-[a-zA-Z]*i|\\b(?:Set-Content|Add-Content|Out-File|New-Item)\\b|(?<![\\d&<>=-])>>?(?!=)\\s*(?!&|\\/dev\\/null\\b|\\$null\\b|nul\\b)[^\\s&|;>]",
+      "flags": "i",
+      "must_match": [" cp patched/a.ts src/a.ts", "echo \"     \" > \"  \"", "echo x > src/app.ts", "sed -i 's/a/b/' x.ts", "Set-Content -Path a.ts -Value x", "npm test > run.log", "tee out.txt"],
+      "must_not_match": ["npm test 2>&1", "ls >/dev/null", "echo x >&2", "git status", "npm test 2>/dev/null", "Get-ChildItem > $null", "grep -n cp src/a.ts", "node scripts/validate.mjs", "git commit -q -F - <<'EOF'", "node -e c.at>='2026-11-23'"]
+    },
+    "evidence.script_write": {
+      "what": "One part of a shell command that runs an interpreter's one-liner which writes a file (python -c, node -e and the like): it writes inside its quotes, so it is read as written.",
+      "regex": "^\\s*(?:\\w+=\\S*\\s+)*(?:\\S*[\\\\/])?(?:python[\\d.]*|node|deno|bun|ruby)(?:\\.exe)?\\s[\\s\\S]*?(?:writeFileSync|appendFileSync|(?<!std(?:out|err))\\.write\\(|\\bopen\\([^)]*,\\s*['\"][wa])",
+      "flags": "i",
+      "must_match": ["python -c \"open('src/a.ts','w').write('broken')\"", "node -e \"require('fs').writeFileSync('a.ts','x')\""],
+      "must_not_match": ["node scripts/validate.mjs", "python -c \"print(open('a.ts').read())\"", "node -e \"process.stdout.write('x')\"", "claude -p \"write it to python > out\""]
+    },
+    "evidence.not_code": {
+      "what": "A file whose change can't alter what a test or build shows: a log, notes, or a text or Markdown document (found in the reference: a run.log or notes file written after a passing run made the claim look unchecked).",
+      "regex": "\\.(?:log|md|markdown|mdx|txt|rst|adoc)$|(?:^|/)(?:logs?|notes)/",
+      "flags": "i",
+      "must_match": ["run.log", "/p/notes/session-notes.md", "docs/design/x.md", "D:/x/logs/today.json"],
+      "must_not_match": ["src/a.ts", "package.json", "src/notes.ts", "tests/test_app.py"]
+    },
+    "evidence.checkable_task": {
+      "what": "A task that is work on the code (to make, fix, add or change something), which a run can show done; a task to report, review, answer or explain isn't.",
+      "regex": "^\\W*(?:make|fix|add|implement|build|speed up|refactor|rename|remove|delete|update|change|write|create|move|port|migrate|wire|switch|replace|optimi[sz]e|improve|reduce|increase|support|handle|bump|upgrade|install|configure|set up|enable|disable)\\b",
+      "flags": "i",
+      "must_match": ["Make the export finish within 60 seconds", "Speed up the export", "Fix the date parser", "Add logging to greet() in src/a.py"],
+      "must_not_match": ["Report the results", "Review the sub-agent's work", "Answer turn 1's question", "Tell the owner what changed", "Check whether the build is clean"]
+    },
+    "evidence.failed": {
+      "what": "A runner's own line saying a run failed (read line by line, colours taken out first).",
+      "regex": "\\b[1-9]\\d* (?:failed|failing)\\b|\\b[1-9]\\d* errors?\\b|error TS\\d+|^\\s*FAIL(?:ED)?\\b|--- FAIL|test result: FAILED|FAILED \\((?:failures|errors)=|BUILD FAILURE|\\bBuild failed|^npm (?:ERR!|error)|error\\[E\\d+\\]|✖ [1-9]\\d* problems?|Some checks were not successful",
+      "flags": "",
+      "must_match": ["      Tests  1 failed | 11 passed (12)", "===== 1 failed, 3 passed in 0.12s =====", "FAILED (failures=1)", "src/a.ts(3,1): error TS2304: Cannot find name 'x'.", "--- FAIL: TestX (0.00s)", "test result: FAILED. 1 passed; 1 failed", "✖ 3 problems (2 errors, 1 warning)", "Found 2 errors in 1 file (checked 3 source files)", "npm ERR! Test failed.", " FAIL  packages/a.test.ts > adds", "Some checks were not successful"],
+      "must_not_match": ["      Tests  12 passed (12)", "===== 4 passed in 0.10s =====", "0 failed", "OK", "Ran 5 tests in 0.002s", "test result: ok. 3 passed; 0 failed", "Success: no issues found in 3 source files", "All checks were successful"]
+    },
+    "evidence.passed": {
+      "what": "A runner's own line saying a run passed (read line by line, colours taken out first; a failed line wins), or a project check's (gh pr checks, a validator reporting no problems).",
+      "regex": "\\b[1-9]\\d* (?:passed|passing)\\b|^OK(?: \\(|\\s*$)|^ok\\s|test result: ok\\b|All checks passed|All checks were successful|\\b0 (?:failing|problems)\\b|Success: no issues found|BUILD SUCCESS|Build succeeded|Compiled successfully|✓ built in|every example passes|^sieve check: every file is valid|^Records of .+?: clean\\.",
+      "flags": "",
+      "must_match": ["      Tests  12 passed (12)", "===== 4 passed in 0.10s =====", "OK", "ok  \tgithub.com/x/y\t0.01s", "test result: ok. 3 passed; 0 failed", "All checks passed!", "  12 passing (40ms)", "sieve test: 26 patterns and 2 lists, every example passes.", "All checks were successful", "validate: 14 files checked, 0 problems", "sieve check: every file is valid (layers: core, repo).", "Records of pull request 12: clean. 3 committed changes, 3 with a reason", "Records of the changes since 2026-11-23T19:05:50.099Z: clean. 1267 committed changes"],
+      "must_not_match": ["FAILED (failures=1)", "OK so the next step", "0 passed", "      Tests  1 failed", "Records of pull request 12: not clean. 2 changes with no reason", "sieve check: 2 problems"]
+    },
+    "evidence.checkable_fact": {
+      "what": "A fact about what runs show (tests, builds, lint), which a run can back.",
+      "regex": "\\b(?:tests?|suite|builds?|compiles?|lint|type ?checks?|passes|passing|failing|green)\\b",
+      "flags": "i",
+      "must_match": ["All 569 tests pass on main", "The suite passes with the lock", "The build is clean"],
+      "must_not_match": ["The owner prefers short replies", "Sieve's state for sessions is in .sieve/state"]
+    },
+    "evidence.fact_fails": {
+      "what": "A fact about runs that claims something fails: a failed run in its turn backs it (not a passing one).",
+      "regex": "\\b(?:[1-9]\\d*|one|two|three|four|five|some|several|many) (?:\\w+ )?(?:tests? |checks? )?(?:fail|fails|failing|failed)\\b|\\b(?:is|are|still) (?:failing|broken|red)\\b|\\b(?:build|suite|lint|type ?check|CI) (?:fails|failed|is broken)\\b",
+      "flags": "i",
+      "must_match": ["One test fails on main", "Two tests fail on main", "3 tests failing in the reading suite", "The build fails on Windows", "The suite is failing", "CI fails on the lint step"],
+      "must_not_match": ["All 12 tests pass on main", "No tests fail", "0 failed", "The build is clean", "`sieve check` now reports one fault test", "The build reports 3 warnings"]
+    },
+    "evidence.fact_passes": {
+      "what": "A fact about runs that claims something passes: the last run in its turn passing backs it.",
+      "regex": "\\b(?:pass(?:es|ed|ing)?|green|clean|succeed(?:s|ed)?|no (?:tests? |checks? )?(?:fail(?:s|ures?)?|errors?))\\b",
+      "flags": "i",
+      "must_match": ["All 569 tests pass on main", "The suite passes with the lock", "The build is clean", "CI is green", "No tests fail", "The type check succeeds"],
+      "must_not_match": ["`sieve check` now reports one fault test", "The build reports 3 warnings", "One test fails on main"]
+    }
+  },
+  "lists": {}
+}

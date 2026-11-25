@@ -1,0 +1,13 @@
+{
+  "name": "guards",
+  "what": "Stops, before a tool call, what the hard rules forbid: a force-push, a history rewrite, a write outside the repository (temp, scratch and Claude Code's memory allowed), more than three sub-agents or delegates at once, and a detached run. The owner's yes to a read-back naming a stopped call lets that one call through. Tells the on-stop check which sub-agents are still running, with their briefs.",
+  "main": "../../dist/extensions/guards/index.js",
+  "source": "../../src/extensions/guards/index.ts",
+  "parts": {
+    "PreToolUse": ["guards.check"],
+    "PostToolUse": ["guards.track"],
+    "PostToolUseFailure": ["guards.track"]
+  },
+  "metrics": "guards.counts",
+  "answers": ["stopcheck.delegated"]
+}

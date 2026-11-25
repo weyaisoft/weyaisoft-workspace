@@ -1,7 +1,8 @@
 {
   "name": "@evo-auth/react-router",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React Router framework-mode integration for @evo-auth/core and @evo-auth/react.",
+  "homepage": "https://weyaisoft.github.io/evo-auth-docs",
   "license": "MIT",
   "keywords": [
     "auth",

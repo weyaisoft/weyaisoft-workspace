@@ -35,6 +35,7 @@ JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOB_EXTENDED_LIMITS = 0x2000, 9
 PROCESS_SET_QUOTA, PROCESS_TERMINATE = 0x0100, 0x0001
 NAME_MOST = 24
 CLIENT_NAME = "synapse-hud"
+RESCAN = 140  # OpenRGB SDK NET_PACKET_ID_REQUEST_RESCAN_DEVICES (NetworkProtocol.h).
 KEPT_CALLBACKS = []  # cuesdk session callbacks, never freed (Icue.close): one per iCUE session, a few bytes each.
 
 
@@ -317,6 +318,12 @@ class OpenRgb:
             self.ready.add(key)
         r, g, b = zones[self.zone(d)]
         d.set_color(RGBColor(r, g, b), fast=True)
+
+    def rescan(self):
+        """Ask OpenRGB to detect its devices again (SDK packet 140, which openrgb-python 0.3.8 has no call for); the
+        next find lists what it found. Every device is put in Direct mode again when next painted."""
+        self.client.comms.send_header(0, RESCAN, 0)
+        self.ready = set()
 
     def let_go(self, key):
         self.ready.discard(key)  # OpenRGB keeps the last colour; Direct mode is set again when next painted.

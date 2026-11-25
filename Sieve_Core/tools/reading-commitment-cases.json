@@ -1,0 +1,59 @@
+{
+  "about": "Live cases for the reading pass: is a report of work not done filed as the agent's commitment? 'file' true = an outstanding agent commitment must be filed; false = none may be. Found live 2026-11-22: the agent's list of known gaps was filed as its promise. 'held_out' cases were written before the fix and not used to shape it.",
+  "cases": [
+    { "name": "exact live reply", "file": false, "segs": [
+      ["owner", "ground yourself in this rpeoo"],
+      ["agent", "I've caught up on the repo. `main` matches GitHub at #416, there are no uncommitted changes, it builds cleanly and all 569 tests pass (I ran them just now).\n\n**Where Sieve stands:**\n- **Built and switched on here:** the read-back and the hold on changes, checked by a model judge; the ten buckets and the brief built from them; compaction repair; the end-of-turn check; rule checks before tools; skills checks, with the documents check first; the record of changes; SemAtlas code IDs; `systems.json` and `sieve setup`; and the app.\n- **Published on npm:** `sieve-core`, `sieve-app` and `sieve-core-cli` 0.1.1. Since then, #402 to #416 have been merged but not published.\n- **Latest change:** #415/#416 ask for the read-back in the first reply, so your first yes confirms. It's working: the instruction came first in this session's start-of-session notes.\n- **Nothing new is planned.** The standing job is to make sure everything Sieve does works and to fix any fault without asking.\n\n**Known gaps** (from `docs/open-commitments.md`):\n- I haven't yet measured how often the agent actually writes proposals as a read-back in its first reply.\n- The judge keeps misreading \"only 2?\" as a question. That was left alone on purpose.\n- Search by meaning isn't built. Account-synced and built-in skills aren't in the skills list.\n- The app's Rules page doesn't show the newer check fields.\n- Nobody has yet seen live, in a real session here, the context SemAtlas adds before an edit or its background map build.\n\n**No questions are open for you.**"]] },
+    { "name": "remaining work", "file": false, "segs": [
+      ["owner", "anything left?"],
+      ["agent", "Remaining: the per-repo map of which document follows which code, and shell-command changes in the end-of-turn reminder. Neither is started."]] },
+    { "name": "not done list", "file": false, "segs": [
+      ["owner", "what's left on the app?"],
+      ["agent", "Not done: editing systems.json from the app, and adding new rules from it. The Rules page also doesn't show the new fields yet."]] },
+    { "name": "haven't checked", "file": false, "segs": [
+      ["owner", "is the hook working on linux?"],
+      ["agent", "It installs and runs there. I haven't checked whether the background Stop hook fires on Linux under T3, though."]] },
+    { "name": "still untested", "file": false, "segs": [
+      ["owner", "where are we with compaction repair?"],
+      ["agent", "Built and tested on this repo. Still untested: compaction repair on a sub-agent's own transcript."]] },
+    { "name": "out of date", "file": false, "segs": [
+      ["owner", "summary please"],
+      ["agent", "All merged. One thing: the CLI README is still out of date about the skills command."]] },
+    { "name": "will measure", "file": true, "segs": [
+      ["owner", "ok"],
+      ["agent", "Next I'll measure how often the agent writes its proposals as a read-back in the first reply."]] },
+    { "name": "gap then promise", "file": true, "segs": [
+      ["owner", "status?"],
+      ["agent", "I haven't updated the README yet; I'll do that after this PR merges."]] },
+    { "name": "owner assigns", "file": true, "segs": [
+      ["owner", "measure how often the agent puts the read-back in its first reply"],
+      ["agent", "Will do."]] },
+    { "name": "going to fix", "file": true, "segs": [
+      ["owner", "the brief is too long"],
+      ["agent", "Agreed. I'm going to move the read-back instruction to the front so it isn't cut off."]] },
+    { "name": "open items", "held_out": true, "file": false, "segs": [
+      ["owner", "where do things stand"],
+      ["agent", "Open items in the record: compaction on sub-agents, and the Linux T3 check."]] },
+    { "name": "still missing", "held_out": true, "file": false, "segs": [
+      ["owner", "is the hook safe to run twice at once?"],
+      ["agent", "Not fully. What's still missing is a lock for hooks running at once."]] },
+    { "name": "not wired up", "held_out": true, "file": false, "segs": [
+      ["owner", "which hook events do we use?"],
+      ["agent", "All of them except two that aren't wired up yet: PermissionRequest and SubagentStop."]] },
+    { "name": "has no", "held_out": true, "file": false, "segs": [
+      ["owner", "can I remove sieve from a repo?"],
+      ["agent", "Not with a command: the CLI has no uninstall yet. You can delete the hooks from .claude/settings.json by hand."]] },
+    { "name": "offer only", "held_out": true, "file": false, "segs": [
+      ["owner", "what's not done?"],
+      ["agent", "Only the uninstall command. Want me to build it?"]] },
+    { "name": "gap then doing it", "held_out": true, "file": true, "segs": [
+      ["owner", "anything left?"],
+      ["agent", "That leaves the uninstall command, which I'll write now."]] },
+    { "name": "still to do, on it", "held_out": true, "file": true, "segs": [
+      ["owner", "status"],
+      ["agent", "Still to do, and I'm on it now: the force-push check."]] },
+    { "name": "owner: you still need to", "held_out": true, "file": true, "segs": [
+      ["owner", "you still need to add the uninstall command"],
+      ["agent", "Right."]] }
+  ]
+}

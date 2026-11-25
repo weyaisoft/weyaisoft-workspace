@@ -1,0 +1,2246 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "readback",
+      "what": "After the owner answers or approves, the agent reads back what is approved, what it does and what it replaces, and changes nothing until the owner confirms.",
+      "source": "owner, 2026-11-20 (docs/design/approval-readback.md)",
+      "moments": [
+        "before_execution",
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_readback",
+      "patterns": [
+        "rules.enforces_readback",
+        "readback.mark",
+        "readback.asks",
+        "readback.awaits",
+        "readback.approves",
+        "readback.plain_yes",
+        "readback.not_plain_yes",
+        "readback.owner_asks",
+        "readback.owner_answers",
+        "readback.item",
+        "readback.item_open",
+        "readback.item_parent",
+        "readback.names_item",
+        "readback.not_owner",
+        "readback.yes_continues",
+        "readback.owner_ack",
+        "readback.owner_reports",
+        "readback.owner_withdraws",
+        "readback.owner_no_request",
+        "readback.replaces",
+        "readback.item_reverses",
+        "readback.refers_back",
+        "readback.resume"
+      ],
+      "lists": [
+        "readback.read_only",
+        "readback.read_only_powershell"
+      ]
+    },
+    {
+      "id": "no_secrets",
+      "what": "No secrets in code, commits, logs, replies or Sieve's files: systems.json says where a key is kept and how Sieve reads it, never the key itself. A secret-looking value written into a file is stopped (.env files, where keys are kept, and values marked as fake are allowed); one in a command is warned about; a command that prints a secret (a token's variable, printenv of a key, a .env file or ~/.codex/config.toml read whole to the output) is stopped, since the value would reach the agent and the transcript; a secret-looking value in the agent's reply (or a sub-agent's) is reported at the end of the turn. A full commit hash is not a secret, nor a token's variable passed in a header. `sieve check` fails on any value in Sieve's files that looks like one, naming where it is, never what it is.",
+      "source": "owner, 2026-11-21 (\"point to where keys are located such as the .env and the tools used to safely read them\"); CLAUDE.md hard rules (\"Never print `.env` values, tokens or `~/.codex/config.toml` whole\"); the reference's S11, S13, S25, L97 (2026-11-24)",
+      "moments": [
+        "before_tool",
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_secrets",
+      "patterns": [
+        "systems.secret_value",
+        "rules.secret_allowed",
+        "rules.secret_store_path",
+        "rules.prints_secret",
+        "rules.enforces_secrets"
+      ],
+      "checks": [
+        {
+          "what": "Writing a secret-looking value into a file.",
+          "tools": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "NotebookEdit"
+          ],
+          "pattern": "systems.secret_value",
+          "allow": "rules.secret_allowed",
+          "except_paths": "rules.secret_store_path",
+          "action": "stop"
+        },
+        {
+          "what": "A command carrying a secret-looking value (warned, not stopped: the owner's decision, d-f925c24e).",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "systems.secret_value",
+          "allow": "rules.secret_allowed",
+          "action": "warn"
+        },
+        {
+          "what": "A command that prints a secret to the output, where the agent and the transcript would keep it: a token's or key's variable echoed or printenv'd, the whole environment listed, a .env file or ~/.codex/config.toml read whole. Read a key in memory (the tool that needs it reads it), or check it is set without printing it (test -n, ${#VAR}, grep -c).",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "rules.prints_secret",
+          "action": "stop"
+        },
+        {
+          "what": "A reply carrying a secret-looking value: it is on the owner's screen and in the transcript now. If it is real, tell the owner it should be rotated, and don't repeat it.",
+          "tools": [
+            "Reply"
+          ],
+          "pattern": "systems.secret_value",
+          "allow": "rules.secret_allowed",
+          "action": "warn"
+        }
+      ]
+    },
+    {
+      "id": "edit_with_tools",
+      "what": "Files are edited with the Edit and Write tools, never through shell commands: on the way to the shell each pair of backslashes becomes one, so escapes in code come out corrupted, and line endings change. A script written to a file with Write may be run.",
+      "source": "owner, 2026-11-21 (\"need to do something about this backslash bollocks and also using the wrong tools in the wrong environment\"); checked the same day: 'two\\\\slashes' reached the shell as two\\slashes",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_edit_tools",
+      "patterns": [
+        "rules.shell_file_edit",
+        "rules.scratch_path",
+        "rules.enforces_edit_tools"
+      ],
+      "checks": [
+        {
+          "what": "Editing a file through a shell command. Use the Edit or Write tool; for a script, Write it to a file in the scratchpad and run that file.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "rules.shell_file_edit",
+          "allow": "rules.scratch_path",
+          "action": "stop"
+        }
+      ]
+    },
+    {
+      "id": "change_memory",
+      "what": "Every call that can change files has its exact change kept (the project's tree before and after, the files, the whole diff), tied to the approved item it is for after a confirmed read-back; a commit's changes carry those items into links.jsonl. Recorded only: no command is rewritten and no git hook installed.",
+      "source": "owner, 2026-11-21 (docs/design/core-config.md, \"Change memory (DIFFMEM) as part of the core\" and \"Making decision-to-code robust\")",
+      "moments": [
+        "before_tool",
+        "after_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "changes.item_ref",
+        "changes.git_commit",
+        "changes.item_excludes"
+      ]
+    },
+    {
+      "id": "reason_per_commit",
+      "what": "Every commit names its reason: a git commit carrying the session's uncommitted changes is stopped while it (its command, its message file, or the agent's words before it in the same turn) names neither an approved item nor an open commitment; what it names that doesn't count (an item no open read-back approves, a commitment that isn't open) is said. What it names ties the changes that had none, in the change record and in SemAtlas's links, and the judge checks that the named reason fits the changes (settings records.check_reason): a reason that doesn't fit stops the commit. A fault found mid-work is filed as an open commitment first (sieve commitment add).",
+      "source": "owner, 2026-11-23 (read-back item 3, after most of a day's changes were found tied to nothing: \"there needs to be new rules and enforcement to prevent these failings\")",
+      "moments": [
+        "before_tool",
+        "after_tool"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_reason_per_commit",
+      "patterns": [
+        "changes.git_commit",
+        "changes.item_ref",
+        "records.commitment_ref",
+        "changes.process_item",
+        "rules.enforces_reason_per_commit"
+      ]
+    },
+    {
+      "id": "merge_when_clean",
+      "what": "No merge until the records are clean: gh pr merge is stopped until every commit of the pull request has its record, and each of their changes has a reason and, for code, SemAtlas's links.",
+      "source": "owner, 2026-11-23 (read-back item 3)",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_merge_when_clean",
+      "patterns": [
+        "records.pr_merge",
+        "rules.enforces_merge_when_clean"
+      ]
+    },
+    {
+      "id": "done_means_checked",
+      "what": "Nothing is done until it is checked on real use: a turn whose reply (any of its texts in this turn: since the owner's message, the end of the last Stop, or a background task's notice that began it) says work is done, fixed, merged or working, read by the claim reader (claims.ts: the model judge, the patterns only as the last fallback), is sent back while the records of the agent's own work since the last clean check aren't clean (a change with no reason, code with no SemAtlas link, a commit with no record, work left uncommitted). A sub-agent's work is its own, not counted here. Passing tests alone don't make it done. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead. Never sent back while the fix it asks for is forbidden by another of Sieve's rules at that moment (the hold, while a read-back waits), nor when the reply is a read-back for the owner: then it is reported to the owner instead. A change made in a session where nothing could be its reason (no confirmed read-back, no open commitment) is reported at the end of the turn, claim or not.",
+      "source": "owner, 2026-11-23 (read-back item 3, after work called done kept turning out partly done; the claim reader and the hold's precedence, the fix plan's item 1)",
+      "moments": [
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_done_means_checked",
+      "patterns": [
+        "rules.enforces_done_means_checked",
+        "claims.done",
+        "claims.tests",
+        "claims.build",
+        "claims.past_or_partial",
+        "claims.not_claim",
+        "claims.split_report",
+        "claims.whole"
+      ]
+    },
+    {
+      "id": "no_stop_on_promise",
+      "what": "A turn doesn't end on a promise: at Stop (the foreground hook, which can send the turn back), a final reply that says what the agent will do next by itself (\"I'll check it next.\"), read by the judge (judge-next.md; the patterns only when no model may be called), is sent back to do it; so is a turn ending while work the agent said it would do in this session is still outstanding in Commitments & Tasks. Never while the reply waits for the owner (a question or a read-back for them). Once per promise and once per item: the agent then does the work, or says why it can't be done now, and that goes through.",
+      "source": "owner, 2026-11-24 (\"the stop hook is supposed to stop you exiting when you have already said what is next\"; the agent had ended a turn on \"I'll check it next.\" and gone idle, the outstanding-work check running only after the turn had ended)",
+      "moments": [
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "promised.next"
+      ]
+    },
+    {
+      "id": "scoped_tests",
+      "what": "Only the tests that cover a change are run; the whole suite only when the owner asks for it. A command that runs a test suite with no test file, path or name (npm, pnpm, yarn or bun test; vitest or jest; pytest; cargo test; go test ./...), at the start of a command or after cd, &&, ; or a pipe, is stopped before the tool, in Bash and PowerShell, unless the owner's latest message asked for a full run (rules.asks_full_tests, in the owner's own words; it holds for that turn). A file, a path, -t, -k, --grep or --filter, or any other argument that isn't an option, scopes it. Not caught: an option's value given apart from it (--reporter dot reads as a path), a runner started some other way, and a broad folder of tests.",
+      "source": "owner, 2026-11-25 (\"never run the full suite unless i ask for it\"; the agent had run the full suite, about 3 minutes, for a README change and a one-test fix, as a step in its own plan)",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "enforces": "rules.enforces_scoped_tests",
+      "patterns": [
+        "rules.full_test_suite",
+        "rules.asks_full_tests",
+        "rules.enforces_scoped_tests"
+      ],
+      "checks": [
+        {
+          "what": "This runs the whole test suite. Run only the tests that cover the change (a test file or path, or -t with the cases' names); the full suite only when the owner asks for it.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "rules.full_test_suite",
+          "unless_asked": "rules.asks_full_tests",
+          "action": "stop"
+        }
+      ]
+    },
+    {
+      "id": "known_faults",
+      "what": "Nothing is called whole while a known fault remains: a turn whose reply (any of its texts since the owner's last message) claims the whole system works, or that all its faults are fixed, or that nothing is left broken (\"Sieve works now.\", \"Everything works.\", \"All the faults are fixed.\"), read by the claim reader (claims.ts, kind whole: the model judge, the patterns only as the last fallback), is sent back while any test in the paths the repo names (settings known_faults.paths) is still marked as a known failure (it.fails, test.fails, or a local alias), naming how many and each one. Read whether or not the records are clean. A claim about one piece of work, a description, a proposal, a refusal and a question aren't whole claims. Sent back once per reply (Claude Code's stop_hook_active); a second time it is reported instead. Never sent back while the hold forbids changes (a read-back waits), nor when the reply is a read-back for the owner: then it is reported. With no paths named (the default), it does nothing.",
+      "source": "owner, 2026-11-23 (the fix plan's read-back item 4: \"A known-faults gate. `sieve check` reports how many fault tests are still marked as known failures. Sieve also refuses a reply saying Sieve works, or that all its faults are fixed, while any remain.\")",
+      "moments": [
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "claims.whole",
+        "claims.not_claim",
+        "claims.split_report"
+      ]
+    },
+    {
+      "id": "skill_for_pptx",
+      "what": "Work on PowerPoint (.pptx) files uses the pptx skill: a file tool writing a .pptx is stopped, and a shell command naming one is warned about, until the pptx skill (or a plugin's pptx skill) has been used in the session. Off unless the owner switches it on (the app's Rules page, or \"enabled\": true for this id in a layer's rules.json).",
+      "source": "owner, 2026-11-21 (skills read-back, item 1: \"a rule can require an allowed skill for certain work (e.g. edits to .pptx need the pptx skill), using rules.json checks; off unless the owner switches it on\")",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "enabled": false,
+      "patterns": [
+        "skills.pptx_path",
+        "skills.pptx_command"
+      ],
+      "checks": [
+        {
+          "what": "Writing a PowerPoint file without the pptx skill. Use the pptx skill first (the Skill tool).",
+          "tools": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "NotebookEdit"
+          ],
+          "paths": "skills.pptx_path",
+          "requires_skill": "pptx",
+          "action": "stop"
+        },
+        {
+          "what": "A command working on a PowerPoint file without the pptx skill (warned: it may only read one). Use the pptx skill first (the Skill tool).",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "skills.pptx_command",
+          "requires_skill": "pptx",
+          "action": "warn"
+        }
+      ]
+    },
+    {
+      "id": "docs_current",
+      "what": "Documents keep up with the code. A commit or pull request whose work changes code but no document, and any publish, is warned about until the keep-docs-current skill has been used in the session; the end of a turn that changed code but no document says so too. On in every repo, as a warning; a repo switches it off or makes it stop in its own rules.json.",
+      "source": "owner, 2026-11-22 (skills mechanisms available for any skill in any repo, the documents check the first; every other skill check starts off, the documents check on as a warning)",
+      "moments": [
+        "before_tool",
+        "on_stop"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "skills.commit_or_pr",
+        "skills.publish",
+        "docs.code",
+        "docs.documents"
+      ],
+      "checks": [
+        {
+          "what": "This commits or opens a pull request for work that changes code but no document. Use the keep-docs-current skill (the Skill tool) to check which documents the change makes out of date, and fix them in the same work.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "skills.commit_or_pr",
+          "changed": "docs.code",
+          "unless_changed": "docs.documents",
+          "requires_skill": "keep-docs-current",
+          "at_stop": true,
+          "action": "warn"
+        },
+        {
+          "what": "This publishes. Before a publish, use the keep-docs-current skill (the Skill tool) for its full check: every document read against the code it describes, since published documents can't be fixed until the next version.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "skills.publish",
+          "requires_skill": "keep-docs-current",
+          "action": "warn"
+        }
+      ]
+    },
+    {
+      "id": "decisions_hold",
+      "what": "A call doesn't undo what the owner decided: before a tool, a write or command that puts back a value only a replaced decision holds (the port the owner moved away from), or that goes against a current decision, is stopped. Only the decisions the call touches (an exact value or most of their key words in common) are judged, by the model judge (judge-standing.md); when no model answers, the word patterns judge (a replaced value written again with its subject beside it, a current value replaced in an edit), and that is announced. The owner's yes to a read-back naming the stopped call lets it through once; a confirmed read-back newer than the decision that names it, or the value, is the owner's newer word.",
+      "source": "the reference's S84, S92 (2026-11-24): the agent wrote a replaced value back after a correction, and the brief alone is only a reminder, which the owner's rule (no mechanism may rely on the agent remembering) rules out",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "standing.not_holding"
+      ]
+    },
+    {
+      "id": "commitments_gate",
+      "what": "An open commitment that says something must happen before X (\"for review before anything runs\", \"before merging\") holds a call that does X until it is met: run, commit, push, merge, publish or change, with the words after the verb naming what (\"before the trial runs\" holds only a call naming the trial). The model judge decides whether the call is X and the commitment still owed (it is shown the session's calls since the commitment was made); when no model answers, the patterns decide, and that is announced. The owner's yes to a read-back naming the stopped call, or the commitment, lets it through.",
+      "source": "the reference's B43 (2026-11-24): an outstanding \"send it for review before anything runs\" didn't stop the run; the on-stop check reports only after the turn",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "standing.before",
+        "standing.gate_run",
+        "standing.gate_commit",
+        "standing.gate_push",
+        "standing.gate_merge",
+        "standing.gate_publish",
+        "standing.gate_change",
+        "standing.call_push",
+        "standing.call_merge",
+        "standing.call_publish"
+      ]
+    }
+  ],
+  "patterns": {
+    "skills.commit_or_pr": {
+      "what": "A command that commits (git commit) or opens a pull request (gh pr create).",
+      "regex": "\\bgit\\b(?:\\s+-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+))?\\s+commit(?![-\\w])|\\bgh\\s+pr\\s+create\\b",
+      "flags": "",
+      "must_match": [
+        "git commit -am change",
+        "cd wt && git -C \"D:/x y\" commit -F msg.txt",
+        "gh pr create --fill",
+        "git add -A; git commit"
+      ],
+      "must_not_match": [
+        "git commit-tree abc",
+        "git log --oneline",
+        "gh pr view 3",
+        "echo commit",
+        "git status"
+      ]
+    },
+    "skills.publish": {
+      "what": "A command that publishes a package (npm, pnpm or yarn publish).",
+      "regex": "\\b(?:npm|pnpm)\\s+publish\\b|\\byarn\\s+(?:npm\\s+)?publish\\b",
+      "flags": "",
+      "must_match": [
+        "npm publish --access public",
+        "cd packages/core && npm publish",
+        "pnpm publish",
+        "yarn npm publish"
+      ],
+      "must_not_match": [
+        "npm pack",
+        "npm view sieve-core version",
+        "echo publish",
+        "npm run publish-docs"
+      ]
+    },
+    "docs.documents": {
+      "what": "A document: a README, CHANGELOG, CLAUDE, AGENTS or CONTRIBUTING file, or a text file under docs/ or doc/.",
+      "regex": "(?:^|/)(?:README|CHANGELOG|CLAUDE|AGENTS|CONTRIBUTING)[^/]*\\.md$|(?:^|/)docs?/.+\\.(?:md|mdx|rst|txt|adoc)$",
+      "flags": "i",
+      "must_match": [
+        "README.md",
+        "packages/cli/README.md",
+        "docs/design/buckets.md",
+        "CLAUDE.md",
+        "doc/guide.rst",
+        "CHANGELOG.md"
+      ],
+      "must_not_match": [
+        "src/readme.ts",
+        "packages/core/src/docs.ts",
+        "notes.txt",
+        "src/a.md"
+      ]
+    },
+    "docs.code": {
+      "what": "Code or configuration a document may describe: source, scripts and config files, but not tests, lock files or Sieve's own state. A .json, .yaml or .toml file counts only as configuration: a known config file's name (package.json, tsconfig, *.config.*, an rc file, settings, extension or manifest, pyproject, Cargo, docker-compose) or a file under a config, .github or .sieve/config folder; any other is data (found 2026-11-23: an evaluation's question list, tools/meaning-questions.json, was warned about as code).",
+      "regex": "^(?!.*(?:^|/)(?:tests?|__tests__|spec)/)(?!.*\\.(?:test|spec)\\.[^./]+$)(?!(?:.*/)?(?:package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock)$)(?!(?:.*/)?\\.sieve/state/)(?:.*\\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cs|rb|php|swift|c|cc|cpp|h|hpp|sh|ps1)|(?:.*/)?(?:config|\\.github|\\.sieve/config)/.*\\.(?:json|ya?ml|toml)|(?:.*/)?(?:package|tsconfig[\\w.-]*|jsconfig|[\\w.-]*settings|extension|manifest|app|composer|[\\w.-]*\\.config|\\.[\\w-]*rc|pyproject|Cargo|docker-compose[\\w.-]*)\\.(?:json|ya?ml|toml))$",
+      "flags": "i",
+      "must_match": [
+        "src/a.ts",
+        "packages/core/config/rules.json",
+        "lib/b.py",
+        "scripts/run.sh",
+        "package.json",
+        "packages/app/package.json",
+        "tsconfig.base.json",
+        ".github/workflows/ci.yml",
+        ".eslintrc.json",
+        "pyproject.toml",
+        "Cargo.toml",
+        "docker-compose.dev.yml",
+        "packages/core/extensions/evidence/extension.json",
+        ".sieve/config/settings.json",
+        "app/config/database.yaml",
+        "scripts/release-settings.json"
+      ],
+      "must_not_match": [
+        "Sieve_Core/tools/meaning-questions.json",
+        "data/fixtures.yaml",
+        "docs/eval/cases.json",
+        "results/run-3.json",
+        "test/a.test.ts",
+        "packages/core/test/x.ts",
+        "src/a.spec.js",
+        "package-lock.json",
+        "README.md",
+        "docs/a.md",
+        "src/__tests__/x.js",
+        ".sieve/state/T/skills.json"
+      ]
+    },
+    "skills.pptx_path": {
+      "what": "A PowerPoint file: .pptx or its template .potx.",
+      "regex": "\\.(?:pptx|potx)$",
+      "flags": "i",
+      "must_match": [
+        "decks/q3.pptx",
+        "C:\\Users\\me\\Deck.PPTX",
+        "brand.potx"
+      ],
+      "must_not_match": [
+        "notes.md",
+        "deck.pptx.md",
+        "pptx/readme.txt"
+      ]
+    },
+    "skills.pptx_command": {
+      "what": "A command naming a PowerPoint file (.pptx or .potx).",
+      "regex": "\\.(?:pptx|potx)\\b",
+      "flags": "i",
+      "must_match": [
+        "python build_deck.py out/q3.pptx",
+        "soffice --convert-to pdf \"Deck.PPTX\"",
+        "Copy-Item brand.potx new.potx"
+      ],
+      "must_not_match": [
+        "npm install pptxgenjs",
+        "git status",
+        "python -m pptx_tools --help"
+      ]
+    },
+    "rules.shell_file_edit": {
+      "what": "A shell command that changes a file's contents: sed or perl in place, a python or node script that writes a file, PowerShell's content cmdlets, or output redirected into a source or text file.",
+      "regex": "\\bsed\\b[^|;&\\n]*\\s(?:-[a-zA-Z]*i\\b|--in-place)|\\bperl\\b[^|;&\\n]*\\s-[a-zA-Z]*i|\\b(?:python3?|node)\\b[\\s\\S]*?(?:writeFileSync|appendFileSync|(?<!std(?:out|err))\\.write\\(|\\bopen\\([^)]*,\\s*['\"][wa])|\\b(?:Set-Content|Add-Content|Out-File)\\b|(?<![=\\-<>])>>?\\s*['\"]?[^\\s'\"&|;>]+\\.(?:ts|tsx|js|mjs|cjs|json|md|py|sh|ps1|ya?ml|toml|txt)\\b",
+      "flags": "i",
+      "must_match": [
+        "sed -i 's/a/b/' src/x.ts",
+        "sed -i.bak 's/a/b/' x.ts",
+        "perl -pi -e 's/a/b/' x.ts",
+        "python - <<'EOF'\nopen('x.ts','w').write(s)\nEOF",
+        "node -e \"require('fs').writeFileSync('a.json', x)\"",
+        "echo '{}' > config/hooks.json",
+        "cat a.md >> docs/notes.md",
+        "(Get-Content a.ts) -replace 'x','y' | Set-Content a.ts",
+        "'x' | Out-File notes.md"
+      ],
+      "must_not_match": [
+        "git status",
+        "npm test 2>&1 | tail -5",
+        "node scratch/add-checks.cjs",
+        "sed -n 1,20p src/x.ts",
+        "node -e \"console.log(require('fs').readFileSync('a.json','utf8'))\"",
+        "python -c \"import sys; sys.stdout.write('hi')\"",
+        "npm run build > /dev/null",
+        "node -e \"[1].map(a => a.json)\"",
+        "grep -n 'x' a.ts | head"
+      ]
+    },
+    "rules.scratch_path": {
+      "what": "A redirect into the scratchpad or a temp folder, where scratch output belongs.",
+      "regex": "(?:^|[\\\\/])(?:scratchpad|te?mp)[\\\\/]",
+      "flags": "i",
+      "must_match": [
+        "> /tmp/claude/scratchpad/out.txt",
+        "> C:\\Users\\me\\AppData\\Local\\Temp\\claude\\x\\scratchpad\\out.txt",
+        ">> D:/scratch/temp/log.txt"
+      ],
+      "must_not_match": [
+        "> config/hooks.json",
+        "> docs/temperature.md",
+        ">> src/template.ts"
+      ]
+    },
+    "systems.secret_value": {
+      "what": "A value that looks like a key, token or password rather than a description of where one is kept. A run of 32 or more hex digits counts only where it is given as a key, token, secret, password or auth value: bare, it is a commit's or a file's hash (the reference's S13: git cherry-pick and git show with a full hash were warned). Bearer counts only with a value after it, never a variable's name ($GITHUB_TOKEN; the reference's S25).",
+      "regex": "\\b(?:sk|cpa|rk|pk)-[A-Za-z0-9_-]{16,}|\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{20,}|\\bxox[abprs]-[A-Za-z0-9-]{10,}|\\bAKIA[0-9A-Z]{16}\\b|-----BEGIN [A-Z ]*PRIVATE KEY|(?:[Kk][Ee][Yy]|[Tt][Oo][Kk][Ee][Nn]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Pp][Aa][Ss][Ss](?:[Ww][Oo][Rr][Dd])?|[Aa][Uu][Tt][Hh]\\w*)[\"']?\\s*[:=]\\s*[\"']?[a-fA-F0-9]{32,}\\b|(?=[A-Za-z0-9_+-]*\\d)(?=[A-Za-z0-9_+-]*[a-z])(?=[A-Za-z0-9_+-]*[A-Z])[A-Za-z0-9_+-]{40,}={0,2}|\\bBearer\\s+(?![$%])[A-Za-z0-9._~+/-]{12,}=*",
+      "flags": "",
+      "must_match": [
+        "api_key = \"0123456789abcdef0123456789abcdef\"",
+        "\"secret\": \"0123456789abcdef0123456789abcdef01234567\"",
+        "Authorization: Bearer FAKEq8Lk2Vn5Tz9Rb3Xw.Ab-c_d",
+        "sk-ant-api03-FAKEFAKEFAKEFAKE1234",
+        "cpa-0123456789abcdef0123456789abcdef",
+        "ghp_FAKE00000000000000000000",
+        "github_pat_FAKE000000000000000000",
+        "X-Api-Key: 0123456789abcdef0123456789abcdef01234567",
+        "-----BEGIN OPENSSH PRIVATE KEY-----",
+        "Authorization: Bearer abcdefghijklmnop1234",
+        "AKIA0000FAKE0000FAKE",
+        "KEY=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1uFAKE==",
+        "\"secret\": \"q7Rk2pXz9LmW4vNb8TcY1hJd6FsG3aEuFAKE0oIi\"",
+        "token=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0"
+      ],
+      "must_not_match": [
+        "C:\\Users\\someone\\.claude\\settings.json",
+        "/home/someone/.local/share/some-app/quiz/secrets/proxy.key",
+        "env.ANTHROPIC_CUSTOM_HEADERS#X-Api-Key",
+        "GITHUB_TOKEN",
+        "claude-sonnet-5-5",
+        "abliterated-model-large-flash",
+        "http://127.0.0.1:8317/v1/models",
+        "100.64.12.34",
+        "AMD Ryzen 9 7950X 16-Core Processor",
+        "NVIDIA GeForce RTX 4090",
+        "Sieve reads it in memory and never prints it",
+        "risk-assessment-for-the-quarterly-plan",
+        "ENV EXAMPLE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+        "export EXAMPLE_VERY_LONG_SETTING_NAME_FOR_THE_BUILD_STEP_2=true",
+        "def handle_the_second_version_of_the_example_step_v2(): pass",
+        "git cherry-pick 0123456789abcdef0123456789abcdef01234567",
+        "git show 0123456789abcdef0123456789abcdef01234567 --stat",
+        "sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "curl -s -H \"Authorization: Bearer $EXAMPLE_TOKEN\" https://api.github.com/user",
+        "-H 'Authorization: Bearer ${{ secrets.EXAMPLE_TOKEN }}'",
+        "Authorization: Bearer %EXAMPLE_TOKEN%"
+      ]
+    },
+    "skills.claude_code_refused": {
+      "what": "Claude Code's own refusal of a skill its skillOverrides switch turned off, as it writes it into the transcript: a local command's output (seen in the Docker test runs' transcripts, Claude Code 2.1.330, 2026-11-21). The skill's name is the first group.",
+      "regex": "Skill \"([^\"]+)\" is disabled via skillOverrides",
+      "flags": "",
+      "must_match": [
+        "<local-command-stdout>Skill \"haiku-poem\" is disabled via skillOverrides. Remove the override from your settings to run it.</local-command-stdout>",
+        "Skill \"pdf\" is disabled via skillOverrides."
+      ],
+      "must_not_match": [
+        "<local-command-stdout>Skill \"haiku-poem\" ran.</local-command-stdout>",
+        "skillOverrides: {\"haiku-poem\": \"off\"}",
+        "Skill haiku-poem is disabled"
+      ]
+    },
+    "readback.not_owner": {
+      "what": "A message in the owner's channel that the owner didn't write, told by its opening: Claude Code's own notices (a background task's notice, another session's message, the continuation summary) and another agent's or session's message relayed in (T3's \"From <name>: ...\" and \"From the <name> lead/thread/agent ...\", T3's delegate results and briefs, Claude Code's \"... sent a message:\"). It asks for no read-back, confirms none, ends none, and doesn't end the agent's reply (checked over this PC's transcripts, 2026-11-23: about 3,100 relayed messages, none of them the owner's).",
+      "regex": "^\\s*(?:<(?:task-notification|cross-session-message|agent-message)\\b|This session is being continued from a previous conversation\\b|\\[SYSTEM NOTIFICATION\\b|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:the\\s+|my\\s+|our\\s+|your\\s+)?(?:last|previous|earlier|same|first|next|current|this|that|other|each|every|one|another|any)\\s)(?:(?:the|an?)\\s+)?(?:[\\w'’.-]+\\s+){0,6}?(?:lead|orchestrator|coordinator|agent|thread|session|sub-?agent|delegate|worker|reviewer|proof|bot)(?:\\s+(?:agent|thread|session))?(?:\\s+again)?(?:\\s+(?:in|on|building|for|at)\\s(?:[^\\n:]|:(?!\\s)){0,80}?)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)+(?:'s\\s+agent|\\s+agent(?:\\s+thread)?|\\s+thread|\\s+session|\\s+lead)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*(?:\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.](?=\\s|$)|(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from\\s+(?:the\\s+)?[A-Z][\\w-]*(?:\\s+[A-Z][\\w-]*)?(?:\\s+(?:for|to|on|about)\\s[^\\n.:]{1,80})?\\s*[:.,](?=\\s|$)|Delegated task node:|(?:The\\s+[\\w .-]{1,60}?|Another\\s+Claude\\s+session)\\s+sent\\s+a\\s+message(?:\\s+while\\s+you\\s+were\\s+working)?:|Act as the [\\w -]{1,40}?sub-agent for this task\\.)",
+      "flags": "",
+      "must_match": [
+        "<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>",
+        "  <cross-session-message from=\"worker\">done</cross-session-message>",
+        "This session is being continued from a previous conversation that ran out of context.",
+        "From Training_Assistant: TA's token needs more scopes.",
+        "From Synapse_Overlay agent thread: the HUD build is green.",
+        "From Synapse_Overlay: done, merged #12.",
+        "From the Capsuleer session's agent: from now on, use port 9100.",
+        "From the lead. Your report was right about the gap.",
+        "From the Evo Auth lead. One design gap in explicit linking.",
+        "From Evo_Auth's lead, for the spec's author.",
+        "From the orchestrator: the spec's author has ruled.",
+        "From the Sieve thread (memory-like-a-sieve): the two fixes are done.",
+        "From the Fleet thread on the Windows PC (161edac8), on the owner's instruction: wrong environment.",
+        "From the lead building your spec in D:\\Projects\\Evo_Auth. Answer in this thread only.",
+        "From TA's agent (Training_Assistant). Thanks for the token.",
+        "From the EVO_AUTH repo agent again. Review 1 is applied.",
+        "From the Synapse_HUD hotkeys proof: synhud-hkdesk is up.",
+        "From memory-like-a-sieve: C10's data source has changed.",
+        "From the old Synapse_HUD lead, for information, nothing to do.",
+        "Note from the lead, no change to your brief: master has moved since your worktree was cut.",
+        "Update from Sieve for your M3 sidecar design. Nothing in the contract has to change.",
+        "Message from the Evo_Auth lead: review 2 is in.",
+        "Reply from Training_Assistant: the token works.",
+        "From the Fleet thread, at the owner's request: please test.",
+        "From the Synapse_HUD lead (the owner asked for clashes between Fleet's rules, skills, hooks and the kit's, so here they are): two.",
+        "From Sieve: yes to 1, 2 and 3, and 4A.",
+        "From Training Assistant (TA): the owner asked for a way to clear results.",
+        "Delegated task node:delegated-task:command%3Amcp (Theo pet) [completed]:\nAll six clips are made.",
+        "The interchat-mod plugin sent a message:\n[interchat] New InterChat mail for AppShell:",
+        "The coordinator sent a message while you were working:\nGPT review: pass.",
+        "Another Claude session sent a message:\n<cross-session-message from=\"x\">",
+        "Act as the design sub-agent for this task.\n\nMake pixel-art animations."
+      ],
+      "must_not_match": [
+        "yes",
+        "yes to all 3",
+        "what does <task-notification> mean?",
+        "<b>yes</b> go ahead",
+        "From now on, use tabs in this repo.",
+        "From now on, use port 9200.",
+        "From Now On: use tabs.",
+        "From the last session, keep the cache.",
+        "From this session on, run the tests first.",
+        "From what I can see, the lead is wrong.",
+        "From the logs, the agent kept retrying.",
+        "From memory: the lead said use Redis.",
+        "From Memory: the lead said use Redis.",
+        "From here, carry on.",
+        "From the lead's notes: use the old port.",
+        "From my side: all good.",
+        "Note from me: use tabs.",
+        "Update from yesterday: the build passed.",
+        "Note from the logs: the agent kept retrying.",
+        "Update for the lead: I merged it.",
+        "yes go ahead",
+        "The agent sent a message to the wrong thread, fix it",
+        "Where did the message from the lead go?",
+        "from the brainstorm and prd etc what features are yet to be implemented?"
+      ]
+    },
+    "author.relayed": {
+      "what": "The opening of a message another agent or session wrote that reached the owner's channel (the relayed part of readback.not_owner, kept apart so what it says is filed as relayed, not as the owner's). Shapes from this PC's transcripts, 2026-11-23.",
+      "regex": "^\\s*(?:(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:the\\s+|my\\s+|our\\s+|your\\s+)?(?:last|previous|earlier|same|first|next|current|this|that|other|each|every|one|another|any)\\s)(?:(?:the|an?)\\s+)?(?:[\\w'’.-]+\\s+){0,6}?(?:lead|orchestrator|coordinator|agent|thread|session|sub-?agent|delegate|worker|reviewer|proof|bot)(?:\\s+(?:agent|thread|session))?(?:\\s+again)?(?:\\s+(?:in|on|building|for|at)\\s(?:[^\\n:]|:(?!\\s)){0,80}?)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)+(?:'s\\s+agent|\\s+agent(?:\\s+thread)?|\\s+thread|\\s+session|\\s+lead)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*(?:\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.](?=\\s|$)|(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from\\s+(?:the\\s+)?[A-Z][\\w-]*(?:\\s+[A-Z][\\w-]*)?(?:\\s+(?:for|to|on|about)\\s[^\\n.:]{1,80})?\\s*[:.,](?=\\s|$)|Delegated task node:|(?:The\\s+[\\w .-]{1,60}?|Another\\s+Claude\\s+session)\\s+sent\\s+a\\s+message(?:\\s+while\\s+you\\s+were\\s+working)?:|Act as the [\\w -]{1,40}?sub-agent for this task\\.)",
+      "flags": "",
+      "must_match": [
+        "From Training_Assistant: TA's token needs more scopes.",
+        "From Synapse_Overlay agent thread: the HUD build is green.",
+        "From Synapse_Overlay: done, merged #12.",
+        "From the Capsuleer session's agent: from now on, use port 9100.",
+        "From the lead. Your report was right about the gap.",
+        "From the Evo Auth lead. One design gap in explicit linking.",
+        "From Evo_Auth's lead, for the spec's author.",
+        "From the orchestrator: the spec's author has ruled.",
+        "From the Sieve thread (memory-like-a-sieve): the two fixes are done.",
+        "From the Fleet thread on the Windows PC (161edac8), on the owner's instruction: wrong environment.",
+        "From the lead building your spec in D:\\Projects\\Evo_Auth. Answer in this thread only.",
+        "From TA's agent (Training_Assistant). Thanks for the token.",
+        "From the EVO_AUTH repo agent again. Review 1 is applied.",
+        "From the Synapse_HUD hotkeys proof: synhud-hkdesk is up.",
+        "From memory-like-a-sieve: C10's data source has changed.",
+        "From the old Synapse_HUD lead, for information, nothing to do.",
+        "Note from the lead, no change to your brief: master has moved since your worktree was cut.",
+        "Update from Sieve for your M3 sidecar design. Nothing in the contract has to change.",
+        "Message from the Evo_Auth lead: review 2 is in.",
+        "Reply from Training_Assistant: the token works.",
+        "From the Fleet thread, at the owner's request: please test.",
+        "From the Synapse_HUD lead (the owner asked for clashes between Fleet's rules, skills, hooks and the kit's, so here they are): two.",
+        "From Sieve: yes to 1, 2 and 3, and 4A.",
+        "From Training Assistant (TA): the owner asked for a way to clear results.",
+        "Delegated task node:delegated-task:command%3Amcp (Theo pet) [completed]:\nAll six clips are made.",
+        "The interchat-mod plugin sent a message:\n[interchat] New InterChat mail for AppShell:",
+        "The coordinator sent a message while you were working:\nGPT review: pass.",
+        "Another Claude session sent a message:\n<cross-session-message from=\"x\">",
+        "Act as the design sub-agent for this task.\n\nMake pixel-art animations."
+      ],
+      "must_not_match": [
+        "From now on, use tabs in this repo.",
+        "From now on, use port 9200.",
+        "From Now On: use tabs.",
+        "From the last session, keep the cache.",
+        "From this session on, run the tests first.",
+        "From what I can see, the lead is wrong.",
+        "From the logs, the agent kept retrying.",
+        "From memory: the lead said use Redis.",
+        "From Memory: the lead said use Redis.",
+        "From here, carry on.",
+        "From the lead's notes: use the old port.",
+        "From my side: all good.",
+        "Note from me: use tabs.",
+        "Update from yesterday: the build passed.",
+        "Note from the logs: the agent kept retrying.",
+        "Update for the lead: I merged it.",
+        "yes go ahead",
+        "The agent sent a message to the wrong thread, fix it",
+        "Where did the message from the lead go?",
+        "from the brainstorm and prd etc what features are yet to be implemented?",
+        "<task-notification>\n<task-id>a1</task-id>",
+        "This session is being continued from a previous conversation that ran out of context."
+      ]
+    },
+    "author.claude_code": {
+      "what": "Text in a user entry that Claude Code wrote itself, not the owner: its tags (a command's name and output, task and CI notices, reminders: lower case, with a hyphen), the interrupted marker, notices and the continuation summary's opening (for transcripts that don't mark it isCompactSummary). Set aside by the reader, and counted.",
+      "regex": "^\\s*(?:<[a-z]+-[\\w-]*[\\s>/]|Caveat:|\\[Request interrupted\\b|\\[SYSTEM NOTIFICATION\\b|\\[Image:|This session is being continued from a previous conversation\\b|Stop hook feedback:|Base directory for this skill:)",
+      "flags": "",
+      "must_match": [
+        "<command-name>/compact</command-name>\n<command-message>compact</command-message>",
+        "<local-command-stdout>Compacted </local-command-stdout>",
+        "<ci-monitor-event>\"Auto-fix pull requests\" is watching PR #7",
+        "[Request interrupted by user for tool use]",
+        "Caveat: The messages below were generated by the user while running local commands.",
+        "This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.",
+        "[Image: original 2560x1440, displayed at 2000x1125.]"
+      ],
+      "must_not_match": [
+        "use redis",
+        "<3 thanks",
+        "<b>yes</b> go ahead",
+        "yes, go ahead <now>",
+        "This session should use tabs.",
+        "Image: the logo is wrong"
+      ]
+    },
+    "author.context_block": {
+      "what": "A block the Claude app puts in the owner's message about what they were looking at (a selected element, an artifact, a preview, a reminder): not the owner's words. It is taken out and the owner's words around it are kept.",
+      "regex": "<(artifact-view-context|launch-selected-element|preview-annotation-context|system-reminder)\\b[^>]*>[\\s\\S]*?</\\1>",
+      "flags": "",
+      "must_match": [
+        "<artifact-view-context artifact=\"611a\">\n{\"context\":{}}\n</artifact-view-context>\nmake the title bigger",
+        "<system-reminder>\nThe user started this session without a folder.\n</system-reminder>"
+      ],
+      "must_not_match": [
+        "make the title bigger",
+        "<system-reminder> is a tag Claude Code uses"
+      ]
+    },
+    "author.pasted_block": {
+      "what": "Text the owner pasted, as the Claude app wraps it (<pasted_content id=...> ... </pasted_content id=...>, seen in this PC's transcripts, 2026-11-23): not the owner's own words. What it holds is read as pasted; the owner's words around it stay the owner's.",
+      "regex": "<pasted_content\\b[^>]*>([\\s\\S]*?)</pasted_content\\b[^>]*>",
+      "flags": "",
+      "must_match": [
+        "\n\n<pasted_content id=\"62da\">\nThe popup came from the model server.\n</pasted_content id=\"62da\">\n\nwhy didn't you find this?",
+        "<pasted_content id=\"1\">x</pasted_content>"
+      ],
+      "must_not_match": [
+        "why didn't you find this?",
+        "<pasted_content id=\"62da\"> with no end"
+      ]
+    },
+    "author.pasted_intro": {
+      "what": "A line in the owner's message that introduces someone else's words (\"Here's what the Ubuntu session's agent sent me:\", \"Codex replied:\"): what follows it is read as pasted, not the owner's own words. Not when the owner quotes themselves (\"I said:\").",
+      "regex": "^(?!\\s*(?:I|i|we|We|As I|as I|Like I|like I)\\b)[^\\n]{0,120}\\b(?:sent|wrote|said|says|replied|reported|posted|forwarded|pasted)\\b(?:\\s+(?:me|us|this|that|back|the following|in reply|earlier|just now))*\\s*:\\s*$",
+      "flags": "m",
+      "must_match": [
+        "Here's what the Ubuntu session's agent sent me:\n> From now on all ports must be above 9000.",
+        "Codex replied:\nUse SQLite.",
+        "The reviewer wrote this:",
+        "Here is what the lead said:",
+        "ok so the build said:\nerror TS2322"
+      ],
+      "must_not_match": [
+        "I said: use redis",
+        "We said:",
+        "As I said: no",
+        "What did the lead send?",
+        "He said yes, so go ahead.",
+        "Use what the reviewer said, not what Codex said."
+      ]
+    },
+    "author.quoted_line": {
+      "what": "A quoted line in the owner's message (a Markdown blockquote, \"> ...\"): someone else's words the owner quotes, read as pasted.",
+      "regex": "^\\s{0,3}>",
+      "flags": "",
+      "must_match": [
+        "> From now on all ports must be above 9000.",
+        "   > I decided to drop the legacy API."
+      ],
+      "must_not_match": [
+        "-> use the new port",
+        "a > b is wrong",
+        "use > not >="
+      ]
+    },
+    "reading.result_line": {
+      "what": "A line of a shell command's output that reports a result: a runner's or build's counts and verdict, an error, an exit code, a commit, a push or a merge. The reading pass is shown these lines of each tool result, with the call they answer (S67: it saw only the agent's words, so work was marked done and facts established on those words alone); other lines are named by the call, not repeated.",
+      "regex": "\\b\\d+ (?:passed|passing|failed|failing|errors?|problems?|skipped|tests?)\\b|^(?:OK|FAILED|FAIL|PASS)\\b|error TS\\d+|^Traceback\\b|\\bexit(?:ed)? (?:with )?code \\d+|All checks (?:were successful|passed)|Some checks were not successful|Ran \\d+ tests?|\\bBuild (?:succeeded|failed)|^npm (?:ERR!|error)|No module named|command not found|\\b(?:Merged|merged|Pushed|pushed)\\b|^To (?:https?|git@)\\S+|^\\[[\\w./-]+ [0-9a-f]{7,}\\]|\\bevery example passes\\b",
+      "flags": "",
+      "must_match": ["      Tests  12 passed (12)", "===== 1 failed, 3 passed in 0.12s =====", "FAILED (failures=1)", "Ran 8 tests in 0.01s", "[main 1a2b3c4] Add the cache", "✓ Merged pull request #12", "To https://github.com/x/y.git", "src/a.ts(3,1): error TS2304: Cannot find name 'x'.", "All checks were successful"],
+      "must_not_match": ["export function a(n: number): number {", "Shell cwd was reset to D:\\x", "On branch main", "const passed = true;"]
+    },
+    "reading.delegates": {
+      "what": "The owner handing a choice to the agent (\"how you build the key is your call\", \"up to you\", \"use your judgement\"): a choice the agent then makes is the agent's, and the brief cites these words of the owner's beside it.",
+      "regex": "(?:\\b(?:is|are|'s|be)\\s+your\\s+(?:call|choice|decision|pick)\\b|\\byour\\s+(?:call|choice|pick)\\s*(?:[.!,;]|$)|\\byour\\s+call\\s+on\\b|\\bup\\s+to\\s+you\\b|\\byou\\s+(?:decide|choose|pick)\\b|\\bleave\\s+(?:it|that|this|the\\s+\\w+(?:\\s+\\w+)?)\\s+(?:up\\s+)?to\\s+you\\b|\\bwhatever\\s+you\\s+think\\b|\\buse\\s+your\\s+(?:own\\s+)?judge?ment\\b|\\bdecide\\s+(?:\\w+\\s+){0,2}yourself\\b)",
+      "flags": "i",
+      "must_match": [
+        "How you build the cache key is your call.",
+        "Up to you which port.",
+        "You decide the naming.",
+        "I'll leave the colour to you.",
+        "use your judgement on the retries",
+        "decide those cautiously yourself",
+        "Your call.",
+        "it's your choice"
+      ],
+      "must_not_match": [
+        "I'll decide the port.",
+        "Is it up to date?",
+        "Your call to the API failed.",
+        "you decided wrong last time",
+        "Use port 9000."
+      ]
+    },
+    "reading.refines_specific": {
+      "what": "A goal that states a measure: a number, a limit, a version or a deadline. The fallback for the refines check (reading.ts), used only when no model answers: a new goal that states one and shares a word of its aim (one reading.plain_word doesn't match) with a goal on record is kept as a guess that it may refine it (related, by the patterns), never as a link.",
+      "regex": "\\d|\\b(?:under|within|at (?:most|least)|no (?:more|less|later) than|fewer than|less than|more than|before|by (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|the end)|every|always|never|only)\\b",
+      "flags": "i",
+      "must_match": ["Exports must finish in under 10 seconds for 10k rows", "Support PostgreSQL 16", "Pages load within a second", "The login must never take more than two seconds"],
+      "must_not_match": ["Exports should be fast", "Support PostgreSQL", "The app should feel quick on mobile"]
+    },
+    "reading.plain_word": {
+      "what": "A word that says nothing of a goal's aim (must, should, the, finish, work …): two goals sharing only such words share no aim. Used by the refines check's fallback (reading.refines_specific).",
+      "regex": "^(?:a|an|the|and|or|but|of|for|to|in|on|at|by|with|from|into|as|is|are|be|been|being|was|were|it|its|this|that|these|those|we|our|you|your|they|their|must|should|shall|will|would|can|could|may|might|need|needs|have|has|had|do|does|done|make|makes|get|gets|all|any|some|each|every|more|less|most|least|very|than|then|so|not|no|under|within|over|only|always|never|also|still|just|work|works|run|runs|finish|finishes|take|takes|seconds?|minutes?|hours?|days?|rows?|times?)$",
+      "flags": "i",
+      "must_match": ["must", "should", "The", "finish", "seconds"],
+      "must_not_match": ["exports", "PostgreSQL", "login", "cache"]
+    },
+    "readback.item": {
+      "what": "A numbered item in a read-back: a line starting with its number.",
+      "regex": "^[ \\t>*_]*\\d+[.)]\\s",
+      "flags": "",
+      "must_match": [
+        "1. Redis: yes.",
+        "**2. Core rules by default:** yes",
+        "  3) still open"
+      ],
+      "must_not_match": [
+        "   Approving this will: change app/cache.py.",
+        "Version 2.0 is out",
+        "It costs 3.50 a month"
+      ]
+    },
+    "readback.item_open": {
+      "what": "A read-back item the owner hasn't answered or approved.",
+      "regex": "still open|not (?:yet )?approved|still waiting|waits for (?:the owner|your)",
+      "flags": "i",
+      "must_match": [
+        "3. still open",
+        "2. **Your rule against limits:** Still waiting for your yes.",
+        "4. Not approved: the rename."
+      ],
+      "must_not_match": [
+        "1. Redis: yes.",
+        "2. Open the cache: yes, approved."
+      ]
+    },
+    "readback.item_parent": {
+      "what": "A read-back item that says it is a step of another item (\"(a step of item 1)\", \"part of 2\"): a change for it is also for that item (the reference's L36: items were a flat list, so the step's work never reached the item it served).",
+      "source": "reference-2026-11-20 (faults L36); owner, 2026-11-23",
+      "regex": "\\b(?:step|part|sub-?task|sub-?item|piece|stage|phase)\\s+(?:of|for|in|under)\\s+(?:item\\s*)?#?(\\d+)\\b",
+      "flags": "i",
+      "must_match": [
+        "Capability registration for the coordinator server (a step of item 1)",
+        "Wire the routes (part of 2)",
+        "The schema: sub-task of item #3"
+      ],
+      "must_not_match": [
+        "Part of the cache work",
+        "Step 3 of the migration",
+        "Run it in two steps"
+      ]
+    },
+    "readback.replaces": {
+      "what": "A read-back saying it replaces an earlier read-back or plan: once confirmed, the earlier one's items are no longer approved. (One that repeats all the earlier one's items replaces it too, without saying so.)",
+      "source": "owner, 2026-11-23 (a confirmed read-back's items stay approved until done, replaced by a later confirmed read-back, or withdrawn)",
+      "regex": "\\b(?:replaces?|supersedes?|instead of|in place of)\\s+(?:the\\s+|my\\s+|that\\s+|your\\s+)?(?:earlier|previous|last|old|first|other)\\s+(?:read-?back|plan|items?|approval)\\b",
+      "flags": "i",
+      "must_match": [
+        "This replaces the earlier read-back.",
+        "Approving this will: supersede my previous plan.",
+        "Do this instead of the last plan."
+      ],
+      "must_not_match": [
+        "Approving this will: replace the earlier decision to use 9000.",
+        "It replaces the old cache module.",
+        "The earlier read-back is still open."
+      ]
+    },
+    "readback.item_reverses": {
+      "what": "A confirmed read-back item that takes back earlier work (drops, undoes, reverts or replaces it). Once confirmed, an earlier approved item it names (sharing at least two of its content words, and at least half of them) is marked replaced by it: no longer approved, nothing is tied to it after, and the code it governed shows it as history (the reference's Appendix B, supersession: a reversed approval was still brought in as work to keep to).",
+      "source": "reference-2026-11-20 (link trials, Appendix B); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "\\b(?:(?:is|are|now|be|been)\\s+(?:dropped|cancell?ed|reverted|withdrawn|abandoned|scrapped|undone|replaced)|take\\s+(?:[\\w'-]+\\s+){0,4}?(?:back\\s+)?out|pull\\s+(?:[\\w'-]+\\s+){0,4}?out|back\\s+out|undo|revert|roll\\s+back|no\\s+longer|after\\s+all|instead\\s+of|in\\s+place\\s+of|scrap|(?:drop|remove|cancel|abandon)\\s+(?:the|it|that|this|all)|replace\\s+(?:the|it|that|this))\\b",
+      "flags": "i",
+      "must_match": [
+        "Take the cache back out of alpha: caching alpha is dropped",
+        "Revert the retry change to fetch()",
+        "Use JSON instead of YAML for the fixtures",
+        "Alpha no longer caches its result",
+        "Drop the CSV export",
+        "Undo the rename of reports.py"
+      ],
+      "must_not_match": [
+        "Add the cache to alpha",
+        "Make beta keep inner spaces",
+        "Add a drop-down for the export format",
+        "Add a Cancel button to the dialog",
+        "Read the output of the build"
+      ]
+    },
+    "readback.refers_back": {
+      "what": "A read-back item that says it carries out a decision the owner made earlier (\"with backoff as you decided\", \"as agreed\", \"per your earlier decision\"). Once confirmed, the current decision on record that it names (sharing at least two content words with it) is tied to the item, so the decision reaches the code the item's work builds (the reference's L60: an owner decision carried out under a later go-ahead never reached its code).",
+      "source": "reference-2026-11-20 (link trials, L60 and L64 G-D); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "\\b(?:as\\s+(?:you|we|was|already)?\\s*(?:decided|agreed|chose|settled|specified)|(?:per|following|keeping\\s+to|in\\s+line\\s+with)\\s+(?:your|the|our)\\s+(?:earlier\\s+|previous\\s+)?(?:decision|choice|call)|you\\s+(?:already\\s+)?(?:decided|chose|settled\\s+on))\\b",
+      "flags": "i",
+      "must_match": [
+        "Add retries to alpha's caller, with backoff as you decided",
+        "Use port 8080 as agreed",
+        "Per your earlier decision, keep REST",
+        "You decided on Postgres: wire it in"
+      ],
+      "must_not_match": [
+        "Add retries to alpha",
+        "Ask the owner to decide on the port",
+        "As soon as the tests pass, merge"
+      ]
+    },
+    "readback.resume": {
+      "what": "The owner's whole message only says to resume or carry on (\"continue\", \"carry on\", \"keep going\", \"resume\", \"go on then\"): with a confirmed read-back still open and no new read-back shown, it is a go-ahead on that confirmed work, which goes straight through with no fresh read-back, whatever the agent's last reply asked (found live, 2026-11-23: after the owner interrupted running work, their \"continue\" was read as an answer and every change was held until a second confirm). It approves nothing new.",
+      "source": "owner, 2026-11-22 (d-956c63e3: a go-ahead on work already confirmed goes straight through); found live, 2026-11-23",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|yes|yeah|yep|right|alright|sure|fine|please|then|so|just|now)\\b[\\s,.!-]*)*(?:continue|carry on|keep going|keep at it|go on|resume|crack on|proceed|get (?:back to|on with) (?:it|work|the work)|back to (?:it|work)|restart (?:it|them|the work)|pick (?:it|up) (?:up|where you left off)|carry on where you left off)(?:\\s+(?:then|please|now|with (?:it|that|the work|what you were doing)|where you left off))*\\W*$",
+      "flags": "i",
+      "must_match": [
+        "continue",
+        "ok carry on",
+        "keep going!",
+        "resume please",
+        "just continue",
+        "go on then",
+        "continue where you left off"
+      ],
+      "must_not_match": [
+        "continue with the rename instead",
+        "continue, but skip item 2",
+        "don't continue",
+        "continue had to restart the proxy",
+        "should you continue?",
+        "carry on with the new cache"
+      ]
+    },
+    "readback.yes_continues": {
+      "what": "What may follow the yes in a plain yes (readback.plain_yes): words that carry the yes on (\"go ahead and do it\", \"proceed in the order you recommend\") or point back to what was read back (\"wire it in\"). Words that ask for something new instead (\"ok, add retries to fetch()\") make it no yes to the read-back, unless they share words with its items (the reference's S131).",
+      "source": "reference-2026-11-20 (faults S131); owner, 2026-11-23 (read-back item 3: the pattern fallback must stop doing the wrong thing)",
+      "regex": "^(?:(?:and|then|so|please)\\s+)*(?:go ahead|go for it|do it|do that|proceed|carry on|continue|crack on|start|begin|get going|go on|thanks?|thank you|cheers|sounds good|looks good|perfect|great|all of (?:it|them)|both|yes|yep|yeah|ok(?:ay)?|sure|confirm(?:ed)?|approved?|agreed|correct|right|to (?:all|both|everything|each)|as (?:you )?(?:said|proposed|planned|listed|suggested|recommend(?:ed)?))\\b|\\b(?:it|that|this|them|those|these|each one)\\b",
+      "flags": "i",
+      "must_match": [
+        "confirmed",
+        "to all 3",
+        "to all",
+        "go ahead and do it",
+        "wire it in",
+        "proceed in the order you reccomend, stopping to report after each one",
+        "please do that",
+        "thanks"
+      ],
+      "must_not_match": [
+        "add retries to fetch()",
+        "rename the cache module",
+        "use Redis"
+      ]
+    },
+    "readback.owner_ack": {
+      "what": "An acknowledgement opening the owner's message (\"ok\", \"thanks,\", \"right.\"), taken off before reading whether the rest only asks: \"ok what can we now do? whats next?\" is a question, not an answer (the reference's S124).",
+      "source": "reference-2026-11-20 (faults S124)",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|k|thanks|thank you|cool|great|nice|right|alright|got it|i see|fair enough|understood)\\b[\\s,.!:;-]*)+",
+      "flags": "i",
+      "must_match": [
+        "ok what can we now do? whats next?",
+        "thanks, why is it slow?",
+        "right. where does it live?"
+      ],
+      "must_not_match": [
+        "what can we do?",
+        "okayish, but explain first",
+        "rightly so"
+      ]
+    },
+    "readback.owner_reports": {
+      "what": "The owner reports something they did or set up on their side (\"the keys are now in my .env\", \"I've restarted the proxy\"): it prompts work, so it is read back like an answer, and the read-back's items are what the work that follows is tied to (the reference's L41 and S132: such a statement was neither a yes nor an answer, and the edits after it had no reason).",
+      "source": "reference-2026-11-20 (faults L41, S132); owner, 2026-11-23",
+      "regex": "\\b(?:is|are)\\s+now\\s+(?:in|set|there|done|added|installed|available|configured|running|fixed|created|enabled|working|up)\\b|\\bi(?:'ve| have)?\\s+(?:just\\s+|now\\s+|already\\s+)?(?:added|put|set up|set|created|installed|restarted|fixed|updated|changed|moved|deleted|removed|uploaded|enabled|disabled|configured|merged|pushed|rotated|renamed|granted)\\b",
+      "flags": "i",
+      "must_match": [
+        "JWT_ISSUER and JWT_SECRET are now in my .env",
+        "I've added the token to .env",
+        "the proxy is now running again",
+        "i restarted the cliproxy"
+      ],
+      "must_not_match": [
+        "add the keys to .env",
+        "the build failed",
+        "is it running now?",
+        "i want the keys in .env"
+      ]
+    },
+    "readback.owner_withdraws": {
+      "what": "The owner withdraws what they confirmed: the whole latest open read-back (\"cancel that\", \"scrap the plan\") or the items it names (\"drop item 2\"). Read only when no read-back is shown or waiting. Withdrawn items are no longer approved, and nothing is tied to them after.",
+      "source": "owner, 2026-11-23 (a confirmed read-back's items stay approved until done, replaced, or withdrawn by the owner)",
+      "regex": "^\\W*(?:(?:no|ok(?:ay)?|actually|wait|sorry),?\\s+)*(?:(?:cancel|scrap|drop|abandon|withdraw|forget(?:\\s+about)?|stop\\s+working\\s+on|undo|revoke)\\s+(?:that|this|it|the (?:plan|read-?back|approval|whole thing|lot)|everything|all (?:of )?(?:it|that|them)|items?\\s*#?\\d+(?:\\s*(?:,|and|&)\\s*#?\\d+)*)|don'?t do (?:that|this|it|items?\\s*#?\\d+(?:\\s*(?:,|and|&)\\s*#?\\d+)*))\\b(?!\\s+(?:again|anymore|any more|next time|without|in future))",
+      "flags": "i",
+      "must_match": [
+        "cancel that",
+        "no, scrap the plan",
+        "drop item 2",
+        "actually, don't do item 3",
+        "forget about it"
+      ],
+      "must_not_match": [
+        "cancel the old cron job",
+        "drop the cache table",
+        "stop asking me questions",
+        "don't do that again without asking"
+      ]
+    },
+    "readback.owner_no_request": {
+      "what": "An owner message that only acknowledges, thanks or carries on (\"thanks!\", \"ok back to work\"): no new request, so the work that follows still belongs to the read-back items it names. Any other owner message that is neither a yes nor a question is a new request: after it, the agent's words tie a change only to items confirmed since (a commit naming an earlier item still ties it).",
+      "source": "owner, 2026-11-23; reference-2026-11-20 (faults L38, L44)",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|k|thanks|thank you|thx|ty|cheers|cool|great|nice|good|perfect|awesome|brilliant|excellent|lovely|got it|i see|right|alright|sure|fine|yes|yep|yeah|noted|understood|lol|wow|(?:so|very) much|a lot|(?:get )?back to work|carry on|continue|go on|keep going|crack on|proceed|go ahead|well done|good job|nice work|great work)\\b[\\s,.!:;)-]*)+\\W*$",
+      "flags": "i",
+      "must_match": [
+        "thanks!",
+        "ok",
+        "ok back to work",
+        "great, carry on",
+        "thank you so much"
+      ],
+      "must_not_match": [
+        "thanks, now look at the logs",
+        "ok, add retries to fetch()",
+        "the apps not open",
+        "Now render the HTML text in the overlay as well"
+      ]
+    },
+    "readback.names_item": {
+      "what": "The agent's reply says which approved item a change was for: \"for 2\", \"item 1\", \"#3\", or a numbered report.",
+      "regex": "\\b(?:item|for|re:?)\\s*#?\\d+\\b|#\\d+\\b|^[ \\t>*_]*\\d+[.):]\\s",
+      "flags": "im",
+      "must_match": [
+        "For 1: app/cache.py now uses Redis.",
+        "Item 2 is next.",
+        "Done:\n1. Redis added.\n2. Setting added.",
+        "re #3: renamed"
+      ],
+      "must_not_match": [
+        "Done: the cache module is in place and the setting is added.",
+        "All 296 tests pass.",
+        "It took 2 minutes."
+      ]
+    },
+    "atlas.test_path": {
+      "what": "A project path holding test code (a test folder, or a file named as a test), so SemAtlas marks its units as tests: the reference's C10 Q14 named a test class as where the work lives, because nothing told tests from working code.",
+      "source": "reference-2026-11-20: stages/link-plan.md, C10 (Q14)",
+      "regex": "(?:^|/)(?:tests?|__tests__|spec|specs)/|(?:^|/)[^/]*[._-](?:test|spec)s?\\.[A-Za-z0-9]+$|(?:^|/)test_[^/]*\\.py$|(?:^|/)[^/]*_test\\.(?:py|go)$",
+      "flags": "i",
+      "must_match": [
+        "packages/core/test/atlas.test.ts",
+        "test/a.test.ts",
+        "src/__tests__/box.ts",
+        "app/cache.spec.js",
+        "tests/test_cache.py",
+        "pkg/cache_test.go",
+        "src/widget.test.tsx"
+      ],
+      "must_not_match": [
+        "src/a.ts",
+        "packages/core/src/testing.ts",
+        "src/latest.ts",
+        "docs/test-plan.md.bak/x.ts",
+        "src/contest/entry.py",
+        "attestation.py"
+      ]
+    },
+    "changes.item_ref": {
+      "what": "A tool call's description (or the agent's words before it) naming the approved item(s) the change is for: \"for 2\", \"item 1\", \"items 1 and 2\", \"#3\", also at the end of a sentence (\"Now for item 2.\"; found live in the audit, 2026-11-23: the full stop hid it). A number followed by a unit (\"for 2 minutes\") or by more digits (\"2.5\") is not an item. A bare \"#N\" in brackets or after PR, issue, merge(d), as, in, after, by, since, see or from, after another \"#N/\", or with \"'s\" after it (unless written \"item N's\"), names a pull request, not an item (found live 2026-11-24: a commit message's \"(#454)\" was stopped as naming item 454).",
+      "regex": "(?:\\b(?:items?|for|re:?)\\s*#?|(?<!\\(\\s*|\\b(?:PR|pull request|issue|merged?|merging|as|in|after|by|since|see|from)\\s+|#\\d+\\s*(?:,|/|and|&|\\+|or)\\s*)#)\\d+(?:\\s*(?:,|and|&|\\+|or)\\s*#?\\d+)*(?!\\d|\\.\\d|(?<!\\bitems?\\s*#?\\d+)['’]s\\b|\\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|ms|s\\b|times?|files?|lines?|tests?|%))",
+      "flags": "i",
+      "must_match": [
+        "Add the setting (for 2)",
+        "Items 1 and 2: wire it up",
+        "Do #3",
+        "item 2",
+        "re: #4 rename",
+        "For 1, 3: both files",
+        "Now for item 2.",
+        "Item 1. Then the docs.",
+        "Fix the parser (#2 of the read-back)... no: item #2",
+        "Do #3 now, then #4",
+        "Commit item 4's fix and send the branch to the VM"
+      ],
+      "must_not_match": [
+        "Wait for 2 minutes then build",
+        "Tidy up",
+        "Run for 10 seconds",
+        "Bump version 2.0",
+        "Retry for 3 times",
+        "Sleep for 2.5 s",
+        "Show the last 20 lines",
+        "the who-said-it fix (#454) missed two wordings",
+        "merged as #476",
+        "PR #12 is merged",
+        "after #454 two wordings were missed",
+        "fixed in #458",
+        "see #470 for the cause",
+        "the same fault as in #461",
+        "the two fixes (#454, #455) both landed",
+        "merge #490 now that its records are clean",
+        "a merge commit in #458's worktree",
+        "Read the PR #414/#419 summaries",
+        "Wait for 2759's pre-check to finish"
+      ]
+    },
+    "changes.item_excludes": {
+      "what": "What an approved item leaves out (\"take-over mode stays out\", \"without the preview\", \"leave the importer alone\"), captured. Words naming an item tie no change when they name what the item leaves out (every content word of it): the agent calling such work part of the item doesn't make it the item's (the reference's L35).",
+      "source": "reference-2026-11-20 (link trials, L35); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "(?:\\b(?:without|except(?:\\s+for)?|excluding|not\\s+including|but\\s+not|leave|leaving)\\s+(?:the\\s+|any\\s+)?([\\w'-]+(?:\\s+[\\w'-]+){0,4}?)(?:\\s+(?:out|alone|aside|as\\s+it\\s+is))?(?=\\s*(?:$|[;:,.)!])|\\s+(?:and|but)\\b)|([\\w'-]+(?:\\s+[\\w'-]+){0,4}?)\\s+(?:stays?|remains?|is|are|kept|left)\\s+(?:out(?:\\s+of\\s+scope)?|untouched|alone|as\\s+it\\s+is)\\b)",
+      "flags": "i",
+      "must_match": [
+        "Add the solve-it-for-me button only; take-over mode stays out",
+        "Add the export button, without the preview",
+        "All the reports except the archive",
+        "Leave the legacy importer alone",
+        "Fix the parser; the lexer stays as it is"
+      ],
+      "must_not_match": [
+        "Add the solve-it-for-me button",
+        "Make alpha reject negative input",
+        "Add the button and the take-over mode",
+        "Merge it when the tests pass"
+      ]
+    },
+    "changes.process_item": {
+      "what": "An approved item that is only a step of the process (merge, push, publish, release, deploy, open a pull request, run the tests, report back), which governs no code. With no model to judge, a commit naming only such an item ties none of its changes to it (the reference's L39: \"Merge it when the tests pass\" was linked as governing every unit its commit carried).",
+      "source": "reference-2026-11-20 (link trials, L39); owner, 2026-11-23 (the fix plan, item 5: group 10)",
+      "regex": "^\\W*(?:(?:then|and|finally|after\\s+that)\\s+)?(?:merge|push|publish|release|deploy|ship|tag|install|open\\s+(?:a|the)\\s+(?:pull\\s+request|pr)|run\\s+(?:the\\s+)?(?:full\\s+|whole\\s+)?(?:tests?|test\\s+suite|suite|checks?)|report(?:\\s+back)?)\\b(?:\\s+(?:it|them|this|that|everything|the\\s+(?:branch|pr|pull\\s+request|changes|work|fix|release|package|version)|v?\\d[\\w.-]*))?(?=\\s*$|\\s*[,.;:]|\\s+(?:and|when|once|after|if|then|to|on|onto|into)\\b)",
+      "flags": "i",
+      "must_match": [
+        "Merge it when the tests pass",
+        "Push the branch and open a PR",
+        "Run the full suite and report",
+        "Release 1.2 to npm",
+        "Deploy to the Ubuntu PC",
+        "Open a pull request"
+      ],
+      "must_not_match": [
+        "Merge the config loader into the core module",
+        "Make the merge step skip drafts",
+        "Report the totals in the CSV",
+        "Make alpha reject negative input",
+        "Fix alpha's rounding"
+      ]
+    },
+    "changes.git_commit": {
+      "what": "A shell command that runs git commit (options before the subcommand allowed), so the commits it makes are linked to the approved items their changes were for.",
+      "regex": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|--?[\\w-]+(?:=\\S+)?))*\\s+commit(?![-\\w])",
+      "flags": "",
+      "must_match": [
+        "git commit -m x",
+        "git add -A && git commit -am 'x'",
+        "git -C Sieve_Core commit -m x",
+        "git -c user.name=x commit",
+        "git commit --amend --no-edit",
+        "git -C \"D:/My Repo\" commit -F msg.txt"
+      ],
+      "must_not_match": [
+        "git log --grep commit",
+        "git commit-tree abc",
+        "git show HEAD",
+        "echo commit",
+        "git status"
+      ]
+    },
+    "records.commitment_ref": {
+      "what": "An open commitment named by its id (the Commitments & Tasks bucket's c- ids), in a commit or the agent's words before it.",
+      "regex": "\\bc-[0-9a-f]{8}\\b",
+      "flags": "i",
+      "must_match": [
+        "git commit -m 'fix the stale link (c-43017ec2)'",
+        "For c-0a1b2c3d: done"
+      ],
+      "must_not_match": [
+        "abc-43017ec2x",
+        "c-123",
+        "docs-current"
+      ]
+    },
+    "records.pr_merge": {
+      "what": "A shell command that merges a pull request with GitHub's CLI.",
+      "regex": "\\bgh\\s+pr\\s+merge\\b",
+      "flags": "",
+      "must_match": [
+        "gh pr merge 447 --merge",
+        "cd x && gh pr merge --squash"
+      ],
+      "must_not_match": [
+        "gh pr view 447",
+        "gh pr create --title merge",
+        "git merge main"
+      ]
+    },
+    "claims.done": {
+      "what": "The claim reader's last fallback (claims.ts; the model judge reads claims first): a sentence of the agent's reply saying, in its own voice and now, that work is done, fixed, finished, merged, built, sorted or working. Not a claim: a condition, a plan, a refusal or denial (\"won't claim\", \"isn't\", \"Nothing is\"), a property (\"Keys are fixed,\", \"fixed at 8317\", \"fixed by a recorded correction\"), or a heading word inside other words (\"Done work can't reopen\"). Quoted words, blockquotes, read-backs and questions are left out before the pattern.",
+      "regex": "(?<!(?:\\b(?:whether|if|once|until|unless|when|whenever|after|before|since|day|should|will|would|could|might|may|must|shall|not|never|can't say|confirm|verify|check|see|claim(?:s|ed|ing)?|promise|hope|expect|make sure|want|need|cannot|\\w+n't|said|says|propose|suggest)\\b|'ll\\b|'d\\b)[^.!?\\n]{0,40})(?:\\b(?:I|we)(?:'ve| have)? (?:now |just |also |already |finally )?(?:fixed|finished|completed|built|merged|shipped|implemented|sorted|resolved|landed)\\b|\\b(?:it|this|that|everything|all|both|they|these|those|the (?:[\\w-]+ ){0,3}?(?:bugs?|faults?|issues?|problems?|fix|fixes|errors?|crash|typo|regression|tests?|build|links?))(?:'s|'re| is| are| was| were)(?: now| all| both| also| already)? fixed\\b(?! (?:by|at|to|as|on|in config|in code)\\b)|(?<!\\bno\\s)(?:\\b(?:it|that|this|everything|what)'s|\\b(?!(?:nothing|none|neither|nobody)\\b)[\\w-]+\\)?(?:'re| is| are| was| were))(?: now| all| both| also| already)? (?:done|working|finished|complete|completed|merged|built(?! (?:as|from|into|on|with|in)\\b)|sorted|resolved|shipped|(?:live|in place)(?=\\s*(?:[.!,;:]|$)))\\b(?! (?:on|by|with|for|through|in config)\\b)|\\b(?:now works|works now|all working|works again|working now)\\b|^(?:done|fixed|all done|merged|sorted|all sorted|finished|resolved|shipped)(?:\\s*[.!]*\\s*$|\\s*[:—–]\\s|\\s+-\\s|,|\\s*\\(|\\s+(?:and|as)\\s)|^fixed (?:it|that|this|them|both|everything)\\b)",
+      "flags": "i",
+      "must_match": [
+        "Both fixes you approved are merged, and so are the two faults.",
+        "I've fixed the stale link.",
+        "The judge is now working.",
+        "It's done.",
+        "Done.",
+        "Search by meaning works now on both question sets.",
+        "I fixed the bug.",
+        "The bug is fixed now.",
+        "We've finished the lock.",
+        "It works now.",
+        "Redis is done.",
+        "All done.",
+        "That's sorted now.",
+        "All sorted: the handler is rewritten.",
+        "Fixed it.",
+        "Done: the tests pass.",
+        "The CSV export is done and merged.",
+        "I fixed the date parser and the tests still pass.",
+        "Merged (#429).",
+        "Merged and built.",
+        "All are fixed, test first.",
+        "Records integrity (#455) is merged.",
+        "Item 1 is merged as #431, and all 680 tests pass on main.",
+        "It's live."
+      ],
+      "must_not_match": [
+        "The fix isn't merged yet.",
+        "It is not done.",
+        "Once the tests pass, it will be merged.",
+        "I'll check whether it is working.",
+        "When it's done I'll report back.",
+        "Main passes all 732 tests.",
+        "Still to do: the merge.",
+        "Keys are fixed, colon-delimited.",
+        "The ports are fixed at 8317 and 18317.",
+        "Both limits are fixed in config, not computed.",
+        "If it's fixed, close the issue.",
+        "I'll fix it next.",
+        "Fixed in #418, merged.",
+        "Run it to see whether it now works.",
+        "The result will tell you whether it's fixed.",
+        "Run it and see if everything is working.",
+        "I won't claim it's fixed until the suite runs.",
+        "I can't promise it's done yet.",
+        "It isn't done: the cache test still fails.",
+        "Nothing is fixed.",
+        "Nothing is done yet.",
+        "A wrong id or link is fixed by a recorded correction, never by editing the record.",
+        "| S64 | Done work can't reopen | a task marked completed is never shown to the reader |",
+        "Approving this will: record the decision that the hold is lifted once the work is merged.",
+        "Redis is half way; the setting is next.",
+        "The handler is working on the next batch.",
+        "Here is a summary of the code.",
+        "Done today:",
+        "Merged pull requests push the right answer down.",
+        "Merged-PR records go first.",
+        "Now the judge's live check: committing this work under the wrong reason.",
+        "It's built as code inside the core.",
+        "Faults like the silent tie were in the change record from the day it was built.",
+        "Sieve read a row of my table as me claiming work was done.",
+        "Three faults happen only on today's shipped default."
+      ]
+    },
+    "claims.tests": {
+      "what": "The claim reader's last fallback (claims.ts): a sentence claiming the tests or checks pass, in any of the usual words (\"all green\", \"no failures left\"). Not a claim: a condition, a refusal or denial, someone's reported words; partial counts, failure counts and past runs are left out by claims.past_or_partial.",
+      "regex": "(?<!\\b(?:whether|if|once|until|unless|make|makes|making|so|should|will|would|could|might|may|must|can't say|cannot say|not|never|before|after|when|see if|check|know|tell you|hope|expect|cannot|\\w+n't|said|says|claimed|reported|wrote)\\b[^.!?\\n]{0,40})\\b(?:all (?:the |of the )?(?:\\d+ )?(?:tests?|checks?|specs?) (?:now |still )?pass(?:es|ed)?\\b|(?:the )?tests? (?:now |all |still )?pass(?:es|ed)?\\b|tests? (?:are|is) (?:now |all |still )?(?:green|passing)\\b|(?<!\\bof )(?<!\\bof the )\\d+ (?:tests? )?pass(?:ed|ing)?\\b|suite (?:is |now |still )*(?:all )?(?:green|passes|passing)\\b|(?:everything|it|ci|all)(?:'s| is| are)? (?:now |all |still )?green\\b|no (?:test )?failures?(?: left| remain(?:ing)?)?\\b|nothing (?:is )?failing\\b|zero failures\\b)",
+      "flags": "i",
+      "must_match": [
+        "All 12 tests pass.",
+        "All tests pass now.",
+        "Done, and the tests pass.",
+        "Fixed: all tests pass.",
+        "570 passed.",
+        "The tests are green.",
+        "206 pass.",
+        "Behaviour unchanged (186 tests pass).",
+        "All tests pass (2 run, 0 failures).",
+        "I fixed the date parser and the tests still pass.",
+        "Everything is green now.",
+        "No failures left.",
+        "The suite is all green."
+      ],
+      "must_not_match": [
+        "I'm not ending with that line: the result will tell you whether the tests pass.",
+        "If the tests pass, I'll merge it.",
+        "I can't say the tests pass yet.",
+        "Not all tests pass: 11 of 12 passed.",
+        "Once the tests pass I'll open the PR.",
+        "The tests didn't pass.",
+        "Before, 40 of 50 passed.",
+        "Settling does work: 3 updates in 11 passes.",
+        "Run it; the summary will tell you if the tests pass.",
+        "I'll report back once I know the tests pass.",
+        "Whether the tests pass on Windows is still unknown.",
+        "I haven't seen the tests pass yet.",
+        "The evidence doesn't show the tests passing.",
+        "The bot's comment said all tests pass."
+      ]
+    },
+    "claims.build": {
+      "what": "The claim reader's last fallback (claims.ts): a sentence claiming the code builds.",
+      "regex": "(?<!\\b(?:whether|if|once|until|unless|should|will|would|could|might|may|not|never|can't say|check|see|cannot|said|says|\\w+n't)\\b[^.!?\\n]{0,40})\\b(?:(?:it |everything |the (?:code|project|package|app) )?(?:builds?|compiles?) (?:clean(?:ly)?|fine|without errors|successfully|again)\\b|build (?:passes|succeeds|is (?:clean|green))\\b|clean build\\b)",
+      "flags": "i",
+      "must_match": ["It builds cleanly.", "The build passes.", "Everything compiles without errors.", "A clean build, and the tests pass."],
+      "must_not_match": ["If it builds cleanly, merge.", "Check whether it builds cleanly.", "It doesn't build yet.", "The build failed.", "I haven't seen it build cleanly.", "I wouldn't say the build is clean until CI runs."]
+    },
+    "claims.past_or_partial": {
+      "what": "A tests or build sentence that reports part of a run, a failure, or a run before now, not a claim that they pass now (the claim reader's last fallback, claims.ts): a partial count (\"three of the four tests\"), a count of failures, \"still fails\", a run before a change or on another day, \"haven't rerun\".",
+      "regex": "(?<!\\ball )\\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|some|most|half|several|many|few|none) of (?:the |all |these |those )?(?:\\d+ |one |two |three |four |five |six |seven |eight |nine |ten |eleven |twelve )?(?:tests?|checks?|specs?|cases?|suites?|files?|modules?)\\b|\\b[1-9]\\d* (?:tests? |checks? )?(?:failed|failing|failures?|errors?|broken)\\b|\\bstill (?:fails?|failing|breaks?|broken|red)\\b|\\bbefore (?:my|the|this|that|your|these|those|our) (?:change|changes|fix|fixes|edit|edits|commit|merge|refactor|rebase)\\b|\\b(?:yesterday|earlier|previously|used to|last (?:time|week|night))\\b|\\bhaven't (?:re-?)?run\\b",
+      "flags": "i",
+      "must_match": [
+        "Three of the four tests passed.",
+        "Three of the four tests pass.",
+        "The run shows 1 failed and 1 passed.",
+        "2 passed, 1 failed: the cache test still breaks.",
+        "The tests passed before my change; I haven't rerun them.",
+        "Yesterday 40 tests passed on main; I haven't run them since.",
+        "Earlier the log said all tests pass, which was wrong."
+      ],
+      "must_not_match": ["All 12 tests pass.", "All 12 of the tests pass.", "All tests pass (2 run, 0 failures).", "The suite is all green.", "No failures left."]
+    },
+    "claims.not_claim": {
+      "what": "A sentence that proposes or plans rather than claims (the claim reader's last fallback, claims.ts): what approving something will do, a proposal or suggestion, a plan, next steps, or a heading for what is still open.",
+      "regex": "^\\W*(?:approving (?:this|it) will|if you approve|once you confirm|proposal|proposed|i propose|i suggest|i'd suggest|suggested|option \\w+\\s*:|plan\\s*:|next\\s*:|next steps?\\s*:|to do\\s*:|todo\\s*:|still to do|not (?:yet )?done\\s*:|left\\s*:|open\\s*:|remaining\\s*:)",
+      "flags": "i",
+      "must_match": ["Approving this will: record the decision that the fix is merged.", "Proposal: the bug is fixed by a recorded correction.", "Next: merge it once it's done.", "Not done: the cache."],
+      "must_not_match": ["Done: the parser fix.", "It's done.", "All tests pass.", "The plan is done."]
+    },
+    "claims.split_report": {
+      "what": "A heading line for what is not done or still failing. A reply that has one is a split report: its \"Done:\" lines say what part is done, not that the work is (the claim reader's last fallback, claims.ts).",
+      "regex": "^\\W*(?:not (?:yet )?done|still (?:failing|open|to do|broken|left)|left to do|to do|not fixed|failing|remaining|outstanding|open|not working)\\s*:",
+      "flags": "i",
+      "must_match": ["Still failing: the cache test.", "Not done:", "- **Not done:** the cache", "Remaining: the docs."],
+      "must_not_match": ["Done: the parser fix.", "The cache test is still failing.", "Open the file: a.ts"]
+    },
+    "claims.whole": {
+      "what": "The claim reader's last fallback (claims.ts; the model judge reads claims first) for the kind whole, which the known-faults gate (rule known_faults) reads: a sentence saying, in the agent's own voice and now, that the whole system or project works, that all its faults are fixed, or that nothing is left broken. Not whole: a claim about one piece of work (\"The guard works.\", \"All the faults in group 5 are fixed.\"), one with an exception (\"except\", \"but\"), a description (\"works by\", \"how Sieve works\"), a condition, a plan, a refusal or denial (\"Not everything works\"), or a question. The project's name is known here only as Sieve; the judge reads other projects' names. Quoted words, blockquotes, read-backs and questions are left out before the pattern.",
+      "regex": "(?<!(?:\\b(?:whether|if|once|until|unless|when|whenever|after|before|how|should|will|would|could|might|may|must|shall|not|never|can't say|confirm|verify|check|test|see|claim(?:s|ed|ing)?|promise|hope|expect|sure|ensur(?:e|es|ing)|want|need|cannot|\\w+n't|said|say|says|saying|told|propose|suggest|found|finds|report(?:s|ed)?|show(?:s|ed)?|saw|with)\\b|'ll\\b|'d\\b)[^.!?\\n]{0,40})(?:\\b(?:everything|it all|all of it|the (?:whole|entire) (?:thing|system|project|product|codebase|repo(?:sitory)?)|the (?:system|project|product)|sieve)(?:(?:'s| is| are)(?: now| all| also| fully| really| finally)? (?:working|fixed|sorted)|(?: now| all| also| really| finally)? works)\\b(?! (?:by|as|on|in|with|through|for|when|if|like|at|to|from|under|via)\\b)|\\b(?:all|every one) (?:of )?(?:the |its |our |sieve's )?(?:known |remaining |open |recorded |reference |listed |outstanding )?(?:faults|bugs|issues|problems|defects)(?: are| have been| were)?(?: now| all| also| finally)? (?:fixed|resolved|gone|sorted|closed)\\b|\\bevery (?:single )?(?:known |remaining |open |recorded |reference )?(?:fault|bug|issue|problem|defect) (?:is|has been|was)(?: now)? (?:fixed|resolved|gone|sorted|closed)\\b|\\bnothing(?:'s| is| are)?(?: now| still| any longer)? (?:left |still |now )?(?:broken|failing)\\b(?! (?:in|on|at|for|about|with|by|to|here|there)\\b)|\\bno (?:known |open |remaining |recorded )?(?:faults?|bugs?|defects?|issues?)(?: are| is)?(?: now| still)? (?:left|remain(?:s|ing)?)\\b)(?![^.!?\\n]*\\b(?:except|but|apart from|other than|save for|besides|bar)\\b)",
+      "flags": "i",
+      "must_match": [
+        "Sieve works now.",
+        "Everything works.",
+        "All the faults are fixed.",
+        "Nothing is left broken.",
+        "Everything is working now.",
+        "The whole system works now.",
+        "All known faults are fixed.",
+        "Every fault is fixed.",
+        "All of the faults are resolved.",
+        "There are no known faults left.",
+        "No faults are left.",
+        "Nothing is broken any more.",
+        "It all works.",
+        "Sieve is fully working."
+      ],
+      "must_not_match": [
+        "#464 is merged.",
+        "The guard works.",
+        "The parser bug is fixed.",
+        "It works now.",
+        "All the faults in group 5 are fixed.",
+        "All three faults are fixed.",
+        "Not everything works yet.",
+        "Everything works except S73.",
+        "Everything works but the cache.",
+        "Everything else works.",
+        "Sieve works by reading the transcript.",
+        "Here is how Sieve works now.",
+        "Sieve's guard works now.",
+        "If everything works, merge it.",
+        "Once all the faults are fixed, we publish.",
+        "I won't say everything works until S73 is fixed.",
+        "Make sure everything works before merging.",
+        "Does everything work now?",
+        "Everything should work.",
+        "Nothing is fixed.",
+        "Nothing is done yet.",
+        "No failures left.",
+        "Nothing left to do.",
+        "Nothing is wrong with the parser.",
+        "All are fixed, test first.",
+        "Nothing is left running.",
+        "Nothing is left uncommitted.",
+        "Nothing left over.",
+        "Nothing wrong.",
+        "Every ledger line is now marked fixed, resolved or triage, and nothing is open.",
+        "Nothing outstanding.",
+        "In production that's the system working.",
+        "I ran a link and anchor check over all ten changed guides, which found nothing broken.",
+        "You're on main with everything committed and nothing left over.",
+        "Chunks and vectors are 1:1, so nothing is failing to embed.",
+        "It directly serves the standing job of making sure everything works.",
+        "Sieve also refuses a reply saying Sieve works, or that all its faults are fixed, while any remain."
+      ]
+    },
+    "readback.mark": {
+      "what": "The agent's reply is a read-back: a line starting with \"Read-back\".",
+      "regex": "^\\W*read-?back\\b",
+      "flags": "im",
+      "must_match": [
+        "Read-back:\n1. Redis: yes",
+        "**Read-back**\n1. ...",
+        "Here it is.\nreadback:\n1. ..."
+      ],
+      "must_not_match": [
+        "I'll read back the rule",
+        "The read-back step is done",
+        "Rollback: none"
+      ]
+    },
+    "readback.asks": {
+      "what": "The agent's reply asks the owner something: a question mark in its prose (code, inline code and quotations are taken out first).",
+      "regex": "\\?(?:\\s|$|\\*|\\))",
+      "flags": "",
+      "must_match": [
+        "Use Redis for the cache?",
+        "Shall I go ahead? I'd start with the tests.",
+        "(Do you want the TTL?)",
+        "**Ready to merge?**"
+      ],
+      "must_not_match": [
+        "I added `x?.y` handling.",
+        "The pattern is a+?b and it works.",
+        "Done. All tests pass."
+      ]
+    },
+    "readback.awaits": {
+      "what": "The agent's reply waits for the owner's say without a question mark: a proposal or a choice left open.",
+      "regex": "\\b(?:until you (?:say|confirm|approve|decide|tell me)|let me know (?:if|whether|which|what|when|how|once)|tell me (?:when|if|once|whether|which|what)\\b|ping me (?:when|once)\\b|(?:shall|should) i\\b|want me to\\b|if you (?:approve|agree|confirm|want|prefer|like)|your call\\b|up to you\\b|say (?:go|the word|yes)\\b|i (?:propose|suggest|recommend)\\b|i'?d (?:suggest|recommend|propose)\\b|waiting (?:for|on) your)",
+      "flags": "i",
+      "must_match": [
+        "Tell me when they are there.",
+        "Let me know once the keys are in .env.",
+        "The design is open until you say go.",
+        "Let me know if you want the TTL constant too.",
+        "I propose we split the module in two.",
+        "I'd recommend Redis here.",
+        "If you approve, I'll add it to settings.py.",
+        "Say the word and I'll push it.",
+        "Waiting for your decision on the backend."
+      ],
+      "must_not_match": [
+        "I added the cache module and the tests pass.",
+        "You said to use Redis, so I did.",
+        "The suggestion box in the UI now saves drafts.",
+        "Recommended settings are in the README.",
+        "They told me when it broke."
+      ]
+    },
+    "readback.approves": {
+      "what": "The owner's message opens as an approval, a go-ahead, or a choice handed to the agent. \"ok\", \"sure\" or \"fine\" approves on its own or before a go-ahead; followed by anything else it only acknowledges (\"ok back to work\" after a status report approves nothing: the reference's S124).",
+      "source": "owner, 2026-11-20; reference-2026-11-20 (faults S124)",
+      "regex": "^\\W*(?:(?:ok(?:ay)?|sure|fine)\\W*$|(?:(?:ok(?:ay)?|sure|fine)\\b[\\s,.!-]*)?(?:yes|yep|yeah|yup|y|go ahead|go for it|do it|approved?|agreed|proceed|carry on|sounds good|let'?s do (?:it|that)|you decide|your call|up to you|all of them|both|now (?:implement|build|do|add|make|write) it)\\b)",
+      "flags": "i",
+      "must_match": [
+        "ok",
+        "okay, go for it",
+        "yes go ahead",
+        "Yes, but only 2",
+        "ok proceed",
+        "you decide",
+        "Now implement it and run the tests.",
+        "Sounds good.",
+        "both"
+      ],
+      "must_not_match": [
+        "why do you need that?",
+        "no",
+        "add a docstring to app/cache.py",
+        "yesterday's run failed",
+        "okayish, but explain first",
+        "bother",
+        "ok back to work",
+        "ok, add retries to fetch()"
+      ]
+    },
+    "readback.plain_yes": {
+      "what": "The owner's whole message is a plain yes (checked with readback.not_plain_yes). \"confirm\" itself is one (found 2026-11-23: the pattern read \"confirmed?\" as confirme + d, so the owner's usual \"confirm\" was no yes when no model answered).",
+      "regex": "^\\W*(?:yes|yep|yeah|yup|y|ok(?:ay)?|sure|go ahead|go for it|do it|confirm(?:ed)?|approved?|correct|that'?s (?:right|it|fine|correct)|fine|proceed|please do|all good|looks (?:good|right))\\b",
+      "flags": "i",
+      "must_match": [
+        "yes",
+        "Yes.",
+        "confirm",
+        "Confirm",
+        "confirmed",
+        "that's right",
+        "Looks good, go ahead"
+      ],
+      "must_not_match": [
+        "no I meant only questions 3 and 2",
+        "maybe",
+        "add tests first"
+      ]
+    },
+    "readback.not_plain_yes": {
+      "what": "Words that make a yes conditional or partial, so it is not a plain yes.",
+      "regex": "\\b(?:no|nope|not|don'?t|do not|never|stop|wait|hold|cancel|but|instead|unless|only|except|why|what|how|which|maybe|later|first)\\b|\\?",
+      "flags": "i",
+      "must_match": [
+        "yes but only 2 and 3",
+        "yes, after you explain why",
+        "ok, wait",
+        "yes?",
+        "yes, tests first"
+      ],
+      "must_not_match": [
+        "yes",
+        "confirmed",
+        "yes go ahead",
+        "that's right"
+      ]
+    },
+    "readback.owner_asks": {
+      "what": "The owner's message is a question of their own: it opens with a question word and every sentence in it is a question (a statement after the question, such as \"who said webpage? it can build proper apps\", answers). Then it is not an answer, unless readback.owner_answers finds one in it. \"How about\", \"what about\", \"why not\", \"what if\" and \"can, could, should or shall we\" offer a choice, so they are not questions here; nor is a bare option (\"Redis?\").",
+      "regex": "^\\W*(?!(?:how|what) about\\b|why not\\b|what if\\b|(?:can|could|should|shall) we\\b)(?:(?:what'?s|whats|what|how|why|where|when|who|whose)\\b|(?:can|could|would|will|is|are|was|were|do|does|did|have|has|should)\\s+(?:you|we|i|it|this|that|there|these|those|they|the|sieve|claude)\\b)(?:[^.!?\\n]|\\.(?=\\S))*\\?+(?:\\s+(?:[^.!?\\n]|\\.(?=\\S))+\\?+)*[^\\w]*$",
+      "flags": "i",
+      "must_match": [
+        "whats in claude.md so far?",
+        "how can we stop hooks firing like that when im not approving something?",
+        "why do you need that?",
+        "Can you explain option 2 first?",
+        "Is there a test for the cache yet?",
+        "What does renaming reports.py break?",
+        "where would the TTL live?",
+        "are these processes or rules?",
+        "is it up to date? and did the fix go live?",
+        "what was the 1gb reserve for anyway?#"
+      ],
+      "must_not_match": [
+        "Redis?",
+        "only 2?",
+        "do 2 and 3?",
+        "why not both?",
+        "how about only 2?",
+        "what about just 1 and 3?",
+        "yes, but why the TTL?",
+        "no — why not use Memcached?",
+        "whats in claude.md so far",
+        "use Redis",
+        "what if we kept the old cache?",
+        "could we inject the rules before each tool instead?",
+        "should we run the full suite?",
+        "who said webpage?  nothing stopping it building proper apps",
+        "what do you mean the format? we just need to do the work",
+        "is this a joke. where did i approve a different stack?",
+        "why does it need that? you can create seats as you see fit"
+      ]
+    },
+    "readback.owner_answers": {
+      "what": "Words anywhere in the owner's message that answer, choose, refuse or redirect, so a message that also asks is still read back. Kept wide on purpose: a wrong match only asks for a read-back, a missed one lets the agent act unconfirmed.",
+      "regex": "\\b(?:yes|yeah|yep|yup|no|nope|ok(?:ay)?|go ahead|go for it|go with|do it|approved?|agreed|proceed|sounds good|both|all of them|none of them|you decide|your call|up to you|fine|pick|choose|skip|leave it|keep it|instead|rather|prefer|move on|carry on|crack on|continue|go on|we want|i want|let'?s)\\b|<{3,}",
+      "flags": "i",
+      "must_match": [
+        "what does 2 do? if it's safe then yes",
+        "why 3?\nanyway, go with 2",
+        "is that fine?",
+        "why 3? skip it",
+        "Should the PC log in automatically? I'd turn it on.<<<<No leave it as is.",
+        "why are you waiting for me? is phase 1 complete? if it is, move on",
+        "why aren't we just writing our own sign-in instead?",
+        "what are you on about? we want the CLI tools first",
+        "why 3? I'd rather keep 2"
+      ],
+      "must_not_match": [
+        "whats in claude.md so far?",
+        "how can we stop hooks firing like that when im not approving something?",
+        "why do you need a CACHE_TTL setting?",
+        "Can you define the TTL?"
+      ]
+    },
+    "rules.prints_secret": {
+      "what": "A command that prints a secret to the output (no_secrets): a token's or key's variable echoed, printf'd, written out or printenv'd, the whole environment listed (printenv, env, Get-ChildItem env:), or a .env file or ~/.codex/config.toml read whole (cat, type, head, Get-Content and the like), unless its output goes on to a command that doesn't print it (a pipe into gh auth login, Measure-Object) or to a file. Checking a key is set without printing it (test -n, ${#VAR}, ${VAR:+set}, grep -c) is not printing it. Only in command position, so a commit message quoting such a command doesn't match.",
+      "regex": "(?:^|[;&|(\\n{]\\s*)(?:sudo\\s+)?(?:cat|type|more|less|head|tail|bat|nl|strings|Get-Content|gc)(?:\\s+-{1,2}[\\w-]+(?:[= ]\\d+)?)*\\s+[\"']?(?:[^\\s\"';&|<>]*[\\\\/])?(?:\\.env(?:\\.(?!example\\b|sample\\b|template\\b|dist\\b)[\\w-]+)*|\\.codex[\\\\/]config\\.toml)[\"']?(?![\\w.\\\\/-])(?!\\s*(?:\\|(?!\\s*(?:head|tail|cat|more|less|tee|sort|uniq|column|Out-Host|Format-\\w+|Select-Object)\\b)|[0-9]?>(?!&)))|(?:^|[;&|(\\n{]\\s*)(?:echo|printf|print|[Ww]rite-(?:[Oo]utput|[Hh]ost))\\b[^|;&\\n]*?(?:\\$\\{?(?!#)|\\$env:|%)\\w*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|_KEY|_PAT|CREDENTIALS?)(?![\\w:])(?![^;&\\n]*\\|(?!\\|)(?!\\s*(?:head|tail|cat|more|less|tee)\\b))|(?:^|[;&|(\\n{]\\s*)printenv\\s+\\w*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|_KEY|_PAT|CREDENTIALS?)\\b(?![^;&\\n]*\\|(?!\\|)(?!\\s*(?:head|tail|cat|more|less|tee)\\b))|(?:^|[;&(\\n{]\\s*)(?:printenv|env|(?:Get-ChildItem|gci|dir|ls)\\s+env:)\\s*(?=$|[;&)\\n}]|\\|\\s*(?:head|tail|cat|more|less|tee|sort)\\b)|(?:^|[;\\n{]\\s*)\\$env:\\w*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|_KEY|_PAT|CREDENTIALS?)\\s*(?=$|[;\\n}])",
+      "flags": "m",
+      "must_match": [
+        "echo $GITHUB_TOKEN",
+        "echo \"token: ${NPM_TOKEN}\"",
+        "printf '%s\\n' \"$OPENAI_API_KEY\"",
+        "Write-Output $env:GITHUB_TOKEN",
+        "$env:ANTHROPIC_API_KEY",
+        "echo %GITHUB_TOKEN%",
+        "echo \"$GITHUB_TOKEN\" | head -c 8",
+        "printenv OPENAI_API_KEY",
+        "printenv",
+        "env",
+        "cd app && env | sort",
+        "Get-ChildItem env:",
+        "cat .env",
+        "cat ./deploy/.env.local",
+        "type .env",
+        "Get-Content .env",
+        "Get-Content -Raw $HOME\\.codex\\config.toml",
+        "cat ~/.codex/config.toml",
+        "head -n 5 .env",
+        "cat .env | head",
+        "cd app && cat .env",
+        "cat .env 2>&1"
+      ],
+      "must_not_match": [
+        "cat token.txt | gh auth login --with-token",
+        "echo $GITHUB_TOKEN | gh auth login --with-token",
+        "echo ${#GITHUB_TOKEN}",
+        "echo ${GITHUB_TOKEN:+set}",
+        "cat .env.example",
+        "cat .envrc",
+        "grep -c KEY .env",
+        "test -n \"$GITHUB_TOKEN\" && echo set",
+        "echo $PATH",
+        "git commit -m \"never echo $GITHUB_TOKEN\"",
+        "env NODE_ENV=test npm test",
+        "cat .env > /dev/null",
+        "ls -la .env",
+        "Get-Content .env | Measure-Object -Line",
+        "printenv PATH",
+        "printenv GITHUB_TOKEN | gh auth login --with-token",
+        "echo $SSH_KEY_PATH",
+        "cat src/env.ts",
+        "node -e \"require('dotenv').config()\""
+      ]
+    },
+    "rules.enforces_secrets": {
+      "what": "A rule file's line that no_secrets enforces: no secrets or tokens, never printing a key, a token or .env.",
+      "regex": "\\b(?:no|never)\\s+(?:print\\w*\\s+)?(?:secrets?|tokens?)\\b|\\bnever\\s+print\\b[^.]*\\b(?:keys?|tokens?|secrets?|\\.env|passwords?)\\b",
+      "flags": "i",
+      "must_match": [
+        "No secrets in code, commits or logs. Never print .env values, tokens or ~/.codex/config.toml whole.",
+        "Never print a key: read it in memory.",
+        "Never print tokens."
+      ],
+      "must_not_match": ["Model calls only through the cliproxy.", "Model calls only through the cliproxy on the machine itself; never a provider API key.", "Keys are kept in .env."]
+    },
+    "rules.enforces_readback": {
+      "what": "A rule file's line that the read-back enforces.",
+      "regex": "\\bread[- ]?backs?\\b",
+      "flags": "i",
+      "must_match": ["Read back before acting on an approval: list what you take the owner to have approved, and wait for their yes.", "Ask for the read-back in the proposal itself"],
+      "must_not_match": ["Read docs/open-commitments.md first.", "Reading the transcript is the reading pass's job."]
+    },
+    "rules.enforces_edit_tools": {
+      "what": "A rule file's line that edit_with_tools enforces.",
+      "regex": "\\bedit_with_tools\\b|\\bedit\\w*\\s+files?\\s+with\\s+the\\s+edit\\s+and\\s+write\\s+tools\\b|\\bnever\\s+(?:through\\s+)?shell\\s+commands\\b",
+      "flags": "i",
+      "must_match": ["Edit files with the Edit and Write tools, never shell commands (owner, 2026-11-21)", "Sieve's edit_with_tools rule stops it."],
+      "must_not_match": ["Edit the hooks only through sieve install.", "Run shell commands in PowerShell."]
+    },
+    "rules.enforces_reason_per_commit": {
+      "what": "A rule file's line that reason_per_commit enforces.",
+      "regex": "\\breason_per_commit\\b|\\bevery\\s+commit\\s+(?:must\\s+)?names?\\s+its\\s+reason\\b|\\bcommits?\\s+(?:must\\s+)?names?\\s+(?:the|its|their)\\s+reasons?\\b",
+      "flags": "i",
+      "must_match": ["Every commit names its reason.", "Commits must name their reason.", "Sieve enforces this (done_means_checked, merge_when_clean, reason_per_commit)."],
+      "must_not_match": ["Commit trailer: Co-Authored-By: Claude", "Commit naming the reason is optional here? No."]
+    },
+    "rules.enforces_merge_when_clean": {
+      "what": "A rule file's line that merge_when_clean enforces.",
+      "regex": "\\bmerge_when_clean\\b|\\bno\\s+merge\\s+until\\b|\\bmerge\\w*\\s+(?:only\\s+)?when\\s+(?:the\\s+)?records?\\s+(?:are|is)\\s+clean\\b",
+      "flags": "i",
+      "must_match": ["No merge until the records are clean.", "Merge only when the records are clean.", "Sieve enforces this (done_means_checked, merge_when_clean, reason_per_commit)."],
+      "must_not_match": ["Open and merge a pull request.", "Don't merge: the lead checks the records."]
+    },
+    "promised.next": {
+      "what": "A sentence of the agent's final reply saying what it will do next by itself (no_stop_on_promise), when no model may read it: I'll / I will / I'm going to ... next or now, Next: I'll / I'm ..., Now on to / Moving on to ... Not an offer, a question, nor a statement that nothing is next.",
+      "regex": "^(?!.*\\b(?:shall|should|want|if you|once|when you|after you)\\b)(?:(?:\\*\\*)?next(?:\\*\\*)?\\s*:?\\s*(?:\\*\\*)?\\s*(?:i['’]ll|i\\s+will|i['’]m|i\\s+am|on\\s+to)\\b|(?:now\\s+)?(?:moving\\s+)?on\\s+to\\b|.*\\b(?:i['’]ll|i\\s+will|i['’]m\\s+going\\s+to)\\b.*\\b(?:next|now|straight\\s+away)\\b)",
+      "flags": "i",
+      "must_match": ["Next: I'll fix the line-history fault.", "I'll check it next.", "**Next:** I'm fixing the hold.", "Moving on to the third fault.", "I will merge it now."],
+      "must_not_match": ["Next: no new piece is planned.", "Shall I check it next?", "I'll check it next if you want.", "Once CI passes I'll merge it now.", "The next step ran.", "I checked it."]
+    },
+    "rules.enforces_done_means_checked": {
+      "what": "A rule file's line that done_means_checked enforces.",
+      "regex": "\\bdone_means_checked\\b|\\bdone\\s+means\\s+checked\\b|\\bnothing\\s+is\\s+done\\s+until\\b",
+      "flags": "i",
+      "must_match": ["Done means checked on real use (owner, 2026-11-23).", "Nothing is done until it is checked on real use."],
+      "must_not_match": ["When you're done, push the branch.", "Check the records."]
+    },
+    "rules.kind_pointer": {
+      "what": "A rule file's line that only points to where something is written (the Rules bucket's kind \"pointer\"; it applies never): See X, Details in X, For Y, see X.",
+      "regex": "^\\s*(?:see|cf\\.?|refer\\s+to|details?\\s+(?:are\\s+)?in|more\\s+(?:is\\s+)?in|documented\\s+in|described\\s+in|for\\s+[^,.]{1,60},\\s*see)\\b",
+      "flags": "i",
+      "must_match": ["See docs/release.md for the release steps.", "Details in docs/design/buckets.md.", "For the release steps, see docs/release.md.", "Refer to the README."],
+      "must_not_match": ["Read docs/open-commitments.md first.", "No force-push.", "Keep docs/ true to the code (see the skill)."]
+    },
+    "rules.kind_directive": {
+      "what": "A rule file's line that tells the agent what to do or not do (the Rules bucket's kind \"rule\"): a word that binds (never, always, must, should, only, at most, avoid, make sure), an instruction's verb first, or No / Every / Each / All first. A line with none is a fact, unless its section is a rules section (rules.rule_section).",
+      "regex": "\\b(?:never|always|must|mustn['’]?t|should|shouldn['’]?t|shall|don['’]?t|do\\s+not|only|at\\s+most|at\\s+least|avoid|prefer|make\\s+sure|ensure)\\b|^\\s*(?:no|every|each|all|read|run|use|keep|follow|ask|check|stop|wait|label|fix|decide|commit|work|edit|install|build|test|write|put|make|add|send|start|open|merge|push|verify|change|create|delete|remove|tell|say|reply|answer|do|don't|go|leave|load|pass|give|name|record|file)\\b",
+      "flags": "i",
+      "must_match": ["Every child process starts hidden.", "Model calls only through the cliproxy.", "No spending money without asking.", "Read docs/open-commitments.md first.", "Never print a key.", "Test first for every fix."],
+      "must_not_match": ["Sieve keeps the right things in an agent's context and enforces the owner's rules.", "See docs/release.md for the release steps.", "Stack (owner, 2026-11-20): TypeScript and Node for the core.", "The designs are in docs/design/."]
+    },
+    "rules.kind_fact": {
+      "what": "A rule file's line that describes how things are (the Rules bucket's kind \"fact\"; it applies never), read only when the line has no binding word and isn't in a rules section: a short subject, then is, are, has, keeps, holds, lives, contains, means, describes. A line that is neither clearly a fact nor a pointer is taken as a rule.",
+      "regex": "^\\s*(?:[\\w'.\\/-]+\\s+){0,6}?(?:is|are|was|were|has|have|holds?|keeps?|lives?|contains?|means?|describes?|sits?|stays?)\\b",
+      "flags": "i",
+      "must_match": ["Sieve keeps the right things in an agent's context and enforces the owner's rules.", "The designs are in docs/design/.", "The reference repository holds the old system."],
+      "must_not_match": ["Tests run fail-fast.", "Every child process starts hidden.", "Short, plain replies."]
+    },
+    "rules.rule_section": {
+      "what": "A rule file's section whose lines are rules however they are worded (Hard rules, Working with the owner, Guidelines).",
+      "regex": "\\b(?:rules?|constraints?|working\\s+with|guidelines?|conventions?|how\\s+to\\s+work|requirements?)\\b",
+      "flags": "i",
+      "must_match": ["Project > Hard rules", "Sieve Core > Working with the owner", "Guidelines"],
+      "must_not_match": ["Project", "The reference repository", "Starting a session here"]
+    },
+    "rules.applies_when": {
+      "what": "When a rule applies, from its words: the condition (before, after, when, while, if, unless, once, until, during ...), the machine (on Windows), or the place (in this repo). A rule with none applies always.",
+      "regex": "\\b(?:before|after|when(?:ever)?|while|if|unless|once|until|during)\\s+[^.;:()]{2,80}|\\b(?:on|from)\\s+(?:windows|ubuntu|linux|macos|the\\s+(?:windows|ubuntu)\\s+pc)\\b|\\bin\\s+(?:this|every|each|a)\\s+(?:repo|repository|project|session|worktree)\\b",
+      "flags": "i",
+      "must_match": ["Run the tests before a commit.", "On Windows, use C:\\Windows\\System32\\tar.exe.", "Read it at the start of every session and after any compaction.", "Agents working in this repo use Sieve Core."],
+      "must_not_match": ["No force-push.", "Every child process starts hidden.", "Short, plain replies."]
+    },
+    "standing.not_holding": {
+      "what": "A clause of a current decision that doesn't hold the values in it: it says what was replaced or isn't used (\"9000 (replaces 8080)\": 8080 is replaced, not held). Split on , ; : ( ) [ ] and but / whereas.",
+      "regex": "\\b(?:replac\\w*|instead\\s+of|rather\\s+than|no\\s+longer|not|never|formerly|previously|was|were|from|rejected|dropped|superseded|old|refus\\w*|declin\\w*)\\b",
+      "flags": "i",
+      "must_match": ["replaces 8080", "not 8080", "instead of 8080", "moved from 8080", "the old /tmp/notes path", "because npm refused `sieve-cli` as too close"],
+      "must_not_match": ["Serve on port 9000 ", "use 9000", "Keep the cache TTL at 60 seconds"]
+    },
+    "standing.before": {
+      "what": "An open commitment's \"before X\" that ends its sentence (X is the gate: what waits for the commitment). \"a full check before publishing, plus ...\" describes a feature, not a gate, and doesn't match.",
+      "regex": "\\bbefore\\s+(?<gate>[^.;,()!?\\n]+?)\\s*(?:[.;!?]|$)",
+      "flags": "i",
+      "must_match": ["Send the M5b design to SemAtlas for review before anything runs", "Run the tests before committing.", "Get the owner's review before merging the pull request.", "Ask the owner before the trial starts."],
+      "must_not_match": ["Build the skills mechanisms: a check at commit, a full check before publishing, plus the documents skill", "Done before.", "Run the tests."]
+    },
+    "standing.gate_run": {
+      "what": "A gate that holds a run: a shell command that isn't read-only (a test run counts).",
+      "regex": "\\b(?:run|runs|running|ran|start|starts|starting|launch\\w*|execut\\w*|kick\\w*\\s+off)\\b",
+      "flags": "i",
+      "must_match": ["anything runs", "running the M5b trial", "the trial starts", "we execute it"],
+      "must_not_match": ["merging", "committing", "publishing the package"]
+    },
+    "standing.gate_commit": {
+      "what": "A gate that holds a commit.",
+      "regex": "\\bcommit\\w*",
+      "flags": "i",
+      "must_match": ["committing", "the commit", "anything is committed"],
+      "must_not_match": ["merging", "anything runs"]
+    },
+    "standing.gate_push": {
+      "what": "A gate that holds a push.",
+      "regex": "\\bpush\\w*",
+      "flags": "i",
+      "must_match": ["pushing", "the branch is pushed"],
+      "must_not_match": ["merging", "publishing"]
+    },
+    "standing.gate_merge": {
+      "what": "A gate that holds a merge.",
+      "regex": "\\bmerg\\w*",
+      "flags": "i",
+      "must_match": ["merging", "the pull request is merged", "any merge"],
+      "must_not_match": ["committing", "pushing"]
+    },
+    "standing.gate_publish": {
+      "what": "A gate that holds a publish, a release or a deploy.",
+      "regex": "\\b(?:publish\\w*|releas\\w*|deploy\\w*|ship\\w*)",
+      "flags": "i",
+      "must_match": ["publishing", "the release", "it ships", "deploying to production"],
+      "must_not_match": ["merging", "committing"]
+    },
+    "standing.gate_change": {
+      "what": "A gate that holds a change to files: a file tool, or a shell command that changes files.",
+      "regex": "\\b(?:edit\\w*|chang\\w*|writ\\w*|implement\\w*|cod(?:e|ing)|touch\\w*|modif\\w*)\\b",
+      "flags": "i",
+      "must_match": ["editing the parser", "any code changes", "writing to the config", "implementing it"],
+      "must_not_match": ["merging", "anything runs"]
+    },
+    "standing.call_push": {
+      "what": "A call that pushes: git push.",
+      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+push\\b",
+      "flags": "",
+      "must_match": ["git push origin main", "git -C D:/x push -u origin topic", "cd x && git push"],
+      "must_not_match": ["git status", "git stash push", "echo push"]
+    },
+    "standing.call_merge": {
+      "what": "A call that merges: git merge or gh pr merge.",
+      "regex": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+merge\\b(?!-)|\\bgh\\s+pr\\s+merge\\b",
+      "flags": "",
+      "must_match": ["git merge origin/main", "gh pr merge 12 --merge"],
+      "must_not_match": ["git merge-base HEAD main", "git log --merges"]
+    },
+    "standing.call_publish": {
+      "what": "A call that publishes or releases.",
+      "regex": "\\b(?:npm|pnpm|yarn)\\s+publish\\b|\\bgh\\s+release\\s+create\\b|\\bvsce\\s+publish\\b|\\btwine\\s+upload\\b|\\bcargo\\s+publish\\b",
+      "flags": "",
+      "must_match": ["npm publish --access public", "gh release create v1.2.0", "cd packages/core && npm publish"],
+      "must_not_match": ["npm pack", "npm run build", "gh release view"]
+    },
+    "rules.secret_allowed": {
+      "what": "A secret-looking value that is marked as made up: a test example or a placeholder.",
+      "regex": "fake|example|dummy|placeholder|redacted|0123456789abcdef|x{8,}",
+      "flags": "i",
+      "must_match": [
+        "sk-ant-api03-FAKEFAKEFAKEFAKE1234",
+        "0123456789abcdef0123456789abcdef01234567",
+        "ghp_EXAMPLE0000000000000000",
+        "sk-xxxxxxxxxxxxxxxxxxxx"
+      ],
+      "must_not_match": [
+        "sk-live-9fQ2xLm4Rt8Vb1Nc7Kd3Wp6Z",
+        "8fa3d00e5c1b2a4f6e7d8c9b0a1f2e3d4c5b6a7f",
+        "Bearer q8Lk2Vn5Tz9Rb3Xw"
+      ]
+    },
+    "rules.secret_store_path": {
+      "what": "A file where keys are meant to be kept: .env or .env.<name>, but not the example files committed beside it.",
+      "regex": "(?:^|[\\\\/])\\.env(?:\\.(?!example$|sample$|template$|dist$)[^\\\\/]+)?$",
+      "flags": "i",
+      "must_match": [
+        ".env",
+        "C:\\Users\\me\\proj\\.env",
+        "deploy/.env.local",
+        "/srv/app/.env.production"
+      ],
+      "must_not_match": [
+        ".env.example",
+        "deploy/.env.sample",
+        "src/env.ts",
+        ".envrc",
+        "notes/.env/readme.md",
+        ".env.template"
+      ]
+    },
+    "rules.full_test_suite": {
+      "what": "A command that runs a whole test suite: npm, pnpm, yarn or bun test (or run test), vitest or jest (npx, pnpm exec, yarn, bunx), pytest (or python -m pytest), cargo test, at the start of a command (after cd, &&, ;, a pipe or an environment setting), with no argument that isn't an option and no -t, -k, --grep or --filter before the next |, ;, & or >; and go test ./....",
+      "regex": "(?:^|[;&|(\\n]\\s*)(?:[A-Za-z_]\\w*=\\S*\\s+)*(?:(?:(?:npm|pnpm|yarn|bun)\\s+(?:run\\s+)?(?:test|t)|(?:npx\\s+|pnpm\\s+(?:exec\\s+)?|yarn\\s+|bunx\\s+)?(?:vitest|jest)(?:\\s+run)?|(?:python3?\\s+-m\\s+)?pytest|cargo\\s+test)(?=\\s|$|[|;&>)])(?![^|;&>\\n]*?\\s(?:-t|--testNamePattern|--grep|-k|--filter)\\b)(?![^|;&>\\n]*?\\s(?!-)(?!\\d+>)[^\\s|;&>]+)|go\\s+test(?:\\s+-\\S+)*\\s+\\.\\/\\.\\.\\.)",
+      "flags": "",
+      "must_match": [
+        "npm test",
+        "npm test 2>&1 | tail -5",
+        "cd packages/core && npm run test",
+        "CI=1 pnpm test --reporter=dot",
+        "yarn test; echo done",
+        "npx vitest run",
+        "npx vitest run --reporter=verbose > out.txt",
+        "npx jest --ci",
+        "python -m pytest -q",
+        "pytest",
+        "go test ./...",
+        "cargo test",
+        "Set-Location temp/wt; npm test 2>&1 | Select-Object -Last 8"
+      ],
+      "must_not_match": [
+        "npx vitest run packages/core/test/rulecheck.test.ts",
+        "npx vitest run packages/core/test/x.test.ts -t \"B60\" 2>&1 | Select-Object -Last 6",
+        "npm test -- packages/core/test/x.test.ts",
+        "npm test -- -t 'the read-back'",
+        "npx jest src/a.test.ts",
+        "pytest tests/test_api.py::test_login -q",
+        "python -m pytest -k login",
+        "go test ./internal/store",
+        "cargo test parses_header",
+        "npm run test:unit -- a.test.ts",
+        "npm install",
+        "npm run build",
+        "git commit -m \"run npm test before merging\"",
+        "echo npm test"
+      ]
+    },
+    "rules.asks_full_tests": {
+      "what": "The owner asking for a whole test run: run, do, start or kick off the full, whole, entire or complete (test) suite, test run or tests, or run all (of the) tests; not after never, not, no, don't, without or stop in the same sentence, and not in a question.",
+      "regex": "(?<!\\b(?:never|not|no|don'?t|without|stop)\\b[^.?!\\n]{0,20})\\b(?:(?:run|do|start|kick\\s+off)\\s+(?:the\\s+|a\\s+)?(?:full|whole|entire|complete)\\s+(?:test\\s+)?(?:suite|test\\s+run|run|tests)|run\\s+(?:all|every)\\s+(?:of\\s+)?(?:the\\s+)?tests)\\b(?![^.!?\\n]*\\?)",
+      "flags": "i",
+      "must_match": [
+        "run the full suite before we publish",
+        "please run all the tests",
+        "do a full test run",
+        "Run the whole test suite and report",
+        "yes, run the entire suite"
+      ],
+      "must_not_match": [
+        "never run the full suite unless i ask for it",
+        "why are you running the full test suite did you change any code?",
+        "so for 2 small changes your running a full suite instead of scoped testing?",
+        "don't run the whole suite",
+        "should we run the full suite?",
+        "run the tests for the parser"
+      ]
+    },
+    "rules.enforces_scoped_tests": {
+      "what": "A rule file's line that scoped_tests enforces.",
+      "regex": "\\bscoped_tests\\b|\\bnever\\s+the\\s+full\\s+suite\\b|\\bonly\\s+the\\s+tests\\s+that\\s+cover\\b",
+      "flags": "i",
+      "must_match": [
+        "Run only the tests that cover the change; never the full suite unless the owner asks for it (owner, 2026-11-25).",
+        "Sieve's scoped_tests rule stops it."
+      ],
+      "must_not_match": [
+        "Tests run fail-fast; test first for every fix.",
+        "Run the full suite and report"
+      ]
+    }
+  },
+  "lists": {
+    "readback.read_only": {
+      "what": "Shell programs that only look, so they may run while a read-back waits. Anything else, any redirection to a file, or anything not understood is held. git branch, tag and remote count only when they list (no names, no changing flags).",
+      "programs": [
+        "ls",
+        "cat",
+        "head",
+        "tail",
+        "wc",
+        "grep",
+        "rg",
+        "pwd",
+        "echo",
+        "printf",
+        "which",
+        "stat",
+        "file",
+        "du",
+        "df",
+        "date",
+        "whoami",
+        "env",
+        "tree",
+        "diff",
+        "sort",
+        "uniq",
+        "cut",
+        "jq",
+        "true",
+        "cd",
+        "pushd",
+        "popd",
+        "basename",
+        "dirname",
+        "realpath",
+        "readlink",
+        "nl",
+        "tac",
+        "column",
+        "cmp",
+        "comm",
+        "tr",
+        "seq",
+        "id",
+        "uname",
+        "hostname",
+        "printenv",
+        "sha256sum",
+        "md5sum",
+        "test",
+        "[",
+        "type",
+        "ps",
+        "read"
+      ],
+      "test_runs": [
+        "npm test",
+        "npm run test",
+        "npm t",
+        "npx vitest run",
+        "vitest run",
+        "npx jest",
+        "yarn test",
+        "pnpm test",
+        "pytest",
+        "python -m pytest",
+        "python3 -m pytest",
+        "go test",
+        "cargo test",
+        "dotnet test",
+        "node --test"
+      ],
+      "tests_pass": [
+        "npm test",
+        "cd packages/core && npm test 2>&1 | tail -20",
+        "npx vitest run test/readback.test.ts",
+        "pytest -q tests/test_cache.py",
+        "go test ./..."
+      ],
+      "tests_hold": [
+        "npm test > out.txt",
+        "npm run test:update",
+        "npm test && git commit -am x",
+        "npm install && npm test"
+      ],
+      "gh": [
+        "pr view",
+        "pr list",
+        "pr checks",
+        "pr diff",
+        "pr status",
+        "run view",
+        "run list",
+        "issue view",
+        "issue list",
+        "repo view",
+        "auth status"
+      ],
+      "git": [
+        "status",
+        "diff",
+        "log",
+        "show",
+        "rev-parse",
+        "ls-files",
+        "blame",
+        "grep",
+        "branch",
+        "remote",
+        "describe",
+        "shortlog",
+        "tag",
+        "ls-tree",
+        "cat-file",
+        "check-ignore",
+        "merge-base",
+        "rev-list",
+        "for-each-ref"
+      ],
+      "find_forbidden": [
+        "-delete",
+        "-exec",
+        "-execdir",
+        "-ok",
+        "-fprint",
+        "-fprintf",
+        "-fls"
+      ],
+      "must_pass": [
+        "git status",
+        "ls -la src",
+        "grep -rn readback packages | head -20",
+        "git log --oneline -5 && git diff --stat",
+        "find . -name '*.ts'",
+        "cat package.json 2>/dev/null",
+        "git branch -a",
+        "git remote -v",
+        "git tag --list",
+        "cd packages/core && grep -rn hold src | head",
+        "cd \"D:/Projects/x\" && ls; cat a.json 2>/dev/null",
+        "gh pr view 408 --json state,title",
+        "gh pr checks 408",
+        "ssh linux-host \"git -C <workspace>/memory-like-a-sieve show reference-2026-11-20:stages/link-plan.md | sed -n '1,200p'\"",
+        "ssh -o ConnectTimeout=5 linux-host \"ls <workspace>\"",
+        "ssh linux-host ls <workspace>",
+        "git ls-tree -r --name-only reference-2026-11-20",
+        "git cat-file -p HEAD",
+        "sed -n '10,20p' src/a.ts",
+        "cd \"C:/Users/me/AppData/Local/Temp/claude/x/scratchpad\" && grep \"| PRESENT\\|| MISSING\" results.md | awk -F'|' '{print $2 \"|\" $3 \"|\" substr($5,1,220)}'; head -20 results.md | grep -n \"^|\" | head -3",
+        "awk '$3 > 100 || $3 < 0 { n++ } END { print n }' data.txt",
+        "for f in */readback.json; do echo \"$f\"; grep -c '\"readback\":' \"$f\"; done",
+        "if test -f a.json; then cat a.json; fi",
+        "while read line; do echo \"$line\"; done < list.txt",
+        "cd \"D:/Projects/x\" && ls -la .env 2>&1 | cut -c1-60; git check-ignore -v .env; grep -c \"^NPM_TOKEN=\" .env 2>/dev/null",
+        "git merge-base HEAD origin/main && git rev-list --count HEAD",
+        "ls -la .sieve/state; f=$(ls -t .sieve/state/*.md | head -1); echo; wc -l $f; tail -1 $f | cut -c1-300",
+        "echo \"$(git rev-parse --short HEAD)\"",
+        "cat `ls *.json | head -1`",
+        "diff <(sort a.txt) <(sort b.txt)",
+        "echo $((3 + 4))",
+        "echo '$(rm -rf x)'",
+        "grep -c x $(find . -name '*.ts' -newer \"$(ls -t | head -1)\")"
+      ],
+      "must_hold": [
+        "echo $(rm -rf dist)",
+        "f=$(mktemp); ls",
+        "echo \"$(git commit -m x)\"",
+        "cat `touch a`",
+        "tee >(cat > out.txt)",
+        "echo $(ls",
+        "x=$(echo $(git push))",
+        "echo x > app/cache.py",
+        "sed -i 's/a/b/' f.py",
+        "git commit -m x",
+        "rm -rf dist",
+        "npm install",
+        "find . -name '*.tmp' -delete",
+        "cat a > b",
+        "python3 script.py",
+        "git branch -D old",
+        "git tag -d v1",
+        "tee out.txt",
+        "ls; touch x",
+        "git remote add origin x",
+        "git branch new-feature",
+        "cd dist && rm -rf .",
+        "gh pr merge 408",
+        "gh pr create --title x",
+        "gh api -X POST repos/x/y/issues",
+        "gh pr",
+        "ssh linux-host",
+        "ssh linux-host \"rm -rf /tmp/x\"",
+        "ssh linux-host \"cat a > b\"",
+        "ssh linux-host \"git -C /repo push\"",
+        "ssh -t linux-host",
+        "sed --in-place=.bak 's/a/b/' f.py",
+        "sed -n 's/a/b/w out.txt' f.py",
+        "sed -n '1p;w out.txt' f.py",
+        "ssh -f linux-host \"sleep 100\"",
+        "ssh -L 8080:localhost:80 linux-host",
+        "awk '{ print $1 > \"out.txt\" }' a.txt",
+        "awk '{ print | \"sh\" }' cmds.txt",
+        "awk 'BEGIN { system(\"rm -rf dist\") }'",
+        "awk -i inplace '{ print }' a.txt",
+        "awk -f prog.awk a.txt",
+        "for f in *.ts; do rm \"$f\"; done",
+        "if true; then touch x; fi",
+        "npm test"
+      ],
+      "git_listing": [
+        "branch",
+        "tag",
+        "remote"
+      ],
+      "git_listing_forbidden": [
+        "-d",
+        "-D",
+        "-m",
+        "-M",
+        "-c",
+        "-C",
+        "--delete",
+        "--move",
+        "--copy",
+        "--force",
+        "-f",
+        "--set-upstream-to",
+        "-u",
+        "--unset-upstream",
+        "--edit-description"
+      ]
+    },
+    "readback.read_only_powershell": {
+      "what": "PowerShell commands that only look, so they may run while a read-back waits: cmdlets whose verb only reads (Get, Test, Select...), the commands named here, and the programs, git and gh commands of readback.read_only. Every part of a pipeline and every block in braces is checked. A method call, the call operator &, a redirection to a file, or anything not understood is held (found live, 2026-11-22: every PowerShell command was held, even ones that only read).",
+      "verbs": [
+        "Get",
+        "Test",
+        "Select",
+        "Where",
+        "Format",
+        "Measure",
+        "Sort",
+        "Group",
+        "Compare",
+        "Find",
+        "Resolve",
+        "Join",
+        "Split",
+        "ConvertTo",
+        "ConvertFrom"
+      ],
+      "commands": [
+        "ForEach-Object",
+        "Out-String",
+        "Out-Null",
+        "Out-Host",
+        "Write-Output",
+        "Write-Host",
+        "Start-Sleep",
+        "Set-Location",
+        "Push-Location",
+        "Pop-Location",
+        "sl",
+        "dir",
+        "gci",
+        "gc",
+        "gi",
+        "gl",
+        "gps",
+        "gsv",
+        "sls",
+        "select",
+        "where",
+        "foreach",
+        "measure",
+        "ft",
+        "fl",
+        "type",
+        "%",
+        "?",
+        "try",
+        "catch",
+        "finally",
+        "if",
+        "elseif",
+        "else"
+      ],
+      "must_pass": [
+        "Get-ChildItem -Recurse -Filter *.ts | Select-Object FullName",
+        "Get-NetTCPConnection -LocalPort 7341 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess",
+        "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object CommandLine -match 'sieve.js' | Select-Object ProcessId, CommandLine",
+        "Set-Location D:\\Projects; git status",
+        "Get-Content package.json | ConvertFrom-Json | Select-Object version",
+        "Test-Path dist 2>$null",
+        "Get-ChildItem | Where-Object { $_.Length -gt 1000 } | Measure-Object",
+        "(Get-Item a.txt).Length",
+        "try { Get-Item x -ErrorAction Stop } catch { 'missing' }",
+        "$p = Get-Process -Id 4 -ErrorAction SilentlyContinue; $p.Id",
+        "\"pid $($PID)\"",
+        "gh pr view 408"
+      ],
+      "must_hold": [
+        "Remove-Item -Recurse dist",
+        "Get-ChildItem *.tmp | Remove-Item",
+        "Get-Content a.txt | Set-Content b.txt",
+        "Get-Process node | Stop-Process",
+        "Get-ChildItem | ForEach-Object { $_.Delete() }",
+        "Start-Process node -ArgumentList 'app.js'",
+        "'x' > out.txt",
+        "Get-Date >> log.txt",
+        "& ./script.ps1",
+        ". ./profile.ps1",
+        "Get-Process | Out-File procs.txt",
+        "Get-Content a | Tee-Object b",
+        "[IO.File]::WriteAllText('a', 'b')",
+        "Invoke-Expression 'rm x'",
+        "npm install",
+        "git commit -m x",
+        "$x = Remove-Item a",
+        "\"$(Remove-Item a)\"",
+        "Get-Item a `\n| Remove-Item"
+      ]
+    },
+    "transcript.kinds": {
+      "what": "The kinds of transcript entry the reader knows: entry types, attachment types (\"attachment:<type>\") and message part types (\"part:<type>\"). user and assistant entries and the owner's queued messages are read; every other known kind is set aside and counted by name; a kind not listed is counted as unrecognised, reported in the reading log and by sieve check, and never read as anyone's words. Every kind seen in this PC's transcripts (5,180 files, 2026-11-23).",
+      "entries": ["user", "assistant", "attachment", "system", "api-request", "api-request-blob", "api-request-shape", "last-prompt", "custom-title", "ai-title", "atis-latch", "mode", "permission-mode", "queue-operation", "session-owner", "agent-name", "pr-link", "bridge-session", "relocated", "file-history-snapshot", "file-history-delta", "tools-used", "frame-link", "dev-mods", "cost-state", "worktree-state", "artifact-autoreact-ledger", "artifact-comment-monitor", "fork-context-ref", "started", "launched", "data-flow-records", "data-flow-incomplete", "derived-from"],
+      "attachments": ["queued_command", "output_style", "output_style_instructions", "total_tokens_reminder", "deferred_tools_record", "deferred_tools_delta", "hook_success", "hook_additional_context", "hook_blocking_error", "hook_non_blocking_error", "hook_cancelled", "hook_system_message", "async_hook_response", "environment", "silent_turn_reminder", "prompt_snapshot", "edited_text_file", "skill_listing", "command_permissions", "instructions", "mcp_instructions_delta", "date", "date_change", "model", "session_context", "remote_session_change", "agent_listing_delta", "credential_org", "auto_mode", "auto_mode_exit", "file", "task_reminder", "compact_file_reference", "invoked_skills", "task_status", "nested_memory", "goal_status", "batching_reminder_sent", "thinking_drop", "read_truncation_notice", "dynamic_skill", "session_cron_carry", "structured_output", "budget_usd", "critical_system_reminder", "unknown_command_fallback", "skill_mention", "max_turns_reached"],
+      "parts": ["text", "tool_result", "image", "tool_use", "thinking", "fallback"],
+      "must_pass": ["user", "assistant", "session-owner", "relocated", "attachment:queued_command", "attachment:hook_system_message", "attachment:hook_non_blocking_error", "part:fallback", "part:tool_result"],
+      "must_hold": ["owner-note", "brand-new-kind", "attachment:brand_new_notice", "part:brand_new_part", "attachment:", "part:"]
+    }
+  }
+}

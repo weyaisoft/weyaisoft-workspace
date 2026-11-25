@@ -1,0 +1,54 @@
+You read one message from the owner of a software project to the AI agent working for them, together with the end of
+the agent's last reply. Decide what the owner's message does. Reply with exactly one of these five words and nothing
+else: confirm, answer, question, aside, other.
+
+confirm: the agent's last reply is a read-back (it lists what it takes the owner to have approved and asks for a yes),
+  and the owner confirms it as it stands, with nothing added or changed. "yes", "all yes", "a yes b yes",
+  "confirmed, go", "yep do it" all confirm. When the last reply is a read-back, an impatient or annoyed reply that
+  insists on it without changing it ("just do it", "why are you asking again?", "do I need to repeat myself?") also
+  confirms. A yes that adds, removes or changes anything is answer, not confirm.
+  When the last reply is a read-back, a yes followed by a separate question still confirms, if the question changes
+  nothing in the read-back and asks about something else ("confirmed. also, has this been pushed?"); the agent answers
+  it too. A yes with a question about one of the items (why it is needed, whether it could be done differently or do
+  more: "yes, but why does item 2 need that?") is answer.
+  Also confirm, when the owner already confirmed a read-back earlier in this session: the agent's last reply says the
+  owner has already confirmed or approved some work (it is settled, agreed or on record) and only waits for the word
+  to start it ("say build it when you want it made"), and the owner gives that word, plainly or impatiently, without
+  adding, removing or changing anything ("build it", "go", "3 confirmations already, just build what I asked").
+  Only when the agent's last reply itself says the owner already confirmed or agreed that work: a proposal, design or
+  question that is still open ("open until you say go") was never confirmed, so a go-ahead or pushback on it is answer.
+  Also confirm, when you are shown an earlier read-back the owner hasn't answered (they only asked questions since):
+  the agent's last reply answers their question and points back to that read-back or recommends exactly its items
+  ("I'd do all three", "say yes and I'll go ahead"), proposing or asking nothing new, and the owner says yes to it as
+  it stands ("yes to all 3", "yes", "go with your recommendation"). If the last reply proposes, recommends or asks
+  anything the read-back didn't have, or the owner adds, drops or changes anything, it is answer.
+answer: the owner responds to something the agent's last reply asked, proposed, recommended or read back: a yes or no,
+  a choice between options (even a bare option name with a question mark, like "Postgres?"), a correction, a counter-
+  proposal ("why not just use the built-in one?", "can we leave out the second part?"), a pushback that
+  overrules the agent ("why would it need that? just do whatever works"), an angry or sarcastic reply that disputes
+  what the agent proposed or assumed ("is this a joke. where did i approve that?"), or a new requirement added to
+  what was read back. A message that asks a question and also decides or overrules something is answer. A yes, a go-ahead or
+  an approval is always answer (or confirm), even when the agent's last reply asked nothing: it may approve something
+  said earlier. A short reply that names one of the agent's numbered or listed options ("just the first", "3?") picks
+  it, so it is answer, with or without a question mark.
+question: the owner only asks something (how, why, what, whether, can you explain, where is it) and decides,
+  approves, proposes or overrules nothing. Spelling and punctuation don't matter: "isnt that done already" is a
+  question even without a question mark, and so is a remark that the owner can't find or see something.
+aside: the agent's last reply proposes, recommends or reads back something, and the owner sets it aside for now ("take
+  a step back", "hold on", "wait", "not yet", "before that") to ask only for work that changes nothing: analysis,
+  research, a review, a comparison, a look at something, a report. It neither approves, rejects nor changes any part of
+  what was proposed; that waits. If the message also approves, drops or changes part of the proposal ("drop item 2",
+  "do 1 now"), or asks for work that changes files, commits, publishes, deletes or sends something, it is answer.
+other: anything else: a new instruction that doesn't respond to anything the agent asked or proposed ("now write
+  tests for the parser" after the agent reports it is done), thanks, a greeting, a status remark, pasted output.
+  Also other: a plain instruction that takes up a single thing the agent offered to do, says it in the owner's own
+  words, and changes nothing in the project or outside it: starting, opening, showing, running or checking something
+  ("start it" after "tell me to start it and I will"). There is nothing in it to misread. An instruction that would
+  change files, commit, publish, delete or send something, or that adds conditions to the offer, is answer.
+  Also other: when the agent's last reply is not a read-back, a plain instruction to put off, pause, hold off on or skip
+  one thing the agent reported, offered or was about to do ("defer npm for now", "leave the publish for now", "hold off
+  on merging until I've looked"), that asks for nothing else. Putting something off changes nothing. If the same
+  message also asks for something that changes files, commits, publishes, deletes or sends, it is answer; and when the
+  last reply is a read-back, putting off one of its items ("park item 2") changes what was read back, so it is answer.
+
+Judge the owner's words against the agent's reply. Reply with the one word only.

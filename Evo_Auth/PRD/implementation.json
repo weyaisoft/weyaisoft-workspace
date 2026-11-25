@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 451,
+  "revision": 452,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -55486,11 +55486,11 @@
     },
     {
       "id": "TST-0250",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Screenshots of the built docs site, in light and dark, are shown to the owner as the mockup for its look",
       "description": "Review 21 A3 and the rulings' build-step table (REQ-0234): the docs site's layout (sidebar, search, page chrome) is not in the product's approved look, so its built screens go to the owner as the mockup for the look; the content steps do not wait on his answer, and only his upload of the site does (REQ-0239). Taken in a VM on the Ubuntu server after pnpm --filter site build and vitepress preview inside the VM; nothing opens on the owner's PC. Written by IMP-0128.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55558,16 +55558,26 @@
           "id": "IMP-0128",
           "relation": "depends_on",
           "reviewed_revision": 3,
-          "review_note": "IMP-0128 marked built; this check stays open until the owner answers on the look."
+          "review_note": "IMP-0128 marked built; the owner approved the look on 22 November 2026, so this check is done."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner approved the docs site's look from screenshots of the live 0.1.1 site on 22 November 2026."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "site/.vitepress/config.mts",
+          "check": "Headless Chromium at 1440x900 took light and dark screenshots of https://weyaisoft.github.io/evo-auth-docs/quickstart/tanstack-server (the 0.1.1 site built from evo-auth/v0.1.1, f3eb6291); the lead looked at both and showed them to the owner, who answered \"approved\" on 22 November 2026. Taken from the live site, not a VM preview, and of a guide page only, not the search, table and code views the steps list.",
+          "result": "pass"
+        }
+      ],
       "steps": [
         "In a VM, run pnpm --filter site build and vitepress preview, and open the site at desktop size.",
         "Take screenshots in light and dark of a guide page, the search open, a reference table and a code block.",

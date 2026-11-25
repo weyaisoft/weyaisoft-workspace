@@ -5,6 +5,19 @@ All notable changes to this project are listed here, in the form of [Keep a Chan
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-22
+
+### Added
+
+- A documentation address: each package's `homepage` and the links at the end of its README now point to the docs site at https://weyaisoft.github.io/evo-auth-docs/, so the npm pages link the guides and the changelog.
+
+### Changed
+
+- The README, `docs/server.md` and the three quickstarts install from the npm registry (`@evo-auth/*@0.1.1`) and no longer say Evo Auth is not on npm or must be installed from tarballs. `evo-auth init` already printed the registry install line; `--from` still prints the tarball form.
+- The docs site builds for the path of the documentation address (`/evo-auth-docs/`), so `pnpm --filter site build` needs no `--base` flag.
+
+No breaking changes.
+
 ## [0.1.0] - 2026-11-17
 
 ### Added

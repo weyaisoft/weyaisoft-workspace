@@ -1,0 +1,17 @@
+{
+  "name": "sieve-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.2",
+  "workspaces": ["packages/core", "packages/app", "packages/cli"],
+  "scripts": {
+    "build": "tsc -b packages/core packages/app packages/cli && node packages/core/launch.js --seal && npm run build:ui -w sieve-app",
+    "test": "vitest run --bail 1",
+    "check": "npm run build && vitest run --bail 1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.6.3",
+    "vitest": "2.1.8"
+  }
+}
