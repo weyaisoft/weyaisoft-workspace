@@ -198,6 +198,10 @@ impl State {
                 for (field, key) in entries(&props["label_keys"]) {
                     self.reference(key, &format!("{path}.content.props.label_keys.{field}"), cap);
                 }
+                // FAIL-0163: a table's value_keys name the words its choice values draw in.
+                for (value, key) in entries(&props["value_keys"]) {
+                    self.reference(key, &format!("{path}.content.props.value_keys.{value}"), cap);
+                }
                 for setting in MENU_SETTINGS {
                     self.collect(
                         &node["values"][*setting],
