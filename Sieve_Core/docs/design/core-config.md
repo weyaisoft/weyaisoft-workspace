@@ -318,10 +318,13 @@ matching words or meaning. The core should record the link when the change is ma
    works in (a worktree's own tests). With no paths named, the default, nothing is counted and nothing happens.
    **Content read-backs** (owner, 2026-11-25, `r-f4d1eec9`; rule `content_readback`, `parts/content.ts`): approving
    the writing of a design, plan, proposal or research isn't approving what it says. Changes tied to an item or
-   commitment whose words approve such writing (pattern `content.writes_proposal`) are grouped per item; a group is
+   commitment whose words approve such writing are grouped per item (the pattern `content.writes_proposal` picks the
+   candidates and the judge, `judge-proposal-item.md`, decides, once per item; the pattern alone with no model: found
+   live, the item that built this rule matched as if it asked for a design); a group is
    open until a read-back the owner confirmed after its last change names its file or pull request and, by the judge
    (`judge-content.md`, cached in `content-verdicts.json`), sets out its main choices (CONTENT), not only approves
-   doing the work or settles one point (WORK). In the same foreground Stop hook, a turn that wrote such work is sent
+   doing the work or settles one point (WORK). In the same foreground Stop hook, a turn that wrote such work (its own
+   changes only, since the turn began: work of earlier turns waits for the merge check) is sent
    back once per version (`content.json`) to put its content to the owner as its own read-back (not when the reply is
    that read-back); `gh pr merge` of a pull request carrying an open group is stopped after its records are clean.
    With no model, nothing is reviewed. **Attributions** (owner, 2026-11-25, `r-b1eb37b6`; rule

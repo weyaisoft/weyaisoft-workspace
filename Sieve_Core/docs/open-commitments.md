@@ -704,7 +704,12 @@
          (the judge: CONTENT, not WORK). The end of a turn that wrote it is sent back once per version to put its
          content to the owner; `gh pr merge` of a pull request carrying it is stopped. No model, no pass. Live, 3 runs
          each: #527 and #524 open (#524's only read-back settled one point), #525 clean; the nine-item design
-         read-back judged CONTENT 3 of 3.
+         read-back judged CONTENT 3 of 3. Its first live Stop (c-3319ff91) sent back two days of this session's work,
+         including a guard's test ("run ... brief") and the code of this very rule (its item talks about designs). Fixed
+         test first: only the turn's own changes are sent back at Stop (the rest waits for the merge check), "run" left
+         the pattern, and the judge decides whether a matched item asks for such a document (`judge-proposal-item.md`:
+         27 of 27 over 3 runs on the real items and new wordings). Replayed on the session's real records: the turn goes
+         through, and only the research (#524) and the visual design (#527) stay unreviewed.
       2. `no_false_attribution` (`parts/attributed.ts`, `judge-attribution.md`): a reply's sentences saying the owner
          said, asked, wanted, decided or approved something (pattern `attributed.claim`) are checked by the judge
          against the owner's own messages in the session, with confirmed read-backs shown as the agent's wording; one

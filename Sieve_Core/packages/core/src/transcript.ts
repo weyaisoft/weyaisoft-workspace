@@ -157,6 +157,24 @@ export function turnReplyPieces(path: string, notOwner?: RegExp): { text: string
   return pieces;
 }
 
+/**
+ * When the current turn began (as turnReplyPieces reads it: the owner's last message, the end of the last Stop, or
+ * another origin's message), or "" when the transcript can't tell.
+ */
+export function turnStart(path: string, notOwner?: RegExp): string {
+  let at = "";
+  for (const line of tail(path)) {
+    if (!line.trim()) continue;
+    try {
+      const entry = JSON.parse(line) as Entry & { subtype?: string };
+      if (ownerSpoke(entry, notOwner) || turnMark(entry)) at = entry.timestamp ?? "";
+    } catch {
+      continue;
+    }
+  }
+  return at;
+}
+
 /** The agent's latest words in the current turn (turnReplyPieces), or "" when it has written none since the turn began. */
 export function turnText(path: string, notOwner?: RegExp): string {
   return turnReplyPieces(path, notOwner).at(-1)?.text ?? "";

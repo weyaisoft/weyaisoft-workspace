@@ -15,6 +15,7 @@
  * - before a merge (records.ts, with merge_when_clean), a pull request carrying such work is stopped until it is
  *   reviewed.
  */
+import { createHash } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { noModelHere } from "../claims.js";
@@ -90,16 +91,44 @@ async function approvesContent(config: Config, root: string, g: Unreviewed, c: {
 }
 
 /**
+ * Whether an item the pattern picked really asks for a document of the agent's own choices (found live at the first
+ * Stop after #528: the item that built this rule, "When a read-back item approves writing a design, plan or proposal
+ * ...", matched, and its code was sent back as if it were a design). The judge decides (judge-proposal-item.md), once
+ * per item's words (kept in content-verdicts.json); with no model, the pattern stands.
+ */
+async function asksForProposal(config: Config, root: string, text: string, call: Call | null, calls: RoleResult[]): Promise<boolean> {
+  if (!writesProposal(config, text)) return false;
+  const file = join(root, "content-verdicts.json");
+  const key = `item|${createHash("sha256").update(text).digest("hex").slice(0, 16)}`;
+  const known = load<Record<string, boolean>>(file, {});
+  if (key in known) return known[key]!;
+  if (!call || noModelHere(config, call.home, call.host)) return true;
+  const result = await callRole(config, "judge", {
+    ...call,
+    system: config.instructions("judge-proposal-item"),
+    user: `The approved item: "${text}"`,
+    accept: (t) => /^\s*(?:PROPOSAL|OTHER)\b/i.test(t),
+  });
+  calls.push(result);
+  if (!result.text) return true;
+  const verdict = /^\s*PROPOSAL\b/i.test(result.text);
+  save(file, { ...load<Record<string, boolean>>(file, {}), [key]: verdict });
+  return verdict;
+}
+
+/**
  * The work among `changes` made for items that approve writing a design, plan or proposal that no read-back, confirmed
  * after its last change and naming it (a file it wrote, or one of `prs`), put to the owner as content (approvesContent).
  */
 export async function unreviewed(config: Config, root: string, changes: Change[], prs: string[] = [], call: Call | null = null, calls: RoleResult[] = []): Promise<Unreviewed[]> {
   const groups = new Map<string, Unreviewed>();
+  const asks = new Map<string, boolean>();
   for (const c of changes) {
     for (const i of c.for?.items ?? []) {
       // A commitment counts too (found live on #524: the research revision was committed naming a commitment,
       // "Revisit the research and proposal ...", and nothing checked it).
-      if (!writesProposal(config, i.text)) continue;
+      if (!asks.has(i.text)) asks.set(i.text, await asksForProposal(config, root, i.text, call, calls));
+      if (!asks.get(i.text)) continue;
       const key = i.id ?? `${c.for!.readback_at}#${i.number}`;
       const g = groups.get(key) ?? { item: i.text, itemId: key, files: [], last: "", lastChange: "" };
       for (const f of c.files ?? []) if (!g.files.includes(f.path)) g.files.push(f.path);
@@ -123,10 +152,15 @@ export async function unreviewed(config: Config, root: string, changes: Change[]
 /** What a merge or a turn is told about unreviewed work. */
 export const unreviewedLines = (open: Unreviewed[]) => open.map((g) => `- ${g.files.join(", ")}, written for the approved item "${g.item}"`);
 
-/** Stop (foreground): { block } when this session's work for a write-a-design item hasn't had its own read-back. */
-export async function onStop(config: Config, root: string, folder: string, session: string, reply: string, call: Call | null = null, calls: RoleResult[] = []): Promise<{ block: string } | undefined> {
+/**
+ * Stop (foreground): { block } when work this turn wrote for a write-a-design item hasn't had its own read-back. Only
+ * this turn's changes (since `since`, when the turn began; all the session's when it isn't known): work from earlier
+ * turns waits for the merge check (found live at the first Stop after #528, which sent back two days of work, some of
+ * it parked by the owner).
+ */
+export async function onStop(config: Config, root: string, folder: string, session: string, reply: string, call: Call | null = null, calls: RoleResult[] = [], since = ""): Promise<{ block: string } | undefined> {
   if (!ruleOn(config, "content_readback")) return undefined;
-  const mine = readChanges(root).filter((c) => c.session === session && !c.agent);
+  const mine = readChanges(root).filter((c) => c.session === session && !c.agent && (!since || c.at >= since));
   const file = join(folder, FILE);
   const state = load<{ sent: string[] }>(file, { sent: [] });
   const mark = pattern(config, "readback.mark");
