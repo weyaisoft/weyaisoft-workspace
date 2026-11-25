@@ -1233,3 +1233,12 @@ failures:
     status: closed
     fix: 'PR 1083: a trigger naming an event the world does not declare is refused by the agent tool with the events the renderer raises and what each is for'
     test: {file: app/convex/agent-logic.test.ts, name: 'a trigger on an event the world lacks is refused with the events capsules raise (FAIL-0154)'}
+  - id: FAIL-0155
+    date: '2026-11-25'
+    kind: compiler_fault
+    what_failed: 'TST-0008 live run 4 on Windows: the in-world agent''s set steps from input.text, input.choice and input.number into its draft variables were refused with only "wire A -> B joins different value types or units", naming neither type, so for each field kind it made test variables and read other scripts to learn what the event carries before it could fix the variable''s type (issue 1084).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 1085: L_WIRE_TYPE says the type each side of the wire gives and takes'
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: every_example_passes_or_gives_its_pinned_refusal}
+    examples: [capsuleer-schemas/examples/invalid/agent-order-to-text.json, capsuleer-schemas/examples/invalid/agent-tool-result-type.json]

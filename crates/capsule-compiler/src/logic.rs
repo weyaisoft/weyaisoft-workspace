@@ -65,7 +65,8 @@ fn secret_wire(errors: &mut Vec<Diagnostic>, id: &str, at: &str, from: &str, to:
         (false, true) => format!("wire {from} -> {to} would pass {} value off as {} secret", kind(a), purpose(b)),
         (true, true) => format!("wire {from} -> {to} joins {} secret to {} secret", purpose(a), purpose(b)),
         (false, false) => {
-            return issue(errors, "L_WIRE_TYPE", id, at, format!("wire {from} -> {to} joins different value types or units"));
+            // Both types said, so a caller (the in-world agent included) fixes the narrower side at once (issue 1084).
+            return issue(errors, "L_WIRE_TYPE", id, at, format!("wire {from} -> {to} joins different value types or units: {from} gives {a}, {to} takes {b}"));
         }
     };
     issue(errors, "L_SECRET_WIRE", id, at, message);
