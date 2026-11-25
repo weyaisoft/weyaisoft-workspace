@@ -102,6 +102,51 @@ test('tree gives what is inside what from the store\'s image, with each capsule\
     .toEqual({ error: true, text: 'There is no capsule "no.such" in this world.' })
 })
 
+test('tree says a text capsule draws nothing when it has no body_key or its key has no words (FAIL-0167)', async () => {
+  const image: Image = {
+    capsules: {
+      'a': { declaration: { id: 'a' } },
+      'a.said': { renderer: 'text', declaration: { id: 'a.said', content: { props: { body_key: 'a.said.body' } } }, home: { capsule: 'a', host: 'children' } },
+      'a.bare': { renderer: 'text', declaration: { id: 'a.bare' }, home: { capsule: 'a', host: 'children' } },
+      'a.lost': { renderer: 'text', declaration: { id: 'a.lost', content: { props: { body_key: 'gone.body' } } }, home: { capsule: 'a', host: 'children' } },
+    },
+    text: { 'en-GB': { 'a.said.body': { text: '2 finished' } } } }
+  const a = JSON.parse(reply(await callTool(storeOf(image), { agent: 'claude' }, 'tree', { root: 'a' })).text)
+  const by = (id: string) => a.inside.find((c: { id: string }) => c.id === id)
+  expect(by('a.said')).not.toHaveProperty('draws')
+  expect(by('a.bare').draws).toBe('nothing: it has no body_key, so its box is empty')
+  expect(by('a.lost').draws).toBe('nothing: its body_key gone.body has no words, so its box is empty')
+  // Only a text capsule: a capsule of another renderer says nothing of it.
+  expect(a).not.toHaveProperty('draws')
+})
+
+test('tree says a titled text capsule with no body draws only its title, not an empty box (FAIL-0167)', async () => {
+  const image: Image = {
+    capsules: {
+      'a': { declaration: { id: 'a' } },
+      'a.hello': { renderer: 'text', declaration: { id: 'a.hello', text: { title_key: 'a.hello.title' } }, home: { capsule: 'a', host: 'children' } },
+      'a.gone': { renderer: 'text', declaration: { id: 'a.gone', text: { title_key: 'a.gone.title' }, content: { props: { body_key: 'gone.body' } } }, home: { capsule: 'a', host: 'children' } },
+    },
+    text: { 'en-GB': { 'a.hello.title': { text: 'Welcome' }, 'a.gone.title': { text: 'Summary' } } } }
+  const a = JSON.parse(reply(await callTool(storeOf(image), { agent: 'claude' }, 'tree', { root: 'a' })).text)
+  const by = (id: string) => a.inside.find((c: { id: string }) => c.id === id)
+  expect(by('a.hello').draws).toBe('only its title: it has no body_key, so nothing shows under its title')
+  expect(by('a.gone').draws).toBe('only its title: its body_key gone.body has no words, so nothing shows under its title')
+})
+
+// The case FAIL-0167 came from: the reading log's Summary had its title hidden, so with no body its box was empty.
+test('tree says a text capsule with its title hidden and no body draws nothing (FAIL-0167)', async () => {
+  const image: Image = {
+    capsules: {
+      'a': { declaration: { id: 'a' } },
+      'a.summary': { renderer: 'text', declaration: { id: 'a.summary', text: { title_key: 'a.summary.title' }, values: { 'appearance.show_title': false } },
+        home: { capsule: 'a', host: 'children' } },
+    },
+    text: { 'en-GB': { 'a.summary.title': { text: 'Summary' } } } }
+  const a = JSON.parse(reply(await callTool(storeOf(image), { agent: 'claude' }, 'tree', { root: 'a' })).text)
+  expect(a.inside[0].draws).toBe('nothing: it has no body_key, so its box is empty')
+})
+
 test('tree gives each capsule its intent, description and maker, so a change to a tool\'s words reads back (FAIL-0162)', async () => {
   const image: Image = {
     capsules: {
