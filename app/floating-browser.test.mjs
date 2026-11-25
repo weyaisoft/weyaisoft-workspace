@@ -449,7 +449,7 @@ describe('floating placement in the browser', () => {
       inside(await rect(at(page,id)),1440)
       // No line or gap: Home starts where it does with the capsule removed and is as wide, and what follows it is placed
       // the same. Under the Workbench look a frame whose bar floats keeps its full-height main area, so Home, which draws
-      // no box of its own, reaches the window's foot (900 px against 715): nothing on the page moves (issue 1078).
+      // nothing of its own, is 900 px tall against 715 with the capsule removed: nothing on the page moves (issue 1078).
       const { height: _floating, ...homeFloating } = await rect(at(page,HOME)), { height: _removed, ...homeRemoved } = await rect(at(hidden,HOME))
       expect(homeFloating).toEqual(homeRemoved)
       expect(await rect(at(page,'float.after'))).toEqual(await rect(at(hidden,'float.after')))
