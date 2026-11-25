@@ -13,6 +13,10 @@ import { setting } from './src/image'
 
 const cas = JSON.parse(readFileSync('cas-image.json', 'utf8'))
 const BAR = 'cas.bar.bottom', TEXT = 'cas.pages.home.text'
+// Issue #659 hid the bottom bar and Home's text from CAS; the tests that draw CAS use them as fixtures, so this copy
+// draws them again, as App.test.tsx's does.
+const shown = structuredClone(cas)
+for (const id of [BAR, TEXT]) shown.capsules[id].settings['placement.shown'].layers.own.value = true
 const MACHINE_SETTINGS = ['behaviour.show_machine', 'behaviour.pop_out_machine', 'behaviour.drag_machine', 'behaviour.layout_machine']
 // BRN-0130: a machine that lives in the app and that no capsule's machine setting names is the app's own. It starts with
 // the session, as its default instance (no id), whether or not a capsule is drawn.
@@ -79,18 +83,18 @@ function connected(image, probe) {
 
 test('both startup errors remain visible on a capsule bound to both kinds', async () => {
   const bindings = machineBindings(cas), failures = [bindings.show[BAR], bindings.popOut[BAR]]
-  const probe = host(cas, failures)
+  const probe = host(shown, failures)
   let result
-  await act(async () => { result = render(connected(cas, probe)) })
+  await act(async () => { result = render(connected(shown, probe)) })
   const bar = result.container.querySelector(`[data-capsule-id="${BAR}"]`)
   for (const machine of failures) expect(bar.textContent).toContain(`${machine}: start refused`)
 })
 
 test('CAS starts only drawn capsules once, retains instances on redraw, and inspects once per event', async () => {
-  const probe = host(cas)
+  const probe = host(shown)
   expect(probe.starts).toEqual([])
   let result
-  await act(async () => { result = render(connected(cas, probe)) })
+  await act(async () => { result = render(connected(shown, probe)) })
   const drawn = [...new Set([...result.container.querySelectorAll('[data-capsule-id], [data-zone-for]')]
     .map(element => element.dataset.capsuleId ?? element.dataset.zoneFor))]
   const bindings = machineBindings(cas)
@@ -117,7 +121,7 @@ test('CAS starts only drawn capsules once, retains instances on redraw, and insp
 })
 
 test('a bar drawn only as an edge opener starts its machine and exposes a startup error immediately', async () => {
-  const image = structuredClone(cas)
+  const image = structuredClone(shown)
   setFixed(image.capsules[BAR], 'behaviour.closed', 'hidden')
   const machine = machineBindings(image).show[BAR], probe = host(image, [machine])
   let result
@@ -188,7 +192,7 @@ test('an expected machine-start refusal renders a local alert without a browser 
     errorFor: id => id === BAR ? 'The show machine could not start.' : undefined,
     hasPopOut: () => false, popOut: () => undefined, floating: () => false, menuEntry: vi.fn() }
   try {
-    const { container } = render(createElement(ImageView, { image: cas, barRuntime: runtime }))
+    const { container } = render(createElement(ImageView, { image: shown, barRuntime: runtime }))
     const alerts = container.querySelectorAll('[role="alert"]')
     expect(alerts).toHaveLength(1)
     expect(alerts[0].closest('[data-capsule-id]').getAttribute('data-capsule-id')).toBe(BAR)
@@ -209,7 +213,7 @@ function view() {
   const menuEntry = vi.fn(), opened = []
   const runtime = { ready: true, hasBindings: true, has: () => false, isOpen: () => false, setOpen: vi.fn(),
     errorFor: () => undefined, hasPopOut: id => id === TEXT, popOut: () => undefined, floating: () => false, menuEntry }
-  const result = render(createElement(ImageView, { image: cas, barRuntime: runtime }))
+  const result = render(createElement(ImageView, { image: shown, barRuntime: runtime }))
   result.container.addEventListener('capsule-dispatch', event => {
     if (event.detail?.target?.action === 'open_menu') opened.push(event.detail)
   })
@@ -264,7 +268,7 @@ test('floating is visible in the capsule marker and accessible name, then both r
   const runtime = { ready: true, hasBindings: true, has: () => false, isOpen: () => false, setOpen: vi.fn(),
     errorFor: () => undefined, hasPopOut: () => false, popOut: id => id === TEXT ? (floating ? 'floating' : 'docked') : undefined,
     floating: id => id === TEXT && floating, menuEntry: vi.fn() }
-  const element = () => createElement(ImageView, { image: cas, barRuntime: { ...runtime } })
+  const element = () => createElement(ImageView, { image: shown, barRuntime: { ...runtime } })
   const result = render(element())
   const capsule = () => result.container.querySelector(`[data-capsule-id="${TEXT}"]`)
   const label = capsule().getAttribute('aria-label')

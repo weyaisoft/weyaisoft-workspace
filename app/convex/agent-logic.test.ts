@@ -181,7 +181,8 @@ test('an agent keeps records: a variable a table shows, and a script whose rules
     return JSON.parse(result.content[0].text)
   }
   const ID = { kind: 'int', min: 1, max: 1000, unit: 'count' }
-  const NOTE = { kind: 'object', fields: { id: ID, when: { kind: 'timestamp' }, note: { kind: 'text', max_bytes: 1024, format: 'plain' } }, required: ['id', 'when', 'note'] }
+  // The note takes what the field sends, whose bound is data.text_bytes (core 36): a narrower note doesn't join it (ARC-0007 point 4).
+  const NOTE = { kind: 'object', fields: { id: ID, when: { kind: 'timestamp' }, note: { kind: 'text', max_bytes: { limit: 'data.text_bytes' }, format: 'plain' } }, required: ['id', 'when', 'note'] }
   const NOTES = { kind: 'list', item: NOTE, max_items: 100 }
   await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
   const notes = (await ok('add_variable', { attach_to: 'blank.first', name: 'Notes', value_type: NOTES, value: [], intent: 'Keep the journal notes.',

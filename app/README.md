@@ -1014,8 +1014,8 @@ npm test
 The scripts use Vite's runner config loader: its default bundled loader attempts ancestor-directory discovery
 outside a sandboxed checkout. No npm dependencies were added. Vitest stops at its first failure.
 
-Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
-then browser/screen files in parallel. The timer project contains the float-move, fold-device,
+Vitest runs three projects in order: fast unit files with two workers, real-timer units each in its own process
+(two at a time, after every unit file), then browser/screen files in parallel. The timer project contains the float-move, fold-device,
 fold-store, live-store, setting-field-edit, place-in, reset-all and drag-move units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
 `screen-*.test.mjs`, also under `src/`, and `runtime-edges.test.mjs`, which launches Chrome under another name.
 `test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or

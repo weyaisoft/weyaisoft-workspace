@@ -46,10 +46,8 @@ const word = key => cas.text['en-GB'][key]?.text
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // The image's word for Back: a text key named back, else any word that is exactly "Back". A missing word is the first
 // expected failure: the ticket needs a Back entry and the catalogue has no word for one yet (the lead's design call).
-const backWord = () => {
-  const entries = Object.entries(cas.text['en-GB'])
-  return entries.find(([key]) => /(^|\.)back$/i.test(key))?.[1].text ?? entries.map(([, entry]) => entry.text).find(text => /^back$/i.test(text))
-}
+// The submenu's Back entry reads cas.menu.back (src/menu.tsx); other keys end in back too (cas.branch.back, REQ-0015).
+const backWord = () => word('cas.menu.back')
 // The catalogue default of content.menu.items, in order, minus its separator (src/menu.tsx draws every action).
 const labels = () => ['settings', 'move', 'fold', 'rename', 'help', 'hide'].map(action => word(`action.${action}.label`))
 
