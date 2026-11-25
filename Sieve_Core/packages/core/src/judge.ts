@@ -35,7 +35,7 @@ export function judgeInput(before: string, prompt: string, pending: boolean, ski
     `A read-back is waiting for the owner's confirmation: ${pending ? "yes" : "no"}.`,
     `The owner already confirmed a read-back earlier in this session: ${confirmedBefore ? "yes" : "no"}.`,
     ...(earlier
-      ? ["An earlier reply of the agent's held this read-back, which the owner hasn't answered: they have only asked questions since:", "<<<", earlier, ">>>"]
+      ? ["An earlier reply of the agent's held this read-back, which the owner hasn't answered: since it, they have only asked questions or said things that answer nothing in it:", "<<<", earlier, ">>>"]
       : []),
     "The end of the agent's last reply:",
     "<<<",

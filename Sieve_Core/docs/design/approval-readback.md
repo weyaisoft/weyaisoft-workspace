@@ -24,8 +24,9 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    the owner's plain yes confirms it in one round. An answer that changes, adds to or only partly approves it is still
    read back after it, as above. When the owner only asks about it first ("wwud", "why item 2?") and the agent's
    answer doesn't repeat it, the judge is shown that read-back too (still unconfirmed, the owner's messages since it
-   judged only questions), so a yes to it as it stands confirms it (found live, 2026-11-25: "yes to all 3" was read
-   back again); a yes after a reply that proposes or asks something new is still an answer. The patterns, the last
+   judged only questions, asides, or about something else), so a yes to it as it stands confirms it (found live,
+   2026-11-25: "yes to all 3" was read back again; and "accept all", after a message meant for another chat and an
+   instruction to fix two faults, was taken as a go-ahead on older work and the read-back never recorded); a yes after a reply that proposes or asks something new is still an answer. The patterns, the last
    fallback, judge against the last reply alone. After a read-back, a message the judge reads as about something else
    (a message meant for another chat, thanks, pasted output) holds changes as an answer would, but the agent is told it
    doesn't answer the read-back, which still waits, rather than to read it back as the owner's answer (found live,

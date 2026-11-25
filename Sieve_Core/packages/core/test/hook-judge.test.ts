@@ -169,6 +169,30 @@ describe("a yes after a question about a read-back given up front", () => {
     expect(state.confirmed.at(-1).readback).toContain("1. Publish 0.2.0.");
   });
 
+  // Found live, 2026-11-25: after a 14-item read-back, the owner sent a message meant for another chat, then "ignore
+  // that wrong chat", then "fix them" (about two faults the agent reported), each judged "other"; the agent fixed them
+  // and pointed back to the read-back; the owner's "accept all" was taken as a go-ahead on older work, and the read-back
+  // was never recorded as confirmed. Messages that answer nothing don't answer the read-back either.
+  it("shows the judge the read-back when the owner's messages since only answered nothing, and a yes then confirms it", async () => {
+    layer({ readback: { judge: true } }, { judge: { model: "a", effort: null } });
+    const post = judgeBy({ "ironhand gauntlets armour 27.  shes not even wearing any gauntlets": "other", "ignore that wrong chat": "other", "fix them": "other", "accept all": "confirm" });
+    const wrong: [string, string][] = [["owner", "fix it"], ["agent", UPFRONT], ["owner", "ironhand gauntlets armour 27.  shes not even wearing any gauntlets"]];
+    conversation(["owner", "fix it"], ["agent", UPFRONT]);
+    await say("ironhand gauntlets armour 27.  shes not even wearing any gauntlets", post);
+    const ignored: [string, string][] = [...wrong, ["agent", "Ignored; nothing changed. The read-back above is still waiting: accept all, or tell me which to change?"], ["owner", "ignore that wrong chat"]];
+    conversation(...wrong, ["agent", "Ignored; nothing changed. The read-back above is still waiting: accept all, or tell me which to change?"]);
+    await say("ignore that wrong chat", post);
+    const faults: [string, string][] = [...ignored, ["agent", "Two Sieve faults showed in that; I haven't fixed either yet."], ["owner", "fix them"]];
+    conversation(...ignored, ["agent", "Two Sieve faults showed in that; I haven't fixed either yet."]);
+    await say("fix them", post);
+    conversation(...faults, ["agent", "Fixed both, merged as #530. The read-back above is still waiting: accept all, or tell me which to change?"]);
+    const out = await say("accept all", post);
+    expect(asked.at(-1)).toContain("1. Publish 0.2.0.");
+    expect(context(out)).toContain("confirmed your read-back");
+    const state = JSON.parse(readFileSync(join(project, ".sieve", "state", "S", "readback.json"), "utf8"));
+    expect(state.confirmed.at(-1).readback).toContain("1. Publish 0.2.0.");
+  });
+
   it("doesn't, when the owner answered or changed it in between, or it was already confirmed", async () => {
     layer({ readback: { judge: true } }, { judge: { model: "a", effort: null } });
     // answered in between: the owner's middle message changed the read-back

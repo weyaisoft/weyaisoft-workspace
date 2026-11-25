@@ -390,8 +390,11 @@ export function wasConfirmed(folder: string, readback: string): boolean {
 }
 
 /**
- * Whether the owner's last `count` messages (judged.jsonl) only asked (question) or set something aside (aside): so a
- * read-back given before them is still unanswered (found live, 2026-11-25). None logged: no.
+ * Whether the owner's last `count` messages (judged.jsonl) answered nothing: they only asked (question), set something
+ * aside (aside), or were about something else (other), so a read-back given before them is still unanswered (found
+ * live, 2026-11-25: "wwud" before a yes; and later a message meant for another chat, "ignore that wrong chat" and "fix
+ * them" before "accept all", which was then taken as a go-ahead on older work). An answer or a confirmation in between
+ * ends it. None logged: no.
  */
 export function onlyAskedSince(folder: string, count: number): boolean {
   if (count < 1) return false;
@@ -405,7 +408,7 @@ export function onlyAskedSince(folder: string, count: number): boolean {
   if (last.length < count) return false;
   return last.every((l) => {
     try {
-      return ["question", "aside"].includes(String((JSON.parse(l) as { category?: unknown }).category));
+      return ["question", "aside", "other"].includes(String((JSON.parse(l) as { category?: unknown }).category));
     } catch {
       return false;
     }
