@@ -563,7 +563,22 @@ async function bind(store: Store, options: Options, a: Json) {
       `Bind ${port} of ${titleOf(world, c)} to ${titleOf(world, variable)}`)
   }
   const done = await send(store, world, options, 'bind', what, draft.change())
-  return { ...done, capsule: c.id, port }
+  return { ...done, capsule: c.id, port, ...keepsNothing(world, c, port, a.variable) }
+}
+
+// An input's value port only shows what it is bound to: what the person types or picks goes out as the input's event, and
+// stays in no variable until a script that starts on it sets one. Binding the field to its variable reads as keeping what
+// is typed, so the agent is told how to keep it, unless a script already starts on that field's event (FAIL-0160).
+const INPUT_EVENTS: Record<string, string> = { text: 'input.text', number: 'input.number', date: 'input.date', choice: 'input.choice' }
+function keepsNothing(world: World, c: Json, port: string, variable: unknown): { note?: string } {
+  if (c.type?.id !== 'input' || port !== 'value' || typeof variable !== 'string') return {}
+  const event = INPUT_EVENTS[c.content?.props?.kind ?? 'text'] ?? 'input.text'
+  const heard = [...world.capsules.values()].some(t => opOf(t).name === 'trigger' && opOf(t).on === 'event' && opOf(t).ref === event
+    && (opOf(t).from ?? []).includes(c.id))
+  if (heard) return {}
+  return { note: `${c.id} now shows ${variable}, but nothing keeps what is typed or picked in it: the field sends it as ${event} (on Enter, or a new `
+    + `choice), and it stays in no variable until a script sets one. To keep it: add_script with when {"from": "${c.id}", "event": "${event}"}, `
+    + `then add_step on that script with step {"do": "set", "capsule": "${variable}", "from": {"capsule": "<the trigger add_script gave back>", "port": "value"}}.` }
 }
 
 // A wire inside a script or program, from a port of a rule or trigger to a port of a rule or step, all of them its own;
