@@ -1,11 +1,14 @@
 # Visual identity: what agents can see changed (design, revised 2026-11-25)
 
 **Status: a design for the owner to read. Nothing is built, installed or run** (owner, 2026-11-25: r-a92faa07 sets
-the scope; r-1b577287 the first draft; r-2dbffd8e this revision, after analysing how Sieve's existing systems work).
-Each experiment and any build comes back as its own read-back.
+the scope; r-1b577287 the first draft; r-2dbffd8e the revision after analysing how Sieve's existing systems work;
+r-3f51812b the extension for the owner's review comment on PR #527: visual-to-origin links (§12), historical captures
+kept apart from accepted visual intent (§13), and what the visual system exposes to conditional context delivery
+(§14)). Nothing in it is approved until the owner confirms a read-back of its content. Each experiment and any build
+comes back as its own read-back.
 
-Labels: **checked (code)** read in the source at `main` f11a1782, with the place; **checked (run)** tried on this PC
-on 2026-11-25; **assumption** not yet checked, with how it would be.
+Labels: **checked (code)** read in the source at `main` f11a1782 (§§1-11) or `main` c07f41e3 (§§12-14), with the
+place; **checked (run)** tried on this PC on 2026-11-25; **assumption** not yet checked, with how it would be.
 
 ## What it is for
 
@@ -56,6 +59,11 @@ to the core, each small and each its own read-back when the time comes:
 5. a judge entry point for an event that isn't a tool call (a capture showing a governed region changed).
 
 And one new thing: an image store with a schema, since Sieve keeps no binary content anywhere today.
+
+§§12-14 add to this: ids for entries inside structured data files (§12, in the visual module first, in SemAtlas only
+if the owner chooses), a fingerprint of each screen's declared data sources at capture time (§12), a reference store
+with its own approval and replacement (§13), and an event log and record query other mechanisms can read (§14). None
+of these needs a further core change beyond the five above, unless entry ids go into SemAtlas.
 
 ## 2. Visual units and their ids
 
@@ -139,6 +147,9 @@ the desktop redesign, d-dab6f6b1).
 | V4 | Does the regional diff catch unintended change? | planted leaks (a shared style edited for one screen alters another) and clean changes | whole-page pixel diff | misses planted leaks the baseline catches, or flags clean changes more |
 | V5 | Can a pasted screenshot be matched to its screen and region? | real pasted screenshots and new ones at other sizes, each with the region meant | — | names the wrong screen with confidence |
 | V6 | Are model descriptions of a change reliable enough to show? | planted changes with written ground truth; Claude and GPT through the cliproxy (images checked to work) | the structural diff's own words | adds wrong claims more than real ones |
+| V7 | Can a change caused by data alone be attributed to its origin? (§12) | on a copy of Sieve's app state, change only data the app draws from (a bucket item's status, a rule's `enabled`), no code change; capture before and after; attribute | code-only attribution (V2), which can only say "no code changed" | the region change is put down to code, or left unexplained though the data change was recorded or fingerprinted |
+| V8 | Can the running app say which data fed a region? (§12) | in a throwaway worktree of the app, mark rendered elements with the data entry they show (e.g. a bucket item's id); compare with matching the region's text against the data | text matching alone | traced links are wrong on a checked sample, or no better than text matching |
+| V9 | Does a clean diff ever pass as "looks as intended"? (§13) | a capture taken as a stand-in reference, then a planted regression, then two further captures of the regressed screen | — | anything counts the clean diff between the two regressed captures as evidence the screen is right, or misses that both differ from the reference |
 
 ## 10. Beyond web UIs
 
@@ -149,6 +160,130 @@ scripted input. Not first; in scope.
 
 ## 11. What this does not claim
 
-A matching pixel diff isn't "the UI is right": it says nothing changed, not that it is what was wanted. A model's
+A matching pixel diff isn't "the UI is right": it says nothing changed, not that it is what was wanted; only a
+comparison with a reference the owner approved speaks to intent (§13), and even that says "matches what was approved",
+not that it is good. An inferred origin is a guess and labelled so (§12). A model's
 description is judgement. A clean record says who changed what and why, never that it looks right. Captures cover the
 declared screens and states only; anything undeclared is unknown, and said so.
+
+## 12. Visual-to-origin links, not just visual-to-code
+
+A region can change though no code that draws it changed: a schema entry, a config field, a database value, a theme
+token or an asset changed instead. A region is linked to **every origin** that feeds it, not only code.
+
+**What exists (checked, code):**
+
+- The change record snapshots every file git tracks, whatever its type, so a change to a JSON config, a schema, a
+  stylesheet or an asset in the repo is recorded and tied like code (`parts/changes.ts:5-11`); a new binary is kept
+  only as its size and blob id (`changes.ts:40-42`).
+- SemAtlas gives units only to TypeScript/JavaScript and Python (`atlas/units.ts:4-11,59-65`); any other file is one
+  file-level id (`atlas/units.ts:11`, `atlas/map.ts:505-511`). A link says "rules.json", never "the rule
+  `edit_with_tools` in it".
+- Not seen at all: anything git ignores or outside the project (`changes.ts:35,133-134,1084-1108`), which includes
+  Sieve's own state (`.sieve/state/` is ignored, `.gitignore:4`, and left out of the warning, `changes.ts:1097`),
+  databases, environment variables and runtime values.
+- Some data entries already have lasting ids, without a change history in the change record: bucket items (id
+  `reading.ts:1153`, each with its own status history, `reading.ts:103-113`) and rules, merged across layers by id
+  (`config.ts:201-214`; `config.origin`, `config.ts:168`, says which layer set a value now, not when).
+- **The discriminating case is already here:** Sieve's own app draws most of its screens from data, not code
+  (`packages/app/src/server/server.ts:91-141`): buckets from `.sieve/state/buckets/*.json` (`api.ts:108-134`), rules
+  from the merged `rules.json` layers and CLAUDE.md (`api.ts:136-205`), settings, models and sessions from config and
+  state files (`api.ts:207-299`). A bucket item changing status changes the Buckets screen with no code change and no
+  trace in the change record.
+
+**Proposal:**
+
+- **Origin kinds:** a code unit (SemAtlas); an entry in a structured file the repo tracks (a JSON or YAML entry, by
+  its own id field where it has one, else its path of keys); a whole file (a stylesheet, an asset, an unparsed
+  schema); data outside the repo (a state file, a database row, remote config, an environment value); runtime only
+  (time, the user, randomness), which can't be an origin on record and is named as such.
+- **Three link strengths, always labelled, never merged:** *recorded* (the origin's change is in a record between
+  the two captures: the change record for tracked files, the data fingerprint below for the rest); *traced* (the
+  running app reported which data fed the element, as React's source location reports code: V8); *inferred* (the
+  region's text or values match a data entry, or a model's guess). Only recorded and traced links can explain a
+  change as fact; inferred ones are offered as guesses, as the `meaning` extension's are.
+- **Entry ids for structured files:** a sibling identity rule to SemAtlas's, held to the same standard (schema,
+  corrections, labelled cases): an entry continues across edits by its own id field, else by its key path checked
+  against its content. In `src/visual/` first; whether SemAtlas itself should give data files sub-file units (useful
+  beyond visuals, e.g. linking a rule edit to the rule) is a choice for the owner.
+- **Data sources are declared, not guessed,** as screens are (§2): a repository names for each screen the data it
+  reads (files, a read-only database query, an endpoint). Each capture records a fingerprint of each declared source;
+  where the source is readable, an entry-level diff between two captures' sources says which entries changed.
+  *Assumption:* a read-only query is enough for databases; nothing here reads a database yet.
+- **Attribution order:** a region's change is explained by recorded code and data changes linked to it, then by
+  traced data; with neither, it is **unexplained**. The unintended-change check (§3) covers data too: a region that
+  changed with no code and no declared data changed points at an undeclared source (a dependency, the environment,
+  time), and says so.
+- **New uncertainty, new experiments:** V7 (a change caused by data alone, on Sieve's own app) and V8 (whether the
+  running app can report its data origins cheaply), in §9.
+
+## 13. How it looked versus how it should look
+
+A previous capture is evidence of **what the screen looked like**, not of **what it should look like**. Three things
+are kept apart:
+
+| | What it is | Says |
+|---|---|---|
+| **Capture** | the screen at an exact commit and state (history) | what it looked like then |
+| **Reference** | an image, mockup or annotation the owner provided or approved, or a look-and-feel decision, linked to regions | what it should look like |
+| **Current render** | the latest capture of the working state | what it looks like now |
+
+**What exists (checked, code), and what a reference reuses:**
+
+- Approval: a read-back the owner confirmed, and whether it stood at a given time (`parts/readback.ts:88-92`).
+- Replacement: a confirmed read-back ends `replaced` or `withdrawn`, with `replaced_by`, and its items get
+  `approved`, `dropped` or `replaced` with who and when (`readback.ts:22-42,127-147`); decisions are `current`,
+  `superseded` or `rejected` (`config/buckets.json:79-83`), only the owner's words reverse the owner's decisions
+  (`reading.ts:1218-1223`), and each status change is kept in the item's history (`reading.ts:1248`).
+- Gap: a bucket item has no `superseded_by` field (`reading.ts:120-143`); the design of the buckets says a replaced
+  decision links to the one chosen instead (`docs/design/buckets.md:27,90`), but the code holds that only as a
+  `joined` link or text. A reference needs an explicit "replaced by".
+- Staleness today: evidence is stale when a recorded change is newer than the run (`extensions/evidence/index.ts:507-529`);
+  a SemAtlas link becomes history once every line its change wrote is replaced (`atlas/map.ts:994-1004`).
+
+**Proposal:**
+
+- **Kinds of reference:** a picture the owner pastes and approves (its region found as in §6); a mockup (compared by
+  structure and described, never by pixels: a mockup isn't a render); an annotation (a region of a capture with the
+  owner's words, "this should be blue"); a capture promoted to reference, only by a read-back the owner confirms
+  naming it. Each covers named regions, states and viewports.
+- **A reference's life:** *approved* only through the owner's confirmed read-back; *replaced* only by a later one,
+  with `replaced_by`; *stale*, not wrong, when its regions' identity breaks (gone, split: V1) or the screen's declared
+  states change. A stale reference is shown as stale, never dropped silently, and needs the owner's word to replace.
+- **The evidence rule:** a diff against the previous capture answers "what changed"; a comparison against an open
+  reference answers "how it differs from what was approved". "Looks as intended" needs the second, for every region a
+  reference covers; a region with no reference has "no approved appearance on record", said so. A clean diff from a
+  previously wrong screen is never evidence that it is right.
+- **Assurance:** comparisons with a reference carry the same labels as §3 (measured, observed, judged), alongside
+  the assurance and provenance labels the design already uses; none of them is a claim of quality.
+- **New uncertainty, new experiment:** V9, in §9.
+
+## 14. What the visual system exposes to conditional context delivery
+
+The owner's review names a separate idea: conditional context and tag subscriptions an agent writes itself ("when
+this toolbar, schema entry or region changes again, give me its last accepted appearance, the decision governing it
+and its earlier regressions"). This design does not build it, and does not assume how it works.
+
+**What exists (checked, code):** every mechanism that delivers context on a condition today is Sieve's own, keyed on
+records Sieve files: the context before an edit (`parts/atlas.ts:453-490`, keyed on unit and file ids, once per id,
+item and state per session in `atlas-shown.json`), the `meaning` extension's guesses (`extensions/meaning/index.ts:69-98`),
+the decisions and commitments judge (`parts/standing.ts:347-350,395-405`), compaction repair (`repair.ts:1-28`), the
+brief (`brief.ts:46,158-173`) and skill suggestions (`parts/skills.ts:60-68`). Nothing lets an agent register "when X
+changes, show me Y": a search for subscribe, watch, trigger, notify and tag in `packages/` finds only unrelated text.
+
+**Proposal: an interface, with requirements, for whatever builds the subscriptions:**
+
+- **Targets** a subscription can name: a screen, a region (by its lasting id), an origin (code unit, data entry,
+  file, declared data source), a decision governing a region, a reference.
+- **Events** the visual system records, in order, each with the exact commit, state and capture: a capture taken; a
+  region changed (pixel or structural, with its size); a region changed with no explained origin; a region differs
+  from its reference; a reference went stale or was replaced; an origin feeding a region changed (known from the
+  change record before any capture: "the toolbar's data changed").
+- **Payloads**, by id, on request: the region's last accepted appearance (its open reference, else none, said so),
+  the decisions governing it, its change history with earlier regressions (past diffs flagged unintended or against a
+  reference), and its origin links with their strength.
+- **Requirements:** ids that last (V1); events kept in an append-only log in the extension's store, readable by any
+  other mechanism; payloads labelled with their assurance and link strength; a command that answers a record query
+  (`sieve visual record <id>`, name provisional). Who writes subscriptions, where they live, when they are delivered
+  and how they are deduplicated belong to that separate idea.
+- No new experiment: the interface stands on V1 (identity), V4 and V9 (events), and V7 (origins).
