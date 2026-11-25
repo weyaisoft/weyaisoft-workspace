@@ -1250,3 +1250,11 @@ failures:
     status: closed
     fix: 'PR 1087: shots.mjs''s box map says how far a capsule''s content runs past its box where the box lets it show, and positions passes it on as spills_past_box'
     test: {file: app/src/agent-sight.test.ts, name: 'positions says how far a capsule''s content spills past its own box, and nothing for one that fits (FAIL-0156)'}
+  - id: FAIL-0158
+    date: '2026-11-25'
+    kind: wrong_capsule
+    what_failed: 'TST-0007 to TST-0009 live runs on Windows: every answer the in-world agent gave in its chat was written in markdown (**Welcome to my world**, backticked ids), and the chat table shows words as they are, so the person read the asterisks and backticks; its chat skill said how long to answer but not that the chat is plain text.'
+    concerns: {capsule: agent.claude.skills.chat}
+    status: closed
+    fix: 'PR 1091: the chat skill says the chat shows its words as they are, so it writes no markdown'
+    test: {file: app/convex/agent-package.test.ts, name: 'the ${world} world takes packages/agent in: the Agent drawn in ${app} for its chat, its skills and its ${OPERATIONS.length} tools'}
