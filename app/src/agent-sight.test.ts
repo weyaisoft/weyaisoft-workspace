@@ -102,6 +102,25 @@ test('tree gives what is inside what from the store\'s image, with each capsule\
     .toEqual({ error: true, text: 'There is no capsule "no.such" in this world.' })
 })
 
+test('tree gives each capsule its intent, description and maker, so a change to a tool\'s words reads back (FAIL-0162)', async () => {
+  const image: Image = {
+    capsules: {
+      'a': { declaration: { id: 'a', text: { title_key: 'a.title', intent: 'Why a is here.', description: 'What a does.' },
+        origin: { made_by: { kind: 'agent', id: 'claude' }, created_ms: 1 } } },
+      'a.b': { declaration: { id: 'a.b' }, home: { capsule: 'a', host: 'children' } },
+    },
+    text: { 'en-GB': { 'a.title': { text: 'A' } } } }
+  const a = JSON.parse(reply(await callTool(storeOf(image), { agent: 'claude' }, 'tree', { root: 'a' })).text)
+  expect(a).toMatchObject({ id: 'a', name: 'A', intent: 'Why a is here.', description: 'What a does.', made_by: { kind: 'agent', id: 'claude' } })
+  // A capsule that says none of them has none of them.
+  for (const key of ['intent', 'description', 'made_by']) expect(a.inside[0]).not.toHaveProperty(key)
+  // A shipped capsule's intent reads back as the image holds it.
+  const own = cas.capsules['cas.bar.bottom'] as { declaration?: { text?: { intent?: string } }; text?: { intent?: string } }
+  const bar = JSON.parse(reply(await callTool(store, { agent: 'claude' }, 'tree', { root: 'cas.bar.bottom' })).text)
+  expect(bar.intent).toBe(own.declaration?.text?.intent ?? own.text?.intent)
+  expect(typeof bar.intent).toBe('string')
+})
+
 test('tree gives each capsule its own text, none of a child capsule\'s, and reads the builder skill back', async () => {
   const entry = (text: string) => ({ text })
   const image: Image = {
