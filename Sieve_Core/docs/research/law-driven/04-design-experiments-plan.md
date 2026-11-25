@@ -221,7 +221,7 @@ or a bucket (old D3), CLI or MCP (old D5). They come back, with evidence, after 
 
 - how laws, domains and evidence are represented (a decision, its own object, files in the creation's repository);
 - where each capability lives (Sieve core, an extension, the creation's own repository, a separate service);
-- how councils run (T3 delegation, plain cliproxy calls, an existing skill such as tstack's council, our own harness);
+- how councils run (T3 delegation, plain cliproxy calls, or both), as our own design informed by the references;
 - how other agents reach it (V40).
 
 ## 4.7 The plan (R6)
@@ -242,23 +242,26 @@ Kept and not first, with the reason: V20–V22 need the evaluation experiments (
 V31 are designed for at step 8 from P4 onward and built at P7; V32 and V37 need laws shown useful in one creation.
 V33 and V34 run through every stage as practice and become features at P4–P5.
 
-## 4.8 PStack and tstack
+## 4.8 PStack, tstack and Bend: references only
 
-Unchanged from the first version (`02` §2.5): neither is adopted as it is; their methods (hillclimb, blinded eval,
-`correct`, the formal-verification skill's broken-variant rule, verdict per patch, sol-loop) shape how the experiments
-are run. tstack's council is one candidate for the council arm; its three-provider requirement is met by adding a
-provider to the cliproxy.
+Owner, 2026-11-25 (r-fd0fef48): PStack and tstack are references, like Bend. Nothing is installed, imported or taken
+in from any of them; we analyse them and adapt their ideas into our own design. What the analysis (`02`) contributes
+to how the experiments are run and to the loop's design: measured improvement with one change at a time and a stop
+rule; blinded evaluation graded from what happened, not from what an agent says it did; every check shown failing on a
+broken variant against a passing baseline, and on a real past mistake; a verdict that covers a specific patch; a
+bounded second-model review in which timeout, error or silence is never approval; laws the owner holds that agents
+may only strengthen through someone else's review; every result saying what it covers. Our councils are our own
+design, informed by tstack's council and the published research (`02` §2.6), and tested in X1 and X3.
 
 ## 4.9 Open decisions for the owner
 
-- **PStack and tstack** (old D6): take their methods in as skills under Sieve's per-repo choice (leaning), install
-  PStack in the fresh project to try on real work (its own read-back), or learn from them only.
-- **The bucket definitions** (old D7): their files still say "a draft the owner has not yet approved"; confirm or
-  reopen.
 - **X1's input packs**: the owner approves the three intents before X1 runs (part of X1's read-back).
 
-Closed: old D2 (the owner runs the cliproxy and can add providers), old D4 (no existing design is an answer key;
-Evo_Auth and Synapse_HUD are out of the research, r-7ec10c13).
+Closed: old D2 (the owner runs the cliproxy and can add providers); old D4 (no existing design is an answer key;
+Evo_Auth and Synapse_HUD are out of the research, r-7ec10c13); old D6 (PStack and tstack are references only,
+r-fd0fef48). Withdrawn: old D7 (the bucket definitions have been in use since the start and every change to them has
+gone through approved work; the "draft" label in their files is out-of-date wording, listed as drift in `01` §1.7, not
+a question for the owner).
 
 ---
 
@@ -266,7 +269,7 @@ Evo_Auth and Synapse_HUD are out of the research, r-7ec10c13).
 
 Kept as written, so the change can be followed. What each part became: E1 → X9; E2 → X12; E3 → X1 (it lacked the
 sampling baseline and used Evo_Auth's documents as an answer key); E4 → X10; E5 → X6; E6 → X13; decompositions A–D →
-§4.6, left open; S0–S8 → P0–P8; D1, D3, D5 withdrawn; D2, D4 closed; D6, D7 still open.
+§4.6, left open; S0–S8 → P0–P8; D1, D3, D5, D7 withdrawn; D2, D4, D6 closed.
 
 ### A.1 Where laws could live: four decompositions
 

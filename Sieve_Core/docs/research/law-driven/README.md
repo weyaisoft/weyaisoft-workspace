@@ -3,9 +3,9 @@
 The research the brief (`../sieve_law_driven_engineering_research_brief.md`) asks for, run 2026-11-25 against `main`
 at 9ec57813 (0.2.1 on npm), and revised the same day after the owner's review. Research documentation only: reading,
 no code, no installs, no experiments (read-backs r-9cedad02, r-7669f03d, r-ec6a31fd; the revision r-39469ae8,
-r-1c8f286e, r-00583cc3, r-7ec10c13). Owner's direction: the subject is a general-purpose, autonomous, laws-driven,
+r-1c8f286e, r-00583cc3, r-7ec10c13, r-fd0fef48). Owner's direction: the subject is a general-purpose, autonomous, laws-driven,
 self-evaluating engineering system with Sieve as its persistent foundation, and the whole loop is the central concept;
-Bend 2 is a reference for ideas only; PStack and tstack are candidate tools; councils must be shown to produce better
+Bend 2, PStack and tstack are references only, to analyse and adapt, with nothing taken in from them; councils must be shown to produce better
 engineering decisions and discoveries than the alternatives, not more output. The agent's proposal is beside the
 brief: `../sieve_law_driven_engineering_proposal.md`.
 

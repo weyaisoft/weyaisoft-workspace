@@ -100,11 +100,12 @@ All of V01–V40 is kept; `law-driven/03-scope-register.md` maps each one to its
 
 ## Decisions
 
-Open: how to take in PStack and tstack (leaning: their methods as skills); whether the ten bucket definitions are
-still drafts; the three intents for X1 (approved with X1's own read-back).
+Open: the three intents for X1 (approved with X1's own read-back).
 
 Withdrawn as premature until the evidence is in: where it is built, how laws are stored, CLI or MCP. Closed: providers
-(the owner can add them to the cliproxy); Evo_Auth's documents as an answer key (no existing design is an answer key).
+(the owner can add them to the cliproxy); Evo_Auth's documents as an answer key (no existing design is an answer key);
+PStack and tstack (references only, like Bend: analysed and adapted, nothing taken in). Withdrawn: whether the bucket
+definitions are drafts (out-of-date wording in their files, not a question for the owner).
 
 ---
 

@@ -112,6 +112,9 @@ row's "owner decision D2" is closed, since the owner can add providers to the cl
 
 - `config/instructions/bucket-*.md` still say the bucket definitions are "a draft the owner has not yet approved"
   (e.g. `bucket-results_evidence.md:2`). Whether that's still true is for the owner; the code treats them as settled.
+  *Revised 2026-11-25: not a question for the owner. The definitions have been in use since the start and every change
+  to them went through approved work; the label is out-of-date wording, to be corrected in Sieve's own files
+  (`docs/design/buckets.md` and the ten `bucket-*.md`) as a documentation fix.*
 - The `review` role is documented as a decision (d-207a06a1: "a code review job: GPT-6.2 Sol at high effort") but no
   code calls it.
 - The brief says `docs/open-commitments.md` reports 1,350 tests; that number is the repository's, from 2026-11-24, and

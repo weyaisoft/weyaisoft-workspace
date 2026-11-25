@@ -7,8 +7,8 @@ reproduced; **[ours]** a check or inference made in this research.
 
 | Project | Read at | Licence | How the owner treats it |
 |---|---|---|---|
-| PStack | `cursor/plugins` `41e400932eca14f289e7db717a70455256b6d388` (2026-11-24), plugin 0.15.48, folder `pstack/` | MIT | candidate tool |
-| tstack | `t3dotgg/tstack` `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` (2026-11-11) | MIT | candidate tool |
+| PStack | `cursor/plugins` `41e400932eca14f289e7db717a70455256b6d388` (2026-11-24), plugin 0.15.48, folder `pstack/` | MIT | reference: analyse and adapt, take nothing in (owner, 2026-11-25; first treated as a candidate tool) |
+| tstack | `t3dotgg/tstack` `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` (2026-11-11) | MIT | reference: analyse and adapt, take nothing in (owner, 2026-11-25; first treated as a candidate tool) |
 | Bend 2 | `bendlang/bend` `6180be5b21c4af6895395b27ad3cde026909364e` (2026-11-24) | Apache-2.0 | reference for ideas only |
 | roundup PR #634 (proofs with Bend) | `roundup-app/roundup`, PR merged 2026-10-10, `proofs/` at main 2026-11-25 | — | reference |
 
@@ -77,6 +77,11 @@ So adopting either tool as it is would be a judgement, not a measured gain; E3 a
 - **Their methods fit Sieve well, taken in through its skills system** (owner allows per repo; use measured): hillclimb,
   blinded eval, `correct`'s "the check must fail on the real mistake", the formal-verification skill's "show each
   property failing on a broken variant", the verdict-per-patch rule, and sol-loop.
+  *Superseded 2026-11-25 (owner, r-fd0fef48): PStack and tstack are references only. Nothing is taken in, installed
+  or imported from them; their ideas are analysed and adapted into our own methods, written for our system: measured
+  one-change-at-a-time improvement, blinded evaluation, checks shown failing on a broken variant and on a real past
+  mistake, a verdict that covers a specific patch, and a bounded second-model review where timeout or silence is
+  never approval.*
 - **The council as written stops on our setup.** T3 here reaches Claude and OpenAI, and DeepSeek V4.1 Flash only
   through the "Abliteration" provider (via DeepInfra). The cliproxy has an "abliteration" model set too, but no
   DeepSeek. Whether calls through that route meet the hard rule ("model calls only through the cliproxy … never a
