@@ -1217,3 +1217,11 @@ failures:
     status: closed
     fix: 'PR 1059: BRANCH_WRITES names how each kind of write the change-set schema carries is shown; the diff lists types, the reader''s own person state and lasting values, and withholds release steps, another person''s own values and any kind it doesn''t name, which promote refuses; hidden values read the branch''s own emitted image and secret capsules'
     test: {file: crates/capsule-store/tests/branches.rs, name: each_kind_of_write_is_listed_in_the_diff_or_refused_at_promote}
+  - id: FAIL-0153
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 live run on Windows: asked to build a reading log, the in-world agent made the form, its draft values and the Add script, but could not write the rule that puts a book in the list: add_rule named records_put but nothing told it the op''s params, the refusal said only "matches 0 of oneOf" or "unknown op", and after many guesses it gave up on adding books.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 1081: a refused add_rule says the op''s purpose, params and ports from the core catalogue, and an op the catalogue lacks is answered with the ops it has'
+    test: {file: app/convex/agent-logic.test.ts, name: 'a refused rule says what its op takes, and an unknown op the ops there are (FAIL-0153)'}

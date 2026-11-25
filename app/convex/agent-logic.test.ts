@@ -171,6 +171,29 @@ test('an agent wires a press to open a page, then adds, changes and removes logi
   expect([held.get('blank.main').type.id, held.get('blank.app-1').home]).toEqual(['page', { capsule: 'blank.main', host: 'main' }])
 })
 
+test('a refused rule says what its op takes, and an unknown op the ops there are (FAIL-0153)', async () => {
+  const t = await loaded()
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(storeOf(t), OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const script = (await ok('add_script', { name: 'Save', intent: 'Save what is typed.', description: 'Enter in the field saves it as a record.',
+    when: { from: 'blank.first', event: 'gesture.press' }, steps: [] })).script
+  const rule = (op: object) => call('add_rule', { script, name: 'Put', op, intent: 'Put the record in the list.', description: 'Adds the new record to the list of records.' })
+  // records_put without its value_type and key: refused, and told both, with its ports.
+  const missing = await rule({ name: 'records_put' })
+  expect(missing.isError).toBe(true)
+  expect(missing.content[0].text).toContain('records_put: Replaces the first item')
+  expect(missing.content[0].text).toMatch(/value_type: .*key: /)
+  expect(missing.content[0].text).toContain('record (in')
+  // An op the catalogue lacks: refused with the ops there are.
+  const unknown = await rule({ name: 'append' })
+  expect(unknown.isError).toBe(true)
+  expect(unknown.content[0].text).toMatch(/There is no op append; the ops are .*record_make.*records_put/)
+})
+
 test('an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in', async () => {
   const t = await loaded()
   const store = storeOf(t)
