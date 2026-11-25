@@ -1274,3 +1274,11 @@ failures:
     status: closed
     fix: 'PR 1092: the page passes its profile to the agent''s turn, and the system prompt says who is typing, by profile, to name where a capsule asks who may approve or use something'
     test: {file: app/convex/agent-harness.test.ts, name: 'the agent is told the profile of the person typing, so it can name them in a secret''s users (FAIL-0159)'}
+  - id: FAIL-0160
+    date: '2026-11-25'
+    kind: platform_code
+    what_failed: 'TST-0008 live run 6 on Windows: the in-world agent bound each form field''s value port to its draft variable and made no script on the fields'' input events, taking the binding to keep what is typed; an input''s value port only shows a value, so the drafts stayed empty, the Add book button (shown while the title draft is not empty) never appeared and no book could be added. bind accepted it and said nothing.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 1093: binding an input''s value port to a variable, with no script yet on that field''s input event, gives back a note naming the event and the script and set step that keep what is typed'
+    test: {file: app/convex/agent-logic.test.ts, name: 'binding a field''s value to a variable says it keeps nothing typed, and how to keep it (FAIL-0160)'}

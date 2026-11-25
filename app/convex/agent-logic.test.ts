@@ -212,6 +212,29 @@ test('a trigger on an event the world lacks is refused with the events capsules 
   expect(named.isError, named.content[0].text).toBeFalsy()
 })
 
+test("binding a field's value to a variable says it keeps nothing typed, and how to keep it (FAIL-0160)", async () => {
+  const t = await loaded()
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(storeOf(t), OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  await ok('create', { type: 'input', parent: 'blank.first', name: 'Title', id: 'blank.title', intent: "Type a book's title.", description: 'Enter keeps what is typed.' })
+  const TEXT = { kind: 'text', max_bytes: { limit: 'data.text_bytes' }, format: 'plain' }
+  const draft = (await ok('add_variable', { attach_to: 'blank.first', name: 'New title', value_type: TEXT, value: '', intent: 'Hold the title typed.',
+    description: 'The title typed in the form, until it is added.' })).variable
+  const bound = await ok('bind', { capsule: 'blank.title', port: 'value', variable: draft })
+  expect(bound.note).toContain('nothing keeps what is typed or picked in it: the field sends it as input.text')
+  // What the note says to do is accepted: a script on the field's event, and a set step from its trigger's value.
+  const keep = await ok('add_script', { name: 'Keep title', intent: 'Keep what is typed.', description: 'Enter in the field keeps the title.',
+    when: { from: 'blank.title', event: 'input.text' }, steps: [] })
+  await ok('add_step', { script: keep.script, step: { do: 'set', capsule: draft, from: { capsule: keep.trigger, port: 'value' } } })
+  // Once a script starts on the field's event, binding it again says nothing more.
+  expect((await ok('bind', { capsule: 'blank.title', port: 'value', variable: draft })).note).toBeUndefined()
+})
+
 test('an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in', async () => {
   const t = await loaded()
   const store = storeOf(t)
