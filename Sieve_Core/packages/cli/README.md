@@ -41,7 +41,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   `sieve skills on|off <name>` allows or stops one (then `sieve install`).
 - `sieve extensions`: the extensions Sieve knows (optional parts outside the core), and whether each is on here;
   `sieve extensions on|off <name>` switches one in this repo and installs the hooks at once.
-- `sieve app [--port N]`: the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given).
+- `sieve app [--port N]`: the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given). It
+  starts again on each new build, at the same address.
 - `sieve changes [--item <number or words>]`: the recorded changes with the approved item each was for and the linked
   commits, or one item's code changes.
 - `sieve where <code id | name>`, `sieve units <file>`: where a unit of code is now, and a file's units with their ids.

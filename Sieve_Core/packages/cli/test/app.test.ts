@@ -30,6 +30,15 @@ describe("sieve app", () => {
     expect(overview.project).toBe(project);
   });
 
+  it("says so when the port is in use", async () => {
+    const lines: string[] = [];
+    expect(await run(["app", "--port", "0", "--project", project], env, (line) => lines.push(line))).toBe(0);
+    const port = /127\.0\.0\.1:(\d+)\//.exec(lines.join("\n"))![1]!;
+    const again: string[] = [];
+    expect(await run(["app", "--port", port, "--project", project], env, (line) => again.push(line))).toBe(1);
+    expect(again.join("\n")).toBe(`sieve app: port ${port} is in use; choose another with --port.`);
+  });
+
   it("refuses a port that isn't a number", async () => {
     const lines: string[] = [];
     const code = await run(["app", "--port", "abc", "--project", project], env, (line) => lines.push(line));

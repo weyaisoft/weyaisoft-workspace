@@ -6,9 +6,11 @@
  * validates every file in every layer; `sieve explain` shows the final values and where each came from. `sieve app`
  * starts the local app (packages/app) that displays and configures Sieve for the project.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
-import { resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   addCommitment,
   answer,
@@ -89,7 +91,8 @@ import {
   type Config,
   type Probe,
 } from "sieve-core";
-import { startApp, type App } from "sieve-app";
+import { startApp } from "sieve-app";
+import { supervise } from "./supervise.js";
 
 const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
@@ -111,7 +114,7 @@ const USAGE = [
   "  sieve skills on|off <name>   allow or stop one skill in this repo (then sieve install)",
   "  sieve extensions   list the extensions Sieve knows (optional parts outside the core), and whether each is on here",
   "  sieve extensions on|off <name>   switch one on or off in this repo, then install the hooks",
-  "  sieve app [--port N]   start the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given; 0 picks a free one)",
+  "  sieve app [--port N]   start the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given; 0 picks a free one); it starts again on each new build, at the same address",
   "  sieve changes   list the recorded changes, oldest first, with the approved item each was for, and the linked commits",
   "  sieve changes --item <number or words>   the code changes (with diffs, and the code ids they touched) and commits for one approved item",
   "  sieve where <code id | name>   where a unit of code is now (SemAtlas), or that it is ambiguous or lost, and why",
@@ -690,7 +693,25 @@ function extensions(project: string, env: NodeJS.ProcessEnv, words: string[], pr
 /** The app's default port: any free one would do; a fixed one keeps the address the same between runs. */
 const APP_PORT = 7341;
 /** The apps this process started (the command keeps running while one is open). */
-export const openApps: App[] = [];
+export const openApps: { url: string; close: () => Promise<void> }[] = [];
+/** Set in the child that serves the app; the command itself supervises it (supervise.ts). */
+const SERVE = "SIEVE_APP_SERVE";
+/** How often the supervisor reads the build's stamp: a stat or two of small files, so often costs nothing. */
+const BUILD_POLL_MS = 2000;
+
+/**
+ * A stamp of the build the app runs: the sealed build's pointer that `npm run build` switches once all three packages
+ * are compiled (from Sieve's source), else, for installed packages, when their built entry files were last written.
+ */
+export function buildStamp(): string {
+  const require = createRequire(import.meta.url);
+  const core = dirname(dirname(require.resolve("sieve-core")));
+  const pointer = join(core, ".dist-current");
+  if (existsSync(pointer)) return readFileSync(pointer, "utf8");
+  return [require.resolve("sieve-core"), require.resolve("sieve-app"), fileURLToPath(import.meta.url)]
+    .map((file) => `${file}@${statSync(file).mtimeMs}`)
+    .join("|");
+}
 
 async function app(project: string, env: NodeJS.ProcessEnv, portText: string | undefined, print: Print): Promise<number> {
   const port = portText === undefined ? APP_PORT : Number(portText);
@@ -698,14 +719,42 @@ async function app(project: string, env: NodeJS.ProcessEnv, portText: string | u
     print(`sieve app: --port must be a whole number from 0 to 65535, not "${portText}".`);
     return 2;
   }
+  // The child says what went wrong in its own words (already "sieve app: ..."); the supervisor passes them on.
+  const inUse = (e: Error) =>
+    (e as NodeJS.ErrnoException).code === "EADDRINUSE"
+      ? `sieve app: port ${port} is in use; choose another with --port.`
+      : e.message.startsWith("sieve app:") ? e.message : `sieve app: ${e.message}`;
+  if (env[SERVE] === "1") {
+    // The child: serve, tell the supervisor where, and stop when it goes.
+    try {
+      const started = await startApp({ project, env, port });
+      openApps.push(started);
+      const at = Number(new URL(started.url).port);
+      process.send?.({ url: started.url, port: at });
+      process.once("disconnect", () => void started.close().then(() => process.exit(0)));
+      return 0;
+    } catch (error) {
+      print(inUse(error as Error));
+      return 1;
+    }
+  }
   try {
-    const started = await startApp({ project, env, port });
+    // The built command, also when this runs from source (tests): src/../dist and dist/../dist are both dist.
+    const script = resolve(dirname(fileURLToPath(import.meta.url)), "..", "dist", "sieve.js");
+    const started = await supervise({
+      script,
+      args: ["app", "--project", project],
+      env: { ...env, [SERVE]: "1" },
+      port,
+      stamp: buildStamp,
+      interval: BUILD_POLL_MS,
+      print,
+    });
     openApps.push(started);
-    print(`sieve app: Sieve for ${project} at ${started.url} (this machine only). Stop it with Ctrl+C.`);
+    print(`sieve app: Sieve for ${project} at ${started.url} (this machine only); it starts again on each new build. Stop it with Ctrl+C.`);
     return 0;
   } catch (error) {
-    const e = error as NodeJS.ErrnoException;
-    print(e.code === "EADDRINUSE" ? `sieve app: port ${port} is in use; choose another with --port.` : `sieve app: ${e.message}`);
+    print(inUse(error as Error));
     return 1;
   }
 }
