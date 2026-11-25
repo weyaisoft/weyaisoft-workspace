@@ -144,16 +144,23 @@ async function step(page, entry, out, timeout) {
 
 // IMP-0004: the page's box map (window.capsuleBoxes, src/App.tsx), the window's size and the page's address, as
 // <name>.boxes.json: each drawn capsule's box, centre and corners in page pixels, in document order, and parent: the
-// drawn capsule it is drawn in (null for none), wherever its placement put it and however far it scrolls or spills.
+// drawn capsule it is drawn in (null for none), wherever its placement put it and however far it scrolls or spills; and
+// spills: how far, in px, a capsule's content runs past the right and bottom of its own box where the box lets it show
+// (a row of choices wider than its field, drawn over the capsule beside it), so the agent's positions sees it (FAIL-0156).
 async function boxes(page, name, out, timeout) {
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function', null, { timeout })
   const map = await page.evaluate(() => {
     const boxes = window.capsuleBoxes(), ids = new Set(boxes.map(b => b.id))
     const up = element => element?.parentElement?.closest('[data-capsule-id]')
     for (const entry of boxes) {
-      let at = up(document.querySelector(`[data-capsule-id="${CSS.escape(entry.id)}"]`))
+      const element = document.querySelector(`[data-capsule-id="${CSS.escape(entry.id)}"]`)
+      let at = up(element)
       while (at && !ids.has(at.dataset.capsuleId)) at = up(at)
       entry.parent = at?.dataset.capsuleId ?? null
+      if (!element) continue
+      const style = getComputedStyle(element), past = (scroll, client, overflow) => overflow === 'visible' && scroll - client > 1 ? Math.round(scroll - client) : 0
+      const right = past(element.scrollWidth, element.clientWidth, style.overflowX), bottom = past(element.scrollHeight, element.clientHeight, style.overflowY)
+      if (right || bottom) entry.spills = { right, bottom }
     }
     return { screen: { width: window.innerWidth, height: window.innerHeight }, boxes }
   })

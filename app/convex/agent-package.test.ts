@@ -117,6 +117,8 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     // The store keeps a text entry to 2,000 characters. Each packaged skill stays at 1,900 or under, so the agent can add a
     // line or two to its own skill before it has to start another (the builder skill, the longest, is 1,900 as shipped).
     for (const key of ['agent.claude.skills.build.body', 'agent.claude.skills.own.body', 'agent.claude.skills.chat.body']) expect(shipped[key].length, key).toBeLessThanOrEqual(1900)
+    // The chat shows the agent's words as they are, so its chat skill asks for no markdown (FAIL-0158).
+    expect(shipped['agent.claude.skills.chat.body']).toContain('write no markdown')
     // The set is logged under the folder's name, which dev_store.refresh_cas reads to know the store has taken it in.
     expect(rows.document.some(d => d.name.startsWith(`${AGENT}/seed@`))).toBe(true)
     // Issue 862: the seed is the system's (dev_store.MAKER), not an agent's, so a person's Undo of it, which History offers

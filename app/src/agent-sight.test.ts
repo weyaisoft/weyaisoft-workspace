@@ -74,6 +74,14 @@ test('positions gives each capsule its box, the capsule it is inside and how it 
     .toEqual({ error: true, text: expect.stringContaining('need a running CAS app') })
 })
 
+test("positions says how far a capsule's content spills past its own box, and nothing for one that fits (FAIL-0156)", () => {
+  const map = structuredClone(walkthrough) as BoxMap
+  map.boxes.find(b => b.id === 'blank.app-1')!.spills = { right: 186, bottom: 0 }
+  const at = Object.fromEntries(positions(map, blank).capsules.map(c => [c.id, c]))
+  expect(at['blank.app-1'].spills_past_box).toEqual({ right: 186, bottom: 0 })
+  expect(at['blank.app-2']).not.toHaveProperty('spills_past_box')
+})
+
 test('tree gives what is inside what from the store\'s image, with each capsule\'s type, name, host and own settings', async () => {
   const result = reply(await callTool(store, { agent: 'claude' }, 'tree', { root: 'cas.bar.bottom' }))
   expect(result.error).toBe(false)
