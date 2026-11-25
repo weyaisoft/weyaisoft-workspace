@@ -1248,5 +1248,5 @@ failures:
     what_failed: 'TST-0008 live run 5 on Windows: asked "What did you build?", the in-world agent answered from tree, but its chat table (agent.claude.chat.said) drew each message on one line, so the answer stopped at the panel''s edge after its first item and the person could not read it to check it against the screen (issue 1042).'
     concerns: {capsule: agent.claude.chat.said}
     status: closed
-    fix: 'PR 1089: the chat table is plain, a table to read, whose cells wrap (FAIL-0127), so each message shows whole'
+    fix: 'PR 1089: the chat table is plain, a table to read, whose cells wrap (FAIL-0127), so each message shows whole; a store that took the chat in before takes the plain table at its next start (scripts/dev_store.py agent_plain)'
     test: {file: app/convex/agent-package.test.ts, name: 'the ${world} world takes packages/agent in: the Agent drawn in ${app} for its chat, its skills and its ${OPERATIONS.length} tools'}
