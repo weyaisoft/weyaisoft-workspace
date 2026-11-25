@@ -234,6 +234,11 @@ AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.clau
 # a person changed keeps what they made of it.
 AGENT_SHOWN = {"agent.claude": {"placement.shown": False}, "agent.claude.skills": {"placement.order": 1},
                "agent.claude.tools": {"placement.order": 2}}
+# FAIL-0157 (issue 1042): the chat's table is plain, a table to read whose cells wrap, so each message shows whole. A store
+# that took the chat in before holds the table as it was, one line a message: while it still holds its props from then it
+# takes packages/agent/'s props now (agent_plain), at each start; one the agent or a person changed keeps what they made.
+AGENT_PLAIN = {"agent.claude.chat.said": {"label_keys": {"who": "agent.claude.chat.said.label.who",
+                                                         "words": "agent.claude.chat.said.label.words"}}}
 # REQ-0010 step 4 (ARC-0007 point 1): the world's Platform settings capsule, which holds the world's value of each
 # platform limit. Every new world takes packages/platform/ in as a seed set of its own after packages/agent/, the capsule
 # at the world's top level (no home); a store made before it existed takes it in once at its next start, as an
@@ -428,6 +433,16 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
                     print(f"CAS refresh couldn't draw the Agent for its chat; store reason: {error.reason}")
                     continue
                 print(f"CAS refresh drew the Agent for its chat; capsules: put {len(shown['put'])}.")
+                revision = stepped = revision + 1
+        # A store that took the chat in before FAIL-0157 wraps its messages (a chat taken in above already does).
+        plain = agent_plain(rows, revision)
+        if plain is not None:
+            try:
+                apply(server, key, AGENT + "plain", plain)
+            except StoreError as error:
+                print(f"CAS refresh couldn't wrap the Agent's chat; store reason: {error.reason}")
+            else:
+                print(f"CAS refresh wrapped the Agent's chat; capsules: put {len(plain['put'])}.")
                 revision = stepped = revision + 1
     if world is not None and platform_due(rows):
         # A store made before packages/platform existed takes it in once, after everything else.
@@ -912,6 +927,28 @@ def agent_shown(rows, base, root=ROOT):
         return None
     return dict(schema="capsuleer/change-set@1", id="world.seed", made_by=MAKER,
                 intent=f"Draw the Agent for its chat from {AGENT.rstrip('/')}", base_world_revision=base, check_only=False,
+                put=put, delete=[], text={})
+
+
+def agent_plain(rows, base, root=ROOT):
+    """The set that gives each AGENT_PLAIN capsule packages/agent/'s content props now, for each a store whose owner tables
+    are rows still holds with its props from before FAIL-0157, on revision base; None when none does."""
+    stored = {row["id"]: row for row in rows["capsule"]}
+    put = []
+    for id, before in AGENT_PLAIN.items():
+        row = stored.get(id)
+        if row is None:
+            continue
+        old = json.loads(row["body"])
+        if (old.get("content") or {}).get("props") != before:
+            continue
+        doc = json.loads((Path(root) / AGENT / f"{id}.json").read_text(encoding="utf-8"))
+        content = dict(old["content"], props=doc["content"]["props"])
+        put.append({"capsule": dict(old, content=content, revision=old["revision"] + 1), "replaces_revision": old["revision"]})
+    if not put:
+        return None
+    return dict(schema="capsuleer/change-set@1", id="world.seed", made_by=MAKER,
+                intent=f"Wrap the Agent's chat from {AGENT.rstrip('/')}", base_world_revision=base, check_only=False,
                 put=put, delete=[], text={})
 
 

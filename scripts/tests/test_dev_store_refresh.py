@@ -572,6 +572,28 @@ class CasRefreshTests(unittest.TestCase):
         self.assertEqual(sorted(put["capsule"]["id"] for put in shown["put"]), ["agent.claude", "agent.claude.skills"])
         self.assertEqual(host.capsules["agent.claude.tools"]["values"], {"placement.order": 7})
 
+    def test_fail_0157_a_store_that_took_the_chat_in_before_wraps_its_messages_once(self):
+        self.loaded()
+        host = self.host
+        said = "agent.claude.chat.said"
+        # A store that took the chat in before FAIL-0157: its table not plain, so each message is one line.
+        host.capsules[said]["content"]["props"] = json.loads(json.dumps(dev_store.AGENT_PLAIN[said]))
+        revision, at = host.revision, host.capsules[said]["revision"]
+        output = self.restart()
+        (change,) = self.saved_changes()
+        self.assertEqual((change["intent"], change["base_world_revision"]), ("Wrap the Agent's chat from packages/agent", revision))
+        package = json.loads((Path(self.package) / dev_store.AGENT / f"{said}.json").read_text(encoding="utf-8"))
+        self.assertEqual((host.capsules[said]["content"]["props"], host.capsules[said]["revision"]),
+                         (package["content"]["props"], at + 1))
+        self.assertIn("CAS refresh wrapped the Agent's chat; capsules: put 1.", output)
+        # Once: the next start changes nothing, and props the agent or a person changed since are kept.
+        host.capsules[said]["content"]["props"] = {"label_keys": {"who": "x", "words": "y"}}
+        before = host.snapshot()
+        self.fresh()
+        host.changes.clear()
+        self.restart()
+        self.assertEqual((host.changes, host.snapshot()), ([], before))
+
     def test_2244_owner_tables_are_read_in_one_query_with_the_admin_key(self):
         self.loaded()
         self.host.requests.clear()

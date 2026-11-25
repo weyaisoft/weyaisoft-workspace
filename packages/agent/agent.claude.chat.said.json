@@ -29,6 +29,7 @@
   },
   "content": {
     "props": {
+      "plain": true,
       "label_keys": {
         "who": "agent.claude.chat.said.label.who",
         "words": "agent.claude.chat.said.label.words"

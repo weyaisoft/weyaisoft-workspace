@@ -80,6 +80,9 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     expect(inside('agent.claude')).toEqual(['agent.claude.chat', 'agent.claude.loop', 'agent.claude.skills', 'agent.claude.tools'])
     expect(['agent.claude.chat', 'agent.claude.loop', 'agent.claude.skills', 'agent.claude.tools'].map(id => [declared(id)?.type.id, declared(id)?.values?.['placement.shown']]))
       .toEqual([['group', undefined], ['script', false], ['group', false], ['group', false]])
+    // The conversation is a table to read, so a long answer wraps whole instead of being cut off at the panel's edge
+    // (issue 1042: a plain table wraps its cells, FAIL-0127).
+    expect(declared('agent.claude.chat.said')?.content?.props?.plain).toBe(true)
     // Skills: the builder skill and the skill about the agent's own skills, each a text capsule whose body is a text entry,
     // the second after the first in placement order (the tool joins them in that order).
     // A third, the chat skill, says how to talk in the chat (REQ-0014).
