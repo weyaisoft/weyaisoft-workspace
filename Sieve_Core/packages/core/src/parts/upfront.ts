@@ -19,6 +19,7 @@ import { pattern, type Config } from "../config.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { load, save } from "../state.js";
 import { replyPieces } from "../transcript.js";
+import { approvedList, lastReadback, prose } from "./readback.js";
 import { ruleOn } from "./records.js";
 import { waitsForOwner } from "./stopcheck.js";
 
@@ -41,12 +42,33 @@ export function parseUpfront(text: string, reply: string): string | null {
  */
 export function buried(config: Config, reply: string, pieces: string[]): string | null {
   const mark = pattern(config, "readback.mark");
-  if (mark.test(reply)) return null;
+  if (mark.test(reply)) return buriedUnder(config, reply, pieces);
   for (const piece of [...pieces].reverse()) {
     if (piece === reply || !mark.test(piece)) continue;
     const lines = piece.split(/\r?\n/);
     const at = lines.findIndex((l) => mark.test(l.replace(/[*_]/g, "")));
     return (at >= 0 ? lines.slice(at) : lines).join("\n").trim();
+  }
+  return null;
+}
+
+/**
+ * A read-back written since the owner's last message, in an earlier piece of the reply, that the final reply's read-back
+ * neither carries (every item again) nor says it replaces (found live, 2026-11-26: a send-back asked for a second
+ * read-back, the agent said the first still waited, and the owner's yes, read against the last read-back alone, never
+ * approved the first): that earlier read-back, or null.
+ */
+export function buriedUnder(config: Config, reply: string, pieces: string[]): string | null {
+  const later = lastReadback(config, reply);
+  if (pattern(config, "readback.replaces").test(prose(later))) return null;
+  const words = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const carried = new Set(approvedList(config, later).map((i) => words(i.text)));
+  const mark = pattern(config, "readback.mark");
+  for (const piece of [...pieces].reverse()) {
+    if (piece === reply || !mark.test(piece)) continue;
+    const items = approvedList(config, piece);
+    if (!items.length || items.every((i) => carried.has(words(i.text)))) return null;
+    return lastReadback(config, piece).trim();
   }
   return null;
 }
@@ -67,6 +89,10 @@ export async function onStop(
   const lost = transcript ? buried(config, reply, replyPieces(transcript, pattern(config, "readback.not_owner")).map((p) => p.text)) : null;
   if (lost && !state.sent.includes(`buried ${hash(lost)}`)) {
     save(file, { sent: [...state.sent, `buried ${hash(lost)}`] });
+    if (pattern(config, "readback.mark").test(reply))
+      return {
+        block: `Sieve (readback_same_reply): this turn holds two read-backs, and the owner's yes is read against your last one alone, so the earlier one's items wouldn't be approved. End this turn with one read-back, last, holding every item still waiting for the owner: your last read-back's items, then the earlier one's numbered on, each whole with what approving it will do (if the last one replaces the earlier, say so in it instead). The earlier read-back:\n\n${lost}`,
+      };
     return {
       block: `Sieve (readback_same_reply, #557): your read-back for the owner is buried above later text in this turn, so they may not find it, and their yes is read against your last reply alone. End this turn by showing it again, whole and unchanged, as the last thing in your reply (one line before it on what changed since, if anything):\n\n${lost}`,
     };

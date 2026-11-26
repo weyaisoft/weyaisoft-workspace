@@ -71,17 +71,26 @@ export function approvedList(config: Config, readback: string): Approved[] {
   const open = pattern(config, "readback.item_open");
   const parent = pattern(config, "readback.item_parent");
   // Only the reply's last read-back: a reply may hold an earlier one, or numbered lists, above the one confirmed.
-  const list: Approved[] = lastReadback(config, readback)
-    .split("\n")
-    .filter((line) => item.test(line) && !open.test(line))
-    .map((line) => {
-      const text = line
-        .replace(/^[ \t>*_]*\d+[.)]\s+/, "")
-        .replace(/\*\*|__/g, "")
-        .trim();
-      const of = Number(parent.exec(text)?.slice(1).find(Boolean));
-      return { number: Number(/\d+/.exec(line)?.[0]), text, ...(of ? { parent: of } : {}) };
-    });
+  // A numbered line indented deeper than the read-back's items is part of the item above it (found live, 2026-11-26: an
+  // item's five alternatives, numbered 1-5, were taken as items, so numbers 1-5 came twice with the same ids).
+  const list: Approved[] = [];
+  let under: Approved | null = null;
+  const lines = itemLines(config, readback);
+  for (const { line, top } of lines) {
+    if (!top) {
+      if (under) under.text += ` ${line.trim().replace(/\*\*|__/g, "")}`;
+      continue;
+    }
+    under = null;
+    if (open.test(line)) continue;
+    const text = line
+      .replace(/^[ \t>*_]*\d+[.)]\s+/, "")
+      .replace(/\*\*|__/g, "")
+      .trim();
+    const of = Number(parent.exec(text)?.slice(1).find(Boolean));
+    under = { number: Number(/\d+/.exec(line)?.[0]), text, ...(of ? { parent: of } : {}) };
+    list.push(under);
+  }
   // A parent is another item of the same read-back; anything else names none.
   for (const i of list) if (i.parent !== undefined && (i.parent === i.number || !list.some((p) => p.number === i.parent))) delete i.parent;
   return list;
@@ -96,11 +105,22 @@ export function isOpen(r: Confirmed, asOf?: string): boolean {
 /** A confirmed read-back's items still approved at `asOf`: its items less those the owner withdrew or replaced by then. */
 /** The numbers of every item a read-back lists, approved or still open. */
 function listedNumbers(config: Config, readback: string): Set<number> {
-  const item = pattern(config, "readback.item");
-  return new Set(lastReadback(config, readback).split("\n").filter((line) => item.test(line)).flatMap((line) => {
+  return new Set(itemLines(config, readback).filter((l) => l.top).flatMap(({ line }) => {
     const m = /^[ \t>*_]*(\d+)[.)]/.exec(line);
     return m ? [Number(m[1])] : [];
   }));
+}
+
+/**
+ * The numbered lines of a reply's last read-back, each marked top when it is one of the read-back's items: indented no
+ * deeper than the least indented numbered line. Deeper ones are a list inside an item.
+ */
+function itemLines(config: Config, readback: string): { line: string; top: boolean }[] {
+  const item = pattern(config, "readback.item");
+  const numbered = lastReadback(config, readback).split("\n").filter((line) => item.test(line));
+  const depth = (line: string) => (/^[ \t]*/.exec(line)?.[0] ?? "").replace(/\t/g, "    ").length;
+  const least = Math.min(...numbered.map(depth));
+  return numbered.map((line) => ({ line, top: depth(line) <= least }));
 }
 
 export function openItems(config: Config, r: Confirmed, asOf?: string): Approved[] {

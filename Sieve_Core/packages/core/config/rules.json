@@ -924,17 +924,21 @@
     "readback.replaces": {
       "what": "A read-back saying it replaces an earlier read-back or plan: once confirmed, the earlier one's items are no longer approved. (One that repeats all the earlier one's items replaces it too, without saying so.)",
       "source": "owner, 2026-11-23 (a confirmed read-back's items stay approved until done, replaced by a later confirmed read-back, or withdrawn)",
-      "regex": "\\b(?:replaces?|supersedes?|instead of|in place of)\\s+(?:the\\s+|my\\s+|that\\s+|your\\s+)?(?:earlier|previous|last|old|first|other)\\s+(?:read-?back|plan|items?|approval)\\b",
+      "regex": "\\b(?:replaces?|supersedes?|instead of|in place of)\\s+(?:(?:the\\s+|my\\s+|that\\s+|your\\s+)?(?:earlier|previous|last|old|first|other)\\s+(?:read-?back|plan|items?|approval)\\b|the\\s+(?:one|read-?back|plan)\\s+above\\b)",
       "flags": "i",
       "must_match": [
         "This replaces the earlier read-back.",
         "Approving this will: supersede my previous plan.",
-        "Do this instead of the last plan."
+        "Do this instead of the last plan.",
+        "Read-back (this replaces the one above):",
+        "It replaces the read-back above."
       ],
       "must_not_match": [
         "Approving this will: replace the earlier decision to use 9000.",
         "It replaces the old cache module.",
-        "The earlier read-back is still open."
+        "The earlier read-back is still open.",
+        "The one above still waits for your yes too.",
+        "It replaces the function above."
       ]
     },
     "readback.item_reverses": {
