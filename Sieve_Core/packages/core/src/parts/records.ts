@@ -912,6 +912,28 @@ export async function judgeReason(
   return { fits: fit ? fit.fits : null, why: fit?.why ?? "", result };
 }
 
+/**
+ * One judge call before an item is settled: does this merged work do it (judge-settle.md)? Not the commit question
+ * (judgeReason), which fails work when most of it is for something else: found 2026-11-26, #596 did two filed faults,
+ * each named in its commit, and only one could be settled by it.
+ */
+async function judgeSettle(
+  config: Config,
+  item: string,
+  messages: string,
+  diff: string,
+  options: Omit<CallOptions, "system" | "user" | "accept">,
+): Promise<{ fits: boolean | null; why: string }> {
+  const result = await callRole(config, "judge", {
+    ...options,
+    system: config.instructions("judge-settle"),
+    user: `The item to settle:\n- ${item}\n\nThe commit messages of the work:\n${messages.trim()}\n\nThe changes it carries:\n${diff}`,
+    accept: (text) => parseFit(text) !== null,
+  });
+  const fit = result.text ? parseFit(result.text) : null;
+  return { fits: fit ? fit.fits : null, why: fit?.why ?? "" };
+}
+
 /** Files an open commitment of the agent's (Commitments & Tasks), and returns its id. */
 export function addCommitment(root: string, text: string, now = new Date().toISOString(), session = "sieve-cli"): string {
   const path = join(root, "buckets", "commitments_tasks.json");
@@ -932,8 +954,9 @@ export function addCommitment(root: string, text: string, now = new Date().toISO
  */
 /**
  * Settles an open commitment as settleCommitment does, once the judge finds the work named does it (p-608b5901: "merge
- * #535" was settled by #536, since any merged pull request was accepted). The judge (judge-reason.md, as for a commit's
- * reason) is shown the commitment and the work: a pull request's commits and diff, or a commit's. With no model to ask,
+ * #535" was settled by #536, since any merged pull request was accepted). The judge (judge-settle.md: does the work do
+ * this item, other work alongside not counting) is shown the commitment and the work: a pull request's commits and
+ * diff, or a commit's. With no model to ask,
  * it settles as before, and the evidence says the work wasn't checked.
  */
 export async function settleChecked(
@@ -951,7 +974,7 @@ export async function settleChecked(
   if (!item || !work) return settleCommitment(root, project, id, ref, now);
   if (call) {
     const text = kind.bucket === "problems_corrections" ? `Fix this fault: ${item.text}` : item.text;
-    const got = await judgeReason(config, [{ kind: "commitment", id, number: 0, text }], work.messages, [{ files: [], diff: work.diff }], call);
+    const got = await judgeSettle(config, `${id}: ${text}`, work.messages, work.diff, call);
     if (got.fits === false) return { ok: false, why: `the judge finds ${ref.trim()}'s work isn't this ${kind.name}'s: ${got.why || "it does something else"}` };
     if (got.fits === true) return settleCommitment(root, project, id, ref, now);
   }

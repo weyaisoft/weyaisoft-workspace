@@ -174,4 +174,26 @@ describe("the work named must be the commitment's", () => {
     const got = await settleChecked(config, root, repo, b, "#7", null);
     expect(got).toMatchObject({ ok: true, evidence: expect.stringMatching(/not checked/) });
   });
+
+  // Found 2026-11-26: #596 did two filed faults, each named in its commit. One settled; the other was refused because
+  // the settle check asked the commit judge, whose rule fails work when "most of" it is for something else, so a pull
+  // request doing two named jobs could settle at most one. Settling asks whether the work does this item; other work in
+  // the same pull request doesn't count against it.
+  it("asks whether the work does the item, with other work alongside not counting against it", async () => {
+    const config = setup();
+    const id = addCommitment(root, "Fix the B60 test", "2026-11-25T00:00:00.000Z");
+    const system: string[] = [];
+    const user: string[] = [];
+    const post: Post = async (_u, _h, body) => {
+      const m = (body as { messages: { content: string }[] }).messages;
+      system.push(m[0]!.content);
+      user.push(m[1]!.content);
+      return { status: 200, body: { choices: [{ message: { content: "FITS" } }] } };
+    };
+    expect(await settleChecked(config, root, repo, id, "#7", call(post))).toMatchObject({ ok: true });
+    expect(system[0]).toBe(config.instructions("judge-settle"));
+    expect(system[0]).toMatch(/other work[\s\S]*doesn't count against it/i);
+    expect(user[0]).toContain("Fix the B60 test");
+    expect(user[0]).toContain("fix the B60 test");
+  });
 });
