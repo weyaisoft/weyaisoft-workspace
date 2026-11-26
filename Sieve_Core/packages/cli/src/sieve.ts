@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   addCommitment,
+  readbackStats,
   settleCommitment,
   answer,
   baseline,
@@ -192,6 +193,14 @@ function check(project: string, env: NodeJS.ProcessEnv, print: Print): number {
   if (result.faults) print(`- Known faults: ${faultsLine(result.faults)}`);
   // How often the reading pass's readings disagreed (S59): listed, not failed.
   if (result.reading) print(`- Reading pass: ${readingLine(result.reading)}`);
+  // How often the owner was asked again (#559): listed, not failed.
+  let rb: ReturnType<typeof readbackStats> = null;
+  try {
+    rb = readbackStats(stateRoot(project, loadConfig(project, env).settings.state_dir, env));
+  } catch {
+    // a config that doesn't load is reported above
+  }
+  if (rb) print(`- Read-backs (session ${rb.session.slice(0, 8)}): asked for after ${rb.asked} of ${rb.owner} owner messages; ${rb.orders} clear ${rb.orders === 1 ? "order" : "orders"} acted on with none.`);
   const layers = `layers: ${result.layers.join(", ")}`;
   if (!result.problems.length) {
     print(`sieve check: every file is valid (${layers}).`);

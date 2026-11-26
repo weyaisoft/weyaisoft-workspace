@@ -6,7 +6,7 @@
  * the examples it must keep to.
  */
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config, type ReadOnlyList, type ReadOnlyPowerShellList } from "../config.js";
@@ -614,6 +614,53 @@ function fileOrder(config: Config, folder: string, before: string, prompt: strin
   const item = { id, text, status: "outstanding", quote: prompt.trim(), who: "agent", author: "owner", source: { session, role: "owner", at: now }, history: [{ at: now, status: "outstanding", session, quote: prompt.trim() }] };
   save(path, { items: [...items, item] });
   return id;
+}
+
+/** How often the read-back asked the owner again in a session, from its judged.jsonl (#559). */
+export interface ReadbackStats {
+  session: string;
+  /** The owner's messages judged. */
+  owner: number;
+  /** Of them, the ones after which Sieve asked for a read-back and held changes. */
+  asked: number;
+  /** Of them, the clear orders acted on with no read-back. */
+  orders: number;
+}
+
+/** The read-back's figures for the session whose judged.jsonl changed last under the state root, or null with none. */
+export function readbackStats(root: string): ReadbackStats | null {
+  let latest: { session: string; at: number } | null = null;
+  let names: string[] = [];
+  try {
+    names = readdirSync(root);
+  } catch {
+    return null;
+  }
+  for (const name of names) {
+    try {
+      const at = statSync(join(root, name, "judged.jsonl")).mtimeMs;
+      if (!latest || at > latest.at) latest = { session: name, at };
+    } catch {
+      // no judged.jsonl in this folder
+    }
+  }
+  if (!latest) return null;
+  const stats: ReadbackStats = { session: latest.session, owner: 0, asked: 0, orders: 0 };
+  let waited = false;
+  for (const line of readFileSync(join(root, latest.session, "judged.jsonl"), "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const j = JSON.parse(line) as { told?: string; waits?: boolean };
+      stats.owner++;
+      // A read-back asked for: one waits after this message and none waited before it.
+      if (j.waits && !waited) stats.asked++;
+      waited = j.waits === true;
+      if (/clear order/.test(j.told ?? "")) stats.orders++;
+    } catch {
+      // a damaged line is left out
+    }
+  }
+  return stats;
 }
 
 /** SessionStart: ask the agent to write the read-back into its first reply (owner, 2026-11-22). */
