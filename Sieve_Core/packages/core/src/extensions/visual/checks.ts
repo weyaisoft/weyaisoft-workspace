@@ -211,7 +211,9 @@ export function doneClaims(config: Config, root: string, input: unknown): DoneFi
   const claims = (q.claims ?? []).filter((c) => c.kinds.some((k) => k === "visual" || k === "done" || k === "whole"));
   const s = settings(config);
   if (!claims.length || !s.screens.length) return [];
-  const changes = readChanges(root).filter((c) => c.session === q.session && c.ok !== false && !c.pull && (c.files ?? []).length);
+  // The agent's own changes only: a sub-agent's are its own (found live, 2026-11-26: the main agent's report that a pull
+  // request was ready was sent back over a sub-agent's edit, reverted, in its own worktree), as the evidence brief judges.
+  const changes = readChanges(root).filter((c) => c.session === q.session && !c.agent && c.ok !== false && !c.pull && (c.files ?? []).length);
   if (!changes.length) return [];
   const { captures } = readCaptures(root);
   const why: string[] = [];
