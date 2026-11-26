@@ -1,16 +1,15 @@
 # Visual identity: what agents can see changed (design, revised 2026-11-25)
 
-**Status: a design for the owner to read. Nothing is built, installed or run** (owner, 2026-11-25: r-a92faa07 sets
+**Status: built (2026-11-26; see the build status below).** How the design came about (owner, 2026-11-25: r-a92faa07 sets
 the scope; r-1b577287 the first draft; r-2dbffd8e the revision after analysing how Sieve's existing systems work;
 r-3f51812b the extension for the owner's review comment on PR #527: visual-to-origin links (§12), historical captures
 kept apart from accepted visual intent (§13), and what the visual system exposes to conditional context delivery
 (§14); r-a26db777 the owner's three follow-up comments on PR #527: co-change, traced dependency and demonstrated
 cause kept apart (§12), what makes two captures comparable (§15), and capture boundaries for sensitive content (§16)).
-Nothing in it is approved until the owner confirms a read-back of its content. Each experiment and any build comes
-back as its own read-back.
 
-**Build status (2026-11-26):** accepted (r-fb1802f6) and being built in parts without further read-backs (r-c49587e2,
-c-38842f78); each part's results are in §9 and its entry in `core-config.md`, "visual". Built: capture and store (part
+**Build status (2026-11-26):** accepted (r-fb1802f6) and built in six parts without further read-backs (r-c49587e2,
+c-38842f78), all merged; each part's results are in §9 and its entry in `core-config.md`, "visual". Not built: other
+kinds of capture (§10, Blender renders, animation, games: in scope, not first). Built: capture and store (part
 1), region identity and diffs (part 2), region -> code and the checks that use it (part 3), references, the comparison
 against them and pasted pictures (part 4: §§6, 13; V5 and V9), the masking test (V10, passed), retention,
 automatic capture at Stop (on in this repo), the event log and the record query (part 5), and origins beyond code
@@ -138,12 +137,11 @@ one made in another checkout. Its report is brief: one line per screen for the o
 innermost changed regions and every unexplained one (a region holding a changed one changed because it holds it), with
 `sieve visual diff` for the rest.
 
-## 5. How a capture is taken (open; V0)
+## 5. How a capture is taken (decided by V0)
 
-Sieve has no browser dependency today. Options, to be decided by V0: a headless Chrome or Edge driven through its
-DevTools protocol with Node's own WebSocket (no new package; Chrome, Edge and Playwright's Chromium builds are on this
-PC, **checked (run)**: the tool inventory taken 2026-11-25 for the parked research), or Playwright as a dependency of the extension
-only. Either way it runs on the machine the code is on (the Ubuntu PC for heavy work when it is back).
+A hidden headless Chrome or Edge driven through its DevTools protocol with Node's own WebSocket, no new package (V0,
+§9: all of Sieve's app screens captured, about 2.5 s each); Playwright was the other option. It runs on the machine the
+code is on (the Ubuntu PC for heavy work when it is back).
 
 ## 6. A picture the owner pastes
 
