@@ -35,7 +35,9 @@ export default defineSchema({
     .index('by_revision', ['revision']),
   latest_app_image: defineTable({ singleton: v.number(), revision: v.number(), image: big }),
   // The one table any reader subscribes to (store.ts read_world_revision): revision numbers, never a payload.
-  world_revision: defineTable({ singleton: v.number(), world_revision: v.number(), image_revision: v.union(v.number(), v.null()) }),
+  // image_changed (#1118): the revision whose emit last changed the image's text; absent before the first emit.
+  world_revision: defineTable({ singleton: v.number(), world_revision: v.number(), image_revision: v.union(v.number(), v.null()),
+    image_changed: v.optional(v.number()) }),
   checked_state: defineTable({ singleton: v.number(), store_lock: big, bytes: big }),
   live_history: defineTable({
     seq: v.number(), profile: v.string(), capsule: v.string(), time_ms: v.number(), state: v.string(), bounds: v.string(),

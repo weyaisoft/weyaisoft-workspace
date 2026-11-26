@@ -20,7 +20,7 @@ const STORE = `${location.origin}/__store__`
 const source = { image: cas, values: [] as ValueDocument[], at: STORE, revision: 1 }
 const store = fakeStore(source)
 connection.watch = watchRevision
-live.latest = { worldRevision: 1n, imageRevision: 1n }
+live.latest = { worldRevision: 1n, imageRevision: 1n, imageChanged: 1n }
 // The store keeps its emitted image as text and returns it as stored; the fake would serialise the 4.6 MB image again on
 // every read, a cost on this page the app never pays, so app_image's reply is built from text serialised once.
 const imageText = JSON.stringify(JSON.stringify(cas)), json = { 'Content-Type': 'application/json' }
@@ -66,7 +66,8 @@ const harness = {
       tick++
       source.values = harness.targets.map(t => stored(t.capsule, t.setting, 'shared', t.values[tick % 2], { revision: tick }))
       store.world.revision = tick + 1
-      live.publish(BigInt(tick + 1), BigInt(tick + 1))
+      // The store re-emits the image after each save, and a save of values alone leaves its text as it was (#1118).
+      live.publish(BigInt(tick + 1), BigInt(tick + 1), 1n)
       sent += harness.targets.length
     }, 100)
     return harness.targets

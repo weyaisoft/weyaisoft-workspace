@@ -101,6 +101,9 @@ export interface FakeStore {
   // Issue 746: the world revision the store's image was emitted at, held there as change sets land, as the store emits
   // it in a later job; unless given the fake emits it at every world revision.
   imageRevision?: number
+  // #1118: the revision whose emit last changed the image's text, as read_world_revision gives it; unless given, none (a
+  // store from before it).
+  imageChanged?: number
   // An entry point's reply in place of the fake's: body is its value's JSON, or with status 530 the refusal's reason
   // (a ConvexError's data); any other status is that HTTP failure with body as its text.
   reply?: Partial<Record<Procedure, { status?: number; body: string }>>
@@ -247,7 +250,8 @@ export function fakeStore(store: FakeStore) {
       return { refused: 'The fake store holds no documents, so it has no world to give.' }
     } else if (name === 'read_world_revision') {
       // Ticket 1741: the store's WorldRevision row, its image revision as app_image says.
-      reply = { singleton: 0, world_revision: world.revision, image_revision: store.image === null ? null : store.imageRevision ?? world.revision }
+      reply = { singleton: 0, world_revision: world.revision, image_revision: store.image === null ? null : store.imageRevision ?? world.revision,
+        ...store.image !== null && store.imageChanged !== undefined && { image_changed: store.imageChanged } }
     } else if (name === 'history') {
       // history(limit, person): the newest entries the person may see first, never a change set's text (REQ-0022, REQ-0045).
       const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false

@@ -6,17 +6,19 @@
 import type { RevisionRow, WatchHandlers, Watcher } from '../store-watch'
 
 export const REVISION_QUERY = 'store:read_world_revision'
-export interface Revision { worldRevision: bigint; imageRevision: bigint | undefined }
+// imageChanged (#1118): the revision whose emit last changed the image's text, given only when a test sets it.
+export interface Revision { worldRevision: bigint; imageRevision: bigint | undefined; imageChanged?: bigint }
 const rowOf = (revision: Revision): RevisionRow => ({ world_revision: Number(revision.worldRevision),
-  image_revision: revision.imageRevision === undefined ? null : Number(revision.imageRevision) })
+  image_revision: revision.imageRevision === undefined ? null : Number(revision.imageRevision),
+  ...revision.imageChanged !== undefined && { image_changed: Number(revision.imageChanged) } })
 
 export const live = {
   connections: [] as Connection[],
   latest: { worldRevision: 3n, imageRevision: 3n } as Revision,
   failNextConnect: false,
   reset() { this.connections = []; this.latest = { worldRevision: 3n, imageRevision: 3n }; this.failNextConnect = false },
-  publish(worldRevision: bigint, imageRevision: bigint | undefined) {
-    this.latest = { worldRevision, imageRevision }
+  publish(worldRevision: bigint, imageRevision: bigint | undefined, imageChanged?: bigint) {
+    this.latest = { worldRevision, imageRevision, ...imageChanged !== undefined && { imageChanged } }
     for (const connection of this.connections) if (connection.isActive) connection.update(this.latest)
   },
 }

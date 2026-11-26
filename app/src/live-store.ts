@@ -114,7 +114,10 @@ export function repin(image: AppImage) {
     walk(entry)
   }
 }
-interface Revision { world: bigint; image: bigint }
+// changed (#1118): the revision whose emit last changed the image's text, as the store's notice gives it (none from a store
+// from before it). An image revision that rises with it unchanged brings an image with the text already held, so the
+// read takes only the values and person state.
+interface Revision { world: bigint; image: bigint; changed?: bigint }
 
 // Reconnect delays double from one second to at most half a minute, each with some jitter.
 const RETRY_MS = 1000, RETRY_MAX_MS = 30000
@@ -186,11 +189,11 @@ class Live {
   // A saved fold uses it: the store, not the save's acknowledgement, says what is kept. It joins any read already
   // planned, and resolves with the store snapshot that read applied, or undefined when the store couldn't be read.
   readonly refresh = async (): Promise<FoldStore | undefined> => {
-    let row: { world: number; image: number }
+    let row: { world: number; image: number; changed?: number }
     try { row = await loadWorldRevision(this.address, this.fetcher) } catch { return undefined }
     if (this.disposed) return undefined
-    const target = { world: BigInt(row.world), image: BigInt(row.image) }
-    this.latest = this.latest ? { world: max(this.latest.world, target.world), image: max(this.latest.image, target.image) } : target
+    const target: Revision = { world: BigInt(row.world), image: BigInt(row.image), ...row.changed !== undefined && { changed: BigInt(row.changed) } }
+    this.latest = newest(this.latest, target)
     return new Promise(resolve => { this.waiters.push({ target, resolve }); this.forced = true; this.schedule() })
   }
 
@@ -202,9 +205,13 @@ class Live {
 
   // A row from the subscription: a revision that rose schedules a read.
   private seen(row: RevisionRow) {
-    const next = { world: BigInt(row.world_revision), image: row.image_revision === null ? -1n : BigInt(row.image_revision) }
+    const next: Revision = { world: BigInt(row.world_revision), image: row.image_revision === null ? -1n : BigInt(row.image_revision),
+      ...row.image_changed !== undefined && { changed: BigInt(row.image_changed) } }
     const previous = this.latest
-    this.latest = previous ? { world: max(previous.world, next.world), image: max(previous.image, next.image) } : next
+    this.latest = newest(previous, next)
+    // The first notice names when the text of the image this page already holds last changed (#1118).
+    if (!this.reading && this.applied && this.applied.changed === undefined && next.changed !== undefined && this.applied.image >= next.image)
+      this.applied = { ...this.applied, changed: next.changed }
     if (previous && this.latest.world === previous.world && this.latest.image === previous.image) return
     this.schedule()
   }
@@ -225,7 +232,9 @@ class Live {
     if (this.disposed || this.reading) return
     const target = this.latest
     this.forced = false
-    const image = first || !this.applied || !this.compiled || (target !== undefined && target.image > this.applied.image)
+    // #1118: a newer image whose text last changed no later than the text this page holds is that text again.
+    const sameText = target?.changed !== undefined && this.applied?.changed !== undefined && target.changed <= this.applied.changed
+    const image = first || !this.applied || !this.compiled || (target !== undefined && target.image > this.applied.image && !sameText)
     this.reading = true
     this.set({ reading: performance.now() })
     try {
@@ -244,8 +253,14 @@ class Live {
       const loaded = BigInt(revision)
       // The first read reflects the revision its image row names; a later one the revision it was started for.
       const reached = target && !first ? target : { world: loaded, image: loaded }
-      this.applied = this.applied ? { world: max(this.applied.world, reached.world), image: image ? max(reached.image, loaded) : this.applied.image }
+      // A read that skipped an image with the same text holds that image's revision too (#1118). The text held last changed
+      // where the newest notice says, once the image held is at least the one that notice names (a notice can arrive during
+      // the first read); read past it, it may be later, which only costs one more read.
+      const held = this.applied ? { world: max(this.applied.world, reached.world), image: image ? max(reached.image, loaded) : max(this.applied.image, reached.image) }
         : { world: reached.world, image: reached.image }
+      const notice = this.latest
+      const changed = notice?.changed !== undefined && held.image >= notice.image ? notice.changed : image ? undefined : this.applied?.changed
+      this.applied = { ...held, ...changed !== undefined && { changed } }
       this.compiled = compiled
       if (kept) { this.started = kept.started; this.waiting = kept.waiting }
       this.failed = undefined
@@ -270,6 +285,12 @@ class Live {
   }
 }
 const max = (a: bigint, b: bigint) => a > b ? a : b
+// The newer of each number the store has reported; changed only while every notice since gave it.
+const newest = (a: Revision | undefined, b: Revision): Revision => {
+  if (!a) return b
+  const changed = a.changed !== undefined && b.changed !== undefined ? max(a.changed, b.changed) : undefined
+  return { world: max(a.world, b.world), image: max(a.image, b.image), ...changed !== undefined && { changed } }
+}
 const above = (a: Revision, b: Revision) => a.world > b.world || a.image > b.image
 
 // The store the app was started against, kept live. Without ?store= it does nothing; a refused address is an error

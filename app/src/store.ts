@@ -227,11 +227,14 @@ function lastingRow(value: unknown, profile: string): StoredLasting {
   try { parsed = JSON.parse(value.value as string) } catch { throw failure('cas.store.lasting_row.json', { variable }) }
   return { variable, ...instance !== '' && { instance }, ...owner !== '' && { profile: owner }, value: parsed, revision }
 }
-// WorldRevision: world_revision and image_revision (null, read as -1, while no image is emitted).
-function worldRevisionRow(value: unknown, message: string): { world: number; image: number } {
+// WorldRevision: world_revision and image_revision (null, read as -1, while no image is emitted), and image_changed, the
+// revision whose emit last changed the image's text (#1118), when the store gives it.
+function worldRevisionRow(value: unknown, message: string): { world: number; image: number; changed?: number } {
   if (!object(value) || value.singleton !== 0 || !unsigned(value.world_revision) ||
-      !(value.image_revision === null || unsigned(value.image_revision))) throw Error(message)
-  return { world: value.world_revision, image: value.image_revision === null ? -1 : value.image_revision as number }
+      !(value.image_revision === null || unsigned(value.image_revision)) ||
+      !(value.image_changed === undefined || unsigned(value.image_changed))) throw Error(message)
+  return { world: value.world_revision, image: value.image_revision === null ? -1 : value.image_revision as number,
+    ...value.image_changed !== undefined && { changed: value.image_changed as number } }
 }
 
 // Stored values read from a file (goal 24f: the snapshot the screen check draws, as window.capsuleSnapshot gives it): a

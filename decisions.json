@@ -110,6 +110,18 @@
         "packages/agent/agent.claude.tools.order.json",
         "capsuleer-schemas/catalogue/core.json"
       ]
+    },
+    {
+      "date": "2026-11-26",
+      "text": "agent-made choice (the owner's /wwud), for the owner to confirm: the store's revision notice gains image_changed, the revision whose emit last changed the image's text apart from its world revision, and the page reads the image only when it moves (#1118, FAIL-0168). image_revision keeps its meaning, and D6 and the screen check's frame floor stay, rather than being retired as tests from the archived plan.",
+      "why": "Every saved value made every open page fetch and parse the whole image again (13.5 MB for CAS), which held a page to about 12 frames a second under 10 Hz updates and would send the whole image to every person's page on each change in stage 4 (REQ-0016). Leaving image_revision as it was keeps the agent's catch-up (app/src/agent-effects.ts) and branch notices working; retiring the tests would hide the cost and narrow the goal of main passing its tests.",
+      "files": [
+        "crates/capsule-store/src/lib.rs",
+        "app/src/live-store.ts",
+        "app/convex/schema.ts",
+        "app/src/store-watch.ts",
+        "app/screen-harness.tsx"
+      ]
     }
   ]
 }
