@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { authorOf, authorPatterns, readEntry, type Author, type Entry } from "./author.js";
 import { loadConfig, pattern, statusOf, type Config } from "./config.js";
-import { parseWhen, type Condition } from "./conditions.js";
+import { experiment, parseWhen, type Condition } from "./conditions.js";
 import { askExtensions } from "./extensions.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
 import { readLinks } from "./parts/changes.js";
@@ -464,6 +464,8 @@ function conversationBody(segments: Segment[], notes = new Map<string, string>()
 
 export function readingPrompt(config: Config, root: string, segments: Segment[], folder?: string): { system: string; user: string } {
   const parts = [config.instructions("reading-pass").trim()];
+  // The E3b experiment (settings subscriptions.experiment.facts_problems, off by default): conditions on facts and problems too.
+  if (experiment(config).facts_problems) parts.push(config.instructions("reading-pass-when-more").trim());
   for (const key of READ_BUCKETS) {
     const b = config.buckets.buckets[key];
     if (!b) continue;
@@ -1128,6 +1130,8 @@ export async function readingPass(
   }
   // The new items of this pass, each with the segment it was filed from.
   const filedFrom = new Map<string, string>();
+  // Conditions on facts and problems are kept only under the E3b experiment (settings subscriptions.experiment).
+  const whenMore = experiment(config).facts_problems;
   for (const { raw } of mergedItems) {
     const it = (raw && typeof raw === "object" ? raw : {}) as RawItem;
     const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
@@ -1183,7 +1187,7 @@ export async function readingPass(
       ...(approvedWording ? { wording: "agent" as const } : {}),
       ...delegation(it.bucket!, segment!, it.delegated_by),
       ...(it.bucket === "problems_corrections" && (it as { lesson?: unknown }).lesson === true ? { lesson: true } : {}),
-      ...((it.bucket === "commitments_tasks" || it.bucket === "decisions") && parseWhen((it as { when?: unknown }).when) ? { when: parseWhen((it as { when?: unknown }).when)! } : {}),
+      ...((it.bucket === "commitments_tasks" || it.bucket === "decisions" || (whenMore && (it.bucket === "knowledge_facts" || it.bucket === "problems_corrections"))) && parseWhen((it as { when?: unknown }).when) ? { when: parseWhen((it as { when?: unknown }).when)! } : {}),
       source: { session, role: segment!.role, at: now, ...(segment!.uuid ? { message: segment!.uuid } : {}), ...(saidAt(segment!, it.quote!) ? { said_at: saidAt(segment!, it.quote!) } : {}) },
       history: [{ at: now, status, session, quote: it.quote! }],
       ...tied,

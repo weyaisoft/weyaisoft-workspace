@@ -513,6 +513,16 @@ matching words or meaning. The core should record the link when the change is ma
    pointer that it applies now, once per thing that happened. Each guarantee (G1-G8) has its case in
    `test/subscriptions-e1.test.ts` (E1), and the firing across edits, renames, worktrees, compactions, sub-agents and
    sessions in `test/subscriptions-e2.test.ts` (E2).
+   **The E3b experiment** (research #564 §5.3, alternatives 1 and 2; owner, 2026-11-26, c-6328c05c):
+   settings `subscriptions.experiment`, every switch false by default, never on in real use and with no effect while
+   `subscriptions.enabled` is off. `facts_problems`: facts that stand and open problems that aren't lessons carry
+   conditions too, and the reading pass is asked for them (`instructions/reading-pass-when-more.md`); `words`: a firing
+   gives the record's whole words, never the pointer; `stop_once`: the first call a record's condition names is
+   stopped once, its deny reason carrying the records, so they are in front of the agent before the call runs (each
+   agent and session once per record, kept in `<session>/subscription-stops.json`); `prompt`: part `subscriptions` at
+   UserPromptSubmit brings back, with the owner's message, a record whose condition names a file, folder or record id
+   the message names (no model; everything matching is given; a record given this way isn't stopped for again). Each
+   only adds: what Sieve must deliver is unchanged. Cases in `test/subscriptions-e3b.test.ts`.
    **The known-faults gate** (owner, 2026-11-23, the fix plan's read-back item 4; `src/faults.ts`, rule
    `known_faults`): a repo names the tests whose known-failure marks count in settings `known_faults.paths` (folders or
    files, relative to the project folder; this repo's layer names `packages/core/test/reference-faults`). A mark is a

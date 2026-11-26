@@ -245,8 +245,11 @@ const PARTS: Record<string, Part> = {
   subscriptions: {
     onTool: (c, folder, input, ctx) => {
       const text = subscriptions.onTool(c, ctx.root, folder, ctx.project, input);
+      // The E3b experiment's stop once (settings subscriptions.experiment.stop_once, off by default) stops the call.
+      if (typeof text === "object") return text.deny;
       return text ? { context: text } : null;
     },
+    onPrompt: (c, folder, input, ctx) => subscriptions.onPrompt(c, ctx.root, folder, input),
     onAfterTool: (c, folder, input, ok, ctx) => subscriptions.onAfterTool(c, ctx.root, folder, input, ok, new Date().toISOString()),
   },
   // SemAtlas: the map's first build at HEAD (in the background at SessionStart), and before an edit the approved items
