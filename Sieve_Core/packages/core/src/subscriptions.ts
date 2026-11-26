@@ -248,10 +248,20 @@ function fire(root: string, folder: string, agent: string, subs: Subscription[],
     .join("\n\n");
 }
 
-/** Before a tool: an edit tool on a path a record names fires (exact: the path the tool names). */
+/**
+ * Before a tool: an edit tool on a path a record names fires (exact: the path the tool names), and so does a command
+ * that commits: a record about committing ("before each commit", "commit messages start with…") is only of use before
+ * the commit runs; one about what follows a commit stays in context after it.
+ */
 export function onTool(config: Config, root: string, folder: string, project: string, input: Record<string, unknown>): string {
   if (!enabled(config)) return "";
   const tool = String(input.tool_name ?? "");
+  const agent = String(input.agent_id ?? "main");
+  if (tool === "Bash") {
+    const command = String(((input.tool_input ?? {}) as Record<string, unknown>).command ?? "");
+    if (!commits(command)) return "";
+    return fire(root, folder, agent, all(root).filter((s) => s.when === "commit"), String(input.tool_use_id ?? ""), "a commit about to run");
+  }
   if (!EDIT_TOOLS.has(tool)) return "";
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const raw = String(args.file_path ?? args.notebook_path ?? "");
@@ -259,7 +269,7 @@ export function onTool(config: Config, root: string, folder: string, project: st
   const rel = projectRelative(project, raw);
   if (!rel) return "";
   const subs = all(root).filter((s) => s.when === "edit" && s.path && matches(s.path, rel));
-  return fire(root, folder, String(input.agent_id ?? "main"), subs, String(input.tool_use_id ?? ""), `an edit of ${rel}`);
+  return fire(root, folder, agent, subs, String(input.tool_use_id ?? ""), `an edit of ${rel}`);
 }
 
 /** The evidence extension's record of the run this command made, if it recorded one (G8: none, no firing). */
@@ -278,7 +288,7 @@ function runOf(folder: string, command: string, agent: string): { kind: string; 
   return null;
 }
 
-/** After a tool: a file rename is followed; a commit, or a test or build outcome Sieve recorded, fires. */
+/** After a tool: a file rename is followed; a test or build outcome Sieve recorded fires (a commit fired before it). */
 export function onAfterTool(config: Config, root: string, folder: string, input: Record<string, unknown>, ok: boolean, now: string): string {
   if (!enabled(config)) return "";
   const call = String(input.tool_use_id ?? "");
@@ -289,7 +299,6 @@ export function onAfterTool(config: Config, root: string, folder: string, input:
   const subs = all(root);
   if (!subs.length) return "";
   const out: string[] = [];
-  if (ok && commits(command)) out.push(fire(root, folder, agent, subs.filter((s) => s.when === "commit"), call, "a commit"));
   const run = runOf(folder, command, agent);
   if (run && (run.kind === "test" || run.kind === "build") && (run.outcome === "passed" || run.outcome === "failed")) {
     const when = `${run.kind === "test" ? "tests" : "build"}_${run.outcome === "passed" ? "pass" : "fail"}`;

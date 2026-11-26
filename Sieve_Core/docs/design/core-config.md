@@ -499,12 +499,12 @@ matching words or meaning. The core should record the link when the change is ma
    **Subscriptions** (research #564, design B; owner, 2026-11-26, r-f5f9829f, replacing the agent-registered version of
    r-323eabc1: no agent chooses; `src/subscriptions.ts`, `src/conditions.ts`, part `subscriptions` at PreToolUse and,
    last, PostToolUse; settings `subscriptions.enabled`, false until stage 2's experiments pass and the owner says yes):
-   the reading pass records a condition (`when`) on a commitment or decision whose words name one, and only a path the
-   words name; Sieve brings that record back when the condition happens, for as long as it stands (outstanding or
+   the reading pass records a condition (`when`) on a commitment or decision that applies at one: its words say so, or
+   it governs what a named file or folder holds, or it is about commits; only a path the words name; Sieve brings that record back when the condition happens, for as long as it stands (outstanding or
    current, not unsure). There is no command to add, change or remove one; `sieve subscriptions` only lists them.
    Conditions are ones Sieve already observes: an edit tool on a path or glob (in the project or another checkout of
    it; an absolute path or one leaving the project is dropped), a commit (`git [options] commit`, not a dry run or a
-   mention), and a test or build run's outcome as the evidence extension recorded it (no recorded run, no firing). A
+   mention), before it runs, so a rule for before committing can still be kept, and a test or build run's outcome as the evidence extension recorded it (no recorded run, no firing). A
    file named exactly follows a rename the change record shows; a glob stays. A firing gives the record, quoted, with
    who wrote it, as data, after everything else and only in the room left in that output, none while parts Sieve owes
    are queued; what doesn't fit is noted when the note fits and logged (`missed`) in `<state>/subscriptions.jsonl`, an
