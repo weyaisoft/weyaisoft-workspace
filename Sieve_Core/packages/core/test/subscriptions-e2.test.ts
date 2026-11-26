@@ -96,17 +96,20 @@ describe("E2: fires exactly once per real event, given once to each agent", () =
 });
 
 describe("E2: no wrong confident trigger", () => {
-  beforeEach(() => records([rec(REC, { event: "edit", path: "src/a.ts" }), rec(`c-${hex(10)}`, { event: "commit" }, "Run the check before each commit")]));
+  beforeEach(() => records([rec(REC, { event: "edit", path: "src/a.ts" }), rec(`c-${hex(10)}`, { event: "commit" }, "Commit messages name the area")]));
   it("a file whose path only contains the named one, or a read of it, doesn't fire", async () => {
     expect(gives(await edit(join(project, "lib", "src", "a.ts")))).toBe(false);
     expect(gives(await edit(join(project, "src", "a.ts.bak")))).toBe(false);
     expect(gives(await edit(join(project, "src", "a.ts"), "S", undefined, "Read"))).toBe(false);
   });
-  it("a command that only mentions a commit, or a failed or dry-run commit, doesn't fire", async () => {
-    const fires = async (command: string, ok = true) => context(await bash(command, `S${++n}`, undefined, ok)).includes("Run the check before each commit");
-    for (const command of ['echo "git commit"', "git log --grep commit", "git commit --dry-run -m x"]) expect(await fires(command)).toBe(false);
-    expect(await fires('git commit -m "x"', false)).toBe(false);
-    expect(await fires('git add . && git -c core.quotepath=off commit -m "x"')).toBe(true);
+  it("a command that only mentions a commit, or a dry-run commit, doesn't fire; a commit fires before it runs, not after", async () => {
+    const before = async (command: string) =>
+      context(await handle({ hook_event_name: "PreToolUse", ...base(`S${++n}`), tool_name: "Bash", tool_input: { command }, tool_use_id: `t${++n}` }, env)).includes("Commit messages name the area");
+    const after = async (command: string, ok = true) => context(await bash(command, `S${++n}`, undefined, ok)).includes("Commit messages name the area");
+    for (const command of ['echo "git commit"', "git log --grep commit", "git commit --dry-run -m x"]) expect(await before(command)).toBe(false);
+    expect(await before('git add . && git -c core.quotepath=off commit -m "x"')).toBe(true);
+    expect(await after('git commit -m "x"')).toBe(false);
+    expect(await after('git commit -m "x"', false)).toBe(false);
   });
 });
 
