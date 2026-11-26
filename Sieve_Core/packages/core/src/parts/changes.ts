@@ -862,7 +862,10 @@ export function beforeTool(config: Config, project: string, root: string, folder
   const cwd = String(input.cwd ?? project);
   // A command that commits works where its git commit runs, whatever folder it moves to afterwards.
   const commit = isShell(tool) ? commandMatch(String(args.command ?? ""), pattern(config, "changes.git_commit"), cwd) : null;
-  const place = commit ? commit.dir : placeOf(tool, args, cwd);
+  const runs = commit ? commit.dir : placeOf(tool, args, cwd);
+  // A command that names paths in another checkout of the project works there (c-49fdc9b2: a script run from the main
+  // checkout wrote into a worktree by naming its path, and its change was recorded against the main checkout).
+  const place = commit ? runs : (namedCheckoutPath(home, tool, args, runs) ?? runs);
   const checkout = checkoutFor(home, place);
   const repo = repoIn(checkout, home, root, folder, now);
   if (!repo) return;
@@ -889,6 +892,17 @@ export function beforeTool(config: Config, project: string, root: string, folder
     }
   }
   save(join(folder, PENDING, `${safe(id)}.json`), pending);
+}
+
+/** The last path a shell command names that lies in a checkout of the project other than the one it runs in, or null. */
+function namedCheckoutPath(home: string, tool: string, args: Record<string, unknown>, place: string): string | null {
+  if (!isShell(tool) || typeof args.command !== "string") return null;
+  const here = checkoutFor(home, place).key;
+  const others = namedPaths(args.command, place).filter((p) => {
+    const c = checkoutFor(home, p);
+    return !!c.key && c.key !== here;
+  });
+  return others.at(-1) ?? null;
 }
 
 /** Where a call works: the file of a file tool, else the folder a command runs in (after its cd or git -C). */
