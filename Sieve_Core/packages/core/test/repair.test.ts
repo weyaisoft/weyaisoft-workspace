@@ -442,15 +442,17 @@ describe("a resumed session", () => {
     expect(text).not.toContain("Rename the CLI");
   });
 
-  it("compares a summary once: a second resume says the same again with no second model call", async () => {
+  // A second resume with no compaction between keeps the conversation that already holds the correction, so the repeat
+  // rule (r-85697f92) doesn't give its lines again (a compaction or /clear gives them again: test/repeats.test.ts).
+  it("compares a summary once: a second resume makes no second model call, and doesn't repeat what the conversation holds", async () => {
     systems();
     only({ decisions: [item("d-f", "Log every failure to notes/failed.txt", "current", "2026-11-20T09:00:00.000Z")] });
     write(summaryEntry("Continued session. Decided: log every failure to notes/failled.txt.", "2026-11-21T09:00:00.000Z"));
     const judge = model(() => "d-f: changed");
     const first = correctionOf(context(await event("SessionStart", { source: "resume" }, judge)));
-    const second = correctionOf(context(await event("SessionStart", { source: "resume" }, judge)));
+    const second = context(await event("SessionStart", { source: "resume" }, judge));
     expect(first).toContain("notes/failed.txt [d-f] (the summary has: notes/failled.txt)");
-    expect(second).toBe(first);
+    expect(second).not.toContain("notes/failed.txt [d-f]");
     expect(asked.length).toBe(1);
   });
 
