@@ -1,3 +1,4 @@
+A clear order from the owner is acted on straight away: no read-back and no question back, unless it is unclear, or it deletes something, publishes, rewrites history or overrules an earlier decision.
 The owner's read-back rule, in one round: whenever you propose something, recommend it, or ask the owner to approve or choose anything that would change files, commit, publish, delete or send, write the read-back in that same reply, so their yes confirms it at once.
 - Put a line "Read-back:" before it.
 - Number each thing you are asking them to approve or decide, and say plainly what you will do for each.

@@ -5,6 +5,7 @@
  * Anything other than a plain yes asks for it again. The patterns and the read-only list are in rules.json, each with
  * the examples it must keep to.
  */
+import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
@@ -574,6 +575,14 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
   if (request) state.request = { owner: prompt, at: now };
   if (request || said.length) save(file(folder), state);
   const tell = (text: string) => [...said, text].filter(Boolean).join("\n\n");
+  // A clear order (the judge only; owner, 2026-11-26, #551): acted on now, with no read-back. It is filed as the owner's
+  // commitment, so the work's commits have a reason to name. A read-back already waiting stays held: the order doesn't
+  // answer it.
+  if (does === "order" && decision === "order") {
+    const id = fileOrder(config, folder, before, prompt, now);
+    const waits = state.pending ? " A read-back that waited before it still waits: changes stay held until the owner answers it." : "";
+    return tell(`The owner gave a clear order: do it now, with no read-back. Sieve filed it as ${id}: name it in the commits for this work.${waits} If doing it turns out to need something they didn't say (a choice between ways, deleting, publishing, rewriting history or overruling a decision), ask then, as a finished read-back.`);
+  }
   // Set aside for work that changes nothing (the judge only): nothing to read back yet, and nothing held.
   if (does === "aside") {
     if (state.pending) save(file(folder), { ...state, pending: null });
@@ -587,6 +596,24 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
   }
   save(file(folder), { ...state, pending: { owner: prompt, at: now } });
   return unrelated ? NOT_AN_ANSWER : instructions(config);
+}
+
+/**
+ * Files the owner's clear order as an open commitment in the commitments bucket (the state root's buckets folder), with
+ * the end of the agent's reply it answers when it is a yes to something there, and returns its id.
+ */
+function fileOrder(config: Config, folder: string, before: string, prompt: string, now: string): string {
+  const root = dirname(folder);
+  const path = join(root, "buckets", "commitments_tasks.json");
+  const items = load<{ items?: unknown[] }>(path, {}).items ?? [];
+  const id = `c-${createHash("sha1").update(`${prompt}\n${now}`).digest("hex").slice(0, 8)}`;
+  const reply = prose(before).replace(/\s+/g, " ").trim();
+  const asked = reply.length > 400 ? `…${reply.slice(-400)}` : reply;
+  const text = `The owner's order: "${prompt.trim()}"${asked ? `, answering the agent's "${asked}"` : ""}`;
+  const session = basename(folder);
+  const item = { id, text, status: "outstanding", quote: prompt.trim(), who: "agent", author: "owner", source: { session, role: "owner", at: now }, history: [{ at: now, status: "outstanding", session, quote: prompt.trim() }] };
+  save(path, { items: [...items, item] });
+  return id;
 }
 
 /** SessionStart: ask the agent to write the read-back into its first reply (owner, 2026-11-22). */

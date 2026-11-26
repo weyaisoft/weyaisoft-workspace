@@ -105,8 +105,10 @@ new design, tested here, and its record says where it came from. Faults it found
   yourself.
 - **Verify before stating.** Check git, the records and the tests before any claim about where things stand. Label
   anything unchecked.
-- **Read back before acting on an approval:** list what you take the owner to have approved, what it will do and what
-  it replaces, and wait for their yes.
+- **A clear order is acted on straight away** (owner, 2026-11-26, r-92ba77ca, replacing "read back before acting on an
+  approval"). Read back first only when the order is unclear, or it deletes something, publishes, rewrites history or
+  overrules an earlier decision: then list what you take the owner to have approved, what it will do and what it
+  replaces, as a finished read-back in that same reply, and wait for their yes.
 - **Done means checked on real use** (owner, 2026-11-23). Passing tests don't make work done: check it on this repo's
   real records (`sieve check --records`, and `--pr <number>` before a merge) and say what it shows. Sieve enforces
   this (`done_means_checked`, `merge_when_clean`, `reason_per_commit`).

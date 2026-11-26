@@ -7,9 +7,12 @@ import type { Config } from "./config.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
 import { parseSkills } from "./skills.js";
 
-/** "aside" (2026-11-23): the owner sets the proposal aside and asks only for work that changes nothing. */
-export type Decision = "confirm" | "answer" | "question" | "other" | "aside";
-export const DECISIONS: Decision[] = ["confirm", "answer", "question", "other", "aside"];
+/**
+ * "aside" (2026-11-23): the owner sets the proposal aside and asks only for work that changes nothing. "order" (owner,
+ * 2026-11-26, #551): a clear, complete order to do work, acted on with no read-back.
+ */
+export type Decision = "confirm" | "answer" | "question" | "other" | "aside" | "order";
+export const DECISIONS: Decision[] = ["confirm", "answer", "question", "other", "aside", "order"];
 
 /**
  * The decision the judge gave: its first word when that is one of the four, else the only one of the four its answer

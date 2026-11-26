@@ -26,14 +26,18 @@ add(j.aside, "quiet");
 add(j.not_aside, "not quiet");
 add(j.go_ahead_confirms, "confirms", true);
 add(j.go_ahead_not_confirms, "not confirms", true);
+add(j.orders, "acts");
+add(j.not_orders, "not acts");
 
 const outcome = (config, c, decision) => {
-  const folder = mkdtempSync(join(tmpdir(), "sieve-score-"));
+  // The session folder sits in its own temp root: an order is filed in the root's buckets folder.
+  const root = mkdtempSync(join(tmpdir(), "sieve-score-"));
+  const folder = join(root, "session");
   try {
     const out = rb.onPrompt(config, folder, c.reply, c.prompt, "now", decision);
-    return out.includes("confirmed your read-back") ? "confirms" : out.includes("Read-back:") ? "fires" : "quiet";
+    return out.includes("confirmed your read-back") ? "confirms" : out.includes("clear order") ? "acts" : out.includes("Read-back:") ? "fires" : "quiet";
   } finally {
-    rmSync(folder, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
   }
 };
 const right = (want, got) => (want.startsWith("not ") ? got !== want.slice(4) : got === want);

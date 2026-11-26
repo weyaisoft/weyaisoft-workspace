@@ -25,6 +25,12 @@ does none of these (**other**). The read-back acts on that the same way it acts 
   for, is `other` too; putting off an item of a waiting read-back is still `answer`. These cases are in
   `readback-cases.json` under `judge`; they are scored against the model only, since the patterns aren't held to them
   (`tools/score-judge-cases.mjs`: live, 105 of 105 over three runs; unseen wordings 27 of 27, against 12 of 27 before).
+- **A clear order (owner, 2026-11-26, r-92ba77ca, #551):** `order`, a sixth word. A clear, complete order to change
+  files, commit, merge or build is acted on with no read-back and filed as the owner's commitment; deleting something
+  unnamed, publishing, rewriting history, overruling a decision, or a choice left in doubt stays `answer`. Cases:
+  `orders` and `not_orders` in `readback-cases.json`. Live, `claude-sonnet-5-5` low, three runs: 154 of 156, every
+  order and non-order right; the one case it split on, "start it, but on port 8000 and add a password", stays a
+  read-back case (2 of 6 runs read it as an order).
 - **A go-ahead on confirmed work (2026-11-22):** the judge's input also says whether the owner confirmed a read-back
   earlier in the session. When it did, and the agent's last reply says the work is already confirmed and only waits
   for the word to start, the owner's go-ahead (plain or impatient, changing nothing) is `confirm`, and Sieve tells

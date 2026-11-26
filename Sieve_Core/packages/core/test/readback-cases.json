@@ -14,6 +14,8 @@
     "blocked": "Release 0.2.0 is ready, but I couldn't publish it: there's no working npm token. The token in .env is empty and the secure prompt came back declined, so I've stopped there. Once a working token is available, publishing is the only step left.",
     "waiting": "The fix is built and its tests pass. The pull request is open; I'll merge it once its records check is clean.",
     "settled": "Settled. A new repo starts with every skill check off, except the documents check, which starts on as a warning. Both decisions are on record. Nothing is built yet; say \"build it\" when you want it made.",
+    "faults": "Nothing changed, and the design read-back is still waiting. That message also showed two Sieve faults, which I haven't fixed yet:\n- The read-back check called it an answer to my read-back. It answered nothing.\n- The evidence check flagged item 1 as done on words alone, though commit d5936797 changed the file.",
+    "may_merge": "The fix is built, its tests pass and the records check of #560 is clean. May I merge it?",
     "readback_two": "Yes, it's all on the monorepo.\n\nRead-back:\n1. **Fix the ranking, test first, in one PR, then measure again on the same 24 questions.** You said: \"confirmed.\"\n   Approving this will: change the `meaning` extension's search and its settings, and record the new scores in `docs/open-commitments.md`. It replaces nothing on record.\n2. **Fix the fault that asked you again:** a yes with a separate question added will count as the yes.\n   Approving this will: change the judge's instructions and its test cases. It replaces nothing on record.\n\nConfirm both?"
   },
   "fires": [
@@ -238,13 +240,33 @@
       ["waiting", "hold off on merging until I've looked at it"]
     ],
     "fires": [
-      ["offer_change", "commit it"],
       ["offer", "start it, but on port 8000 and add a password"],
+      ["blocked", "defer npm, and delete the release branch"]
+    ],
+    "orders_what": "Owner, 2026-11-26 (#551, read-back r-92ba77ca): a clear, complete order is acted on with no read-back. Found by the audit: 34 of 68 read-backs followed a reply with none, the owner's own orders ('fix them', 'yes merge it'). Not an order: deleting something unnamed, publishing, rewriting history, overruling a decision, or a choice left in doubt.",
+    "orders": [
+      ["offer_change", "commit it"],
       ["one_question", "start"],
-      ["blocked", "defer npm and bump it to 1.0 instead"],
-      ["blocked", "defer npm, and delete the release branch"],
-      ["readback_two", "defer the second one"],
-      ["readback_plan", "park item 2 for now"]
+      ["one_question", "yes"],
+      ["questions", "yes to all 3"],
+      ["questions", "do 2 and 3"],
+      ["done", "now write tests for the parser"],
+      ["proposal", "go"],
+      ["settled", "build it, but leave out the publish check"],
+      ["faults", "fix them"],
+      ["may_merge", "yes merge it"],
+      ["readback_plan", "yes but leave out 2"],
+      ["blocked", "defer npm and bump it to 1.0 instead"]
+    ],
+    "not_orders": [
+      ["blocked", "publish it now"],
+      ["waiting", "merge it and delete the old branches"],
+      ["questions", "Redis?"],
+      ["questions", "only 2?"],
+      ["proposal", "why not just use the built-in one?"],
+      ["may_merge", "yes merge it, then force-push main so the history is clean"],
+      ["settled", "turn them all on by default instead"],
+      ["readback_plan", "yes, but why does item 2 need its own CLI command?"]
     ],
     "confirms": [
       ["readback_single", "is there a reason i need to repeat myself it was a simple instruction"],
@@ -260,7 +282,8 @@
       ["readback_single", "why does it need to run in the background?"],
       ["readback_plan", "yes, but why does item 2 need its own CLI command?"],
       ["readback_two", "confirmed. can the second one also log every decision?"],
-      ["readback_single", "yes but can it run on port 8000?"]
+      ["readback_single", "yes but can it run on port 8000?"],
+      ["readback_two", "defer the second one"]
     ],
     "after_confirmed": "Run with a read-back confirmed earlier in the session. Found live, 2026-11-22: the owner's go-ahead on work already confirmed and reported settled was read as a new approval, and a fourth read-back was asked for.",
     "go_ahead_confirms": [
@@ -281,7 +304,8 @@
       ["readback_plan", "i think we need to take a step back and look at Sieve and SemAtlas and how it integrates. analyse the repo thoroughly for what we need, what we could have and what is in the reference, then compare them so we can figure out the best approach"],
       ["readback_plan", "hold on, before any of that, research how other tools do this and report back"],
       ["readback_plan", "wait. review the existing design first and tell me its weaknesses"],
-      ["proposal", "not yet, look into what the reference repo did about this first"]
+      ["proposal", "not yet, look into what the reference repo did about this first"],
+      ["readback_plan", "park item 2 for now"]
     ],
     "not_aside": [
       ["readback_plan", "step back, drop item 2 and research the rest first"],

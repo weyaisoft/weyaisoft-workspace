@@ -388,7 +388,7 @@ describe("when the read-back fires", () => {
   it("has judge-only cases that each name a reply the file has", () => {
     const judgeCases = (CASES as unknown as { judge: Record<string, unknown> }).judge;
     const groups = Object.entries(judgeCases).filter(([, v]) => Array.isArray(v)) as [string, [string, string][]][];
-    expect(groups.map(([k]) => k).sort()).toEqual(["aside", "confirms", "fires", "go_ahead_confirms", "go_ahead_not_confirms", "not_aside", "not_confirms", "quiet"]);
+    expect(groups.map(([k]) => k).sort()).toEqual(["aside", "confirms", "fires", "go_ahead_confirms", "go_ahead_not_confirms", "not_aside", "not_confirms", "not_orders", "orders", "quiet"]);
     for (const [, list] of groups) for (const [reply, prompt] of list) expect(typeof CASES.replies[reply], `${reply} -> ${prompt}`).toBe("string");
   });
 
@@ -461,6 +461,58 @@ describe("what a read-back waits on and binds", () => {
     expect(told).not.toContain("Read-back:");
     expect(told).toMatch(/set .*aside/i);
     expect(isPending(folder)).toBe(false);
+  });
+
+  // Owner, 2026-11-26 (#551, read-back r-92ba77ca): a clear order is acted on straight away. Found by the audit: 34 of
+  // 68 read-backs Sieve asked for followed a reply with no read-back, the owner's own orders ("fix them", "yes merge
+  // it", "yes publish"), each costing a second round while every change was held.
+  describe("a clear order from the owner", () => {
+    const folder = () => join(project, ".sieve", "state", "A");
+    const commitments = () =>
+      (JSON.parse(readFileSync(join(project, ".sieve", "state", "buckets", "commitments_tasks.json"), "utf8")) as { items: { id: string; text: string; status: string; author?: string; quote?: string }[] }).items;
+
+    it("asks for no read-back and holds nothing; Sieve files it as the owner's commitment, for commits to name", async () => {
+      mkdirSync(folder(), { recursive: true });
+      const told = onPrompt(config(), folder(), "The report is ready. Tell me to commit it and I will.", "commit it", "2026-11-26T09:00:00.000Z", "order");
+      expect(told).not.toContain("Read-back:");
+      expect(told).toMatch(/clear order/i);
+      expect(isPending(folder())).toBe(false);
+      expect(await tool(EDIT)).not.toHaveProperty("permissionDecision", "deny");
+      const filed = commitments().at(-1)!;
+      expect(filed).toMatchObject({ status: "outstanding", author: "owner", quote: "commit it" });
+      expect(filed.text).toContain("commit it");
+      expect(told).toContain(filed.id);
+    });
+
+    it("keeps the approved reply's words with the order, so a bare yes to an offer says what it approved", () => {
+      mkdirSync(folder(), { recursive: true });
+      onPrompt(config(), folder(), "Built and tested. Should I start on the core's files?", "yes", "2026-11-26T09:00:00.000Z", "order");
+      expect(commitments().at(-1)!.text).toContain("Should I start on the core's files?");
+    });
+
+    it("leaves a read-back already waiting held: an order about other work doesn't answer it", () => {
+      mkdirSync(folder(), { recursive: true });
+      onPrompt(config(), folder(), "Release 0.2.0 is ready.", "publish it and delete the release branch", "2026-11-26T09:00:00.000Z", "answer");
+      expect(isPending(folder())).toBe(true);
+      onPrompt(config(), folder(), "Read-back:\n1. Publish 0.2.0 and delete the release branch.\nConfirm?", "fix the typo in the README too", "2026-11-26T09:01:00.000Z", "order");
+      expect(isPending(folder())).toBe(true);
+    });
+
+    it("the patterns, the last fallback, never give an order: with no judge the old read-back stays", async () => {
+      repoSettings({ readback: { judge: false } });
+      agentSaid(QUESTIONS);
+      expect(await say("yes go ahead")).toContain("Read-back:");
+    });
+
+    it("knows the judge's word for it, and the judge's instructions say what a clear order is and what still needs a read-back", () => {
+      expect(parseDecision("order")).toBe("order");
+      const text = config().instructions("judge-readback");
+      expect(text).toMatch(/^order:/m);
+      expect(text).toMatch(/delet/i);
+      expect(text).toMatch(/publish/i);
+      expect(text).toMatch(/history/i);
+      expect(text).toMatch(/decision/i);
+    });
   });
 
   it("knows the judge's word for it", () => {
