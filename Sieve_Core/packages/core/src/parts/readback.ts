@@ -646,7 +646,7 @@ function confirmedWork(config: Config, folder: string, state: ReadbackState, des
 }
 
 /** PreToolUse: the reason to hold this call while a read-back waits, or null. */
-export function onTool(config: Config, folder: string, tool: string, input: Record<string, unknown>, project?: string, agent?: string, now = new Date().toISOString()): string | null {
+export function onTool(config: Config, folder: string, tool: string, input: Record<string, unknown>, project?: string, agent?: string, now = new Date().toISOString(), id = ""): string | null {
   if (!config.settings.readback.enabled) return null;
   // When each sub-agent was first seen at work (found live, 2026-11-24: a sub-agent building confirmed work was held by
   // a read-back the main conversation began waiting on later). One already at work before the read-back began carries
@@ -681,8 +681,20 @@ export function onTool(config: Config, folder: string, tool: string, input: Reco
     if (!wrote) return null;
     return `${hold}\nTest runs wait too: one since the read-back began changed files (${(wrote.files ?? []).map((f) => f.path).join(", ")}).`;
   }
+  // A command Sieve can't tell (a script, a program not on the list) that isn't known to write, publish or push is let
+  // through, and the change record measures it: what it changed in the project is put back after it (changes.ts,
+  // putBack), and the agent is told (#555: of 23 holds, 19 stopped commands that only read). Only with the change
+  // record on, which snapshots the call; without it, held as before.
+  if (id && config.settings.changes?.enabled && (tool === "Bash" || tool === "PowerShell") && !changesFiles(tool, input, list, ps, true, true)) {
+    const path = join(folder, UNSURE);
+    save(path, { ...load<Record<string, string>>(path, {}), [id]: now });
+    return null;
+  }
   return hold;
 }
+
+/** The calls the hold let through unsure while a read-back waited (tool_use_id -> when), for the change record to measure. */
+export const UNSURE = "readback-unsure.json";
 
 /** Whether a shell command only reads and runs tests (readback.read_only's test_runs), with at least one test run. */
 function testRun(tool: string, command: string, list: ReadOnlyList, ps: ReadOnlyPowerShellList): boolean {
@@ -691,7 +703,7 @@ function testRun(tool: string, command: string, list: ReadOnlyList, ps: ReadOnly
 }
 
 /** The session's change records (changes.jsonl), as far as the hold needs them. */
-function sessionLines(folder: string): { at: string; tool?: string; input?: string; files?: { path: string }[] }[] {
+export function sessionLines(folder: string): { at: string; id?: string; tool?: string; input?: string; files?: { path: string }[]; note?: string; pull?: unknown; put_back?: string[] }[] {
   let text = "";
   try {
     text = readFileSync(join(folder, "changes.jsonl"), "utf8");
@@ -724,12 +736,43 @@ function scratchFile(path: string, project: string): boolean {
  * Whether a call can change files. A PowerShell command counts as a change unless `ps` is given and it only reads.
  * With `tests`, a test run (readback.read_only's test_runs) counts as reading, for the hold only.
  */
-export function changesFiles(tool: string, input: Record<string, unknown>, list: ReadOnlyList, ps?: ReadOnlyPowerShellList, tests = false): boolean {
+export function changesFiles(tool: string, input: Record<string, unknown>, list: ReadOnlyList, ps?: ReadOnlyPowerShellList, tests = false, unknown = false): boolean {
   if (EDIT_TOOLS.has(tool)) return true;
-  if (tool === "Bash") return !readOnly(String(input.command ?? ""), list, tests);
-  if (tool === "PowerShell") return !ps || !readOnlyPowerShell(String(input.command ?? ""), ps, list, tests);
+  if (tool === "Bash") return !readOnly(String(input.command ?? ""), list, tests, unknown);
+  if (tool === "PowerShell") return !ps || !readOnlyPowerShell(String(input.command ?? ""), ps, list, tests, unknown);
   return false;
 }
+
+/**
+ * Programs that write, delete, install, publish or stop things by what they are: held while a read-back waits even when
+ * an unknown command is let through to be measured (#555). Everything else not on the read-only list is unknown.
+ */
+const WRITERS = new Set([
+  "rm", "rmdir", "mv", "cp", "mkdir", "touch", "tee", "ln", "chmod", "chown", "chgrp", "truncate", "dd", "install", "rsync", "scp",
+  "npm", "npx", "pnpm", "yarn", "pip", "pip3", "cargo", "make", "docker", "kubectl", "kill", "pkill", "killall", "taskkill",
+  "shutdown", "reboot", "patch", "unzip", "tar", "wget", "del", "erase", "copy", "move", "ren", "rename", "xcopy", "robocopy",
+]);
+
+/** curl that sends data, uploads, changes the method or writes a file (curl only reading a URL to its output is unknown, and measured). */
+function curlWrites(args: string[]): boolean {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i] as string;
+    if (/^(?:-d|--data.*|-F|--form.*|-T|--upload-file|-O|--remote-name.*|--json)$/.test(a)) return true;
+    if (/^-[a-zA-Z]*[dFTO]/.test(a) && !a.startsWith("--")) return true;
+    if (a === "-o" || a === "--output") {
+      if (!SAFE_TARGET.test(args[i + 1] ?? "") && args[i + 1] !== "-") return true;
+      i++;
+    } else if (a === "-X" || a === "--request") {
+      if (!/^(?:GET|HEAD)$/i.test(args[i + 1] ?? "")) return true;
+      i++;
+    }
+  }
+  return false;
+}
+
+/** PowerShell verbs that write, delete, start or stop things: held even when unknown commands are measured. */
+const PS_WRITE_VERBS = new Set(["set", "add", "new", "remove", "move", "copy", "rename", "clear", "out", "export", "start", "stop", "restart", "install", "uninstall", "update", "expand", "compress", "invoke", "push", "publish", "register", "unregister", "enable", "disable", "suspend", "resume", "write"]);
+const PS_WRITE_OK = new Set(["write-output", "write-host", "write-verbose", "write-warning", "write-error", "write-information", "write-debug", "write-progress", "out-null", "out-string", "out-host", "out-default"]);
 
 // ---------------------------------------------------------------------------------------------- shell commands
 
@@ -858,12 +901,14 @@ const SHELL_CLOSERS = new Set(["fi", "done", "esac", "}"]);
  * Whether a shell command only reads. With `tests`, a test run (list.test_runs) counts as reading too: the hold lets
  * it through (onTool), while the change record still treats it as a change.
  */
-export function readOnly(command: string, list: ReadOnlyList, tests = false): boolean {
+export function readOnly(command: string, list: ReadOnlyList, tests = false, unknown = false): boolean {
   // A command substitution (`$(...)`, backticks) or process substitution (`<(...)`, `>(...)`) runs a command of its
   // own: each is checked by the same rules, and the outer command with each in its place as a plain word (found live,
   // 2026-11-24: `f=$(ls -t ... | head -1); wc -l $f` was held while a read-back waited).
+  // With `unknown`, a program neither on the read-only list nor known to write counts as reading: the hold lets it
+  // through to be measured by the change record (#555).
   const lifted = liftSubstitutions(command);
-  if (lifted === null || lifted.inner.some((c) => !readOnly(c, list, tests))) return false;
+  if (lifted === null || lifted.inner.some((c) => !readOnly(c, list, tests, unknown))) return false;
   const segments = parse(lifted.outer);
   if (segments === null) return false;
   for (let words of segments) {
@@ -892,7 +937,7 @@ export function readOnly(command: string, list: ReadOnlyList, tests = false): bo
       // The command run on the other machine is checked by the same rules (found live, 2026-11-23: reading the
       // reference repository over ssh was held). No command (a login), background, forwarding or control: held.
       const remote = sshCommand(args);
-      if (remote === null || !readOnly(remote, list, tests)) return false;
+      if (remote === null || !readOnly(remote, list, tests, unknown)) return false;
     } else if (AWK.has(program)) {
       // awk only prints unless its program writes or runs something (found live, 2026-11-23: a grep over a scratch
       // file piped into awk was held while a read-back waited).
@@ -905,8 +950,10 @@ export function readOnly(command: string, list: ReadOnlyList, tests = false): bo
       if (!ghReadOnly(args, list)) return false;
     } else if (program === "find") {
       if (args.some((a) => list.find_forbidden.includes(a))) return false;
+    } else if (program === "curl") {
+      if (!unknown || curlWrites(args)) return false;
     } else if (!list.programs.includes(program)) {
-      return false;
+      if (!unknown || WRITERS.has(program.replace(/\.exe$/i, "").toLowerCase())) return false;
     } else if (program === "env" && args.some((a) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(a) && !a.startsWith("-"))) {
       return false; // env runs another program
     } else if (program === "sort" && args.some((a) => a === "-o" || a.startsWith("--output"))) {
@@ -1060,7 +1107,7 @@ function parsePowerShell(command: string): PsWord[][] | null {
 
 const PS_SAFE_TARGET = /^(?:\$null|&\d)$/i;
 
-export function readOnlyPowerShell(command: string, ps: ReadOnlyPowerShellList, list: ReadOnlyList, tests = false): boolean {
+export function readOnlyPowerShell(command: string, ps: ReadOnlyPowerShellList, list: ReadOnlyList, tests = false, unknown = false): boolean {
   const segments = parsePowerShell(command);
   if (segments === null) return false;
   const verbs = new Set(ps.verbs.map((v) => v.toLowerCase()));
@@ -1084,14 +1131,24 @@ export function readOnlyPowerShell(command: string, ps: ReadOnlyPowerShellList, 
     if (first.quoted || /^\d/.test(name)) continue; // a string or number on its own is only output
     if (name.startsWith("$")) continue; // an expression (methods were refused when parsing)
     if (/^\.\w/.test(name) || /^-\w+$/.test(name)) continue; // a property of a group's result; an operator
-    if (name === "&" || name === "." || name.startsWith("[")) return false; // call operator, dot-sourcing, .NET type
-    const lower = name.toLowerCase();
+    if (name === "." || name.startsWith("[")) return false; // dot-sourcing, .NET type
+    if (name === "&") {
+      // the call operator runs what follows: unknown at best
+      if (!unknown) return false;
+      words = words.slice(1);
+      if (!words.length) continue;
+    }
+    const lower = (words[0] as PsWord).text.toLowerCase();
     if (commands.has(lower)) continue;
-    const verb = /^([a-z]+)-[a-z0-9]+$/i.exec(name)?.[1]?.toLowerCase();
+    const verb = /^([a-z]+)-[a-z0-9]+$/i.exec(lower)?.[1];
     if (verb && verbs.has(verb)) continue;
+    if (verb && unknown) {
+      if (PS_WRITE_VERBS.has(verb) && !PS_WRITE_OK.has(lower)) return false;
+      continue;
+    }
     // a program (or an alias such as ls or cat) that readback.read_only allows, checked the same way
     const text = words.map((w) => (w.quoted ? `'${w.text.replace(/'/g, "")}'` : w.text.replace(/[\\]/g, "/"))).join(" ");
-    if (!readOnly(text, list, tests)) return false;
+    if (!readOnly(text, list, tests, unknown)) return false;
   }
   return true;
 }

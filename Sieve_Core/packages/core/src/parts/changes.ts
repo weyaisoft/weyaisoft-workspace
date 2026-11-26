@@ -49,7 +49,8 @@
  */
 import { appendFileSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { addLinks, afterCommit, atlasOn, checkoutMaps, loadLinks, loadMap, lock, recordChange, type ChangeUnit, type NewLink } from "../atlas/index.js";
 import { checkoutFor, homeProject, projectHeads, type Checkout } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
@@ -57,7 +58,7 @@ import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, pause, RETRY_MS, save, transient } from "../state.js";
 import { lastAgentText, turnText } from "../transcript.js";
 import { itemId } from "../ids.js";
-import { approvedList, bareNumbers, changesFiles, isOpen, itemIds, itemNumbers, openItems, resolveItems, type NamedItem, type ReadbackState, type Resolved } from "./readback.js";
+import { approvedList, bareNumbers, changesFiles, isOpen, itemIds, itemNumbers, openItems, resolveItems, UNSURE, type NamedItem, type ReadbackState, type Resolved } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
 import { commandDir, commandMatch } from "./rulecheck.js";
 
@@ -946,8 +947,8 @@ export function afterTool(
   ok: boolean,
   now: string,
   deadlineMs = Infinity,
-): void {
-  if (!config.settings.changes?.enabled) return;
+): string | undefined {
+  if (!config.settings.changes?.enabled) return undefined;
   const until = Date.now() + deadlineMs;
   const home = homeProject(project);
   const id = String(input.tool_use_id ?? "");
@@ -965,6 +966,7 @@ export function afterTool(
     failure ??= error;
   }
   if (failure) throw failure;
+  return mine?.told;
 }
 
 /** The tree a call's after-snapshot took, in which checkout, and the files its record holds. */
@@ -972,6 +974,53 @@ interface Taken {
   key: string | null;
   tree: string;
   files: string[];
+  /** What the agent is told after the call (what Sieve put back), if anything. */
+  told?: string;
+}
+
+/** Whether the read-back hold let this call through unsure (readback.ts, UNSURE); the mark is taken off as it is read. */
+function unsureCall(folder: string, id: string): boolean {
+  const path = join(folder, UNSURE);
+  const marks = load<Record<string, string>>(path, {});
+  if (!id || !marks[id]) return false;
+  const { [id]: _taken, ...rest } = marks;
+  save(path, rest);
+  return true;
+}
+
+/**
+ * Puts the files a call changed back as they were before it (its before-snapshot): an added file is removed, a changed
+ * or deleted one is written back, a rename undone. A file whose earlier content the snapshot left out (a binary
+ * stand-in) can't be put back and is named in `kept`.
+ */
+function putBack(project: string, root: string, repo: Repo, before: string, changed: FileChange[]): { back: string[]; kept: string[] } {
+  const env = snapshotEnv(root, repo, join(root, "snapshots", "index"));
+  const back: string[] = [];
+  const kept: string[] = [];
+  const restore = (path: string, existed: boolean) => {
+    const abs = join(project, path);
+    if (!existed) {
+      rmSync(abs, { force: true });
+      back.push(path);
+      return;
+    }
+    const sha = run(project, ["rev-parse", `${before}:${path}`], env).trim();
+    const data = execFileSync("git", ["cat-file", "blob", sha], { cwd: project, env, windowsHide: true, maxBuffer: Infinity });
+    if (data.subarray(0, 64).toString("utf8").startsWith("Sieve left out this binary file's content")) {
+      kept.push(path);
+      return;
+    }
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, data);
+    back.push(path);
+  };
+  for (const f of changed) {
+    if ((f.status === "R" || f.status === "C") && f.from) {
+      if (f.status === "R") restore(f.from, true);
+      restore(f.path, false);
+    } else restore(f.path, f.status !== "A");
+  }
+  return { back, kept };
 }
 
 /** Moves a pending file aside for one reader: false when another took it first (or it is gone). */
@@ -1051,6 +1100,7 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
   let changed = target ? all.filter((f) => pending.file !== undefined && f.path === pending.file) : all.filter((f) => !theirs.includes(f.path));
   let limit = target ? only(changed.map((f) => f.path)) : changed.length < all.length ? allBut(theirs) : [];
   const line: Record<string, unknown> = { at: now, id, tool, ok };
+  let told: string | undefined;
   if (checkout.key) line.checkout = here.replace(/\\/g, "/");
   if (typeof input.agent_id === "string" && input.agent_id) line.agent = { id: input.agent_id, type: input.agent_type ?? null };
   if (typeof args.description === "string" && args.description) line.action = plainText(redact(config, args.description));
@@ -1077,8 +1127,16 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     line.files = changed.map(({ blob: _blob, ...f }) => f);
     const patch = diff(here, root, repo, pending.before, after, limit);
     line.diff = plainText(redact(config, patch));
+    // A command the read-back hold let through to measure (#555), that changed the project while the read-back waited:
+    // what it changed is put back, the record says so, and the agent is told. It is no one's work.
+    if (unsureCall(folder, id) && !pulled) {
+      const { back, kept } = putBack(here, root, repo, pending.before, changed);
+      line.note = `Put back by Sieve: changed while a read-back waited for the owner's yes, by a command the hold let through to measure (#555)${back.length ? `: ${back.join(", ")}` : ""}.${kept.length ? ` Not put back (Sieve's snapshot holds no copy): ${kept.join(", ")}.` : ""}`;
+      line.put_back = back;
+      told = `Sieve put back what this command changed in the project while a read-back waits for the owner's yes: ${back.join(", ")}.${kept.length ? ` It couldn't put back ${kept.join(", ")} (no copy in its snapshot): put ${kept.length === 1 ? "it" : "them"} back yourself.` : ""} Nothing may change before their yes; if the command was meant to change these, it waits for the yes too.`;
+    }
     if (pulled) line.pull = pulled;
-    const tied = pulled ? undefined : itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
+    const tied = pulled || line.put_back ? undefined : itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
     if (tied) line.for = tied;
     const stored = storedOf(root, changed);
     if (stored.length) line.stored = stored;
@@ -1091,7 +1149,7 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     if (elsewhere.length) line.elsewhere = elsewhere;
     if (shell && overlap.length) line.overlap = [...new Set(overlap.map((o) => o.id))];
     if (outside.length) line.outside = outside;
-    if (atlasOn(config)) {
+    if (atlasOn(config) && !line.put_back) {
       const session = folder.split(/[\\/]/).pop() ?? "";
       const items = (tied?.items ?? []).map((i) => i.id ?? itemId(session, tied?.readback_at ?? "", i.number));
       try {
@@ -1133,7 +1191,7 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     linkCommits(config, here, root, folder, pending.head, now, said(), until, home, undefined, false, true, id);
     if (atlasOn(config)) afterCommit(config, here, root, repo, after, until, now, checkout.key);
   }
-  return { key: checkout.key, tree: after, files: changed.map((f) => f.path) };
+  return { key: checkout.key, tree: after, files: changed.map((f) => f.path), ...(told ? { told } : {}) };
 }
 
 /** Words of a command that name a path (not options, URLs, variables or the null device). */

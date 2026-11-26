@@ -82,8 +82,8 @@ export interface Part {
     input: HookInput,
     ctx: HookContext,
   ) => string | null | { warn: string } | { context: string } | Promise<string | null | { warn: string } | { context: string }>;
-  /** After a tool call; ok is false for PostToolUseFailure. */
-  onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean, ctx: HookContext) => void;
+  /** After a tool call; ok is false for PostToolUseFailure. Text it returns goes to the agent beside the tool's result. */
+  onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean, ctx: HookContext) => string | undefined | void;
   /**
    * At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the
    * agent; { block } from a foreground part sends the turn back to the agent with that reason (hooks.md, "Stop").
@@ -172,7 +172,7 @@ const PARTS: Record<string, Part> = {
       const args = (input.tool_input ?? {}) as Record<string, unknown>;
       // The transcript: the owner's own messages since a decision are the owner's newer word on it, as the judge reads them.
       return (
-        readback.onTool(c, folder, tool, args, ctx.project, agentOf(input)) ??
+        readback.onTool(c, folder, tool, args, ctx.project, agentOf(input), new Date().toISOString(), String(input.tool_use_id ?? "")) ??
         (await standing.onTool(c, ctx.root, folder, tool, args, new Date().toISOString(), models(ctx), ctx.calls, agentOf(input), String(input.transcript_path ?? "") || undefined))
       );
     },
@@ -492,7 +492,9 @@ export async function handle(
           reports.push(text.block);
         } else if (text) reports.push(text);
       } else if ((event === "PostToolUse" || event === "PostToolUseFailure") && part.onAfterTool) {
-        part.onAfterTool(config, folder, input, event === "PostToolUse", ctx);
+        // additionalContext "is added to Claude's context" beside the tool's result (hooks.md, "PostToolUse").
+        const text = part.onAfterTool(config, folder, input, event === "PostToolUse", ctx);
+        if (text) texts.push(text);
       } else if (event === "SessionEnd" && part.onEnd) {
         await part.onEnd(config, folder, input, ctx);
       } else if (event === "SubagentStop" && part.onSubagentStop) {
