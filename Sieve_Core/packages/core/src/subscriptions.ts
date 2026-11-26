@@ -285,9 +285,10 @@ export function matches(glob: string, path: string): boolean {
 const WHO: Record<string, string> = { owner: "the owner's", agent: "the agent's own", relayed: "relayed from another agent or session", pasted: "pasted by the owner" };
 
 /** What a firing gives: the records, labelled as data with who wrote each, the agent's why quoted (G4). */
-function render(root: string, folder: string, sub: Subscription, on: string): string {
+function render(root: string, folder: string, sub: Subscription, on: string, batch = new Set<string>()): string {
   const have = records(root);
-  const given = givenIds(folder, sub.agent);
+  // Given before, or by another subscription firing on the same call (G6).
+  const given = new Set([...givenIds(folder, sub.agent), ...batch]);
   const lines: string[] = [];
   const lost: string[] = [];
   const already: string[] = [];
@@ -295,6 +296,7 @@ function render(root: string, folder: string, sub: Subscription, on: string): st
     const r = have.get(id);
     if (!r) { lost.push(id); continue; }
     if (given.has(id)) { already.push(id); continue; }
+    batch.add(id);
     const who = WHO[authorOf(r.item) ?? ""] ?? "author not recorded";
     lines.push(`- [${id}] ${r.bucket.replace(/_/g, " ")}, ${r.item.status || "no status"}, ${who}: ${JSON.stringify(r.item.text)}`);
   }
@@ -326,9 +328,10 @@ function once(root: string, id: string, call: string): boolean {
 }
 
 function fire(root: string, folder: string, subs: Subscription[], call: string, on: string): string {
+  const batch = new Set<string>();
   return subs
     .filter((s) => once(root, s.id, call))
-    .map((s) => render(root, folder, s, on))
+    .map((s) => render(root, folder, s, on, batch))
     .filter(Boolean)
     .join("\n\n");
 }

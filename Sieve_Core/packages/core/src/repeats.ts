@@ -32,9 +32,12 @@ export function dropRepeats(folder: string, agent: string, text: string): string
   const out: string[] = [];
   for (const block of text.split(/\n{2,}/)) {
     const lines = block.split("\n");
+    // The heading a line is under is part of what it says: a task moved from outstanding to deferred is news (c-7f5ccd64).
+    let heading = "";
     const keep = lines.map((line) => {
+      if (isHeading(line)) heading = line.trim();
       if (!isItem(line)) return true;
-      const h = hash(line);
+      const h = hash(`${heading}\n${line}`);
       if (seen.has(h)) return false;
       seen.add(h);
       added.push(h);

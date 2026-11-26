@@ -45,6 +45,18 @@ describe("dropping record lines already given", () => {
     expect(dropRepeats(folder, "main", `${block}\n\nSomething else to say.`)).toBe("Something else to say.");
   });
 
+  // Found 2026-11-26 (c-7f5ccd64): a task the owner put off moved from "Outstanding work" to "Deferred work" with the
+  // same line, and was dropped as a repeat, so the agent was never told it was put off. The heading a line is under is
+  // part of what it says.
+  it("gives a line again when it comes under another heading (a status change), not under the same one", () => {
+    dropRepeats(folder, "main", "Outstanding work (the owner's):\n- Publish 0.2.0 [c-1]");
+    expect(dropRepeats(folder, "main", "Deferred work, put off by the owner:\n- Publish 0.2.0 [c-1]")).toBe("Deferred work, put off by the owner:\n- Publish 0.2.0 [c-1]");
+    expect(dropRepeats(folder, "main", "Outstanding work (the owner's):\n- Publish 0.2.0 [c-1]\n- New task [c-2]")).toBe("Outstanding work (the owner's):\n- New task [c-2]");
+    // A line with no heading above it in its block keeps to the line alone.
+    dropRepeats(folder, "main", "Sieve (SemAtlas): the code this edit touches carries approved work. Keep to it:\n- item 1: build it [r-1]");
+    expect(dropRepeats(folder, "main", "- item 1: build it [r-1]")).toBe("- item 1: build it [r-1]");
+  });
+
   it("keeps each agent's own record: a sub-agent gets lines the main conversation already had", () => {
     dropRepeats(folder, "main", "- Use Redis [d-1]");
     expect(dropRepeats(folder, "agent-7", "- Use Redis [d-1]")).toBe("- Use Redis [d-1]");
