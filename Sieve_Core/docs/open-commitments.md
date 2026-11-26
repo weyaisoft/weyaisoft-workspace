@@ -180,7 +180,8 @@
       2 MB, ssh's 8-second connect limit and shortened error texts. Kept, with proof in `hooks.json` (`claude_code`):
       Claude Code's own hook limits (30 s before a message, 600 s otherwise, none for background hooks; SessionEnd
       1.5 s unless a hook asks for more, up to 60 s, which the core asks for; 10,000 characters per field). Context past that is given in standalone parts (2026-11-26, r-81f03c01, `staged.ts`:
-      SessionStart's part hooks, then the next prompt and tool calls, a change waiting until all have arrived); other
+      SessionStart's part hooks, then the next prompt and tool calls, a change waiting until all have arrived), and a
+      record line already given to the agent since the last compaction isn't given again (r-85697f92, `repeats.ts`); other
       fields past it are still saved whole to a file. The hook keeps
       500 ms to answer in time (measured need 66-82 ms).
 - [x] Files are edited with the Edit and Write tools, never through shell commands (owner, 2026-11-21): the tool

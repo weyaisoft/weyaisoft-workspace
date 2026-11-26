@@ -40,6 +40,7 @@ import { refreshRules } from "./rules.js";
 import { lastReply, lastReplyMatching, lastReplyMatchingSince, turnStart } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
 import { firingKey, partText, queued, stage, takeQueued } from "./staged.js";
+import { dropRepeats, resetRepeats } from "./repeats.js";
 
 export type HookInput = { hook_event_name?: string; session_id?: string; transcript_path?: string; cwd?: string } & Record<
   string,
@@ -454,6 +455,9 @@ export async function handle(
   }
   const max = config.hooks.claude_code?.output_chars;
   const main = !options.background && !options.foreground;
+  const agent = String(input.agent_id ?? "main");
+  // After a compaction or /clear the conversation no longer holds what Sieve gave: the repeat rule starts afresh.
+  if (main && (event === "PostCompact" || (event === "SessionStart" && (input.source === "compact" || input.source === "clear")))) resetRepeats(folder, agent);
   // While parts of what Sieve must deliver are still queued, a call that would change files waits: it is refused, the
   // reason carrying the next part (staged.ts). Reads and test runs go through, and carry the parts as context.
   if (main && max && event === "PreToolUse" && queued(folder)) {
@@ -472,6 +476,8 @@ export async function handle(
     // only a reader's convenience: the event itself is unaffected
   }
   const texts: string[] = [];
+  /** Which part gave each of `texts` (the repeat rule applies only to the parts hooks.json names in repeat_once). */
+  const givers: string[] = [];
   const plain: string[] = [];
   const problems: string[] = [];
   const reports: string[] = [];
@@ -482,7 +488,10 @@ export async function handle(
   const ctx: HookContext = { deadlineMs, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
   ctx.again = (other) => handle({ ...input, hook_event_name: other }, env, post, { deadlineMs });
   const names = foreground ? (config.hooks.foreground?.[event] ?? []) : eventParts(config, event, background);
+  let giver = "";
   for (const name of names) {
+    while (givers.length < texts.length) givers.push(giver);
+    giver = name;
     try {
       // The core's parts, then a switched-on extension's (loaded from its code only when one of its parts runs).
       const part = PARTS[name] ?? (await extensionPart<Part>(config, name));
@@ -551,6 +560,7 @@ export async function handle(
       }
     }
   }
+  while (givers.length < texts.length) givers.push(giver);
   // The turn's marks, for finish_turn: a prompt that got through opens a turn; the end of the Stop parts closes it.
   if (!background && !foreground && (event === "UserPromptSubmit" || event === "Stop")) {
     try {
@@ -570,6 +580,7 @@ export async function handle(
       if (kept.length) {
         const list = kept.map((k) => `${k.session === session ? "" : `(session ${k.session}, ${k.at}) `}${k.text}`).join("\n");
         reports.unshift(`Sieve kept this from the end of an earlier turn, which you weren't shown:\n${list}`);
+        givers.unshift("");
         texts.unshift(`Sieve: the owner was never shown these warnings from the end of an earlier turn (Claude Code discards what hooks say when a session ends). Tell the owner in one line at the start of your reply:\n${list}`);
       }
     } catch (error) {
@@ -578,6 +589,7 @@ export async function handle(
   }
   const said = ctx.calls.length ? announce(root, folder, event, ctx.calls) : [];
   if (said.length) {
+    givers.unshift("");
     texts.unshift(`Sieve switched models (no fallback is silent). Tell the owner in one line at the start of your reply:\n${said.join("\n")}`);
   }
   const out: HookOutput = {};
@@ -588,7 +600,13 @@ export async function handle(
   // PreCompact and PostCompact (hooks.md lists no additionalContext for them): what PostCompact announces goes to the
   // owner as a system message, and to the agent with the compaction's correction (repair.ts).
   if (event !== "Stop" && event !== "PreCompact" && event !== "PostCompact") {
-    const context = main && max ? delivered(folder, event, texts.join("\n\n"), max, key, config.hooks.part_hooks?.[event] ?? 0) : fit(texts.join("\n\n"), "context");
+    // Record lines this agent was already given since the last compaction aren't given again (repeats.ts).
+    const once = new Set(config.hooks.repeat_once ?? []);
+    const joined = texts
+      .map((t, i) => (main && once.has(givers[i] ?? "") ? dropRepeats(folder, agent, t) : t))
+      .filter(Boolean)
+      .join("\n\n");
+    const context = main && max ? delivered(folder, event, joined, max, key, config.hooks.part_hooks?.[event] ?? 0) : fit(joined, "context");
     if (context) out.hookSpecificOutput = { hookEventName: event, additionalContext: context };
   }
   const failed = problems.length ? [`Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`] : [];

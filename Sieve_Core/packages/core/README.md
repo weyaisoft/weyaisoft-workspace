@@ -17,7 +17,9 @@ What it does, at Claude Code's hook moments:
   work, what went wrong), each line saying who decided it (the owner, the agent, a relayed message, a paste) and the
   session and date, given whole: past Claude Code's 10,000 characters per hook output it comes in standalone parts
   through extra session-start hooks, then with the next prompt and tool calls, and nothing is changed until every part
-  has arrived; and the approval read-back: the agent writes each proposal as a read-back of what it will
+  has arrived; a record line the brief, compaction repair or a before-edit note already gave this agent since the last
+  compaction isn't given again (a resume keeps the conversation that holds it; a compaction or /clear starts afresh);
+  and the approval read-back: the agent writes each proposal as a read-back of what it will
   do and what that changes, so the owner's yes confirms it in one round; an answer that changes it is read back
   again, and nothing changes until the owner says yes; a yes after the owner only asked questions about a read-back
   confirms it as it stands, with no second round. A clear order from the owner is acted on straight away, with no

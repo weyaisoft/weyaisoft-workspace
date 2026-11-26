@@ -128,5 +128,13 @@
   "part_hooks_what": "Extra hook entries per event (`--part k`, k from 2), each giving one more standalone part of what Sieve injects when it is past Claude Code's limit per output (claude_code.output_chars): each hook's output is measured on its own and all reach the agent, in no fixed order (hooks.md, checked 2026-11-26; run three times in E0a, #564). Not a cap: parts beyond them are given with the next prompt and tool calls, and a change waits until they have (staged.ts). 7 is from the measurement: this repository's session-start brief made 7 parts on 2026-11-26 (E0b, #564), so a brief that size arrives whole at the session's start.",
   "part_hooks": {
     "SessionStart": 7
-  }
+  },
+  "repeat_once_what": "The parts that give records (the brief, compaction repair, the approved work, guesses and regions shown before an edit): a record line (\"- \" item) one of them already gave this agent since the last compaction isn't given again, and a heading or paragraph left with none of its items goes too (repeats.ts; owner, 2026-11-26, r-85697f92; this session's 795 real injections replayed through it: 14.6% less context, no record id lost from any compaction segment). Parts that instruct (the read-back's steps, warnings) aren't listed: they matter where they are said. Deny and block reasons never pass through it.",
+  "repeat_once": [
+    "brief",
+    "repair",
+    "atlas",
+    "meaning.before_edit",
+    "visual.before_edit"
+  ]
 }
