@@ -154,6 +154,40 @@ describe("the agent's word alone doesn't tie work an item leaves out (L35)", () 
     expect(linkedTo(itemId("A", at, 1))).toEqual([]);
   });
 
+  // Found live 2026-11-26 (#542): a merge commit carried a worktree edit that only put a line back (read as an undo);
+  // during the next merge its file was unmerged again, the stopped commit counted that edit as its own, and the judge's
+  // "doesn't fit" took its reason away, though the earlier commit carried it.
+  it("a change an earlier commit carried isn't untied by a later commit the judge stops, even one that only put a line back", async () => {
+    await confirm(["Make alpha reject negative input"]);
+    said(["agent", "Item 1: alpha."]);
+    const tree = join(project, "temp", "wt");
+    git("worktree", "add", "-q", "-b", "work", tree);
+    const there = join(tree, "proj", "src", "a.ts");
+    const swap = (from: string, to: string) => () => writeFileSync(there, readFileSync(there, "utf8").replace(from, to));
+    const editThere = (id: string, from: string, to: string) => call("Edit", id, { file_path: there, old_string: from, new_string: to }, swap(from, to));
+    const commitThere = (id: string, message: string, post: Post) =>
+      call("Bash", id, { command: `cd "${tree.replace(/\\/g, "/")}" && git add -A && git commit -qm "${message}"` }, () => {
+        execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "add", "-A"], { cwd: tree, windowsHide: true });
+        execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", message], { cwd: tree, windowsHide: true });
+      }, post);
+    await editThere("e0", "  const doubled = n * 2;\n  return doubled + 1;", "  const doubled = n * 3;\n  return doubled + 2;");
+    await editThere("e1", "  return doubled + 2;", "  return doubled + 1;");
+    await commitThere("c1", "alpha triples (item 1)", answers("FITS"));
+    const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: tree, encoding: "utf8", windowsHide: true }).trim();
+    expect(readLinks(root()).find((l) => l.commit === sha)?.changes).toEqual(["e0", "e1"]);
+    expect(changeOf("e1")?.for?.items.map((i) => i.number)).toEqual([1]);
+    await editThere("e2", "  return upper.trim();", "  return upper.trim().slice(0, 9);");
+    const out = await commitThere("c2", "alpha again (item 1)", answers("DOESN'T FIT: it caps beta"));
+    expect(reason(out)).toMatch(/doesn't fit/);
+    expect(changeOf("e2")?.for?.items).toEqual([]);
+    expect(changeOf("e0")?.for?.items.map((i) => i.number)).toEqual([1]);
+    expect(changeOf("e1")?.for?.items.map((i) => i.number)).toEqual([1]);
+    // An untie written before the fix, for a change a commit had carried already, doesn't hold when read.
+    const tied = changeOf("e0")!.for!;
+    appendFileSync(join(root(), "ties.jsonl"), `${JSON.stringify({ at: new Date().toISOString(), change: "e0", readback_at: tied.readback_at, items: [], how: "untied: the judge found the commit's work doesn't fit item 1" })}\n`);
+    expect(changeOf("e0")?.for?.items.map((i) => i.number)).toEqual([1]);
+  });
+
   it("an untied change is tied again by the next commit naming the reason it is really for", async () => {
     await confirm(["Make alpha reject negative input", "Cap beta's output at nine characters"]);
     said(["agent", "Item 1: alpha."]);

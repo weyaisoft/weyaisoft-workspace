@@ -468,7 +468,12 @@ function carriedHere(root: string, folder: string, project: string, checkout: st
   const mine = readChanges(root).filter((c) => c.session === session && c.at > since && samePlace(c.checkout ?? project, checkout));
   const scope = changesScope(root, project, mine, "");
   const left = new Set(scope.uncommitted.flatMap((u) => u.files));
-  return mine.filter((c) => !scope.committed.includes(c) && (c.files ?? []).some((f) => left.has(f.path)));
+  // A change a recorded commit carried, or one that only put lines back, isn't this commit's, though its file has
+  // uncommitted work again (found live 2026-11-26, #542: during a second merge the file was unmerged, and the judge's
+  // "doesn't fit" on the new commit took the reason from an edit the first merge carried).
+  const linked = new Set(readLinks(root).flatMap((l) => l.changes));
+  const undone = undoes(readChanges(root));
+  return mine.filter((c) => !linked.has(c.id) && !undone.has(c.id) && !scope.committed.includes(c) && (c.files ?? []).some((f) => left.has(f.path)));
 }
 
 /**
