@@ -258,6 +258,26 @@ describe("the readers file who wrote each item", () => {
     });
   }
 
+  it("a problem the reader marks as a lesson keeps the mark; a fault, or an item in another bucket, doesn't take it", async () => {
+    raw(owner("Why did that break?"), agent("I missed it because I ran only the test named after the change. The export also drops the last row."));
+    await hook(
+      "Stop",
+      {},
+      "S",
+      proxy(
+        answer([
+          { bucket: "problems_corrections", text: "Lesson: run the tests that check the behaviour", status: "open", source: "A1", quote: "I ran only the test named after the change", lesson: true },
+          { bucket: "problems_corrections", text: "The export drops the last row", status: "open", source: "A1", quote: "The export also drops the last row" },
+          { bucket: "knowledge_facts", text: "Tests are scoped", status: "assumption", source: "A1", quote: "I ran only the test named after the change", lesson: true },
+        ]),
+      ),
+    );
+    const [lesson, fault] = bucket("problems_corrections");
+    expect(lesson!.lesson).toBe(true);
+    expect(fault!.lesson).toBeUndefined();
+    expect(bucket("knowledge_facts")[0]!.lesson).toBeUndefined();
+  });
+
   it("the reader's own citation is used when its words are the owner's; an agent's choice with no handing over cites nothing", async () => {
     raw(owner("Ports: whatever you think fits."), owner("Also add a health check."), agent("I'll use port 9000 and put the health check on /health."));
     await hook(

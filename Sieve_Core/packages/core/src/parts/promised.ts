@@ -81,7 +81,8 @@ export async function onStop(
   // marked so, are a backlog for the agent to go through, not one send-back.
   const since = state.faults_since ?? new Date().toISOString();
   const faults = loadBucket(root, "problems_corrections").filter(
-    (i) => i.status === "open" && ((i as { author?: string }).author ?? i.source.role) === "agent" && i.source.session === session && i.source.at >= since && !sent.has(`item ${i.id}`),
+    // A lesson about how to work stays open and is nothing to fix (reading.ts BucketItem.lesson).
+    (i) => i.status === "open" && !i.lesson && ((i as { author?: string }).author ?? i.source.role) === "agent" && i.source.session === session && i.source.at >= since && !sent.has(`item ${i.id}`),
   );
   if (!state.faults_since) save(file, { ...state, faults_since: since });
   if (!said.length && !left.length && !faults.length) return undefined;

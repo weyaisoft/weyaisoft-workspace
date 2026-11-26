@@ -141,12 +141,15 @@ describe("faults the agent found in this session, still open", () => {
           problem("p-33333333", "Fixed already", { status: "fixed" }),
           problem("p-44444444", "Another session's", { source: { session: "OTHER", role: "agent", at: "t" } }),
           problem("p-55555555", "Recorded before the check ran", { source: { session: "S", role: "agent", at: "2026-11-25T10:00:00.000Z" } }),
+          // A lesson about how to work stays open (it is what was learned), but there is nothing to fix: found
+          // 2026-11-26 (p-2373eaae, p-567b8bec), each lesson sent the turn back, and each restatement filed another.
+          problem("p-66666666", "Lesson: run the tests that check the changed behaviour, not only those named after it", { lesson: true }),
         ],
       }),
     );
     const first = sentBack(await stop("Done for now."));
     expect(first).toContain("The commit check judged an item by its own words only [p-11111111]");
-    expect(first).not.toMatch(/p-22222222|p-33333333|p-44444444|p-55555555/);
+    expect(first).not.toMatch(/p-22222222|p-33333333|p-44444444|p-55555555|p-66666666/);
     expect(sentBack(await stop("Done for now, really."))).toBe("");
   });
 });
