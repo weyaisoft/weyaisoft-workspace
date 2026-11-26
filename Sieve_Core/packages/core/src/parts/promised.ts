@@ -69,16 +69,26 @@ export async function onStop(
   // other); the turn ends on the read-back instead.
   if (!ruleOn(config, "no_stop_on_promise") || !reply.trim() || waitsForOwner(config, reply) || isPending(folder)) return undefined;
   const file = join(folder, FILE);
-  const state = load<{ sent: string[] }>(file, { sent: [] });
+  const state = load<{ sent: string[]; faults_since?: string }>(file, { sent: [] });
   const sent = new Set(state.sent);
   const said = (await promises(config, reply, call, calls)).filter((s) => !sent.has(`said ${hash(s)}`));
   const left = loadBucket(root, "commitments_tasks").filter(
     (i) => i.status === "outstanding" && (i.who ?? i.source.role) === "agent" && i.source.session === session && !sent.has(`item ${i.id}`),
   );
-  if (!said.length && !left.length) return undefined;
+  // A fault the agent found in this session and recorded as a problem, still open: fixing faults found is its standing
+  // job, without asking (CLAUDE.md; found 2026-11-26: two such faults were listed as "still open" and the turn ended).
+  // Only faults recorded since this check first ran here (faults_since): the 35 left open before it, most fixed and never
+  // marked so, are a backlog for the agent to go through, not one send-back.
+  const since = state.faults_since ?? new Date().toISOString();
+  const faults = loadBucket(root, "problems_corrections").filter(
+    (i) => i.status === "open" && ((i as { author?: string }).author ?? i.source.role) === "agent" && i.source.session === session && i.source.at >= since && !sent.has(`item ${i.id}`),
+  );
+  if (!state.faults_since) save(file, { ...state, faults_since: since });
+  if (!said.length && !left.length && !faults.length) return undefined;
   const lines: string[] = [];
+  if (faults.length) lines.push(`Sieve (no_stop_on_promise): a fault you found in this session is still open:\n${faults.map((i) => `- ${i.text} [${i.id}]`).join("\n")}\nFixing faults found is the standing job, without asking: fix it now, test first, or say why it can't be done now.`);
   if (said.length) lines.push(`Sieve (no_stop_on_promise): your reply says what you'll do next: ${said.map((s) => `"${s}"`).join(" ")} Do it now: a turn doesn't end on a promise. If it truly can't go on without the owner, say why in one line; a question to them is only about a goal or a permission, and never again about something they put off.`);
   if (left.length) lines.push(`Sieve (no_stop_on_promise): work you said you'd do in this session is still outstanding:\n${left.map((i) => `- ${i.text} [${i.id}]`).join("\n")}\nDo it, or say why it can't be done now (handed to someone, or waiting for the owner). If it is done already, saying so settles nothing: settle it with \`sieve commitment done <id> --by <#PR or commit>\` (it checks the work is merged).`);
-  save(file, { sent: [...state.sent, ...said.map((s) => `said ${hash(s)}`), ...left.map((i) => `item ${i.id}`)] });
+  save(file, { faults_since: since, sent: [...state.sent, ...said.map((s) => `said ${hash(s)}`), ...left.map((i) => `item ${i.id}`), ...faults.map((i) => `item ${i.id}`)] });
   return { block: lines.join("\n\n") };
 }
