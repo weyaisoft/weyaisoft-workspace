@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { compareContexts, sayComparison, type Comparison } from "./compare.js";
 import { pixelDiff, regionPixels, structuralDiff, type RegionChange } from "./diff.js";
 import { assignIds, keysOf, readIdentity } from "./identity.js";
-import { attributeRegion, codeOrigins, dataDiff, demonstratedFor, readAttributions } from "./origins.js";
+import { attributeRegion, codeOrigins, dataDiff, demonstratedFor, notReproducedIn, readAttributions } from "./origins.js";
 import { decodePng, type Rgba } from "./png.js";
 import type { Region } from "./regions.js";
 import { imagePath, readCaptures, readRegions, type Capture } from "./store.js";
@@ -164,7 +164,7 @@ export function diffReport(root: string, screen: string, fromId?: string, toId?:
   const origins = project ? [...codeOrigins(project, root, from, to), ...dataDiff(root, from.id, to.id).origins] : [];
   const unobserved = project ? dataDiff(root, from.id, to.id).unobserved : [];
   const runs = project ? readAttributions(root) : [];
-  const originLine = (r: Region, all: Region[], key: string, side: "to" | "from") => (project ? [`    origin: ${attributeRegion(r, all, origins, unobserved, demonstratedFor(runs, from.id, to.id, key, side)).say}`] : []);
+  const originLine = (r: Region, all: Region[], key: string, side: "to" | "from") => (project ? [`    origin: ${attributeRegion(r, all, origins, unobserved, demonstratedFor(runs, from.id, to.id, key, side), notReproducedIn(runs, from.id, to.id, key)).say}`] : []);
   const changed: DiffResult["changed"] = [];
   const regionLines: string[] = [];
   regionsTo.forEach((r, i) => {

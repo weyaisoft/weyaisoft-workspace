@@ -339,7 +339,23 @@ state (`app-state/buckets`), never the app on 7341; 1440x900, headless Chrome; c
   8, and 0 against 8. The control reached no model (with nothing changed nothing is sent). Limits: one small synthetic
   page, two runs each. On this result a repo may switch the described diff on (`visual.described` with
   `models.images`); the default stays off, and this repo leaves it off (pictures don't go to models here, §16).
-- **Real use (2026-11-26).** The described diff on V7 case A's pair of the real Buckets screen (a data-only change),
+- **Real use: a real data-only change (2026-11-26).** The Buckets screen of this repo's running app captured (read
+  only) before and after a reading pass filed one new commitment, with the part 6 build's command run for the main
+  checkout (`--project`), so the capture's checkout and commit are those of the app serving it. `sieve visual diff
+  buckets`: comparable; co-changed: exactly one origin, `.sieve/state/buckets/commitments_tasks.json
+  items[id=c-af79c1a0] (appeared)`; 21 region changes, every one "co-changed only, cause not shown" (the app's real
+  build carries no marks). Five of them were the health strip's counts ("meaning: units described" 2192 to 2049,
+  "visual: captures" 61 to 62), which no bucket entry can cause. With `visual.reproduce` declared for this repo,
+  `sieve visual attribute buckets` (4 states, throwaway servers): the new commitment causally demonstrated for 16 of
+  the real changes; the 5 health-strip changes not reproduced from the declared data, and the diff now says so on each
+  ("the reproduction att-5d7b0def didn't reproduce it from the declared data: its cause is something undeclared or
+  held fixed"): their real sources, the meaning and visual stores, aren't declared data of the screen. Two faults
+  found on the way, each fixed with a test first: code origins counted every recorded change in the state, including
+  this worktree's edits, for captures of the main checkout's app (57 "co-changed" origins on the first try; now only
+  changes made in the capture's own checkout count); and a change the reproduction didn't reproduce read only "cause
+  not shown". Captures taken from a worktree of an app another checkout serves record the worktree's commit; that
+  mismatch is older than part 6 and not changed here.
+- **Real use: the described diff (2026-11-26).** The described diff on V7 case A's pair of the real Buckets screen (a data-only change),
   a scratch run: Claude said the row's text grew from two lines to three with the added words quoted, and that its
   quote, author line and the deferred row below moved down "about one line"; GPT the same in three sentences; nothing
   wrong in either. It found a fault first: with 92 changed regions the one box shown was the whole screen, because the

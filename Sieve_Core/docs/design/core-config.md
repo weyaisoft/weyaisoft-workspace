@@ -335,7 +335,8 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     one), with corrections first (`sieve visual correct-entry <file> <earlier key> <later key | different> --why`,
     `visual/entry-corrections.jsonl`) and labelled cases (`test/fixtures/visual-entry-cases.json`, scored by `sieve
     visual eval`). `sieve visual diff` (and the event log's `region_changed`) names what changed between the two
-    captures: code files (the change record and the commits) and declared data entry by entry (a file that isn't JSON
+    captures: code files (the change record's changes made in the capture's own checkout, and the commits) and declared
+    data entry by entry (a file that isn't JSON
     as a whole); then per region a line `origin:` with its ties (traced: its element or one holding it carries a source
     location into changed code, or a `data-sieve-entry` mark naming a changed entry; inferred: its text matches the
     entry's, a guess) and the highest attribution level the evidence gives: causally demonstrated (a reproduction on
@@ -346,7 +347,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     server on a free port as `visual.reproduce` declares (`serve` with `{port}`, `{data}`, `{project}`; `env`; none by
     default) and captured into a throwaway store; a region's change is demonstrated for an origin when both directions
     give it; what the rebuilt states don't reproduce, and the code held fixed, are said; the run is kept in
-    `visual/attributions.jsonl` and the diff shows it. The described diff (described.ts, instructions
+    `visual/attributions.jsonl` and the diff shows it (also on a region the run didn't reproduce from the declared
+    data). This repo declares it for state sources (`sieve app` with `SIEVE_APP_SERVE` and `SIEVE_STATE` set to the
+    copy); a screen's repo files (rules.json, CLAUDE.md) aren't served from the copy, so they can't be varied here. The described diff (described.ts, instructions
     `visual-describe`): with `visual.described` and `models.images` both on (both off by default; off in this repo), the
     model of `visual.describe_role` (default `default`) gets the changed boxes before and after (the changed regions
     smaller than half the screen, outermost; one box around them when more than eight), cropped from the masked

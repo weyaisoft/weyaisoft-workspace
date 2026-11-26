@@ -25,7 +25,9 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { homeProject } from "../../checkout.js";
 import { readChanges } from "../../parts/changes.js";
+import { samePath } from "./paths.js";
 import { dataPath, type Screen } from "./capture.js";
 import type { Region } from "./regions.js";
 import { visualDir, type Capture } from "./store.js";
@@ -602,9 +604,10 @@ export interface Attribution {
  * captures, none traced), unexplained (nothing recorded changed). Sources not observed in both are named; they can't
  * be credited.
  */
-export function attributeRegion(region: Region, regions: Region[], origins: Origin[], unobserved: Unobserved[], demonstrated: { origin: string; run: string } | null): Attribution {
+export function attributeRegion(region: Region, regions: Region[], origins: Origin[], unobserved: Unobserved[], demonstrated: { origin: string; run: string } | null, notReproduced: string | null = null): Attribution {
   const ties = tiesOf(region, regions, origins);
-  const gaps = unobserved.length ? `; ${unobserved.map((u) => `${u.source} ${u.why}`).join("; ")}: can't be credited` : "";
+  const missed = notReproduced ? `; the reproduction ${notReproduced} didn't reproduce it from the declared data: its cause is something undeclared or held fixed` : "";
+  const gaps = (unobserved.length ? `; ${unobserved.map((u) => `${u.source} ${u.why}`).join("; ")}: can't be credited` : "") + missed;
   if (demonstrated) {
     const rest = origins.length - 1;
     return { level: "causally demonstrated", ties, say: `causally demonstrated: ${demonstrated.origin} (a reproduction, ${demonstrated.run}: applying only it to the earlier state gave this change, reverting only it from the later state took it away)${rest > 0 ? `; ${rest} other co-changed ${rest === 1 ? "origin" : "origins"} not shown to cause it` : ""}${gaps}` };
@@ -621,7 +624,13 @@ export function attributeRegion(region: Region, regions: Region[], origins: Orig
       say: `dependency traced: ${traced.map((t) => `${t.origin.label.replace(/ \((?:changed|appeared|gone)\)$/, "")} (${t.how})`).join("; ")}${others > 0 ? `; co-changed with ${others} other ${others === 1 ? "origin" : "origins"}` : ""}${tieNote}; cause not shown (\`sieve visual attribute\` runs a reproduction)${gaps}`,
     };
   }
-  return { level: "co-changed", ties, say: `co-changed only, with ${origins.length} ${origins.length === 1 ? "origin" : "origins"} (no traced tie)${tieNote}; cause not shown${gaps}` };
+  return { level: "co-changed", ties, say: `co-changed only, with ${origins.length} ${origins.length === 1 ? "origin" : "origins"} (no traced tie)${tieNote}${missed ? "" : "; cause not shown"}${gaps}` };
+}
+
+/** The newest reproduction on record for a pair of captures that didn't reproduce a region's change (its id), or null. */
+export function notReproducedIn(runs: AttributionRun[], from: string, to: string, key: string): string | null {
+  const run = runs.filter((r) => r.from === from && r.to === to).at(-1);
+  return run && run.not_reproduced.some((n) => n.endsWith(` at ${key}`)) ? run.id : null;
 }
 
 /** An absolute path for a project-relative origin file (used by the reproduction). */
@@ -642,7 +651,12 @@ const git = (project: string, args: string[]): string | null => {
  */
 export function codeOrigins(project: string, root: string, from: Capture, to: Capture): Origin[] {
   const files = new Set<string>();
-  for (const c of readChanges(root)) if (c.at > from.at && c.at <= to.at && c.ok !== false) for (const f of c.files ?? []) files.add(f.path.replace(/\\/g, "/"));
+  // Only changes made in the capture's own checkout (a worktree's change records its checkout; the main checkout's
+  // don't). Found on real use, 2026-11-26: a worktree's edits were listed as origins for captures of the main
+  // checkout's app.
+  const main = homeProject(project);
+  const here = (c: { checkout?: string }) => samePath(c.checkout ?? main, to.context.checkout);
+  for (const c of readChanges(root)) if (c.at > from.at && c.at <= to.at && c.ok !== false && here(c)) for (const f of c.files ?? []) files.add(f.path.replace(/\\/g, "/"));
   const [a, b] = [from.context.commit, to.context.commit];
   if (a && b && a !== b) for (const f of (git(project, ["diff", "--name-only", "--relative", a, b]) ?? "").split(/\r?\n/).filter(Boolean)) files.add(f);
   const out: Origin[] = [...files].sort().map((file) => ({ kind: "code" as const, file, label: `${file} (code changed)` }));

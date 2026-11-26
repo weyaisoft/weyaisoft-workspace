@@ -17,6 +17,7 @@ import { findBrowser } from "../src/extensions/visual/browser.js";
 import { readEvents } from "../src/extensions/visual/events.js";
 import {
   attributeRegion,
+  codeOrigins,
   dataDiff,
   entriesOf,
   matchEntries,
@@ -157,6 +158,26 @@ describe("each capture's declared data, kept for entry-level diffs", () => {
   });
 });
 
+describe("code that changed between two captures", () => {
+  it("counts only the changes made in the capture's own checkout (found on real use: a worktree's edits were listed for the main checkout's app)", () => {
+    const project = mkdtempSync(join(tmpdir(), "sieve-code-origins-"));
+    try {
+      execFileSync("git", ["init", "-q"], { cwd: project, windowsHide: true });
+      const root = join(project, ".sieve", "state");
+      mkdirSync(join(root, "s1"), { recursive: true });
+      const at = (s: number) => new Date(Date.UTC(2026, 10, 26, 3, 0, s)).toISOString();
+      const change = (id: string, file: string, checkout?: string) => JSON.stringify({ at: at(5), id, tool: "Edit", ok: true, files: [{ path: file }], ...(checkout ? { checkout } : {}) });
+      writeFileSync(join(root, "s1", "changes.jsonl"), [change("a", "src/main.tsx"), change("b", "src/other.tsx", "D:/elsewhere/wt-1/proj")].join("\n") + "\n");
+      const cap = (id: string, s: number, checkout: string) => ({ id, at: at(s), context: { checkout, commit: null, uncommitted: null } }) as unknown as Parameters<typeof codeOrigins>[2];
+      const here = project.replace(/\\/g, "/");
+      expect(codeOrigins(project, root, cap("c1", 1, here), cap("c2", 9, here)).map((o) => o.file)).toEqual(["src/main.tsx"]);
+      expect(codeOrigins(project, root, cap("c1", 1, "D:/elsewhere/wt-1/proj"), cap("c2", 9, "D:/elsewhere/wt-1/proj")).map((o) => o.file)).toEqual(["src/other.tsx"]);
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  });
+});
+
 const R = (path: string, extra: Partial<Region> = {}): Region => ({ path, tag: path.split("/").pop()!.replace(/\[\d+\]$/, ""), box: [0, 0, 10, 10], styles: {}, ...extra });
 
 describe("ties and attribution levels, kept apart and labelled", () => {
@@ -187,6 +208,14 @@ describe("ties and attribution levels, kept apart and labelled", () => {
     const shown = attributeRegion(regions[0]!, regions, origins, [], { origin: "b/goals.json items[id=g-1] (changed)", run: "att-1" });
     expect(shown.level).toBe("causally demonstrated");
     expect(shown.say).toMatch(/causally demonstrated: b\/goals\.json items\[id=g-1\].*att-1/);
+  });
+
+  it("says when a reproduction on record didn't reproduce the change from the declared data (found on real use: health counts fed by undeclared state)", () => {
+    const regions = [R("html/body/section/button")];
+    const a = attributeRegion(regions[0]!, regions, [entry("items[id=g-1]", { id: "g-1" }, "g-1")], [], null, "att-1");
+    expect(a.level).toBe("co-changed");
+    expect(a.say).toMatch(/the reproduction att-1 didn't reproduce it from the declared data: its cause is something undeclared or held fixed/);
+    expect(a.say).not.toMatch(/cause not shown \(/);
   });
 
   it("calls a change with no co-changed origin unexplained, and names sources not observed, which can't be credited", () => {
