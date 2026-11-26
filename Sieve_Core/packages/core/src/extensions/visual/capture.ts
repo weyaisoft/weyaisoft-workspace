@@ -10,6 +10,7 @@ import { join, relative, resolve } from "node:path";
 import type { Config } from "../../config.js";
 import { redact } from "../../parts/record.js";
 import { findBrowser, openPage, type Page } from "./browser.js";
+import { putData, snapshotData } from "./origins.js";
 import { normPath, sourcePath } from "./paths.js";
 import { REACT_SOURCE_ATTR, regionsOf, SOURCE_ATTR, STYLES, type AxNode, type Region, type Snapshot } from "./regions.js";
 import { putCapture, putImage, SCHEMA, type Capture, type Context } from "./store.js";
@@ -98,19 +99,23 @@ function fingerprint(path: string): string | null {
   }
 }
 
+/**
+ * Where a declared data source is. Sieve's state is the main checkout's, also for a command run in a worktree (found on
+ * the first real capture, 2026-11-26: `.sieve/state/buckets` read from a worktree was "not observed"): a source under
+ * it is read from `root`.
+ */
+export function dataPath(project: string, root: string, source: string): string {
+  const state = /^\.sieve[\\/]state(?:[\\/](.*))?$/.exec(source.replace(/^\.[\\/]/, ""));
+  return state ? resolve(root, state[1] ?? "") : resolve(project, source);
+}
+
 /** The code and data part of the comparison context (§15), read before the page loads. */
 export function codeContext(project: string, root: string, screen: Screen): Pick<Context, "checkout" | "commit" | "uncommitted" | "data" | "state"> {
   const commit = git(project, ["rev-parse", "HEAD"])?.trim() || null;
   const status = git(project, ["status", "--porcelain", "--untracked-files=all"]) ?? "";
   const uncommitted = status.trim() ? sha(`${status}\0${git(project, ["diff", "HEAD", "--binary"]) ?? ""}`).slice(0, 16) : null;
-  // Sieve's state is the main checkout's, also for a command run in a worktree (found on the first real capture,
-  // 2026-11-26: `.sieve/state/buckets` read from a worktree was "not observed"): a source under it is read from `root`.
-  const at = (source: string) => {
-    const state = /^\.sieve[\\/]state(?:[\\/](.*))?$/.exec(source.replace(/^\.[\\/]/, ""));
-    return state ? resolve(root, state[1] ?? "") : resolve(project, source);
-  };
   const data = (screen.data ?? []).map((source) => {
-    const f = fingerprint(at(source));
+    const f = fingerprint(dataPath(project, root, source));
     return f ? { source, seen: "observed" as const, fingerprint: f.slice(0, 16) } : { source, seen: "declared, not observed" as const, why: "not found or not readable" };
   });
   // One spelling of the checkout (found on real use, 2026-11-26: "D:/..." and "D:\..." for the same folder).
@@ -178,6 +183,8 @@ export async function captureScreen(c: Config, project: string, root: string, sc
   const browser = findBrowser(s.browser);
   if (!browser) throw new Error(s.browser ? `the browser set in visual.browser isn't there: ${s.browser}` : "no Chrome, Edge or Chromium found; set visual.browser to one");
   const code = codeContext(project, root, screen);
+  // The declared data's bytes, read with its fingerprint, kept for entry-level diffs and reproductions (§12, origins.ts).
+  const declared = snapshotData(project, root, screen);
   const page = await openPage(browser, s.load_wait_ms);
   try {
     const scale = viewport.scale ?? 1;
@@ -281,6 +288,7 @@ export async function captureScreen(c: Config, project: string, root: string, sc
       },
     };
     putCapture(root, capture, regions);
+    putData(root, capture.id, declared);
     return { capture, regions };
   } finally {
     await page.close();

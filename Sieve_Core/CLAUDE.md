@@ -60,7 +60,9 @@ changes.
    (`visual.auto_capture`, on here), an event log and `sieve visual record`, and `sieve visual clean` under
    `visual.keep_images`; references, approved only by the owner's confirmed read-back naming them, and the latest
    capture compared against them, where a clean diff never counts: `sieve visual reference add`, `references`,
-   `compare`; and a pasted picture matched to its screen and region: `sieve visual look`). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   `compare`; a pasted picture matched to its screen and region: `sieve visual look`; and origins beyond code:
+   declared data diffed entry by entry, each region's ties and attribution level in `sieve visual diff`, the
+   reproduction `sieve visual attribute`, and the described diff behind `visual.described`, off here). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.

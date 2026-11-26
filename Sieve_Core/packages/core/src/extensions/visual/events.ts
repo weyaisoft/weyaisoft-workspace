@@ -24,6 +24,7 @@ import { changedRegions, drawsScreen } from "./checks.js";
 import { latestCaptures } from "./code.js";
 import { compareContexts } from "./compare.js";
 import { keysOf } from "./identity.js";
+import { dataDiff, tiesOf } from "./origins.js";
 import type { Region } from "./regions.js";
 import { describe, idsFor, viewportOf } from "./report.js";
 import { readCaptures, readRegions, visualDir, type Capture } from "./store.js";
@@ -34,7 +35,8 @@ export type EventKind = (typeof EVENT_KINDS)[number];
 
 /** An origin that changed, and how far a region's change is put down to it (§12). */
 export interface Attribution {
-  origin: { kind: "code" | "file" | "data"; file?: string; source?: string };
+  /** For data: the source as a whole, or the data file and the entry's key (origins.ts). */
+  origin: { kind: "code" | "file" | "data"; file?: string; source?: string; key?: string };
   level: "co-changed" | "dependency traced";
 }
 
@@ -160,6 +162,8 @@ export function afterCapture(config: Config, project: string, root: string, capt
     const files = [...changedBetween(project, root, from, capture)].filter(draws);
     const sheets = files.filter((f) => !JS.test(f));
     const data = got.dataChanged.map((d) => d.replace(/^data /, ""));
+    // Entry by entry where both captures kept their declared data (origins.ts, part 6); else the source as a whole.
+    const entries = dataDiff(root, from.id, capture.id).origins;
     const lists = { to: readRegions(root, capture.id) ?? [], from: readRegions(root, from.id) ?? [] };
     for (const ch of got.changes) {
       const list = lists[ch.side];
@@ -167,7 +171,9 @@ export function afterCapture(config: Config, project: string, root: string, capt
       const traced = new Set(chain.map((x) => fileOf(x.source)).filter((f): f is string => !!f));
       const origins: Attribution[] = [
         ...files.map((f): Attribution => ({ origin: { kind: JS.test(f) ? "code" : "file", file: f }, level: traced.has(f) ? "dependency traced" : "co-changed" })),
-        ...data.map((source): Attribution => ({ origin: { kind: "data", source }, level: "co-changed" })),
+        ...(entries.length
+          ? entries.map((o): Attribution => ({ origin: { kind: "data", file: o.file, ...(o.key ? { key: o.key } : {}) }, level: tiesOf(ch.region, list, [o]).some((t) => t.tie === "traced") ? "dependency traced" : "co-changed" }))
+          : data.map((source): Attribution => ({ origin: { kind: "data", source }, level: "co-changed" }))),
       ];
       // Unknown, not unexplained, when no region holding it has a source location.
       const explained = traced.size ? origins.some((o) => o.level === "dependency traced") || sheets.length > 0 || data.length > 0 : null;

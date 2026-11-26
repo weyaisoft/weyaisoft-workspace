@@ -272,7 +272,7 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     named; no diff, the two listed side by side); then per region by id, the structural diff (appeared, gone, moved,
     resized, text, role, name and computed style changed) and the pixel diff (changed pixels and share, shown on the
     innermost region holding them; tolerance 0, from V3's measured noise), kept apart; the described diff (model
-    words) is a seam, not built. PNGs are decoded with node:zlib (8-bit RGB and RGBA, all five filters).
+    words) came sixth (below). PNGs are decoded with node:zlib (8-bit RGB and RGBA, all five filters).
     `sieve visual regions <capture>` lists each region with its id and how it continued.
     Built third, region -> code and the checks that use it (c-38842f78; V2 in visual-atlas.md §9): a capture keeps
     each region's source location, `file:line:col` in the project's terms, from `data-sieve-source` (written by Sieve's
@@ -361,6 +361,39 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     region's approved appearance (none on record until references exist), the decisions governing it, its change
     history with earlier regressions (no explained origin, or differing from its reference), and its origins: traced
     ties, inferred guesses, and each change's attribution level; never "caused", which needs a reproduction.
+    Built sixth, origins beyond code, the reproduction and the described diff (c-38842f78; visual-atlas.md §§3, 12, 9
+    V6-V8). Each capture keeps the bytes of every file its screen declares (`visual.screens[].data`), read with the
+    fingerprint before the page loads, once by SHA-256 (`visual/data/blobs/`), and a record per capture
+    (`visual/data/<capture>.json`, schema `sieve-visual-data/1`). Entries of JSON and JSON-lines files get ids
+    (origins.ts, in the visual module, not SemAtlas): in a list of objects an entry is named by its id field (`id`,
+    `key` or `name`, the first more than half the list has as text; an entry whose id another shares is named by its
+    place), any other by its key path (`visual.clock`, `viewports[1]`); a place in a list is checked against content
+    (followed to a new place when its content is there, the same entry changed when alike enough, else gone and a new
+    one), with corrections first (`sieve visual correct-entry <file> <earlier key> <later key | different> --why`,
+    `visual/entry-corrections.jsonl`) and labelled cases (`test/fixtures/visual-entry-cases.json`, scored by `sieve
+    visual eval`). `sieve visual diff` (and the event log's `region_changed`) names what changed between the two
+    captures: code files (the change record's changes made in the capture's own checkout, and the commits) and declared
+    data entry by entry (a file that isn't JSON
+    as a whole); then per region a line `origin:` with its ties (traced: its element or one holding it carries a source
+    location into changed code, or a `data-sieve-entry` mark naming a changed entry; inferred: its text matches the
+    entry's, a guess) and the highest attribution level the evidence gives: causally demonstrated (a reproduction on
+    record for this pair), dependency traced, co-changed, or unexplained (nothing recorded changed); sources not
+    observed in both captures are named and never credited. `sieve visual attribute <screen> [from] [to]`, on request
+    only, runs the reproduction: from the kept data it rebuilds the earlier and the later state and, for each co-changed
+    origin, the earlier with only it applied and the later with only it reverted, each served by its own throwaway
+    server on a free port as `visual.reproduce` declares (`serve` with `{port}`, `{data}`, `{project}`; `env`; none by
+    default) and captured into a throwaway store; a region's change is demonstrated for an origin when both directions
+    give it; what the rebuilt states don't reproduce, and the code held fixed, are said; the run is kept in
+    `visual/attributions.jsonl` and the diff shows it (also on a region the run didn't reproduce from the declared
+    data). This repo declares it for state sources (`sieve app` with `SIEVE_APP_SERVE` and `SIEVE_STATE` set to the
+    copy); a screen's repo files (rules.json, CLAUDE.md) aren't served from the copy, so they can't be varied here. The described diff (described.ts, instructions
+    `visual-describe`): with `visual.described` and `models.images` both on (both off by default; off in this repo), the
+    model of `visual.describe_role` (default `default`) gets the changed boxes before and after (the changed regions
+    smaller than half the screen, outermost; one box around them when more than eight), cropped from the masked
+    pictures with masked regions blanked again, and the regions' names, never the structural diff's words; its answer is
+    a JSON list of sentences, printed as "judged", never evidence on its own. V6 passed (both models said every planted
+    change and added the four the structure can't see; Claude made 2 wrong claims of 42, GPT none), so a repo may switch
+    it on.
   - **meaning** (owner approved, 2026-11-23, item 4 of the meaning-search plan; SemAtlas's search by meaning, which
     the core no longer has a switch for): in the background at SessionStart and at Stop, the batch model describes
     each unit SemAtlas's map has an id for (`config/instructions/meaning-describe.md`: what it does, inputs, outputs,

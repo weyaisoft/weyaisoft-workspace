@@ -31,7 +31,15 @@ export interface Region {
    */
   source?: string;
   source_by?: "build" | "react";
+  /**
+   * The data entry the running app says the element shows (`data-sieve-entry`: an entry's id field's value, or
+   * `file#key`): a traced tie to that entry (docs/design/visual-atlas.md §12, V8). Regions inside it share it.
+   */
+  entry?: string;
 }
+
+/** The attribute an app writes to say which data entry an element shows (§12, V8). */
+export const ENTRY_ATTR = "data-sieve-entry";
 
 /** The attribute Sieve's build step writes (extensions/visual/source-plugin.cjs), and the one a capture copies React's record into. */
 export const SOURCE_ATTR = "data-sieve-source";
@@ -143,6 +151,7 @@ export function regionsOf(snap: Snapshot, ax: AxNode[], clean: (text: string) =>
       r.source = a[REACT_SOURCE_ATTR];
       r.source_by = "react";
     }
+    if (a[ENTRY_ATTR] && !hidden) r.entry = a[ENTRY_ATTR];
     out.push(r);
   }
   return { regions: out, outside };

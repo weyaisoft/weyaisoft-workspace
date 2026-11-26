@@ -42,12 +42,25 @@
  * - automatic capture at Stop of the screens whose drawing code changed in the turn (auto.ts, `visual.auto_capture`),
  *   reported on the next prompt;
  * - the event log (events.ts) and `sieve visual record <region>`, also the answer `visual.record` (record.ts).
+ *
+ * The sixth part: origins beyond code and the described diff (§§3, 12; V6, V7, V8; origins.ts, attribute.ts,
+ * described.ts).
+ * - each capture keeps its declared data; `sieve visual diff` names what changed between two captures entry by entry,
+ *   and per region its ties (traced, inferred) and attribution level (co-changed, dependency traced, causally
+ *   demonstrated; unexplained when nothing co-changed; unobserved sources never credited);
+ * - `sieve visual attribute <screen> [from] [to]`: the reproduction, on request only;
+ * - `sieve visual correct-entry`: corrections to entry ids;
+ * - the described diff, behind settings models.images and visual.described (both off by default).
  */
+import { homedir } from "node:os";
 import type { Config } from "../../config.js";
 import type { CommandContext, Metric } from "../../extensions.js";
+import { attribute } from "./attribute.js";
 import { autoParts } from "./auto.js";
 import { captureScreen, settings } from "./capture.js";
 import { doneClaims, parts as checkParts } from "./checks.js";
+import { describedDiff } from "./described.js";
+import { addCorrection, loadEntryCases, readCorrections, scoreEntryCases } from "./origins.js";
 import { govern, whereReport } from "./code.js";
 import { loadCases, runEval, sayEval } from "./eval.js";
 import { afterCapture, readEvents } from "./events.js";
@@ -73,13 +86,15 @@ export { sourcePath } from "./paths.js";
 export { regionsOf } from "./regions.js";
 export { assignIds, matchRegions, readIdentity, signatures } from "./identity.js";
 export { compareContexts } from "./compare.js";
-export { pixelDiff, regionPixels, structuralDiff, describeDiff } from "./diff.js";
+export { pixelDiff, regionPixels, structuralDiff } from "./diff.js";
+export { describedDiff } from "./described.js";
+export { attributeRegion, dataDiff, entriesOf, matchEntries, tiesOf } from "./origins.js";
 export { decodePng } from "./png.js";
 export { captureScreen, codeContext } from "./capture.js";
 export { checkCapture, putCapture, putImage, readCaptures, readRegions } from "./store.js";
 
 const USAGE =
-  "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | where <region> | record <region> | govern <decision> <region ...> | clean | eval | reference add <capture|picture|mockup.html> [--regions …] [--note …] | references [screen] | compare <screen> [capture] | look <picture> [--at x,y]";
+  "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | attribute <screen> [from-capture] [to-capture] | regions <capture> | where <region> | record <region> | govern <decision> <region ...> | correct-entry <file> <earlier key> <later key | different> --why <why> | clean | eval | reference add <capture|picture|mockup.html> [--regions …] [--note …] | references [screen] | compare <screen> [capture] | look <picture> [--at x,y]";
 
 async function cli(args: string[], ctx: CommandContext): Promise<number> {
   const [sub, ...rest] = args;
@@ -136,14 +151,23 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
     if (bad.length) ctx.print(`Records that fail their schema (not used): ${bad.join("; ")}`);
     return bad.length ? 1 : 0;
   }
+  if (sub === "attribute") {
+    if (!rest[0]) {
+      ctx.print(USAGE);
+      return 2;
+    }
+    return attribute(ctx.config, ctx.project, ctx.root, rest[0], rest[1], rest[2], ctx.print);
+  }
+  if (sub === "correct-entry") return correctEntry(rest, ctx);
   if (sub === "diff" || sub === "regions") {
     if (!rest[0]) {
       ctx.print(USAGE);
       return 2;
     }
     try {
-      const { lines, code } = sub === "diff" ? diffReport(ctx.root, rest[0], rest[1], rest[2]) : regionsReport(ctx.root, rest[0]);
+      const { lines, code, result }: ReturnType<typeof diffReport> = sub === "diff" ? diffReport(ctx.root, rest[0], rest[1], rest[2], ctx.project) : regionsReport(ctx.root, rest[0]);
       for (const l of lines) ctx.print(l);
+      if (result) for (const l of (await describedDiff(ctx.config, ctx.root, result, { home: homedir(), deadlineMs: 120000 })).lines) ctx.print(l);
       return code;
     } catch (error) {
       ctx.print(`sieve visual ${sub}: ${(error as Error).message}`);
@@ -187,10 +211,29 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
       return 1;
     }
     for (const l of sayEval(runEval(cases))) ctx.print(l);
+    const entryCases = loadEntryCases();
+    if (entryCases.length) {
+      const e = scoreEntryCases(entryCases, readCorrections(ctx.root).corrections);
+      ctx.print(`Entry ids in data files (labelled cases, test/fixtures/visual-entry-cases.json): ${e.right} of ${e.labels} labels met${e.misses.length ? `; missed: ${e.misses.join("; ")}` : ""}.`);
+    }
     return 0;
   }
   ctx.print(USAGE);
   return 2;
+}
+
+/** `sieve visual correct-entry <file> <earlier key> <later key | different> --why <why>`: a correction to entry ids. */
+function correctEntry(args: string[], ctx: CommandContext): number {
+  const at = args.indexOf("--why");
+  const why = at >= 0 ? args.slice(at + 1).join(" ") : "";
+  const [file, from, to] = at >= 0 ? args.slice(0, at) : args;
+  if (!file || !from || !to || !why.trim()) {
+    ctx.print("usage: sieve visual correct-entry <data file> <earlier key> <later key | different> --why <why> (a correction is recorded with who made it, why and when)");
+    return 2;
+  }
+  const c = addCorrection(ctx.root, { file, from, to: to === "different" ? null : to, why, who: process.env.SIEVE_WHO || "owner (sieve visual correct-entry)" });
+  ctx.print(`Recorded: in ${c.file}, ${c.from} ${c.to === null ? "and the entry at its place later are different entries" : `is ${c.to} in the later version`} (${c.why}).`);
+  return 0;
 }
 
 function counts(c: Config, root: string): Metric[] {
