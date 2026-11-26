@@ -5,8 +5,8 @@
     "enabled": true
   },
   "readback": {
-    "enabled": true,
-    "impact": true,
+    "enabled": false,
+    "impact": false,
     "judge": false
   }
 }
