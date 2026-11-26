@@ -1,5 +1,5 @@
 {
-  "what": "Passive Sieve profile: retain durable memory, context restoration, tool/change history, SemAtlas and visual diffing. Core approval/stop/skill/rule/commit gates are not scheduled; existing state and source are preserved. PreToolUse still snapshots changes; the staged-context delivery queue guard in hook.ts remains until tested separately.",
+  "what": "Passive Sieve: memory, compaction recovery, tool/change history, SemAtlas, visual diffing; no per-change read-back/approval, rule/commit/stop gates or policing. Keep repair before change snapshots: it may automatically reject an edit using a value corrupted by compaction, but requires no approval confirmation. The staged delivery queue may also request a tool retry until missing context has been delivered.",
   "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\"",
   "parts": {
     "SessionStart": [
@@ -11,6 +11,7 @@
       "repair"
     ],
     "PreToolUse": [
+      "repair",
       "changes"
     ],
     "PermissionRequest": [],
@@ -46,6 +47,7 @@
   },
   "last": {
     "PreToolUse": [
+      "repair",
       "changes"
     ]
   }
