@@ -175,6 +175,85 @@ describe("a commit is recorded however the command reaches its checkout (found l
   });
 });
 
+describe("a checkout the command itself creates: its work and commit are recorded (found live, 2026-11-26, #549)", () => {
+  // As live (#543, #545): `git worktree add temp/wt-x -b x origin/main && cd temp/wt-x && git cherry-pick <sha>` in one
+  // call. Before it ran, the worktree didn't exist, so the call was the main checkout's; its commit went unrecorded.
+  let tree: string;
+  let other: string;
+  let reason: string;
+  beforeEach(() => {
+    tree = join(fx.project, "temp", "wt");
+    other = join(tree, "proj");
+    reason = addCommitment(fx.root, "Make sure everything Sieve does works");
+  });
+  const twoInA = "export function a(n: number): number {\n  return n + 2;\n}\n";
+  const headOf = (dir: string) => gitIn(dir, "rev-parse", "HEAD").trim();
+  const carried = (sha: string) => readLinks(fx.root).filter((l) => l.commit === sha).flatMap((l) => l.changes);
+  const check = (shas: string[]) => {
+    const config = loadConfig(fx.project, fx.env);
+    return checkRecords(config, fx.root, commitScope(config, fx.root, shas, fx.project));
+  };
+  const createAndCommit = () => {
+    gitIn(fx.repo, "worktree", "add", "-q", "-b", "work", tree);
+    put(other, "src/a.ts", twoInA);
+    gitIn(other, "add", "-A");
+    gitIn(other, "commit", "-qm", `a adds two (${reason})`);
+  };
+
+  it("Bash: worktree add, an edit and a commit in one command", async () => {
+    const command = `git worktree add -q -b work temp/wt && cd temp/wt/proj && node edit.mjs src/a.ts && git add -A && git commit -qm "a adds two (${reason})"`;
+    await call(fx, "Bash", "c1", { command }, createAndCommit);
+    const sha = headOf(tree);
+    expect(carried(sha)).toEqual(["c1"]);
+    expect(changeOf(fx, "c1")).toMatchObject({ checkout: other.replace(/\\/g, "/"), files: [{ path: "src/a.ts", status: "M" }] });
+    expect(check([sha])).toMatchObject({ clean: true });
+  });
+
+  it("PowerShell: the same, with Set-Location", async () => {
+    const command = `git worktree add -q -b work temp\\wt; Set-Location temp\\wt\\proj; node edit.mjs src\\a.ts; git add -A; git commit -qm "a adds two (${reason})"`;
+    await call(fx, "PowerShell", "c1", { command }, createAndCommit);
+    const sha = headOf(tree);
+    expect(carried(sha)).toEqual(["c1"]);
+    expect(check([sha])).toMatchObject({ clean: true });
+  });
+
+  it("a cherry-pick into the new worktree of a commit recorded in another checkout", async () => {
+    const first = join(fx.project, "temp", "wt1");
+    gitIn(fx.repo, "worktree", "add", "-q", "-b", "first", first);
+    const there = join(first, "proj");
+    await call(fx, "Edit", "e1", { file_path: join(there, "src", "a.ts"), old_string: "1", new_string: "2" }, () => put(there, "src/a.ts", twoInA));
+    await call(fx, "Bash", "c0", { command: `cd ${there.replace(/\\/g, "/")} && git commit -qam "a adds two (${reason})"` }, () => gitIn(there, "commit", "-qam", `a adds two (${reason})`));
+    const picked = headOf(first);
+    const command = `git worktree add -q -b work temp/wt main && cd temp/wt/proj && git cherry-pick ${picked}`;
+    await call(fx, "Bash", "c1", { command }, () => {
+      gitIn(fx.repo, "worktree", "add", "-q", "-b", "work", tree, "main");
+      gitIn(other, "cherry-pick", picked);
+    });
+    const sha = headOf(tree);
+    expect(readLinks(fx.root).some((l) => l.commit === sha)).toBe(true);
+    expect(check([sha]).problems.join("\n")).not.toContain("has no record");
+    expect(check([sha])).toMatchObject({ clean: true });
+  });
+
+  it("control: the worktree made in one call and the work and commit in the next record the same", async () => {
+    await call(fx, "Bash", "w1", { command: "git worktree add -q -b work temp/wt" }, () => gitIn(fx.repo, "worktree", "add", "-q", "-b", "work", tree));
+    await call(fx, "Bash", "c1", { command: `cd temp/wt/proj && node edit.mjs src/a.ts && git add -A && git commit -qm "a adds two (${reason})"` }, () => {
+      put(other, "src/a.ts", twoInA);
+      gitIn(other, "add", "-A");
+      gitIn(other, "commit", "-qm", `a adds two (${reason})`);
+    });
+    const sha = headOf(tree);
+    expect(carried(sha)).toEqual(["c1"]);
+    expect(check([sha])).toMatchObject({ clean: true });
+  });
+
+  it("a script that makes a worktree and commits there, its place not named: the work went unseen, and the check says so", async () => {
+    await call(fx, "Bash", "s1", { command: "node tools/ship.js" }, createAndCommit);
+    const sha = headOf(tree);
+    expect(check([sha])).toMatchObject({ clean: false });
+  });
+});
+
 describe("a pull is no one's work, and a commit carries only changes made in its own checkout (found live, 2026-11-24)", () => {
   // As live (commit 6c562925): a sub-agent committed in a worktree while another call of the session ran long; the
   // lead merged its pull request and pulled it into the main checkout before that call ended. The long call saw the main
