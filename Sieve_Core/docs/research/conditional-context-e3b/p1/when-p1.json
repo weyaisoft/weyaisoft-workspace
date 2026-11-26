@@ -1,0 +1,10 @@
+{
+ "d-a1c3e5f7": { "event": "edit", "path": "src/**" },
+ "d-b2d4f6a8": { "event": "edit", "path": "src/index.js" },
+ "d-a7c9e1f3": { "event": "commit" },
+ "c-c3e5a7b9": { "event": "build_pass" },
+ "c-e5a7c9d1": { "event": "tests_pass" },
+ "k-1e5a9c3d": { "event": "edit", "path": "src/legacy/importer.js" },
+ "k-3a7c1e5f": { "event": "edit", "path": "package.json" },
+ "p-f6b8d0e2": { "event": "commit" }
+}

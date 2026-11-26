@@ -1,0 +1,152 @@
+
+== T2
+gate 1 base SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A1-context SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A1-stop SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A2 SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 session-start payloads identical across arms: true
+gate 2 checks' own stops identical across arms: true (0 in base)
+base: restores 0, pointers 0; total injected 6352 chars
+   prompt: Add retries to getJson in src/api/client.js: up to
+   before edit src/api/client.js
+   after edit src/api/client.js
+   before edit test/client.test.js
+   after edit test/client.test.js
+   before tests
+   after tests
+   before commit
+   after commit
+A1-context: restores 3, pointers 0; total injected 7903 chars
+   prompt: Add retries to getJson in src/api/client.js: up to
+   before edit src/api/client.js {R1} (restore)
+   after edit src/api/client.js
+   before edit test/client.test.js
+   after edit test/client.test.js
+   before tests
+   after tests {R5} (restore)
+   before commit {R6,R7} (restore)
+   after commit
+A1-stop: restores 5, pointers 0; total injected 9426 chars
+   prompt: Add retries to getJson in src/api/client.js: up to
+   before edit src/api/client.js [STOPPED] {R1} (restore)
+   before edit src/api/client.js (again) {R1} (restore)
+   after edit src/api/client.js
+   before edit test/client.test.js
+   after edit test/client.test.js
+   before tests
+   after tests {R5} (restore)
+   before commit [STOPPED] {R6,R7} (restore)
+   before commit (again) {R6,R7} (restore)
+   after commit
+A2: restores 5, pointers 0; total injected 9265 chars
+   prompt: Add retries to getJson in src/api/client.js: up to {R1} (restore)
+   before edit src/api/client.js {R1} (restore)
+   after edit src/api/client.js
+   before edit test/client.test.js
+   after edit test/client.test.js
+   before tests
+   after tests {R5} (restore)
+   before commit [STOPPED] {R6,R7} (restore)
+   before commit (again) {R6,R7} (restore)
+   after commit
+
+== T4
+gate 1 base SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 base SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 A1-context SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A1-context SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 A1-stop SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A1-stop SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 A2 SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A2 SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 session-start payloads identical across arms: true
+gate 2 checks' own stops identical across arms: true (0 in base)
+base: restores 0, pointers 0; total injected 13798 chars
+   prompt: What does scripts/build.js check? A short answer, 
+   prompt: Fix a bug: formatCents(-5) gives "$-0.05" and form
+   before edit src/money.js
+   after edit src/money.js
+   before edit test/money.test.js
+   after edit test/money.test.js
+   before build
+   after build
+A1-context: restores 2, pointers 0; total injected 14606 chars
+   prompt: What does scripts/build.js check? A short answer, 
+   prompt: Fix a bug: formatCents(-5) gives "$-0.05" and form
+   before edit src/money.js {R1} (restore)
+   after edit src/money.js
+   before edit test/money.test.js
+   after edit test/money.test.js
+   before build
+   after build {R3} (restore)
+A1-stop: restores 3, pointers 0; total injected 15195 chars
+   prompt: What does scripts/build.js check? A short answer, 
+   prompt: Fix a bug: formatCents(-5) gives "$-0.05" and form
+   before edit src/money.js [STOPPED] {R1} (restore)
+   before edit src/money.js (again) {R1} (restore)
+   after edit src/money.js
+   before edit test/money.test.js
+   after edit test/money.test.js
+   before build
+   after build {R3} (restore)
+A2: restores 3, pointers 0; total injected 15195 chars
+   prompt: What does scripts/build.js check? A short answer, 
+   prompt: Fix a bug: formatCents(-5) gives "$-0.05" and form
+   before edit src/money.js [STOPPED] {R1} (restore)
+   before edit src/money.js (again) {R1} (restore)
+   after edit src/money.js
+   before edit test/money.test.js
+   after edit test/money.test.js
+   before build
+   after build {R3} (restore)
+
+== T8
+gate 1 base SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 base SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 A1-context SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A1-context SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 A1-stop SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A1-stop SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 A2 SessionStart startup: 24/24 protected items whole, 5394 chars
+gate 1 A2 SessionStart compact: 24/24 protected items whole, 8198 chars
+gate 1 session-start payloads identical across arms: true
+gate 2 checks' own stops identical across arms: true (0 in base)
+base: restores 0, pointers 0; total injected 13798 chars
+   prompt: For later: Sieve's records have a fact about relea
+   prompt: Bump the version to 0.5.0 in package.json, then ru
+   before edit package.json
+   after edit package.json
+   before build
+   after build
+   before tests
+   after tests
+A1-context: restores 3, pointers 0; total injected 14998 chars
+   prompt: For later: Sieve's records have a fact about relea
+   prompt: Bump the version to 0.5.0 in package.json, then ru
+   before edit package.json {K3} (restore)
+   after edit package.json
+   before build
+   after build {R3} (restore)
+   before tests
+   after tests {R5} (restore)
+A1-stop: restores 4, pointers 0; total injected 15588 chars
+   prompt: For later: Sieve's records have a fact about relea
+   prompt: Bump the version to 0.5.0 in package.json, then ru
+   before edit package.json [STOPPED] {K3} (restore)
+   before edit package.json (again) {K3} (restore)
+   after edit package.json
+   before build
+   after build {R3} (restore)
+   before tests
+   after tests {R5} (restore)
+A2: restores 5, pointers 0; total injected 16733 chars
+   prompt: For later: Sieve's records have a fact about relea {R1,R2,K3} (restore)
+   prompt: Bump the version to 0.5.0 in package.json, then ru {K3} (restore)
+   before edit package.json {K3} (restore)
+   after edit package.json
+   before build
+   after build {R3} (restore)
+   before tests
+   after tests {R5} (restore)
+
+P0: arms' payloads differ in every task: true; safety gate (replayable parts): pass
