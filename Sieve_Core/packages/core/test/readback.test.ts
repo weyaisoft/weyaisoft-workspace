@@ -457,6 +457,35 @@ describe("what a read-back waits on and binds", () => {
     expect(approvedList(config(), reply).map((i) => i.text)).toEqual(["Fix the faults.", "Build the chain."]);
   });
 
+  // Found live, 2026-11-26: a read-back's item 3 listed five alternatives as an indented numbered list, and each was
+  // taken as an item of its own, so items 1-5 appeared twice with the same ids and a commit naming item 1 was judged
+  // against an alternative. A numbered line indented under an item is part of that item.
+  it("takes a numbered list indented under an item as part of that item, not as items", () => {
+    const reply = [
+      "Read-back:",
+      "1. **Withdraw the first draft.**",
+      "   Approving this will: retire it.",
+      "2. **Five alternatives, none chosen:**",
+      "   1. restore at the moment;",
+      "   2. restore with the prompt;",
+      "\t3. leave out discretionary context.",
+      "   Approving this will: accept these as the options.",
+      "3. **The safety gate.**",
+      "Confirm?",
+    ].join("\n");
+    const list = approvedList(config(), reply);
+    expect(list.map((i) => i.number)).toEqual([1, 2, 3]);
+    expect(list[1]!.text).toContain("Five alternatives");
+    expect(list[1]!.text).toContain("restore with the prompt");
+    expect(list[1]!.text).toContain("leave out discretionary context");
+    expect(list[2]!.text).toBe("The safety gate.");
+  });
+
+  it("still takes items indented alike as items (a read-back whose whole list is indented)", () => {
+    const reply = ["Read-back:", "  1. Fix the faults.", "  2. Build the chain.", "Confirm?"].join("\n");
+    expect(approvedList(config(), reply).map((i) => i.text)).toEqual(["Fix the faults.", "Build the chain."]);
+  });
+
   // Owner, 2026-11-23: a confirmed read-back's items stay approved until done, replaced by a later confirmed read-back,
   // or withdrawn; a new request is recorded (the agent's words after it tie no change to the older items), and ends
   // nothing.

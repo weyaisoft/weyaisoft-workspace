@@ -110,4 +110,30 @@ describe("a read-back buried under later text in the same turn", () => {
     turn(`Ready.\n\n${RB}`, "More text after it.");
     expect(sentBack(await stop("More text after it."))).toBe("");
   });
+
+  // Found live, 2026-11-26: a read-back of three actions, then a send-back asking for a read-back of a document's
+  // content, which the agent wrote as a second read-back, saying the first still waited. The owner's "confirm"
+  // answered both, but their yes is read against the last read-back alone, so the three actions were never approved.
+  // A read-back buried under a later read-back that doesn't carry its items is sent back the same way: one read-back,
+  // last, holding every item still waiting.
+  const ACTIONS = "Read-back:\n1. Widen the scope to facts and problems.\n   Approving this will: widen it.\n2. Build and run the pilot.\n   Approving this will: add code.\n\nConfirm?";
+  const CONTENT = "Read-back (content of findings.md):\n1. Withdraw the first draft.\n   Approving this will: retire it.\n\nThe actions above still wait for your yes too. Confirm?";
+
+  it("an earlier read-back under a later one that doesn't carry its items: sent back once to show one read-back with every item, last", async () => {
+    turn(`Revised.\n\n${ACTIONS}`, CONTENT);
+    const out = sentBack(await stop(CONTENT));
+    expect(out).toMatch(/two read-backs|more than one read-back/i);
+    expect(out).toContain("1. Widen the scope to facts and problems.");
+    expect(out).toContain("2. Build and run the pilot.");
+    expect(sentBack(await stop(CONTENT))).toBe("");
+  });
+
+  it("not when the later read-back carries the earlier one's items, or says it replaces it", async () => {
+    const carried = "Read-back:\n1. Widen the scope to facts and problems.\n2. Build and run the pilot.\n3. Withdraw the first draft.\n\nConfirm?";
+    turn(`Revised.\n\n${ACTIONS}`, carried);
+    expect(sentBack(await stop(carried))).toBe("");
+    const replacing = "Read-back (this replaces the one above):\n1. Build the pilot only.\n\nConfirm?";
+    turn(`Revised.\n\n${ACTIONS}`, replacing);
+    expect(sentBack(await stop(replacing))).toBe("");
+  });
 });
