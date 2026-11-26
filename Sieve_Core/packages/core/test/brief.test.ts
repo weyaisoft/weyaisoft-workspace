@@ -95,17 +95,18 @@ describe("the brief at session start", () => {
   });
 
   // No cap without proof (owner, 2026-11-21). Claude Code's real limit is 10,000 characters per field; past it Claude
-  // Code keeps only a preview, so Sieve saves the whole text to a file and tells the agent to read it. Nothing is cut.
-  it("gives every live item, and when the text is past Claude Code's limit, saves it whole and says to read it", async () => {
+  // Code keeps only a preview. Sieve once saved the whole text to a file and told the agent to read it, which relied on
+  // the agent (c-e2801ffd); now it gives standalone parts through the part hooks (staged.ts, r-81f03c01). Nothing is cut.
+  it("gives every live item, and when the text is past Claude Code's limit, gives it in standalone parts with no file to read", async () => {
     const many = Array.from({ length: 200 }, (_, i) => item(`d-${i}`, `Decision number ${i} ${"x".repeat(80)}`, "current"));
     buckets({ decisions: many });
-    const shown = context(await start());
-    expect(shown.length).toBeLessThanOrEqual(10_000);
-    const path = /saved whole in (\S+?\.md)/.exec(shown)?.[1];
-    expect(path).toBeTruthy();
-    const whole = readFileSync(path!, "utf8");
-    for (const n of [0, 100, 199]) expect(whole).toContain(`Decision number ${n} `);
-    expect(whole).not.toMatch(/and \d+ older/);
+    const input = { hook_event_name: "SessionStart", session_id: "N", cwd: project, source: "startup" };
+    const outs = await Promise.all([handle(input, env), ...Array.from({ length: 7 }, (_, k) => handle(input, env, undefined, { part: k + 2 }))]);
+    const shown = outs.map(context).filter(Boolean);
+    for (const s of shown) expect(s.length).toBeLessThanOrEqual(10_000);
+    expect(shown.join("\n")).not.toMatch(/saved whole|Read that file/);
+    for (const n of [0, 100, 199]) expect(shown.join("\n")).toContain(`Decision number ${n} `);
+    expect(shown.join("\n")).not.toMatch(/and \d+ older/);
   });
 });
 

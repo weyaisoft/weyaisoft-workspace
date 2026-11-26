@@ -11,6 +11,34 @@
             "type": "command",
             "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --background # sieve-core",
             "async": true
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --part 2 # sieve-core"
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --part 3 # sieve-core"
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --part 4 # sieve-core"
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --part 5 # sieve-core"
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --part 6 # sieve-core"
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --part 7 # sieve-core"
+          },
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\" --part 8 # sieve-core"
           }
         ]
       }

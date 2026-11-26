@@ -156,6 +156,8 @@ export interface Config {
     foreground?: Record<string, string[]>;
     /** Core parts that stay after a switched-on extension's parts for the event. */
     last?: Record<string, string[]>;
+    /** Extra hook entries per event that each give one more part of a text past Claude Code's limit (staged.ts). */
+    part_hooks?: Record<string, number>;
     command: string | null;
     /** A time limit a layer sets; Sieve sets none of its own. */
     timeout_seconds?: number;

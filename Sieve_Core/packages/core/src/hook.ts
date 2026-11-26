@@ -39,6 +39,7 @@ import { linkTurnWork } from "./decision-work.js";
 import { refreshRules } from "./rules.js";
 import { lastReply, lastReplyMatching, lastReplyMatchingSince, turnStart } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
+import { firingKey, partText, queued, stage, takeQueued } from "./staged.js";
 
 export type HookInput = { hook_event_name?: string; session_id?: string; transcript_path?: string; cwd?: string } & Record<
   string,
@@ -431,8 +432,9 @@ export async function handle(
   input: HookInput,
   env: NodeJS.ProcessEnv = process.env,
   post?: Post,
-  options: { background?: boolean; foreground?: boolean; deadlineMs?: number } = {},
+  options: { background?: boolean; foreground?: boolean; deadlineMs?: number; part?: number } = {},
 ): Promise<HookOutput> {
+  const startedMs = Date.now();
   const event = String(input.hook_event_name ?? "");
   // SIEVE_PROJECT names the project when the session starts elsewhere (a T3 worktree starts one folder above it).
   const project = env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
@@ -444,6 +446,25 @@ export async function handle(
   }
   const root = stateRoot(project, config.settings.state_dir, env);
   const folder = sessionFolder(root, String(input.session_id ?? ""));
+  const key = firingKey(input);
+  // A part hook (`--part k`, hooks.json part_hooks) only gives part k of what this event's main hook staged (staged.ts).
+  if (options.part) {
+    const text = await partText(folder, event, options.part, key, startedMs, options.deadlineMs ?? deadline(config, event));
+    return text ? { hookSpecificOutput: { hookEventName: event, additionalContext: text } } : {};
+  }
+  const max = config.hooks.claude_code?.output_chars;
+  const main = !options.background && !options.foreground;
+  // While parts of what Sieve must deliver are still queued, a call that would change files waits: it is refused, the
+  // reason carrying the next part (staged.ts). Reads and test runs go through, and carry the parts as context.
+  if (main && max && event === "PreToolUse" && queued(folder)) {
+    const tool = String(input.tool_name ?? "");
+    const args = (input.tool_input ?? {}) as Record<string, unknown>;
+    if (readback.changesFiles(tool, args, config.rules.lists["readback.read_only"], config.rules.lists["readback.read_only_powershell"], true)) {
+      const note = "\n\n[Sieve: this part of what Sieve must deliver hadn't reached you yet. Read it, then make the call again.]";
+      const next = takeQueued(folder, max - note.length, true).join("\n\n");
+      return { hookSpecificOutput: { hookEventName: event, permissionDecision: "deny", permissionDecisionReason: next + note } };
+    }
+  }
   // This copy's records, findable from the project's other copies on this machine (copies.ts).
   try {
     if (!env.SIEVE_STATE) register(homeProject(project), root, env);
@@ -566,7 +587,10 @@ export async function handle(
   // Stop takes no hookSpecificOutput; its (background) systemMessage reaches the agent on the next turn as well. Nor do
   // PreCompact and PostCompact (hooks.md lists no additionalContext for them): what PostCompact announces goes to the
   // owner as a system message, and to the agent with the compaction's correction (repair.ts).
-  if (texts.length && event !== "Stop" && event !== "PreCompact" && event !== "PostCompact") out.hookSpecificOutput = { hookEventName: event, additionalContext: fit(texts.join("\n\n"), "context") };
+  if (event !== "Stop" && event !== "PreCompact" && event !== "PostCompact") {
+    const context = main && max ? delivered(folder, event, texts.join("\n\n"), max, key, config.hooks.part_hooks?.[event] ?? 0) : fit(texts.join("\n\n"), "context");
+    if (context) out.hookSpecificOutput = { hookEventName: event, additionalContext: context };
+  }
   const failed = problems.length ? [`Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`] : [];
   if (said.length || failed.length || reports.length) out.systemMessage = fit([...said, ...reports, ...failed].join("\n"), "message");
   return out;
@@ -592,6 +616,22 @@ function deadline(config: Config, event: string): number {
 function backgroundDeadline(config: Config): number {
   const seconds = config.hooks.timeout_seconds;
   return seconds ? seconds * 1000 - MARGIN_MS : Infinity;
+}
+
+/**
+ * The main hook's context for the agent, within Claude Code's limit (staged.ts): a text past it is given as part 1, the
+ * rest by the event's part hooks or queued; queued parts that fit are added (at an event with no text of its own, at
+ * least one). An event with part hooks always stages, so they never wait for a main hook that has nothing to give.
+ */
+const QUEUE_EVENTS = new Set(["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure"]);
+function delivered(folder: string, event: string, text: string, max: number, key: string, partHooks: number): string {
+  let out = text.length > max || partHooks > 0 ? stage(folder, event, text, max, key, partHooks) : text;
+  if (QUEUE_EVENTS.has(event)) {
+    const room = max - out.length - 2;
+    const more = takeQueued(folder, room, !out);
+    if (more.length) out = [out, ...more].filter(Boolean).join("\n\n");
+  }
+  return out;
 }
 
 /**
@@ -629,7 +669,9 @@ export async function main(): Promise<void> {
     process.stdout.write(JSON.stringify({ systemMessage: `Sieve got input it couldn't read: ${(error as Error).message}` }));
     return;
   }
-  const out = await handle(input, process.env, undefined, { background: process.argv.includes("--background"), foreground: process.argv.includes("--foreground") });
+  const at = process.argv.indexOf("--part");
+  const part = at >= 0 ? Number(process.argv[at + 1]) || undefined : undefined;
+  const out = await handle(input, process.env, undefined, { background: process.argv.includes("--background"), foreground: process.argv.includes("--foreground"), part });
   if (typeof out.plain === "string") process.stdout.write(out.plain);
   else if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
 }
