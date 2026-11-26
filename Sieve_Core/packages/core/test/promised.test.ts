@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle, type HookOutput } from "../src/hook.js";
 import type { Post } from "../src/models.js";
+import { run as cli } from "../../cli/src/sieve.js";
 
 let proj: string;
 let env: NodeJS.ProcessEnv;
@@ -106,5 +107,46 @@ describe("work the agent said it would do in this session, still outstanding", (
   it("not when the reply waits for the owner", async () => {
     commitments([task("c-11111111", "Check the line-history warning")]);
     expect(sentBack(await stop("Which of the two do you want first?"))).toBe("");
+  });
+});
+
+// Found 2026-11-26 (owner: "why isnt the fix known faults rule being enforced?"): the agent ended a turn listing two
+// faults it had filed as "still open" and went idle. Every fault it filed with `sieve commitment add` carried the session
+// "sieve-cli", so this check, which counts only the session's own items, never saw them; and a fault it recorded as a
+// problem (Problems & Corrections) wasn't checked at all. Now the CLI files under the session it runs in
+// (CLAUDE_CODE_SESSION_ID, which Claude Code sets in its shell calls: measured 2026-11-26 in a Bash call), and an open
+// fault the agent found in the session counts like its outstanding work.
+describe("faults the agent found in this session, still open", () => {
+  it("a commitment it filed through the CLI inside the session sends the turn back", async () => {
+    const lines: string[] = [];
+    await cli(["commitment", "add", "Fix the worktree writes by path", "--project", proj], { ...env, CLAUDE_CODE_SESSION_ID: "S" }, (l) => lines.push(l));
+    expect(sentBack(await stop("Both fixes are listed as still open."))).toContain("Fix the worktree writes by path");
+    // Filed outside any session (a person at a terminal), it is no session's work.
+    await cli(["commitment", "add", "Tidy the docs", "--project", proj], env, (l) => lines.push(l));
+    expect(sentBack(await stop("Nothing else."))).not.toContain("Tidy the docs");
+  });
+
+  it("an open fault the agent recorded as a problem sends the turn back, once; not the owner's, a fixed one, another session's, or one from before the check ran", async () => {
+    mkdirSync(join(proj, ".sieve", "state", "buckets"), { recursive: true });
+    // The check first ran here at 09:00; a fault recorded before it is the backlog, not a send-back.
+    mkdirSync(join(proj, ".sieve", "state", "S"), { recursive: true });
+    writeFileSync(join(proj, ".sieve", "state", "S", "promised.json"), JSON.stringify({ sent: [], faults_since: "2026-11-26T09:00:00.000Z" }));
+    const problem = (id: string, text: string, extra: object = {}) => ({ id, text, status: "open", author: "agent", source: { session: "S", role: "agent", at: "2026-11-26T09:37:12.587Z" }, history: [], ...extra });
+    writeFileSync(
+      join(proj, ".sieve", "state", "buckets", "problems_corrections.json"),
+      JSON.stringify({
+        items: [
+          problem("p-11111111", "The commit check judged an item by its own words only"),
+          problem("p-22222222", "Repeated confirmations ruin the flow", { author: "owner", source: { session: "S", role: "owner", at: "t" } }),
+          problem("p-33333333", "Fixed already", { status: "fixed" }),
+          problem("p-44444444", "Another session's", { source: { session: "OTHER", role: "agent", at: "t" } }),
+          problem("p-55555555", "Recorded before the check ran", { source: { session: "S", role: "agent", at: "2026-11-25T10:00:00.000Z" } }),
+        ],
+      }),
+    );
+    const first = sentBack(await stop("Done for now."));
+    expect(first).toContain("The commit check judged an item by its own words only [p-11111111]");
+    expect(first).not.toMatch(/p-22222222|p-33333333|p-44444444|p-55555555/);
+    expect(sentBack(await stop("Done for now, really."))).toBe("");
   });
 });

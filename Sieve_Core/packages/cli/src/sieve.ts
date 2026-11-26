@@ -866,7 +866,9 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 0;
     }
     if (words[1] !== "add" || !text) return (print(USAGE), 2);
-    const id = addCommitment(stateRoot(project, config.settings.state_dir, env), text);
+    // Filed under the Claude Code session it runs in (CLAUDE_CODE_SESSION_ID, set in its shell calls: measured
+    // 2026-11-26), so that session's end-of-turn check counts it as its own work; "sieve-cli" from a terminal.
+    const id = addCommitment(stateRoot(project, config.settings.state_dir, env), text, undefined, env.CLAUDE_CODE_SESSION_ID || "sieve-cli");
     print(`sieve commitment: filed ${id} as an open commitment (Commitments & Tasks): ${text}`);
     return 0;
   }

@@ -198,7 +198,7 @@
     },
     {
       "id": "no_stop_on_promise",
-      "what": "A turn doesn't end on a promise: at Stop (the foreground hook, which can send the turn back), a final reply that says what the agent will do next by itself (\"I'll check it next.\"), read by the judge (judge-next.md; the patterns only when no model may be called), is sent back to do it; so is a turn ending while work the agent said it would do in this session is still outstanding in Commitments & Tasks. Never while the reply waits for the owner (a question or a read-back for them), nor while an answer waits for its read-back and the hold keeps the work back (#556). Once per promise and once per item: the agent then does the work, or says why it can't be done now, and that goes through.",
+      "what": "A turn doesn't end on a promise: at Stop (the foreground hook, which can send the turn back), a final reply that says what the agent will do next by itself (\"I'll check it next.\"), read by the judge (judge-next.md; the patterns only when no model may be called), is sent back to do it; so is a turn ending while work the agent said it would do in this session is still outstanding in Commitments & Tasks (with what it filed through `sieve commitment add`, which takes the session from CLAUDE_CODE_SESSION_ID), or while a fault it found in this session and recorded as a problem is still open (since the check first ran, faults_since; 2026-11-26: the agent listed two filed faults as \"still open\" and ended the turn). Never while the reply waits for the owner (a question or a read-back for them), nor while an answer waits for its read-back and the hold keeps the work back (#556). Once per promise and once per item: the agent then does the work, or says why it can't be done now, and that goes through.",
       "source": "owner, 2026-11-24 (\"the stop hook is supposed to stop you exiting when you have already said what is next\"; the agent had ended a turn on \"I'll check it next.\" and gone idle, the outstanding-work check running only after the turn had ended)",
       "moments": [
         "on_stop"
@@ -206,7 +206,8 @@
       "needs_user_rule": false,
       "patterns": [
         "promised.next"
-      ]
+      ],
+      "enforces": "rules.enforces_no_stop_on_promise"
     },
     {
       "id": "readback_same_reply",
@@ -2016,6 +2017,22 @@
       "must_not_match": [
         "Tests run fail-fast; test first for every fix.",
         "Run the full suite and report"
+      ]
+    },
+    "rules.enforces_no_stop_on_promise": {
+      "what": "A rule file's line that no_stop_on_promise enforces: fixing faults found without asking, and not ending a turn on a promise or with the agent's own work outstanding (2026-11-26: the fix-faults rule was listed as enforced by nothing it does).",
+      "regex": "\\bno_stop_on_promise\\b|\\bfix\\s+(?:any|every|known)\\s+faults?(?:\\s+found)?\\b|\\bturn\\s+(?:that\\s+)?ends\\s+on\\s+a\\s+promise\\b",
+      "flags": "i",
+      "must_match": [
+        "**Fix any fault found without asking first** (the standing job, above).",
+        "The standing job is to make sure everything Sieve does works, here and on agents, and to fix any fault found without asking first.",
+        "Fix known faults without asking; report after.",
+        "a turn that ends on a promise is sent back"
+      ],
+      "must_not_match": [
+        "A failure isn't finished until its cause is shown.",
+        "Fix the mechanism, not the test.",
+        "Ask the owner before fixing anything."
       ]
     }
   },

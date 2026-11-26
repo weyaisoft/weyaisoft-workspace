@@ -111,6 +111,9 @@ new design, tested here, and its record says where it came from. Faults it found
   approval"). Read back first only when the order is unclear, or it deletes something, publishes, rewrites history or
   overrules an earlier decision: then list what you take the owner to have approved, what it will do and what it
   replaces, as a finished read-back in that same reply, and wait for their yes.
+- **Fix any fault found without asking first** (the standing job, above). Sieve enforces this at the end of a turn
+  (`no_stop_on_promise`): a fault the agent filed in the session (`sieve commitment add`) or recorded as a problem, still
+  open, sends the turn back to fix it or say why it can't be done now.
 - **Done means checked on real use** (owner, 2026-11-23). Passing tests don't make work done: check it on this repo's
   real records (`sieve check --records`, and `--pr <number>` before a merge) and say what it shows. Sieve enforces
   this (`done_means_checked`, `merge_when_clean`, `reason_per_commit`).
