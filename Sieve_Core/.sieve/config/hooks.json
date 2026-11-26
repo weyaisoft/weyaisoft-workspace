@@ -1,4 +1,52 @@
 {
-  "what": "This repository's layer: the hook command finds Sieve_Core/ whether a session starts in it or one folder above it (T3 worktrees), and names it as the project (SIEVE_PROJECT), so this layer and the state in Sieve_Core/.sieve/ are used either way. It runs the core's launcher, which runs the last sealed, complete build, never a build in progress (packages/core/launch.js).",
-  "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\""
+  "what": "Passive Sieve profile: retain durable memory, context restoration, tool/change history, SemAtlas and visual diffing. Core approval/stop/skill/rule/commit gates are not scheduled; existing state and source are preserved. PreToolUse still snapshots changes; the staged-context delivery queue guard in hook.ts remains until tested separately.",
+  "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/launch.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/launch.js\"",
+  "parts": {
+    "SessionStart": [
+      "brief",
+      "repair"
+    ],
+    "UserPromptSubmit": [
+      "brief",
+      "repair"
+    ],
+    "PreToolUse": [
+      "changes"
+    ],
+    "PermissionRequest": [],
+    "PostToolUse": [
+      "record",
+      "changes"
+    ],
+    "PostToolUseFailure": [
+      "record",
+      "changes"
+    ],
+    "Stop": [
+      "reading"
+    ],
+    "SubagentStop": [],
+    "PreCompact": [
+      "repair"
+    ],
+    "PostCompact": [
+      "repair"
+    ],
+    "SessionEnd": [
+      "finish_turn"
+    ]
+  },
+  "background": {
+    "SessionStart": [
+      "atlas"
+    ]
+  },
+  "foreground": {
+    "Stop": []
+  },
+  "last": {
+    "PreToolUse": [
+      "changes"
+    ]
+  }
 }
