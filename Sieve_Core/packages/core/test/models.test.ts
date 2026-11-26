@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
-import { callRole, type Post } from "../src/models.js";
+import { callRole, modelsRecord, type Post } from "../src/models.js";
+import { checkConfig } from "../src/check.js";
 import { judge, judgeInput, parseDecision } from "../src/judge.js";
 
 const KEY = "not-a-real-key-42";
@@ -153,6 +154,103 @@ describe("calling a role's model", () => {
     await callRole(loadConfig(project, env), "judge", options(proxy({ a: 0, b: "ok" }, clock), { deadlineMs: 9000, now: () => clock.t }));
     expect(sent.map((s) => s.timeoutMs)).toEqual([9000, 6000]);
     for (const s of sent) expect(s.body).not.toHaveProperty("max_tokens");
+  });
+});
+
+// Pictures in a model call: core change 1 of the visual design (docs/design/visual-atlas.md §1, c-38842f78). Checked
+// before building: the cliproxy took a text part and an image_url part with a PNG data URL, and two models answered.
+// No picture goes to a model unless the repo switches it on (§16): settings models.images, off in the core.
+describe("pictures in a model call", () => {
+  const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const red = Buffer.concat([SIGNATURE, Buffer.from("a red square")]);
+  const blue = Buffer.concat([SIGNATURE, Buffer.from("a blue square, larger")]);
+  const allow = (images: unknown = true) => {
+    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ models: { images } }));
+  };
+
+  it("leaves a call without pictures byte-for-byte as it was", async () => {
+    systems({ judge: { model: "a", effort: "low", fallbacks: [{ model: "b", effort: null }] } });
+    allow();
+    await callRole(loadConfig(project, env), "judge", options(proxy({ a: 503, b: "ok" })));
+    await callRole(loadConfig(project, env), "judge", options(proxy({ a: "ok" }), { images: [] }));
+    expect(sent.map((s) => JSON.stringify(s.body))).toEqual([
+      '{"model":"a","messages":[{"role":"system","content":"s"},{"role":"user","content":"u"}],"reasoning_effort":"low"}',
+      '{"model":"b","messages":[{"role":"system","content":"s"},{"role":"user","content":"u"}]}',
+      '{"model":"a","messages":[{"role":"system","content":"s"},{"role":"user","content":"u"}],"reasoning_effort":"low"}',
+    ]);
+  });
+
+  it("sends the text, then each picture as a PNG data URL, naming the pictures in order in the text", async () => {
+    systems({ judge: { model: "a", effort: null } });
+    allow();
+    const images = [
+      { label: "the header, before", png: red },
+      { label: "the header, after", png: blue.toString("base64") },
+    ];
+    const result = await callRole(loadConfig(project, env), "judge", options(proxy({ a: "Red, then blue" }), { images }));
+    expect(result.text).toBe("Red, then blue");
+    expect(sent[0]!.body.messages).toEqual([
+      { role: "system", content: "s" },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "u\n\nPictures, in order:\n1. the header, before\n2. the header, after" },
+          { type: "image_url", image_url: { url: `data:image/png;base64,${red.toString("base64")}` } },
+          { type: "image_url", image_url: { url: `data:image/png;base64,${blue.toString("base64")}` } },
+        ],
+      },
+    ]);
+    expect(result.images).toEqual({ count: 2, bytes: red.length + blue.length });
+  });
+
+  it("refuses pictures, with a clear error and no call, unless the repo switches them on", async () => {
+    systems({ judge: { model: "a", effort: null } });
+    const images = [{ label: "x", png: red }];
+    await expect(callRole(loadConfig(project, env), "judge", options(proxy({ a: "ok" }), { images }))).rejects.toThrow(/settings models\.images is off/);
+    allow(false);
+    await expect(callRole(loadConfig(project, env), "judge", options(proxy({ a: "ok" }), { images }))).rejects.toThrow(/settings models\.images is off/);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("refuses a picture that isn't a PNG, or has no bytes, before any call", async () => {
+    systems({ judge: { model: "a", effort: null } });
+    allow();
+    const config = loadConfig(project, env);
+    for (const png of [Buffer.from("GIF89a....."), Buffer.from("plain text").toString("base64"), "", Buffer.alloc(0)]) {
+      await expect(callRole(config, "judge", options(proxy({ a: "ok" }), { images: [{ label: "the shot", png }] })), String(png)).rejects.toThrow(/"the shot" is not a PNG/);
+    }
+    expect(sent).toHaveLength(0);
+  });
+
+  it("falls back like any other call when a model fails a call with pictures, announced as usual", async () => {
+    systems({ judge: { model: "a", effort: null, fallbacks: [{ model: "b", effort: null }] } });
+    allow();
+    const result = await callRole(loadConfig(project, env), "judge", options(proxy({ a: 400, b: "Red" }), { images: [{ label: "x", png: red }] }));
+    expect(result).toMatchObject({ text: "Red", used: { model: "b" }, images: { count: 1, bytes: red.length } });
+    expect(result.announcements).toEqual(["Sieve (judge): a failed (the cliproxy said 400: upstream said no); switching to b."]);
+    expect(sent.map((s) => s.body.messages)).toEqual([sent[0]!.body.messages, sent[0]!.body.messages]);
+  });
+
+  it("the models record notes how many pictures and their total bytes, never the bytes", async () => {
+    systems({ judge: { model: "a", effort: null } });
+    allow();
+    const withImages = await callRole(loadConfig(project, env), "judge", options(proxy({ a: "Red" }), { images: [{ label: "x", png: red }] }));
+    const line = JSON.stringify(modelsRecord(withImages));
+    expect(modelsRecord(withImages).images).toEqual({ count: 1, bytes: red.length });
+    expect(line).not.toContain(red.toString("base64"));
+    expect(line).not.toContain("a red square");
+    const textOnly = await callRole(loadConfig(project, env), "judge", options(proxy({ a: "ok" })));
+    expect(Object.keys(modelsRecord(textOnly))).toEqual(["role", "outcome", "used", "attempts", "announcements"]);
+  });
+
+  it("is off in the core, says why, and sieve check refuses anything but true or false", () => {
+    systems({ judge: { model: "a", effort: null } });
+    const config = loadConfig(project, env);
+    expect(config.settings.models?.images).toBe(false);
+    expect(config.settings.models?.what).toMatch(/§16/);
+    expect(checkConfig(project, env).problems.join("\n")).not.toMatch(/models\.images/);
+    allow("yes");
+    expect(checkConfig(project, env).problems.join("\n")).toMatch(/settings\.models\.images \(repo\): must be true or false, not "yes"/);
   });
 });
 

@@ -292,6 +292,11 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   if (tiebreak !== undefined && typeof tiebreak !== "boolean") {
     problems.push(`settings.reading.tiebreak (${config.origin["settings.reading.tiebreak"] ?? "core"}): must be true or false, not ${JSON.stringify(tiebreak)}`);
   }
+  // Pictures in model calls (models.ts): on or off.
+  const images = config.settings.models?.images;
+  if (images !== undefined && typeof images !== "boolean") {
+    problems.push(`settings.models.images (${config.origin["settings.models.images"] ?? "core"}): must be true or false, not ${JSON.stringify(images)}`);
+  }
   const sources = Object.keys(config.buckets.sources ?? {});
   for (const [key, bucket] of Object.entries(config.buckets.buckets ?? {})) {
     const where = `bucket ${key} (${label(config, `buckets.buckets.${key}`)})`;
