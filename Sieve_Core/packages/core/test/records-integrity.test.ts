@@ -148,6 +148,27 @@ describe("a commit is recorded however the command reaches its checkout (found l
     expect(report.problems.join("\n")).toContain("carries work no recorded change holds");
   });
 
+  // Found live 2026-11-26 (#562, c-49fdc9b2): a script run from the main checkout wrote into a worktree by naming its
+  // path; the call was recorded against the main checkout, so the worktree's commit carried work no record held. The
+  // checkout now comes from the paths the command names when they lie in another checkout of the project.
+  it("a script run from the main checkout that writes into a worktree by naming its path: recorded there, and the commit is clean", async () => {
+    const reason = addCommitment(fx.root, "Write the faults list");
+    for (const [tool, path] of [
+      ["Bash", `${other.replace(/\\/g, "/")}/docs/faults.md`],
+      ["PowerShell", join(other, "docs", "more.md")],
+    ] as const) {
+      await call(fx, tool, `g-${tool}`, { command: `node gen.mjs "${path}"` }, () => put(other, path.endsWith("more.md") ? "docs/more.md" : "docs/faults.md", "faults\n"));
+      expect(changeOf(fx, `g-${tool}`)).toMatchObject({ checkout: other.replace(/\\/g, "/") });
+    }
+    await call(fx, "Bash", "c1", { command: `cd ${other.replace(/\\/g, "/")} && git add docs && git commit -qm "faults (${reason})"` }, () => {
+      gitIn(other, "add", "docs");
+      gitIn(other, "commit", "-qm", `faults (${reason})`);
+    });
+    const sha = gitIn(tree, "rev-parse", "HEAD").trim();
+    const config = loadConfig(fx.project, fx.env);
+    expect(checkRecords(config, fx.root, commitScope(config, fx.root, [sha], fx.project))).toMatchObject({ clean: true });
+  });
+
   it("PowerShell: Set-Location to a variable", async () => {
     await editThere("e1");
     await call(fx, "PowerShell", "c1", { command: `$w = "${other}"; Set-Location $w; git commit -am "a adds two"` }, commitThere);

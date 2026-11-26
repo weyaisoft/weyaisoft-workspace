@@ -586,7 +586,10 @@ base layer for SemAtlas: each recorded change gives the file and lines, and SemA
   elsewhere, also when another checkout made them meanwhile; with no reflog kept, those committed during the call with
   one parent), and without git commit in the command's words only those that carry the session's changes. A commit
   carries only changes made in its own checkout, and its untied changes take the reasons its command, the agent's
-  words before it, or its own message name.
+  words before it, or its own message name. A shell call that names a path in another checkout of the project
+  (`node gen.mjs D:/.../temp/wt-x/docs/a.md` run from the main checkout) is that checkout's call, so what it writes
+  there is recorded there (c-49fdc9b2; a path given only through a variable is still unseen, and the commit check says
+  so).
 - *A pull is no one's work.* A shell call's change that is wholly its checkout's HEAD moving, with no work committed
   there (a pull, a fast-forward, or a plain merge of commits made elsewhere such as `git merge origin/main` in a pull
   request's worktree; also a long call during which one was pulled; and a switch to another branch or a reset, whether
