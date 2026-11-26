@@ -21,7 +21,12 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    `judge.md`.) **Since 2026-11-22 (owner: "why cant the readback be part of the initial response"), the read-back
    comes first:** at the start of every session Sieve tells the agent to write any proposal or request for approval
    as a finished read-back in that same reply (`instructions/readback-upfront.md`), including the doing itself, so
-   the owner's plain yes confirms it in one round. An answer that changes, adds to or only partly approves it is still
+   the owner's plain yes confirms it in one round. Since 2026-11-26 (#553) that isn't left to the agent remembering:
+   at Stop (the foreground hook), a reply that waits for the owner with no read-back goes to the judge
+   (`instructions/judge-upfront.md`, rule `readback_same_reply`); when it asks the owner to approve what still needs a
+   read-back under their rule (deleting, publishing, rewriting history, overruling a decision, a choice left open), the
+   turn is sent back once to write it. A plain offer a yes would order clearly needs none. Live, `claude-sonnet-5-5`
+   low, three runs on `tools/upfront-cases.json`: 36/36 tuned, 24/24 held out. An answer that changes, adds to or only partly approves it is still
    read back after it, as above. When the owner only asks about it first ("wwud", "why item 2?") and the agent's
    answer doesn't repeat it, the judge is shown that read-back too (still unconfirmed, the owner's messages since it
    judged only questions, asides, or about something else), so a yes to it as it stands confirms it (found live,

@@ -32,7 +32,9 @@ changes.
    configures Sieve on 127.0.0.1. Also built and switched on here: the model judge for the read-back (patterns as
    the last fallback); the ten buckets filled by the reading pass at Stop, and the brief from them at SessionStart and
    before each owner message; compaction repair; the on-stop check (a turn that ends on a promise, "I'll do X next", or with the agent's own
-   work outstanding is sent back to do it: `no_stop_on_promise`); rule checks before tools (and on replies, and at the
+   work outstanding is sent back to do it: `no_stop_on_promise`; one asking the owner to approve a delete, publish,
+   history rewrite, overruled decision or open choice with no read-back in it is sent back to write it:
+   `readback_same_reply`); rule checks before tools (and on replies, and at the
    permission dialog), with each CLAUDE.md rule's kind, when it applies and what enforces it (`sieve rules`; the rules
    nothing enforces are listed by `sieve check`); decisions and open "before X" commitments checked before tools, by
    the model judge (a call that puts back a replaced decision is stopped until the owner's yes; the owner's own later

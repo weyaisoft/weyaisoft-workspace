@@ -181,6 +181,10 @@ describe("rule checks are configured in rules.json", () => {
       "merge_when_clean",
       "done_means_checked",
       "no_stop_on_promise",
+      // content_readback and no_false_attribution (#535, #536) came in without this list; readback_same_reply is #553.
+      "readback_same_reply",
+      "content_readback",
+      "no_false_attribution",
       "scoped_tests",
       "known_faults",
       "skill_for_pptx",
