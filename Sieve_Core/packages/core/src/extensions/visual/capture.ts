@@ -10,7 +10,8 @@ import { join, relative, resolve } from "node:path";
 import type { Config } from "../../config.js";
 import { redact } from "../../parts/record.js";
 import { findBrowser, openPage, type Page } from "./browser.js";
-import { regionsOf, STYLES, type AxNode, type Region, type Snapshot } from "./regions.js";
+import { normPath, sourcePath } from "./paths.js";
+import { REACT_SOURCE_ATTR, regionsOf, SOURCE_ATTR, STYLES, type AxNode, type Region, type Snapshot } from "./regions.js";
 import { putCapture, putImage, SCHEMA, type Capture, type Context } from "./store.js";
 
 export type Step = { click: string } | { type: { selector: string; text: string } } | { wait_for: string } | { wait_ms: number } | { goto: string };
@@ -28,6 +29,11 @@ export interface Screen {
   user?: string;
   /** The screen shows real user or customer data: captured only on request, never automatically (§16). */
   real_data?: boolean;
+  /**
+   * Files (globs, relative to the project) whose code draws this screen, besides those its captures' source locations
+   * name (V2): a change to one needs a capture before a visual done-claim (§7).
+   */
+  code?: string[];
 }
 
 export interface Settings {
@@ -42,6 +48,8 @@ export interface Settings {
   clock: string;
   /** Animations paused and transitions off before the shot (true), or left running (false). */
   hold_still: boolean;
+  /** Files (globs) whose code draws every declared screen (a shared stylesheet, the app's shell), besides each screen's own `code`. */
+  code: string[];
 }
 
 export function settings(c: Config): Settings {
@@ -56,6 +64,7 @@ export function settings(c: Config): Settings {
     auto_capture: own.auto_capture ?? false,
     clock: own.clock ?? "",
     hold_still: own.hold_still ?? true,
+    code: own.code ?? [],
   };
 }
 
@@ -104,7 +113,8 @@ export function codeContext(project: string, root: string, screen: Screen): Pick
     const f = fingerprint(at(source));
     return f ? { source, seen: "observed" as const, fingerprint: f.slice(0, 16) } : { source, seen: "declared, not observed" as const, why: "not found or not readable" };
   });
-  return { checkout: project, commit, uncommitted, data, state: { steps: sha(JSON.stringify(screen.steps ?? [])).slice(0, 16), user: screen.user ?? null } };
+  // One spelling of the checkout (found on real use, 2026-11-26: "D:/..." and "D:\..." for the same folder).
+  return { checkout: normPath(resolve(project)), commit, uncommitted, data, state: { steps: sha(JSON.stringify(screen.steps ?? [])).slice(0, 16), user: screen.user ?? null } };
 }
 
 async function load(page: Page, url: string, wait: number): Promise<void> {
@@ -196,17 +206,44 @@ export async function captureScreen(c: Config, project: string, root: string, sc
           if (!found.length) unmatched.push(sel);
           for (const e of found) { e.setAttribute("data-sieve-masked", "1"); applied++; }
         }
+        // React 18's development build records where each element was written (its fiber's _debugSource; React 19
+        // dropped it): copied onto the element for the snapshot, unless Sieve's build step already wrote one (V2).
+        let react = 0;
+        for (const e of document.querySelectorAll("*")) {
+          if (e.hasAttribute(${JSON.stringify(SOURCE_ATTR)})) continue;
+          const k = Object.keys(e).find((x) => x.startsWith("__reactFiber$"));
+          const src = k ? e[k]?._debugSource : null;
+          if (!src || !src.fileName) continue;
+          e.setAttribute(${JSON.stringify(REACT_SOURCE_ATTR)}, src.fileName + ":" + src.lineNumber + (src.columnNumber ? ":" + src.columnNumber : ""));
+          react++;
+        }
         await document.fonts.ready;
         const fonts = [...document.fonts].map((f) => [f.family, f.weight, f.style, f.status].join(" ")).sort();
         const scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        return { applied, unmatched, fonts, scheme };
+        return { applied, unmatched, fonts, scheme, react };
       })()`,
-    )) as { applied: number; unmatched: string[]; fonts: string[]; scheme: string };
+    )) as { applied: number; unmatched: string[]; fonts: string[]; scheme: string; react: number };
     await new Promise((r) => setTimeout(r, s.settle_ms));
     const shot = (await page.send("Page.captureScreenshot", { format: "png" })) as { data: string };
     const snap = (await page.send("DOMSnapshot.captureSnapshot", { computedStyles: [...STYLES], includeDOMRects: true })) as unknown as Snapshot;
     const ax = ((await page.send("Accessibility.getFullAXTree")) as { nodes?: AxNode[] }).nodes ?? [];
     const { regions, outside } = regionsOf(snap, ax, (t) => redact(c, t), viewport);
+    // Source locations in the project's terms (the file on disk, or a path from the repository's top); one outside the
+    // project is dropped, never kept as a path of the machine.
+    const top = git(project, ["rev-parse", "--show-toplevel"])?.trim() || null;
+    const sources = { build: 0, react: 0, outside: 0 };
+    for (const r of regions) {
+      if (!r.source) continue;
+      const s = sourcePath(project, top, r.source);
+      if (!s) {
+        sources.outside++;
+        delete r.source;
+        delete r.source_by;
+        continue;
+      }
+      r.source = `${s.file}:${s.line}${s.col !== undefined ? `:${s.col}` : ""}`;
+      sources[r.source_by ?? "build"]++;
+    }
     const bytes = Buffer.from(shot.data, "base64");
     const image = putImage(root, bytes);
     const capture: Capture = {
@@ -220,6 +257,7 @@ export async function captureScreen(c: Config, project: string, root: string, sc
       regions: regions.length,
       regions_outside: outside,
       masks: { applied: marked.applied, unmatched: marked.unmatched },
+      sources,
       context: {
         ...code,
         viewport: { width: viewport.width, height: viewport.height, scale },

@@ -15,13 +15,31 @@
  *   structural and pixel kept apart (diff.ts); the described diff is a seam until model calls carry images;
  * - `sieve visual regions <capture>`: each region with its id and how it continued.
  * A screen marked `real_data` is captured only when named; automatic capture stays off until V10 passes.
+ *
+ * The third part: region -> code and the checks that use it (§§1, 4, 7, 9 V2; code.ts, checks.ts).
+ * - each region's source location (Sieve's build step, extensions/visual/source-plugin.cjs, or React 18's development
+ *   build), read at the capture's own commit: `sieve visual where <region>` prints the code units and what governs them;
+ * - `sieve visual govern <decision> <region ...>`: a look-and-feel decision linked to regions and, through the core's
+ *   linkNamed, to the code drawing them;
+ * - before an edit, the declared regions the touched code draws and the decisions on them (visual.before_edit);
+ * - the core's done question: a visual or done claim with no capture after the last change to a screen's code, or whose
+ *   capture shows an unexplained change, sends the turn back (answers "done.claims"; the claim kind `visual` and the
+ *   kind of evidence `visual.capture` in extension.json);
+ * - after a capture, changed regions a decision governs judged by the core's judgeEvent, reported on the next prompt
+ *   (visual.report).
  */
 import type { Config } from "../../config.js";
 import type { CommandContext, Metric } from "../../extensions.js";
 import { captureScreen, settings } from "./capture.js";
+import { doneClaims } from "./checks.js";
+import { govern, whereReport } from "./code.js";
 import { loadCases, runEval, sayEval } from "./eval.js";
-import { diffReport, regionsReport } from "./report.js";
+import { diffReport, idsFor, regionsReport, viewportOf } from "./report.js";
 import { imagePath, readCaptures } from "./store.js";
+
+export { parts } from "./checks.js";
+export { codeLinks, findRegion, guessSources, latestCaptures } from "./code.js";
+export { sourcePath } from "./paths.js";
 
 export { regionsOf } from "./regions.js";
 export { assignIds, matchRegions, readIdentity, signatures } from "./identity.js";
@@ -31,7 +49,8 @@ export { decodePng } from "./png.js";
 export { captureScreen, codeContext } from "./capture.js";
 export { checkCapture, putCapture, putImage, readCaptures, readRegions } from "./store.js";
 
-const USAGE = "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | eval";
+const USAGE =
+  "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | where <region> | govern <decision> <region ...> | eval";
 
 async function cli(args: string[], ctx: CommandContext): Promise<number> {
   const [sub, ...rest] = args;
@@ -54,12 +73,16 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
         try {
           const started = Date.now();
           const { capture } = await captureScreen(ctx.config, ctx.project, ctx.root, screen, vp);
+          // Lasting region ids given now, so a hook later only reads them.
+          idsFor(ctx.root, capture.screen, viewportOf(capture), readCaptures(ctx.root).captures);
+          const src = capture.sources;
           const gaps = capture.context.data.filter((d) => d.seen !== "observed").map((d) => d.source);
           ctx.print(
             `${capture.id} ${screen.name} ${vp.width}x${vp.height}: ${capture.regions} regions in the shot (${capture.regions_outside} outside it), ${capture.image_bytes} bytes, ${Date.now() - started} ms` +
               (capture.masks.applied ? `; ${capture.masks.applied} masked` : "") +
               (capture.masks.unmatched.length ? `; masks that matched nothing: ${capture.masks.unmatched.join(", ")}` : "") +
               (gaps.length ? `; data not observed: ${gaps.join(", ")}` : "") +
+              (src ? `; source locations: ${src.build + src.react} of ${capture.regions} regions${src.react ? ` (${src.react} from React's development build)` : ""}` : "") +
               `\n  ${imagePath(ctx.root, capture.image!)}`,
           );
         } catch (error) {
@@ -93,6 +116,20 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
       return 1;
     }
   }
+  if (sub === "where" || sub === "govern") {
+    if (!rest[0] || (sub === "govern" && !rest[1])) {
+      ctx.print(USAGE);
+      return 2;
+    }
+    try {
+      const { lines, code } = sub === "where" ? whereReport(ctx.config, ctx.project, ctx.root, rest[0]) : govern(ctx.config, ctx.project, ctx.root, rest[0], rest.slice(1));
+      for (const l of lines) ctx.print(l);
+      return code;
+    } catch (error) {
+      ctx.print(`sieve visual ${sub}: ${(error as Error).message}`);
+      return 1;
+    }
+  }
   if (sub === "eval") {
     const cases = loadCases();
     if (!cases.length) {
@@ -116,4 +153,5 @@ function counts(_c: Config, root: string): Metric[] {
 }
 
 export const commands: Record<string, (args: string[], ctx: CommandContext) => Promise<number>> = { "visual.cli": cli };
+export const answers: Record<string, (c: Config, root: string, input: unknown) => unknown> = { "done.claims": doneClaims };
 export const metrics: Record<string, (c: Config, root: string) => Metric[]> = { "visual.counts": counts };

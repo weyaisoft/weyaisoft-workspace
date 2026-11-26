@@ -1,10 +1,28 @@
 {
   "name": "visual",
-  "what": "What agents can see changed in anything a user sees (docs/design/visual-atlas.md): declared screens captured in a hidden headless Chrome or Edge over its DevTools protocol, with the page's structure as regions, declared masks blanked before the shot, and the comparison context recorded; images kept by hash, apart from each capture's record; lasting region ids across captures, and diffs of two comparable captures, structural and pixel kept apart. `sieve visual capture`, `captures`, `diff`, `regions`, `eval`.",
+  "what": "What agents can see changed in anything a user sees (docs/design/visual-atlas.md): declared screens captured in a hidden headless Chrome or Edge over its DevTools protocol, with the page's structure as regions, declared masks blanked before the shot, and the comparison context recorded; images kept by hash, apart from each capture's record; lasting region ids across captures, and diffs of two comparable captures, structural and pixel kept apart; each region tied to the code that draws it (its source location, read at the capture's commit), the regions an edit's code draws shown before the edit, look-and-feel decisions linked to regions, a visual done-claim sent back without a capture after the last change, and governed regions a capture shows changed judged and reported. `sieve visual capture`, `captures`, `diff`, `regions`, `where`, `govern`, `eval`.",
   "main": "../../dist/extensions/visual/index.js",
   "source": "../../src/extensions/visual/index.ts",
   "metrics": "visual.counts",
   "commands": {
     "visual": "visual.cli"
+  },
+  "parts": {
+    "PreToolUse": ["visual.before_edit"],
+    "UserPromptSubmit": ["visual.report"]
+  },
+  "answers": ["done.claims"],
+  "claims": {
+    "visual": {
+      "what": "the agent says, in its own voice and now, that a screen, page or part of one looks right, as intended or as it should, or that the visual (UI, layout, styling) work is done",
+      "pattern": "visual.claim",
+      "evidence": ["visual.capture"]
+    }
+  },
+  "evidence": {
+    "visual.capture": {
+      "what": "a capture of declared screens (`sieve visual capture`), with their regions and comparison context",
+      "pattern": "visual.capture_command"
+    }
   }
 }

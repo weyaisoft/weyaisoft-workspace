@@ -22,7 +22,20 @@ export interface Region {
   styles: Record<string, string>;
   /** Inside a region the repository declared to mask: its text and name are never kept. */
   masked?: true;
+  /** Its class names, whitespace collapsed. */
+  cls?: string;
+  /**
+   * Where the code that draws it is (V2, docs/design/visual-atlas.md §§1, 9): "file:line:col" as the page carried it,
+   * put in the project's terms by the capture. `source_by`: "build" when Sieve's build step wrote it onto the element
+   * (data-sieve-source), "react" when React's development build recorded it (_debugSource, copied by the capture).
+   */
+  source?: string;
+  source_by?: "build" | "react";
 }
+
+/** The attribute Sieve's build step writes (extensions/visual/source-plugin.cjs), and the one a capture copies React's record into. */
+export const SOURCE_ATTR = "data-sieve-source";
+export const REACT_SOURCE_ATTR = "data-sieve-src-react";
 
 export interface Snapshot {
   strings: string[];
@@ -121,6 +134,15 @@ export function regionsOf(snap: Snapshot, ax: AxNode[], clean: (text: string) =>
     if (a.id) r.elid = a.id;
     if (own) r.text = hidden ? "<masked>" : clean(own);
     if (hidden) r.masked = true;
+    const cls = (a.class ?? "").replace(/\s+/g, " ").trim();
+    if (cls) r.cls = cls;
+    if (a[SOURCE_ATTR]) {
+      r.source = a[SOURCE_ATTR];
+      r.source_by = "build";
+    } else if (a[REACT_SOURCE_ATTR]) {
+      r.source = a[REACT_SOURCE_ATTR];
+      r.source_by = "react";
+    }
     out.push(r);
   }
   return { regions: out, outside };
