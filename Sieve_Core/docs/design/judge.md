@@ -31,6 +31,14 @@ does none of these (**other**). The read-back acts on that the same way it acts 
   `orders` and `not_orders` in `readback-cases.json`. Live, `claude-sonnet-5-5` low, three runs: 154 of 156, every
   order and non-order right; the one case it split on, "start it, but on port 8000 and add a password", stays a
   read-back case (2 of 6 runs read it as an order).
+- **Scored on the owner's real messages (#559, 2026-11-26):** `packages/core/test/owner-messages.json` holds every
+  owner message of sessions 5b522841 and c81deee5 (256), each with the end of the reply before it, secrets redacted,
+  and the outcome it should have under the owner's rule, labelled by a reader independent of these instructions.
+  `tools/score-owner-messages.mjs` counts two errors apart: an extra round (a read-back asked where none should be)
+  and a missed read-back. The replay has no session state (what was confirmed earlier), so cases that rely on it
+  count against the judge. Baseline after #560, `claude-sonnet-5-5` low, one run: 25 extra rounds, 6 missed, 225
+  right. Every change to the judge, the hold or a gate is scored on it. `sieve check` also shows, for the latest
+  session, after how many owner messages a read-back was asked for and how many clear orders went straight through.
 - **A go-ahead on confirmed work (2026-11-22):** the judge's input also says whether the owner confirmed a read-back
   earlier in the session. When it did, and the agent's last reply says the work is already confirmed and only waits
   for the word to start, the owner's go-ahead (plain or impatient, changing nothing) is `confirm`, and Sieve tells
