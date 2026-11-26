@@ -17,6 +17,8 @@ import { load, save } from "./state.js";
 const FILE = "given-lines.json";
 const isItem = (line: string) => line.startsWith("- ");
 const isHeading = (line: string) => !isItem(line) && /:\s*$/.test(line);
+const RECORD_ID = /\[([gqdckp]-[0-9a-f]{8})\]/g;
+const idsKey = (agent: string) => `ids:${agent}`;
 const hash = (line: string) => createHash("sha1").update(line.trim()).digest("hex").slice(0, 16);
 
 /** The text without the record lines already given to this agent since the last compaction; records the rest as given. */
@@ -26,6 +28,7 @@ export function dropRepeats(folder: string, agent: string, text: string): string
   const state = load<Record<string, string[]>>(file, {});
   const seen = new Set(state[agent] ?? []);
   const added: string[] = [];
+  const ids = new Set(state[idsKey(agent)] ?? []);
   const out: string[] = [];
   for (const block of text.split(/\n{2,}/)) {
     const lines = block.split("\n");
@@ -35,6 +38,7 @@ export function dropRepeats(folder: string, agent: string, text: string): string
       if (seen.has(h)) return false;
       seen.add(h);
       added.push(h);
+      for (const m of line.matchAll(RECORD_ID)) ids.add(m[1]!);
       return true;
     });
     const hadItems = lines.some(isItem);
@@ -53,15 +57,21 @@ export function dropRepeats(folder: string, agent: string, text: string): string
     });
     out.push(lines.filter((_, i) => keep[i]).join("\n"));
   }
-  if (added.length) save(file, { ...state, [agent]: [...(state[agent] ?? []), ...added] });
+  if (added.length) save(file, { ...state, [agent]: [...(state[agent] ?? []), ...added], [idsKey(agent)]: [...ids] });
   return out.join("\n\n");
+}
+
+/** The record ids ("[d-1a2b3c4d]") in the lines given to this agent since the last compaction (subscriptions.ts, G6). */
+export function givenIds(folder: string, agent: string): Set<string> {
+  return new Set(load<Record<string, string[]>>(join(folder, FILE), {})[idsKey(agent)] ?? []);
 }
 
 /** After a compaction or /clear the conversation no longer holds what was given: this agent's record starts afresh. */
 export function resetRepeats(folder: string, agent: string): void {
   const file = join(folder, FILE);
   const state = load<Record<string, string[]>>(file, {});
-  if (!(agent in state)) return;
+  if (!(agent in state) && !(idsKey(agent) in state)) return;
   delete state[agent];
+  delete state[idsKey(agent)];
   save(file, state);
 }

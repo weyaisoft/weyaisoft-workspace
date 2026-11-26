@@ -231,7 +231,8 @@ describe("each change tied to the approved item it is for", () => {
     expect(two?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "description", items: [{ id: itemId("C", "2026-11-21T10:00:00.000Z", 2), number: 2, text: "The setting: yes." }] });
     expect(both?.for?.items.map((i) => i.number)).toEqual([1, 2]);
     expect(none?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "unnamed", items: [] });
-    expect(open?.for).toMatchObject({ how: "unnamed", items: [], note: "names item 3, which no open read-back approves" });
+    // Item 3 is still open in the latest read-back that lists it, so it names nothing (080fb8fa, c-c349f028).
+    expect(open?.for).toMatchObject({ how: "unnamed", items: [], note: "item 3 of the latest read-back that lists it (confirmed 2026-11-21T10:00:00.000Z) is still open there, not approved, so it names nothing approved" });
   });
 
   it("takes the item from the agent's words before the call when the tool has no description", async () => {
