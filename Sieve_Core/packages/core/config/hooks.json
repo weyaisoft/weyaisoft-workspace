@@ -63,7 +63,8 @@
       "brief",
       "repair",
       "readback",
-      "skill_suggest"
+      "skill_suggest",
+      "subscriptions"
     ],
     "PreToolUse": [
       "readback",

@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import {
   addCommitment,
   allSubscriptions,
+  subscriptionsExperiment,
   subscriptionsOn,
   readbackStats,
   settleChecked,
@@ -822,7 +823,8 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       print(`sieve: ${(error as Error).message}`);
       return 1;
     }
-    const list = allSubscriptions(stateRoot(project, config.settings.state_dir, env));
+    // Under the E3b experiment (settings subscriptions.experiment.facts_problems), facts and problems are listed too.
+    const list = allSubscriptions(stateRoot(project, config.settings.state_dir, env), subscriptionsExperiment(config));
     print(`sieve subscriptions: ${subscriptionsOn(config) ? "on" : "off (settings subscriptions.enabled)"}; ${list.length} record${list.length === 1 ? "" : "s"} name${list.length === 1 ? "s" : ""} a condition.`);
     for (const s of list) print(`${s.id}: ${s.item} when ${s.when}${s.path ? ` ${s.path}` : ""} (fired ${s.fired?.length ?? 0}, not given for want of room ${s.missed?.length ?? 0})`);
     return 0;
