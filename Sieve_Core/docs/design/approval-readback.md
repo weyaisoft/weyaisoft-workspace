@@ -33,6 +33,15 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    2026-11-25). Putting off or parking all or part of a read-back, approving nothing else, is set aside: no read-back,
    nothing held, nothing approved; and a complaint about being asked again that changes nothing ("this has to stop, we
    can't keep going like this") confirms, while one about what was proposed is an answer (owner, 2026-11-26, r-43b46971).
+   **Since 2026-11-26 (owner, r-92ba77ca, #551), a clear order is acted on straight away.** The judge's `order`: the
+   owner orders work that changes files, commits, merges or builds, and what to do is clear and complete from their
+   words and the agent's last reply (a plain instruction, a yes to a specific offer or question, a yes to every one of
+   several options, clear conditions, a clear change to a read-back). Nothing is held, no read-back is asked for, and
+   Sieve files the order as the owner's open commitment (`c-` id, with the end of the reply it answers) for the work's
+   commits to name. An order that deletes something unnamed, publishes, rewrites history or overrules a decision, or
+   leaves a choice in doubt, is still an answer and read back. A read-back already waiting stays held. Only the judge
+   gives `order`; the patterns, the last fallback, still read every answer back. Found by the confirmations audit: 34
+   of 68 read-backs asked for followed a reply with no read-back, the owner's own orders.
 2. **A partial answer stays partial.** "No, I meant only questions 3 and 2" approves those two. The rest stay open
    and still need a decision.
 3. **Each confirmed question is linked directly to its decision,** with who decided and the owner's exact words.
