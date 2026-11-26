@@ -1226,6 +1226,21 @@
         "docs-current"
       ]
     },
+    "records.decision_ref": {
+      "what": "A decision named by its id (the Decisions bucket's d- ids), in the words an extension's link gives as its reason (linkNamed: a look-and-feel decision on the code that draws a region). Never a commit's reason.",
+      "regex": "\\bd-[0-9a-f]{8}\\b",
+      "flags": "i",
+      "must_match": [
+        "This region follows d-0a1b2c3d.",
+        "Per the owner's decision D-1111AAAA (see the capture)"
+      ],
+      "must_not_match": [
+        "abd-43017ec2x",
+        "d-123",
+        "build-current",
+        "c-0a1b2c3d"
+      ]
+    },
     "records.pr_merge": {
       "what": "A shell command that merges a pull request with GitHub's CLI.",
       "regex": "\\bgh\\s+pr\\s+merge\\b",
@@ -2106,7 +2121,8 @@
         "merge-base",
         "rev-list",
         "for-each-ref",
-        "ls-remote"
+        "ls-remote",
+        "fetch"
       ],
       "find_forbidden": [
         "-delete",
@@ -2146,6 +2162,8 @@
         "while read line; do echo \"$line\"; done < list.txt",
         "cd \"D:/Projects/x\" && ls -la .env 2>&1 | cut -c1-60; git check-ignore -v .env; grep -c \"^NPM_TOKEN=\" .env 2>/dev/null",
         "git merge-base HEAD origin/main && git rev-list --count HEAD",
+        "git fetch -q origin",
+        "git fetch origin main && git log --oneline -1 origin/main",
         "ls -la .sieve/state; f=$(ls -t .sieve/state/*.md | head -1); echo; wc -l $f; tail -1 $f | cut -c1-300",
         "echo \"$(git rev-parse --short HEAD)\"",
         "cat `ls *.json | head -1`",
@@ -2165,6 +2183,7 @@
         "echo x > app/cache.py",
         "sed -i 's/a/b/' f.py",
         "git commit -m x",
+        "git fetch -q origin && git merge origin/main",
         "rm -rf dist",
         "npm install",
         "find . -name '*.tmp' -delete",

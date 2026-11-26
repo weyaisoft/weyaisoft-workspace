@@ -35,7 +35,8 @@ changes.
    work outstanding is sent back to do it: `no_stop_on_promise`); rule checks before tools (and on replies, and at the
    permission dialog), with each CLAUDE.md rule's kind, when it applies and what enforces it (`sieve rules`; the rules
    nothing enforces are listed by `sieve check`); decisions and open "before X" commitments checked before tools, by
-   the model judge (a call that puts back a replaced decision is stopped until the owner's yes); skills (import, the
+   the model judge (a call that puts back a replaced decision is stopped until the owner's yes; the owner's own later
+   messages that order what a decision ruled out overrule it, and it is marked superseded); skills (import, the
    owner's choice per repo, suggestions, measuring: `sieve skills`), and skill checks for any skill in any repo, the
    first being the documents check (`docs_current` with the `keep-docs-current` skill Sieve ships, a warning at
    commit, pull request and publish, and at the end of a turn); the change record (`sieve changes`, `sieve
@@ -51,7 +52,8 @@ changes.
    command, and again if that call fails), and `meaning`
    (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer); and
    `visual` (`docs/design/visual-atlas.md`, being built in parts; so far `sieve visual capture` and `captures`:
-   declared screens of this repo's app captured in a hidden headless browser, regions, masks, comparison context). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   declared screens of this repo's app captured in a hidden headless browser, regions, masks, comparison context; and
+   pictures in model calls, behind settings `models.images`, off unless a repo switches it on). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.

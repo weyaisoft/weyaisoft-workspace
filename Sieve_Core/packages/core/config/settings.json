@@ -32,6 +32,10 @@
     "impact": true,
     "judge": true
   },
+  "models": {
+    "what": "Model calls (models.ts, callRole). images: whether a call may send pictures to a model (as PNG image_url parts after the text, through the local cliproxy like every call). Off in the core, because no picture goes to a model unless the repo switches it on, and then only masked captures cropped to the regions in question (docs/design/visual-atlas.md §16): a picture can hold credentials or personal data that masks by declaration miss. Off, a call with pictures is refused with an error and nothing is sent. The visual extension switches it on per repo. The models record (models.jsonl) notes how many pictures a call sent and their total bytes, never the bytes.",
+    "images": false
+  },
   "skills": {
     "enabled": true,
     "mode": "all_except",

@@ -26,14 +26,15 @@ import { appendFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, posix, relative, resolve, win32 } from "node:path";
 import { claimsOf, patternNote, readClaims, type ClaimKind } from "../../claims.js";
 import { pattern, type Config } from "../../config.js";
-import type { Metric } from "../../extensions.js";
+import { extensionClaimKinds, extensionEvidenceKinds, type Metric } from "../../extensions.js";
 import type { HookContext, HookInput, Part } from "../../hook.js";
 import { loadBucket, type BucketItem } from "../../reading.js";
 import { maskQuoted } from "../../parts/rulecheck.js";
 import { load, save, sessionFolder } from "../../state.js";
 import { taskNotices, turnEntries, type TaskNotice, type TurnEntry } from "../../transcript.js";
 
-export type Kind = "test" | "lint" | "build" | "check";
+/** The evidence extension's own run kinds, or a kind of evidence another switched-on extension adds (`<name>.<word>`). */
+export type Kind = "test" | "lint" | "build" | "check" | (string & {});
 export interface Run {
   at: string;
   type: "run";
@@ -97,6 +98,11 @@ const KIND_PATTERNS: [Kind, string][] = [
   ["build", "evidence.build_command"],
   ["check", "evidence.check_command"],
 ];
+/**
+ * The run kinds and their command patterns: the extension's own, then the kinds of evidence the switched-on extensions
+ * add (their extension.json `evidence`: visual-atlas.md §1, core change 3), each recognised by its own pattern.
+ */
+const kindPatterns = (c: Config): [Kind, string][] => [...KIND_PATTERNS, ...Object.entries(extensionEvidenceKinds(c)).map(([kind, spec]) => [kind, spec.pattern] as [Kind, string])];
 
 interface Settings {
   claims: boolean;
@@ -131,7 +137,7 @@ function segments(command: string): { text: string; raw: string; op: string }[] 
 
 /** Which part of a command runs the given kind, or -1: the first part whose runner it is that isn't asking for help. */
 function runnerIndex(c: Config, parts: { text: string }[], kind: Kind): number {
-  const re = pattern(c, KIND_PATTERNS.find(([k]) => k === kind)![1]);
+  const re = pattern(c, kindPatterns(c).find(([k]) => k === kind)![1]);
   const help = pattern(c, "evidence.not_a_run");
   return parts.findIndex((p) => re.test(p.text) && !help.test(p.text));
 }
@@ -142,7 +148,7 @@ function runnerIndex(c: Config, parts: { text: string }[], kind: Kind): number {
  */
 export function kindOf(c: Config, raw: string): Kind | null {
   const parts = segments(raw);
-  for (const [kind] of KIND_PATTERNS) if (runnerIndex(c, parts, kind) >= 0) return kind;
+  for (const [kind] of kindPatterns(c)) if (runnerIndex(c, parts, kind) >= 0) return kind;
   return null;
 }
 
@@ -471,6 +477,7 @@ async function onClaims(c: Config, folder: string, input: HookInput, ctx: HookCo
   const readings = await readClaims(c, folder, mine.map((p) => p.text), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls, now);
   const where = placed(all, entries);
   const isCode = codeChange(c);
+  const added = extensionClaimKinds(c);
   const found: string[] = [];
   const claim = (s: string, reason: string) => found.push(`your reply says "${s}", but ${reason}`);
   mine.forEach((piece, k) => {
@@ -484,7 +491,12 @@ async function onClaims(c: Config, folder: string, input: HookInput, ctx: HookCo
     const runs = all
       .filter((e): e is Run => e.type === "run" && before(e))
       .map((r) => (r.task && (!r.done || r.done > written) ? { ...r, outcome: "running" as const } : r));
-    const changes = all.filter((e): e is Changed => isCode(e) && before(e));    for (const cl of claimsOf([readings[k]!])) checkClaim(cl.sentence, cl.kinds, relevant(runs, changes, ctx.project), changes, turn, claim);
+    const changes = all.filter((e): e is Changed => isCode(e) && before(e));
+    for (const cl of claimsOf([readings[k]!])) {
+      const bearing = relevant(runs, changes, ctx.project);
+      checkClaim(cl.sentence, cl.kinds, bearing, changes, turn, claim);
+      checkAdded(cl.sentence, cl.kinds, added, bearing, changes, claim);
+    }
   });
   append(folder, { at: now, type: "judged", flagged: found.length });
   if (!found.length) return "";
@@ -536,6 +548,25 @@ function checkClaim(s: string, kinds: ClaimKind[], runs: Run[], changes: Changed
       const bad = [...after].reverse().find((x) => x.outcome === "failed")!;
       claim(s, `a ${bad.kind} run after the last change failed${what(bad)}`);
     }
+  }
+}
+
+/**
+ * A claim of a kind another extension adds, against the kinds of evidence its extension.json says back it: the latest
+ * such run before the claim must have passed, after the last change. A kind that names no evidence isn't checked here.
+ */
+function checkAdded(s: string, kinds: ClaimKind[], added: ReturnType<typeof extensionClaimKinds>, runs: Run[], changes: Changed[], claim: (s: string, reason: string) => void): void {
+  const lastChange = changes.reduce((m, e) => (e.at > m ? e.at : m), "");
+  for (const kind of kinds) {
+    const backing = added[kind]?.evidence;
+    if (!backing?.length) continue;
+    const r = latest(runs, backing);
+    const named = backing.join(" or ");
+    if (!r) claim(s, `no ${named} of yours is recorded before it`);
+    else if (r.outcome === "failed") claim(s, `the last ${r.kind} failed${what(r)}`);
+    else if (r.outcome === "unknown" || r.outcome === "not_run") claim(s, `the last ${r.kind}'s result couldn't be read (${r.command})`);
+    else if (r.outcome === "running") claim(s, `the last ${r.kind} was still running in the background (${r.command})`);
+    else if (lastChange > r.at) claim(s, `the code changed after the last ${r.kind}`);
   }
 }
 

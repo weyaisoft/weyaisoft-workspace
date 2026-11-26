@@ -53,6 +53,7 @@ export {
   damagedRecords,
   findChanges,
   itemLabel,
+  linkNamed,
   pullChanges,
   mergedChanges,
   readChanges,
@@ -93,6 +94,7 @@ export {
   type Where,
 } from "./atlas/index.js";
 export { itemId } from "./parts/readback.js";
+export { judgeEvent, type EventJudgement, type EventVerdict, type StandingEvent } from "./parts/standing.js";
 export { READ_BUCKETS } from "./reading.js";
 export { languageOf, unitsOf, type Unit } from "./atlas/index.js";
 export { findRepo } from "./repo.js";

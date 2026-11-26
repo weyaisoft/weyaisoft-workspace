@@ -17,7 +17,7 @@ import { register } from "./copies.js";
 import { startedDirectly } from "./entry.js";
 import { askExtensions, eventParts, extensionPart, type RunningAgent } from "./extensions.js";
 import { judge, type Offered } from "./judge.js";
-import type { Post, RoleResult } from "./models.js";
+import { modelsRecord, type Post, type RoleResult } from "./models.js";
 import * as atlas from "./parts/atlas.js";
 import * as changes from "./parts/changes.js";
 import * as readback from "./parts/readback.js";
@@ -170,7 +170,11 @@ const PARTS: Record<string, Part> = {
     onTool: async (c, folder, input, ctx) => {
       const tool = String(input.tool_name ?? "");
       const args = (input.tool_input ?? {}) as Record<string, unknown>;
-      return readback.onTool(c, folder, tool, args, ctx.project, agentOf(input)) ??(await standing.onTool(c, ctx.root, folder, tool, args, new Date().toISOString(), models(ctx), ctx.calls, agentOf(input)));
+      // The transcript: the owner's own messages since a decision are the owner's newer word on it, as the judge reads them.
+      return (
+        readback.onTool(c, folder, tool, args, ctx.project, agentOf(input)) ??
+        (await standing.onTool(c, ctx.root, folder, tool, args, new Date().toISOString(), models(ctx), ctx.calls, agentOf(input), String(input.transcript_path ?? "") || undefined))
+      );
     },
   },
   // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about. At PermissionRequest
@@ -392,8 +396,8 @@ function announce(root: string, folder: string, event: string, calls: RoleResult
   try {
     mkdirSync(root, { recursive: true });
     const session = folder.split(/[\\/]/).pop();
-    for (const { role, outcome, used, attempts, announcements } of calls) {
-      const line = { at: new Date().toISOString(), event, session, role, outcome, used, attempts, announcements };
+    for (const call of calls) {
+      const line = { at: new Date().toISOString(), event, session, ...modelsRecord(call) };
       appendFileSync(join(root, "models.jsonl"), `${JSON.stringify(line)}\n`);
     }
   } catch {

@@ -54,11 +54,19 @@ Web UIs first; renders from tools such as Blender are in scope with the same mod
 **In short.** Most of it fits Sieve's existing extension machinery and SemAtlas's standard. Five things need changes
 to the core, each small and each its own read-back when the time comes:
 
-1. image parts in model calls (`models.ts`);
-2. decisions as link targets for visual links;
-3. a visual claim kind and captures as evidence (`claims.ts`, the evidence extension's run kinds);
-4. a core question at the done check that an extension can answer to stop a claim;
-5. a judge entry point for an event that isn't a tool call (a capture showing a governed region changed).
+1. image parts in model calls (`models.ts`). **Built** (2026-11-26, c-38842f78): `callRole` takes PNG pictures,
+   behind settings `models.images`, which is off unless a repo switches it on (§16). See `core-config.md`, under
+   `systems.json`, "Pictures in a call";
+2. decisions as link targets for visual links (**built** 2026-11-26: `linkNamed`, `records.decision_ref`;
+   `docs/design/core-config.md`, SemAtlas);
+3. a visual claim kind and captures as evidence (`claims.ts`, the evidence extension's run kinds) (**built**
+   2026-11-26 as the mechanism: an extension's `extension.json` `claims` and `evidence`; the `visual` extension
+   declaring its own kinds is its part of the build; `docs/design/core-config.md`, "Claim kinds and kinds of evidence
+   an extension adds");
+4. a core question at the done check that an extension can answer to stop a claim (**built** 2026-11-26: the core
+   question `done.claims`; `docs/design/core-config.md`, "An extension");
+5. a judge entry point for an event that isn't a tool call (a capture showing a governed region changed) (**built**
+   2026-11-26: `judgeEvent`; `docs/design/core-config.md`, "Decisions and commitments before a tool").
 
 And one new thing: an image store with a schema, since Sieve keeps no binary content anywhere today.
 

@@ -29,7 +29,7 @@ One folder, `packages/core/config/`, shipped with the package:
 
 | File | What it holds |
 |---|---|
-| `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills, how many times the reading pass reads each piece (`reading.runs`, 2) and whether one more reading settles what they disagree on (`reading.tiebreak`, true; `buckets.md`) (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
+| `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills, how many times the reading pass reads each piece (`reading.runs`, 2) and whether one more reading settles what they disagree on (`reading.tiebreak`, true; `buckets.md`), whether a model call may send pictures (`models.images`, false; below, under `systems.json`) (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
 | `buckets.json` | the ten buckets: name, what each holds, its reader's instructions file, what the brief shows from it, which hook moments use it |
 | `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what a check does (stop or warn), on/off, and its test examples |
 | `hooks.json` | the four moments: which Claude Code events and which parts run, in what order; Claude Code's own time limits, with where each is documented (the core asks only for SessionEnd's 60 s; a layer may set `timeout_seconds`). What the end-of-turn parts say when they run inside SessionEnd (a headless `claude -p` run), whose output Claude Code discards, is kept in the state folder's `undelivered.json` and shown to the owner (a system message), and passed to the agent to repeat, at the next message or session start; only then is it taken off |
@@ -89,13 +89,32 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   reads, and the prose a command carries (a commit message, a heredoc), touch nothing. The judge role decides
   (`judge-standing.md`; it is shown the session's calls since a commitment was made, to tell whether it was met, and,
   since 2026-11-25, the read-backs the owner confirmed after the items were filed: a call doing what one approves is
-  the owner's newer word, and a one-off decision, "publish 0.2.0 now", is carried out by doing it);
-  when no model answers, the patterns do (a replaced value written again, a current value replaced on a line of the
+  the owner's newer word, and a one-off decision, "publish 0.2.0 now", is carried out by doing it; and, since
+  2026-11-26, the owner's own messages written after the items, each with its time: the owner's words only, as
+  `author.ts` reads them, so the agent's words, relayed messages, notices and pasted text never count. When the owner
+  has since ordered what a decision ruled out, the judge answers `OVERRULED` with the owner's words; the quote must
+  stand in an owner message later than the decision, or the call is stopped. An overruled decision lets the call
+  through and is marked superseded, its history holding the owner's words and when they were said. Found live: "build
+  nothing, design only" decisions stopped the build the owner had ordered. A question, thanks or unclear words
+  overrule nothing; checked on the real judge, 3 runs each: the live order passed 3 of 3, "is it built yet?" and
+  "thanks" were stopped 3 of 3);
+  when no model answers, the patterns do (and the owner's messages change nothing) (a replaced value written again, a current value replaced on a line of the
   same shape, a gate's call), and the stop says so. Measured on this repo's 9,300 real tool calls (2026-11-24): 2%
   touch something (one judge call each, about 2 s); the live judge stopped none of 60 such real calls, and stopped
   all of the fault cases, 3 runs of 3. The owner's yes to a read-back naming the stopped call (`standing-` and 8 hex
   digits) lets it through once; a confirmed read-back newer than the item that names its id, or the value put back, is
   the owner's newer word, and the call passes. A value compaction repair already stops is left to it.
+  *An event that isn't a tool call* (2026-11-26, visual-atlas.md §1, core change 5; c-38842f78): `judgeEvent(config,
+  root, folder, event, now, options, calls, transcript?)` (exported from the core) judges a described event, `{ what,
+  shows, removed?, items?, source? }` ("a capture of the home screen shows the header region changed"), against what
+  stands: the current decisions and open commitments the caller names in `items` (a recorded link, such as a region's
+  decision link; judged by the model only, since a link says an item governs what changed, not that the change goes
+  against it), and the decisions what it shows touches, found as for a call. Same judge instructions (the user message
+  says it is an event, not a call), same verdicts, same release rules: a read-back naming the event's `standing-` id
+  after its stop lets it through once, a confirmed read-back newer than an item naming it removes the item, and the
+  owner's own later messages that order what a decision ruled out overrule it (marked superseded). `decisions_hold` and
+  `commitments_gate` switch it as before a tool. It returns `{ id, stopped, verdicts, by, reason, released? }`; the
+  caller decides what a stop does. Nothing standing for it: no model call.
 - **A new kind of check:** a part in `packages/core/src/parts/`, added to the hook's parts (`PARTS` in `src/hook.ts`)
   and then named in `hooks.json`, which can only name parts that exist (`sieve check`). This needs code.
 
@@ -120,7 +139,14 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   (`answers`: its own, which other parts ask with `askExtensions`, or the core's `CORE_QUESTIONS`; the reading pass asks
   `reading.filed` with the items it just filed, and keeps each answer's "may be the same as" as `related` on the item;
   the on-stop check asks `stopcheck.delegated` with `{ session, folder, transcript_path }`, and each answer lists the
-  sub-agents and delegates still running as `{ id, what, brief, files? }`, which **guards** gives, below).
+  sub-agents and delegates still running as `{ id, what, brief, files? }`, which **guards** gives, below; and, since
+  2026-11-26 (visual-atlas.md §1, core change 4; c-38842f78), the done check (the `records` part, in the foreground
+  Stop hook) asks `done.claims` with `{ session, folder, project, transcript_path, claims }`, the reply's claims as the
+  claim reader read them, `[{ sentence, kinds }]`; each answer is a list of `{ sentence, why }`, claims lacking the
+  evidence the extension holds them to, and any finding sends the turn back as the core's own records rules do (only
+  reported once Claude Code says a stop hook already sent the turn back, or when the reply is a read-back). The reply
+  is read for claims for it only while a switched-on extension answers `done.claims`: with none, nothing changes. An
+  answer that isn't a list of findings, or an extension that fails, sends nothing back).
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
     command in command position (also after a loop's or condition's `do`, `then`, `else`; found by the audit of
     2026-11-24: a run in a `for ... do` loop went unrecorded) that runs tests, lints, builds or a project's checks
@@ -156,6 +182,18 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     model that fails is announced, and a report built on the patterns' reading says so. A blockquote, a read-back's
     lines and a question never go to the judge. One reading per text per turn is kept, so the checks at one Stop share
     a call.
+  - **Claim kinds and kinds of evidence an extension adds** (2026-11-26, visual-atlas.md §1, core change 3;
+    c-38842f78): `extension.json` `claims` maps a claim kind (a word of letters starting with the extension's name, not
+    a core kind) to `{ what, pattern?, evidence? }`: `what` is told to the judge after `judge-claims.md`, and the
+    judge's answer naming the kind counts; `pattern` (in its `rules.json`) reads it when no model answers, as the core's
+    `claims.*` do; `evidence` names the kinds of evidence that back it. `extension.json` `evidence` maps a kind of
+    evidence (`<name>.<word>`) to `{ what, pattern }`: a shell command the pattern matches is a run of that kind for the
+    evidence extension, after its own kinds (tests, lint, build, check), judged by the same summary line and exit
+    status. At Stop the evidence extension checks a claim of an added kind against its backing kinds: none before it,
+    the last one failed, unreadable or still running, or the code changed after it, is reported as any claim is. The
+    core never knows what a kind is about. `sieve check` refuses a kind that isn't the extension's own word, a pattern
+    not in `rules.json`, and a claim backed by a kind no switched-on extension gives. With no extension adding one, the
+    judge is asked exactly as before and nothing else changes.
   - **guards** (owner approved, 2026-11-22; the hard rules in CLAUDE.md): before a tool call it stops a force-push
     (`--force`, `-f` in a flag group, `--force-with-lease`, `--mirror`, a `+refspec`, also one held in a variable the
     same command sets, `gh api` forcing a ref; after `cd`, `&&`, `;` and with `git -C`) and a branch's protection or a
@@ -450,7 +488,7 @@ is now, or that it is ambiguous or lost, and why. It is code inside the core (`p
 lost), which items link to an id, and what part of the unit each link covers. Reasons, approvals, item status and who
 wrote what are not SemAtlas's: they are the change record's (`parts/changes.ts`: what each change was, how it was tied)
 and the buckets' (each item's words and later status). A link stores only an item's lasting id (a read-back item
-`r-...`, a commitment `c-...`, any bucket item), the change's id, when, and how many lines of the unit the change
+`r-...`, a commitment `c-...`, a decision `d-...` linked by an extension, any bucket item), the change's id, when, and how many lines of the unit the change
 wrote. The rest of the core reaches SemAtlas only through one module, `atlas/index.ts`; nothing outside `src/atlas`
 imports another file in it, and nothing in it imports the change record, the read-backs or the buckets
 (`test/atlas-standard.test.ts` checks both).
@@ -506,6 +544,7 @@ status).
 | First session in a repo (SessionStart, background) | The map at HEAD: an id for every unit and file. Once per repository, never blocking the session. |
 | After tool (PostToolUse) | The change memory hands each recorded change's trees and diff to SemAtlas: the map moves to the after-tree (changes made outside any call are folded in first, and commits the call brought in, such as a pull, are stepped through one by one along first parents), the lines the change wrote are marked as its own, and the change gets the ids of the units it changed, with how many lines it wrote in each. A line outside any unit (a module constant) puts the file's own id on the change; a line of spaces puts nothing. |
 | After a commit | The map moves to the commit; a change the commit ties to an item gets its links then. |
+| From an extension (`linkNamed`) | A link whose reason is a decision (2026-11-26, visual-atlas.md §1, core change 2; c-38842f78): an extension that holds a decision against code (the `visual` extension: a look-and-feel decision on the code drawing a region) calls `linkNamed(config, root, folder, change, text)`, and the recorded change's code ids are linked to what `text` names: read-back items and open commitments as a commit names them, and also current decisions by id (`records.decision_ref`, `d-...`); a decision superseded, rejected or not on record names nothing, and the note says why. The link is SemAtlas's own (item id, change, when, lines written), under the same schema; `sieve governs` shows it as "decision d-...: ..., a decision", and as history once the decision is superseded or rejected. A commit's reason is still only an approved item or an open commitment: commits and the records check never name decisions, so a repo with no such extension sees no change. |
 | Before tool (PreToolUse) | Before an edit, what governs the code it touches (below). |
 | When asked | `sieve where <id or name>`: where an id is now, or ambiguous or lost, and why; for an item id, where its code is now, a link whose lines are all gone said as history. `sieve governs <unit, id or file:line>`: what governs code, and where its lines came from. `sieve units <file>`. Each answers from the map of the checkout it runs in (a git worktree's, caught up to that worktree's files; the main checkout's map is never moved by it), and `sieve where` also names what the repository's other live worktrees have that this checkout doesn't have as they do (2026-11-24, p-4eddc6fa). |
 
@@ -655,6 +694,18 @@ A sixth file in the layers, filled in a repository's layer by `sieve setup`:
   `sieve check` fails on a model the cliproxy doesn't offer or an effort it doesn't have.
 - **No silent fallback.** Every switch to a fallback, to the patterns or to skipping a step is announced to the owner
   and the agent, and recorded; a switch that can't be announced is not made.
+- **Pictures in a call** (core change 1 of the visual design, `visual-atlas.md` §1; c-38842f78, built 2026-11-26).
+  `callRole` takes `images`, each a PNG (bytes or base64) with a label. The user message then becomes content parts:
+  the text, followed by the labels in order ("Pictures, in order: 1. ..."), then each picture as an OpenAI-style
+  `image_url` part with a `data:image/png;base64,` URL, which is what the cliproxy took when checked. A call without
+  pictures is byte-for-byte what it was. Pictures are refused, with an error and no call, unless settings
+  `models.images` is on. It is off in the core because no picture goes to a model unless the repo switches it on
+  (§16); the visual extension switches it on per repo. A picture that isn't a PNG is refused the same way. A call
+  with pictures falls back like any other, and each switch is announced. The models record (`models.jsonl`) notes the
+  pictures' count and total bytes (`images`), never the bytes. Checked on real use, 2026-11-26: two 16×16 PNGs (red,
+  blue) through the built code and this PC's cliproxy, 3 runs each. `claude-sonnet-5-5` (the judge) answered "Red,
+  Blue" in 0.5-0.6 s and `gpt-6-luna` (its last fallback) answered "Red, blue" in 1.1-2.6 s. A model the cliproxy
+  doesn't offer fell back to the judge's model, which answered "Red, Blue", and the switch was announced.
 - **Chosen with the owner.** When Sieve is set up in a repository, the agent goes through `sieve setup`'s questions
   with the owner one at a time (each can be skipped): it shows what the cliproxy offers and suggests a model and effort
   per role, with a reason. `sieve install` and `sieve check` say which roles have no model yet.

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../src/hook.js";
 import { loadConfig } from "../src/config.js";
-import { isPending, onPrompt, readOnly, readOnlyPowerShell } from "../src/parts/readback.js";
+import { isPending, itemId, onPrompt, onTool, readOnly, readOnlyPowerShell } from "../src/parts/readback.js";
 import { judgeInput, parseDecision } from "../src/judge.js";
 import { approvedList } from "../src/parts/changes.js";
 
@@ -525,6 +525,75 @@ describe("what a read-back waits on and binds", () => {
     const text = config().instructions("judge-readback");
     expect(text).toMatch(/separate question/i);
     expect(text).toMatch(/about one of the items/i);
+  });
+});
+
+// Found live, 2026-11-26 (owner, read-back r-43b46971: "this has to fucking stop we cant keep going like this"): while a
+// later answer waited for its read-back, the hold stopped every change, so merging work the owner had already confirmed
+// (the visual build's pull requests) waited too. The hold covers what the waiting answer is about; a call that names an
+// item of a read-back the owner confirmed and that still stands is that confirmed work, and goes ahead.
+describe("the hold while an answer waits, against work already confirmed", () => {
+  const config = () => loadConfig(project, env);
+  const folder = () => join(project, ".sieve", "state", "A");
+  const CONFIRMED = "Read-back:\n1. Build the visual add-on.\n   Approving this will: add code.\n2. Merge #535 now.\n   Approving this will: merge it.\nConfirm?";
+  const LATER = "Read-back:\n1. Keep #524 parked.\n2. Fix the misfire.\nConfirm?";
+  const T1 = "2026-11-26T01:00:00.000Z";
+  const setUp = () => {
+    mkdirSync(folder(), { recursive: true });
+    onPrompt(config(), folder(), CONFIRMED, "yes", T1, "confirm");
+    onPrompt(config(), folder(), LATER, "524 confirmed parked", "2026-11-26T02:00:00.000Z", "answer");
+    expect(isPending(folder())).toBe(true);
+  };
+  const bashCall = (command: string, description: string) => ({ command, description });
+
+  it("lets through a call that names an item of a confirmed read-back still standing", () => {
+    setUp();
+    const merge = itemId("A", T1, 2);
+    expect(onTool(config(), folder(), "Bash", bashCall("gh pr merge 535 --merge", `Merge #535 (item 2, ${merge})`))).toBeNull();
+    const build = itemId("A", T1, 1);
+    expect(onTool(config(), folder(), "Write", { file_path: "src/visual/diff.ts", content: "x", description: `part 2 of the build, ${build}` })).toBeNull();
+  });
+
+  it("still holds a call naming nothing confirmed, an id no confirmed read-back has, or only an item number", () => {
+    setUp();
+    expect(onTool(config(), folder(), "Bash", bashCall("gh pr merge 535 --merge", "Merge #535"))).toContain("Read-back:");
+    expect(onTool(config(), folder(), "Bash", bashCall("gh pr merge 535 --merge", "Merge #535 (r-deadbeef)"))).toContain("Read-back:");
+    expect(onTool(config(), folder(), "Bash", bashCall("gh pr merge 535 --merge", "Merge #535 (item 2)"))).toContain("Read-back:");
+    expect(onTool(config(), folder(), "Edit", EDIT.tool_input)).toContain("Read-back:");
+  });
+
+  it("holds a call naming an item of a read-back that no longer stands", () => {
+    setUp();
+    const merge = itemId("A", T1, 2);
+    const file = join(folder(), "readback.json");
+    const state = JSON.parse(readFileSync(file, "utf8"));
+    state.confirmed[0].ended = "2026-11-26T01:30:00.000Z";
+    state.confirmed[0].ended_why = "withdrawn";
+    writeFileSync(file, JSON.stringify(state));
+    expect(onTool(config(), folder(), "Bash", bashCall("gh pr merge 535 --merge", `Merge #535 (${merge})`))).toContain("Read-back:");
+  });
+
+  it("lets `git fetch` through: it changes no file the read-back is about", () => {
+    setUp();
+    expect(onTool(config(), folder(), "Bash", bashCall("git fetch -q origin", "Fetch"))).toBeNull();
+    expect(onTool(config(), folder(), "Bash", bashCall("git fetch -q origin && git merge origin/main", "Fetch and merge"))).toContain("Read-back:");
+  });
+});
+
+// Found live, 2026-11-26: "ah its that one leave it parked until after all the visual work is done" (after a read-back
+// to merge #524) and "this has to fucking stop we cant keep going like this" (after a read-back the owner wanted done)
+// each asked for yet another read-back. Putting something off approves and changes nothing; a complaint about being
+// asked again that changes nothing is a yes.
+describe("what the judge is told about putting off, and about complaints at being asked again", () => {
+  const text = () => loadConfig(project, env).instructions("judge-readback");
+  it("puts off without approving anything as aside, not answer", () => {
+    expect(text()).toMatch(/puts it off|put off/i);
+    expect(text()).toMatch(/leave it parked/);
+    expect(text()).not.toMatch(/putting off one of its items \("park item 2"\) changes what was read back, so it is answer/);
+  });
+  it("takes a complaint about being asked again, changing nothing, as confirm, and one about the content as answer", () => {
+    expect(text()).toMatch(/this has to stop/);
+    expect(text()).toMatch(/about what was proposed .*is answer|disputes .*answer/i);
   });
 });
 

@@ -43,7 +43,31 @@ export interface Manifest {
   commands?: Record<string, string>;
   /** The questions it answers, each a function in its code's `answers`: its own (named after it) or the core's. */
   answers?: string[];
+  /**
+   * Claim kinds it adds to the core's claim reader (claims.ts), by kind: a word of letters that starts with its name
+   * (the judge answers in words). `what` is what the claim says, told to the judge; `pattern` names a pattern in its
+   * rules.json, for when no model answers; `evidence` names the kinds of evidence that back it (the evidence extension
+   * checks a claim of the kind against them). Visual design core change 3 (docs/design/visual-atlas.md §1).
+   */
+  claims?: Record<string, ClaimKindSpec>;
+  /**
+   * Kinds of evidence it adds to the evidence extension's runs, by kind (`<name>.<word>`): `pattern` names a pattern in
+   * its rules.json that a shell command producing it matches.
+   */
+  evidence?: Record<string, EvidenceKindSpec>;
 }
+
+export interface ClaimKindSpec {
+  what: string;
+  pattern?: string;
+  evidence?: string[];
+}
+export interface EvidenceKindSpec {
+  what: string;
+  pattern: string;
+}
+
+const CORE_CLAIM_KINDS = ["tests", "build", "done", "whole"];
 
 /**
  * The questions the core asks extensions. "reading.filed": after the reading pass files new items, with
@@ -54,8 +78,21 @@ export interface Manifest {
  * text of files their briefs name. Work the agent said it would do whose id or words are in a running one's brief is
  * reported as with that agent, not as left undone (found live, 2026-11-24). The guards extension answers it; with none
  * answering, the check is as before.
+ * "done.claims": at the done check (the records part, in the foreground Stop hook), with `{ session, folder, project,
+ * transcript_path, claims }`, `claims` the reply's claims as the claim reader read them (`[{ sentence, kinds }]`); an
+ * answer is a list of `{ sentence, why }`: claims that lack the evidence the extension holds them to (visual-atlas.md
+ * §1, core change 4). Any finding sends the turn back as the core's own records rules do. Asked only while an
+ * extension answers it, and only then is the reply read for claims; with none answering, nothing changes.
  */
-export const CORE_QUESTIONS = ["reading.filed", "stopcheck.delegated"];
+export const CORE_QUESTIONS = ["reading.filed", "stopcheck.delegated", "done.claims"];
+
+/** A claim an extension found lacking, as an answer to "done.claims" gives it. */
+export interface DoneFinding {
+  /** The claim's sentence (one of the claims it was asked with). */
+  sentence?: string;
+  /** What the claim lacks, said to the agent and the owner. */
+  why: string;
+}
 
 /** One sub-agent or delegate still running, as an answer to "stopcheck.delegated" gives it. */
 export interface RunningAgent {
@@ -179,6 +216,34 @@ function readManifest(dir: string, key: string, problems: string[]): Manifest | 
         else problems.push(`its answer ${JSON.stringify(q)} must start with "${key}." or be one of the core's questions (${CORE_QUESTIONS.join(", ")})`);
       }
   }
+  const claims: Record<string, ClaimKindSpec> = {};
+  if (raw.claims !== undefined) {
+    if (!isObject(raw.claims)) problems.push("its extension.json claims must map claim kinds to what each means");
+    else
+      for (const [kind, spec] of Object.entries(raw.claims)) {
+        const at = `its claim kind "${kind}"`;
+        if (CORE_CLAIM_KINDS.includes(kind)) problems.push(`${at} is one of the core's (${CORE_CLAIM_KINDS.join(", ")})`);
+        else if (!/^[a-z]+$/.test(kind) || !kind.startsWith(key)) problems.push(`${at} must start with "${key}" and be letters only (the judge answers in words)`);
+        else if (!isObject(spec)) problems.push(`${at} must be an object with what, and pattern and evidence if it has them`);
+        else if (typeof spec.what !== "string" || !spec.what.trim()) problems.push(`${at} says nothing about what it means (what)`);
+        else if (spec.pattern !== undefined && (typeof spec.pattern !== "string" || !spec.pattern)) problems.push(`${at}: pattern must name a pattern in its rules.json`);
+        else if (spec.evidence !== undefined && !(Array.isArray(spec.evidence) && spec.evidence.every((e) => typeof e === "string" && e))) problems.push(`${at}: evidence must be a list of kinds of evidence`);
+        else claims[kind] = { what: spec.what, ...(typeof spec.pattern === "string" ? { pattern: spec.pattern } : {}), ...(Array.isArray(spec.evidence) ? { evidence: spec.evidence as string[] } : {}) };
+      }
+  }
+  const evidence: Record<string, EvidenceKindSpec> = {};
+  if (raw.evidence !== undefined) {
+    if (!isObject(raw.evidence)) problems.push("its extension.json evidence must map kinds of evidence to the pattern of the command that gives each");
+    else
+      for (const [kind, spec] of Object.entries(raw.evidence)) {
+        const at = `its kind of evidence "${kind}"`;
+        if (!/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/.test(kind) || !kind.startsWith(`${key}.`)) problems.push(`${at} must start with "${key}." (its parts are named after it)`);
+        else if (!isObject(spec)) problems.push(`${at} must be an object with what and pattern`);
+        else if (typeof spec.pattern !== "string" || !spec.pattern) problems.push(`${at} names no pattern (the shell command that gives it)`);
+        else if (typeof spec.what !== "string" || !spec.what.trim()) problems.push(`${at} says nothing about what it is (what)`);
+        else evidence[kind] = { what: spec.what, pattern: spec.pattern };
+      }
+  }
   return {
     name: key,
     what: typeof raw.what === "string" ? raw.what : "",
@@ -189,6 +254,8 @@ function readManifest(dir: string, key: string, problems: string[]): Manifest | 
     ...(typeof metrics === "string" && metrics.startsWith(`${key}.`) ? { metrics } : {}),
     ...(Object.keys(commands).length ? { commands } : {}),
     ...(answers.length ? { answers } : {}),
+    ...(Object.keys(claims).length ? { claims } : {}),
+    ...(Object.keys(evidence).length ? { evidence } : {}),
   };
 }
 
@@ -253,6 +320,20 @@ export function partEvents(config: Config, background = false): string[] {
   const core = Object.keys((background ? config.hooks.background : config.hooks.parts) ?? {});
   const added = on(config).flatMap((e) => Object.keys((background ? e.manifest!.background : e.manifest!.parts) ?? {}));
   return [...new Set([...core, ...added])];
+}
+
+/** The claim kinds the switched-on extensions add (extension.json `claims`), by kind, in extension name order. */
+export function extensionClaimKinds(config: Config): Record<string, ClaimKindSpec & { extension: string }> {
+  const out: Record<string, ClaimKindSpec & { extension: string }> = {};
+  for (const e of on(config)) for (const [kind, spec] of Object.entries(e.manifest!.claims ?? {})) out[kind] = { ...spec, extension: e.name };
+  return out;
+}
+
+/** The kinds of evidence the switched-on extensions add (extension.json `evidence`), by kind. */
+export function extensionEvidenceKinds(config: Config): Record<string, EvidenceKindSpec & { extension: string }> {
+  const out: Record<string, EvidenceKindSpec & { extension: string }> = {};
+  for (const e of on(config)) for (const [kind, spec] of Object.entries(e.manifest!.evidence ?? {})) out[kind] = { ...spec, extension: e.name };
+  return out;
 }
 
 /** Whether a part name belongs to a switched-on extension's extension.json. */
@@ -352,6 +433,11 @@ export async function extensionCommand(config: Config, word: string): Promise<{ 
 /** The CLI words the switched-on extensions add, with the extension adding each. */
 export function extensionCommands(config: Config): { word: string; extension: string }[] {
   return on(config).flatMap((e) => Object.keys(e.manifest!.commands ?? {}).map((word) => ({ word, extension: e.name })));
+}
+
+/** Whether any switched-on extension answers `question` (its extension.json `answers`). */
+export function answered(config: Config, question: string): boolean {
+  return on(config).some((e) => e.manifest!.answers?.includes(question));
 }
 
 /**

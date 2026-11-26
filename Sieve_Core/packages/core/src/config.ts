@@ -132,6 +132,8 @@ export interface Config {
     known_faults?: { what?: string; paths: string[] };
     /** Which skills may run in this repo (skills.ts): every one except those listed, or only those listed; suggest: the judge names fitting ones. */
     skills?: { enabled: boolean; mode: "all_except" | "only"; list: string[]; suggest: boolean };
+    /** Model calls (models.ts): images lets callRole send pictures; off in the core (visual-atlas.md §16). */
+    models?: { what?: string; images?: boolean };
     /** Extensions switched on or off by name; path names one Sieve doesn't ship (extensions.ts). */
     extensions?: Record<string, { enabled?: boolean; path?: string }>;
   };
