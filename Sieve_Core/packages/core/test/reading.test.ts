@@ -675,7 +675,7 @@ describe("the tie-break reading on disputed items", () => {
         tie({ U1: "answered", U2: "unchanged" }),
       ),
     );
-    expect(calls[2]!.user).toMatch(/U1\. q-name0001 \(questions, now open\): "Rename reports\.py\?"\. Statuses it can take: open, answered, needs_revisiting\./);
+    expect(calls[2]!.user).toMatch(/U1\. q-name0001 \(questions, now open\): "Rename reports\.py\?"\. Statuses it can take: open, answered, needs_revisiting, deferred\./);
     expect(calls[2]!.user).toMatch(/U2\. q-logs0001 .*Keep the logs\?/s);
     expect(calls[2]!.user).not.toMatch(/q-port0001/);
     // Not the changes the readers proposed, so the tie-break reading decides on its own.

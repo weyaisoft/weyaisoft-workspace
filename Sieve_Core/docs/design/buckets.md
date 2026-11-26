@@ -206,7 +206,7 @@ know" above.
 | Bucket | Status |
 |---|---|
 | Goals & Requirements | `current`, `dropped` (added by the owner, 2026-11-22: a goal from a withdrawn message couldn't be dropped; goals filed before carry no status and count as current) |
-| Questions | `open`, `answered`, `needs_revisiting` |
+| Questions | `open`, `answered`, `needs_revisiting`, `deferred` (added 2026-11-26 under the owner's read-back r-92ba77ca, #558: a question the owner had deferred stayed open in the brief and was asked again; a deferred one is left out of the brief until the owner raises it) |
 | Decisions | `current`, `superseded`, `rejected` |
 | Commitments & Tasks | `outstanding`, `completed`, `dropped`, `deferred` (added 2026-11-24 from an audit of real use: "Publish to npm" stood as outstanding work beside the owner's decision to defer publishing) |
 | Knowledge & Facts | `established`, `assumption`, `retracted`, `outdated` (added 2026-11-24 with the fix plan's group 4, confirmed by the owner 2026-11-23: a fact shown false couldn't be withdrawn, nor one no longer true marked so) |

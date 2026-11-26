@@ -59,7 +59,8 @@
       "statuses": [
         "open",
         "answered",
-        "needs_revisiting"
+        "needs_revisiting",
+        "deferred"
       ],
       "sources": [
         "owner",

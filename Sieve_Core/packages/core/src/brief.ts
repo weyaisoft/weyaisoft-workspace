@@ -28,12 +28,15 @@ interface Section {
   standing: boolean;
   /** Its items' keys in the record of what a brief showed, when they aren't the bare id (an item listed in two sections over time). */
   key?: string;
+  /** Added to the heading of the agent's own items (#558: its own open questions, asked already, were asked again). */
+  agentNote?: string;
 }
 
 const SECTIONS: Section[] = [
   // A goal filed before goals had statuses has "" and stays live; a dropped one doesn't (2026-11-22).
   { title: "Goals", bucket: "goals_requirements", live: (i) => i.status !== "dropped", ids: false, standing: true },
-  { title: "Open questions", bucket: "questions", live: (i) => i.status === "open" || i.status === "needs_revisiting", ids: true, standing: true },
+  // A question the owner deferred is left out until they raise it again (#558).
+  { title: "Open questions", bucket: "questions", live: (i) => i.status === "open" || i.status === "needs_revisiting", ids: true, standing: true, agentNote: "asked already: don't ask them again; the owner answers when they choose" },
   { title: "Current decisions", bucket: "decisions", live: (i) => i.status === "current", ids: true, standing: true },
   { title: "Outstanding work", bucket: "commitments_tasks", live: (i) => i.status === "outstanding", ids: true, standing: true },
   // Work the owner put off (2026-11-24: "Publish to npm" stood as outstanding beside the owner's decision to defer it).
@@ -72,7 +75,8 @@ function lines(s: Section, items: BucketItem[], session: string): string[] {
   const out: string[] = [];
   for (const who of ORDER) {
     const mine = items.filter((i) => groupOf(i) === who);
-    if (mine.length) out.push(`${s.title} (${LABEL(who)}):`, ...mine.map((i) => line(s, i, session)));
+    const note = who === "agent" && s.agentNote ? `; ${s.agentNote}` : "";
+    if (mine.length) out.push(`${s.title} (${LABEL(who)}${note}):`, ...mine.map((i) => line(s, i, session)));
   }
   return out;
 }

@@ -75,7 +75,7 @@ export async function onStop(
   );
   if (!said.length && !left.length) return undefined;
   const lines: string[] = [];
-  if (said.length) lines.push(`Sieve (no_stop_on_promise): your reply says what you'll do next: ${said.map((s) => `"${s}"`).join(" ")} Do it now: a turn doesn't end on a promise. If it truly needs the owner first, ask them in plain words instead.`);
+  if (said.length) lines.push(`Sieve (no_stop_on_promise): your reply says what you'll do next: ${said.map((s) => `"${s}"`).join(" ")} Do it now: a turn doesn't end on a promise. If it truly can't go on without the owner, say why in one line; a question to them is only about a goal or a permission, and never again about something they put off.`);
   if (left.length) lines.push(`Sieve (no_stop_on_promise): work you said you'd do in this session is still outstanding:\n${left.map((i) => `- ${i.text} [${i.id}]`).join("\n")}\nDo it, or say why it can't be done now (handed to someone, or waiting for the owner). If it is done already, saying so settles nothing: settle it with \`sieve commitment done <id> --by <#PR or commit>\` (it checks the work is merged).`);
   save(file, { sent: [...state.sent, ...said.map((s) => `said ${hash(s)}`), ...left.map((i) => `item ${i.id}`)] });
   return { block: lines.join("\n\n") };

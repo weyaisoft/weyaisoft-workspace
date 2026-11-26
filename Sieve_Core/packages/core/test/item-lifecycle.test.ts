@@ -99,6 +99,22 @@ describe("the brief keeps to what is live", () => {
     expect(brief).not.toContain("Build the judge");
   });
 
+  // #558 (found 2026-11-26): the agent asked twice about #524, which the owner had deferred, because its question stayed
+  // "open" in the brief (questions had no deferred status) while the owner's objection settled nothing.
+  it("leaves out a question the owner deferred, and marks the agent's own open questions as asked already", async () => {
+    seed({
+      questions: [
+        item("q-defer001", "Does the owner want to go through the parked research now?", "deferred", "agent"),
+        item("q-0pen0002", "Should the done check skip uncommitted work?", "open", "agent"),
+        item("q-own00003", "How would Sieve do in a new repo?", "open", "owner"),
+      ],
+    });
+    const brief = context(await event("SessionStart", { source: "startup" }));
+    expect(brief).not.toContain("parked research");
+    expect(brief).toMatch(/Open questions \(the agent's own[^\n]*asked already[^\n]*don't ask[^\n]*again[^\n]*\):\n- Should the done check/);
+    expect(brief).toContain("How would Sieve do in a new repo?");
+  });
+
   it("before an owner message, says which items shown before are no longer live, and how", async () => {
     seed({ problems_corrections: [PROBLEMS[0]!, PROBLEMS[1]!], commitments_tasks: [TASKS[0]!, item("c-pub00001", "Publish 0.2.0 to npm", "outstanding")] });
     await event("SessionStart", { source: "startup" });
@@ -148,6 +164,10 @@ describe("the reader can settle problems and defer tasks", () => {
     const system = readingPrompt(loadConfig(project, env), state(), readSegments(transcript, 0).segments).system;
     expect(system).toMatch(/problems_corrections \(statuses: open, fixed, retracted\)/);
     expect(system).toMatch(/commitments_tasks \(statuses: outstanding, completed, dropped, deferred\)/);
+    // #558: a question can be deferred, and the reader is told when, and that a deferral is no commitment to ask again.
+    expect(system).toMatch(/questions \(statuses: open, answered, needs_revisiting, deferred\)/);
+    expect(system).toMatch(/question[^.]*"deferred"/);
+    expect(system).toMatch(/not a commitment[^.]*ask/i);
   });
 
   it("files a new problem as open, also when the reader gives it no status", async () => {
