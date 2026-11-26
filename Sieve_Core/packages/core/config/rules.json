@@ -1226,6 +1226,21 @@
         "docs-current"
       ]
     },
+    "records.decision_ref": {
+      "what": "A decision named by its id (the Decisions bucket's d- ids), in the words an extension's link gives as its reason (linkNamed: a look-and-feel decision on the code that draws a region). Never a commit's reason.",
+      "regex": "\\bd-[0-9a-f]{8}\\b",
+      "flags": "i",
+      "must_match": [
+        "This region follows d-0a1b2c3d.",
+        "Per the owner's decision D-1111AAAA (see the capture)"
+      ],
+      "must_not_match": [
+        "abd-43017ec2x",
+        "d-123",
+        "build-current",
+        "c-0a1b2c3d"
+      ]
+    },
     "records.pr_merge": {
       "what": "A shell command that merges a pull request with GitHub's CLI.",
       "regex": "\\bgh\\s+pr\\s+merge\\b",

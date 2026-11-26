@@ -296,8 +296,9 @@ function itemsById(config: Config, root: string, changes: Change[]): Map<string,
       if (!out.has(id)) out.set(id, { label: itemLabel(i), text: i.text, readback: i.kind === "commitment" ? "" : (c.for?.readback_at ?? "") });
     }
   }
+  const labels: Record<string, string> = { commitments_tasks: "commitment", decisions: "decision" };
   for (const bucket of READ_BUCKETS) {
-    for (const i of loadBucket(root, bucket)) if (!out.has(i.id)) out.set(i.id, { label: bucket === "commitments_tasks" ? `commitment ${i.id}` : `${bucket.split("_")[0]} ${i.id}`, text: i.text, readback: "" });
+    for (const i of loadBucket(root, bucket)) if (!out.has(i.id)) out.set(i.id, { label: `${labels[bucket] ?? bucket.split("_")[0]} ${i.id}`, text: i.text, readback: "" });
   }
   return out;
 }
@@ -391,7 +392,7 @@ function describe(ctx: Context, id: string, what: { kind: string; name: string; 
   }
   for (const [item, { states, refs: rs }] of byItem) {
     const info = ctx.items.get(item) ?? { label: item, text: "(its words aren't on record here)", readback: "" };
-    const from = info.readback ? `, from the read-back confirmed ${info.readback}` : item.startsWith("c-") ? ", an open commitment" : "";
+    const from = info.readback ? `, from the read-back confirmed ${info.readback}` : item.startsWith("c-") ? ", an open commitment" : item.startsWith("d-") ? ", a decision" : "";
     const statuses = ctx.statuses.get(item) ?? [];
     const reversed = statuses.find((s) => REVERSED.has(s.status));
     const live = states.some((s) => s.state !== "history");
@@ -403,7 +404,7 @@ function describe(ctx: Context, id: string, what: { kind: string; name: string; 
     if (reversed) {
       const how: Record<string, string> = { dropped: "dropped", rejected: "rejected", superseded: "replaced (superseded)", replaced: "replaced", retracted: "retracted", outdated: "marked outdated" };
       const by = reversed.by && reversed.by !== "owner" ? (reversed.by === "reading" ? ", in the owner's words the reading pass filed" : /^r-/.test(reversed.by) ? ` by ${reversed.by}${ctx.items.get(reversed.by) ? ` ("${ctx.items.get(reversed.by)!.text}")` : ""}` : "") : "";
-      const what = reversed.id === item ? `the read-back record says so${by}` : `${reversed.id} is ${reversed.status}`;
+      const what = reversed.id !== item ? `${reversed.id} is ${reversed.status}` : item.startsWith("d-") ? "its record in the decisions bucket says so" : `the read-back record says so${by}`;
       out.history.push(`${line} (the owner has since ${how[reversed.status] ?? reversed.status} it: ${what})`);
       continue;
     }

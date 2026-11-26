@@ -70,19 +70,22 @@ export interface FileChange {
 }
 
 export interface ItemRef {
-  /** The item's lasting id (readback.itemId), on records made from 2026-11-23; a commitment's own id (c-...). */
+  /** The item's lasting id (readback.itemId), on records made from 2026-11-23; a commitment's or decision's own id (c-..., d-...). */
   id?: string;
-  /** An approved item's number; 0 for an open commitment. */
+  /** An approved item's number; 0 for an open commitment or a decision. */
   number: number;
   text: string;
-  /** "commitment": an open commitment from the Commitments & Tasks bucket, not a read-back's item. */
-  kind?: "commitment";
+  /**
+   * "commitment": an open commitment from the Commitments & Tasks bucket, not a read-back's item. "decision": a current
+   * decision from the Decisions bucket, named only where a link asks for decisions (linkNamed; never a commit's reason).
+   */
+  kind?: "commitment" | "decision";
   /** The number of the item (in the same read-back) this one is a step of (readback.item_parent). */
   parent?: number;
 }
 
-/** How a change's reason is named to a reader: "item 2", or "commitment c-0a1b2c3d". */
-export const itemLabel = (i: { number: number; id?: string; kind?: string }) => (i.kind === "commitment" ? `commitment ${i.id}` : `item ${i.number}`);
+/** How a change's reason is named to a reader: "item 2", "commitment c-0a1b2c3d" or "decision d-0a1b2c3d". */
+export const itemLabel = (i: { number: number; id?: string; kind?: string }) => (i.kind === "commitment" || i.kind === "decision" ? `${i.kind} ${i.id}` : `item ${i.number}`);
 
 /** Which approved item(s) a change was for. */
 export interface ChangeFor {
@@ -1267,8 +1270,13 @@ export function leftOut(config: Config, item: string, naming: string): string | 
  * (changes.item_ref), and the ids of open commitments it mentions (records.commitment_ref). A read-back the owner has
  * moved on from, a number it doesn't approve and a commitment that isn't outstanding name nothing. With `asOf`, the
  * read-back open at that time is the one (an old commit's), and a commitment counts unless it was dropped.
+ *
+ * With `decisions` (linkNamed: an extension's link that needs a decision as its reason, such as a look-and-feel
+ * decision on the code drawing a region; visual-atlas.md §1), also the current decisions it names by id
+ * (records.decision_ref); with `asOf`, a decision counts unless it was rejected. Commits and the records check never
+ * pass it, so a decision is never a commit's reason.
  */
-export function namedReasons(config: Config, root: string, folder: string, text: string, asOf?: string): { readback_at: string; items: ItemRef[]; note?: string } {
+export function namedReasons(config: Config, root: string, folder: string, text: string, asOf?: string, opts: { decisions?: boolean } = {}): { readback_at: string; items: ItemRef[]; note?: string } {
   const items: ItemRef[] = [];
   let at = "";
   let note: string | undefined;
@@ -1287,7 +1295,38 @@ export function namedReasons(config: Config, root: string, folder: string, text:
     const counts = (status: string) => (asOf ? status !== "dropped" : status === "outstanding");
     for (const c of open) if (counts(c.status) && ids.has(c.id.toLowerCase())) items.push({ kind: "commitment", id: c.id, number: 0, text: c.text });
   }
+  if (opts.decisions) {
+    const dref = pattern(config, "records.decision_ref");
+    const named = [...new Set([...text.matchAll(new RegExp(dref.source, dref.flags.includes("g") ? dref.flags : `${dref.flags}g`))].map((m) => m[0].toLowerCase()))];
+    if (named.length) {
+      const known = load<{ items?: { id: string; text: string; status: string }[] }>(join(root, "buckets", "decisions.json"), {}).items ?? [];
+      const counts = (status: string) => (asOf ? status !== "rejected" : status === "current");
+      const notes: string[] = [];
+      for (const id of named) {
+        const d = known.find((k) => k.id.toLowerCase() === id);
+        if (!d) notes.push(`names decision ${id}, which isn't on record`);
+        else if (!counts(d.status)) notes.push(`names decision ${d.id}, which is ${d.status}`);
+        else items.push({ kind: "decision", id: d.id, number: 0, text: d.text });
+      }
+      if (notes.length) note = [note, ...notes].filter(Boolean).join("; ");
+    }
+  }
   return { readback_at: at, items, ...(note ? { note } : {}) };
+}
+
+/**
+ * SemAtlas's links for a recorded change to the reasons `text` names, decisions too (namedReasons with `decisions`):
+ * for an extension whose links need a decision as their reason (a look-and-feel decision on the code that draws a
+ * region: visual-atlas.md §1, core change 2). The links are SemAtlas's own, by item id, schema-checked as any other;
+ * a change that touched no code id makes none. What the text names that doesn't count is in `note`.
+ */
+export function linkNamed(config: Config, root: string, folder: string, change: Change, text: string, until = Infinity): { items: ItemRef[]; note?: string } {
+  const named = namedReasons(config, root, folder, text, undefined, { decisions: true });
+  if (named.items.length && atlasOn(config)) {
+    const refs = linksFor(change, named.items, named.readback_at);
+    if (refs.length) addLinks(root, refs, until);
+  }
+  return { items: named.items, ...(named.note ? { note: named.note } : {}) };
 }
 
 /** The judge's verdict on a commit command (records.ts, before the tool), by its tool call's id, for the ties after it. */

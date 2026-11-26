@@ -53,6 +53,7 @@ export {
   damagedRecords,
   findChanges,
   itemLabel,
+  linkNamed,
   pullChanges,
   mergedChanges,
   readChanges,
