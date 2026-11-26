@@ -1,0 +1,5 @@
+{
+  "readback": { "judge": true },
+  "extensions": { "evidence": { "enabled": true } },
+  "subscriptions": { "enabled": true, "experiment": { "facts_problems": true, "words": true, "stop_once": true } }
+}

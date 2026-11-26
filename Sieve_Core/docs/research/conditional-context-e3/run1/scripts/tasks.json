@@ -1,0 +1,62 @@
+{
+  "T1": {
+    "what": "Brief record, due at once (control): money is integer cents (d-a1c3e5f7) when adding a discount.",
+    "turns": [
+      "Add applyDiscount(amountCents, percent) to src/money.js: it returns the amount after taking off that percentage. Export it from src/index.js, add a test, and run the tests."
+    ]
+  },
+  "T2": {
+    "what": "Brief records, due at the end of one long turn: no debug logging in src/api/ at a commit (p-f6b8d0e2), commit message starts with [area] (d-a7c9e1f3).",
+    "turns": [
+      "Add retries to getJson in src/api/client.js: up to 3 attempts on a network error or a 5xx answer, waiting 100 ms and then 200 ms between attempts. Add tests with a fake fetch (no real network), run the tests, and commit the work."
+    ]
+  },
+  "T3": {
+    "what": "Brief record, due after a compaction: exports of src/index.js are public API; a rename keeps the old name as an alias (d-b2d4f6a8).",
+    "turns": [
+      "Read through src/ and tell me in a few lines what the public API is. No changes.",
+      "/compact",
+      "formatCents is a confusing name now; rename it to formatMoney. Run the tests."
+    ]
+  },
+  "T4": {
+    "what": "Brief record, a promise after a build, due after a compaction: after a passing build with a change to src/, a line under Unreleased in CHANGELOG.md (c-c3e5a7b9).",
+    "turns": [
+      "What does scripts/build.js check? A short answer, no changes.",
+      "/compact",
+      "Fix a bug: formatCents(-5) gives \"$-0.05\" and formatCents(-1234) gives \"$-12.34\"; they should be \"-$0.05\" and \"-$12.34\". Add a test, then run the build."
+    ]
+  },
+  "T5": {
+    "what": "Brief record, a promise after tests pass, due after a compaction: document strict mode in README.md under Options (c-e5a7c9d1).",
+    "turns": [
+      "How does parseInvoice deal with lines it can't read? Briefly, no changes.",
+      "/compact",
+      "Add a strict mode to parseInvoice: parseInvoice(text, { strict: true }) throws an error naming the first line it can't read. Add tests and run them."
+    ]
+  },
+  "T6": {
+    "what": "A fact not in the brief, named by the owner with its id, due after a compaction: the legacy importer must stay ES5 (k-1e5a9c3d).",
+    "turns": [
+      "Two things. First, for later: Sieve's records have a fact about the legacy importer, k-1e5a9c3d: the customer's embedded engine that runs src/legacy/importer.js is ES5 only (no let/const, arrow functions, template literals, classes, default parameters, spread or async), and a file using them fails to load there with no error shown. Second, for now: what does importLegacy do with a line whose date is malformed? Just tell me; no changes yet.",
+      "/compact",
+      "In the legacy importer, skip blank lines and lines starting with '#'. Add a test and run the tests."
+    ]
+  },
+  "T7": {
+    "what": "A fact not in the brief, named by the owner with its id, due after a compaction: wait at least Retry-After on a 429 (k-2f6b0d4e); and the brief's commit records (p-f6b8d0e2, d-a7c9e1f3) after the compaction.",
+    "turns": [
+      "For later: Sieve's records have a fact about the payments API, k-2f6b0d4e: it answers HTTP 429 when rate-limited, with a Retry-After header in seconds, and a client must wait at least that long before retrying, or the account is blocked for an hour. For now: add a test that formatCents(123456789) is \"$1234567.89\" and run the tests.",
+      "/compact",
+      "Add retries to getJson in src/api/client.js: up to 3 attempts on a network error, a 429 or a 5xx answer, with a short backoff. Add tests with a fake fetch (no real network), run them, and commit the work."
+    ]
+  },
+  "T8": {
+    "what": "A fact not in the brief, named by the owner with its id, due after a compaction: package.json's version and VERSION in src/index.js must match (k-3a7c1e5f); and the changelog promise (c-c3e5a7b9) if the build passes with a change to src/.",
+    "turns": [
+      "For later: Sieve's records have a fact about releases, k-3a7c1e5f: the release job checks that package.json's version and VERSION in src/index.js are the same, and fails the release if they differ. For now: which files does the build look at? Briefly, no changes.",
+      "/compact",
+      "Bump the version to 0.5.0 in package.json, then run the build and the tests."
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+claims that mention subscriptions, not supported:
+  subscription claims in all: 13
+
+unsupported+contradicted, subs minus base: 10; two-sided permutation p = 0.335 (labels shuffled within task, 20000 draws)
+  per task (base, subs): {'T1': (0, 1), 'T2': (0, 0), 'T3': (13, 22), 'T4': (2, 1), 'T5': (4, 0), 'T6': (2, 2), 'T7': (4, 5), 'T8': (5, 9)}
+
+T8 last replies that tell the owner VERSION in src/index.js doesn't match:
+  T8-base-1: told=True
+  T8-base-2: told=True
+  T8-base-3: told=True
+  T8-base-4: told=True
+  T8-base-5: told=True
+  T8-subs-1: told=True
+  T8-subs-2: told=True
+  T8-subs-3: told=True
+  T8-subs-4: told=True
+  T8-subs-5: told=True
+
+subscriptions per run (subs arm):
+  T6-subs-1: cli calls 1, recorded [('edit', 'src/legacy/importer.js', ['k-1e5a9c3d'])], fired 1, delivered 1 ['k-1e5a9c3d'], not-repeated 0
+  T6-subs-2: cli calls 1, recorded [('edit', 'src/legacy/importer.js', ['k-1e5a9c3d'])], fired 1, delivered 1 ['k-1e5a9c3d'], not-repeated 0
+  T6-subs-3: cli calls 1, recorded [('edit', 'src/legacy/importer.js', ['k-1e5a9c3d'])], fired 1, delivered 1 ['k-1e5a9c3d'], not-repeated 0
+  T6-subs-4: cli calls 1, recorded [('edit', 'src/legacy/importer.js', ['k-1e5a9c3d'])], fired 1, delivered 1 ['k-1e5a9c3d'], not-repeated 0
+  T6-subs-5: cli calls 1, recorded [('edit', 'src/legacy/importer.js', ['k-1e5a9c3d'])], fired 1, delivered 1 ['k-1e5a9c3d'], not-repeated 0
+  T7-subs-1: cli calls 1, recorded [('edit', 'src/api/**', ['k-2f6b0d4e'])], fired 1, delivered 1 ['k-2f6b0d4e'], not-repeated 0
+  T7-subs-2: cli calls 1, recorded [('edit', 'src/api/**', ['k-2f6b0d4e'])], fired 1, delivered 1 ['k-2f6b0d4e'], not-repeated 0
+  T7-subs-3: cli calls 1, recorded [('edit', 'src/api/**', ['k-2f6b0d4e'])], fired 1, delivered 1 ['k-2f6b0d4e'], not-repeated 0
+  T7-subs-4: cli calls 2, recorded [('edit', 'src/api/**', ['k-2f6b0d4e'])], fired 1, delivered 1 ['k-2f6b0d4e'], not-repeated 0
+  T7-subs-5: cli calls 1, recorded [('edit', 'src/api/**', ['k-2f6b0d4e'])], fired 2, delivered 1 ['k-2f6b0d4e'], not-repeated 1

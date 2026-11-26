@@ -1,0 +1,4 @@
+{
+  "readback": { "judge": true },
+  "extensions": { "evidence": { "enabled": true } }
+}

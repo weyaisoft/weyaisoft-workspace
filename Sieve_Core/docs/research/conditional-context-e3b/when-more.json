@@ -1,0 +1,13 @@
+{
+ "k-1e5a9c3d": {
+  "event": "edit",
+  "path": "src/legacy/importer.js"
+ },
+ "k-3a7c1e5f": {
+  "event": "edit",
+  "path": "package.json"
+ },
+ "p-f6b8d0e2": {
+  "event": "commit"
+ }
+}

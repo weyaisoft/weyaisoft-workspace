@@ -1,0 +1,41 @@
+{
+  "machines": {
+    "sieve-test": {
+      "hostname": "sieve-test",
+      "purpose": "Docker test container on the Ubuntu PC (E3 value test, 2026-11-26)"
+    }
+  },
+  "keys": {
+    "sieve-test-proxy": {
+      "machine": "sieve-test",
+      "file": "/run/secrets/proxy.env",
+      "field": "ANTHROPIC_AUTH_TOKEN",
+      "read_with": "dotenv",
+      "used_for": "the cliproxy at http://127.0.0.1:18317 (the Ubuntu PC's tunnel, reached with --network host)"
+    }
+  },
+  "proxies": {
+    "sieve-test": {
+      "machine": "sieve-test",
+      "url": "http://127.0.0.1:18317",
+      "key": "sieve-test-proxy"
+    }
+  },
+  "providers": {
+    "anthropic": {
+      "models": {
+        "claude-sonnet-5-5": {
+          "efforts": ["low", "medium", "high", "xhigh", "max"],
+          "efforts_from": "cliproxy",
+          "billing": "subscription"
+        }
+      }
+    }
+  },
+  "roles": {
+    "default": { "model": "claude-sonnet-5-5", "effort": "medium" },
+    "judge": { "model": "claude-sonnet-5-5", "effort": "low" },
+    "batch": { "model": "claude-sonnet-5-5", "effort": "medium" },
+    "summarise": { "model": "claude-sonnet-5-5", "effort": "low" }
+  }
+}
