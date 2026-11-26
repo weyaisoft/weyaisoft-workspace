@@ -63,7 +63,8 @@ to the core, each small and each its own read-back when the time comes:
    an extension adds");
 4. a core question at the done check that an extension can answer to stop a claim (**built** 2026-11-26: the core
    question `done.claims`; `docs/design/core-config.md`, "An extension");
-5. a judge entry point for an event that isn't a tool call (a capture showing a governed region changed).
+5. a judge entry point for an event that isn't a tool call (a capture showing a governed region changed) (**built**
+   2026-11-26: `judgeEvent`; `docs/design/core-config.md`, "Decisions and commitments before a tool").
 
 And one new thing: an image store with a schema, since Sieve keeps no binary content anywhere today.
 

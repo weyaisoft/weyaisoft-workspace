@@ -104,6 +104,17 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   all of the fault cases, 3 runs of 3. The owner's yes to a read-back naming the stopped call (`standing-` and 8 hex
   digits) lets it through once; a confirmed read-back newer than the item that names its id, or the value put back, is
   the owner's newer word, and the call passes. A value compaction repair already stops is left to it.
+  *An event that isn't a tool call* (2026-11-26, visual-atlas.md §1, core change 5; c-38842f78): `judgeEvent(config,
+  root, folder, event, now, options, calls, transcript?)` (exported from the core) judges a described event, `{ what,
+  shows, removed?, items?, source? }` ("a capture of the home screen shows the header region changed"), against what
+  stands: the current decisions and open commitments the caller names in `items` (a recorded link, such as a region's
+  decision link; judged by the model only, since a link says an item governs what changed, not that the change goes
+  against it), and the decisions what it shows touches, found as for a call. Same judge instructions (the user message
+  says it is an event, not a call), same verdicts, same release rules: a read-back naming the event's `standing-` id
+  after its stop lets it through once, a confirmed read-back newer than an item naming it removes the item, and the
+  owner's own later messages that order what a decision ruled out overrule it (marked superseded). `decisions_hold` and
+  `commitments_gate` switch it as before a tool. It returns `{ id, stopped, verdicts, by, reason, released? }`; the
+  caller decides what a stop does. Nothing standing for it: no model call.
 - **A new kind of check:** a part in `packages/core/src/parts/`, added to the hook's parts (`PARTS` in `src/hook.ts`)
   and then named in `hooks.json`, which can only name parts that exist (`sieve check`). This needs code.
 
