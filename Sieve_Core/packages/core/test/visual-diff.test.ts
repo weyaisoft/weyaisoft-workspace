@@ -14,7 +14,7 @@ import { loadConfig } from "../src/config.js";
 import { extensionCommand } from "../src/extensions.js";
 import { findBrowser } from "../src/extensions/visual/browser.js";
 import { compareContexts, REQUIRED } from "../src/extensions/visual/compare.js";
-import { describeDiff, pixelDiff, regionPixels, structuralDiff, TOLERANCE } from "../src/extensions/visual/diff.js";
+import { pixelDiff, regionPixels, structuralDiff, TOLERANCE } from "../src/extensions/visual/diff.js";
 import type { Region } from "../src/extensions/visual/regions.js";
 import type { Context } from "../src/extensions/visual/store.js";
 
@@ -84,12 +84,6 @@ describe("structural diff, by region id", () => {
     expect(d.changed.some((c) => c.id === "vr-00000001")).toBe(false);
     expect(d.appeared.map((x) => x.id)).toEqual(["vr-00000005"]);
     expect(d.gone.map((x) => x.id)).toEqual(["vr-00000004"]);
-  });
-});
-
-describe("described diff: a seam, not built", () => {
-  it("says it isn't available and why, and is never evidence", () => {
-    expect(describeDiff()).toEqual({ kind: "described", available: false, why: expect.stringMatching(/images in model calls/) });
   });
 });
 
@@ -200,7 +194,7 @@ describe.skipIf(!browser)("`sieve visual diff` and `regions` on real captures (a
     expect(text).toMatch(/vr-[0-9a-f]{8} li listitem "gamma".*: appeared/);
     // The button kept its id and moved down with the rest.
     expect(text).toMatch(/vr-[0-9a-f]{8} button "Save" at html\/body\/button: moved 0, \d+ px/);
-    expect(text).toContain("Described diff (judged): not available");
+    expect(text).toContain("Described diff (judged): off: settings visual.described is off");
     const regions = await run(["regions", text.match(/to (cap-[0-9a-f]{8})/)![1]!]);
     expect(regions.code).toBe(0);
     expect(regions.text).toMatch(/vr-[0-9a-f]{8} html\/body\/h1 \| h1 heading "All orders" \| .* \| continued \(/);

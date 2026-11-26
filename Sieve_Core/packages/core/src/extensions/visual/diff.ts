@@ -3,9 +3,8 @@
  * - pixel (measured): per region, the pixels that differ by more than the tolerance, and their share of its box;
  * - structural (observed): by lasting region id, what appeared, went, moved, resized, and whose text, role, accessible
  *   name or computed style changed;
- * - described (judged): a model's words for what changed. Not built in this part: pictures in model calls (core change
- *   1 in §1) landed alongside it, behind settings `models.images`; the described diff on top of them, with V6 to
- *   show whether its words are reliable enough, is later. `describeDiff` is the seam, and says so.
+ * - described (judged): a model's words for what changed, built in part 6 (described.ts), behind settings
+ *   `models.images` and `visual.described`.
  */
 import type { Rgba } from "./png.js";
 import type { Region } from "./regions.js";
@@ -140,12 +139,4 @@ export function structuralDiff(from: Region[], to: Region[], ids: { from: Record
   }
   for (const [id, [k, b]] of after) if (!before.has(id)) out.appeared.push({ id, key: k, region: b });
   return out;
-}
-
-/**
- * The described diff: a model's words for what changed, labelled judged and never evidence on its own. Not built yet:
- * it goes on pictures in model calls (core change 1, settings `models.images`) and waits for V6.
- */
-export function describeDiff(): { kind: "described"; available: false; why: string } {
-  return { kind: "described", available: false, why: "not built yet: it needs images in model calls (core change 1, settings models.images) and V6 to show its words are reliable; the pixel and structural diffs stand without it" };
 }

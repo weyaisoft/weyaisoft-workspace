@@ -5,8 +5,9 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { compareContexts, sayComparison, type Comparison } from "./compare.js";
-import { describeDiff, pixelDiff, regionPixels, structuralDiff, type RegionChange } from "./diff.js";
+import { pixelDiff, regionPixels, structuralDiff, type RegionChange } from "./diff.js";
 import { assignIds, keysOf, readIdentity } from "./identity.js";
+import { attributeRegion, codeOrigins, dataDiff, demonstratedFor, readAttributions } from "./origins.js";
 import { decodePng, type Rgba } from "./png.js";
 import type { Region } from "./regions.js";
 import { imagePath, readCaptures, readRegions, type Capture } from "./store.js";
@@ -90,8 +91,19 @@ export function choosePair(all: Capture[], screen: string, fromId?: string, toId
 const sideBySide = (root: string, caps: Capture[]): string[] =>
   caps.map((c) => `  ${c.id} ${c.at} commit ${c.context.commit?.slice(0, 8) ?? "none"}${c.context.uncommitted ? " + uncommitted" : ""}, ${viewportOf(c)}, scheme ${c.context.color_scheme ?? "not recorded"}, ${c.regions} regions${c.image ? `\n    ${imagePath(root, c.image)}` : ""}`);
 
-/** `sieve visual diff`: the lines to print, and whether a diff was offered. */
-export function diffReport(root: string, screen: string, fromId?: string, toId?: string): { lines: string[]; code: number } {
+/** The region changes a diff found, for what is built on it (the described diff). */
+export interface DiffResult {
+  from: Capture;
+  to: Capture;
+  /** Changed regions in the later capture (the earlier one for a region gone), with what changed in words. */
+  changed: { id: string; key: string; side: "to" | "from"; region: Region; what: string[] }[];
+}
+
+/**
+ * `sieve visual diff`: the lines to print, and whether a diff was offered. Given the project, each changed region's
+ * origins (§12, origins.ts): the code and declared data that changed between the captures, ties and attribution levels.
+ */
+export function diffReport(root: string, screen: string, fromId?: string, toId?: string, project?: string): { lines: string[]; code: number; result?: DiffResult } {
   const { captures, bad } = readCaptures(root);
   const lines: string[] = [];
   if (bad.length) lines.push(`Capture records that fail their schema (not used): ${bad.join("; ")}`);
@@ -148,6 +160,12 @@ export function diffReport(root: string, screen: string, fromId?: string, toId?:
     const e = map.ids[g.id];
     if (e?.status === "ambiguous" && e.ambiguous_at === to.id) for (const c of e.candidates ?? []) mayBe.set(c, [...(mayBe.get(c) ?? []), g.id]);
   }
+  // Origins (§12): what changed between the two captures besides the pictures, and each region's tie and level.
+  const origins = project ? [...codeOrigins(project, root, from, to), ...dataDiff(root, from.id, to.id).origins] : [];
+  const unobserved = project ? dataDiff(root, from.id, to.id).unobserved : [];
+  const runs = project ? readAttributions(root) : [];
+  const originLine = (r: Region, all: Region[], key: string, side: "to" | "from") => (project ? [`    origin: ${attributeRegion(r, all, origins, unobserved, demonstratedFor(runs, from.id, to.id, key, side)).say}`] : []);
+  const changed: DiffResult["changed"] = [];
   const regionLines: string[] = [];
   regionsTo.forEach((r, i) => {
     const key = keysTo[i]!;
@@ -162,21 +180,25 @@ export function diffReport(root: string, screen: string, fromId?: string, toId?:
     if (change) what.push(...sayChange(change));
     if (px && px.changed > 0 && (showPx || change)) what.push(`${px.changed} pixels changed (${(px.share * 100).toFixed(1)}% of it)`);
     const followed = change && change.from !== change.to ? ` (was ${change.from}; followed by ${howTo[id] ?? "its id"})` : "";
-    regionLines.push(`  ${id} ${describe(r)} at ${key}${followed}: ${what.join("; ")}`);
+    regionLines.push(`  ${id} ${describe(r)} at ${key}${followed}: ${what.join("; ")}`, ...originLine(r, regionsTo, key, "to"));
+    changed.push({ id, key, side: "to", region: r, what });
   });
-  const goneLines = s.gone.map((g) => {
+  const goneLines = s.gone.flatMap((g) => {
     const e = map.ids[g.id];
     const state = e?.status === "ambiguous" ? `ambiguous between ${e.candidates?.join(", ")}` : "gone";
-    return `  ${g.id} ${describe(g.region)} at ${g.key}: ${state}`;
+    changed.push({ id: g.id, key: g.key, side: "from", region: g.region, what: [state] });
+    return [`  ${g.id} ${describe(g.region)} at ${g.key}: ${state}`, ...originLine(g.region, regionsFrom, g.key, "from")];
   });
   lines.push(pixelNote);
+  if (project) {
+    const said = origins.length ? `co-changed between the captures: ${origins.map((o) => o.label).join("; ")}` : "nothing recorded changed between the captures (no code, no declared data)";
+    lines.push(`Origins (§12; co-changed is not cause, only a reproduction shows cause): ${said}.${unobserved.length ? ` Not observed in both, so never credited: ${unobserved.map((u) => `${u.source} (${u.why})`).join("; ")}.` : ""}`);
+  }
   lines.push(`Structural diff (observed), by region id: ${s.changed.length} changed, ${s.appeared.length} appeared, ${s.gone.length} gone.`);
   if (regionLines.length) lines.push("Per region (structural, then pixels where this is the innermost region holding them):", ...regionLines);
   if (goneLines.length) lines.push("Not in the later capture:", ...goneLines);
   if (!regionLines.length && !goneLines.length) lines.push(total ? "No region changed in its structure; the changed pixels are listed above." : "Nothing changed: no region's structure and no pixel.");
-  const described = describeDiff();
-  lines.push(`Described diff (judged): not available: ${described.why}.`);
-  return { lines, code: 0 };
+  return { lines, code: 0, result: { from, to, changed } };
 }
 
 /** `sieve visual regions <capture>`: each region with its lasting id and how it continued. */
