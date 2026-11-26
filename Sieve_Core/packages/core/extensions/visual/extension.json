@@ -1,0 +1,10 @@
+{
+  "name": "visual",
+  "what": "What agents can see changed in anything a user sees (docs/design/visual-atlas.md): declared screens captured in a hidden headless Chrome or Edge over its DevTools protocol, with the page's structure as regions, declared masks blanked before the shot, and the comparison context recorded; images kept by hash, apart from each capture's record. `sieve visual capture`, `sieve visual captures`.",
+  "main": "../../dist/extensions/visual/index.js",
+  "source": "../../src/extensions/visual/index.ts",
+  "metrics": "visual.counts",
+  "commands": {
+    "visual": "visual.cli"
+  }
+}
