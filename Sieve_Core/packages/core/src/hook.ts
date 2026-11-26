@@ -17,7 +17,7 @@ import { register } from "./copies.js";
 import { startedDirectly } from "./entry.js";
 import { askExtensions, eventParts, extensionPart, type RunningAgent } from "./extensions.js";
 import { judge, type Offered } from "./judge.js";
-import type { Post, RoleResult } from "./models.js";
+import { modelsRecord, type Post, type RoleResult } from "./models.js";
 import * as atlas from "./parts/atlas.js";
 import * as changes from "./parts/changes.js";
 import * as readback from "./parts/readback.js";
@@ -396,8 +396,8 @@ function announce(root: string, folder: string, event: string, calls: RoleResult
   try {
     mkdirSync(root, { recursive: true });
     const session = folder.split(/[\\/]/).pop();
-    for (const { role, outcome, used, attempts, announcements } of calls) {
-      const line = { at: new Date().toISOString(), event, session, role, outcome, used, attempts, announcements };
+    for (const call of calls) {
+      const line = { at: new Date().toISOString(), event, session, ...modelsRecord(call) };
       appendFileSync(join(root, "models.jsonl"), `${JSON.stringify(line)}\n`);
     }
   } catch {

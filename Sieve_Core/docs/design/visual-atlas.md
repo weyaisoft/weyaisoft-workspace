@@ -54,7 +54,9 @@ Web UIs first; renders from tools such as Blender are in scope with the same mod
 **In short.** Most of it fits Sieve's existing extension machinery and SemAtlas's standard. Five things need changes
 to the core, each small and each its own read-back when the time comes:
 
-1. image parts in model calls (`models.ts`);
+1. image parts in model calls (`models.ts`). **Built** (2026-11-26, c-38842f78): `callRole` takes PNG pictures,
+   behind settings `models.images`, which is off unless a repo switches it on (§16). See `core-config.md`, under
+   `systems.json`, "Pictures in a call";
 2. decisions as link targets for visual links;
 3. a visual claim kind and captures as evidence (`claims.ts`, the evidence extension's run kinds);
 4. a core question at the done check that an extension can answer to stop a claim;

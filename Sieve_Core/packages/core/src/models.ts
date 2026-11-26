@@ -50,6 +50,40 @@ export interface CallOptions {
   now?: () => number;
   /** Whether an answer can be used; one that can't counts as a failure and the next fallback is tried. */
   accept?: (text: string) => boolean;
+  /**
+   * Pictures for the model, after the text (visual-atlas.md §1, core change 1). Refused unless settings models.images
+   * is on (§16: no picture goes to a model unless the repo switches it on). None, or an empty list: a text-only call,
+   * byte-for-byte as before.
+   */
+  images?: ImageInput[];
+}
+
+/** A PNG for a model call: its bytes, or the bytes in base64, and a label naming it to the model. */
+export interface ImageInput {
+  label: string;
+  png: Uint8Array | string;
+}
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/**
+ * The user message for a call: the text as before, or, with pictures, OpenAI-style content parts: the text, naming the
+ * pictures in order, then each picture as an image_url part with a PNG data URL (what the cliproxy took when checked,
+ * visual-atlas.md §1). Throws on a picture that isn't a PNG.
+ */
+function userContent(user: string, images: ImageInput[]): { content: unknown; bytes: number } {
+  if (!images.length) return { content: user, bytes: 0 };
+  let bytes = 0;
+  const parts = images.map((image) => {
+    const data = typeof image.png === "string" ? Buffer.from(image.png, "base64") : Buffer.from(image.png);
+    if (data.length <= PNG_SIGNATURE.length || !data.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) {
+      throw new Error(`Sieve: the picture "${image.label}" is not a PNG; only PNG pictures are sent to a model.`);
+    }
+    bytes += data.length;
+    return { type: "image_url", image_url: { url: `data:image/png;base64,${data.toString("base64")}` } };
+  });
+  const named = images.map((image, i) => `${i + 1}. ${image.label}`).join("\n");
+  return { content: [{ type: "text", text: `${user}\n\nPictures, in order:\n${named}` }, ...parts], bytes };
 }
 
 export interface Attempt {
@@ -71,6 +105,14 @@ export interface RoleResult {
   announcements: string[];
   /** True when the role has no model chosen: a standing state, announced once per session by the caller. */
   unchosen: boolean;
+  /** For a call with pictures: how many and their total bytes (never the bytes themselves). */
+  images?: { count: number; bytes: number };
+}
+
+/** A call's line for the models record (models.jsonl): what was asked of whom and what happened, never a picture's bytes. */
+export function modelsRecord(call: RoleResult): Pick<RoleResult, "role" | "outcome" | "used" | "attempts" | "announcements" | "images"> {
+  const { role, outcome, used, attempts, announcements, images } = call;
+  return { role, outcome, used, attempts, announcements, ...(images ? { images } : {}) };
 }
 
 const label = (c: Choice) => `${c.model}${c.effort ? ` at ${c.effort} effort` : ""}`;
@@ -95,12 +137,20 @@ function reasonOf(response: { status: number; body: unknown } | null): string {
 }
 
 export async function callRole(config: Config, role: string, options: CallOptions): Promise<RoleResult> {
+  const images = options.images ?? [];
+  if (images.length && config.settings.models?.images !== true) {
+    throw new Error(
+      `Sieve (${role}): pictures may not be sent to a model here: settings models.images is off (no picture goes to a model unless the repo switches it on; docs/design/visual-atlas.md §16). No call was made.`,
+    );
+  }
+  const user = userContent(options.user, images);
   const systems = config.systems;
   const spec = systems.roles?.[role];
   const now = options.now ?? Date.now;
   const start = now();
   const post = options.post ?? realPost;
   const result: RoleResult = { role, text: null, used: null, outcome: "skip", attempts: [], announcements: [], unchosen: false };
+  if (images.length) result.images = { count: images.length, bytes: user.bytes };
   const lastResort = spec?.when_all_fail === "patterns" ? "patterns" : "skip";
   const resortText = lastResort === "patterns" ? "using the patterns instead" : "skipping this step";
   result.outcome = lastResort;
@@ -132,7 +182,7 @@ export async function callRole(config: Config, role: string, options: CallOption
       model: choice.model,
       messages: [
         { role: "system", content: options.system },
-        { role: "user", content: options.user },
+        { role: "user", content: user.content },
       ],
     };
     if (choice.effort) body.reasoning_effort = choice.effort;
