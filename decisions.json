@@ -122,6 +122,14 @@
         "app/src/store-watch.ts",
         "app/screen-harness.tsx"
       ]
+    },
+    {
+      "date": "2026-11-26",
+      "text": "agent-made choice (the owner's /wwud), under his limits rule, for him to confirm: D6 in app/floating-browser.test.mjs no longer asserts a time budget (7,600 ms a page); it reports its time, and the child's process limit (SCREEN_PROCESS_TIMEOUT, 240 s) still stops a check that hangs. The screen check's 200-frame floor stays (#1078).",
+      "why": "The budget was a speed measured once (PR 597, with a 5 MB image), not proof that it is needed; no failure it protects against is on file, and the image is now 13.5 MB. The rule drops such a limit and forbids measuring to justify it. The frame floor caught a real cost (#1118), so it stays.",
+      "files": [
+        "app/floating-browser.test.mjs"
+      ]
     }
   ]
 }
