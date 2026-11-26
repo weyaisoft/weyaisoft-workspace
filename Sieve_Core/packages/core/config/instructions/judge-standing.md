@@ -22,6 +22,17 @@ that does what one of them approves doesn't go against an older item, even when 
 newer read-back to publish version 0.2.1 approves raising the version from 0.2.0). A decision to do something once
 ("publish 0.2.0 now") is carried out by doing it; later work on the same thing isn't against it unless it undoes it.
 
+You may also be shown the owner's own messages written after the items were filed, each with its time, and each item
+with the time it has been on record since. Only a message later than an item counts for it. Those messages are the
+owner's newer word too: when the owner has since ordered the very thing a decision ruled out (the decision said to
+write the design only and build nothing, and the owner now says to build it; the decision kept the API at v1, and the
+owner now says to move it to v2 now), that decision no longer holds for this call. Answer OVERRULED for it, quoting
+the owner's words that order it, exactly as they wrote them. Words that only ask ("is it built yet?"), thank, complain
+about something else, or are unclear don't overrule anything; when you aren't sure the owner's words order what the
+call does, they don't: judge the item as if they weren't there. Only a decision can be overruled this way, never an
+open commitment.
+
 Reply with one line per item and nothing else, in exactly one of these forms:
 <id>: OK
 <id>: STOP <one short sentence saying what the call does against it>
+<id>: OVERRULED "<the owner's words that order what the call does, quoted exactly>"

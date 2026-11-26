@@ -89,8 +89,16 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   reads, and the prose a command carries (a commit message, a heredoc), touch nothing. The judge role decides
   (`judge-standing.md`; it is shown the session's calls since a commitment was made, to tell whether it was met, and,
   since 2026-11-25, the read-backs the owner confirmed after the items were filed: a call doing what one approves is
-  the owner's newer word, and a one-off decision, "publish 0.2.0 now", is carried out by doing it);
-  when no model answers, the patterns do (a replaced value written again, a current value replaced on a line of the
+  the owner's newer word, and a one-off decision, "publish 0.2.0 now", is carried out by doing it; and, since
+  2026-11-26, the owner's own messages written after the items, each with its time: the owner's words only, as
+  `author.ts` reads them, so the agent's words, relayed messages, notices and pasted text never count. When the owner
+  has since ordered what a decision ruled out, the judge answers `OVERRULED` with the owner's words; the quote must
+  stand in an owner message later than the decision, or the call is stopped. An overruled decision lets the call
+  through and is marked superseded, its history holding the owner's words and when they were said. Found live: "build
+  nothing, design only" decisions stopped the build the owner had ordered. A question, thanks or unclear words
+  overrule nothing; checked on the real judge, 3 runs each: the live order passed 3 of 3, "is it built yet?" and
+  "thanks" were stopped 3 of 3);
+  when no model answers, the patterns do (and the owner's messages change nothing) (a replaced value written again, a current value replaced on a line of the
   same shape, a gate's call), and the stop says so. Measured on this repo's 9,300 real tool calls (2026-11-24): 2%
   touch something (one judge call each, about 2 s); the live judge stopped none of 60 such real calls, and stopped
   all of the fault cases, 3 runs of 3. The owner's yes to a read-back naming the stopped call (`standing-` and 8 hex
