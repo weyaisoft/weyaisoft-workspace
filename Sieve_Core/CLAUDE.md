@@ -58,7 +58,9 @@ changes.
    `sieve visual where`, `govern`, the regions an edit's code draws shown before it, and a visual done-claim with no
    capture after the last change sent back; masks checked by V10, screens whose drawing code changed captured at Stop
    (`visual.auto_capture`, on here), an event log and `sieve visual record`, and `sieve visual clean` under
-   `visual.keep_images`). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   `visual.keep_images`; origins beyond code: declared data diffed entry by entry, each region's ties and attribution
+   level in `sieve visual diff`, the reproduction `sieve visual attribute`, and the described diff behind
+   `visual.described`, off here). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.

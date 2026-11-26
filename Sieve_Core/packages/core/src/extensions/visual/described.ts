@@ -45,10 +45,13 @@ export function clusters(changed: { region: Pick<Region, "box"> }[], vp: { width
   const outer = small.filter((b, i) => !small.some((o, j) => j !== i && inside(b, o) && (!inside(o, b) || j < i)));
   if (outer.length && outer.length <= MAX_BOXES) return outer.map((b) => clip(pad(b), vp));
   if (!boxes.length) return [];
-  const x0 = Math.min(...boxes.map((b) => b[0]));
-  const y0 = Math.min(...boxes.map((b) => b[1]));
-  const x1 = Math.max(...boxes.map((b) => b[0] + b[2]));
-  const y1 = Math.max(...boxes.map((b) => b[1] + b[3]));
+  // Around the smaller boxes when there are any (found on real use, 2026-11-26: with the page's containers in it, the
+  // one box was the whole screen).
+  const around = small.length ? small : boxes;
+  const x0 = Math.min(...around.map((b) => b[0]));
+  const y0 = Math.min(...around.map((b) => b[1]));
+  const x1 = Math.max(...around.map((b) => b[0] + b[2]));
+  const y1 = Math.max(...around.map((b) => b[1] + b[3]));
   return [clip(pad([x0, y0, x1 - x0, y1 - y0]), vp)];
 }
 

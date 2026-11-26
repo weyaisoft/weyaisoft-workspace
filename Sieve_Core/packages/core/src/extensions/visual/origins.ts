@@ -3,10 +3,11 @@
  *
  * - **Entry ids for structured data files**, a sibling identity rule to SemAtlas's, in this module (not in SemAtlas:
  *   whether SemAtlas gives data files sub-file units is the owner's choice): in a list of objects, an entry continues by
- *   its own id field (`id`, `key` or `name`, when every entry of the list has it as a string and no two share it); any
+ *   its own id field (`id`, `key` or `name`, the first one more than half the list's entries have as text); any
  *   other entry by its key path, a name (`visual.clock`) or a place in a list (`viewports[1]`). A place in a list is
  *   checked against content: an entry whose content now sits at another place is followed there; one whose place holds
- *   content that is mostly new is another entry (gone, and a new one appeared). Corrections (`visual/entry-corrections.jsonl`)
+ *   content that is mostly new is another entry (gone, and a new one appeared). An entry of a list named by an id
+ *   field whose id another entry shares (or that has none) is named by its place. Corrections (`visual/entry-corrections.jsonl`)
  *   apply first; the rule is scored on labelled cases kept with Sieve's tests (`test/fixtures/visual-entry-cases.json`).
  * - **Each capture's declared data**: the bytes of each file a screen declares (`visual.screens[].data`), read before
  *   the page loads, kept once by SHA-256 (`visual/data/blobs/`), and a record per capture naming them
@@ -74,16 +75,18 @@ const WHOLE = "(whole file)";
 function walk(v: unknown, path: string, out: Entry[]): void {
   if (Array.isArray(v)) {
     if (v.length && v.every(isObject)) {
-      const field = ID_FIELDS.find((f) => {
-        const vals = v.map((o) => (o as Record<string, unknown>)[f]);
-        return vals.every((x) => typeof x === "string" && x !== "") && new Set(vals).size === vals.length;
-      });
+      // The first field more than half the entries have as a text value; each entry with a value no other shares is
+      // named by it, the rest by their place (found on Sieve's own state, 2026-11-26: one id filed twice in a bucket
+      // of 122 items had taken the id away from every one of them).
+      const valueOf = (o: unknown, f: string) => (o as Record<string, unknown>)[f];
+      const field = ID_FIELDS.find((f) => v.filter((o) => typeof valueOf(o, f) === "string" && valueOf(o, f) !== "").length * 2 > v.length);
+      const count = new Map<unknown, number>();
+      if (field) for (const o of v) count.set(valueOf(o, field), (count.get(valueOf(o, field)) ?? 0) + 1);
       v.forEach((o, i) => {
         const at = `${path}[${i}]`;
-        if (field) {
-          const id = String((o as Record<string, unknown>)[field]);
-          out.push({ key: `${path}[${field}=${id}]`, by: "id field", id, path: at, hash: hashOf(o), value: o });
-        } else out.push({ key: at, by: "key path", path: at, hash: hashOf(o), value: o });
+        const id = field ? valueOf(o, field) : undefined;
+        if (field && typeof id === "string" && id !== "" && count.get(id) === 1) out.push({ key: `${path}[${field}=${id}]`, by: "id field", id, path: at, hash: hashOf(o), value: o });
+        else out.push({ key: at, by: "key path", path: at, hash: hashOf(o), value: o });
       });
       return;
     }

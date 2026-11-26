@@ -35,6 +35,9 @@ describe("which parts of the screen are shown to the model", () => {
   it("shows one box around every change when there are too many to show one by one, or only page-wide ones", () => {
     const many = Array.from({ length: 9 }, (_, i) => ({ region: R(`html/body/p[${i}]`, [i * 20, 0, 10, 10]) }));
     expect(clusters(many, { width: W, height: H })).toHaveLength(1);
+    // The page-wide containers that changed with them don't widen that box to the whole screen (found on real use,
+    // 2026-11-26: a data change on Sieve's Buckets screen sent the whole screen).
+    expect(clusters([{ region: R("html", [0, 0, W, H]) }, ...many], { width: W, height: H })).toEqual([[0, 0, 178, 18]]);
     expect(clusters([{ region: R("html", [0, 0, W, H]) }], { width: W, height: H })).toEqual([[0, 0, W, H]]);
   });
 });

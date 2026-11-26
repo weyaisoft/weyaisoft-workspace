@@ -46,8 +46,10 @@ describe("entry ids in structured data files", () => {
     expect(keys(JSON.stringify({ visual: { clock: "", masks: ["a", "b"], deep: { x: 1 } }, "odd.key": 2 }))).toEqual(["visual.clock", "visual.masks", "visual.deep.x", '["odd.key"]']);
   });
 
-  it("uses an id field only when every entry has it, as a string, and no two share it", () => {
-    expect(keys(JSON.stringify({ l: [{ id: "a" }, { id: "a" }] }))).toEqual(["l[0]", "l[1]"]);
+  it("uses an id field most entries have as a string; an entry whose id another shares, or that has none, is named by its place", () => {
+    // Found on Sieve's own state, 2026-11-26: one id filed twice in a bucket of 122 items took the id away from all of them.
+    expect(keys(JSON.stringify({ l: [{ id: "a" }, { id: "a" }, { id: "b" }] }))).toEqual(["l[0]", "l[1]", "l[id=b]"]);
+    expect(keys(JSON.stringify({ l: [{ id: "a" }, { id: "b" }, { x: 1 }] }))).toEqual(["l[id=a]", "l[id=b]", "l[2]"]);
     expect(keys(JSON.stringify({ l: [{ id: "a" }, { name: "b" }] }))).toEqual(["l[0]", "l[1]"]);
     expect(keys(JSON.stringify({ l: [{ id: 1 }, { id: 2 }] }))).toEqual(["l[0]", "l[1]"]);
   });

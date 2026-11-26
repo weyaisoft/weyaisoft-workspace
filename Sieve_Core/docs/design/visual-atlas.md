@@ -11,7 +11,9 @@ back as its own read-back.
 
 **Build status (2026-11-26):** accepted (r-fb1802f6) and being built in parts without further read-backs (r-c49587e2,
 c-38842f78); each part's results are in §9 and its entry in `core-config.md`, "visual". Part 5 built the masking test
-(V10, passed), retention, automatic capture at Stop (on in this repo), the event log and the record query.
+(V10, passed), retention, automatic capture at Stop (on in this repo), the event log and the record query. Part 6
+built origins beyond code (entry ids, each capture's declared data, ties and attribution levels in `sieve visual
+diff`), the reproduction (`sieve visual attribute`) and the described diff (V6 passed; off by default and here).
 
 Labels: **checked (code)** read in the source at `main` f11a1782 (§§1-11) or `main` c07f41e3 (§§12-16), with the
 place; **checked (run)** tried on this PC on 2026-11-25; **assumption** not yet checked, with how it would be.
@@ -101,7 +103,7 @@ entry ids go into SemAtlas.
 |---|---|---|---|
 | **Pixel** | which pixels of a region changed, by how much | measured | rendering differs by machine, browser, fonts and headless mode: a baseline per platform; the tolerance comes from measured noise (V3), never guessed |
 | **Structural** | which regions appeared, went, moved, resized, changed text, role, accessible name or computed style | observed | sees only what the structure carries |
-| **Described** | a model's words for what changed | judged | can be wrong; always labelled; never the only evidence for a claim |
+| **Described** | a model's words for what changed | judged | can be wrong; always labelled; never the only evidence for a claim. **Built** (2026-11-26, part 6; V6 passed, §9): off unless a repo switches on `visual.described` and `models.images` |
 
 Each diff is between two captures of the same unit, each with its comparison context (§15), and is tied to the
 recorded changes between them (the change record already holds each change's trees, `changes.ts:100-155`). An exact
@@ -276,6 +278,73 @@ Results, part 5 (masking, retention, automatic capture, events).
   result `visual.auto_capture` was switched on for Sieve's own repo, whose app shows Sieve's own state, not user or
   customer data.
 
+Results, part 6 (origins beyond code, the reproduction, the described diff). Sieve's app from the part 6 branch's
+build (for V8 also a build from a throwaway worktree), each on its own port against a copy of this repo's real bucket
+state (`app-state/buckets`), never the app on 7341; 1440x900, headless Chrome; code unchanged throughout (one commit).
+
+- **Entry ids (§12; 2026-11-26).** Labelled cases (`test/fixtures/visual-entry-cases.json`): 12 cases, 54 labels,
+  each labelled by reading its diff before scoring: four pairs of consecutive versions of this repo's tracked JSON
+  (`.claude/settings.json` three times, `.sieve/config/settings.json`) and eight constructed (a hook group put in front
+  of an edited one; records without ids put in front, replaced by an unrelated one, reworded, swapped; a viewport
+  resized; an entry of another shape at the same place; entries with ids moved, changed, removed). The first rule
+  (a place in a list compared by exact leaf values) called the hook entries of three real commits new entries when one
+  command string gained a word; now a leaf path both have counts half for being there and half by how alike its
+  values are (shared words for text, closeness for numbers), over the smaller entry. Every label is met for a
+  same-place threshold from 0.7 to 0.9 and a moved one from 0.7 to 0.8 (kept: 0.8 and 0.75); baselines: the key path
+  alone 46 of 54, equal content alone 21 of 54. On real data: one id filed twice in the questions bucket (122 items)
+  had taken the id field away from all 122; now only the two sharing it are named by their place (tested). The
+  duplicate id in the bucket is a fault of its own, not fixed here.
+- **V7 Result (2026-11-26).** Case A: one drawn entry's text lengthened (a commitment, c-bd762203) and, in the same
+  step, two irrelevant changes: another drawn row's `history` appended (a field the screen doesn't draw, c-9a30ed29)
+  and a settled row's text edited (settled rows aren't shown, c-a52b541d). `sieve visual diff buckets`: comparable;
+  co-changed: those three entries, by key; 92 region changes (30 structural, 1 gone, the rest pixels), every one
+  "cause not shown": on the unchanged build all co-changed only (15 with an inferred tie), on the marked build (V8) 21
+  dependency traced and the rest co-changed only. Code-only attribution (V2's baseline) has nothing to say: no code
+  changed. `sieve visual attribute buckets`: 8 states, each served by its own throwaway server; the earlier and later
+  states rebuilt from the declared data alone show 110 region changes and reproduce all 92 of the real captures';
+  c-bd762203 **causally demonstrated** for 109, c-9a30ed29 and c-a52b541d for none. The diff afterwards: 92 of 92
+  "causally demonstrated: ... c-bd762203 ...; 2 other co-changed origins not shown to cause it". Case B: a new entry
+  put first in the bucket (c-0000beef) and another drawn row's `history` appended (c-38842f78): the new entry
+  demonstrated for 136 of the reproduction's 140, the history for none (one direction only for 3 regions, the copies
+  of an `[ id ]` label the identity rule calls ambiguous); the diff afterwards: 114 of 117 demonstrated, 3 left at
+  co-changed or traced, "cause not shown" (those ambiguous copies: V1's known limit). A data change that wasn't
+  fingerprinted: the same pair with only `decisions.json` declared gave all 92 region changes "unexplained: no code
+  and no declared data changed", nothing explained. The same results on both builds. **The fail conditions didn't
+  happen:** nothing was put down to code, nothing called the cause without the reproduction, the reproduction credited
+  neither irrelevant change and missed no real one, and the unfingerprinted change stayed unexplained.
+- **V8 Result (2026-11-26).** In a throwaway worktree the bucket row (`<li>` in `Buckets.tsx`) was given
+  `data-sieve-entry={item.id}` (one attribute; the script bundle 175.43 to 175.46 kB). On case A's first capture (247
+  regions in the shot, 1,020 entries in the declared data): 129 regions lie inside a marked row and are traced to its
+  entry; checked against the row's own `[ id ]` label, **129 right, 0 wrong** (and 8 sampled regions read by hand
+  against their entries' text). Text matching alone on the same regions (the marks taken off): 78 are containers with
+  no text of their own, for which it has no answer; of the 51 with text, one candidate for 30 (all right), several for
+  20 (the right one among them), none for 1. Exact links: **traced 129 of 129, text matching 30 of 129**; text
+  matching was never wrong when it gave one candidate. How often "dependency traced" would have been read as cause: of the 32
+  region changes traced to a co-changed entry in V7, **12 (case A: the row below moved because the row above grew;
+  its own `history` co-changed and is traced) were not caused by it**, and 1 more (case B) was left undemonstrated by
+  the identity limit above. What it would take for Sieve's app to ship the marking: that one attribute on `ItemRow`
+  (and the like on the rules, skills and sessions rows if wanted), in `packages/app`. Not done here: the app's real
+  build is unchanged; whether it ships is the owner's call.
+- **V6 Result (2026-11-26).** A test page (a card with a heading, a paragraph, a list, a picture, a badge, a link and a
+  button) at 600x400, 11 planted changes and a control, each with its ground truth written before running; each pair
+  captured, the structural diff made, then the described diff twice from Claude Sonnet 5.5 and twice from GPT-6.2 Sol
+  through Sieve's `callRole` and the cliproxy (settings switched on in memory for that scratch run only). Scored by
+  hand: a claim is right when the ground truth or the structural diff shows it (positions within 2 px), wrong when it
+  says something changed that didn't or gives a wrong value. **The structural diff** said 8 of the 12 truths (7
+  cases), nothing wrong; for a drop shadow, an underline, a picture's shape and rounded corners it says only "N pixels
+  changed" (those styles aren't kept, and a picture's content isn't structure). **Claude:** 42 claims, 40 right, 2 wrong
+  (the button's blue "slightly darker" once its corners were rounded, both runs); every truth said in both runs; 8
+  right claims the structural diff doesn't make (the four changes it can't see, twice). **GPT:** 43 claims, all right;
+  every truth; the same 8 added. The fail condition (more wrong claims added than real ones) didn't happen: 2 against
+  8, and 0 against 8. The control reached no model (with nothing changed nothing is sent). Limits: one small synthetic
+  page, two runs each. On this result a repo may switch the described diff on (`visual.described` with
+  `models.images`); the default stays off, and this repo leaves it off (pictures don't go to models here, §16).
+- **Real use (2026-11-26).** The described diff on V7 case A's pair of the real Buckets screen (a data-only change),
+  a scratch run: Claude said the row's text grew from two lines to three with the added words quoted, and that its
+  quote, author line and the deferred row below moved down "about one line"; GPT the same in three sentences; nothing
+  wrong in either. It found a fault first: with 92 changed regions the one box shown was the whole screen, because the
+  page's containers widened it; the box is now around the smaller changed regions only (1112x392 there; tested).
+
 ## 10. Beyond web UIs
 
 The same model with other capture: for Blender, a screen is a camera view of a scene at a frame, regions are the
@@ -361,6 +430,12 @@ token or an asset changed instead. A region is linked to **every origin** that f
 - **New uncertainty, new experiments:** V7 (a change caused by data alone, attributed at the right level, with a
   reproduction against a concurrent irrelevant change) and V8 (whether the running app can report its data origins
   cheaply, and how often a traced dependency isn't the cause), in §9.
+- **Built** (2026-11-26, part 6; `core-config.md`, "visual"): entry ids for JSON and JSON-lines files in the visual
+  module (`origins.ts`; SemAtlas unchanged, its sub-file units still the owner's choice), with corrections and
+  labelled cases; each capture's declared data kept, so two captures are diffed entry by entry; ties (traced by a
+  source location or a `data-sieve-entry` mark, inferred by text) and the four levels per region in `sieve visual
+  diff` and the event log; the reproduction on request (`sieve visual attribute`, `visual.reproduce`). Declared
+  sources are files only: no database query or endpoint is read yet. V7 and V8 are in §9.
 
 ## 13. How it looked versus how it should look
 
