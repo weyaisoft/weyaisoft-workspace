@@ -145,7 +145,12 @@ is not tracked: it stays approved until replaced or withdrawn. Records from befo
 - **What the hold lets through:** work the owner already confirmed: a call whose description names the lasting id
   (`r-…`) of an item of a confirmed read-back that still stands, when the waiting answer doesn't name that item (owner,
   2026-11-26, r-43b46971: while "524 confirmed parked" waited, merging the visual build's confirmed pull requests was
-  held too); `git fetch`; commands that only read, also inside a loop or a condition, through `awk` that only
+  held too); and, since #556, with no id named: a call the hold would stop goes to the judge (`judge-hold.md`,
+  `holdscope.ts`) with the waiting answer, the reply it answers, and the earlier approved work (open items of
+  confirmed read-backs and open commitments, by id); "EARLIER <id>" for an id on that list lets it through and is
+  recorded in `hold-scope.jsonl`; anything else, the judge off, or no model, and it waits. Live, `claude-sonnet-5-5`
+  low, three runs on `tools/hold-scope-cases.json`: 24/24 tuned, 9/12 held out, the three misses one case held
+  (the cautious way: a placeholder edit that shows no tie to the work); `git fetch`; commands that only read, also inside a loop or a condition, through `awk` that only
   prints, and with input read from a file; and test runs (`test_runs` in `readback.read_only`), until a run since the
   read-back began is on record as having changed files. Test runs still count as changes for the change record. A
   command substitution (`$(...)`, backticks) or process substitution (`<(...)`, `>(...)`) is checked as a command of

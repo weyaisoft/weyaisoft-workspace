@@ -22,7 +22,7 @@ import { pattern, type Config } from "../config.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { loadBucket } from "../reading.js";
 import { load, save } from "../state.js";
-import { prose } from "./readback.js";
+import { isPending, prose } from "./readback.js";
 import { ruleOn } from "./records.js";
 import { waitsForOwner } from "./stopcheck.js";
 
@@ -65,7 +65,9 @@ export async function onStop(
   call: Omit<CallOptions, "system" | "user" | "accept"> | null = null,
   calls: RoleResult[] = [],
 ): Promise<{ block: string } | undefined> {
-  if (!ruleOn(config, "no_stop_on_promise") || !reply.trim() || waitsForOwner(config, reply)) return undefined;
+  // While a read-back waits, the hold keeps back the work a send-back would demand (#556: the two locked against each
+  // other); the turn ends on the read-back instead.
+  if (!ruleOn(config, "no_stop_on_promise") || !reply.trim() || waitsForOwner(config, reply) || isPending(folder)) return undefined;
   const file = join(folder, FILE);
   const state = load<{ sent: string[] }>(file, { sent: [] });
   const sent = new Set(state.sent);

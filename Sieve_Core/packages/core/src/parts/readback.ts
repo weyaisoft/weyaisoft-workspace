@@ -43,7 +43,8 @@ export interface Confirmed {
 }
 
 export interface ReadbackState {
-  pending: { owner: string; at: string } | null;
+  /** The owner's answer waiting for its read-back, and the end of the reply it answers (`before`, for the hold's scope: holdscope.ts). */
+  pending: { owner: string; at: string; before?: string } | null;
   confirmed: Confirmed[];
   /**
    * The owner's latest new request (a message that asks for something new: not a yes, a question, thanks or a
@@ -596,7 +597,7 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
     if (state.pending) save(file(folder), { ...state, pending: null });
     return tell("");
   }
-  save(file(folder), { ...state, pending: { owner: prompt, at: now } });
+  save(file(folder), { ...state, pending: { owner: prompt, at: now, before: before.trim() } });
   return unrelated ? NOT_AN_ANSWER : instructions(config);
 }
 
