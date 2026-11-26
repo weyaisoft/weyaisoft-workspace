@@ -1,5 +1,6 @@
 {
   "readback": {
+    "enabled": false,
     "judge": true
   },
   "extensions": {

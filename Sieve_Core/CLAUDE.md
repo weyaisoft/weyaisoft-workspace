@@ -19,12 +19,14 @@ displays and configures Sieve once the core works. One repository, three package
 
 **Sieve runs in this repository (owner, 2026-11-20):** agents working here use Sieve Core. Each piece is switched on in
 `.claude/settings.json` as soon as it is built and tested here. The first piece is the read-back and the hold on
-changes.
+changes; the owner switched both off in this repo on 2026-11-26 (r-9133718a: the hold kept misjudging whether and to
+what the owner said yes), `readback.enabled` false in `.sieve/config/settings.json`. The read-back rule under "Working
+with the owner" still applies to the agent.
 
 ## Starting a session here
 
 1. Read `docs/open-commitments.md`: what is built, what is next, and the open questions for the owner.
-2. **Built so far:** the approval read-back with the hold on changes (it runs on your own session here), and the core's
+2. **Built so far:** the approval read-back with the hold on changes (switched off in this repo since 2026-11-26), and the core's
    files as designed in `docs/design/core-config.md`: settings, rules, hooks, buckets and instructions in three layers,
    with `sieve test`, `sieve check`, `sieve explain` and `sieve install` (`node packages/cli/dist/sieve.js`); and
    `.sieve/config/systems.json` from `sieve setup`: both PCs, both cliproxies and their models, where keys are kept
