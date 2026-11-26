@@ -7,18 +7,31 @@
  *   hidden headless Chrome or Edge driven over its DevTools protocol (no new package: V0), with the page's structure as
  *   regions, declared masks blanked before the shot, and the comparison context recorded.
  * - `sieve visual captures [screen]`: what is on record.
+ *
+ * The second part: region identity and diffs (§§2, 3, 15).
+ * - lasting region ids (`vr-<8 hex>`) across captures of one screen and viewport (identity.ts), the rule scored on
+ *   labelled cases from Sieve's own app (`sieve visual eval`, eval.ts);
+ * - `sieve visual diff <screen> [from] [to]`: the comparability verdict (compare.ts), then per region what changed,
+ *   structural and pixel kept apart (diff.ts); the described diff is a seam until model calls carry images;
+ * - `sieve visual regions <capture>`: each region with its id and how it continued.
  * A screen marked `real_data` is captured only when named; automatic capture stays off until V10 passes.
  */
 import type { Config } from "../../config.js";
 import type { CommandContext, Metric } from "../../extensions.js";
 import { captureScreen, settings } from "./capture.js";
+import { loadCases, runEval, sayEval } from "./eval.js";
+import { diffReport, regionsReport } from "./report.js";
 import { imagePath, readCaptures } from "./store.js";
 
 export { regionsOf } from "./regions.js";
+export { assignIds, matchRegions, readIdentity, signatures } from "./identity.js";
+export { compareContexts } from "./compare.js";
+export { pixelDiff, regionPixels, structuralDiff, describeDiff } from "./diff.js";
+export { decodePng } from "./png.js";
 export { captureScreen, codeContext } from "./capture.js";
 export { checkCapture, putCapture, putImage, readCaptures, readRegions } from "./store.js";
 
-const USAGE = "usage: sieve visual capture [screen ...] | sieve visual captures [screen]";
+const USAGE = "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | eval";
 
 async function cli(args: string[], ctx: CommandContext): Promise<number> {
   const [sub, ...rest] = args;
@@ -65,6 +78,29 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
     if (!shown.length) ctx.print("No captures on record.");
     if (bad.length) ctx.print(`Records that fail their schema (not used): ${bad.join("; ")}`);
     return bad.length ? 1 : 0;
+  }
+  if (sub === "diff" || sub === "regions") {
+    if (!rest[0]) {
+      ctx.print(USAGE);
+      return 2;
+    }
+    try {
+      const { lines, code } = sub === "diff" ? diffReport(ctx.root, rest[0], rest[1], rest[2]) : regionsReport(ctx.root, rest[0]);
+      for (const l of lines) ctx.print(l);
+      return code;
+    } catch (error) {
+      ctx.print(`sieve visual ${sub}: ${(error as Error).message}`);
+      return 1;
+    }
+  }
+  if (sub === "eval") {
+    const cases = loadCases();
+    if (!cases.length) {
+      ctx.print("sieve visual eval: no labelled cases here (they are kept with Sieve's own tests, test/fixtures/visual-cases.json, as they hold its app's text).");
+      return 1;
+    }
+    for (const l of sayEval(runEval(cases))) ctx.print(l);
+    return 0;
   }
   ctx.print(USAGE);
   return 2;

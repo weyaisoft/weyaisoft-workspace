@@ -30,6 +30,8 @@ export interface Context {
   color_scheme: string | null;
   renderer: { browser: string; headless: true; platform: string; fonts: string };
   steadiers: { animations: Seen; transitions: Seen; clock: Seen; remote: Seen };
+  /** The instant the page's clock was held at, when it was (setting visual.clock). */
+  clock_at?: string;
 }
 
 export interface Capture {
