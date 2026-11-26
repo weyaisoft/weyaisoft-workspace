@@ -509,6 +509,32 @@ export function plainMerge(dir: string, sha: string): boolean {
 }
 
 /**
+ * For a merge commit, the files (repository paths, as the records keep them, relative to the project folder) whose
+ * content differs from git's automatic merge of its parents: the merge's own work. Null for a commit that isn't a
+ * two-parent merge, or when git can't tell. (Moved here from records.ts, 2026-11-26, so a merge's record can be made
+ * with it too: linkCommits.)
+ */
+export function mergeOwnFiles(dir: string, sha: string): Set<string> | null {
+  try {
+    const parents = run(dir, ["show", "-s", "--format=%P", sha]).trim().split(/\s+/).filter(Boolean);
+    if (parents.length !== 2) return null;
+    let auto: string;
+    try {
+      auto = run(dir, ["merge-tree", "--write-tree", parents[0]!, parents[1]!]).trim().split(/\r?\n/)[0] ?? "";
+    } catch (e) {
+      // A conflict: git still writes the tree (with conflict markers) as the first line of its output.
+      auto = String((e as { stdout?: string }).stdout ?? "").trim().split(/\r?\n/)[0] ?? "";
+    }
+    if (!/^[0-9a-f]{40,64}$/.test(auto)) return null;
+    const prefix = run(dir, ["rev-parse", "--show-prefix"]).trim();
+    const changed = run(dir, ["diff", "--name-only", auto, sha]).split(/\r?\n/).filter(Boolean);
+    return new Set(changed.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length)));
+  } catch {
+    return null;
+  }
+}
+
+/**
  * A commit's files, relative to the project's folder; a merge's, those it changed against its first parent (git shows
  * a merge none by default; the option is git 2.31's, and an older git falls back to that).
  */
@@ -1429,7 +1455,11 @@ function linkCommits(config: Config, project: string, root: string, folder: stri
   const verdict = call ? load<Record<string, CommitCheck>>(join(folder, CHECKS), {})[call] : undefined;
   for (const commit of shas) {
     const committed = commitFiles(project, commit);
-    const set = new Set(committed);
+    // A merge's own work is only where its tree differs from git's automatic merge (found live, 2026-11-26, #541: a
+    // merge committed with main's version of a file it brought in took the edits made to that file before it, which
+    // the next commit carried, and that commit was reported as holding work no recorded change holds).
+    const own = mergeOwnFiles(project, commit);
+    const set = new Set(own ? committed.filter((f) => own.has(f)) : committed);
     const picked = mine.filter((c) => !done.has(c.id) && (c.files ?? []).some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from))));
     if (needCarry && !picked.length) continue;
     for (const c of picked) done.add(c.id);

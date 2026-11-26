@@ -300,6 +300,43 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     decision governs, is judged by the core's `judgeEvent`; a stop is reported to the agent and the owner, never
     enforced. A capture's checkout is recorded in one spelling (forward slashes) and compared as the same place
     however written (found on real use: "D:/..." and "D:\..." showed as a context difference).
+    Built fourth, references and pasted pictures (§§6, 13): how a screen should look, kept apart from how it looked
+    (captures) and how it looks now (the latest capture). `sieve visual reference add <capture | picture | mockup.html>
+    [--kind capture|annotation|image|mockup] [--screen s] [--regions all|vr-…,…] [--note words] [--replaces vref-…]
+    [--at x,y]` records a **proposed** reference (`vref-<8 hex>`; `visual/references.jsonl`, schema
+    `sieve-visual-reference/1`, checked on writing and reading): a promoted capture; an annotation (regions of a capture
+    with the owner's words); a pasted picture, matched to its screen and regions as `look` does, read where it is (a
+    file, or `transcript:<file>#<n>` for an image part) and kept in the store only once approved; or a mockup, an HTML
+    file whose structure is rendered once (`visual/references/<id>.json`) or a picture. A reference counts only once the
+    owner confirms a read-back with an item naming its id, confirmed after it was proposed (the read-back records of
+    every session in the state root, `readback.itemStatuses`); the approving item's lasting `r-` id is written to
+    `visual/reference-events.jsonl` (schema `sieve-visual-reference-event/1`), so it stands when the session's folder
+    is gone. It is **withdrawn** when that item is dropped or replaced, **replaced** (`replaced_by`) when a later
+    reference naming it (`--replaces`) is approved, and **stale** (shown, never dropped, counting for nothing until the
+    owner's word replaces it) when a region it covers is gone or ambiguous, the screen's declared steps change, the
+    screen isn't declared any more, or its mockup file changed. `sieve visual references [screen]` lists them and where
+    each stands. `sieve visual compare <screen> [capture]` compares the latest capture (or the one named) against the
+    open references, per covered region: a promoted capture by structure (observed) and by the region's pixels inside
+    the shot (measured, the diff's tolerance; "as approved" needs the pixels); a picture by its pixels at the same
+    scale, and only by look (not evidence) at another; an HTML mockup by structure only, never pixels; an annotation and
+    a picture mockup are shown with the region as it is now and never counted as matching (their described comparison
+    isn't built). "Looks as intended" is said only from that comparison, only of the regions a reference covers; the
+    rest have "no approved appearance on record"; an identical previous capture is named and not counted (V9). The
+    done check (`done.claims`, above) uses it too: a visual, done or whole claim is lacking when the latest capture of a
+    screen the session's changes drew differs from a reference the owner approved (the regions and how, and
+    `sieve visual compare` to show the owner); a reference only proposed counts for nothing there either.
+    `sieve visual look <picture> [--at x,y] [--screen s]`, or `--from <transcript.jsonl>` / `--session <id>` for the
+    owner's latest pasted picture (an `image` part decoded in memory, or the path T3 says it saved it at), answers which
+    declared screen and region it shows, with the region's record (its id, history and references), from the latest
+    captures, by landmark text regions cut to their ink, the scale settled from text every screen shows, light and
+    dark swapped counted; a match that isn't sure says so with the candidates (settings in `look.ts`, `LOOK`, measured
+    by V5). Pictures aren't sent to a model for it (`models.images` stays off). The app's numbers add references
+    approved and proposed. Part 5's hooks for references: an approved reference cites the capture it was made from
+    (`cite`, by `reference <id>`, so `sieve visual clean` keeps its image; every command that reads references,
+    `clean` included, records approvals first), and the citation ends when it is withdrawn or replaced; the event
+    log gets `reference_differs` (once per capture and reference, from `compare`), `reference_stale` (once per
+    reference and reason) and `reference_replaced`; and `sieve visual record` gives a region's approved appearance from
+    the open references covering it (approved, stale, or none on record).
     Built fifth, masking checked, retention, automatic capture, the event log and the record query (c-38842f78;
     visual-atlas.md §§4, 9 V10, 14, 16). A masked element is blanked as one black box (no rounded corners or shadow,
     everything inside it and its `::before`/`::after` hidden, and what still paints, a picture, turned black by a
