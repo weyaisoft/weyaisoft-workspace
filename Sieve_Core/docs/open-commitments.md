@@ -744,8 +744,11 @@
       naming `sieve-core-cli`. The first token had stopped working (npm: 401), so the owner gave a new one through the
       secure prompt. Installed from the registry into fresh projects on Windows and in a Linux container: `npx sieve
       install`, `check` and `test` all run (on 0.1.0 they did nothing on Linux). 0.2.0 published 2026-11-25
-      (owner approved, d-d417fbe5) and 0.2.1 the same day (d-d30dcd20). Main has gone on since (the visual add-on
-      and #560 to #577, above): not yet published.
+      (owner approved, d-d417fbe5) and 0.2.1 the same day (d-d30dcd20). 0.3.0 published 2026-11-26 (owner
+      confirmed, r-4a9137a3; #579), carrying the visual add-on and #560 to #578; the registry listed it about five
+      minutes after npm accepted it. Installed from the registry into fresh projects on Windows and on the Ubuntu PC
+      (WSL hung that day, so Linux was checked there): `sieve install`, `check`, `test` and `extensions` (visual
+      listed) all run.
 
 ## Open questions for the owner (one at a time)
 
