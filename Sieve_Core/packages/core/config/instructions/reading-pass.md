@@ -20,7 +20,8 @@ Reply with one JSON object and nothing else:
             "source": "<segment, e.g. O2>", "quote": "<the exact words from that segment>",
             "delegated_by": {"source": "<an O segment>", "quote": "<the owner's exact words>"},
             "carries": ["<ids of approved read-back items this item carries out, e.g. r-1a2b3c4d>"],
-            "refines": ["<goals only: ids of earlier goals on record this one makes more specific>"]}],
+            "refines": ["<goals only: ids of earlier goals on record this one makes more specific>"],
+            "lesson": "<problems only: true for a lesson about how to work; leave it out for a fault to fix>"}],
  "updates": [{"id": "<the id of an item on record, or of an approved read-back item>", "status": "<its new status>",
               "source": "<segment>", "quote": "<exact words>", "carries": ["<approved read-back item ids>"]}],
  "current_state": "<two or three sentences: where the work stands now, or empty if nothing changed>"}
@@ -74,7 +75,9 @@ Rules for every item and update:
 - A problem on record is "fixed" when the segments show the fix: the owner says it is fixed or gone, or a [T] segment
   shows the fix went in (the pull request merged, the test that showed it now passing). The agent saying it is fixed,
   with no [T] segment in its turn, leaves it "open". A problem shown not to have been one (a misreading, a false alarm)
-  is "retracted". A correction or lesson about how to work stays "open": it is what was learned.
+  is "retracted". A correction or lesson about how to work stays "open": it is what was learned; give it "lesson":
+  true. A fault to fix (something in the code, the records or a result that is wrong now) has no "lesson". A lesson
+  already on record, said again in other words, is not a new item.
 - When the owner puts a task off ("hold off on publishing for now", "that can wait until next month", "not yet"),
   update it to "deferred"; when the owner takes it up again ("go ahead and publish now"), back to "outstanding". Only
   the owner's [O] words defer a task or take one up again; the agent leaving something for later doesn't. If the

@@ -92,6 +92,12 @@ export interface BucketItem {
    */
   delegation?: { quote: string; session: string; message?: string; said_at?: string };
   /**
+   * Problems only: a lesson about how to work, not a fault to fix. It stays open (it is what was learned), and the
+   * end-of-turn check doesn't send a turn back for it (2026-11-26, p-2373eaae: each lesson did, and restating it filed
+   * another).
+   */
+  lesson?: boolean;
+  /**
    * `at` is when the pass filed it; `message` and `said_at` (2026-11-23) are the transcript entry its words came from
    * and when they were said.
    */
@@ -1170,6 +1176,7 @@ export async function readingPass(
       author: segment!.role,
       ...(approvedWording ? { wording: "agent" as const } : {}),
       ...delegation(it.bucket!, segment!, it.delegated_by),
+      ...(it.bucket === "problems_corrections" && (it as { lesson?: unknown }).lesson === true ? { lesson: true } : {}),
       source: { session, role: segment!.role, at: now, ...(segment!.uuid ? { message: segment!.uuid } : {}), ...(saidAt(segment!, it.quote!) ? { said_at: saidAt(segment!, it.quote!) } : {}) },
       history: [{ at: now, status, session, quote: it.quote! }],
       ...tied,
