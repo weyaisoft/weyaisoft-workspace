@@ -327,7 +327,15 @@ function statusesById(config: Config, root: string): Map<string, { id: string; s
   for (const bucket of READ_BUCKETS) {
     for (const i of loadBucket(root, bucket)) {
       add(i.id, i.id, i.status);
-      for (const r of i.readback_items ?? []) add(r.id, i.id, i.status);
+      // A reversal counts against a read-back item only when the owner said it after the item was confirmed: one said by
+      // the confirmation itself, or before it, is what the item replaced (2026-11-26, d-fbae41f8: the yes to "run the
+      // experiments" superseded "no experiments next", which the reading pass had tied to that item).
+      const last = REVERSED.has(i.status) ? (i.history ?? []).filter((h) => h.status === i.status).at(-1) : undefined;
+      const saidAt = (last as { said_at?: string } | undefined)?.said_at ?? last?.at;
+      for (const r of i.readback_items ?? []) {
+        if (saidAt && r.readback_at && saidAt <= r.readback_at) continue;
+        add(r.id, i.id, i.status);
+      }
     }
   }
   return out;

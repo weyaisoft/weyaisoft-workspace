@@ -51,14 +51,19 @@ const beforeEdit = async (path: string, old: string | null, sessionId = `B${++se
 };
 
 let entries = 0;
-function said(who: "owner" | "agent", text: string): void {
-  const stamp = { uuid: `u${++entries}`, timestamp: new Date(Date.UTC(2026, 10, 23, 10, 0, entries)).toISOString() };
+// Message times on the real clock, in order, as Claude Code writes them: the owner's message is stamped when sent,
+// before its hook runs, so a read-back confirmed by it is recorded after it (atlas.ts statusesById compares the two).
+let clock = 0;
+const now = () => (clock = Math.max(Date.now(), clock + 1));
+function said(who: "owner" | "agent", text: string, at = now()): void {
+  const stamp = { uuid: `u${++entries}`, timestamp: new Date(at).toISOString() };
   const line = who === "owner" ? { type: "user", ...stamp, message: { role: "user", content: text } } : { type: "assistant", ...stamp, message: { role: "assistant", content: [{ type: "text", text }] } };
   appendFileSync(transcript, `${JSON.stringify(line)}\n`);
 }
 async function owner(text: string): Promise<void> {
+  const at = now();
   await handle({ hook_event_name: "UserPromptSubmit", ...base(), prompt: text }, env);
-  said("owner", text);
+  said("owner", text, at);
 }
 async function confirm(items: string[]): Promise<string> {
   said("agent", `Read-back:\nI take you to approve:\n${items.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\nShall I go ahead?`);
@@ -251,6 +256,32 @@ describe("an item the owner took back (Appendix B, supersession)", () => {
     text = await beforeEdit("src/a.ts", "const doubled = n * 2;");
     expect(text).not.toMatch(/carries approved work/);
     expect(text).toMatch(new RegExp(`History[\\s\\S]*Cache alpha's result.*the owner has since replaced \\(superseded\\) it: ${decision.id} is superseded`));
+  });
+
+  // Found 2026-11-26 on this repo's records (d-fbae41f8, d-ed6f9819, d-382fba99): the owner's yes to a read-back item also
+  // superseded an older decision ("no experiments next"), and the reading pass tied that old decision to the new item, so
+  // the new, current work was shown as "the owner has since replaced it". A decision's reversal counts against an item
+  // only when the owner said it after the item was confirmed; one said by the confirmation itself (or before) is what
+  // the item replaced. Both wordings of time (said_at, or only at) are covered.
+  it("a decision the item's own confirmation replaced doesn't make the item history; one reversed later does", async () => {
+    const at = await confirm(["Run the experiments"]);
+    said("agent", "Item 1: the experiments.");
+    await edit("e1", "src/a.ts", () => change("src/a.ts", "  return scaled - 1;", "  run(n);\n  return scaled - 1;"));
+    const item = { id: itemId("A", at, 1), readback_at: at, number: 1, how: "reader" };
+    const before = new Date(Date.parse(at) - 2000).toISOString();
+    const later = new Date(Date.parse(at) + 60_000).toISOString();
+    const decision = (id: string, last: Record<string, string>) => ({ id, text: `Old decision ${id}`, status: "superseded", source: { session: "A", role: "owner", at: before }, readback_items: [item], history: [{ at: before, status: "current" }, { status: "superseded", by: "owner", ...last }] });
+    const put = (items: object[]) => {
+      mkdirSync(join(root(), "buckets"), { recursive: true });
+      writeFileSync(join(root(), "buckets", "decisions.json"), JSON.stringify({ items }));
+    };
+    put([decision("d-0000000a", { at: later, said_at: before }), decision("d-0000000b", { at: before })]);
+    let text = await beforeEdit("src/a.ts", "const scaled = shifted * 3;");
+    expect(text).toMatch(/carries approved work[\s\S]*Run the experiments/);
+    expect(text).not.toMatch(/has since replaced/);
+    put([decision("d-0000000c", { at: later, said_at: later })]);
+    text = await beforeEdit("src/a.ts", "const doubled = n * 2;");
+    expect(text).toMatch(/Run the experiments.*the owner has since replaced \(superseded\) it: d-0000000c is superseded/);
   });
 
   // The read-back record keeps each approved item's own status (dropped, replaced), so no reading pass is needed for it:
