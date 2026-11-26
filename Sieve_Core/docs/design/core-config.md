@@ -500,8 +500,11 @@ matching words or meaning. The core should record the link when the change is ma
    `subscriptions` at PreToolUse and, last, PostToolUse; settings `subscriptions.enabled`, false until stage 2's
    experiments pass and the owner says yes): `sieve subscribe --when <condition> --bring <ids> --why <text>` checks what
    is asked; the hook records it from the successful call with Claude Code's session and agent ids, in
-   `<state>/subscriptions.json`. Conditions are ones Sieve already observes: an edit tool on a path or glob, a commit,
-   and a test or build run's outcome as the evidence extension recorded it (no recorded run, no firing). A firing gives
+   `<state>/subscriptions.jsonl`, an append-only log of events folded on reading (hooks of parallel calls write at
+   once). Conditions are ones Sieve already observes: an edit tool on a path or glob (in the project or another
+   checkout of it), a commit (`git [options] commit`, not a dry run or a mention), and a test or build run's outcome as
+   the evidence extension recorded it (no recorded run, no firing). A file named exactly follows a rename the change
+   record shows; a glob stays. A firing gives
    the named records, quoted, with who wrote each, as data, after everything else and only in the room left in that
    output, none while parts Sieve owes are queued; what doesn't fit is noted when the note fits and kept on the
    subscription (`missed`). Records already given to the agent since the last compaction aren't repeated (`repeat_once`,
