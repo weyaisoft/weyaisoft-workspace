@@ -154,6 +154,26 @@ describe("the agent's word alone doesn't tie work an item leaves out (L35)", () 
     expect(linkedTo(itemId("A", at, 1))).toEqual([]);
   });
 
+  // Found live 2026-11-26 (p-ecede0a8): the owner confirmed "fix all nine issues" from a reply that listed the nine above
+  // its read-back; a commit for one of them (#558) was stopped, the judge finding it "a different fault", because it was
+  // shown the item's own words only. It is now shown the whole confirmed read-back each named item comes from.
+  it("shows the judge the whole confirmed reply an item comes from, so an item that refers to a list above it can be checked", async () => {
+    said(["agent", "I've filed three faults:\n- #901 the cache keeps stale keys\n- #902 alpha accepts negative input\n- #903 the log drops lines\n\nRead-back:\n1. Fix all three faults, each in its own commit.\n\nShall I go ahead?"]);
+    await owner("yes");
+    said(["agent", "Item 1: alpha."]);
+    await edit("e1", "src/a.ts", guardAlpha);
+    const seen: string[] = [];
+    const post: Post = async (_u, _h, body) => {
+      const m = (body as { messages: { content: string }[] }).messages;
+      if (/check one commit/.test(m[0]!.content)) seen.push(m[1]!.content);
+      return { status: 200, body: { choices: [{ message: { content: "FITS" } }] } };
+    };
+    await commit("c1", "alpha rejects negative input, #902 (item 1)", post);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain("Fix all three faults");
+    expect(seen[0]).toContain("#902 alpha accepts negative input");
+  });
+
   // Found live 2026-11-26 (#542): a merge commit carried a worktree edit that only put a line back (read as an undo);
   // during the next merge its file was unmerged again, the stopped commit counted that edit as its own, and the judge's
   // "doesn't fit" took its reason away, though the earlier commit carried it.
