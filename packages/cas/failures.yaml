@@ -1339,3 +1339,11 @@ failures:
     status: closed
     fix: 'PR 1116: tree says a text capsule draws nothing, and why, when it has no body_key or its body_key has no words; a titled one draws only its title unless appearance.show_title is off (review: the blank world''s welcome capsule has a title and no body_key)'
     test: {file: app/src/agent-sight.test.ts, name: 'tree says a text capsule draws nothing when it has no body_key or its key has no words (FAIL-0167)'}
+  - id: FAIL-0168
+    date: '2026-11-26'
+    kind: platform_code
+    what_failed: 'D6 on the Ubuntu PC at main 37053ea8 (#1078): the screen check''s live fixture drew 61 frames in five seconds against its floor of 200. Every saved change set re-emits the image, which raised image_revision, and the page then fetched and parsed the whole image (13.5 MB for CAS, about 85 ms to parse there) again, even when the save only stored values and the image''s text was the same but for its world revision.'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: 'PR 1119: the store''s revision notice gains image_changed, the revision whose emit last changed the image''s text apart from its world revision; the page reads the image only when that moves, and otherwise takes the values and person state alone'
+    test: {file: crates/capsule-store/tests/world_revision.rs, name: a_value_only_save_keeps_image_changed_and_a_text_save_moves_it}

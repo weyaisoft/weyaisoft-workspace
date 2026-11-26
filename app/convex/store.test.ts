@@ -56,7 +56,7 @@ async function loaded() {
 type T = Awaited<ReturnType<typeof loaded>>
 // Every row the store holds, as the module reads them.
 const rowsOf = async (t: T) => JSON.parse(await t.run(async ctx => JSON.stringify(await readAll(ctx.db)))) as Record<string, unknown>
-type Notice = { singleton: number; world_revision: number; image_revision: number | null }
+type Notice = { singleton: number; world_revision: number; image_revision: number | null; image_changed?: number }
 const notice = async (t: T) => await t.query(api.store.read_world_revision, {}) as Notice
 const revision = async (t: T) => (await notice(t)).world_revision
 
@@ -90,7 +90,7 @@ async function widthChange(t: T, person: string, value: number, base?: number) {
 test('the CAS world loads in one batch, and the jobs emit its image, checkpoint it and audit it', async () => {
   const t = await loaded()
   const held = await notice(t)
-  expect(held).toEqual({ singleton: 0, world_revision: held.world_revision, image_revision: held.world_revision })
+  expect(held).toEqual({ singleton: 0, world_revision: held.world_revision, image_revision: held.world_revision, image_changed: held.world_revision })
   const row = await t.query(api.store.app_image, { key: KEY }) as { revision: number; image: string }
   expect(row.revision).toBe(held.world_revision)
   expect(Object.keys(JSON.parse(row.image).capsules)).toContain('rooms.main')
@@ -293,6 +293,7 @@ test('a job run that fails as a whole is tried again at once, and its image arri
   // The image whole, as tables.ts insert measures it before keeping it in chunks; reads see only chunks of it.
   const whole = (input?: string) => input !== undefined && input.length > 512 * 1024 && input.startsWith(prefix)
   const encode = TextEncoder.prototype.encode
+  const changed = (await notice(t)).image_changed
   let forced = 0
   vi.spyOn(TextEncoder.prototype, 'encode').mockImplementation(function (this: TextEncoder, input?: string) {
     if (forced === 0 && whole(input)) { forced++; throw new Error('forced: the image row breaks a limit') }
@@ -303,7 +304,8 @@ test('a job run that fails as a whole is tried again at once, and its image arri
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   expect(forced).toBe(1)
   expect(errors.mock.calls.map(c => String(c[0]).split(' ')[0])).toEqual(['STORE_JOB_RUN_FAILED'])
-  expect(await notice(t)).toEqual({ singleton: 0, world_revision: await revision(t), image_revision: await revision(t) })
+  // A width alone leaves the image's text as it was, so image_changed stays where the load's image put it (#1118).
+  expect(await notice(t)).toEqual({ singleton: 0, world_revision: await revision(t), image_revision: await revision(t), image_changed: changed })
   await t.run(async ctx => { expect(await ctx.db.query('job').collect()).toEqual([]) })
 })
 
@@ -347,7 +349,7 @@ test('every entry point but the revision notice refuses a call without the store
   vi.stubEnv('CAS_STORE_KEY', '')
   await expect(t.query(api.store.app_image, { key: '' })).rejects.toThrow(/access key/)
   // The revision notice needs none.
-  expect(Object.keys(await notice(t)).sort()).toEqual(['image_revision', 'singleton', 'world_revision'])
+  expect(Object.keys(await notice(t)).sort()).toEqual(['image_changed', 'image_revision', 'singleton', 'world_revision'])
 })
 
 test('only the revision notice and the module\'s answers are public; the owner read and the job queue are internal', async () => {
@@ -364,7 +366,7 @@ test('only the revision notice and the module\'s answers are public; the owner r
     'undo_change_set'])
   // The notice the app subscribes to holds the revisions only: nothing of a capsule, setting, person or text.
   const t = await loaded()
-  expect(Object.keys(await notice(t)).sort()).toEqual(['image_revision', 'singleton', 'world_revision'])
+  expect(Object.keys(await notice(t)).sort()).toEqual(['image_changed', 'image_revision', 'singleton', 'world_revision'])
 })
 
 // Goal 28e: file content is kept once by the SHA-256 of its bytes in Convex file storage, and read back by that hash, only

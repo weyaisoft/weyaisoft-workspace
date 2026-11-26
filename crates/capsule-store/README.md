@@ -101,11 +101,13 @@ or null before the first emit.
 The app subscribes to one query, `read_world_revision`, over the Convex client's WebSocket; Convex sends its row again
 whenever it changes. After the load seals it holds exactly one row: `singleton` (always 0), `world_revision` (the
 current committed world revision) and `image_revision` (the revision of the latest emitted app image, or null before
-the first emit). It never holds capsule data, setting values, person state, profile names or text; clients read those
+the first emit), and `image_changed` once an image is emitted (the revision whose emit last changed the image's text,
+apart from the world revision the image names, #1118). It never holds capsule data, setting values, person state, profile names or text; clients read those
 through the filtered queries.
 
 The load's sealing transaction creates the row. Each accepted saving change set updates its world revision; the
-later image emit updates its image revision. An image may trail the world, and several saves may coalesce into one
+later image emit updates its image revision, and moves `image_changed` only when the image's text changed, so a save of
+values alone doesn't make a reader read the whole image again. An image may trail the world, and several saves may coalesce into one
 emit. Partial loads, refusals and check-only calls leave the row unchanged.
 
 ## Scheduled work

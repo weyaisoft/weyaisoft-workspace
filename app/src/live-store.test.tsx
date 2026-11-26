@@ -281,6 +281,25 @@ test('Done 2 edge: image-only advancement is handled even when world_revision is
   await changed(container, 'Emission caught up')
 })
 
+// #1118: the store re-emits the image after every save, but a save of values alone leaves its text as it was and keeps
+// image_changed, so the page reads only the values; an image whose text changed moves image_changed and is read.
+test('an image revision rise with the same image_changed reads the values without the image; a moved one reads it', async () => {
+  live.latest = { worldRevision: 3n, imageRevision: 3n, imageChanged: 3n }
+  const { container, source, fake } = await start()
+  const images = count(fake, 'app_image')
+  source.values = [stored(NAV, 'layout.thickness', 'personal', 296, { person: PROFILE })]
+  fake.world.revision = 5
+  act(() => live.publish(5n, 5n, 3n))
+  await waitFor(() => expect(at(container, NAV)?.style.width).toBe('296px'))
+  await settle()
+  expect(count(fake, 'app_image'), 'the same text is not read again').toBe(images)
+  source.image = image('Text changed')
+  fake.world.revision = 6
+  act(() => live.publish(6n, 6n, 6n))
+  await changed(container, 'Text changed')
+  expect(count(fake, 'app_image')).toBe(images + 1)
+})
+
 test('Done 2 edge: a revision arriving during initial load wins over the older startup response', async () => {
   const source: FakeStore = { image: image(), values: [] }, fake = fakeStore(source)
   let release!: () => void, captured = false

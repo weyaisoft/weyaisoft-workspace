@@ -117,6 +117,12 @@ pub struct WorldRevision {
     pub singleton: u8,
     pub world_revision: u64,
     pub image_revision: Option<u64>,
+    /// The revision whose emit last changed the image's text (#1118). A change set that leaves the image as it was, such
+    /// as one that only stores values, still raises image_revision, so a reader waiting for the image of the newest
+    /// revision sees it, but leaves this as it was, so a reader holding the image doesn't read all of it again. Absent
+    /// from a store from before it, and from a world with no image yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_changed: Option<u64>,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct World {
@@ -1544,9 +1550,25 @@ pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
 /// The same persisted notification read by the module and the native harness.
 pub fn world_revision(store: &impl Backend) -> Option<WorldRevision> { store.notification() }
 
+// A save keeps the image the notice already names, so it keeps when that image's text last changed (#1118).
 fn revision_update(store: &impl Backend, revision: u64, image_revision: Option<u64>) -> Option<WorldRevision> {
-    let row = WorldRevision { singleton:0, world_revision:revision, image_revision };
+    let changed = image_revision.and(world_revision(store).and_then(|row| row.image_changed));
+    notice(store, revision, image_revision, changed)
+}
+fn notice(store: &impl Backend, revision: u64, image_revision: Option<u64>, image_changed: Option<u64>) -> Option<WorldRevision> {
+    let row = WorldRevision { singleton:0, world_revision:revision, image_revision, image_changed };
     (world_revision(store).as_ref() != Some(&row)).then_some(row)
+}
+
+/// Whether two emitted images are the same but for the world revision each was emitted at (capsule-compiler emit.rs),
+/// which a save of stored values alone changes and only a run's trace names (app/src/capsule-machines.ts compiledSource).
+/// Each top-level entry is compared as written, not parsed into a tree.
+fn same_text(a: &str, b: &str) -> bool {
+    fn entries(text: &str) -> Option<Vec<(String, &str)>> {
+        let top: std::collections::BTreeMap<String, &serde_json::value::RawValue> = serde_json::from_str(text).ok()?;
+        Some(top.into_iter().filter(|(key, _)| key != "world_revision").map(|(key, raw)| (key, raw.get())).collect())
+    }
+    matches!((entries(a), entries(b)), (Some(x), Some(y)) if x == y)
 }
 
 /// Scheduled work: emit the newest committed world once, and replace the image in a separate transaction.
@@ -1554,7 +1576,8 @@ pub fn emit_app_image(store: &mut impl Backend) -> Result<(),String> {
     let mut world = store.world();
     if !world.ready { return Err("world loading is not complete".into()); }
     if !world.image_pending { return Ok(()); }
-    let current = store.image().map(|image| image.revision);
+    let previous = store.image();
+    let current = previous.as_ref().map(|image| image.revision);
     let image = if current.is_some_and(|revision| revision >= world.revision) {
         None
     } else {
@@ -1566,7 +1589,15 @@ pub fn emit_app_image(store: &mut impl Backend) -> Result<(),String> {
     };
     world.image_pending = false;
     let image_revision = image.as_ref().map(|image| image.revision).or(current);
-    let notification = revision_update(store, world.revision, image_revision);
+    // #1118: an image whose text is the one already held keeps the revision that text first came at (that image's own
+    // revision, in a store from before image_changed); a new text changes it to this revision.
+    let kept = || world_revision(store).and_then(|row| row.image_changed).or(current);
+    let image_changed = match (&image, &previous) {
+        (Some(new), Some(old)) if same_text(&new.image, &old.image) => kept(),
+        (Some(new), _) => Some(new.revision),
+        (None, _) => kept(),
+    };
+    let notification = notice(store, world.revision, image_revision, image_changed);
     store.commit(Patch { world, image, notification, ..Patch::default() })
 }
 

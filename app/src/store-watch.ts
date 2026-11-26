@@ -7,7 +7,8 @@
 import { ConvexClient } from 'convex/browser'
 import { makeFunctionReference } from 'convex/server'
 
-export interface RevisionRow { world_revision: number; image_revision: number | null }
+// image_changed (#1118): the revision whose emit last changed the image's text; absent from a store from before it.
+export interface RevisionRow { world_revision: number; image_revision: number | null; image_changed?: number }
 export interface Watcher { close(): void }
 export interface WatchHandlers {
   // The connection is up (again).
@@ -49,9 +50,9 @@ function convexWatch(store: string, handlers: WatchHandlers, branch?: number): W
   const [query, args] = branch === undefined ? [REVISION_QUERY, {}] : [BRANCH_REVISION_QUERY, { branch, ...key ? { key } : {} }]
   unsubscribe = client.onUpdate(makeFunctionReference<'query'>(query), args, (row: unknown) => {
     if (closed || row === null || typeof row !== 'object') return
-    const { world_revision, image_revision } = row as RevisionRow
+    const { world_revision, image_revision, image_changed } = row as RevisionRow
     if (Number.isSafeInteger(world_revision) && (image_revision === null || Number.isSafeInteger(image_revision)))
-      handlers.row({ world_revision, image_revision })
+      handlers.row({ world_revision, image_revision, ...Number.isSafeInteger(image_changed) && { image_changed } })
   }, () => lose()).unsubscribe
   // The open branches, on the same connection, with the store's access key; a store from before branches answers none.
   if (handlers.branches) {

@@ -16,15 +16,15 @@ fn save(store: &mut MemoryStore, base: u64) {
         "text":{"en-GB":{"capsule.rooms.main.title":"An updated title"}},"set":[],"reset":[]});
     apply_change_set(store, "revision-edges", &change.to_string(), &mut NoMeter).unwrap();
 }
-fn notice(world_revision: u64, image_revision: Option<u64>) -> Option<WorldRevision> {
-    Some(WorldRevision { singleton:0, world_revision, image_revision })
+fn notice(world_revision: u64, image_revision: Option<u64>, image_changed: Option<u64>) -> Option<WorldRevision> {
+    Some(WorldRevision { singleton:0, world_revision, image_revision, image_changed })
 }
 
 #[test]
 fn a_compiler_refused_emit_keeps_the_notification_until_a_successful_retry() {
     let mut store = loaded();
     save(&mut store, 0);
-    assert_eq!(world_revision(&store), notice(1, Some(0)));
+    assert_eq!(world_revision(&store), notice(1, Some(0), Some(0)));
     let original = store.capsules["rooms.main"].body.clone();
     let mut damaged: Value = serde_json::from_str(&original).unwrap();
     damaged["type"]["id"] = json!("missing.type");
@@ -32,10 +32,10 @@ fn a_compiler_refused_emit_keeps_the_notification_until_a_successful_retry() {
     let before = store.clone();
     assert!(emit_app_image(&mut store).unwrap_err().contains("\"refusals\""));
     assert_eq!(store, before);
-    assert_eq!(world_revision(&store), notice(1, Some(0)));
+    assert_eq!(world_revision(&store), notice(1, Some(0), Some(0)));
     store.capsules.get_mut("rooms.main").unwrap().body = original;
     emit_app_image(&mut store).unwrap();
-    assert_eq!(world_revision(&store), notice(1, Some(1)));
+    assert_eq!(world_revision(&store), notice(1, Some(1), Some(1)));
 }
 
 #[test]
@@ -45,11 +45,11 @@ fn a_newer_existing_image_is_advertised_and_never_rewound() {
     store.image.as_mut().unwrap().revision = 7;
     store.metadata.image_pending = true;
     emit_app_image(&mut store).unwrap();
-    assert_eq!(world_revision(&store), notice(0, Some(7)));
+    assert_eq!(world_revision(&store), notice(0, Some(7), Some(0)));
     save(&mut store, 0);
-    assert_eq!(world_revision(&store), notice(1, Some(7)));
+    assert_eq!(world_revision(&store), notice(1, Some(7), Some(0)));
     emit_app_image(&mut store).unwrap();
-    assert_eq!(world_revision(&store), notice(1, Some(7)));
+    assert_eq!(world_revision(&store), notice(1, Some(7), Some(0)));
     assert_eq!(app_image(&store).unwrap().revision, 7);
 }
 
@@ -58,8 +58,8 @@ fn the_first_save_or_pending_emit_backfills_an_existing_database() {
     let mut store = loaded();
     store.notification = None;
     save(&mut store, 0);
-    assert_eq!(world_revision(&store), notice(1, Some(0)), "retain the previously emitted image revision");
+    assert_eq!(world_revision(&store), notice(1, Some(0), None), "retain the previously emitted image revision");
     store.notification = None;
     emit_app_image(&mut store).unwrap();
-    assert_eq!(world_revision(&store), notice(1, Some(1)));
+    assert_eq!(world_revision(&store), notice(1, Some(1), Some(1)));
 }

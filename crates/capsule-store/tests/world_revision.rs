@@ -19,7 +19,7 @@ fn loaded() -> MemoryStore {
 fn revision(store: &MemoryStore) -> (u64, Option<u64>) {
     // Exhaustive destructuring deliberately fails to compile if capsule data, profiles, values,
     // text, or any other field is added to the public row. The key is not a world/profile identifier.
-    let WorldRevision { singleton, world_revision, image_revision } =
+    let WorldRevision { singleton, world_revision, image_revision, image_changed: _ } =
         world_revision(store).expect("a sealed world has its singleton notification row");
     assert_eq!(singleton, 0);
     (world_revision, image_revision)
@@ -32,6 +32,32 @@ fn change(base: u64) -> Value {
 }
 fn apply(store: &mut MemoryStore, call: &Value) -> Result<String, String> {
     apply_change_set(store, "revision-spec", &call.to_string(), &mut NoMeter)
+}
+
+/// #1118: a save that only stores a value leaves the image's text as it was, so its emit raises image_revision (a reader
+/// waiting for the newest revision's image sees it) and keeps image_changed (a reader holding the image needn't read all
+/// of it again); a save that changes the image's text moves image_changed to its revision.
+#[test]
+fn a_value_only_save_keeps_image_changed_and_a_text_save_moves_it() {
+    let mut store = loaded();
+    emit_app_image(&mut store).unwrap();
+    let changed = |store: &MemoryStore| world_revision(store).unwrap().image_changed;
+    assert_eq!(changed(&store), Some(0), "the first emit's text is new");
+    let value = json!({"schema":"capsuleer/change-set@1","id":"spec.image_changed","made_by":{"kind":"person","id":"owner"},
+        "intent":"Store a width.","base_world_revision":0,"check_only":false,"put":[],"delete":[],"text":{},"reset":[],
+        "set":[{"replaces_revision":null,"value":{"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width",
+            "scope":"shared","value":417,"revision":1,"changed_ms":1793950000000_u64,"changed_by":"owner"}}]});
+    apply(&mut store, &value).unwrap();
+    emit_app_image(&mut store).unwrap();
+    assert_eq!(revision(&store), (1, Some(1)));
+    let image: Value = serde_json::from_str(&app_image(&store).unwrap().image).unwrap();
+    assert_eq!(image["world_revision"], json!(1), "the image names the revision it was emitted at, which alone differs");
+    assert_eq!(changed(&store), Some(0), "the text is the one first emitted at 0");
+    apply(&mut store, &change(1)).unwrap();
+    assert_eq!(changed(&store), Some(0), "a save keeps it until its image is emitted");
+    emit_app_image(&mut store).unwrap();
+    assert_eq!(revision(&store), (2, Some(2)));
+    assert_eq!(changed(&store), Some(2), "a new title is new text");
 }
 
 /// Done 1, 2 and 4: load sealing publishes zero; only a successful emit publishes image zero.
