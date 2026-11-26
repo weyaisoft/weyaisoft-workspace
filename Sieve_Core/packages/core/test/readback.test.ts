@@ -499,6 +499,22 @@ describe("what a read-back waits on and binds", () => {
     expect((state() as { request?: { owner: string } }).request?.owner).toBe("the apps not open");
   });
 
+  // Found live, 2026-11-26 (c-35b8f986): an item removing other code, worded like the repo's other items ("merged when
+  // its records are clean"), was taken to name an unrelated earlier item ("Merge #535 ...; records clean, tests pass")
+  // through those shared routine words alone, and marked it no longer approved. What an item takes back is what the
+  // sentence that takes it back names, not every word of the item.
+  it("an item that takes something back replaces only what its taking-back sentence names", async () => {
+    const replaced = () => (JSON.parse(readFileSync(join(project, ".sieve", "state", "A", "readback.json"), "utf8")).confirmed as { replaced_items?: unknown[] }[]).map((c) => c.replaced_items?.length ?? 0);
+    agentSaid("Read-back:\n1. Merge #535 now (core changes 2-5; records clean, tests pass), and keep #524 parked.\n2. Write the fixtures in YAML.\nConfirm?");
+    await say("yes");
+    agentSaid("Read-back:\n1. Remove the conditional-context code from Sieve: its part, setting and tests. One PR, merged when its records are clean and the tests pass.\nConfirm?");
+    await say("yes");
+    expect(replaced()).toEqual([0, 0]);
+    agentSaid("Read-back:\n1. Store the fixtures as JSON. Use JSON instead of YAML for the fixtures.\nConfirm?");
+    await say("yes");
+    expect(replaced()[0]).toBe(1);
+  });
+
   it("asks for no read-back, and holds nothing, when the owner sets the proposal aside to ask for work that changes nothing", () => {
     const folder = join(project, ".sieve", "state", "A");
     mkdirSync(folder, { recursive: true });
