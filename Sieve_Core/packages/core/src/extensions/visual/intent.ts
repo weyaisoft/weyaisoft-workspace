@@ -49,15 +49,24 @@ export interface IntentResult {
 
 const SAME_SCALE = 0.01;
 
-function crop(img: Rgba, box: [number, number, number, number], scale = 1): { w: number; h: number; data: Uint8Array } | null {
-  const x0 = Math.round(box[0] * scale);
-  const y0 = Math.round(box[1] * scale);
-  const w = Math.round(box[2] * scale);
-  const h = Math.round(box[3] * scale);
-  if (w <= 0 || h <= 0 || x0 < 0 || y0 < 0 || x0 + w > img.width || y0 + h > img.height) return null;
+/**
+ * A region's crop: the part of its box inside the picture (found by V9 on Sieve's app: regions reaching below the shot
+ * had no crop at all, and were judged on structure alone though pixels inside them had changed). `clipped` says it was
+ * only a part.
+ */
+function crop(img: Rgba, box: [number, number, number, number], scale = 1): { w: number; h: number; data: Uint8Array; clipped: boolean } | null {
+  const bx = Math.round(box[0] * scale);
+  const by = Math.round(box[1] * scale);
+  const bw = Math.round(box[2] * scale);
+  const bh = Math.round(box[3] * scale);
+  const x0 = Math.max(0, bx);
+  const y0 = Math.max(0, by);
+  const w = Math.min(img.width, bx + bw) - x0;
+  const h = Math.min(img.height, by + bh) - y0;
+  if (w <= 0 || h <= 0) return null;
   const data = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) data.set(img.data.subarray(((y0 + y) * img.width + x0) * 4, ((y0 + y) * img.width + x0 + w) * 4), y * w * 4);
-  return { w, h, data };
+  return { w, h, data, clipped: w !== bw || h !== bh };
 }
 
 /** Pixels that differ between two crops of the same size, by more than the diff's tolerance. */
@@ -88,13 +97,20 @@ function structure(a: Region, b: Region, withPlace: boolean): string[] {
   return out;
 }
 
-/** The latest capture of a screen against its references. */
-export function intentReport(config: Config, root: string, screen: string): IntentResult {
+/** The latest capture of a screen (or the one named) against its references. */
+export function intentReport(config: Config, root: string, screen: string, captureId?: string): IntentResult {
   const s = settings(config);
   const { captures, bad } = readCaptures(root);
   const lines: string[] = [];
   if (bad.length) lines.push(`Capture records that fail their schema (not used): ${bad.join("; ")}`);
-  const caps = captures.filter((c) => c.screen === screen);
+  const ofScreen = captures.filter((c) => c.screen === screen);
+  const named = captureId ? ofScreen.findIndex((c) => c.id === captureId) : ofScreen.length - 1;
+  if (captureId && named < 0) {
+    lines.push(`sieve visual compare: no capture ${captureId} of ${screen} on record (\`sieve visual captures ${screen}\` lists them).`);
+    return { screen, capture: null, verdict: "not shown", results: [], uncovered: [], states: [], lines };
+  }
+  // Captures after the one compared don't move its region ids; staleness is judged against the latest.
+  const caps = ofScreen.slice(0, named + 1);
   const latest = caps[caps.length - 1] ?? null;
   // Ids first, so every reference's regions are followed to the latest capture before staleness is judged.
   const vps = [...new Set(caps.map(viewportOf))];
@@ -113,7 +129,7 @@ export function intentReport(config: Config, root: string, screen: string): Inte
   const ids = idsByVp.get(vp)?.[latest.id] ?? {};
   const keyOf = new Map(Object.entries(ids).map(([k, id]) => [id, k]));
   const imgNow = imageOf(root, latest);
-  lines.push(`${screen}: the latest capture ${latest.id} (${latest.at}), commit ${latest.context.commit?.slice(0, 8) ?? "none"}${latest.context.uncommitted ? " + uncommitted" : ""}, ${vp}, against the screen's references.`);
+  lines.push(`${screen}: ${captureId ? "the capture" : "the latest capture"} ${latest.id} (${latest.at}), commit ${latest.context.commit?.slice(0, 8) ?? "none"}${latest.context.uncommitted ? " + uncommitted" : ""}, ${vp}, against the screen's references.`);
   lines.push("Only an approved, open reference says how it should look; a diff against an earlier capture says only what changed, and is never counted here.");
 
   // The previous comparable capture: named when it is identical, so a clean diff is seen not to count.
@@ -135,6 +151,7 @@ export function intentReport(config: Config, root: string, screen: string): Inte
       continue;
     }
     lines.push(`Against ${ref.id} (${ref.kind}${ref.note ? `, "${ref.note}"` : ""}), approved by ${st.item}:`);
+    if (ref.kind === "capture" && ref.capture === latest.id) lines.push(`  The capture compared is the reference's own (${latest.id}): it matches by being the same capture.`);
     const results = compareOne(root, st, latest, regionsNow, keyOf, imgNow, captures);
     for (const r of results) {
       covered.add(r.id);
@@ -155,7 +172,7 @@ export function intentReport(config: Config, root: string, screen: string): Inte
   else if (unsure.length) out.verdict = "not shown";
   else out.verdict = "as intended";
   const regionsWord = (n: number) => `${n} region${n === 1 ? "" : "s"}`;
-  if (out.verdict === "as intended") lines.push(`Looks as intended, for the ${regionsWord(counted.length)} an approved reference covers: each matches it (measured and observed). This says it matches what was approved, not that it is good; the other regions have no approved appearance on record.`);
+  if (out.verdict === "as intended") lines.push(`Looks as intended, for the ${regionsWord(counted.length)} an approved reference covers: each matches it (measured and observed). This says it matches what was approved, not that it is good${out.uncovered.length ? "; the other regions have no approved appearance on record" : ""}.`);
   else if (out.verdict === "differs") lines.push(`Differs from what was approved in ${regionsWord(new Set(differs.map((r) => r.id)).size)}${unsure.length ? `; ${regionsWord(new Set(unsure.map((r) => r.id)).size)} not compared or not measured` : ""}. Not as intended.`);
   else lines.push(`Not shown to look as intended${unsure.length ? `: ${regionsWord(new Set(unsure.map((r) => r.id)).size)} covered by a reference weren't compared or measured` : ""}.`);
   return out;
@@ -224,23 +241,27 @@ function compareOne(root: string, st: RefState, latest: Capture, regionsNow: Reg
         if (d.length) differs = true;
         says.push(...d.map((x) => `${x} (structure, observed)`));
       } else says.push("its approved structure isn't kept (structure not compared)");
+      // Pixels are needed for "as approved": the structure alone doesn't show what a region looks like.
+      let pixelsCompared = false;
       if (imgThen && imgNow) {
         const a = crop(imgThen, g.box, from.context.viewport.scale);
         const b = crop(imgNow, r.box, latest.context.viewport.scale);
-        if (!a || !b) says.push("its pixels aren't all inside both pictures (pixels not compared)");
+        const part = a?.clipped || b?.clipped ? "; the part inside the shot" : "";
+        if (!a || !b) says.push("it isn't inside both pictures (pixels not compared)");
         else if (a.w !== b.w || a.h !== b.h) {
           differs = true;
-          says.push(`its picture is ${b.w}x${b.h}, approved ${a.w}x${a.h} (pixels, measured)`);
+          pixelsCompared = true;
+          says.push(`its picture is ${b.w}x${b.h}, approved ${a.w}x${a.h} (pixels, measured${part})`);
         } else {
+          pixelsCompared = true;
           const n = cropDiff(a, b);
           if (n) {
             differs = true;
-            says.push(`${n} of ${a.w * a.h} pixels differ from the approved capture (pixels, measured)`);
-          } else says.push("every pixel as approved (pixels, measured)");
+            says.push(`${n} of ${a.w * a.h} pixels differ from the approved capture (pixels, measured${part})`);
+          } else says.push(`every pixel as approved (pixels, measured${part})`);
         }
       } else says.push("a picture isn't kept (pixels not compared)");
-      const compared = !!then || says.some((x) => x.includes("(pixels, measured)"));
-      return { ...base(g.id), verdict: differs ? ("differs" as const) : compared ? ("as approved" as const) : ("not measured" as const), says: [...says, ...gaps] };
+      return { ...base(g.id), verdict: differs ? ("differs" as const) : pixelsCompared ? ("as approved" as const) : ("not measured" as const), says: [...says, ...gaps] };
     });
   }
   // A picture the owner pasted and approved.
@@ -254,7 +275,7 @@ function compareOne(root: string, st: RefState, latest: Capture, regionsNow: Reg
     const capScale = latest.context.viewport.scale;
     const a = crop(pic, g.in_picture);
     const b = crop(imgNow, r.box, capScale);
-    if (!a || !b) return { ...base(g.id), verdict: "not measured" as const, says: ["the region isn't all inside both pictures"] };
+    if (!a || !b || a.clipped || b.clipped) return { ...base(g.id), verdict: "not measured" as const, says: ["the region isn't all inside both pictures"] };
     if (Math.abs(scale - capScale) <= SAME_SCALE && a.w === b.w && a.h === b.h) {
       const n = cropDiff(a, b);
       return { ...base(g.id), verdict: n ? ("differs" as const) : ("as approved" as const), says: [n ? `${n} of ${a.w * a.h} pixels differ from the approved picture (pixels, measured)` : "every pixel as in the approved picture (pixels, measured)"] };

@@ -224,10 +224,10 @@ export function referencesList(args: string[], ctx: CommandContext): number {
 
 export function compareCmd(args: string[], ctx: CommandContext): number {
   if (!args[0]) {
-    ctx.print("usage: sieve visual compare <screen>");
+    ctx.print("usage: sieve visual compare <screen> [capture]");
     return 2;
   }
-  const r = intentReport(ctx.config, ctx.root, args[0]);
+  const r = intentReport(ctx.config, ctx.root, args[0], args[1]);
   for (const l of r.lines) ctx.print(l);
   return r.capture ? 0 : 1;
 }

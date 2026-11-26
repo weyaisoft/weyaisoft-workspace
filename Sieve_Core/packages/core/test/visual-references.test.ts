@@ -17,7 +17,7 @@ import { loadConfig } from "../src/config.js";
 import { extensionCommand } from "../src/extensions.js";
 import { itemId } from "../src/ids.js";
 import { findBrowser } from "../src/extensions/visual/browser.js";
-import { decide, latestTargets, matchPicture } from "../src/extensions/visual/look.js";
+import { decide, grey, landmarksOf, latestTargets, matchPicture } from "../src/extensions/visual/look.js";
 import type { Rgba } from "../src/extensions/visual/png.js";
 import type { Region } from "../src/extensions/visual/regions.js";
 import { pastedPictures, readReferences } from "../src/extensions/visual/references.js";
@@ -106,6 +106,7 @@ const HOME: Spec[] = [
   { path: "html/body/h1", box: [110, 16, 140, 26], text: "Orders today" },
   { path: "html/body/div", box: [110, 60, 220, 130], bg: [225, 238, 252] },
   { path: "html/body/div/p", box: [122, 72, 160, 18], text: "Total due this month" },
+  { path: "html/body/div/span", box: [122, 104, 130, 16], text: "Due on the third" },
   { path: "html/body/div/button", box: [122, 150, 90, 26], text: "Pay now", bg: [40, 90, 200] },
 ];
 const OTHER: Spec[] = [
@@ -302,8 +303,36 @@ describe("compare: the latest capture against approved references (the evidence 
     store("home", render(HOME));
     const cmp = await run(["compare", "home"]);
     expect(cmp.text).toMatch(/html\/body\/div\/button: as approved: every pixel as approved \(pixels, measured\)/);
-    expect(cmp.text).toMatch(/No approved appearance on record for 7 of the 9 regions/);
+    expect(cmp.text).toMatch(/No approved appearance on record for 8 of the 10 regions/);
     expect(cmp.text).toMatch(/Looks as intended, for the 2 regions an approved reference covers: each matches it \(measured and observed\)\. This says it matches what was approved, not that it is good/);
+  });
+
+  // Found by V9 on Sieve's app, 2026-11-26: regions reaching below the shot (the page's main column) were "as
+  // approved" on their structure alone, though pixels inside them had changed, because their crop didn't fit the shot.
+  it("compares the part of a region inside the shot, so a change inside a region that reaches past it is seen", async () => {
+    const tall: Spec[] = [...HOME.filter((s) => s.path !== "html/body/div" && !s.path.startsWith("html/body/div/")), { path: "html/body/main", box: [100, 50, 300, 400] }, { path: "html/body/main/p", box: [122, 72, 160, 18], text: "Total due this month" }];
+    const c0 = store("home", render(tall));
+    const id = refId((await run(["reference", "add", c0.id, "--regions", "html/body/main"])).text);
+    confirm("S12", `Read-back:\n1. Approve ${id}.`, later(1));
+    store("home", render(tall, { path: "html/body/main/p", ink: [200, 0, 0], color: "rgb(200, 0, 0)" }));
+    const cmp = (await run(["compare", "home"])).text;
+    expect(cmp).toMatch(/html\/body\/main: differs: \d+ of 75000 pixels differ from the approved capture \(pixels, measured; the part inside the shot\)/);
+    expect(cmp).not.toMatch(/Looks as intended/);
+  });
+
+  it("compares a capture other than the latest when named, and says when the latest is the reference's own capture", async () => {
+    const c0 = store("home", render(HOME));
+    const id = refId((await run(["reference", "add", c0.id, "--regions", "html/body/div/button"])).text);
+    confirm("S13", `Read-back:\n1. Approve ${id}.`, later(1));
+    expect((await run(["compare", "home"])).text).toContain(`The capture compared is the reference's own (${c0.id}): it matches by being the same capture.`);
+    const regress = { path: "html/body/div/button", ink: [255, 200, 0] as [number, number, number], color: "rgb(255, 200, 0)" };
+    const c1 = store("home", render(HOME, regress));
+    store("home", render(HOME));
+    expect((await run(["compare", "home"])).text).toMatch(/Looks as intended/);
+    const named = (await run(["compare", "home", c1.id])).text;
+    expect(named).toContain(`the capture ${c1.id}`);
+    expect(named).toMatch(/button: differs/);
+    expect((await run(["compare", "home", "cap-ffffffff"])).text).toMatch(/no capture cap-ffffffff of home on record/);
   });
 
   it("offers no comparison against a reference whose capture isn't comparable (another colour scheme)", async () => {
@@ -345,6 +374,18 @@ describe("a pasted picture: matched to its screen and region (look), and as a re
     // A point in the picture: the innermost region there.
     const at = await run(["look", join(project, "card-1.png"), "--at", "60,115"]);
     expect(at.text).toMatch(/Region: vr-[0-9a-f]{8} button "Pay now" at html\/body\/div\/button/);
+  });
+
+  // Found by V5, 2026-11-26: Sieve's captures were dark (the machine's scheme) and a real browser's shots light, and
+  // nothing at all was found without counting a match with light and dark swapped.
+  it("finds a picture taken in the other colour scheme (light and dark swapped)", async () => {
+    const home = render(HOME);
+    store("home", home);
+    store("other", render(OTHER));
+    const card = cropImg(home.image, [100, 50, 240, 150]);
+    for (let i = 0; i < card.data.length; i += 4) for (let c = 0; c < 3; c++) card.data[i + c] = 255 - card.data[i + c]!;
+    writeFileSync(join(project, "inverted.png"), encodePng(card));
+    expect((await run(["look", join(project, "inverted.png")])).text).toMatch(/Screen: home/);
   });
 
   it("says it isn't sure, with the candidates, when only what every screen shows is in the picture; and no match for an unrelated picture", async () => {
@@ -420,6 +461,43 @@ describe("a pasted picture: matched to its screen and region (look), and as a re
     expect(r.code).toBe(1);
     expect(r.text).toMatch(/not sure which screen the picture shows .*name it with --screen/);
     expect(readReferences(root()).refs).toEqual([]);
+  });
+
+  // Found by V5 on Sieve's app, 2026-11-26: landmarks were whole element boxes (a 350 px table cell holding one short
+  // word), mostly empty background, and correlated with almost anything: example.com "found" 12 of a screen's landmarks.
+  it("cuts each landmark to the ink inside its box, so a mostly empty box doesn't match empty space elsewhere", () => {
+    const wide: Spec[] = [...SHELL, { path: "html/body/table/td", box: [100, 100, 290, 30], text: "Total" }];
+    const shot = render(wide);
+    // The word drawn small at the left of a wide cell.
+    fill(shot.image, [100, 100, 290, 30], [250, 250, 250]);
+    glyphs(shot.image, [104, 106, 40, 16], "Total");
+    const lms = landmarksOf(shot.regions, 1, shot.image, () => 1, grey(shot.image));
+    const [x, y, w, h] = lms.find((l) => l.text === "Total")!.box;
+    expect(x).toBeGreaterThanOrEqual(100);
+    expect(x).toBeLessThanOrEqual(108);
+    expect(y).toBeGreaterThanOrEqual(100);
+    expect(w).toBeLessThan(60);
+    expect(h).toBeLessThan(24);
+    // A picture of an empty page with one horizontal line finds nothing.
+    const blank = canvas(400, 300);
+    fill(blank, [50, 150, 300, 2], [30, 30, 30]);
+    store("home", shot);
+    const { captures } = readCaptures(root());
+    const cands = matchPicture(blank, latestTargets(root(), captures));
+    expect(cands[0]?.score ?? 0).toBe(0);
+  });
+
+  // Found by V5, 2026-11-26: wrapped text (a path, a list of files) reflows at another window width and set the scale
+  // wrong; only one line of text is a landmark.
+  it("takes only single lines of text as landmarks, judged by the region's font size", () => {
+    const img = canvas(400, 300);
+    glyphs(img, [10, 10, 200, 16], "one line");
+    for (let k = 0; k < 3; k++) glyphs(img, [10, 60 + k * 20, 200, 16], `wrapped ${k}`);
+    const regions: Region[] = [
+      { path: "html/p[1]", tag: "p", box: [10, 10, 200, 18], text: "one line", styles: { "font-size": "16px" } },
+      { path: "html/p[2]", tag: "p", box: [10, 60, 200, 60], text: "wrapped text over three lines", styles: { "font-size": "16px" } },
+    ];
+    expect(landmarksOf(regions, 1, img, () => 1, grey(img)).map((l) => l.text)).toEqual(["one line"]);
   });
 
   it("matching is a function of the picture and the latest captures (no store writes)", () => {
