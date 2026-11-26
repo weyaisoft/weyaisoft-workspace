@@ -105,7 +105,7 @@ const USAGE = [
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
-  "  sieve commitment done <id> --by <#PR or commit>   settle an open commitment as completed, once that pull request is merged or that commit is on the main branch (checked in git; refused otherwise)",
+  "  sieve commitment done <id> --by <#PR or commit>   settle an open commitment as completed, once that pull request is merged or that commit is on the main branch (checked in git; refused otherwise) and the judge finds the work does what the commitment says",
   "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment); first, old records' pulls and plain merges are marked, and changes a commit carried though they are pulls or were made in another checkout are taken off it; then each decision with no work on record takes its turn's changes, from its session's transcript; last, lines that came in from another checkout before origins were carried across take back that checkout's origin for them",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",

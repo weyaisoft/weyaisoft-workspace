@@ -722,6 +722,20 @@
       (#535), experiments V0 to V10 run and written up in `docs/design/visual-atlas.md` §9. Automatic capture went on here after V10 passed.
       Faults found building it were fixed along the way (#540, #544, #546, #547). Not built: other kinds of capture
       (§10: Blender renders, animation, games), in scope, not first.
+- [x] The nine confirmation issues (#551 to #559; owner's order r-92ba77ca item 1: each test first, in its own pull
+      request, merged when clean, no further read-backs): a clear order is acted on straight away (#560); the hold
+      measures commands it can't tell instead of holding them (#561); the owner's real messages are the read-back
+      judge's regression set (#563); a deferred question stays deferred (#565); a yes with nothing left to confirm is
+      acted on as an order (#566); a reply asking for approval of what needs a read-back, with none in it, is sent back
+      (`readback_same_reply`, #567), and a read-back buried under later text is shown again (#568); a waiting
+      read-back holds only its own work (#569); one record of the owner's approvals, where an order to merge or build
+      written work accepts its content (#570).
+- [x] Faults found after them, each fixed test first in its own pull request: T3's restart notices aren't the owner's
+      messages (#571); the commit check shows the judge the whole confirmed read-back an item comes from (#572); a
+      command naming a path in another checkout is recorded there (#573); the fix-faults rule is enforced: an open
+      fault the agent filed or recorded in the session sends the turn back (#574); `sieve commitment done` checks that
+      the work named does the commitment (#575); an item number the latest read-back leaves open names nothing (#576);
+      "you decided X" is supported by an item of a read-back the owner confirmed (#577).
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
@@ -729,7 +743,9 @@
       `check` and `test`. 0.1.1 published 2026-11-22 (owner approved; #403), carrying #396 to #401 and the README
       naming `sieve-core-cli`. The first token had stopped working (npm: 401), so the owner gave a new one through the
       secure prompt. Installed from the registry into fresh projects on Windows and in a Linux container: `npx sieve
-      install`, `check` and `test` all run (on 0.1.0 they did nothing on Linux).
+      install`, `check` and `test` all run (on 0.1.0 they did nothing on Linux). 0.2.0 published 2026-11-25
+      (owner approved, d-d417fbe5) and 0.2.1 the same day (d-d30dcd20). Main has gone on since (the visual add-on
+      and #560 to #577, above): not yet published.
 
 ## Open questions for the owner (one at a time)
 

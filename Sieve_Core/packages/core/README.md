@@ -18,10 +18,13 @@ What it does, at Claude Code's hook moments:
   session and date; and the approval read-back: the agent writes each proposal as a read-back of what it will
   do and what that changes, so the owner's yes confirms it in one round; an answer that changes it is read back
   again, and nothing changes until the owner says yes; a yes after the owner only asked questions about a read-back
-  confirms it as it stands, with no second round. Only the owner's own words count: another agent's message
+  confirms it as it stands, with no second round. A clear order from the owner is acted on straight away, with no
+  read-back, unless it is unclear, deletes, publishes, rewrites history or overrules a decision. Only the owner's own
+  words count: another agent's message
   relayed into the owner's channel, Claude Code's summary or text the owner pasted never confirms anything and is
   never filed as the owner's.
-- **Before a tool:** the hold on changes while a read-back waits (commands that only read, and test runs, still run), the core rules
+- **Before a tool:** the hold on changes while a read-back waits, on that read-back's own work only (commands that
+  only read, test runs, and work approved earlier still run), the core rules
   checked by pattern (no secrets written into files or printed by a command; files edited with the edit tools, not
   shell commands; a whole test suite, with no test file or name, only in a turn whose owner message asked for a full
   run: `scoped_tests`), a call that puts back a decision the owner replaced, goes against a current one, or does what an
@@ -35,7 +38,13 @@ What it does, at Claude Code's hook moments:
   is logged and counted by `sieve check`; each decision is tied to the recorded changes of the turn it was said in
   (and of the pulls and merged pull requests it names), so a question about it finds its code. A turn that ends on a
   promise ("I'll check it next.") or while work the agent said it would do is still outstanding is sent back once to
-  do it, or to say why it can't be done now (`no_stop_on_promise`; never while the reply waits for the owner); changes
+  do it, or to say why it can't be done now (`no_stop_on_promise`; never while the reply waits for the owner), and so
+  is one that leaves open a fault the agent filed or recorded in the session. A reply asking the owner to approve a
+  delete, publish, history rewrite, overruled decision or open choice with no read-back in it is sent back to write
+  one (`readback_same_reply`); a design, plan, proposal or research written under an approval to write it is sent
+  back, and its merge stopped, until its content has its own confirmed read-back or the owner orders it merged or
+  built (`content_readback`); and a reply saying the owner said or asked something their own messages don't say is
+  sent back (`no_false_attribution`; what they approved or decided may come from a read-back they confirmed). Changes
   made without approval, promises left undone (or said to be with a background agent still running, when the guards
   extension knows it), and a secret in the agent's or a sub-agent's reply are reported; what a compaction summary dropped, changed or reversed is
   brought back as the record has it, and a write that uses the summary's wrong value is stopped. In a one-shot
@@ -46,7 +55,8 @@ What it does, at Claude Code's hook moments:
   turn that says work is done while the records of the agent's own work aren't clean is sent back once
   (`done_means_checked`); and where a repository names its fault tests (`known_faults.paths`), a turn claiming the
   whole system works or every fault is fixed is sent back while any is still marked as a known failure
-  (`known_faults`). `sieve check --records` shows the report; `sieve commitment add` files a fault found along the way, and `sieve commitment done <id> --by <#PR or commit>` settles one whose work is merged.
+  (`known_faults`). `sieve check --records` shows the report; `sieve commitment add` files a fault found along the way, and `sieve commitment done <id> --by <#PR or commit>` settles one whose work is merged and, judged by the model,
+  does what the commitment says.
 - **Skills:** which skills a repository allows (`sieve skills on|off <name>`), a suggestion when one fits the owner's
   message, and a record of what was used. A rule can require a skill for certain work: when a commit, pull request
   or publish includes changes the skill covers, and at the end of a turn that made them. Every such check starts off
@@ -67,7 +77,16 @@ What it does, at Claude Code's hook moments:
   commits gives ranked guesses: `sieve find "<question>"` (when the best match is a decision or item with a recorded
   link to its code, it is shown first as on record, with that code), the decisions and tasks that may be related to code about
   to be edited where no recorded link exists, and the earlier items a newly filed one may be the same as. Every result
-  is marked as a guess, never an answer or a link.
+  is marked as a guess, never an answer or a link. And `visual`, what agents can see changed in anything a user sees:
+  declared screens captured in a hidden headless Chrome or Edge, with their regions, masks and comparison context
+  (`sieve visual capture`, `captures`); lasting region ids and diffs of comparable captures, structural and pixel
+  apart (`diff`, `regions`, `eval`); each region tied to the code that draws it (`where`, `govern`), the regions an
+  edit's code draws shown before it, and a visual done-claim with no capture after the last change sent back;
+  screens whose drawing code changed captured at Stop (`visual.auto_capture`); references approved only by the
+  owner's confirmed read-back and the latest capture compared against them (`reference add`, `references`,
+  `compare`); a pasted picture matched to its screen (`look`); a record per region (`record`), cause shown by
+  reproduction (`attribute`), and image retention (`clean`). Pictures go to models only where settings
+  `models.images` allows. Renders beyond web pages (Blender, animation, games) are not built yet.
 
 The hooks `sieve install` writes run the package's launcher, `launch.js` (also the `sieve-hook` command), which runs
 `dist/hook.js`. Where Sieve is built from source, `npm run build` seals each finished build (`launch.js --seal`) and
