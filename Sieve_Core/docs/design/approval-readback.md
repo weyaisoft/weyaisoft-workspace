@@ -30,7 +30,9 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    fallback, judge against the last reply alone. After a read-back, a message the judge reads as about something else
    (a message meant for another chat, thanks, pasted output) holds changes as an answer would, but the agent is told it
    doesn't answer the read-back, which still waits, rather than to read it back as the owner's answer (found live,
-   2026-11-25).
+   2026-11-25). Putting off or parking all or part of a read-back, approving nothing else, is set aside: no read-back,
+   nothing held, nothing approved; and a complaint about being asked again that changes nothing ("this has to stop, we
+   can't keep going like this") confirms, while one about what was proposed is an answer (owner, 2026-11-26, r-43b46971).
 2. **A partial answer stays partial.** "No, I meant only questions 3 and 2" approves those two. The rest stay open
    and still need a decision.
 3. **Each confirmed question is linked directly to its decision,** with who decided and the owner's exact words.
@@ -112,7 +114,10 @@ is not tracked: it stays approved until replaced or withdrawn. Records from befo
   approves nothing new.
 - **An owner's statement that prompts work** ("the keys are now in my .env", `readback.owner_reports`) is read back like
   an answer, so the work after it is tied to the read-back's items (the reference's L41 and S132).
-- **What the hold lets through:** commands that only read, also inside a loop or a condition, through `awk` that only
+- **What the hold lets through:** work the owner already confirmed: a call whose description names the lasting id
+  (`r-…`) of an item of a confirmed read-back that still stands, when the waiting answer doesn't name that item (owner,
+  2026-11-26, r-43b46971: while "524 confirmed parked" waited, merging the visual build's confirmed pull requests was
+  held too); `git fetch`; commands that only read, also inside a loop or a condition, through `awk` that only
   prints, and with input read from a file; and test runs (`test_runs` in `readback.read_only`), until a run since the
   read-back began is on record as having changed files. Test runs still count as changes for the change record. A
   command substitution (`$(...)`, backticks) or process substitution (`<(...)`, `>(...)`) is checked as a command of

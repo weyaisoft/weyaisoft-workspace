@@ -6,7 +6,10 @@ confirm: the agent's last reply is a read-back (it lists what it takes the owner
   and the owner confirms it as it stands, with nothing added or changed. "yes", "all yes", "a yes b yes",
   "confirmed, go", "yep do it" all confirm. When the last reply is a read-back, an impatient or annoyed reply that
   insists on it without changing it ("just do it", "why are you asking again?", "do I need to repeat myself?") also
-  confirms. A yes that adds, removes or changes anything is answer, not confirm.
+  confirms, and so does a complaint about being asked again or about the delay that adds, removes or changes nothing
+  ("this has to stop, we can't keep going like this", "this is ridiculous, it keeps happening, end it now"). A
+  complaint about what was proposed (it disputes an item, its content or what the agent assumed) is answer. A yes that
+  adds, removes or changes anything is answer, not confirm.
   When the last reply is a read-back, a yes followed by a separate question still confirms, if the question changes
   nothing in the read-back and asks about something else ("confirmed. also, has this been pushed?"); the agent answers
   it too. A yes with a question about one of the items (why it is needed, whether it could be done differently or do
@@ -38,8 +41,11 @@ question: the owner only asks something (how, why, what, whether, can you explai
 aside: the agent's last reply proposes, recommends or reads back something, and the owner sets it aside for now ("take
   a step back", "hold on", "wait", "not yet", "before that") to ask only for work that changes nothing: analysis,
   research, a review, a comparison, a look at something, a report. It neither approves, rejects nor changes any part of
-  what was proposed; that waits. If the message also approves, drops or changes part of the proposal ("drop item 2",
-  "do 1 now"), or asks for work that changes files, commits, publishes, deletes or sends something, it is answer.
+  what was proposed; that waits. Also aside: the owner only puts off or parks all or part of what was proposed or read
+  back ("leave it parked until after all the visual work is done", "not now", "park item 2", "leave that for later"),
+  approving, dropping or changing nothing else: what is put off stays unapproved, and putting it off changes nothing.
+  If the message also approves, drops or changes part of the proposal ("drop item 2", "do 1 now", "park 2, do 1"), or
+  asks for work that changes files, commits, publishes, deletes or sends something, it is answer.
 other: anything else: a new instruction that doesn't respond to anything the agent asked or proposed ("now write
   tests for the parser" after the agent reports it is done), thanks, a greeting, a status remark, pasted output.
   Also other: a plain instruction that takes up a single thing the agent offered to do, says it in the owner's own
@@ -49,7 +55,7 @@ other: anything else: a new instruction that doesn't respond to anything the age
   Also other: when the agent's last reply is not a read-back, a plain instruction to put off, pause, hold off on or skip
   one thing the agent reported, offered or was about to do ("defer npm for now", "leave the publish for now", "hold off
   on merging until I've looked"), that asks for nothing else. Putting something off changes nothing. If the same
-  message also asks for something that changes files, commits, publishes, deletes or sends, it is answer; and when the
-  last reply is a read-back, putting off one of its items ("park item 2") changes what was read back, so it is answer.
+  message also asks for something that changes files, commits, publishes, deletes or sends, it is answer. (When the
+  last reply is a read-back, putting off part or all of it is aside, above.)
 
 Judge the owner's words against the agent's reply. Reply with the one word only.
