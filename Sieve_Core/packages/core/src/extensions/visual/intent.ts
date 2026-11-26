@@ -28,6 +28,8 @@ export type RegionVerdict = "as approved" | "differs" | "not comparable" | "not 
 
 export interface RegionResult {
   id: string;
+  /** Its key in the capture compared, when it is there. */
+  key?: string;
   ref: string;
   kind: Reference["kind"];
   verdict: RegionVerdict;
@@ -97,8 +99,11 @@ function structure(a: Region, b: Region, withPlace: boolean): string[] {
   return out;
 }
 
-/** The latest capture of a screen (or the one named) against its references. */
-export function intentReport(config: Config, root: string, screen: string, captureId?: string): IntentResult {
+/**
+ * The latest capture of a screen (or the one named) against its references. `write` false (a hook asking): an approval
+ * or a picture to keep is left for a command to record.
+ */
+export function intentReport(config: Config, root: string, screen: string, captureId?: string, write = true): IntentResult {
   const s = settings(config);
   const { captures, bad } = readCaptures(root);
   const lines: string[] = [];
@@ -115,7 +120,7 @@ export function intentReport(config: Config, root: string, screen: string, captu
   // Ids first, so every reference's regions are followed to the latest capture before staleness is judged.
   const vps = [...new Set(caps.map(viewportOf))];
   const idsByVp = new Map(vps.map((vp) => [vp, idsFor(root, screen, vp, captures).ids]));
-  const { states: all, bad: badRefs } = referenceStates(config, root, s.screens);
+  const { states: all, bad: badRefs } = referenceStates(config, root, s.screens, write);
   if (badRefs.length) lines.push(`Reference records that fail their schema (not used): ${badRefs.join("; ")}`);
   const states = all.filter((x) => x.ref.screen === screen);
   const out: IntentResult = { screen, capture: latest, verdict: "not shown", results: [], uncovered: [], states, lines };
@@ -155,8 +160,9 @@ export function intentReport(config: Config, root: string, screen: string, captu
     const results = compareOne(root, st, latest, regionsNow, keyOf, imgNow, captures);
     for (const r of results) {
       covered.add(r.id);
-      out.results.push(r);
       const key = keyOf.get(r.id);
+      if (key) r.key = key;
+      out.results.push(r);
       lines.push(`  ${r.id}${key ? ` ${key}` : ""}: ${r.verdict}${r.says.length ? `: ${r.says.join("; ")}` : ""}`);
     }
   }

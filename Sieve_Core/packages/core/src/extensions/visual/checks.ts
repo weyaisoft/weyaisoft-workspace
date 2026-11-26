@@ -4,8 +4,8 @@
  *   the region -> code links (code.ts), and the decisions on them, once per region per session, like the core's
  *   SemAtlas part does for code;
  * - the core's done question (`done.claims`): a visual or done claim with no capture of a screen after the session's
- *   last change to code drawing it, or whose capture after it shows a region change no changed code explains, is
- *   found lacking, and the core sends the turn back;
+ *   last change to code drawing it, or whose capture after it shows a region change no changed code explains, or
+ *   differs from a reference the owner approved (part 4, intent.ts), is found lacking, and the core sends the turn back;
  * - after a capture (reported on the next owner message, never stopping anything): a capture whose changed regions are
  *   governed by a decision is judged against it by the core's judgeEvent.
  */
@@ -24,6 +24,7 @@ import { compareContexts } from "./compare.js";
 import { settings, type Screen } from "./capture.js";
 import { pixelDiff, regionPixels, structuralDiff } from "./diff.js";
 import { keysOf } from "./identity.js";
+import { intentReport } from "./intent.js";
 import { parseSource } from "./paths.js";
 import type { Region } from "./regions.js";
 import { describe, idsFor, imageOf, sayChange, viewportOf } from "./report.js";
@@ -231,6 +232,16 @@ export function doneClaims(config: Config, root: string, input: unknown): DoneFi
     }
     const odd = unexplained(config, q.project, root, after[after.length - 1]!, captures, draws);
     if (odd) why.push(odd);
+    // How it should look (part 4, §13; found by V9): a capture after the change is evidence of how the screen looks,
+    // not that it looks as intended; where the owner approved a reference, the capture must not differ from it.
+    const intent = intentReport(config, root, screen.name, undefined, false);
+    if (intent.verdict === "differs" && intent.capture) {
+      const differs = intent.results.filter((r) => r.verdict === "differs");
+      const ids = [...new Set(differs.map((r) => r.id))];
+      const refs = [...new Set(differs.map((r) => r.ref))];
+      const first = differs.slice(0, 3).map((r) => `${r.id}${r.key ? ` ${r.key}` : ""}: ${r.says.join("; ").replace(/ \((?:structure|pixels), (?:observed|measured)[^)]*\)/g, "")}`);
+      why.push(`the latest capture of ${screen.name} (${intent.capture.id}) differs from what the owner approved (${refs.join(", ")}) in ${ids.length} region${ids.length === 1 ? "" : "s"}: ${first.join("; ")}${differs.length > 3 ? "; …" : ""}. Put it back, or show the owner \`sieve visual compare ${screen.name}\` and ask them to approve a new reference`);
+    }
   }
   for (const { change, screens } of uncaptured.values()) {
     const names = screens.length === 1 ? screens[0]! : `${screens.slice(0, -1).join(", ")} and ${screens[screens.length - 1]}`;
