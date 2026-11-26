@@ -9,7 +9,9 @@
  * sentences that say what the owner said, asked, wanted, decided or approved (the pattern attributed.claim finds them;
  * without one, no model is asked) go to the judge (judge-attribution.md) with the owner's own messages of the session
  * (transcript.ts ownerMessages: their words only, never a relayed message, a paste or Claude Code's text) and, apart,
- * the read-backs the owner confirmed: the owner's yes approved their items, but their wording is the agent's. A sentence
+ * the read-backs the owner confirmed: the owner's yes approved their items, so "you decided X" or "you approved X" is
+ * supported by an item that says X (found 2026-11-26, c-6f20161f: with 41 read-backs in the input, "you decided" was
+ * judged on the owner's own words alone in 1 run of 3), but their wording is the agent's. A sentence
  * the owner's words don't support sends the turn back, once per sentence; the judge's sentence must be in the reply.
  * With no model to judge, nothing is sent back: whether words support a claim can't be told by patterns.
  */
