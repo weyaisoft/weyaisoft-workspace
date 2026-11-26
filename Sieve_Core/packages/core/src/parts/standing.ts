@@ -17,15 +17,24 @@
  * A stopped call goes through once when the owner confirms a read-back, later than the stop, that names its
  * `standing-` id; a confirmed read-back newer than the decision or commitment that names that item's id, or the value
  * being put back, is the owner's newer word, and the call passes.
+ *
+ * The owner's own messages newer than a decision are the owner's newer word too (found live, 2026-11-26: "write the
+ * design first and build nothing" stayed current after the owner accepted the design and ordered the build, and every
+ * Write of the build was stopped). The judge is shown them (the owner's own words only: author.ts leaves out the agent's,
+ * relayed messages, notices and pasted text), and may answer that the owner has since ordered what a decision ruled out,
+ * quoting the words. The quote must be in an owner message later than the decision; then the call passes and the
+ * decision is marked superseded, with the owner's words and when they were said. With no model nothing changes.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { authorPatterns } from "../author.js";
 import { pattern, type Config } from "../config.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
-import { loadBucket, type BucketItem } from "../reading.js";
+import { loadBucket, saveBucket, type BucketItem } from "../reading.js";
 import { appears, exactValues, keyWords, stoppedValues, words } from "../repair.js";
 import { load, save } from "../state.js";
+import { ownerMessages } from "../transcript.js";
 import { changesFiles, isOpen, type ReadbackState } from "./readback.js";
 import { maskQuoted } from "./rulecheck.js";
 
@@ -265,29 +274,86 @@ const label = (c: Candidate) =>
       ? `current decision: ${c.item.text}`
       : `open commitment: ${c.item.text}`;
 
-export function standingInput(tool: string, input: Record<string, unknown>, list: Candidate[], done: string[], approved: string[] = []): string {
+/** A message the owner wrote, in their own words only, and when. */
+export interface OwnerMessage {
+  text: string;
+  at: string;
+}
+
+export function standingInput(tool: string, input: Record<string, unknown>, list: Candidate[], done: string[], approved: string[] = [], owner: OwnerMessage[] = []): string {
   const call = callText(tool, input);
   const lines = [`The call: ${tool}`];
   if (call.about) lines.push(`About it: ${call.about}`);
   if (call.removed) lines.push(tool === "Write" ? "The file now holds (the call writes it over):" : "It takes out:", "<<<", call.removed, ">>>");
   lines.push(SHELLS.has(tool) ? "The command:" : "It writes:", "<<<", call.added, ">>>");
-  lines.push("What stands:", ...list.map((c) => `[${c.item.id}] ${label(c)}`));
+  // With the owner's messages shown, each item says since when it stands: only a message later than that counts for it.
+  const since = (c: Candidate) => (owner.length ? ` (on record since ${lastAt(c.item)})` : "");
+  lines.push("What stands:", ...list.map((c) => `[${c.item.id}]${since(c)} ${label(c)}`));
   if (done.length) lines.push("What the session did since the oldest of those commitments was made (tool calls):", ...done);
   if (approved.length) {
     lines.push("What the owner confirmed since those items were filed (read-backs the owner said yes to, oldest first):");
     for (const r of approved) lines.push("<<<", r, ">>>");
   }
+  if (owner.length) {
+    lines.push("The owner's own messages since those items were filed (oldest first, each with its time; only those later than an item count for it):");
+    for (const m of owner) lines.push(`${m.at}:`, "<<<", m.text, ">>>");
+  }
   return lines.join("\n");
 }
 
-/** The model's verdicts by id ("<id>: STOP <why>" or "<id>: OK"), or null unless every item has one. */
-export function parseStanding(text: string, ids: string[]): Map<string, { stop: boolean; why: string }> | null {
-  const found = new Map<string, { stop: boolean; why: string }>();
+export interface Verdict {
+  stop: boolean;
+  why: string;
+  /** The judge says the owner's own newer words overrule the item; `why` holds the words it quotes. */
+  overruled?: true;
+}
+
+/**
+ * The model's verdicts by id ("<id>: STOP <why>", "<id>: OK", or "<id>: OVERRULED "<the owner's words>""), or null
+ * unless every item has one.
+ */
+export function parseStanding(text: string, ids: string[]): Map<string, Verdict> | null {
+  const found = new Map<string, Verdict>();
   for (const line of text.split("\n")) {
-    const m = /^\s*[-*]?\s*\[?([a-z]-[0-9a-z]+)\]?\s*[:=–-]\s*\**\s*(STOP|OK)\b\**\s*[:—–-]?\s*(.*)$/i.exec(line);
-    if (m) found.set(m[1]!.toLowerCase(), { stop: m[2]!.toUpperCase() === "STOP", why: (m[3] ?? "").trim() });
+    const m = /^\s*[-*]?\s*\[?([a-z]-[0-9a-z]+)\]?\s*[:=–-]\s*\**\s*(STOP|OK|OVERRULED)\b\**\s*[:—–-]?\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const word = m[2]!.toUpperCase();
+    const why = (m[3] ?? "").trim();
+    found.set(m[1]!.toLowerCase(), word === "OVERRULED" ? { stop: false, why, overruled: true } : { stop: word === "STOP", why });
   }
   return ids.every((id) => found.has(id.toLowerCase())) ? found : null;
+}
+
+const flat = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[‘’“”"'`*_]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * The owner's message an overruling verdict quotes, or null: the quote (three letters at least) stands in one of the
+ * owner's own messages later than the item. The judge's word alone never lifts a stop: what it quotes must be the
+ * owner's, and newer than what it overrules.
+ */
+export function overrulingMessage(owner: OwnerMessage[], item: BucketItem, quote: string): OwnerMessage | null {
+  const q = flat(quote);
+  if (q.replace(/[^a-z0-9]/g, "").length < 3) return null;
+  const since = lastAt(item);
+  return [...owner].reverse().find((m) => !!m.at && m.at > since && flat(m.text).includes(q)) ?? null;
+}
+
+/**
+ * Marks a decision the owner's own words overruled as superseded, with those words and when they were said (as the
+ * reading pass records a status change: only the owner's words reverse the owner's decisions).
+ */
+function supersede(root: string, id: string, quote: string, said: string, session: string, now: string): void {
+  const all = loadBucket(root, "decisions");
+  const d = all.find((i) => i.id === id);
+  if (!d || d.status !== "current") return;
+  d.status = "superseded";
+  (d.history ??= []).push({ at: now, status: "superseded", session, quote, by: "owner", said_at: said });
+  saveBucket(root, "decisions", all);
 }
 
 const PATTERNS_NOTE =
@@ -370,6 +436,7 @@ export async function onTool(
   options: Omit<CallOptions, "system" | "user" | "accept">,
   calls: RoleResult[],
   agent?: string,
+  transcript?: string,
 ): Promise<string | null> {
   const list = candidates(config, root, folder, tool, input, agent);
   if (!list.length) return null;
@@ -379,18 +446,34 @@ export async function onTool(
   // confirmed was stopped as going against the one-off "publish 0.2.0", since the judge saw only the decision).
   const firstItem = list.map((c) => lastAt(c.item)).sort()[0] ?? "";
   const approved = readback.confirmed.filter((r) => isOpen(r) && r.at > firstItem).map((r) => r.readback);
+  // And what the owner wrote since, in their own words only (found live, 2026-11-26: the owner's order to build never
+  // counted against "build nothing").
+  const owner = transcript ? ownerMessages(transcript, authorPatterns(config)).filter((m) => !!m.at && m.at > firstItem) : [];
   const result = await callRole(config, "judge", {
     ...options,
     system: config.instructions("judge-standing"),
-    user: standingInput(tool, input, list, oldest ? actionsSince(folder, oldest) : [], approved),
+    user: standingInput(tool, input, list, oldest ? actionsSince(folder, oldest) : [], approved, owner),
     accept: (t) => parseStanding(t, list.map((c) => c.item.id)) !== null,
   });
   const verdicts = result.text ? parseStanding(result.text, list.map((c) => c.item.id)) : null;
   if (!verdicts) result.announcements.push(PATTERNS_NOTE);
   calls.push(result);
-  const breaking = list
-    .map((c) => ({ c, v: verdicts?.get(c.item.id.toLowerCase()) ?? { stop: c.patterns, why: "" } }))
-    .filter((x) => x.v.stop);
+  const judged = list.map((c) => {
+    const v: Verdict = verdicts?.get(c.item.id.toLowerCase()) ?? { stop: c.patterns, why: "" };
+    if (!v.overruled) return { c, v };
+    // Overruled by the owner's own newer words: a decision only, and only when what the judge quotes is theirs and
+    // later than the decision. Otherwise the judge has said the call goes against it: it is stopped.
+    const quote = v.why.replace(/^["“'\s]+|["”'\s.]+$/g, "");
+    const said = c.kind === "before" ? null : overrulingMessage(owner, c.item, quote);
+    if (!said) return { c, v: { stop: true, why: "it goes against the decision, and the owner's own newer messages don't say otherwise" } };
+    const decision = c.kind === "replaced" ? c.current : c.item;
+    if (decision) supersede(root, decision.id, quote, said.at, basename(folder), now);
+    result.announcements.push(
+      `Sieve (decisions): the owner's own words "${quote}" (${said.at}) overrule the decision "${c.item.text}" [${c.item.id}] for this call, so it goes ahead${decision ? `; [${decision.id}] is marked superseded` : ""}.`,
+    );
+    return { c, v: { stop: false, why: "" } };
+  });
+  const breaking = judged.filter((x) => x.v.stop);
   if (!breaking.length) return null;
   // The owner's yes to a read-back naming this exact call, later than its stop, lets it through once.
   const id = callId(tool, input);
