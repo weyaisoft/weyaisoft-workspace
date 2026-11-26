@@ -65,6 +65,21 @@ describe("a confirmed read-back stays approved until replaced or withdrawn (owne
     expect(named(`group 1 (${id})`).items.map((i) => i.text)).toEqual(["Fix group 1"]);
   });
 
+  // Found live 2026-11-25 (p-06bab83d, cause shown 2026-11-26): the latest read-back listed "2. Publish 0.2.0 after
+  // checking: still open", not approved; a commit naming "item 2" for that work fell through to the day before's
+  // read-back, whose item 2 was approved, and was judged against unrelated work. A number the latest read-back lists
+  // is that read-back's: still open there, it names nothing approved, and the note says why.
+  it("a number the latest read-back lists but leaves open names nothing, rather than an older read-back's item", () => {
+    owner(PLAN, "confirm", 0);
+    owner(rb(["Get the token from .env", "Publish 0.2.0 after checking: still open, since your message doesn't say it"]), "confirm", 10);
+    expect(state().confirmed).toHaveLength(2);
+    const two = named("published READMEs (item 2)");
+    expect(two.items).toEqual([]);
+    expect(two.note).toMatch(/item 2 .*still open/);
+    // A number only the older read-back lists still ties to it.
+    expect(named("item 5").items.map((i) => i.text)).toEqual(["Fix the remaining groups, one pull request each"]);
+  });
+
   it("tells the agent the ids when a newly confirmed read-back shares item numbers with an open one", () => {
     owner(PLAN, "confirm", 0);
     const told = owner(rb(["Switch the judge on", "Fix the fallback"]), "yes", 10);

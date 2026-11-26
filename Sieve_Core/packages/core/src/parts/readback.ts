@@ -262,6 +262,13 @@ export function resolveItems(config: Config, folder: string, numbers: number[], 
   const wanted = new Set(ids.map((x) => x.toLowerCase()));
   for (const { r, items } of open) for (const i of items) if (wanted.has(itemId(session, r.at, i.number))) add(r, i, items);
   for (const n of numbers) {
+    // A number the latest open read-back lists is that read-back's, approved or not (p-06bab83d: "item 2" listed there
+    // as still open fell through to the day before's approved item 2, and the commit was judged against other work).
+    const lister = open.filter((o) => listedNumbers(config, o.r.readback).has(n)).at(-1);
+    if (lister && !lister.items.some((i) => i.number === n) && !(options.since && lister.r.at < options.since)) {
+      out.notes.push(`item ${n} of the latest read-back that lists it (confirmed ${lister.r.at}) is still open there, not approved, so it names nothing approved`);
+      continue;
+    }
     const having = open.filter((o) => o.items.some((i) => i.number === n));
     const recent = options.since ? having.filter((o) => o.r.at >= options.since!) : having;
     const latest = recent.at(-1);
