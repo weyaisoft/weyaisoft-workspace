@@ -26,6 +26,7 @@ import * as records from "./parts/records.js";
 import * as promised from "./parts/promised.js";
 import * as content from "./parts/content.js";
 import * as attributed from "./parts/attributed.js";
+import * as upfront from "./parts/upfront.js";
 import * as rulecheck from "./parts/rulecheck.js";
 import * as skills from "./parts/skills.js";
 import * as standing from "./parts/standing.js";
@@ -342,6 +343,16 @@ const PARTS: Record<string, Part> = {
       const transcript = String(input.transcript_path ?? "");
       const reply = typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(transcript, pattern(c, "readback.not_owner"));
       return attributed.onStop(c, folder, transcript, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
+    },
+  },
+  // The read-back in the same reply (foreground at Stop; #553): a reply asking the owner to approve what still needs a
+  // read-back (deleting, publishing, rewriting history, overruling a decision, a choice left open), with none in it, is
+  // sent back to write it, so the owner's first yes confirms it.
+  upfront: {
+    onStop: async (c, folder, input, ctx) => {
+      const reply =
+        typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
+      return upfront.onStop(c, folder, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
     },
   },
 };
