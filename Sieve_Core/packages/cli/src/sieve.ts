@@ -13,9 +13,6 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   addCommitment,
-  allSubscriptions,
-  subscriptionsExperiment,
-  subscriptionsOn,
   readbackStats,
   settleChecked,
   answer,
@@ -107,7 +104,6 @@ const USAGE = [
   "  sieve check --records [--since <time> | --pr <number>]   whether the recorded work is clean: every committed change has a reason (an approved item or open commitment) and SemAtlas's links, every commit its record, nothing left uncommitted, no records file damaged (exit 1 when not); the project's records, from any of its checkouts",
   "  sieve check --records --set-aside-damage   move a records file's unreadable lines into <file>.damaged, then check",
   "  sieve store [--clean]   what Sieve's snapshot store holds and what the records put there; --clean removes what nothing needs any more",
-  "  sieve subscriptions   the records that name a condition (an edit of a path, a commit, a test or build outcome), which Sieve brings back when it happens while settings subscriptions.enabled is on; read only",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
   "  sieve commitment done <id> --by <#PR or commit>   settle an open commitment as completed, once that pull request is merged or that commit is on the main branch (checked in git; refused otherwise) and the judge finds the work does what the commitment says",
   "  sieve problem fixed <p-id> --by <#PR or commit>   settle an open problem (a fault found) as fixed, checked the same way as commitment done",
@@ -813,21 +809,6 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       print(`sieve setup: ${error.message}`);
       return 1;
     });
-  }
-  if (command === "subscriptions") {
-    // Read only: Sieve makes each one from a record that names a condition; nothing here adds or removes one (r-f5f9829f).
-    let config: Config;
-    try {
-      config = loadConfig(project, env);
-    } catch (error) {
-      print(`sieve: ${(error as Error).message}`);
-      return 1;
-    }
-    // Under the E3b experiment (settings subscriptions.experiment.facts_problems), facts and problems are listed too.
-    const list = allSubscriptions(stateRoot(project, config.settings.state_dir, env), subscriptionsExperiment(config));
-    print(`sieve subscriptions: ${subscriptionsOn(config) ? "on" : "off (settings subscriptions.enabled)"}; ${list.length} record${list.length === 1 ? "" : "s"} name${list.length === 1 ? "s" : ""} a condition.`);
-    for (const s of list) print(`${s.id}: ${s.item} when ${s.when}${s.path ? ` ${s.path}` : ""} (fired ${s.fired?.length ?? 0}, not given for want of room ${s.missed?.length ?? 0})`);
-    return 0;
   }
   if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "governs", "atlas", "commitment", "problem", "tie-old", "store"].includes(command ?? "")) {
     if (!command) return (print(USAGE), 2);

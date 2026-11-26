@@ -541,6 +541,9 @@ are kept apart:
 
 ## 14. What the visual system exposes to conditional context delivery
 
+**Since 2026-11-26:** conditional context was tested (research #564) and ended (d-3baa6504); its code is gone. What the
+visual add-on exposes below (targets, the event log, `sieve visual record`) stays, for its own use.
+
 The owner's review names a separate idea: conditional context and tag subscriptions an agent writes itself ("when
 this toolbar, schema entry or region changes again, give me its last accepted appearance, the decision governing it
 and its earlier regressions"). This design does not build it, and does not assume how it works.

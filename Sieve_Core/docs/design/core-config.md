@@ -496,33 +496,10 @@ matching words or meaning. The core should record the link when the change is ma
    commit, with what the commit named, from all its records: "names item 2, but this change it carries isn't tied to
    it" when what it named tied other changes (by the judge, or by rule), "named no approved item or open commitment"
    only when it named none, and the note of what it named that didn't count (an item no open read-back approves).
-   **Subscriptions** (research #564, design B; owner, 2026-11-26, r-f5f9829f, replacing the agent-registered version of
-   r-323eabc1: no agent chooses; `src/subscriptions.ts`, `src/conditions.ts`, part `subscriptions` at PreToolUse and,
-   last, PostToolUse; settings `subscriptions.enabled`, false until stage 2's experiments pass and the owner says yes):
-   the reading pass records a condition (`when`) on a commitment or decision that applies at one: its words say so, or
-   it governs what a named file or folder holds, or it is about commits; only a path the words name; Sieve brings that record back when the condition happens, for as long as it stands (outstanding or
-   current, not unsure). There is no command to add, change or remove one; `sieve subscriptions` only lists them.
-   Conditions are ones Sieve already observes: an edit tool on a path or glob (in the project or another checkout of
-   it; an absolute path or one leaving the project is dropped), a commit (`git [options] commit`, not a dry run or a
-   mention), before it runs, so a rule for before committing can still be kept, and a test or build run's outcome as the evidence extension recorded it (no recorded run, no firing). A
-   file named exactly follows a rename the change record shows; a glob stays. A firing gives the record, quoted, with
-   who wrote it, as data, after everything else and only in the room left in that output, none while parts Sieve owes
-   are queued; what doesn't fit is noted when the note fits and logged (`missed`) in `<state>/subscriptions.jsonl`, an
-   append-only log of events folded on reading (hooks of parallel calls write at once). A record whose words were
-   already given to the agent since the last compaction (the brief gives every standing record) comes as a one-line
-   pointer that it applies now, once per thing that happened. Each guarantee (G1-G8) has its case in
-   `test/subscriptions-e1.test.ts` (E1), and the firing across edits, renames, worktrees, compactions, sub-agents and
-   sessions in `test/subscriptions-e2.test.ts` (E2).
-   **The E3b experiment** (research #564 §5.3, alternatives 1 and 2; owner, 2026-11-26, c-6328c05c):
-   settings `subscriptions.experiment`, every switch false by default, never on in real use and with no effect while
-   `subscriptions.enabled` is off. `facts_problems`: facts that stand and open problems that aren't lessons carry
-   conditions too, and the reading pass is asked for them (`instructions/reading-pass-when-more.md`); `words`: a firing
-   gives the record's whole words, never the pointer; `stop_once`: the first call a record's condition names is
-   stopped once, its deny reason carrying the records, so they are in front of the agent before the call runs (each
-   agent and session once per record, kept in `<session>/subscription-stops.json`); `prompt`: part `subscriptions` at
-   UserPromptSubmit brings back, with the owner's message, a record whose condition names a file, folder or record id
-   the message names (no model; everything matching is given; a record given this way isn't stopped for again). Each
-   only adds: what Sieve must deliver is unchanged. Cases in `test/subscriptions-e3b.test.ts`.
+   **Conditional context** (subscriptions: a record brought back when the edit, commit or test outcome its words name
+   happens) was built behind a setting that stayed off, tested in research #564 (E1-E3, E3b) and removed: it didn't
+   reduce missed obligations (owner, 2026-11-26, d-3baa6504). The research and its evidence are in
+   `docs/research/conditional-context-lifecycle-findings.md`.
    **The known-faults gate** (owner, 2026-11-23, the fix plan's read-back item 4; `src/faults.ts`, rule
    `known_faults`): a repo names the tests whose known-failure marks count in settings `known_faults.paths` (folders or
    files, relative to the project folder; this repo's layer names `packages/core/test/reference-faults`). A mark is a

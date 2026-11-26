@@ -63,8 +63,7 @@
       "brief",
       "repair",
       "readback",
-      "skill_suggest",
-      "subscriptions"
+      "skill_suggest"
     ],
     "PreToolUse": [
       "readback",
@@ -72,7 +71,6 @@
       "records",
       "skills",
       "atlas",
-      "subscriptions",
       "repair",
       "changes"
     ],
@@ -82,8 +80,7 @@
     "PostToolUse": [
       "record",
       "skills",
-      "changes",
-      "subscriptions"
+      "changes"
     ],
     "PostToolUseFailure": [
       "record",
@@ -124,12 +121,8 @@
   },
   "last": {
     "PreToolUse": [
-      "subscriptions",
       "repair",
       "changes"
-    ],
-    "PostToolUse": [
-      "subscriptions"
     ]
   },
   "part_hooks_what": "Extra hook entries per event (`--part k`, k from 2), each giving one more standalone part of what Sieve injects when it is past Claude Code's limit per output (claude_code.output_chars): each hook's output is measured on its own and all reach the agent, in no fixed order (hooks.md, checked 2026-11-26; run three times in E0a, #564). Not a cap: parts beyond them are given with the next prompt and tool calls, and a change waits until they have (staged.ts). 7 is from the measurement: this repository's session-start brief made 7 parts on 2026-11-26 (E0b, #564), so a brief that size arrives whole at the session's start.",
@@ -142,7 +135,6 @@
     "repair",
     "atlas",
     "meaning.before_edit",
-    "visual.before_edit",
-    "subscriptions"
+    "visual.before_edit"
   ]
 }

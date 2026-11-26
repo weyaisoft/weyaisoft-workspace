@@ -19,12 +19,6 @@ What it does, at Claude Code's hook moments:
   through extra session-start hooks, then with the next prompt and tool calls, and nothing is changed until every part
   has arrived; a record line the brief, compaction repair or a before-edit note already gave this agent since the last
   compaction isn't given again (a resume keeps the conversation that holds it; a compaction or /clear starts afresh);
-  subscriptions, off unless settings `subscriptions.enabled` is on (an experiment, research #564 stage 2): a commitment or
-  decision whose words name an edit of a file, a commit or a test or build outcome is brought back when that happens,
-  with no choice left to the agent; it comes after everything else Sieve gives, only in the room left, labelled as data
-  (`subscriptions.ts`); for research #564's E3b experiment only, settings `subscriptions.experiment` (all off) add
-  conditions on facts and problems, the record's whole words at each firing, a stop-once delivery before the call, and
-  records the owner's message names;
   and the approval read-back: the agent writes each proposal as a read-back of what it will
   do and what that changes, so the owner's yes confirms it in one round; an answer that changes it is read back
   again, and nothing changes until the owner says yes; a yes after the owner only asked questions about a read-back

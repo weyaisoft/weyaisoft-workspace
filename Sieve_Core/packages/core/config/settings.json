@@ -42,16 +42,5 @@
     "list": [],
     "suggest": true
   },
-  "subscriptions": {
-    "what": "Subscriptions (research #564, design B; owner, 2026-11-26, r-f5f9829f: stage 2, behind a setting that stays off until its experiments pass and the owner says yes). The reading pass records a condition on a commitment or decision whose words name one (an edit of a file or folder, a commit, tests or a build passing or failing); Sieve brings that record back when it happens, after everything else Sieve gives and only in the room left, labelled as data with who wrote it (subscriptions.ts). No agent adds, changes or removes one. Off: nothing is brought back.",
-    "enabled": false,
-    "experiment_what": "The E3b experiment only (research #564 §5.3, alternatives 1 and 2; owner, 2026-11-26, c-6328c05c), never on in real use and with no effect while enabled is off: facts_problems lets facts and problem records carry conditions (the reading pass is asked for them); words gives a firing's record in its whole words, never a pointer; stop_once stops the first call a record's condition names once, with the words, so they are in front of the agent before it acts; prompt brings back a record whose condition names a file, folder or record id the owner's message names, with the message. Each only adds: what Sieve must deliver is unchanged.",
-    "experiment": {
-      "facts_problems": false,
-      "words": false,
-      "stop_once": false,
-      "prompt": false
-    }
-  },
   "extensions": {}
 }
