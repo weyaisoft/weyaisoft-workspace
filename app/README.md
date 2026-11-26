@@ -147,10 +147,11 @@ venv's Python. `crates/capsule-store/README.md` describes the store-only options
 
 Started against a store, the app also updates live, without a reload (`src/live-store.ts`, ticket 1741). It connects
 to the same loopback store over the Convex client's WebSocket (`src/store-watch.ts`) and subscribes to one query,
-`read_world_revision`: a single row of `world_revision` and `image_revision` that holds nothing private, which Convex
+`read_world_revision`: a single row of `world_revision`, `image_revision` and `image_changed` that holds nothing private, which Convex
 sends again whenever it changes. No other query is subscribed to; personal data still comes only through
-`setting_values` and `person_state`, which filter by profile. When `image_revision` rises, the app reads the image, the stored values and the person state again; when
-only `world_revision` rises, the stored values and the person state. A revision that hasn't risen does nothing, and
+`setting_values` and `person_state`, which filter by profile. When `image_revision` rises with `image_changed`, the app reads the image, the stored values and the person state again; when
+only `world_revision` rises, or `image_revision` rises with `image_changed` as it was (a save of values alone leaves the
+image's text as it was, #1118), the stored values and the person state. A revision that hasn't risen does nothing, and
 rises in quick succession, or during a read, end in one read of the newest. The open page, open menus and Help, keyboard
 focus and folds still being saved stay as they were where the capsule still exists; a capsule the new image doesn't
 have drops its menu, Help and fold quietly. If the selected page disappears, the frame chooses a surviving page, or
