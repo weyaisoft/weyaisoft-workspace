@@ -136,4 +136,14 @@ describe("a read-back buried under later text in the same turn", () => {
     turn(`Revised.\n\n${ACTIONS}`, replacing);
     expect(sentBack(await stop(replacing))).toBe("");
   });
+
+  // Found live, 2026-11-26: a report with a table whose row began "| Read-back fixes (#598) |" was taken for a
+  // read-back, so the next reply was sent back as burying it, though nothing in the turn asked for approval.
+  it("not for a table row that starts with the word: a table cell isn't a read-back", async () => {
+    turn(
+      "| Piece | State |\n|---|---|\n| Read-back fixes (#598) | merged |\n| **Readback** ids | fixed |\n| read-back mark | next |",
+      "The live run goes on; 8 of 24 done.",
+    );
+    expect(sentBack(await stop("The live run goes on; 8 of 24 done."))).toBe("");
+  });
 });

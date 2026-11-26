@@ -1478,7 +1478,7 @@
     },
     "readback.mark": {
       "what": "The agent's reply is a read-back: a line starting with \"Read-back\".",
-      "regex": "^\\W*read-?back\\b",
+      "regex": "^[^\\w|]*read-?back\\b",
       "flags": "im",
       "must_match": [
         "Read-back:\n1. Redis: yes",
@@ -1488,7 +1488,10 @@
       "must_not_match": [
         "I'll read back the rule",
         "The read-back step is done",
-        "Rollback: none"
+        "Rollback: none",
+        "| Read-back fixes (#598) | Faults found along the way |",
+        "|---|---|\n| Read-back ids | fixed |",
+        "| **Readback** ids | fixed |"
       ]
     },
     "readback.asks": {
