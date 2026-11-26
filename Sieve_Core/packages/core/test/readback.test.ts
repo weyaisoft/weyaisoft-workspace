@@ -72,6 +72,12 @@ describe("the read-back", () => {
       bash(`cd "D:/Projects/x" && grep -n '"license"' packages/*/package.json; ls packages/*/LICENSE* 2>/dev/null; grep -n -i "licen" docs/a.md 2>/dev/null | head`),
       bash("cd packages/core && git log --oneline -3"),
       bash("gh pr view 408 --json state"),
+      // Found live, 2026-11-26 (p-5d416edc): reading a PR's comments through `gh api` was held. A plain `gh api` call is
+      // a GET; so is one with -X GET (its fields become the query).
+      bash("gh api repos/o/r/issues/564/comments --jq '.[] | .body'"),
+      bash(`for n in 564 524; do gh api "repos/o/r/pulls/$n/comments" --jq '.[] | .body' 2>/dev/null | tail -3; done`),
+      bash("gh api --paginate -X GET search/issues -f q=repo:o/r"),
+      bash("gh api --method=get repos/o/r/pulls/1/reviews"),
       ps("Get-NetTCPConnection -LocalPort 7341 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess"),
       ps(`Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object CommandLine -match 'sieve.js' | Select-Object ProcessId, CommandLine`),
       ps("Set-Location D:\\Projects; git status"),
@@ -80,6 +86,13 @@ describe("the read-back", () => {
     for (const call of [
       bash("cd packages && rm -rf dist"),
       bash("gh pr merge 408"),
+      // A field without -X GET makes `gh api` a POST; any other method, or a body from a file, changes something.
+      bash("gh api repos/o/r/issues/1/comments -f body=hi"),
+      bash("gh api repos/o/r/issues/1/comments -Fbody=hi"),
+      bash("gh api -X POST repos/o/r/issues/1/comments -f body=hi"),
+      bash("gh api --method DELETE repos/o/r/git/refs/heads/x"),
+      bash("gh api graphql -f query='mutation { x }'"),
+      bash("gh api repos/o/r/issues --input body.json"),
       ps("Remove-Item -Recurse dist"),
       ps("Get-ChildItem *.tmp | Remove-Item"),
       ps("Get-Content a.txt | Set-Content b.txt"),
