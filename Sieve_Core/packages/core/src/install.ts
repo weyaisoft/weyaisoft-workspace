@@ -70,6 +70,13 @@ export function plannedHooks(config: Config): Record<string, HookEntry[]> {
       planned[event] = [...(planned[event] ?? []), { type: "command", command: `${base} --background ${SIEVE_MARK}`, ...(timeout ? { timeout } : {}), async: true }];
     }
   }
+  // Part hooks (staged.ts): each gives one more standalone part of a text past Claude Code's limit, as the main hook.
+  // Only where the event has a main hook: it is the one that stages the parts (not a background one).
+  for (const [event, count] of Object.entries(config.hooks.part_hooks ?? {})) {
+    if (!count || !eventParts(config, event).length || !planned[event]?.length) continue;
+    const seconds = config.hooks.events?.[event]?.timeout_seconds ?? timeout;
+    for (let k = 2; k <= count + 1; k++) planned[event] = [...planned[event]!, { type: "command", command: `${base} --part ${k} ${SIEVE_MARK}`, ...(seconds ? { timeout: seconds } : {}) }];
+  }
   // Core parts the session waits for at an event whose main hook is async: the done check at Stop can send a turn back.
   for (const [event, parts] of Object.entries(config.hooks.foreground ?? {})) {
     check(event, parts, "foreground parts");

@@ -230,7 +230,8 @@ describe("the read-back", () => {
       }));
       writeFileSync(join(project, ".sieve", "state", "buckets", "decisions.json"), JSON.stringify({ items }));
       const told = await start();
-      expect(told).toContain("saved whole");
+      // Past the limit, the main hook gives part 1 of standalone parts (staged.ts); the instruction is in it.
+      expect(told).toMatch(/Sieve \(part 1 of \d+/);
       expect(told.indexOf("in one round")).toBeGreaterThanOrEqual(0);
       expect(told.indexOf("in one round")).toBeLessThan(told.indexOf("Sieve's brief"));
     });

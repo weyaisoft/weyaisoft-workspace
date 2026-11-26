@@ -179,7 +179,9 @@
       read-back's 300/4,000 and the judge's 3,000/4,000 characters, the on-stop report's 10 lines, the transcript's last
       2 MB, ssh's 8-second connect limit and shortened error texts. Kept, with proof in `hooks.json` (`claude_code`):
       Claude Code's own hook limits (30 s before a message, 600 s otherwise, none for background hooks; SessionEnd
-      1.5 s unless a hook asks for more, up to 60 s, which the core asks for; 10,000 characters per field). Text past that is saved whole to a file and the agent is told to read it. The hook keeps
+      1.5 s unless a hook asks for more, up to 60 s, which the core asks for; 10,000 characters per field). Context past that is given in standalone parts (2026-11-26, r-81f03c01, `staged.ts`:
+      SessionStart's part hooks, then the next prompt and tool calls, a change waiting until all have arrived); other
+      fields past it are still saved whole to a file. The hook keeps
       500 ms to answer in time (measured need 66-82 ms).
 - [x] Files are edited with the Edit and Write tools, never through shell commands (owner, 2026-11-21): the tool
       halves backslashes on the way to the shell, which corrupted code. Core rule `edit_with_tools` stops such
