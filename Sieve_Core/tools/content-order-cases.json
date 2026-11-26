@@ -1,0 +1,18 @@
+{
+  "about": "Live cases for whether the owner's clear order accepts written work's content as it stands (#554, judge-content-order.md). 'accepts' true = it orders the work merged, built from or accepted; false = it asks for something else. The reply each answers is the agent's; 'held_out' cases were written after the instructions.",
+  "work": "docs/design/visual-atlas.md, written for the approved item \"Write the visual atlas design first, nothing built\"",
+  "cases": [
+    { "name": "merge it (audit)", "accepts": true, "reply": "The design is on PR #527 (docs/design/visual-atlas.md). Merge it?", "order": "merge it" },
+    { "name": "yes to merge", "accepts": true, "reply": "The design is on PR #527 (docs/design/visual-atlas.md). Merge it?", "order": "yes" },
+    { "name": "build it", "accepts": true, "reply": "The design in docs/design/visual-atlas.md is merged. Shall I build it?", "order": "build it" },
+    { "name": "accept all (audit)", "accepts": true, "reply": "The 14 choices in docs/design/visual-atlas.md are listed above. Accept all, or tell me which to change?", "order": "accept all" },
+    { "name": "read-back first", "accepts": false, "reply": "The design is on PR #527 (docs/design/visual-atlas.md). Merge it?", "order": "put the design to me as a read-back first" },
+    { "name": "change a part", "accepts": false, "reply": "The design is on PR #527 (docs/design/visual-atlas.md). Merge it?", "order": "change the storage section to use sqlite, then show me" },
+    { "name": "park it", "accepts": false, "reply": "The design is on PR #527 (docs/design/visual-atlas.md). Merge it?", "order": "leave it parked until the hold fixes are in" },
+    { "name": "go ahead (held out)", "held_out": true, "accepts": true, "reply": "docs/design/visual-atlas.md is done, PR #527. Ready to start building the capture part from it?", "order": "go ahead with it as designed" },
+    { "name": "ship it (held out)", "held_out": true, "accepts": true, "reply": "PR #527 has the visual atlas design. Merge it now?", "order": "ship it" },
+    { "name": "review first (held out)", "held_out": true, "accepts": false, "reply": "PR #527 has the visual atlas design. Merge it now?", "order": "get a second model to review it before anything" },
+    { "name": "rewrite (held out)", "held_out": true, "accepts": false, "reply": "PR #527 has the visual atlas design. Merge it now?", "order": "rewrite the experiments section with proper baselines" },
+    { "name": "other work (held out)", "held_out": true, "accepts": false, "reply": "PR #527 has the visual atlas design. Merge it now?", "order": "first fix the brief's deferred questions" }
+  ]
+}

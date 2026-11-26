@@ -75,7 +75,8 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
   asked something their own messages don't say is sent back (`no_false_attribution`, `core-config.md`).
 - **Approving the work isn't approving its content (2026-11-25):** an item that approves writing a design, plan,
   proposal or research approves the writing only. What the work proposes comes back as its own read-back before it is
-  merged or acted on (`content_readback`, `core-config.md`).
+  merged or acted on (`content_readback`, `core-config.md`). The owner's clear order to merge or build it, given after
+  its last change, accepts it too (#554): one yes per piece of work.
 - **Before execution (UserPromptSubmit):** after the owner answers, the agent is told to read back what is being
   approved, before it acts.
 - **On stop (Stop):** a check that the agent didn't act on a question the owner never confirmed.

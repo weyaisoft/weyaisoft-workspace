@@ -16,14 +16,14 @@
  *   reviewed.
  */
 import { createHash } from "node:crypto";
-import { readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { noModelHere } from "../claims.js";
 import { pattern, type Config } from "../config.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { load, save } from "../state.js";
 import { readChanges, type Change } from "./changes.js";
-import { lastReadback, type ReadbackState } from "./readback.js";
+import { approvals } from "./approvals.js";
+import { lastReadback } from "./readback.js";
 import { ruleOn } from "./records.js";
 
 const FILE = "content.json";
@@ -31,17 +31,6 @@ const FILE = "content.json";
 /** Whether an approved item's words approve writing something whose content is a choice (a design, plan, proposal...). */
 export function writesProposal(config: Config, text: string): boolean {
   return pattern(config, "content.writes_proposal").test(text.replace(/\*\*|__|`/g, ""));
-}
-
-/** Every read-back the owner confirmed, in any session of the project, with when. */
-function confirmations(root: string): { at: string; readback: string }[] {
-  let sessions: string[] = [];
-  try {
-    sessions = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-  } catch {
-    return [];
-  }
-  return sessions.flatMap((s) => (load<ReadbackState>(join(root, s, "readback.json"), { pending: null, confirmed: [] }).confirmed ?? []).map((c) => ({ at: c.at, readback: c.readback })));
 }
 
 /** What names a piece of work in a read-back: its files (path or name) and its pull requests. */
@@ -86,6 +75,30 @@ async function approvesContent(config: Config, root: string, g: Unreviewed, c: {
   calls.push(result);
   if (!result.text) return false;
   const verdict = /^\s*CONTENT\b/i.test(result.text);
+  save(file, { ...load<Record<string, boolean>>(file, {}), [key]: verdict });
+  return verdict;
+}
+
+/**
+ * Whether the owner's clear order, given after the work's last change and naming it, accepts its content as it stands
+ * (#554: "merge it" on the design's pull request was stopped here, and its content read back again). The judge decides
+ * (judge-content-order.md), once per order and version of the work; with no model to ask, it isn't counted.
+ */
+async function orderAccepts(config: Config, root: string, g: Unreviewed, o: { id: string; text: string }, call: Call | null, calls: RoleResult[]): Promise<boolean> {
+  const file = join(root, "content-verdicts.json");
+  const key = `order|${o.id}|${g.itemId}|${g.lastChange}`;
+  const known = load<Record<string, boolean>>(file, {});
+  if (key in known) return known[key]!;
+  if (!call || noModelHere(config, call.home, call.host)) return false;
+  const result = await callRole(config, "judge", {
+    ...call,
+    system: config.instructions("judge-content-order"),
+    user: `The work: ${g.files.join(", ")}, written for the approved item "${g.item}".\n\n${o.text}`,
+    accept: (t) => /^\s*(?:ACCEPTS|OTHER)\b/i.test(t),
+  });
+  calls.push(result);
+  if (!result.text) return false;
+  const verdict = /^\s*ACCEPTS\b/i.test(result.text);
   save(file, { ...load<Record<string, boolean>>(file, {}), [key]: verdict });
   return verdict;
 }
@@ -137,13 +150,23 @@ export async function unreviewed(config: Config, root: string, changes: Change[]
     }
   }
   if (!groups.size) return [];
-  const confirmed = confirmations(root).sort((a, b) => (a.at < b.at ? 1 : -1));
+  // The owner's approvals, one record for every gate (approvals.ts): confirmed read-backs and clear orders (#554).
+  const given = approvals(root);
   const open: Unreviewed[] = [];
   for (const g of groups.values()) {
     if (!g.files.length) continue;
-    const naming = confirmed.filter((c) => c.at > g.last && names(lastReadback(config, c.readback), refsOf(g.files, prs)));
+    const refs = refsOf(g.files, prs);
     let reviewed = false;
-    for (const c of naming) if ((reviewed = await approvesContent(config, root, g, c, call, calls))) break;
+    for (const a of given.filter((x) => x.at > g.last)) {
+      if (a.kind === "readback") {
+        if (!names(lastReadback(config, a.text), refs)) continue;
+        reviewed = await approvesContent(config, root, g, { at: a.at, readback: a.text }, call, calls);
+      } else {
+        if (!names(a.text, refs)) continue;
+        reviewed = await orderAccepts(config, root, g, a, call, calls);
+      }
+      if (reviewed) break;
+    }
     if (!reviewed) open.push(g);
   }
   return open;
