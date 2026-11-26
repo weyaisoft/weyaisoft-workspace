@@ -123,6 +123,15 @@ is not tracked: it stays approved until replaced or withdrawn. Records from befo
   approves nothing new.
 - **An owner's statement that prompts work** ("the keys are now in my .env", `readback.owner_reports`) is read back like
   an answer, so the work after it is tied to the read-back's items (the reference's L41 and S132).
+- **The hold measures what it can't tell (#555, 2026-11-26):** with the change record on, a shell command that is
+  neither on the read-only list nor known to write, publish or push (a script, `node -e`, `ssh` running one, a
+  PowerShell loop calling a program) is let through while a read-back waits; the change record, which snapshots every
+  call, measures it, and whatever it changed in the project is put back from the snapshot, the record noting it and
+  the agent told. Known writers stay held up front: redirection into a file, git and gh writes, `rm`, `mv`, `cp`,
+  `sed -i`, package managers (`npm`, `npx` outside test runs), `curl` sending data or writing a file, and PowerShell
+  verbs that write or start things (`Set-`, `Remove-`, `Out-File`, ...). Found by the confirmations audit: 19 of 23
+  holds stopped commands that only read. The end-of-turn report of changes made while a read-back waited reads the
+  change record, so a let-through read is no longer named as a change.
 - **What the hold lets through:** work the owner already confirmed: a call whose description names the lasting id
   (`r-…`) of an item of a confirmed read-back that still stands, when the waiting answer doesn't name that item (owner,
   2026-11-26, r-43b46971: while "524 confirmed parked" waited, merging the visual build's confirmed pull requests was

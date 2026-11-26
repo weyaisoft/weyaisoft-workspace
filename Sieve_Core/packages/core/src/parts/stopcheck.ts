@@ -16,14 +16,14 @@
  *   replies too). It can't be unsaid, so it is reported, never sent back.
  */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config } from "../config.js";
 import type { RunningAgent } from "../extensions.js";
 import { loadBucket, type BucketItem } from "../reading.js";
 import { load, save } from "../state.js";
 import { loadSkills, usedSkills, type Skill } from "../skills.js";
-import { approvedItems, changesFiles, prose, type ReadbackState } from "./readback.js";
+import { approvedItems, changesFiles, prose, sessionLines, type ReadbackState } from "./readback.js";
 import { changedFiles, covered, findings, isSkill, needsSkill } from "./rulecheck.js";
 
 interface Seen {
@@ -192,11 +192,17 @@ export function onStop(config: Config, project: string, root: string, folder: st
     const since = readback.pending.at;
     const readOnly = config.rules.lists["readback.read_only"];
     const ps = config.rules.lists["readback.read_only_powershell"];
-    const changed = fresh.filter(
-      (a) => a.ok === true && (a.at ?? "") >= since && changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly, ps),
-    );
-    if (changed.length) {
-      const lines = changed.map((a) => `${a.tool} ${String(a.input ?? "")}`);
+    // With the change record on, what really changed project files (and wasn't put back, nor a pull) is named; a command
+    // the hold let through only reading changed nothing (#555: its guess named reads as changes). Without a change
+    // record for the session (switched off, or no repository to snapshot), the guess.
+    const lines = config.settings.changes?.enabled && existsSync(join(folder, "changes.jsonl"))
+      ? sessionLines(folder)
+          .filter((c) => c.at >= since && (c.files ?? []).length && !c.put_back && !c.pull && !c.note)
+          .map((c) => `${c.tool ?? ""} ${String(c.input ?? "")}`.trim())
+      : fresh
+          .filter((a) => a.ok === true && (a.at ?? "") >= since && changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly, ps))
+          .map((a) => `${a.tool} ${String(a.input ?? "")}`);
+    if (lines.length) {
       said.push(`Sieve: changes were made while a read-back was waiting for the owner's yes:\n${list(lines)}`);
       fileProblem(root, session, now, `The agent changed files while a read-back was waiting for the owner's yes (${lines.join("; ")})`);
     }
