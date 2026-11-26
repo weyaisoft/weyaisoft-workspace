@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handle, type HookOutput } from "../src/hook.js";
-import { parse, type Subscription } from "../src/subscriptions.js";
+import { all, parse, type Subscription } from "../src/subscriptions.js";
 
 let project: string;
 let env: NodeJS.ProcessEnv;
@@ -32,13 +32,7 @@ const bash = (command: string, session = "S", agent?: string, ok = true, id = `t
   handle({ hook_event_name: ok ? "PostToolUse" : "PostToolUseFailure", session_id: session, cwd: project, tool_name: "Bash", tool_input: { command }, tool_use_id: id, ...(agent ? { agent_id: agent } : {}), tool_response: { stdout: "" } }, env);
 const edit = (path: string, session = "S", agent?: string, id = `t${++call}`) =>
   handle({ hook_event_name: "PreToolUse", session_id: session, cwd: project, tool_name: "Edit", tool_input: { file_path: join(project, path), old_string: "a", new_string: "b" }, tool_use_id: id, ...(agent ? { agent_id: agent } : {}) }, env);
-const subs = (): Subscription[] => {
-  try {
-    return JSON.parse(readFileSync(join(project, ".sieve", "state", "subscriptions.json"), "utf8"));
-  } catch {
-    return [];
-  }
-};
+const subs = (): Subscription[] => all(join(project, ".sieve", "state"));
 const subscribe = (args: string, session = "S", agent?: string) => bash(`node packages/cli/dist/sieve.js subscribe ${args}`, session, agent);
 
 const OLD = `d-${hex(9)}`;

@@ -22,11 +22,10 @@
  * a commit, and a test or build run's outcome as the evidence extension recorded it.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import type { Config } from "./config.js";
 import { loadBucket, READ_BUCKETS, type BucketItem } from "./reading.js";
-import { load, save } from "./state.js";
 import { authorOf } from "./author.js";
 import { givenIds } from "./repeats.js";
 
@@ -49,30 +48,77 @@ export interface Subscription {
   fired?: string[];
   /** Firings whose records weren't given for want of room (G2). */
   missed?: { at: string; ids: string[] }[];
+  /** Renames its file followed (E2). */
+  moved?: { from: string; to: string; at: string }[];
 }
 
 /** The first line of what a firing gives: hook.ts places these last, in the room left (G1, G2). */
 export const INCLUSION_HEADER = "Sieve: records brought back by subscription";
 
-const FILE = "subscriptions.json";
+/**
+ * The record is an append-only log of events (E2: hooks of parallel tool calls and sub-agents run at once, and a
+ * read-modify-write of one file lost records), folded on reading. Each event is one short appended line.
+ */
+const FILE = "subscriptions.jsonl";
 const ID = /^[gqdckp]-[0-9a-f]{8}$/;
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
+
+type Event =
+  | { type: "add"; sub: Subscription }
+  | { type: "retire"; id: string; at: string }
+  | { type: "fired"; id: string; call: string; at: string }
+  | { type: "missed"; id: string; ids: string[]; at: string }
+  | { type: "moved"; id: string; from: string; to: string; at: string };
+
+function append(root: string, event: Event): void {
+  mkdirSync(root, { recursive: true });
+  appendFileSync(join(root, FILE), `${JSON.stringify(event)}\n`);
+}
 
 /** Whether a repo switched subscriptions on (settings subscriptions.enabled; off unless a repo sets it). */
 export function enabled(config: Config): boolean {
   return (config.settings as { subscriptions?: { enabled?: unknown } }).subscriptions?.enabled === true;
 }
 
+/** Every subscription, folded from the log (a torn line is skipped). */
 export function all(root: string): Subscription[] {
-  return load<Subscription[]>(join(root, FILE), []);
+  const file = join(root, FILE);
+  if (!existsSync(file)) return [];
+  const subs = new Map<string, Subscription>();
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    let e: Event;
+    try {
+      e = JSON.parse(line) as Event;
+    } catch {
+      continue;
+    }
+    if (e.type === "add") {
+      if (!subs.has(e.sub.id)) subs.set(e.sub.id, { ...e.sub });
+      continue;
+    }
+    const s = subs.get(e.id);
+    if (!s) continue;
+    if (e.type === "retire") Object.assign(s, { status: "retired", retired_at: e.at });
+    if (e.type === "fired" && !s.fired?.includes(e.call)) s.fired = [...(s.fired ?? []), e.call];
+    if (e.type === "missed") s.missed = [...(s.missed ?? []), { at: e.at, ids: e.ids }];
+    if (e.type === "moved" && s.path === e.from) Object.assign(s, { path: e.to, moved: [...(s.moved ?? []), { from: e.from, to: e.to, at: e.at }] });
+  }
+  return [...subs.values()];
 }
 
-/** Shell words, quotes respected, up to the first operator (&&, ||, ;, |). */
-export function words(command: string): string[] {
-  const out: string[] = [];
+/** A command's segments (split at &&, ||, ;, |, and new lines), each as shell words, quotes respected. */
+export function segments(command: string): string[][] {
+  const out: string[][] = [];
+  let seg: string[] = [];
   let cur = "";
   let quote = "";
   let has = false;
+  const end = () => {
+    if (has) seg.push(cur);
+    cur = "";
+    has = false;
+  };
   for (let i = 0; i < command.length; i++) {
     const ch = command[i]!;
     if (quote) {
@@ -82,13 +128,34 @@ export function words(command: string): string[] {
       continue;
     }
     if (ch === '"' || ch === "'") { quote = ch; has = true; continue; }
-    if (/[;&|\n]/.test(ch)) { if (has) out.push(cur); return out; }
-    if (/\s/.test(ch)) { if (has) out.push(cur); cur = ""; has = false; continue; }
+    if (/[;&|\n]/.test(ch)) {
+      end();
+      if (seg.length) out.push(seg);
+      seg = [];
+      continue;
+    }
+    if (/\s/.test(ch)) { end(); continue; }
     cur += ch;
     has = true;
   }
-  if (has) out.push(cur);
+  end();
+  if (seg.length) out.push(seg);
   return out;
+}
+
+/** Shell words of a command's first segment. */
+export function words(command: string): string[] {
+  return segments(command)[0] ?? [];
+}
+
+/** Whether a command runs `git commit` (git's own options before it; not a dry run, not a mention in a string). */
+export function commits(command: string): boolean {
+  return segments(command).some((w) => {
+    if (w[0] !== "git" && !/[\\/]git(\.exe)?$/.test(w[0] ?? "")) return false;
+    let i = 1;
+    while (i < w.length && w[i]!.startsWith("-")) i += ["-c", "-C"].includes(w[i]!) ? 2 : 1;
+    return w[i] === "commit" && !w.slice(i + 1).includes("--dry-run");
+  });
 }
 
 export type Asked = { kind: "subscribe"; when: When; path?: string; bring: string[]; why: string } | { kind: "unsubscribe"; id: string };
@@ -146,23 +213,63 @@ export function missing(root: string, bring: string[]): string[] {
 /** Records a subscription the hook saw succeed; the id comes from the tool call. */
 export function register(root: string, a: Extract<Asked, { kind: "subscribe" }>, session: string, agent: string, toolUseId: string, now: string): Subscription {
   const id = `s-${createHash("sha1").update(`${session}\0${toolUseId}\0${JSON.stringify(a)}`).digest("hex").slice(0, 8)}`;
-  const list = all(root);
-  const found = list.find((s) => s.id === id);
+  const found = all(root).find((s) => s.id === id);
   if (found) return found;
   const sub: Subscription = { id, session, agent, at: now, when: a.when, ...(a.path ? { path: a.path } : {}), bring: a.bring, why: a.why, status: "active" };
-  save(join(root, FILE), [...list, sub]);
+  append(root, { type: "add", sub });
   return sub;
 }
 
 /** Retires a subscription; only its own session and agent can (G5). */
 export function retire(root: string, id: string, session: string, agent: string, now: string): boolean {
-  const list = all(root);
-  const sub = list.find((s) => s.id === id && s.status === "active" && s.session === session && s.agent === agent);
+  const sub = all(root).find((s) => s.id === id && s.status === "active" && s.session === session && s.agent === agent);
   if (!sub) return false;
-  sub.status = "retired";
-  sub.retired_at = now;
-  save(join(root, FILE), list);
+  append(root, { type: "retire", id, at: now });
   return true;
+}
+
+/**
+ * A file a subscription names exactly (no glob) follows a rename the change record shows for this call (git status R,
+ * parts/changes.ts). A glob names a place, not a file, so it stays.
+ */
+function follow(root: string, folder: string, call: string, now: string): void {
+  const file = join(folder, "changes.jsonl");
+  if (!call || !existsSync(file)) return;
+  const renames: { from: string; to: string }[] = [];
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line.includes(call)) continue;
+    try {
+      const c = JSON.parse(line) as { id?: string; files?: { path: string; status: string; from?: string }[] };
+      if (c.id === call) for (const f of c.files ?? []) if (f.status === "R" && f.from) renames.push({ from: f.from, to: f.path });
+    } catch {
+      // a torn line is skipped
+    }
+  }
+  if (!renames.length) return;
+  for (const s of all(root)) {
+    const r = s.status === "active" && s.path && !/[*?]/.test(s.path) ? renames.find((x) => x.from === s.path) : undefined;
+    if (r) append(root, { type: "moved", id: s.id, from: r.from, to: r.to, at: now });
+  }
+}
+
+/**
+ * A file's path relative to the project, also when it is in another checkout of the project's repository (a worktree
+ * inside or beside it): the path from that checkout's copy of the project folder. Null outside both.
+ */
+export function projectRelative(project: string, file: string): string | null {
+  const abs = resolve(project, file);
+  let top = resolve(project);
+  while (!existsSync(join(top, ".git")) && dirname(top) !== top) top = dirname(top);
+  const sub = existsSync(join(top, ".git")) ? relative(top, resolve(project)) : "";
+  // The nearest checkout holding the file, if it isn't the project's own.
+  for (let dir = dirname(abs); dir !== dirname(dir); dir = dirname(dir)) {
+    if (!existsSync(join(dir, ".git"))) continue;
+    if (dir === top) break;
+    const rel = relative(join(dir, sub), abs);
+    return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel.replace(/\\/g, "/") : null;
+  }
+  const rel = relative(resolve(project), abs);
+  return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel.replace(/\\/g, "/") : null;
 }
 
 /** A glob (*, **, ?) or a plain path, against a path relative to the project, with forward slashes. */
@@ -207,20 +314,14 @@ function mine(root: string, session: string, agent: string): Subscription[] {
 
 /** A firing whose records weren't given for want of room (G2): kept on the subscription, so it is never silent. */
 export function missed(root: string, id: string, ids: string[], now: string): void {
-  const list = all(root);
-  const sub = list.find((s) => s.id === id);
-  if (!sub) return;
-  sub.missed = [...(sub.missed ?? []), { at: now, ids }];
-  save(join(root, FILE), list);
+  if (id) append(root, { type: "missed", id, ids, at: now });
 }
 
-/** Marks a firing on a tool call; false when this call already fired it (G6). */
+/** Marks a firing on a tool call; false when this call already fired it (G6). One call is one hook process. */
 function once(root: string, id: string, call: string): boolean {
-  const list = all(root);
-  const sub = list.find((s) => s.id === id);
+  const sub = all(root).find((s) => s.id === id);
   if (!sub || (call && sub.fired?.includes(call))) return false;
-  if (call) sub.fired = [...(sub.fired ?? []), call];
-  save(join(root, FILE), list);
+  if (call) append(root, { type: "fired", id, call, at: new Date().toISOString() });
   return true;
 }
 
@@ -240,8 +341,8 @@ export function onTool(config: Config, root: string, folder: string, project: st
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const raw = String(args.file_path ?? args.notebook_path ?? "");
   if (!raw) return "";
-  const rel = (isAbsolute(raw) ? relative(project, raw) : raw).replace(/\\/g, "/");
-  if (rel.startsWith("../")) return "";
+  const rel = projectRelative(project, raw);
+  if (!rel) return "";
   const subs = mine(root, String(input.session_id ?? ""), String(input.agent_id ?? "main")).filter((s) => s.when === "edit" && s.path && matches(s.path, rel));
   return fire(root, folder, subs, String(input.tool_use_id ?? ""), `an edit of ${rel}`);
 }
@@ -278,10 +379,11 @@ export function onAfterTool(config: Config, root: string, folder: string, input:
     const sub = register(root, a, session, agent, call, now);
     return `Sieve recorded subscription ${sub.id}: when ${sub.when}${sub.path ? ` ${sub.path}` : ""}, bring back ${sub.bring.join(", ")} (this session and agent only; \`sieve unsubscribe ${sub.id}\` retires it).`;
   }
+  if (ok) follow(root, folder, call, now);
   const subs = mine(root, session, agent);
   if (!subs.length) return "";
   const out: string[] = [];
-  if (ok && /\bgit\b(?:\s+-\S+(?:\s+\S+)?)*\s+commit\b/.test(command)) out.push(fire(root, folder, subs.filter((s) => s.when === "commit"), call, "a commit"));
+  if (ok && commits(command)) out.push(fire(root, folder, subs.filter((s) => s.when === "commit"), call, "a commit"));
   const run = runOf(folder, command, agent);
   if (run && (run.kind === "test" || run.kind === "build") && (run.outcome === "passed" || run.outcome === "failed")) {
     const when = `${run.kind === "test" ? "tests" : "build"}_${run.outcome === "passed" ? "pass" : "fail"}`;
