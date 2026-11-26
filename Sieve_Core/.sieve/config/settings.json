@@ -1,42 +1,173 @@
 {
   "readback": {
     "enabled": false,
-    "judge": true
+    "impact": false,
+    "judge": false
   },
   "extensions": {
     "evidence": {
-      "enabled": true
+      "enabled": false
     },
     "guards": {
-      "enabled": true
+      "enabled": false
     },
     "meaning": {
-      "enabled": true
+      "enabled": false
     },
     "visual": {
       "enabled": true
     }
   },
   "guards": {
-    "allowed_paths": ["D:\\scratch", "/tmp/claude-1000"]
+    "allowed_paths": [
+      "D:\\scratch",
+      "/tmp/claude-1000"
+    ]
   },
   "known_faults": {
-    "paths": ["packages/core/test/reference-faults"]
+    "paths": []
   },
   "visual": {
     "auto_capture": true,
-    "viewports": [{ "width": 1440, "height": 900 }],
-    "code": ["packages/app/src/ui/**"],
-    "reproduce": { "serve": ["node", "packages/cli/dist/sieve.js", "app", "--port", "{port}"], "env": { "SIEVE_APP_SERVE": "1", "SIEVE_STATE": "{data}/.sieve/state" } },
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 900
+      }
+    ],
+    "code": [
+      "packages/app/src/ui/**"
+    ],
+    "reproduce": {
+      "serve": [
+        "node",
+        "packages/cli/dist/sieve.js",
+        "app",
+        "--port",
+        "{port}"
+      ],
+      "env": {
+        "SIEVE_APP_SERVE": "1",
+        "SIEVE_STATE": "{data}/.sieve/state"
+      }
+    },
     "screens": [
-      { "name": "buckets", "url": "http://127.0.0.1:7341/#buckets", "steps": [{ "wait_ms": 1000 }], "data": [".sieve/state/buckets"] },
-      { "name": "rules", "url": "http://127.0.0.1:7341/#rules", "steps": [{ "wait_ms": 1000 }], "data": ["packages/core/config/rules.json", "CLAUDE.md"] },
-      { "name": "skills", "url": "http://127.0.0.1:7341/#skills", "steps": [{ "wait_ms": 1000 }], "data": [".claude/skills"] },
-      { "name": "extensions", "url": "http://127.0.0.1:7341/#extensions", "steps": [{ "wait_ms": 1000 }], "data": ["packages/core/extensions", ".sieve/config/settings.json"] },
-      { "name": "settings", "url": "http://127.0.0.1:7341/#settings-hooks", "steps": [{ "wait_ms": 1000 }], "data": ["packages/core/config/settings.json", "packages/core/config/hooks.json", ".sieve/config/settings.json"] },
-      { "name": "models", "url": "http://127.0.0.1:7341/#models", "steps": [{ "wait_ms": 1000 }], "data": [".sieve/config/systems.json"] },
-      { "name": "sessions", "url": "http://127.0.0.1:7341/#sessions", "steps": [{ "wait_ms": 1000 }] },
-      { "name": "check", "url": "http://127.0.0.1:7341/#check", "steps": [{ "wait_ms": 1000 }] }
+      {
+        "name": "buckets",
+        "url": "http://127.0.0.1:7341/#buckets",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ],
+        "data": [
+          ".sieve/state/buckets"
+        ]
+      },
+      {
+        "name": "rules",
+        "url": "http://127.0.0.1:7341/#rules",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ],
+        "data": [
+          "packages/core/config/rules.json",
+          "CLAUDE.md"
+        ]
+      },
+      {
+        "name": "skills",
+        "url": "http://127.0.0.1:7341/#skills",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ],
+        "data": [
+          ".claude/skills"
+        ]
+      },
+      {
+        "name": "extensions",
+        "url": "http://127.0.0.1:7341/#extensions",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ],
+        "data": [
+          "packages/core/extensions",
+          ".sieve/config/settings.json"
+        ]
+      },
+      {
+        "name": "settings",
+        "url": "http://127.0.0.1:7341/#settings-hooks",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ],
+        "data": [
+          "packages/core/config/settings.json",
+          "packages/core/config/hooks.json",
+          ".sieve/config/settings.json"
+        ]
+      },
+      {
+        "name": "models",
+        "url": "http://127.0.0.1:7341/#models",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ],
+        "data": [
+          ".sieve/config/systems.json"
+        ]
+      },
+      {
+        "name": "sessions",
+        "url": "http://127.0.0.1:7341/#sessions",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ]
+      },
+      {
+        "name": "check",
+        "url": "http://127.0.0.1:7341/#check",
+        "steps": [
+          {
+            "wait_ms": 1000
+          }
+        ]
+      }
     ]
+  },
+  "record": {
+    "enabled": true
+  },
+  "changes": {
+    "enabled": true
+  },
+  "atlas": {
+    "enabled": true
+  },
+  "records": {
+    "check_reason": false
+  },
+  "claims": {
+    "judge": false
+  },
+  "skills": {
+    "enabled": false,
+    "suggest": false
+  },
+  "subscriptions": {
+    "enabled": false
   }
 }
