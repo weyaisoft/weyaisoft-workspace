@@ -1,0 +1,47 @@
+{
+  "rules": [],
+  "patterns": {
+    "visual.claim": {
+      "what": "The claim reader's last fallback for the visual claim kind (the model judge reads claims first): a sentence of the agent's reply saying, in its own voice and now, that a screen, page, view or part of one looks right, as intended or as it should, or that the visual (UI, layout, styling) work is done. Not a claim: a question, a condition or a plan, a denial, or someone else's words (quoted words, blockquotes, read-backs and questions are left out before the pattern). Visual design core change 3 (docs/design/visual-atlas.md §§1, 7).",
+      "source": "extension visual (2026-11-26, c-38842f78)",
+      "regex": "(?<!\\b(?:does|do|did|whether|if|once|until|unless|when|after|before|should|will|would|could|might|may|must|not|never|check|see|make sure|want|need|\\w+n't)\\b[^.!?\\n]{0,40})(?:\\b(?:looks?|renders?|displays?|appears?) (?:right|correct(?:ly)?|good|fine|as (?:intended|designed|expected|it should|before)|the same|identical|pixel[- ]perfect)\\b|\\b(?:the )?(?:visual|ui|layout|styling|design|css|look(?:-and-| and )feel) (?:work |change |changes |fix |fixes )?(?:is|are|'s) (?:now )?(?:done|finished|complete|fixed|right|correct)\\b)",
+      "flags": "i",
+      "must_match": [
+        "The panel looks right now.",
+        "The page looks right now.",
+        "The header renders correctly.",
+        "Everything looks as intended.",
+        "The UI work is done.",
+        "The layout is fixed.",
+        "The button displays as expected on both screens."
+      ],
+      "must_not_match": [
+        "Does it look right?",
+        "Check that the page looks right.",
+        "It should look right once the build is done.",
+        "The page doesn't look right yet.",
+        "I'll make sure the layout looks right.",
+        "The tests pass."
+      ]
+    },
+    "visual.capture_command": {
+      "what": "A command that captures declared screens, in command position: `sieve visual capture` (installed, through npx, or Sieve's own CLI file). The visual extension's kind of evidence (visual.capture), backing a visual claim (docs/design/visual-atlas.md §7).",
+      "source": "extension visual (2026-11-26, c-38842f78)",
+      "regex": "(?:^|[;&|(])\\s*(?:(?:do|then|else|time|!)\\s+)*(?:\\w+=\\S*\\s+)*(?:(?:npx )?sieve|node \\S*sieve\\.js) visual capture(?![\\w.-])",
+      "flags": "i",
+      "must_match": [
+        "sieve visual capture",
+        "npx sieve visual capture buckets",
+        "node packages/cli/dist/sieve.js visual capture rules",
+        "cd app && node ../cli/dist/sieve.js visual capture"
+      ],
+      "must_not_match": [
+        "sieve visual captures",
+        "sieve visual diff buckets",
+        "echo sieve visual capture",
+        "grep 'visual capture' src"
+      ]
+    }
+  },
+  "lists": {}
+}

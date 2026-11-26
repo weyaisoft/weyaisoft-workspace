@@ -11,7 +11,7 @@
  *   replaced), and for a touched unit with no link, whether its code was written in recorded sessions at all. A link on
  *   the file's own id (lines outside any unit, such as a module constant) comes only for an edit of the lines it covers
  *   or of the whole file. Each once per session. Quiet when the project has no links yet.
- * - `sieve governs <unit | id | file[:line]>`: the same, asked (governs below).
+ * - `sieve governs <unit | id | file[:line[:col]]>`: the same, asked (governs below).
  * The per-change ids and the map's steps after changes and commits are taken by the change memory, which has the
  * trees (parts/changes.ts calls recordChange and afterCommit).
  *
@@ -499,16 +499,18 @@ export function beforeTool(config: Config, project: string, root: string, tool: 
 }
 
 /**
- * `sieve governs <unit | id | file[:line]>`: what governs code, asked: for each unit found, the items linked to it whose
- * work it carries, history, and where its lines came from.
+ * `sieve governs <unit | id | file[:line[:col]]>`: what governs code, asked: for each unit found, the items linked to it
+ * whose work it carries, history, and where its lines came from. A column (as a source location gives it, React's or
+ * the visual extension's) is dropped. With `text`, the file's lines are read in that text (the file at a capture's own
+ * commit: visual-atlas.md §1, "Region -> code"), not on disk.
  */
-export function governs(config: Config, project: string, root: string, map: AtlasMap, query: string): string[] {
+export function governs(config: Config, project: string, root: string, map: AtlasMap, query: string, opts: { text?: string } = {}): string[] {
   const q = query.trim();
-  const at = /^(.*?):(\d+)$/.exec(q);
+  const at = /^(.*?):(\d+)(?::\d+)?$/.exec(q);
   const path = projectPath(project, resolve(project, at ? (at[1] as string) : q));
   const targets: { id: string; kind: string; name: string; region: [number, number][] | null }[] = [];
-  if (path && existsSync(resolve(project, path))) {
-    const text = readFileSync(resolve(project, path), "utf8");
+  if (path && (opts.text !== undefined || existsSync(resolve(project, path)))) {
+    const text = opts.text ?? readFileSync(resolve(project, path), "utf8");
     const line = at ? Number(at[2]) : null;
     const { units } = unitsHere(map, path, text);
     const hit = line === null ? units : units.filter((u) => u.span[0] <= line && u.span[1] >= line);

@@ -274,6 +274,32 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     innermost region holding them; tolerance 0, from V3's measured noise), kept apart; the described diff (model
     words) is a seam, not built. PNGs are decoded with node:zlib (8-bit RGB and RGBA, all five filters).
     `sieve visual regions <capture>` lists each region with its id and how it continued.
+    Built third, region -> code and the checks that use it (c-38842f78; V2 in visual-atlas.md §9): a capture keeps
+    each region's source location, `file:line:col` in the project's terms, from `data-sieve-source` (written by Sieve's
+    build step, the Babel plugin `extensions/visual/source-plugin.cjs`, paths from the repository's top) or from React
+    18's development build (its `_debugSource`, copied onto the element before the snapshot); a source outside the
+    project is dropped; the capture counts both (`sources`), and keeps each region's class names. `sieve visual where
+    <region>` finds the region's newest capture, reads the source's file **at the capture's commit** (`git show`), takes
+    the SemAtlas units whose span holds the line (innermost first; kept per capture in `visual/code/<capture>.json`)
+    and prints what governs them as `sieve governs` does (which now takes `file:line:col`, the column dropped, and the
+    file's text to read lines in); with no source, guesses by text and class name in the screen's code, labelled
+    guesses. `sieve visual govern <decision> <region ...>` links a current decision to regions: recorded in
+    `visual/governed.jsonl`, and through the core's `linkNamed` as SemAtlas links from each region's innermost unit to
+    the decision (a link that claims no lines, so `sieve governs` shows it as work the code carries). Before an Edit,
+    MultiEdit, Write or NotebookEdit (part `visual.before_edit`), the regions of each declared screen's newest capture
+    drawn by the units the edit touches (the innermost touched units, by lasting id; with no map, the whole file),
+    with the decisions on them, once per region and decision state per session (`visual-shown.json` in the session
+    folder). The extension declares the claim kind `visual` (pattern `visual.claim`) and the kind of evidence
+    `visual.capture` (`sieve visual capture`, pattern `visual.capture_command`), and answers the core's `done.claims`:
+    a visual, done or whole claim is lacking when this session changed code drawing a declared screen (files its
+    captures' sources name, or the globs `visual.code` and a screen's `code`) with no capture of that screen after the
+    last such change, or when the capture after it shows a region change that no file changed between the two
+    captures draws (the region's or any region holding it; nothing is called unexplained when a non-script file of the
+    screen's code, a stylesheet, or declared data changed). After a capture, at the owner's next message (part
+    `visual.report`), each capture taken since the first `govern`, not yet judged, whose changed regions a current
+    decision governs, is judged by the core's `judgeEvent`; a stop is reported to the agent and the owner, never
+    enforced. A capture's checkout is recorded in one spelling (forward slashes) and compared as the same place
+    however written (found on real use: "D:/..." and "D:\..." showed as a context difference).
     Built fourth, references and pasted pictures (§§6, 13): how a screen should look, kept apart from how it looked
     (captures) and how it looks now (the latest capture). `sieve visual reference add <capture | picture | mockup.html>
     [--kind capture|annotation|image|mockup] [--screen s] [--regions all|vr-…,…] [--note words] [--replaces vref-…]
@@ -295,7 +321,10 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     scale, and only by look (not evidence) at another; an HTML mockup by structure only, never pixels; an annotation and
     a picture mockup are shown with the region as it is now and never counted as matching (their described comparison
     isn't built). "Looks as intended" is said only from that comparison, only of the regions a reference covers; the
-    rest have "no approved appearance on record"; an identical previous capture is named and not counted (V9).
+    rest have "no approved appearance on record"; an identical previous capture is named and not counted (V9). The
+    done check (`done.claims`, above) uses it too: a visual, done or whole claim is lacking when the latest capture of a
+    screen the session's changes drew differs from a reference the owner approved (the regions and how, and
+    `sieve visual compare` to show the owner); a reference only proposed counts for nothing there either.
     `sieve visual look <picture> [--at x,y] [--screen s]`, or `--from <transcript.jsonl>` / `--session <id>` for the
     owner's latest pasted picture (an `image` part decoded in memory, or the path T3 says it saved it at), answers which
     declared screen and region it shows, with the region's record (its id, history and references), from the latest

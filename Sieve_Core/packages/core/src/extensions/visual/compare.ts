@@ -14,6 +14,7 @@
  * scheme are required. The other recorded fields are noted when they differ, not held against the diff; the state's
  * steps, the user, the fonts and the platform weren't varied, so nothing is known yet about them.
  */
+import { samePath } from "./paths.js";
 import type { Context } from "./store.js";
 
 export const REQUIRED = ["viewport", "color_scheme"] as const;
@@ -43,7 +44,8 @@ export function compareContexts(a: Context, b: Context): Comparison {
   else if (a.color_scheme !== b.color_scheme) out.differs.push(`color_scheme ${a.color_scheme} vs ${b.color_scheme}`);
   if (a.commit !== b.commit) out.changed.push(`commit ${short(a.commit)} to ${short(b.commit)}`);
   if (a.uncommitted !== b.uncommitted) out.changed.push(a.uncommitted && b.uncommitted ? "the uncommitted changes differ" : `uncommitted changes ${a.uncommitted ? "present" : "none"} to ${b.uncommitted ? "present" : "none"}`);
-  if (a.checkout !== b.checkout) out.notes.push(`checkout ${a.checkout} vs ${b.checkout}`);
+  // One place however it is written (found on real use, 2026-11-26: "D:/..." in one capture and "D:\..." in another).
+  if (!samePath(a.checkout, b.checkout)) out.notes.push(`checkout ${a.checkout} vs ${b.checkout}`);
   const sources = new Set([...a.data.map((d) => d.source), ...b.data.map((d) => d.source)]);
   for (const s of sources) {
     const x = a.data.find((d) => d.source === s);

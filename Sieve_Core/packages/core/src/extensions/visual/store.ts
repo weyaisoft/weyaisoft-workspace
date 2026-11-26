@@ -46,6 +46,11 @@ export interface Capture {
   regions: number;
   regions_outside: number;
   masks: { applied: number; unmatched: string[] };
+  /**
+   * Regions in the shot whose source location was written by Sieve's build step or recorded by React's development
+   * build, and those whose source named a file outside the project (dropped). Absent on captures before 2026-11-26.
+   */
+  sources?: { build: number; react: number; outside: number };
   context: Context;
   /** Set when the image's bytes were deleted later: the record stands. */
   image_removed?: string;

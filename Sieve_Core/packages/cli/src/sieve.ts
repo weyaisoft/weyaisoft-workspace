@@ -121,7 +121,7 @@ const USAGE = [
   "  sieve changes --item <number or words>   the code changes (with diffs, and the code ids they touched) and commits for one approved item",
   "  sieve where <code id | name>   where a unit of code is now (SemAtlas), or that it is ambiguous or lost, and why",
   "  sieve units <file>             the file's units (functions, classes, methods...) with their code ids",
-  "  sieve governs <unit | code id | file[:line]>   what governs code: the items linked to it whose work it carries, history, and where its lines came from (unknown: written outside recorded sessions)",
+  "  sieve governs <unit | code id | file[:line[:col]]>   what governs code: the items linked to it whose work it carries, history, and where its lines came from (unknown: written outside recorded sessions)",
   "  sieve atlas correct is <code id> <unit id> --why <why>   a code id is the unit that now has the other id (recorded, with who and when)",
   "  sieve atlas correct lost <code id> --why <why>           a code id isn't the unit it was given to",
   "  sieve atlas correct unlink <code id> <item or change id> --why <why>   a link is wrong",
