@@ -198,7 +198,7 @@
     },
     {
       "id": "no_stop_on_promise",
-      "what": "A turn doesn't end on a promise: at Stop (the foreground hook, which can send the turn back), a final reply that says what the agent will do next by itself (\"I'll check it next.\"), read by the judge (judge-next.md; the patterns only when no model may be called), is sent back to do it; so is a turn ending while work the agent said it would do in this session is still outstanding in Commitments & Tasks. Never while the reply waits for the owner (a question or a read-back for them). Once per promise and once per item: the agent then does the work, or says why it can't be done now, and that goes through.",
+      "what": "A turn doesn't end on a promise: at Stop (the foreground hook, which can send the turn back), a final reply that says what the agent will do next by itself (\"I'll check it next.\"), read by the judge (judge-next.md; the patterns only when no model may be called), is sent back to do it; so is a turn ending while work the agent said it would do in this session is still outstanding in Commitments & Tasks. Never while the reply waits for the owner (a question or a read-back for them), nor while an answer waits for its read-back and the hold keeps the work back (#556). Once per promise and once per item: the agent then does the work, or says why it can't be done now, and that goes through.",
       "source": "owner, 2026-11-24 (\"the stop hook is supposed to stop you exiting when you have already said what is next\"; the agent had ended a turn on \"I'll check it next.\" and gone idle, the outstanding-work check running only after the turn had ended)",
       "moments": [
         "on_stop"

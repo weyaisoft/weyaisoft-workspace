@@ -26,6 +26,7 @@ import * as records from "./parts/records.js";
 import * as promised from "./parts/promised.js";
 import * as content from "./parts/content.js";
 import * as attributed from "./parts/attributed.js";
+import * as holdscope from "./parts/holdscope.js";
 import * as upfront from "./parts/upfront.js";
 import * as rulecheck from "./parts/rulecheck.js";
 import * as skills from "./parts/skills.js";
@@ -172,8 +173,11 @@ const PARTS: Record<string, Part> = {
       const tool = String(input.tool_name ?? "");
       const args = (input.tool_input ?? {}) as Record<string, unknown>;
       // The transcript: the owner's own messages since a decision are the owner's newer word on it, as the judge reads them.
+      // A call the hold stops goes on when the judge finds it is earlier approved work the waiting answer doesn't touch
+      // (#556: no id need be named in it).
+      const held = readback.onTool(c, folder, tool, args, ctx.project, agentOf(input), new Date().toISOString(), String(input.tool_use_id ?? ""));
+      if (held && !(await holdscope.release(c, ctx.root, folder, tool, args, models(ctx), ctx.calls))) return held;
       return (
-        readback.onTool(c, folder, tool, args, ctx.project, agentOf(input), new Date().toISOString(), String(input.tool_use_id ?? "")) ??
         (await standing.onTool(c, ctx.root, folder, tool, args, new Date().toISOString(), models(ctx), ctx.calls, agentOf(input), String(input.transcript_path ?? "") || undefined))
       );
     },
