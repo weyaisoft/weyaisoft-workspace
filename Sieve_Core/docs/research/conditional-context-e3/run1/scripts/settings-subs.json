@@ -1,0 +1,13 @@
+{
+  "readback": {
+    "judge": true
+  },
+  "extensions": {
+    "evidence": {
+      "enabled": true
+    }
+  },
+  "subscriptions": {
+    "enabled": true
+  }
+}

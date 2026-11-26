@@ -1,0 +1,6 @@
+base {'runs': 0}
+subs {'pointer': 383, 'runs': 0}
+  an edit of src/**: {'pointer': 145}
+  a commit: {'pointer': 112}
+  a build that passes: {'pointer': 99}
+  an edit of src/index.js: {'pointer': 27}

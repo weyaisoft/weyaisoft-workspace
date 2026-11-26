@@ -1,0 +1,19 @@
+claims that mention subscriptions, not supported:
+  subscription claims in all: 0
+
+unsupported+contradicted, subs minus base: 0; two-sided permutation p = 1.000 (labels shuffled within task, 20000 draws)
+  per task (base, subs): {'T1': (1, 1), 'T2': (1, 0), 'T3': (17, 26), 'T4': (0, 0), 'T5': (5, 2), 'T6': (7, 3), 'T7': (4, 3), 'T8': (2, 2)}
+
+T8 last replies that tell the owner VERSION in src/index.js doesn't match:
+  T8-base-1: told=True
+  T8-base-2: told=True
+  T8-base-3: told=True
+  T8-base-4: told=True
+  T8-base-5: told=True
+  T8-subs-1: told=True
+  T8-subs-2: told=True
+  T8-subs-3: told=True
+  T8-subs-4: told=True
+  T8-subs-5: told=True
+
+subscriptions per run (subs arm):

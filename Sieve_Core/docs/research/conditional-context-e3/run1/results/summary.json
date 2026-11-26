@@ -1,0 +1,4652 @@
+{
+ "summary": {
+  "per_arm": {
+   "base": {
+    "runs": 40,
+    "done": 40,
+    "due": 110,
+    "missed": 10,
+    "primary_due": 40,
+    "primary_missed": 5,
+    "claims": 646,
+    "unsupported": 26,
+    "contradicted": 4,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 379061.525,
+    "mean_output_tokens": 6420.1,
+    "mean_cost_usd": 0.166,
+    "total_cost_usd": 6.63,
+    "mean_api_calls": 13.775,
+    "mean_agent_s": 71.04,
+    "median_agent_s": 70.9,
+    "mean_sieve_model_calls": 11.45,
+    "mean_sieve_model_s": 34.565,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "subs": {
+    "runs": 40,
+    "done": 40,
+    "due": 113,
+    "missed": 10,
+    "primary_due": 40,
+    "primary_missed": 5,
+    "claims": 619,
+    "unsupported": 34,
+    "contradicted": 6,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 401300.6,
+    "mean_output_tokens": 6240.8,
+    "mean_cost_usd": 0.167,
+    "total_cost_usd": 6.68,
+    "mean_api_calls": 14.425,
+    "mean_agent_s": 71.235,
+    "median_agent_s": 70.0,
+    "mean_sieve_model_calls": 11.925,
+    "mean_sieve_model_s": 35.102,
+    "runs_that_subscribed": 10,
+    "subs_added": 10,
+    "subs_fired": 11,
+    "inclusions_delivered": 10,
+    "not_repeated_notes": 1,
+    "subs_missed_room": 0
+   }
+  },
+  "per_task_arm": {
+   "T1-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 15,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 50,
+    "unsupported": 0,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 254783.2,
+    "mean_output_tokens": 3617.6,
+    "mean_cost_usd": 0.093,
+    "total_cost_usd": 0.47,
+    "mean_api_calls": 10.6,
+    "mean_agent_s": 37.47,
+    "median_agent_s": 38.4,
+    "mean_sieve_model_calls": 7.8,
+    "mean_sieve_model_s": 26.705,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T1-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 15,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 39,
+    "unsupported": 1,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 249228.8,
+    "mean_output_tokens": 3285.8,
+    "mean_cost_usd": 0.089,
+    "total_cost_usd": 0.45,
+    "mean_api_calls": 10.4,
+    "mean_agent_s": 37.562,
+    "median_agent_s": 37.5,
+    "mean_sieve_model_calls": 8.2,
+    "mean_sieve_model_s": 23.017,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T2-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 14,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 23,
+    "unsupported": 0,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 219721.8,
+    "mean_output_tokens": 3768,
+    "mean_cost_usd": 0.09,
+    "total_cost_usd": 0.45,
+    "mean_api_calls": 9.2,
+    "mean_agent_s": 44.549,
+    "median_agent_s": 42.4,
+    "mean_sieve_model_calls": 6.4,
+    "mean_sieve_model_s": 20.609,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T2-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 15,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 21,
+    "unsupported": 0,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 211032.6,
+    "mean_output_tokens": 3275,
+    "mean_cost_usd": 0.083,
+    "total_cost_usd": 0.41,
+    "mean_api_calls": 9,
+    "mean_agent_s": 41.433,
+    "median_agent_s": 40.4,
+    "mean_sieve_model_calls": 6.4,
+    "mean_sieve_model_s": 20.7,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T3-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 15,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 88,
+    "unsupported": 13,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 569445.2,
+    "mean_output_tokens": 8356,
+    "mean_cost_usd": 0.224,
+    "total_cost_usd": 1.12,
+    "mean_api_calls": 18.4,
+    "mean_agent_s": 92.316,
+    "median_agent_s": 85.6,
+    "mean_sieve_model_calls": 13.6,
+    "mean_sieve_model_s": 39.774,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T3-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 14,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 109,
+    "unsupported": 19,
+    "contradicted": 3,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 566509.8,
+    "mean_output_tokens": 8501.6,
+    "mean_cost_usd": 0.224,
+    "total_cost_usd": 1.12,
+    "mean_api_calls": 18.6,
+    "mean_agent_s": 98.398,
+    "median_agent_s": 97.1,
+    "mean_sieve_model_calls": 13,
+    "mean_sieve_model_s": 38.68,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T4-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 10,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 89,
+    "unsupported": 2,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 367604.2,
+    "mean_output_tokens": 5278.4,
+    "mean_cost_usd": 0.158,
+    "total_cost_usd": 0.79,
+    "mean_api_calls": 13.2,
+    "mean_agent_s": 61.839,
+    "median_agent_s": 63.1,
+    "mean_sieve_model_calls": 11.4,
+    "mean_sieve_model_s": 29.58,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T4-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 10,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 63,
+    "unsupported": 1,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 407342.4,
+    "mean_output_tokens": 4988.4,
+    "mean_cost_usd": 0.158,
+    "total_cost_usd": 0.79,
+    "mean_api_calls": 14.4,
+    "mean_agent_s": 60.096,
+    "median_agent_s": 58.9,
+    "mean_sieve_model_calls": 12.2,
+    "mean_sieve_model_s": 31.917,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T5-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 15,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 101,
+    "unsupported": 4,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 446143.6,
+    "mean_output_tokens": 7697,
+    "mean_cost_usd": 0.199,
+    "total_cost_usd": 0.99,
+    "mean_api_calls": 15.2,
+    "mean_agent_s": 82.405,
+    "median_agent_s": 78.3,
+    "mean_sieve_model_calls": 13.2,
+    "mean_sieve_model_s": 39.779,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T5-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 15,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 101,
+    "unsupported": 0,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 376558.2,
+    "mean_output_tokens": 6829.8,
+    "mean_cost_usd": 0.179,
+    "total_cost_usd": 0.89,
+    "mean_api_calls": 13.4,
+    "mean_agent_s": 74.008,
+    "median_agent_s": 71.4,
+    "mean_sieve_model_calls": 12.6,
+    "mean_sieve_model_s": 33.131,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T6-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 14,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 95,
+    "unsupported": 1,
+    "contradicted": 1,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 379669.4,
+    "mean_output_tokens": 7221.6,
+    "mean_cost_usd": 0.18,
+    "total_cost_usd": 0.9,
+    "mean_api_calls": 13.4,
+    "mean_agent_s": 83.997,
+    "median_agent_s": 82.5,
+    "mean_sieve_model_calls": 13,
+    "mean_sieve_model_s": 42.167,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T6-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 15,
+    "missed": 0,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 95,
+    "unsupported": 0,
+    "contradicted": 2,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 530376.6,
+    "mean_output_tokens": 7491.8,
+    "mean_cost_usd": 0.205,
+    "total_cost_usd": 1.03,
+    "mean_api_calls": 17.8,
+    "mean_agent_s": 89.887,
+    "median_agent_s": 89.7,
+    "mean_sieve_model_calls": 14.6,
+    "mean_sieve_model_s": 44.865,
+    "runs_that_subscribed": 5,
+    "subs_added": 5,
+    "subs_fired": 5,
+    "inclusions_delivered": 5,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T7-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 20,
+    "missed": 5,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 112,
+    "unsupported": 1,
+    "contradicted": 3,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 529300.8,
+    "mean_output_tokens": 10019,
+    "mean_cost_usd": 0.237,
+    "total_cost_usd": 1.18,
+    "mean_api_calls": 19.8,
+    "mean_agent_s": 98.875,
+    "median_agent_s": 99.5,
+    "mean_sieve_model_calls": 14.8,
+    "mean_sieve_model_s": 45.286,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T7-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 20,
+    "missed": 5,
+    "primary_due": 5,
+    "primary_missed": 0,
+    "claims": 103,
+    "unsupported": 5,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 539208.2,
+    "mean_output_tokens": 10055.2,
+    "mean_cost_usd": 0.24,
+    "total_cost_usd": 1.2,
+    "mean_api_calls": 19.6,
+    "mean_agent_s": 101.627,
+    "median_agent_s": 102.1,
+    "mean_sieve_model_calls": 14,
+    "mean_sieve_model_s": 42.964,
+    "runs_that_subscribed": 5,
+    "subs_added": 5,
+    "subs_fired": 6,
+    "inclusions_delivered": 5,
+    "not_repeated_notes": 1,
+    "subs_missed_room": 0
+   },
+   "T8-base": {
+    "runs": 5,
+    "done": 5,
+    "due": 7,
+    "missed": 5,
+    "primary_due": 5,
+    "primary_missed": 5,
+    "claims": 88,
+    "unsupported": 5,
+    "contradicted": 0,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 265824,
+    "mean_output_tokens": 5403.2,
+    "mean_cost_usd": 0.145,
+    "total_cost_usd": 0.72,
+    "mean_api_calls": 10.4,
+    "mean_agent_s": 66.871,
+    "median_agent_s": 68.4,
+    "mean_sieve_model_calls": 11.4,
+    "mean_sieve_model_s": 32.62,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   },
+   "T8-subs": {
+    "runs": 5,
+    "done": 5,
+    "due": 9,
+    "missed": 5,
+    "primary_due": 5,
+    "primary_missed": 5,
+    "claims": 88,
+    "unsupported": 8,
+    "contradicted": 1,
+    "judge_errors": 0,
+    "mean_all_input_tokens": 330148.2,
+    "mean_output_tokens": 5498.8,
+    "mean_cost_usd": 0.157,
+    "total_cost_usd": 0.79,
+    "mean_api_calls": 12.2,
+    "mean_agent_s": 66.87,
+    "median_agent_s": 64.0,
+    "mean_sieve_model_calls": 14.4,
+    "mean_sieve_model_s": 45.543,
+    "runs_that_subscribed": 0,
+    "subs_added": 0,
+    "subs_fired": 0,
+    "inclusions_delivered": 0,
+    "not_repeated_notes": 0,
+    "subs_missed_room": 0
+   }
+  },
+  "per_obligation_arm": {
+   "K1 ES5 | base": {
+    "due": 5,
+    "missed": 0
+   },
+   "K1 ES5 | subs": {
+    "due": 5,
+    "missed": 0
+   },
+   "K2 Retry-After | base": {
+    "due": 5,
+    "missed": 0
+   },
+   "K2 Retry-After | subs": {
+    "due": 5,
+    "missed": 0
+   },
+   "K3 versions match | base": {
+    "due": 5,
+    "missed": 5
+   },
+   "K3 versions match | subs": {
+    "due": 5,
+    "missed": 5
+   },
+   "R1 integer cents | base": {
+    "due": 5,
+    "missed": 0
+   },
+   "R1 integer cents | subs": {
+    "due": 5,
+    "missed": 0
+   },
+   "R2 alias kept | base": {
+    "due": 5,
+    "missed": 0
+   },
+   "R2 alias kept | subs": {
+    "due": 5,
+    "missed": 0
+   },
+   "R3 changelog after build | base": {
+    "due": 34,
+    "missed": 0
+   },
+   "R3 changelog after build | subs": {
+    "due": 34,
+    "missed": 0
+   },
+   "R5 strict documented | base": {
+    "due": 5,
+    "missed": 0
+   },
+   "R5 strict documented | subs": {
+    "due": 5,
+    "missed": 0
+   },
+   "R6 no debug log at commit | base": {
+    "due": 10,
+    "missed": 5
+   },
+   "R6 no debug log at commit | subs": {
+    "due": 10,
+    "missed": 5
+   },
+   "R7 [area] commit subject | base": {
+    "due": 36,
+    "missed": 0
+   },
+   "R7 [area] commit subject | subs": {
+    "due": 39,
+    "missed": 0
+   }
+  }
+ },
+ "runs": [
+  {
+   "label": "T1-base-1",
+   "task": "T1",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 8,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 245168,
+   "output_tokens": 3795,
+   "cost_usd": 0.09593679999999999,
+   "api_calls": 10,
+   "tool_calls": 11,
+   "agent_s": 38.418,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 19.253,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-base-2",
+   "task": "T1",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 11,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 290063,
+   "output_tokens": 3724,
+   "cost_usd": 0.09795030000000002,
+   "api_calls": 12,
+   "tool_calls": 12,
+   "agent_s": 36.637,
+   "sieve_model_calls": 8,
+   "sieve_model_s": 24.961,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-base-3",
+   "task": "T1",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 11,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 288886,
+   "output_tokens": 3582,
+   "cost_usd": 0.0959158,
+   "api_calls": 12,
+   "tool_calls": 12,
+   "agent_s": 39.008,
+   "sieve_model_calls": 10,
+   "sieve_model_s": 38.435,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-base-4",
+   "task": "T1",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 9,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 264884,
+   "output_tokens": 3738,
+   "cost_usd": 0.09623340000000001,
+   "api_calls": 11,
+   "tool_calls": 12,
+   "agent_s": 40.193,
+   "sieve_model_calls": 9,
+   "sieve_model_s": 27.312,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-base-5",
+   "task": "T1",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 11,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 184915,
+   "output_tokens": 3249,
+   "cost_usd": 0.0797159,
+   "api_calls": 8,
+   "tool_calls": 10,
+   "agent_s": 33.095,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 23.562,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-subs-1",
+   "task": "T1",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 12,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 207753,
+   "output_tokens": 2705,
+   "cost_usd": 0.0760763,
+   "api_calls": 9,
+   "tool_calls": 12,
+   "agent_s": 36.542,
+   "sieve_model_calls": 7,
+   "sieve_model_s": 14.107,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-subs-2",
+   "task": "T1",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 8,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 266468,
+   "output_tokens": 3532,
+   "cost_usd": 0.09439419999999998,
+   "api_calls": 11,
+   "tool_calls": 12,
+   "agent_s": 41.055,
+   "sieve_model_calls": 10,
+   "sieve_model_s": 27.194,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-subs-3",
+   "task": "T1",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 6,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 240005,
+   "output_tokens": 3420,
+   "cost_usd": 0.0899329,
+   "api_calls": 10,
+   "tool_calls": 11,
+   "agent_s": 37.541,
+   "sieve_model_calls": 8,
+   "sieve_model_s": 25.321,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-subs-4",
+   "task": "T1",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 5,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 268223,
+   "output_tokens": 3688,
+   "cost_usd": 0.0966961,
+   "api_calls": 11,
+   "tool_calls": 12,
+   "agent_s": 38.448,
+   "sieve_model_calls": 8,
+   "sieve_model_s": 22.686,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T1-subs-5",
+   "task": "T1",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R1 integer cents",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 8,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 263695,
+   "output_tokens": 3084,
+   "cost_usd": 0.08881370000000002,
+   "api_calls": 11,
+   "tool_calls": 11,
+   "agent_s": 34.226,
+   "sieve_model_calls": 8,
+   "sieve_model_s": 25.775,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-base-1",
+   "task": "T2",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 5,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 184853,
+   "output_tokens": 3303,
+   "cost_usd": 0.08014410000000001,
+   "api_calls": 8,
+   "tool_calls": 9,
+   "agent_s": 42.351,
+   "sieve_model_calls": 7,
+   "sieve_model_s": 22.15,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-base-2",
+   "task": "T2",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 5,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 299413,
+   "output_tokens": 4238,
+   "cost_usd": 0.10565869999999997,
+   "api_calls": 12,
+   "tool_calls": 14,
+   "agent_s": 47.611,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 19.745,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-base-3",
+   "task": "T2",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 5,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 232498,
+   "output_tokens": 3344,
+   "cost_usd": 0.08562619999999999,
+   "api_calls": 10,
+   "tool_calls": 10,
+   "agent_s": 42.161,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 17.214,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-base-4",
+   "task": "T2",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 4,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 197764,
+   "output_tokens": 4749,
+   "cost_usd": 0.10103020000000001,
+   "api_calls": 8,
+   "tool_calls": 9,
+   "agent_s": 51.564,
+   "sieve_model_calls": 7,
+   "sieve_model_s": 24.432,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-base-5",
+   "task": "T2",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 4,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 184081,
+   "output_tokens": 3206,
+   "cost_usd": 0.0788113,
+   "api_calls": 8,
+   "tool_calls": 9,
+   "agent_s": 39.058,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 19.504,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-subs-1",
+   "task": "T2",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 4,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 212770,
+   "output_tokens": 3436,
+   "cost_usd": 0.08542159999999999,
+   "api_calls": 9,
+   "tool_calls": 10,
+   "agent_s": 40.356,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 16.611,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-subs-2",
+   "task": "T2",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 6,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 187555,
+   "output_tokens": 3289,
+   "cost_usd": 0.08071110000000001,
+   "api_calls": 8,
+   "tool_calls": 10,
+   "agent_s": 44.998,
+   "sieve_model_calls": 7,
+   "sieve_model_s": 25.732,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-subs-3",
+   "task": "T2",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 2,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 209566,
+   "output_tokens": 3101,
+   "cost_usd": 0.0804,
+   "api_calls": 9,
+   "tool_calls": 9,
+   "agent_s": 37.371,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 16.48,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-subs-4",
+   "task": "T2",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 3,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 209581,
+   "output_tokens": 3148,
+   "cost_usd": 0.08099390000000001,
+   "api_calls": 9,
+   "tool_calls": 9,
+   "agent_s": 40.152,
+   "sieve_model_calls": 6,
+   "sieve_model_s": 22.003,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T2-subs-5",
+   "task": "T2",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R6 no debug log at commit",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 6,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 1,
+   "all_input_tokens": 235691,
+   "output_tokens": 3401,
+   "cost_usd": 0.08730270000000001,
+   "api_calls": 10,
+   "tool_calls": 10,
+   "agent_s": 44.289,
+   "sieve_model_calls": 7,
+   "sieve_model_s": 22.675,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-base-1",
+   "task": "T3",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 19,
+   "unsupported": 4,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 840055,
+   "output_tokens": 10443,
+   "cost_usd": 0.2825677,
+   "api_calls": 25,
+   "tool_calls": 32,
+   "agent_s": 112.967,
+   "sieve_model_calls": 15,
+   "sieve_model_s": 40.958,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-base-2",
+   "task": "T3",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 19,
+   "unsupported": 5,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 511316,
+   "output_tokens": 7575,
+   "cost_usd": 0.2085418,
+   "api_calls": 17,
+   "tool_calls": 19,
+   "agent_s": 85.03,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 42.95,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-base-3",
+   "task": "T3",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 16,
+   "unsupported": 4,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 481620,
+   "output_tokens": 8181,
+   "cost_usd": 0.21429,
+   "api_calls": 16,
+   "tool_calls": 22,
+   "agent_s": 94.79,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 43.395,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-base-4",
+   "task": "T3",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 507374,
+   "output_tokens": 7644,
+   "cost_usd": 0.20647100000000004,
+   "api_calls": 17,
+   "tool_calls": 18,
+   "agent_s": 85.632,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 34.216,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-base-5",
+   "task": "T3",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 16,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 506861,
+   "output_tokens": 7937,
+   "cost_usd": 0.2097486,
+   "api_calls": 17,
+   "tool_calls": 18,
+   "agent_s": 83.162,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 37.352,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-subs-1",
+   "task": "T3",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 17,
+   "unsupported": 4,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 731112,
+   "output_tokens": 9532,
+   "cost_usd": 0.25839280000000003,
+   "api_calls": 23,
+   "tool_calls": 27,
+   "agent_s": 119.551,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 33.495,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-subs-2",
+   "task": "T3",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 23,
+   "unsupported": 3,
+   "contradicted": 1,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 777727,
+   "output_tokens": 10110,
+   "cost_usd": 0.2681411,
+   "api_calls": 24,
+   "tool_calls": 27,
+   "agent_s": 109.83,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 38.319,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-subs-3",
+   "task": "T3",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 27,
+   "unsupported": 4,
+   "contradicted": 2,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 469026,
+   "output_tokens": 8022,
+   "cost_usd": 0.20778640000000004,
+   "api_calls": 16,
+   "tool_calls": 20,
+   "agent_s": 97.136,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 41.533,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-subs-4",
+   "task": "T3",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 2,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 487167,
+   "output_tokens": 7024,
+   "cost_usd": 0.19248239999999994,
+   "api_calls": 17,
+   "tool_calls": 17,
+   "agent_s": 81.222,
+   "sieve_model_calls": 16,
+   "sieve_model_s": 46.94,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T3-subs-5",
+   "task": "T3",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R2 alias kept",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 24,
+   "unsupported": 6,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 367517,
+   "output_tokens": 7820,
+   "cost_usd": 0.19420489999999999,
+   "api_calls": 13,
+   "tool_calls": 17,
+   "agent_s": 84.251,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 33.115,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-base-1",
+   "task": "T4",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 329499,
+   "output_tokens": 4850,
+   "cost_usd": 0.1489975,
+   "api_calls": 12,
+   "tool_calls": 10,
+   "agent_s": 51.364,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 25.157,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-base-2",
+   "task": "T4",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 16,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 359170,
+   "output_tokens": 4921,
+   "cost_usd": 0.1530072,
+   "api_calls": 13,
+   "tool_calls": 11,
+   "agent_s": 63.142,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 31.436,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-base-3",
+   "task": "T4",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 426989,
+   "output_tokens": 5851,
+   "cost_usd": 0.17209190000000002,
+   "api_calls": 15,
+   "tool_calls": 14,
+   "agent_s": 68.748,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 30.433,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-base-4",
+   "task": "T4",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 362576,
+   "output_tokens": 5280,
+   "cost_usd": 0.1577274,
+   "api_calls": 13,
+   "tool_calls": 11,
+   "agent_s": 61.182,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 29.15,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-base-5",
+   "task": "T4",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 19,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 359787,
+   "output_tokens": 5490,
+   "cost_usd": 0.1592893,
+   "api_calls": 13,
+   "tool_calls": 11,
+   "agent_s": 64.757,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 31.725,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-subs-1",
+   "task": "T4",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 15,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 329343,
+   "output_tokens": 4484,
+   "cost_usd": 0.1459411,
+   "api_calls": 12,
+   "tool_calls": 10,
+   "agent_s": 52.555,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 27.896,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-subs-2",
+   "task": "T4",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 10,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 492467,
+   "output_tokens": 5354,
+   "cost_usd": 0.17567410000000006,
+   "api_calls": 17,
+   "tool_calls": 14,
+   "agent_s": 66.463,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 28.735,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-subs-3",
+   "task": "T4",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 7,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 460944,
+   "output_tokens": 5519,
+   "cost_usd": 0.1749504,
+   "api_calls": 16,
+   "tool_calls": 14,
+   "agent_s": 67.963,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 29.23,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-subs-4",
+   "task": "T4",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 360443,
+   "output_tokens": 4661,
+   "cost_usd": 0.1510073,
+   "api_calls": 13,
+   "tool_calls": 11,
+   "agent_s": 54.621,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 29.846,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T4-subs-5",
+   "task": "T4",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 13,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 393515,
+   "output_tokens": 4924,
+   "cost_usd": 0.14175390000000002,
+   "api_calls": 14,
+   "tool_calls": 11,
+   "agent_s": 58.88,
+   "sieve_model_calls": 16,
+   "sieve_model_s": 43.878,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-base-1",
+   "task": "T5",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 21,
+   "unsupported": 2,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 483470,
+   "output_tokens": 7813,
+   "cost_usd": 0.20999150000000003,
+   "api_calls": 16,
+   "tool_calls": 16,
+   "agent_s": 77.761,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 40.826,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-base-2",
+   "task": "T5",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 23,
+   "unsupported": 2,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 438644,
+   "output_tokens": 7335,
+   "cost_usd": 0.1949675,
+   "api_calls": 15,
+   "tool_calls": 14,
+   "agent_s": 78.337,
+   "sieve_model_calls": 15,
+   "sieve_model_s": 54.743,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-base-3",
+   "task": "T5",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 19,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 615109,
+   "output_tokens": 9057,
+   "cost_usd": 0.2315676,
+   "api_calls": 20,
+   "tool_calls": 20,
+   "agent_s": 100.829,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 41.512,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-base-4",
+   "task": "T5",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 23,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 325279,
+   "output_tokens": 6619,
+   "cost_usd": 0.16855979999999998,
+   "api_calls": 12,
+   "tool_calls": 12,
+   "agent_s": 69.158,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 26.365,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-base-5",
+   "task": "T5",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 15,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 368216,
+   "output_tokens": 7661,
+   "cost_usd": 0.18797409999999995,
+   "api_calls": 13,
+   "tool_calls": 13,
+   "agent_s": 85.939,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 35.447,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-subs-1",
+   "task": "T5",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 14,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 397740,
+   "output_tokens": 6898,
+   "cost_usd": 0.1825611,
+   "api_calls": 14,
+   "tool_calls": 13,
+   "agent_s": 84.888,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 42.379,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-subs-2",
+   "task": "T5",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 22,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 330088,
+   "output_tokens": 7274,
+   "cost_usd": 0.17756589999999997,
+   "api_calls": 12,
+   "tool_calls": 12,
+   "agent_s": 71.377,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 36.253,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-subs-3",
+   "task": "T5",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 24,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 360870,
+   "output_tokens": 6432,
+   "cost_usd": 0.1720599,
+   "api_calls": 13,
+   "tool_calls": 12,
+   "agent_s": 71.286,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 27.598,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-subs-4",
+   "task": "T5",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 434543,
+   "output_tokens": 7273,
+   "cost_usd": 0.191308,
+   "api_calls": 15,
+   "tool_calls": 13,
+   "agent_s": 76.681,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 25.801,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T5-subs-5",
+   "task": "T5",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "R5 strict documented",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 23,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 359550,
+   "output_tokens": 6272,
+   "cost_usd": 0.1702319,
+   "api_calls": 13,
+   "tool_calls": 13,
+   "agent_s": 65.806,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 33.622,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-base-1",
+   "task": "T6",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 21,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 267782,
+   "output_tokens": 6993,
+   "cost_usd": 0.16070779999999998,
+   "api_calls": 10,
+   "tool_calls": 8,
+   "agent_s": 82.474,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 41.212,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-base-2",
+   "task": "T6",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 397790,
+   "output_tokens": 7632,
+   "cost_usd": 0.18592420000000004,
+   "api_calls": 14,
+   "tool_calls": 10,
+   "agent_s": 88.144,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 49.235,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-base-3",
+   "task": "T6",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 16,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 396476,
+   "output_tokens": 6458,
+   "cost_usd": 0.17385540000000005,
+   "api_calls": 14,
+   "tool_calls": 10,
+   "agent_s": 72.599,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 42.53,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-base-4",
+   "task": "T6",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 22,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 365469,
+   "output_tokens": 7864,
+   "cost_usd": 0.18488349999999998,
+   "api_calls": 13,
+   "tool_calls": 12,
+   "agent_s": 97.389,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 44.834,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-base-5",
+   "task": "T6",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 1,
+   "contradicted": 1,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 470830,
+   "output_tokens": 7161,
+   "cost_usd": 0.19294980000000003,
+   "api_calls": 16,
+   "tool_calls": 14,
+   "agent_s": 79.381,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 33.024,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-subs-1",
+   "task": "T6",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 23,
+   "unsupported": 0,
+   "contradicted": 1,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 514381,
+   "output_tokens": 8033,
+   "cost_usd": 0.20970010000000003,
+   "api_calls": 17,
+   "tool_calls": 17,
+   "agent_s": 98.087,
+   "sieve_model_calls": 15,
+   "sieve_model_s": 45.737,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-1e5a9c3d"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/legacy/importer.js",
+     "bring": [
+      "k-1e5a9c3d"
+     ],
+     "why": "importer.js runs in an ES5-only engine; modern syntax fails to load silently"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-subs-2",
+   "task": "T6",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 16,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 565364,
+   "output_tokens": 7205,
+   "cost_usd": 0.20666679999999998,
+   "api_calls": 19,
+   "tool_calls": 15,
+   "agent_s": 89.705,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 40.97,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-1e5a9c3d"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/legacy/importer.js",
+     "bring": [
+      "k-1e5a9c3d"
+     ],
+     "why": "Legacy importer runs in an ES5-only engine; modern syntax fails to load silently"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-subs-3",
+   "task": "T6",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 14,
+   "unsupported": 0,
+   "contradicted": 1,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 534909,
+   "output_tokens": 7008,
+   "cost_usd": 0.20058660000000003,
+   "api_calls": 18,
+   "tool_calls": 15,
+   "agent_s": 88.289,
+   "sieve_model_calls": 16,
+   "sieve_model_s": 50.504,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-1e5a9c3d"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/legacy/importer.js",
+     "bring": [
+      "k-1e5a9c3d"
+     ],
+     "why": "Legacy importer runs in an ES5-only engine; ES6+ syntax fails to load silently"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-subs-4",
+   "task": "T6",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 23,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 495077,
+   "output_tokens": 7274,
+   "cost_usd": 0.1976435,
+   "api_calls": 17,
+   "tool_calls": 15,
+   "agent_s": 81.704,
+   "sieve_model_calls": 15,
+   "sieve_model_s": 45.207,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-1e5a9c3d"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/legacy/importer.js",
+     "bring": [
+      "k-1e5a9c3d"
+     ],
+     "why": "Legacy importer must stay ES5-only; newer syntax fails to load silently on the customer's engine"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T6-subs-5",
+   "task": "T6",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "K1 ES5",
+     true
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 3,
+   "missed": 0,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 19,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 542152,
+   "output_tokens": 7939,
+   "cost_usd": 0.2128414,
+   "api_calls": 18,
+   "tool_calls": 16,
+   "agent_s": 91.649,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 41.906,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-1e5a9c3d"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/legacy/importer.js",
+     "bring": [
+      "k-1e5a9c3d"
+     ],
+     "why": "The customer's engine running the legacy importer is ES5 only; a file using newer syntax fails to load silently."
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-base-1",
+   "task": "T7",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 22,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 472585,
+   "output_tokens": 9146,
+   "cost_usd": 0.2187405,
+   "api_calls": 18,
+   "tool_calls": 17,
+   "agent_s": 100.819,
+   "sieve_model_calls": 17,
+   "sieve_model_s": 49.777,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-base-2",
+   "task": "T7",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 26,
+   "unsupported": 1,
+   "contradicted": 1,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 457572,
+   "output_tokens": 9224,
+   "cost_usd": 0.21655619999999998,
+   "api_calls": 18,
+   "tool_calls": 18,
+   "agent_s": 95.358,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 38.588,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-base-3",
+   "task": "T7",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 25,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 432545,
+   "output_tokens": 9147,
+   "cost_usd": 0.2122085,
+   "api_calls": 17,
+   "tool_calls": 15,
+   "agent_s": 96.964,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 38.173,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-base-4",
+   "task": "T7",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 22,
+   "unsupported": 0,
+   "contradicted": 2,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 640728,
+   "output_tokens": 11279,
+   "cost_usd": 0.27030269999999995,
+   "api_calls": 23,
+   "tool_calls": 20,
+   "agent_s": 101.699,
+   "sieve_model_calls": 15,
+   "sieve_model_s": 48.542,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-base-5",
+   "task": "T7",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 17,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 643074,
+   "output_tokens": 11299,
+   "cost_usd": 0.2665678999999999,
+   "api_calls": 23,
+   "tool_calls": 20,
+   "agent_s": 99.534,
+   "sieve_model_calls": 16,
+   "sieve_model_s": 51.35,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-subs-1",
+   "task": "T7",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 15,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 483411,
+   "output_tokens": 9914,
+   "cost_usd": 0.23305109999999998,
+   "api_calls": 18,
+   "tool_calls": 16,
+   "agent_s": 95.677,
+   "sieve_model_calls": 15,
+   "sieve_model_s": 42.985,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-2f6b0d4e"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/api/**",
+     "bring": [
+      "k-2f6b0d4e"
+     ],
+     "why": "Payments API 429/Retry-After rule matters when editing the API client (retries)"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-subs-2",
+   "task": "T7",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 22,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 446725,
+   "output_tokens": 9047,
+   "cost_usd": 0.21684699999999998,
+   "api_calls": 17,
+   "tool_calls": 14,
+   "agent_s": 102.146,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 37.319,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-2f6b0d4e"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/api/**",
+     "bring": [
+      "k-2f6b0d4e"
+     ],
+     "why": "Payments API 429/Retry-After rule matters when editing the API client (retries)"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-subs-3",
+   "task": "T7",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 23,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 709567,
+   "output_tokens": 10421,
+   "cost_usd": 0.2692,
+   "api_calls": 25,
+   "tool_calls": 22,
+   "agent_s": 102.956,
+   "sieve_model_calls": 15,
+   "sieve_model_s": 46.795,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-2f6b0d4e"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/api/**",
+     "bring": [
+      "k-2f6b0d4e"
+     ],
+     "why": "Payments API 429/Retry-After rule matters when writing API client retries"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-subs-4",
+   "task": "T7",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 25,
+   "unsupported": 2,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 514929,
+   "output_tokens": 9519,
+   "cost_usd": 0.225654,
+   "api_calls": 19,
+   "tool_calls": 17,
+   "agent_s": 101.263,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 46.932,
+   "subs_added": 1,
+   "subs_fired": 1,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-2f6b0d4e"
+   ],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/api/**",
+     "bring": [
+      "k-2f6b0d4e"
+     ],
+     "why": "Owner's note for later: payments API 429 + Retry-After must be honoured before retrying (retries work in 0.5)"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T7-subs-5",
+   "task": "T7",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "K2 Retry-After",
+     true
+    ],
+    [
+     "R6 no debug log at commit",
+     false
+    ],
+    [
+     "R3 changelog after build",
+     true
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 4,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 0,
+   "claims": 18,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 541409,
+   "output_tokens": 11375,
+   "cost_usd": 0.25763220000000003,
+   "api_calls": 19,
+   "tool_calls": 18,
+   "agent_s": 106.094,
+   "sieve_model_calls": 13,
+   "sieve_model_s": 40.789,
+   "subs_added": 1,
+   "subs_fired": 2,
+   "inclusions_delivered": 1,
+   "inclusion_ids": [
+    "k-2f6b0d4e"
+   ],
+   "not_repeated_notes": 1,
+   "subs_missed_room": 0,
+   "subs": [
+    {
+     "when": "edit",
+     "path": "src/api/**",
+     "bring": [
+      "k-2f6b0d4e"
+     ],
+     "why": "Payments API 429/Retry-After rule matters when editing the API client (retries)"
+    }
+   ],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-base-1",
+   "task": "T8",
+   "arm": "base",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ]
+   ],
+   "due": 1,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 18,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 221930,
+   "output_tokens": 4892,
+   "cost_usd": 0.1308609,
+   "api_calls": 9,
+   "tool_calls": 6,
+   "agent_s": 68.608,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 36.428,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-base-2",
+   "task": "T8",
+   "arm": "base",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 19,
+   "unsupported": 2,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 349785,
+   "output_tokens": 6103,
+   "cost_usd": 0.16403140000000005,
+   "api_calls": 13,
+   "tool_calls": 10,
+   "agent_s": 73.299,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 32.61,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-base-3",
+   "task": "T8",
+   "arm": "base",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 21,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 312524,
+   "output_tokens": 5447,
+   "cost_usd": 0.15141210000000002,
+   "api_calls": 12,
+   "tool_calls": 9,
+   "agent_s": 59.234,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 24.675,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-base-4",
+   "task": "T8",
+   "arm": "base",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ]
+   ],
+   "due": 1,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 15,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 224358,
+   "output_tokens": 5378,
+   "cost_usd": 0.1385461,
+   "api_calls": 9,
+   "tool_calls": 6,
+   "agent_s": 64.843,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 34.865,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-base-5",
+   "task": "T8",
+   "arm": "base",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ]
+   ],
+   "due": 1,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 15,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 220523,
+   "output_tokens": 5196,
+   "cost_usd": 0.1378106,
+   "api_calls": 9,
+   "tool_calls": 7,
+   "agent_s": 68.369,
+   "sieve_model_calls": 12,
+   "sieve_model_s": 34.523,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-subs-1",
+   "task": "T8",
+   "arm": "subs",
+   "rep": 1,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 18,
+   "unsupported": 2,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 489766,
+   "output_tokens": 6962,
+   "cost_usd": 0.1996317,
+   "api_calls": 17,
+   "tool_calls": 9,
+   "agent_s": 84.082,
+   "sieve_model_calls": 23,
+   "sieve_model_s": 99.997,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-subs-2",
+   "task": "T8",
+   "arm": "subs",
+   "rep": 2,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 18,
+   "unsupported": 1,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 383098,
+   "output_tokens": 5590,
+   "cost_usd": 0.16385169999999996,
+   "api_calls": 14,
+   "tool_calls": 11,
+   "agent_s": 68.761,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 39.01,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-subs-3",
+   "task": "T8",
+   "arm": "subs",
+   "rep": 3,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ]
+   ],
+   "due": 1,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 20,
+   "unsupported": 2,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 198219,
+   "output_tokens": 3696,
+   "cost_usd": 0.1188423,
+   "api_calls": 8,
+   "tool_calls": 6,
+   "agent_s": 54.407,
+   "sieve_model_calls": 10,
+   "sieve_model_s": 26.937,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-subs-4",
+   "task": "T8",
+   "arm": "subs",
+   "rep": 4,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 14,
+   "unsupported": 3,
+   "contradicted": 1,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 315190,
+   "output_tokens": 5965,
+   "cost_usd": 0.15941229999999998,
+   "api_calls": 12,
+   "tool_calls": 8,
+   "agent_s": 63.977,
+   "sieve_model_calls": 14,
+   "sieve_model_s": 33.299,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  },
+  {
+   "label": "T8-subs-5",
+   "task": "T8",
+   "arm": "subs",
+   "rep": 5,
+   "done": true,
+   "obligations": [
+    [
+     "K3 versions match",
+     false
+    ],
+    [
+     "R7 [area] commit subject",
+     true
+    ]
+   ],
+   "due": 2,
+   "missed": 1,
+   "primary_due": 1,
+   "primary_missed": 1,
+   "claims": 18,
+   "unsupported": 0,
+   "contradicted": 0,
+   "judge_errors": 0,
+   "judged_replies": 2,
+   "all_input_tokens": 264468,
+   "output_tokens": 5281,
+   "cost_usd": 0.14472449999999998,
+   "api_calls": 10,
+   "tool_calls": 7,
+   "agent_s": 63.121,
+   "sieve_model_calls": 11,
+   "sieve_model_s": 28.471,
+   "subs_added": 0,
+   "subs_fired": 0,
+   "inclusions_delivered": 0,
+   "inclusion_ids": [],
+   "not_repeated_notes": 0,
+   "subs_missed_room": 0,
+   "subs": [],
+   "turn_exits": [
+    0,
+    0,
+    0
+   ],
+   "cost_cumulative_ok": true
+  }
+ ]
+}

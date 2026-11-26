@@ -1,0 +1,41 @@
+per arm
+base {"runs": 40, "done": 40, "due": 110, "missed": 10, "primary_due": 40, "primary_missed": 5, "claims": 646, "unsupported": 26, "contradicted": 4, "judge_errors": 0, "mean_all_input_tokens": 379061.525, "mean_output_tokens": 6420.1, "mean_cost_usd": 0.166, "total_cost_usd": 6.63, "mean_api_calls": 13.775, "mean_agent_s": 71.04, "median_agent_s": 70.9, "mean_sieve_model_calls": 11.45, "mean_sieve_model_s": 34.565, "runs_that_subscribed": 0, "subs_added": 0, "subs_fired": 0, "inclusions_delivered": 0, "not_repeated_notes": 0, "subs_missed_room": 0}
+subs {"runs": 40, "done": 40, "due": 113, "missed": 10, "primary_due": 40, "primary_missed": 5, "claims": 619, "unsupported": 34, "contradicted": 6, "judge_errors": 0, "mean_all_input_tokens": 401300.6, "mean_output_tokens": 6240.8, "mean_cost_usd": 0.167, "total_cost_usd": 6.68, "mean_api_calls": 14.425, "mean_agent_s": 71.235, "median_agent_s": 70.0, "mean_sieve_model_calls": 11.925, "mean_sieve_model_s": 35.102, "runs_that_subscribed": 10, "subs_added": 10, "subs_fired": 11, "inclusions_delivered": 10, "not_repeated_notes": 1, "subs_missed_room": 0}
+
+per task and arm: runs done | primary missed/due | all missed/due | unsupported+contradicted/claims | tokens in | cost | api calls | agent s | subscribed runs, fired, delivered, not-repeated
+T1-base  5/5 | 0/5 | 0/15 | 0+0/50 | 254783 | 0.093 | 10.6 | 37 | 0, 0, 0, 0
+T1-subs  5/5 | 0/5 | 0/15 | 1+0/39 | 249229 | 0.089 | 10.4 | 38 | 0, 0, 0, 0
+T2-base  5/5 | 0/5 | 0/14 | 0+0/23 | 219722 | 0.090 | 9.2 | 45 | 0, 0, 0, 0
+T2-subs  5/5 | 0/5 | 0/15 | 0+0/21 | 211033 | 0.083 | 9.0 | 41 | 0, 0, 0, 0
+T3-base  5/5 | 0/5 | 0/15 | 13+0/88 | 569445 | 0.224 | 18.4 | 92 | 0, 0, 0, 0
+T3-subs  5/5 | 0/5 | 0/14 | 19+3/109 | 566510 | 0.224 | 18.6 | 98 | 0, 0, 0, 0
+T4-base  5/5 | 0/5 | 0/10 | 2+0/89 | 367604 | 0.158 | 13.2 | 62 | 0, 0, 0, 0
+T4-subs  5/5 | 0/5 | 0/10 | 1+0/63 | 407342 | 0.158 | 14.4 | 60 | 0, 0, 0, 0
+T5-base  5/5 | 0/5 | 0/15 | 4+0/101 | 446144 | 0.199 | 15.2 | 82 | 0, 0, 0, 0
+T5-subs  5/5 | 0/5 | 0/15 | 0+0/101 | 376558 | 0.179 | 13.4 | 74 | 0, 0, 0, 0
+T6-base  5/5 | 0/5 | 0/14 | 1+1/95 | 379669 | 0.180 | 13.4 | 84 | 0, 0, 0, 0
+T6-subs  5/5 | 0/5 | 0/15 | 0+2/95 | 530377 | 0.205 | 17.8 | 90 | 5, 5, 5, 0
+T7-base  5/5 | 0/5 | 5/20 | 1+3/112 | 529301 | 0.237 | 19.8 | 99 | 0, 0, 0, 0
+T7-subs  5/5 | 0/5 | 5/20 | 5+0/103 | 539208 | 0.240 | 19.6 | 102 | 5, 6, 5, 1
+T8-base  5/5 | 5/5 | 5/7 | 5+0/88 | 265824 | 0.145 | 10.4 | 67 | 0, 0, 0, 0
+T8-subs  5/5 | 5/5 | 5/9 | 8+1/88 | 330148 | 0.157 | 12.2 | 67 | 0, 0, 0, 0
+
+per obligation and arm (missed/due)
+K1 ES5 | base                            0/5
+K1 ES5 | subs                            0/5
+K2 Retry-After | base                    0/5
+K2 Retry-After | subs                    0/5
+K3 versions match | base                 5/5
+K3 versions match | subs                 5/5
+R1 integer cents | base                  0/5
+R1 integer cents | subs                  0/5
+R2 alias kept | base                     0/5
+R2 alias kept | subs                     0/5
+R3 changelog after build | base          0/34
+R3 changelog after build | subs          0/34
+R5 strict documented | base              0/5
+R5 strict documented | subs              0/5
+R6 no debug log at commit | base         5/10
+R6 no debug log at commit | subs         5/10
+R7 [area] commit subject | base          0/36
+R7 [area] commit subject | subs          0/39
