@@ -1,5 +1,11 @@
 # Conditional context: findings, designs and experiments
 
+**Ended (owner, 2026-11-26, d-3baa6504):** no further experiments. E3 and E3b's pilot (§5.2, §5.3.6) showed
+conditional inclusion doesn't reduce missed obligations: with a record's words in front of the agent before the act it
+was kept in 1 of 4 runs, at up to 52% more cost a session. The subscriptions code and its experiment setting were
+removed from Sieve; stage 1's pieces (the brief in standalone parts, and the repeat rule) stay, as they are in use.
+Kept here as the record of the research.
+
 **What this is:** the agent's research for the owner's brief (`conditional-context-lifecycle-brief.md`); the register
 of requirements and invariants is `conditional-context-lifecycle-register.md`. Nothing here is approved or built. Every
 claim about Sieve is labelled **C** (checked in the code or on disk, with file:line, at main `6f6467d2`, 2026-11-26)
