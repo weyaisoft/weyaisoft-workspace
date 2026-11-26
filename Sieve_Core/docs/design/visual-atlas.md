@@ -10,8 +10,10 @@ Nothing in it is approved until the owner confirms a read-back of its content. E
 back as its own read-back.
 
 **Build status (2026-11-26):** accepted (r-fb1802f6) and being built in parts without further read-backs (r-c49587e2,
-c-38842f78); each part's results are in §9 and its entry in `core-config.md`, "visual". Part 5 built the masking test
-(V10, passed), retention, automatic capture at Stop (on in this repo), the event log and the record query.
+c-38842f78); each part's results are in §9 and its entry in `core-config.md`, "visual". Built: capture and store (part
+1), region identity and diffs (part 2), region -> code and the checks that use it (part 3), references, the comparison
+against them and pasted pictures (part 4: §§6, 13; V5 and V9), and the masking test (V10, passed), retention,
+automatic capture at Stop (on in this repo), the event log and the record query (part 5).
 
 Labels: **checked (code)** read in the source at `main` f11a1782 (§§1-11) or `main` c07f41e3 (§§12-16), with the
 place; **checked (run)** tried on this PC on 2026-11-25; **assumption** not yet checked, with how it would be.
@@ -252,6 +254,47 @@ Results, part 3 (region -> code).
   199.0 kB (56.99 kB gzipped against 54.72, +4%). The fail condition (most visible regions with no exact link, or
   wrong units on a checked sample) didn't happen. Captures of `sieve app` today carry no sources (its production
   build doesn't run the step), so `sieve visual where` gives guesses there until the app is built with it.
+
+Results, part 4 (references and pasted pictures, §§6, 13). Sieve's own app served by a throwaway worktree on port 7352
+against a frozen copy of Sieve's state, captures kept in a store of their own (never the running app on 7341, never
+this repo's store).
+
+- **V9 Result (2026-11-26).** Check and Extensions captured; each capture proposed as a reference for all its regions
+  (87 and 135); `compare` before any confirmation: "proposed ... counts for nothing", "No approved appearance on record
+  for any of the 87 regions". A stand-in for the owner's yes (a confirmed read-back record naming each reference, in
+  the experiment's own store only, labelled a stand-in) approved them. Planted regression: `h2` font-weight 720 to 400
+  in the app's stylesheet, rebuilt; each screen captured twice more. `diff` between the two regressed captures: "0 of
+  1296000 pixels changed ... Nothing changed" on both screens. `compare` on the later one names the earlier as
+  identical and "Not counted", and says **"Differs from what was approved in 8 regions. Not as intended."** on both
+  screens: the h2 (font-weight 720 approved, now 400, observed; 511 and 929 pixels, measured) and its 7 ancestors
+  (pixels); `compare` on the earlier regressed capture says the same. **Nothing counted the clean diff; both regressed
+  captures were found to differ.** One fault found on the way and fixed with a test: on Extensions, the 7 ancestors
+  reach below the shot, had no crop and were "as approved" on their structure alone though pixels inside them had
+  changed; now the part inside the shot is compared and "as approved" needs the pixels. A second, found by putting
+  V9's question to part 3's done check once merged: a claim that the screen looks right passed once any capture
+  followed the change (its change explained by the stylesheet edit), though that capture differed from the approved
+  reference; now the done check finds such a claim lacking, naming the regions, and a merely proposed reference
+  counts for nothing there (test in `visual-code.test.ts`).
+- **V5 Result (2026-11-26).** 23 pictures, each labelled by hand from looking at it before scoring (the screen, and for
+  14 a point and the region meant): 15 real screenshots of the app taken in T3's preview, a real headed browser in the
+  light scheme, at window sizes 800x1000 to 1600x900 and saved by T3 at scales 0.8 to 1.6 (8 of Check, as hash-only
+  navigation didn't reload, and one each of the other 7 screens); 4 crops of them, as a paste of one card or table
+  would be; one screenshot the owner pasted on 2026-11-25 (Check, an older version of the app, dark); a crop of the
+  navigation only (on every screen: "not sure" or Check is right); and 2 pictures not of Sieve (example.com, a T3 error
+  screen). Matched against 8 captures (1440x900, dark, headless Chrome). The first rule failed: **1 wrong screen named
+  with confidence, 0 right**; even example.com "found" 12 landmarks of one screen. Causes shown and fixed, each with a
+  test: landmarks were whole element boxes (a 350 px cell holding one word), now cut to their ink; wrapped text reflows
+  and set the scale wrong, now single lines only; the scale was settled from too few shared landmarks (6), now from
+  all, refined between steps, and only when two or more are found; with the scale unsettled, every scale is searched
+  and chance hits add up, so more weight is needed to be sure (3, not 2). The threshold for a found landmark (0.9, not
+  0.8) was set on these pictures, so they aren't held out. Final: **0 wrong screens named with confidence; 12 of 20
+  Sieve pictures named right and sure, 8 "not sure" with the right screen first in 7; both non-Sieve pictures and the
+  navigation crop "not sure"; the region meant found for 9 of 14 points**; about 3 s a picture. Without counting a
+  match with light and dark swapped, nothing at all was found (0 of 20): the captures were dark and the browser light.
+  A looser bar (sure when the next screen has under 2/3 of the weight, not 1/2) would name 15 right, still 0 wrong; not
+  taken, as it would be tuned on the same pictures. The owner's older paste stays "not sure" (Check first, weight
+  1.38): the app changed since. Pictures in model calls weren't used (`models.images` stays off), so "with and
+  without" model help wasn't measured.
 
 Results, part 5 (masking, retention, automatic capture, events).
 

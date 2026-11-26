@@ -364,6 +364,23 @@ describe("a visual done-claim needs a capture after the last change to code draw
     expect(ask([{ sentence: "The footer looks right now.", kinds: ["visual"] }])).toEqual([]);
   });
 
+  // Found by V9 (part 4, docs/design/visual-atlas.md §§9, 13), 2026-11-26: a claim that the screen looks right passed
+  // once any capture followed the change, though the capture differed from the reference the owner had approved.
+  it("finds it lacking when the capture after the change differs from a reference the owner approved, and not for one only proposed", async () => {
+    capture("cap-00000001", regions(), EARLY);
+    const added = await visual("reference", "add", "cap-00000001", "--regions", "all");
+    const ref = /(vref-[0-9a-f]{8}) proposed/.exec(added.text)![1]!;
+    await edit("e1", "src/ui.tsx", "Made here", "Made by us");
+    capture("cap-00000002", regions({ footer: "Made by us" }));
+    const claim = [{ sentence: "The footer looks right now.", kinds: ["visual"] }];
+    expect(ask(claim)).toEqual([]);
+    mkdirSync(join(root(), "OWNER"), { recursive: true });
+    writeFileSync(join(root(), "OWNER", "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: `Read-back:\n1. Approve ${ref}.`, owner: "yes", at: new Date(Date.now() + 1000).toISOString() }] }));
+    const found = ask(claim);
+    expect(found).toEqual([{ sentence: "The footer looks right now.", why: expect.stringMatching(new RegExp(`the latest capture of home \\(cap-00000002\\) differs from what the owner approved \\(${ref}\\) in 1 region: vr-[0-9a-f]{8} html/body/footer: text "Made here" approved, now "Made by us"`)) }]);
+    expect(ask([{ sentence: "It's done.", kinds: ["done"] }])).toHaveLength(1);
+  });
+
   // Found live, 2026-11-26: the main agent's "Part 5 ... is ready as #539" was sent back over App.tsx, which a sub-agent
   // had edited (and reverted) in its own worktree. A sub-agent's changes are its own; the main agent's claim rests on
   // the main agent's work, as the evidence brief already judges (only the agent's own changes).

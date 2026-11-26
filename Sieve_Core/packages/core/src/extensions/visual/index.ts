@@ -28,6 +28,13 @@
  * - after a capture, changed regions a decision governs judged by the core's judgeEvent, reported on the next prompt
  *   (visual.report).
  *
+ * The fourth part: references and pasted pictures (§§6, 13; references.ts, intent.ts, look.ts, refcli.ts).
+ * - `sieve visual reference add`: a proposed reference, approved only by the owner's confirmed read-back naming it;
+ *   `references`: where each stands (approved, withdrawn, replaced, stale);
+ * - `sieve visual compare <screen> [capture]`: the capture against the open references; "looks as intended" only
+ *   from that, a clean diff from the previous capture never;
+ * - `sieve visual look <picture>`: a pasted picture matched to its screen and region.
+ *
  * The fifth part: masking checked, retention, automatic capture, the event log and the record query (§§4, 9 V10, 14, 16).
  * - V10 (test/visual-masking.test.ts): masked boxes uniformly blank in the stored picture and in a model's crop of any
  *   region (crop.ts), no masked text anywhere in the store;
@@ -48,6 +55,12 @@ import { recordOf, recordReport } from "./record.js";
 import { diffReport, regionsReport } from "./report.js";
 import { clean } from "./retention.js";
 import { imagePath, readCaptures } from "./store.js";
+import { compareCmd, lookCmd, referenceAdd, referencesList } from "./refcli.js";
+import { referenceStates } from "./references.js";
+
+export { intentReport, type IntentResult } from "./intent.js";
+export { referenceStates, readReferences, checkReference, type Reference, type RefState } from "./references.js";
+export { matchPicture, decide, latestTargets, LOOK } from "./look.js";
 
 export const parts = { ...checkParts, ...autoParts };
 export { afterCapture, checkEvent, logEvents, originsChanged, readEvents } from "./events.js";
@@ -66,11 +79,16 @@ export { captureScreen, codeContext } from "./capture.js";
 export { checkCapture, putCapture, putImage, readCaptures, readRegions } from "./store.js";
 
 const USAGE =
-  "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | where <region> | record <region> | govern <decision> <region ...> | clean | eval";
+  "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | where <region> | record <region> | govern <decision> <region ...> | clean | eval | reference add <capture|picture|mockup.html> [--regions …] [--note …] | references [screen] | compare <screen> [capture] | look <picture> [--at x,y]";
 
 async function cli(args: string[], ctx: CommandContext): Promise<number> {
   const [sub, ...rest] = args;
   const s = settings(ctx.config);
+  // References and pasted pictures (part 4, refcli.ts).
+  if (sub === "reference" && rest[0] === "add") return referenceAdd(rest.slice(1), ctx);
+  if (sub === "references") return referencesList(rest, ctx);
+  if (sub === "compare") return compareCmd(rest, ctx);
+  if (sub === "look") return lookCmd(rest, ctx);
   if (sub === "capture") {
     if (!s.screens.length) {
       ctx.print("sieve visual: no screens are declared; list them in the settings, visual.screens (name, url, and optionally steps, viewports, data, masks).");
@@ -156,6 +174,8 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
     return code;
   }
   if (sub === "clean") {
+    // Approvals since the last command that read references cite their captures first, so their images are kept.
+    referenceStates(ctx.config, ctx.root, s.screens, true);
     const { lines, code } = clean(ctx.config, ctx.root);
     for (const l of lines) ctx.print(l);
     return code;
@@ -173,12 +193,16 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
   return 2;
 }
 
-function counts(_c: Config, root: string): Metric[] {
+function counts(c: Config, root: string): Metric[] {
   const { captures, bad } = readCaptures(root);
+  // Read only: an approval is written to the references' log by the commands, not by the app reading numbers.
+  const { states } = referenceStates(c, root, settings(c).screens, false);
   return [
     { name: "captures", value: captures.length, what: "Screens captured, each at one viewport, with its regions and comparison context." },
     { name: "screens captured", value: new Set(captures.map((x) => x.screen)).size, what: "Declared screens with at least one capture." },
     { name: "records failing their schema", value: bad.length, what: "Capture records that don't match the schema, so they are never used." },
+    { name: "references approved", value: states.filter((x) => x.status === "approved" && !x.stale.length).length, what: "References the owner approved by a confirmed read-back, open and not stale: how screens should look." },
+    { name: "references proposed", value: states.filter((x) => x.status === "proposed").length, what: "References proposed and not yet approved: they count for nothing until the owner confirms a read-back naming them." },
     { name: "images removed", value: captures.filter((x) => x.image_removed).length, what: "Captures whose image bytes `sieve visual clean` deleted; their records stay." },
     { name: "events", value: readEvents(root).events.length, what: "Entries in the visual event log: captures taken, regions changed (and with no explained origin), origins changed." },
   ];

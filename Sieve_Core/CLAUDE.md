@@ -54,11 +54,13 @@ changes.
    `visual` (`docs/design/visual-atlas.md`, being built in parts; so far `sieve visual capture` and `captures`:
    declared screens of this repo's app captured in a hidden headless browser, regions, masks, comparison context;
    lasting region ids, comparability and diffs, structural and pixel apart: `sieve visual diff`, `regions`, `eval`;
-   pictures in model calls, behind settings `models.images`, off unless a repo switches it on; and region -> code:
+   pictures in model calls, behind settings `models.images`, off unless a repo switches it on; region -> code:
    `sieve visual where`, `govern`, the regions an edit's code draws shown before it, and a visual done-claim with no
    capture after the last change sent back; masks checked by V10, screens whose drawing code changed captured at Stop
    (`visual.auto_capture`, on here), an event log and `sieve visual record`, and `sieve visual clean` under
-   `visual.keep_images`). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   `visual.keep_images`; references, approved only by the owner's confirmed read-back naming them, and the latest
+   capture compared against them, where a clean diff never counts: `sieve visual reference add`, `references`,
+   `compare`; and a pasted picture matched to its screen and region: `sieve visual look`). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.
