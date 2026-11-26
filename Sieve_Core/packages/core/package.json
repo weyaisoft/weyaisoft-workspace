@@ -1,6 +1,6 @@
 {
   "name": "sieve-core",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "UNLICENSED",
   "description": "Keeps the right things in an agent's context and enforces the owner's rules, through Claude Code hooks.",
   "type": "module",
