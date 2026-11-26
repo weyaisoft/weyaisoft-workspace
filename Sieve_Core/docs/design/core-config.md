@@ -485,7 +485,8 @@ matching words or meaning. The core should record the link when the change is ma
    a message file it is given with `-F` or `--file`, and the agent's words before it in this turn); what it names that
    doesn't count is said, not dropped: an item number no open read-back approves, a commitment id that isn't open (in
    the stop's reason, or, beside a reason that counts, as a warning); `merge_when_clean`
-   stops `gh pr merge` until the pull request's records are clean; `done_means_checked` sends a turn whose texts say
+   stops `gh pr merge`, and a merge through GitHub's API (`gh api` or `curl`: a PUT on `pulls/<n>/merge`, or GraphQL's
+   `mergePullRequest`; since 2026-11-26), until the pull request's records are clean; `done_means_checked` sends a turn whose texts say
    work is done (read by the claim reader) back (once) while the records of the agent's own work aren't clean (a
    sub-agent's work is its own). Only this turn's texts are read (from the owner's message, the end of the last Stop,
    or a background task's notice that began the turn: found live 2026-11-24, when turns a background agent's notice
