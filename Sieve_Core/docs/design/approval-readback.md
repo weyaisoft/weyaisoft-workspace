@@ -26,7 +26,12 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
    (`instructions/judge-upfront.md`, rule `readback_same_reply`); when it asks the owner to approve what still needs a
    read-back under their rule (deleting, publishing, rewriting history, overruling a decision, a choice left open), the
    turn is sent back once to write it. A plain offer a yes would order clearly needs none. Live, `claude-sonnet-5-5`
-   low, three runs on `tools/upfront-cases.json`: 36/36 tuned, 24/24 held out. An answer that changes, adds to or only partly approves it is still
+   low, three runs on `tools/upfront-cases.json`: 36/36 tuned, 24/24 held out. A read-back buried under later text in
+   the same turn (#557: other Stop send-backs made the agent write on after it; the owner couldn't find it, and their
+   yes was judged against a last reply without it) sends the turn back once to show it again, whole, last; on this
+   repo's two longest sessions that is 4 of 236 spans between owner messages, each one a real buried read-back. The
+   claim reader also keeps a read-back's later items, apart by blank lines, as read-back lines, never claims of work
+   done. An answer that changes, adds to or only partly approves it is still
    read back after it, as above. When the owner only asks about it first ("wwud", "why item 2?") and the agent's
    answer doesn't repeat it, the judge is shown that read-back too (still unconfirmed, the owner's messages since it
    judged only questions, asides, or about something else), so a yes to it as it stands confirms it (found live,

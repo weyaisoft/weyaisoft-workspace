@@ -18,6 +18,7 @@ import { noModelHere } from "../claims.js";
 import { pattern, type Config } from "../config.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { load, save } from "../state.js";
+import { replyPieces } from "../transcript.js";
 import { ruleOn } from "./records.js";
 import { waitsForOwner } from "./stopcheck.js";
 
@@ -33,20 +34,45 @@ export function parseUpfront(text: string, reply: string): string | null {
   return sentence && flat(reply).includes(flat(sentence)) ? sentence : null;
 }
 
-/** Stop (foreground): { block } when the reply asks the owner to approve what needs a read-back, and holds none. */
+/**
+ * The read-back written since the owner's last message that the final reply no longer holds (#557: Stop send-backs made
+ * the agent write on after it, so the owner couldn't find it, and their yes was judged against a reply without it):
+ * from its "Read-back" line to the end of that piece of the reply, or null.
+ */
+export function buried(config: Config, reply: string, pieces: string[]): string | null {
+  const mark = pattern(config, "readback.mark");
+  if (mark.test(reply)) return null;
+  for (const piece of [...pieces].reverse()) {
+    if (piece === reply || !mark.test(piece)) continue;
+    const lines = piece.split(/\r?\n/);
+    const at = lines.findIndex((l) => mark.test(l.replace(/[*_]/g, "")));
+    return (at >= 0 ? lines.slice(at) : lines).join("\n").trim();
+  }
+  return null;
+}
+
+/** Stop (foreground): { block } when the reply asks the owner to approve what needs a read-back and holds none, or a read-back of this turn is buried above it. */
 export async function onStop(
   config: Config,
   folder: string,
   reply: string,
   call: Omit<CallOptions, "system" | "user" | "accept"> | null = null,
   calls: RoleResult[] = [],
+  transcript = "",
 ): Promise<{ block: string } | undefined> {
   const rb = config.settings.readback;
-  if (!ruleOn(config, "readback_same_reply") || !rb.enabled || !rb.judge || !reply.trim()) return undefined;
-  if (pattern(config, "readback.mark").test(reply) || !waitsForOwner(config, reply)) return undefined;
-  if (!call || noModelHere(config, call.home, call.host)) return undefined;
+  if (!ruleOn(config, "readback_same_reply") || !rb.enabled || !reply.trim()) return undefined;
   const file = join(folder, FILE);
   const state = load<{ sent: string[] }>(file, { sent: [] });
+  const lost = transcript ? buried(config, reply, replyPieces(transcript, pattern(config, "readback.not_owner")).map((p) => p.text)) : null;
+  if (lost && !state.sent.includes(`buried ${hash(lost)}`)) {
+    save(file, { sent: [...state.sent, `buried ${hash(lost)}`] });
+    return {
+      block: `Sieve (readback_same_reply, #557): your read-back for the owner is buried above later text in this turn, so they may not find it, and their yes is read against your last reply alone. End this turn by showing it again, whole and unchanged, as the last thing in your reply (one line before it on what changed since, if anything):\n\n${lost}`,
+    };
+  }
+  if (!rb.judge || pattern(config, "readback.mark").test(reply) || !waitsForOwner(config, reply)) return undefined;
+  if (!call || noModelHere(config, call.home, call.host)) return undefined;
   const result = await callRole(config, "judge", {
     ...call,
     system: config.instructions("judge-upfront"),

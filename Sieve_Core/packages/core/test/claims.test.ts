@@ -95,6 +95,26 @@ describe("the claim reader's patterns (the last fallback)", () => {
     expect(list.map((s) => s.skip ?? "")).toEqual(["blockquote", "readback", "readback", "question", ""]);
     expect(list.at(-1)!.plain).toBe("The log said ….");
   });
+
+  // #557: a read-back's items are often apart by blank lines; item 2's "Approving this will:" and its descriptions of
+  // proposed work were read as claims that work was done, and sent the turn back after the read-back.
+  it("keeps a read-back's later items, apart by blank lines, as read-back lines, up to the first line that isn't part of it", () => {
+    const reply = [
+      "Read-back:",
+      "1. Merge #535.",
+      "   Approving this will: merge the visual build; replaces nothing on record.",
+      "",
+      "2. The tests pass and it's merged.",
+      "   Approving this will: publish 0.3.0.",
+      "",
+      "- 3. Delete the old branches.",
+      "",
+      "Confirm 1 to 3?",
+      "",
+      "The build is done.",
+    ].join("\n");
+    expect(claimed(reply)).toEqual(["done: The build is done."]);
+  });
 });
 
 describe("the claim reader with the judge", () => {
