@@ -27,6 +27,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   brings those records back when that happens. No option can set a priority, an order or a scope, or drop anything.
 - `sieve commitment add <what>`: file an open commitment (a fault found along the way, say) and print its id, which a
   commit can name.
+- `sieve problem fixed <p-id> --by <#PR or commit>`: settle an open problem (a fault found) as fixed, checked the same
+  way as `commitment done` below: the work merged, and the judge finding it is this fault's fix.
 - `sieve commitment done <id> --by <#PR or commit>`: settle an open commitment as completed, once that pull request is
   merged or that commit is on the main branch (checked in git; refused otherwise), and the judge finds its work does
   what the commitment says (its commits and diff shown; refused with why when it doesn't; with no model, settled with
