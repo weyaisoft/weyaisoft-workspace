@@ -274,6 +274,32 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     innermost region holding them; tolerance 0, from V3's measured noise), kept apart; the described diff (model
     words) is a seam, not built. PNGs are decoded with node:zlib (8-bit RGB and RGBA, all five filters).
     `sieve visual regions <capture>` lists each region with its id and how it continued.
+    Built third, region -> code and the checks that use it (c-38842f78; V2 in visual-atlas.md §9): a capture keeps
+    each region's source location, `file:line:col` in the project's terms, from `data-sieve-source` (written by Sieve's
+    build step, the Babel plugin `extensions/visual/source-plugin.cjs`, paths from the repository's top) or from React
+    18's development build (its `_debugSource`, copied onto the element before the snapshot); a source outside the
+    project is dropped; the capture counts both (`sources`), and keeps each region's class names. `sieve visual where
+    <region>` finds the region's newest capture, reads the source's file **at the capture's commit** (`git show`), takes
+    the SemAtlas units whose span holds the line (innermost first; kept per capture in `visual/code/<capture>.json`)
+    and prints what governs them as `sieve governs` does (which now takes `file:line:col`, the column dropped, and the
+    file's text to read lines in); with no source, guesses by text and class name in the screen's code, labelled
+    guesses. `sieve visual govern <decision> <region ...>` links a current decision to regions: recorded in
+    `visual/governed.jsonl`, and through the core's `linkNamed` as SemAtlas links from each region's innermost unit to
+    the decision (a link that claims no lines, so `sieve governs` shows it as work the code carries). Before an Edit,
+    MultiEdit, Write or NotebookEdit (part `visual.before_edit`), the regions of each declared screen's newest capture
+    drawn by the units the edit touches (the innermost touched units, by lasting id; with no map, the whole file),
+    with the decisions on them, once per region and decision state per session (`visual-shown.json` in the session
+    folder). The extension declares the claim kind `visual` (pattern `visual.claim`) and the kind of evidence
+    `visual.capture` (`sieve visual capture`, pattern `visual.capture_command`), and answers the core's `done.claims`:
+    a visual, done or whole claim is lacking when this session changed code drawing a declared screen (files its
+    captures' sources name, or the globs `visual.code` and a screen's `code`) with no capture of that screen after the
+    last such change, or when the capture after it shows a region change that no file changed between the two
+    captures draws (the region's or any region holding it; nothing is called unexplained when a non-script file of the
+    screen's code, a stylesheet, or declared data changed). After a capture, at the owner's next message (part
+    `visual.report`), each capture taken since the first `govern`, not yet judged, whose changed regions a current
+    decision governs, is judged by the core's `judgeEvent`; a stop is reported to the agent and the owner, never
+    enforced. A capture's checkout is recorded in one spelling (forward slashes) and compared as the same place
+    however written (found on real use: "D:/..." and "D:\..." showed as a context difference).
   - **meaning** (owner approved, 2026-11-23, item 4 of the meaning-search plan; SemAtlas's search by meaning, which
     the core no longer has a switch for): in the background at SessionStart and at Stop, the batch model describes
     each unit SemAtlas's map has an id for (`config/instructions/meaning-describe.md`: what it does, inputs, outputs,

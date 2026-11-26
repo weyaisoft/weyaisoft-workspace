@@ -38,11 +38,11 @@ Web UIs first; renders from tools such as Blender are in scope with the same mod
 | Capturing in the background | `background` parts run as Claude Code async hooks with no deadline unless set (`install.ts:66-71`, `hook.ts:548-551`); `meaning` guards overlap with a pid lock (`extensions/meaning/describe.ts:139-160`) | **reuse**: captures at SessionStart/Stop and on request, never blocking a call | — |
 | Storing captures | per-extension files under the state root, by convention (`state.ts:12-15`); `meaning` keys its store by SemAtlas id (`describe.ts:24-51`) | **adjust**: `<state>/visual/`, keyed by visual id and commit | **no binary store exists anywhere**: the change record replaces new binary content with a stand-in and keeps no bytes (`parts/changes.ts:348-379`); extension stores have no schema checks (`describe.ts:53-56`). Captures need a new content-addressed image store with a versioned schema, held to SemAtlas's standard |
 | Visual identity (ids that follow regions) | SemAtlas: map, links, corrections, each schema-checked (`atlas/schema.ts`); one interface (`atlas/index.ts`); labelled cases and `sieve atlas eval` (`atlas/eval.ts`, `config/atlas-cases.json`) | **adjust**: a sibling module `src/visual/`, the same standard (schemas, corrections, labelled cases, eval) | the identity rule is for code text (`atlas/identity.ts`); regions need their own. The boundary test allows `src/visual/` to import `atlas/index.js` only, and nothing inside `src/atlas/` may import the change record or buckets (`test/atlas-standard.test.ts:24-56`), so visual identity sits **beside** SemAtlas, not in it |
-| Region → code | `governs(file:line)` exported from the core (`index.ts:99`; `parts/atlas.ts:504-543`): units whose span holds the line, plus the file id for that line | **reuse**, fed by the source location React records | `file:line:col` breaks its parse: the column must be stripped (`atlas.ts:506`); the line is read against the file on disk in the main checkout, so a capture from an older build or a worktree can hit the wrong unit (needs the capture's own commit) |
-| Where React records the source | React 18 attaches file and line to each element in **development builds** (`_debugSource`) | **assumption**: to check in V2 | `sieve app` serves the production build, which has none, so captures with sources need the dev server; React 19 removed `_debugSource`, so a build step that writes the source location onto each element is the lasting route (V2 checks both) |
+| Region → code | `governs(file:line)` exported from the core (`index.ts:99`; `parts/atlas.ts:504-543`): units whose span holds the line, plus the file id for that line | **reuse**, fed by the source location React records | `file:line:col` breaks its parse: the column must be stripped (`atlas.ts:506`); the line is read against the file on disk in the main checkout, so a capture from an older build or a worktree can hit the wrong unit (needs the capture's own commit). **Built** (2026-11-26, c-38842f78): `governs` drops the column and takes the file's text; `sieve visual where` reads it at the capture's commit (V2, §9) |
+| Where React records the source | React 18 attaches file and line to each element in **development builds** (`_debugSource`) | **assumption**: to check in V2 | `sieve app` serves the production build, which has none, so captures with sources need the dev server; React 19 removed `_debugSource`, so a build step that writes the source location onto each element is the lasting route (V2 checks both). **Checked and built** (2026-11-26): both routes, measured in V2 (§9); the build step ships as `extensions/visual/source-plugin.cjs`. Sieve's own app isn't built with it yet, so captures of `sieve app` carry no sources |
 | CSS, HTML and other non-code files | every file gets a file-level id; only TypeScript/JavaScript and Python have units (`atlas/units.ts:11,61-65`); changes to any file are recorded and tied (`changes.ts:982`, `itemFor :1206-1242`) | **reuse**: a stylesheet change is recorded and tied today | a stylesheet is one id: a link says "this file", not "this rule". Which rule changed a region comes from the structural diff (computed styles), not from SemAtlas |
 | Linking decisions to regions | SemAtlas links only read-back items (`r-…`) and commitments (`c-…`) (`changes.ts:72-82`, `namedReasons :1271-1291`); decisions reach code indirectly through `readback_items` (`atlas.ts:329`); decision → turn work is kept on the bucket item (`decision-work.ts:224`) | **adjust** | a decision (`d-…`) can't be a link target today. Holding a look-and-feel decision against a region needs decisions as link targets, at least for visual links (**core change**) |
-| Shown before an edit | before-edit context on Edit/MultiEdit/Write/NotebookEdit only, once per item per session (`atlas.ts:53,452,462-483`) | **reuse the pattern**: the extension adds its own PreToolUse part: the regions the touched code draws and the decisions on them | shell edits get no context there either (same limit as code) |
+| Shown before an edit | before-edit context on Edit/MultiEdit/Write/NotebookEdit only, once per item per session (`atlas.ts:53,452,462-483`) | **reuse the pattern**: the extension adds its own PreToolUse part: the regions the touched code draws and the decisions on them (**built** 2026-11-26: `visual.before_edit`) | shell edits get no context there either (same limit as code) |
 | Stopping a change that goes against a decision | the decisions judge: candidates by text values and keywords from the decisions bucket, judged by the `judge` role, released by a read-back naming its id (`parts/standing.ts:155-207,268-291,382-403`) | **reuse its judge call and release** (`callRole` with a new instructions file) | it judges only PreToolUse tool calls (`standing.ts:347-357`, `callText :53-70`) and never uses code ids. "This capture shows a governed region changed" is a new kind of event: a new entry point is needed (**core change** if it must stop) |
 | "Done" needs a capture | evidence extension: claims read by the judge (`claims.ts:185-242`), checked against test/lint/build/check runs, "the code changed after the last run" (`extensions/evidence/index.ts:94-99,506-540`) | **adjust** | claim kinds are hard-coded (`claims.ts:32-33`) and so are run kinds (`evidence/index.ts:36`); a visual claim kind and a capture as evidence need a **core change**. Checked today: a model check run as a script (the cliproxy image check below) wasn't recognised as evidence, which is the same limit |
 | Blocking a done-claim | the core's own records rules stop a reply at Stop (foreground); extensions can answer the core's `stopcheck.delegated` question (`hook.ts:264`, `extensions.ts:58,361-374`) | **adjust** | an extension can't block. Either a new core question at the done check that extensions answer (smallest change, same `answers` mechanism) or the check moves into the core |
@@ -60,9 +60,9 @@ to the core, each small and each its own read-back when the time comes:
 2. decisions as link targets for visual links (**built** 2026-11-26: `linkNamed`, `records.decision_ref`;
    `docs/design/core-config.md`, SemAtlas);
 3. a visual claim kind and captures as evidence (`claims.ts`, the evidence extension's run kinds) (**built**
-   2026-11-26 as the mechanism: an extension's `extension.json` `claims` and `evidence`; the `visual` extension
-   declaring its own kinds is its part of the build; `docs/design/core-config.md`, "Claim kinds and kinds of evidence
-   an extension adds");
+   2026-11-26 as the mechanism: an extension's `extension.json` `claims` and `evidence`; `docs/design/core-config.md`,
+   "Claim kinds and kinds of evidence an extension adds"; the `visual` extension declares the claim kind `visual` and
+   the kind of evidence `visual.capture`, and answers the done question below, built 2026-11-26 in its third part);
 4. a core question at the done check that an extension can answer to stop a claim (**built** 2026-11-26: the core
    question `done.claims`; `docs/design/core-config.md`, "An extension");
 5. a judge entry point for an event that isn't a tool call (a capture showing a governed region changed) (**built**
@@ -219,6 +219,29 @@ commit served by its own build from a throwaway worktree on its own port, agains
   the shot came back under new ids; now an id gone earlier is given back to a region that returns ("came back, last
   seen in ..."). Known limit: regions inside a closed fold have boxes but no pixels, so their structure can change
   unseen.
+
+Results, part 3 (region -> code).
+
+- **V2 Result (2026-11-26).** Sieve's app at `main` e8d6f41e, served from a throwaway worktree against a frozen copy
+  of Sieve's state (never the app on 7341), 8 screens at 1440x900, two ways: Vite's development build (React 18.3.1
+  records `_debugSource`; the capture copies it onto each element) and a production build with Sieve's build step
+  (`extensions/visual/source-plugin.cjs`, a Babel plugin writing `data-sieve-source` onto each JSX element). Regions in
+  the shot drawn by JSX (all but html, head, body and #root, which index.html draws): development 1,637, build-step
+  1,628. **With a source location: development 1,529 (93.4%), build step 1,514 (93.0%).** Every region left without
+  one in the development build is a `::marker` (108: list markers the browser draws, not elements); the build step
+  also misses 6 headings that `Fold` draws through a variable tag (`<Heading>` with `Heading = "h2"`), which a plugin
+  can't tell from a component, so 6 of 1,520 elements (0.4%). Every region with a source got a SemAtlas unit at the
+  capture's commit (1,529 and 1,514). **Checked:** every build-step source names a line whose text at that column
+  opens the region's own tag (1,514 of 1,514); the 1,514 regions with a source both ways name the same file and line
+  every time (React's column is 2-6 less than the plugin's for 381 of them, the line the same), and 30 regions drawn
+  at random, checked by hand against their lines, were all right. **Baseline, text and class-name matching** (the
+  region's own text, else its class names, in the UI's files) on the same 1,529 regions: one candidate for 503
+  (32.9%), of them 484 the right line and 19 the right unit on another line, none wrong; several candidates for 620
+  (40.5%), none for 406 (26.6%). So exact links: **source 100% of elements, matching 31.7%**; matching is never wrong
+  when it is sure, but it is sure for a third. Cost of the build step on Sieve's app: the script bundle 175.4 to
+  199.0 kB (56.99 kB gzipped against 54.72, +4%). The fail condition (most visible regions with no exact link, or
+  wrong units on a checked sample) didn't happen. Captures of `sieve app` today carry no sources (its production
+  build doesn't run the step), so `sieve visual where` gives guesses there until the app is built with it.
 
 ## 10. Beyond web UIs
 

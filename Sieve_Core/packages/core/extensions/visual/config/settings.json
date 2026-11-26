@@ -9,8 +9,10 @@
     "auto_capture": false,
     "clock": "",
     "hold_still": true,
+    "code": [],
     "what": {
-      "screens": "The screens to capture, declared not guessed: each a name and url, and optionally steps (click, type, wait_for, wait_ms, goto) that put it in the state to capture, viewports, data (files or folders it draws from, fingerprinted at each capture), masks (selectors blanked before the shot), color_scheme, user (a name, never credentials) and real_data (true: captured only when named).",
+      "screens": "The screens to capture, declared not guessed: each a name and url, and optionally steps (click, type, wait_for, wait_ms, goto) that put it in the state to capture, viewports, data (files or folders it draws from, fingerprinted at each capture), masks (selectors blanked before the shot), color_scheme, user (a name, never credentials), real_data (true: captured only when named) and code (globs of the files that draw it).",
+      "code": "Globs (relative to the project) of files whose code draws every declared screen, besides each screen's own `code` and the files its captures' source locations name. A change to one in a session needs a capture of the screen after it before the agent says the visual work is done (docs/design/visual-atlas.md §7).",
       "viewports": "The window sizes a screen is captured at when it names none: width, height and optionally scale (device pixels per CSS pixel).",
       "masks": "Selectors blanked on every screen before the shot (password fields, tokens, emails, names), so their content never reaches the store; text read from the structure goes through the same secret redaction as Sieve's other records.",
       "browser": "The Chrome, Edge or Chromium to use; empty finds one in the usual places.",

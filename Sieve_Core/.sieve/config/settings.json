@@ -24,6 +24,7 @@
   },
   "visual": {
     "viewports": [{ "width": 1440, "height": 900 }],
+    "code": ["packages/app/src/ui/**"],
     "screens": [
       { "name": "buckets", "url": "http://127.0.0.1:7341/#buckets", "steps": [{ "wait_ms": 1000 }], "data": [".sieve/state/buckets"] },
       { "name": "rules", "url": "http://127.0.0.1:7341/#rules", "steps": [{ "wait_ms": 1000 }], "data": ["packages/core/config/rules.json", "CLAUDE.md"] },

@@ -41,12 +41,14 @@ export function idsFor(root: string, screen: string, viewport: string, all: Capt
   return { ids: assignIds(root, screen, viewport, listed), skipped };
 }
 
-const describe = (r: Region) => {
+/** A region in a few words: its tag, its role when it differs, its name or text. */
+export const describe = (r: Region) => {
   const bits = [r.tag, r.role && r.role !== r.tag ? r.role : "", r.name ? `"${r.name.slice(0, 50)}"` : r.text ? `"${r.text.slice(0, 50)}"` : ""].filter(Boolean);
   return bits.join(" ");
 };
 
-function sayChange(c: RegionChange): string[] {
+/** A region's structural change in words. */
+export function sayChange(c: RegionChange): string[] {
   const out: string[] = [];
   if (c.moved) out.push(`moved ${c.moved[0]}, ${c.moved[1]} px`);
   if (c.resized) out.push(`resized ${c.resized[0] >= 0 ? "+" : ""}${c.resized[0]} x ${c.resized[1] >= 0 ? "+" : ""}${c.resized[1]} px`);
