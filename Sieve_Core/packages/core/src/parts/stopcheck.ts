@@ -235,7 +235,9 @@ export function onStop(config: Config, project: string, root: string, folder: st
       const added = new Set(turn.flatMap((c) => (c.files ?? []).filter((f) => f.status === "A").map((f) => f.path)));
       const gone = new Set(turn.flatMap((c) => (c.files ?? []).filter((f) => f.status === "D" && added.has(f.path)).map((f) => f.path)));
       const left = turn.filter((c) => (c.files ?? []).some((f) => !gone.has(f.path)));
-      return left.length > 0 && left.every((c) => (c.for?.items ?? []).length > 0);
+      // No change recorded in the turn: nothing in the project changed, whatever a command looked like (a command run on
+      // another machine over ssh, say; c-9069b1ae). The record, not a guess from the command's text, is what counts.
+      return left.every((c) => (c.for?.items ?? []).length > 0);
     };
     if (items > 1 && changed && !pattern(config, "readback.names_item").test(reply) && !recordSaysWhich()) {
       said.push(`Sieve: the agent changed files under ${items} approved items without saying which item each change was for. Say it in your next reply.`);
