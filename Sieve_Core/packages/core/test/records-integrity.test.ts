@@ -693,6 +693,94 @@ describe("a merge of commits made elsewhere is no one's work, and old records ar
     expect(problems).not.toMatch(/notes\.txt/);
   });
 
+  // Found live 2026-11-26 (#541, bac10169 and 33d22992): main merged in without committing, a file main brought in
+  // edited by recorded calls, the merge committed with main's version of it (only the conflicts staged), then the
+  // edits committed. The merge's record took the edits (it changed that file against its first parent), and the commit
+  // that carries them was reported as holding "work no recorded change holds".
+  it("a merge doesn't keep edits to a file it brought in but didn't commit; the commit carrying them holds them", async () => {
+    await workThere("2");
+    put(fx.project, "src/a.ts", "export function a(n: number): number {\n  return n + 5;\n}\n");
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "add", "-A");
+    gitIn(fx.project, "commit", "-qm", "main adds five and notes");
+    await call(fx, "Bash", "m0", { command: `cd ${w()} && git merge -q --no-commit main` }, () => {
+      try {
+        gitIn(tree, "merge", "-q", "--no-commit", "main");
+      } catch {
+        // the conflict in src/a.ts
+      }
+    });
+    await call(fx, "Edit", "r1", { file_path: join(other, "src", "a.ts"), old_string: "<<<", new_string: "7" }, () => put(other, "src/a.ts", "export function a(n: number): number {\n  return n + 7;\n}\n"));
+    await call(fx, "Edit", "n1", { file_path: join(other, "notes.txt"), old_string: "notes from main", new_string: "notes from main, and ours" }, () => put(other, "notes.txt", "notes from main, and ours\n"));
+    // In one call, as live: the merge committed with the conflict staged and main's notes, then the notes edit.
+    let merge = "";
+    await call(fx, "Bash", "c5", { command: `cd ${w()} && git add src/a.ts && git commit -q -m "merge main (${reason})" && git add notes.txt && git commit -q -m "our notes (${reason})"` }, () => {
+      gitIn(other, "add", "src/a.ts");
+      gitIn(tree, "commit", "-q", "-m", `merge main (${reason})`);
+      merge = headOf(tree);
+      gitIn(other, "add", "notes.txt");
+      gitIn(other, "commit", "-q", "-m", `our notes (${reason})`);
+    });
+    const ours = headOf(tree);
+    expect(carried(merge)).not.toContain("n1");
+    const report = check([merge, ours]);
+    expect(report.problems.join("\n")).not.toMatch(/carries work no recorded change holds/);
+    expect(report).toMatchObject({ clean: true });
+    // The same when only the later commit is checked.
+    expect(check([ours]).problems.join("\n")).not.toMatch(/carries work no recorded change holds/);
+
+    // Old records (as #541's were written): the merge's record took the notes edit, the later commit's record didn't.
+    const file = join(fx.root, "links.jsonl");
+    const ids = (sha: string) => carried(sha);
+    const notes = changeOf(fx, "n1")!.id;
+    expect(ids(ours)).toContain(notes);
+    const old = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => {
+        const link = JSON.parse(l) as { commit: string; changes: string[]; files: string[] };
+        if (link.commit === merge) return JSON.stringify({ ...link, changes: [...link.changes, notes], files: [...new Set([...link.files, "notes.txt"])] });
+        if (link.commit === ours) return JSON.stringify({ ...link, changes: link.changes.filter((c) => c !== notes) });
+        return l;
+      });
+    writeFileSync(file, `${old.join("\n")}\n`);
+    expect(carried(merge)).toContain(notes);
+    expect(carried(ours)).not.toContain(notes);
+    expect(check([merge, ours])).toMatchObject({ clean: true });
+    expect(check([ours]).problems.join("\n")).not.toMatch(/carries work no recorded change holds/);
+  });
+
+  // The read-time reading of old records holds only where the later commit's diff carries the change's work.
+  it("old records: a change a merge's record took for a file it brought in doesn't cover a later commit with other work there", async () => {
+    await workThere("2");
+    put(fx.project, "notes.txt", "notes from main\n");
+    gitIn(fx.project, "add", "-A");
+    gitIn(fx.project, "commit", "-qm", "main adds notes");
+    gitIn(tree, "merge", "-q", "--no-commit", "main");
+    await call(fx, "Edit", "n2", { file_path: join(other, "notes.txt"), old_string: "notes from main", new_string: "notes from main, and ours" }, () => put(other, "notes.txt", "notes from main, and ours\n"));
+    // The merge committed with main's notes, outside any call; its old-style record is written below.
+    gitIn(other, "checkout", "--", "notes.txt");
+    gitIn(tree, "commit", "-q", "-m", `merge main (${reason})`);
+    const merge = headOf(tree);
+    // Different work in notes.txt, made outside any call, committed by a recorded call.
+    put(other, "notes.txt", "something else entirely\n");
+    await call(fx, "Bash", "c7", { command: `cd ${w()} && git commit -qam "other notes (${reason})"` }, () => gitIn(other, "commit", "-qam", `other notes (${reason})`));
+    const later = headOf(tree);
+    const notes = changeOf(fx, "n2")!.id;
+    const file = join(fx.root, "links.jsonl");
+    const lines = readFileSync(file, "utf8").split("\n").filter((l) => l.trim());
+    const old = lines.map((l) => {
+      const link = JSON.parse(l) as { commit: string; changes: string[] };
+      return link.commit === later ? JSON.stringify({ ...link, changes: link.changes.filter((c) => c !== notes) }) : l;
+    });
+    const at = (JSON.parse(lines.at(-1)!) as { at: string; session: string });
+    old.push(JSON.stringify({ at: at.at, session: at.session, commit: merge, subject: `merge main (${reason})`, files: ["notes.txt"], items: [], changes: [notes] }));
+    writeFileSync(file, `${old.join("\n")}\n`);
+    expect(carried(merge)).toContain(notes);
+    expect(carried(later)).not.toContain(notes);
+    expect(check([later]).problems.join("\n")).toMatch(/carries work no recorded change holds[\s\S]*notes\.txt/);
+  });
+
   it("old records: a merge recorded with no files (git showed it none) gets the change that resolved it", async () => {
     // As live (2026-11-24, e508b678): the conflict resolved with file edits, then `git commit`; the old record listed
     // no files and carried nothing, so the edits looked committed outside a recorded commit.
