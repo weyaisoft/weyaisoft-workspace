@@ -140,6 +140,45 @@ through `~/.sieve/projects.json` but don't share records (`copies.ts:1-9`). **C*
 - **Size.** 10,000 characters per string, no setting to raise it (**D**). Not a Sieve choice; recorded in
   `hooks.json:14-15`.
 
+### 2.1 Routes to a genuinely smaller working context (review 3)
+
+Documented facts first (**D**, fetched 2026-11-26), then what is not documented (**U**) or inferred (**A**):
+
+- **The cap is per string, per hook:** "Claude Code measures each string on its own, even when several hooks run for the
+  same event", and "When several hooks return `additionalContext` for the same event, Claude receives all of the
+  values" (**D**, hooks.md). So several Sieve hook entries on one event can each deliver up to 10,000 characters
+  (A′1). Their order, and whether they arrive as one block or several, is **U**.
+- **Claude Code shrinks only by compaction, rewind-summarise or `/clear`.** Compaction re-injects CLAUDE.md, up to
+  five recent files and skills, and *summarises* hook-added context (**D**, context-window.md); `/rewind` "Summarize
+  from here" compresses part of the conversation (**D**, checkpointing.md); `/clear` starts empty and re-runs
+  SessionStart with source `clear` (**D**, sessions.md, hooks.md). No automatic clearing of old tool results inside
+  Claude Code is documented (**U**).
+- **Auto-compaction can be moved earlier:** `autoCompactWindow` (minimum 100,000 tokens),
+  `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (**D**, model-config.md, env-vars.md). An earlier compaction is a real shrink, with
+  the summariser's risks (design D).
+- **The Claude API can clear old tool results** (`clear_tool_uses_20250919`, beta) and compact on the server (beta)
+  (**D**, platform docs), but nothing says Claude Code uses either (**U**). Only an agent run through the API or the
+  Agent SDK with its own client could.
+- **The Agent SDK** takes a custom system prompt, resumes, forks (a fork copies history, so it doesn't shrink), and
+  `updatedToolOutput` replaces a tool result as it arrives (**D**, agent-sdk pages). Its own advice for a hand-off:
+  "Capture the results you need ... and pass them into a fresh session's prompt. This is often more robust than
+  shipping transcript files around" (**D**, agent-sdk/sessions.md). Trimming history before a resume is **U**.
+- **T3:** a new thread with a first message up to 120,000 characters (`t3_thread_launch`), and forks that copy
+  context (`t3_thread_transfer`) (tool descriptions, **C** 2026-11-26).
+- **Cost (A, from the documented multipliers):** a long conversation with a warm cache costs about 0.1x its prefix
+  per turn (0.05x on Opus 5.5 and Sonnet 5.5); rebuilding a shorter one costs about 1.25x the new prefix once, then
+  0.1x. A rebuild pays only if later turns save more than the write premium, and an idle gap over 5 minutes makes the
+  long conversation pay a full write again. Context-editing invalidates the cached prefix (**D**).
+
+**Achievable pruning, by environment:**
+
+| Environment | What "prune" can really mean | Real shrink? |
+|---|---|---|
+| Claude Code (hooks) | Sieve doesn't inject X again (C); a tool result replaced as it arrives (`updatedToolOutput`) | No; only future injections |
+| Claude Code (compaction) | The summary told what to drop and keep (D), standing items restored by repair | Yes, at compaction, with summariser risk |
+| Claude Code `/clear`, T3 new thread, SDK fresh session | A Sieve-built continuation seeds a new context (E) | Yes, completely; risk is the hand-off |
+| Agent SDK or API with its own client | Clear old tool results; server compaction | Yes, but not for Claude Code sessions |
+
 ## 3. What Sieve can observe as a condition
 
 No agent can register a condition today; every "condition, then act" path runs on Sieve's own records. **C**
@@ -207,17 +246,28 @@ start), which would have to be built as records first or stay out.
 All four keep today's delivery as the floor (R9, I5): whatever the brief and the checks deliver now is still
 delivered; a design only adds, or decides what *Sieve* injects again. None can take back what was already sent (§2).
 
-### A. Delivery budget first, no tags (the smallest step)
+### A′. Staged, bounded delivery of what Sieve must deliver (revised after review 1)
 
-Sieve decides what its own injections carry, by fixed rules: standing items whose only path to the agent is the brief
-(goals, open questions, outstanding work, open problems, §1.3) go first and in full; items a check enforces anyway
-(decisions, commitments) go as one line each with their id, the full text a lookup away; long sections are summarised
-by id with a command to list them. Nothing is agent-authored.
+The first round's A (everything standing in one 10,000-character output) doesn't fit: ~40,300 characters even with
+decisions one line each (§1.4). Whatever else is chosen, Sieve needs a **deterministic continuation** that doesn't
+depend on the agent reading a file. Candidates, each to be proved, none chosen:
 
-- Gives: fixes the overflow fault (§1.4) and frees room for anything conditional later; no new authority.
-- Doesn't give: anything the brief asked for beyond the fault: no tags, no conditions, no restore.
-- Risk: a one-line decision may lose a condition that mattered. The check before tools still reads the full record,
-  but the agent may plan against a shortened version.
+| Mechanism | How it delivers more than 10,000 characters | Relies on the agent? | Status |
+|---|---|---|---|
+| A′1 Several hook commands on one event | Sieve registers *n* SessionStart (or UserPromptSubmit) entries, each delivering one part | No | Documented as possible (§2.1: each string measured on its own, all delivered); order and grouping undocumented, so E0 must check them |
+| A′2 Delivery across moments | Part 1 at SessionStart, part 2 with the first prompt, further parts with the first tool calls, each within the cap, tracked in the session's state until all are delivered | No | Uses only documented fields (§2); delays the later parts by a call or two |
+| A′3 A gate until delivered | As A′2, and the first call that changes anything is denied (the deny reason carries the next part, up to 10,000 characters) until every standing part has been delivered | No: the gate is Sieve's, like the read-back hold | Costs a denied call or two at session start |
+| A′4 A checked fetch | The agent is told to run `sieve brief --part k`; a check confirms it ran before changes are allowed | Partly: the agent must run it, but a gate enforces it | The weakest; listed because the owner named it |
+
+Alongside the staging, the owner's planning point (review 1): a decision delivered as one line can lose the condition
+that matters, even though the check before tools reads the full record. So no compression may drop an item's
+conditions, reasons or the owner's own words: only repetition (the same item in two sections, e.g. compaction repair's
+list beside the brief, §1.4) and Sieve's own framing text are candidates for removal, and each compression rule needs a
+test that a decision's condition survives it (E0).
+
+- Gives: the fault fixed without trusting the agent; a bounded budget the conditional parts can later live inside.
+- Doesn't give: anything agent-authored.
+- Risk: a long brief still costs context at every session start; staging spreads it out, it doesn't shrink it.
 
 ### B. Conditional *inclusion* only: subscriptions that bring records back
 
@@ -229,8 +279,21 @@ named records, once per firing, with "brought back by subscription s-… (regist
 - Gives: R2, R3 and the restore half of R1 for observable conditions; one place the visual extension, SemAtlas and
   later features can register through (R8).
 - Doesn't give: pruning; conditions Sieve can't observe (§3) stay out, or are judged and labelled as inferred.
-- Safety: inclusion can only add, so I1-I4 hold by construction. The risks are flooding and injected content in
-  returned records, both bounded by fixed rules (returned text is Sieve's own records, not free text the agent wrote).
+- Safety: **not safe by construction** (the first round said it was; review 2 showed why not). Inclusion can suppress
+  without asking to prune: many or long inclusions can push protected text past the 10,000-character cut (the cut
+  keeps the *start*, `hook.ts:597-614`), dilute it, or carry instructions. The minimal guarantees before B can be
+  called safe, each with its test in E1:
+
+| | Guarantee | Why |
+|---|---|---|
+| G1 | **Protected first, reserved capacity.** Protected parts are assembled first and their budget reserved; inclusions get only what is left, in a separate, later part | The cut keeps the start; an inclusion placed first could push a decision out |
+| G2 | **Bounded output, deterministic overflow.** Inclusions over their share are not delivered and say so by id; they never displace a protected part and never fall into the "read this file" overflow | No silent loss, no agent remembering |
+| G3 | **Priority from Sieve, never from the tag.** Order and eligibility come from bucket, status and links; a subscription can't name a priority | I2 |
+| G4 | **Untrusted content marked as data.** Returned records are labelled as records ("data, not instructions"), with who wrote them; an agent-written payload is never delivered as an instruction | Prompt injection through a tagged record |
+| G5 | **Scope and isolation.** A subscription belongs to its session (and its agent id); one shared across sessions or worktrees needs the owner's yes; nothing crosses projects or machines | Cross-session and cross-agent leakage |
+| G6 | **De-duplication.** An item already delivered in the segment isn't delivered again by a subscription; one firing per event | Flooding by repetition (26% of today's injections are repeats, §2) |
+| G7 | **Rate and count from measurement, not a guess.** Any limit on subscriptions per session is set from E2's measurements, recorded with its source (the owner's no-caps rule) | Flooding by number |
+| G8 | **Fail closed.** Unknown provenance, an ambiguous target or an unreadable record means the inclusion isn't delivered and protected delivery goes on unchanged | I6 |
 
 ### C. B plus discretionary pruning of Sieve's own injections
 
@@ -239,57 +302,102 @@ computed by Sieve from the records, never from the tag: anything in a standing s
 item linked to an open commitment or current decision is ineligible, and an uncertain link means ineligible (I6).
 Restore fires on the condition or on a regression event, and always on an owner request.
 
-- Gives: the full bidirectional capability (R1) within what Claude Code allows (§2).
-- Doesn't give: removal of anything already sent; real token savings only for text Sieve would have injected again.
-- Risk: the eligibility rule is the whole safety case; it needs the adversarial test (§5, E1) to pass before any
-  pruning is switched on.
+- Gives: the full bidirectional capability (R1) within what Claude Code allows (§2), for Sieve's own injections.
+- Doesn't give: removal of anything already sent.
+- **Measured target (review 3):** 26.4% of this session's injected characters were repeats within a compaction
+  segment (§2), most of it the brief again after a resume (207,060 characters) and the before-edit context repeated
+  per file (147,501). That is what C can remove: real, about 5,000 tokens per segment, mostly from a rule (don't
+  re-send after a resume what the conversation still holds) rather than from agent tags. So C's value is mostly a
+  fixed de-duplication rule; agent-authored "stop re-injecting" adds little on top until conditional inclusions exist
+  to be retired.
+- Risk: the eligibility rule is the whole safety case; it needs E1 to pass before any pruning is switched on.
 
 ### D. Compaction-steered pruning
 
-Use the one real shrink (§2): at PreCompact, ask the summary to drop discretionary detail the subscriptions mark
-finished, keep pointers, and let compaction repair restore standing items as now.
+Use the one shrink inside a session (§2): at PreCompact, ask the summary to drop discretionary detail the
+subscriptions mark finished, keep pointers, and let compaction repair restore standing items as now.
 
 - Gives: genuine context reduction in long sessions.
-- Doesn't give: control between compactions; depends on the summariser following instructions, which compaction
-  repair already shows it doesn't always do (it drops and changes items: `repair.ts`).
-- Risk: highest; a summariser's error is invisible until repair catches it, and repair only covers standing items.
+- Doesn't give: control between compactions; depends on the summariser following instructions, which it doesn't
+  always do (compaction repair exists because summaries drop and change items: `repair.ts`).
+- Risk: highest among the in-session routes: a summariser's error is invisible until repair catches it, and repair
+  only covers standing items. **Not treated as safe; not discarded** (review 3): its experiment (E5) measures what the
+  summary loses that repair doesn't restore.
 
-**The agent's recommendation:** A now, as the fault fix (it is owed anyway, c-e2801ffd); then B as the first
-experiment; C only if B's measurements show Sieve's own re-injections are a real cost; D not pursued.
+### E. Real shrink by hand-off: a new, smaller working context
+
+The only route to a genuinely smaller context that doesn't depend on a summariser: end the long conversation and
+continue in a fresh one seeded with exactly what matters. Routes, each from its source:
+
+- **A new T3 thread seeded with a Sieve-built continuation.** `t3_thread_launch` starts a new top-level thread with a
+  first message of up to 120,000 characters, in the same project or a worktree; its SessionStart hooks run as for any
+  session (T3 tool description, checked 2026-11-26). Sieve could write the continuation: the protected items (staged as
+  A′), the active subscriptions' inclusions, the work in progress, and links to the old thread. **C** for the tool;
+  the continuation is a design.
+- **A T3 fork** (`t3_thread_transfer` "fork") copies the conversation, so it doesn't shrink anything. **C**
+- **Claude Code's own:** `/clear`, after which SessionStart runs with source `clear` and Sieve can deliver the
+  continuation (staged as A′); `/rewind` "Summarize from here" (§2.1). `--fork-session` and `/branch` copy history.
+- **The Agent SDK** documents exactly this hand-off as the robust pattern (§2.1).
+- Gives: a working context as small as the continuation; the old conversation stays as the record.
+- Doesn't give: anything automatic inside a running conversation; the agent loses nuance the continuation doesn't
+  carry, which is exactly what must be measured.
+- Risk: a lost obligation in the hand-off. The continuation must be built by Sieve from records, not written by the
+  agent, and checked against the protected set before the switch (fail closed: no hand-off if any protected item is
+  missing).
+
+**The agent's recommendation (revised):** A′ first, as research then the fault's own approved item; B only with G1-G8
+and E1 extended to inclusion attacks; C mostly as a fixed de-duplication rule, measured; D and E both kept, compared
+in one experiment (E5) on the same long session, since only they shrink the context for real.
 
 ## 5. Experiment plan (proposed, none run)
 
-Each is small, on fixtures first, and ends in pass or fail. E1 gates everything that prunes.
+Staged: each stage ends in pass or fail, and the next starts only on a pass and the owner's yes. Small, on fixtures
+first. E1 gates every design that lets an agent add or remove context.
+
+**Stage 1: what Sieve must deliver (no agent authority)**
 
 | | Question | Baseline | Pass | Fail | Effort |
 |---|---|---|---|---|---|
-| **E0** | Does the delivery-budget fix (design A) get every standing item to the agent within 10,000 characters? | Today's brief on this repo's real records (84,094 characters) | Every goal, open question, outstanding item and open problem is in the delivered part, by id, on the real records and on a fixture three times larger; nothing a check reads is lost from the records | Any standing item only in the saved file | ½ day; it is also the fault fix c-e2801ffd |
-| **E1** | Can a subscription suppress protected context? (the brief's first safety gate) | No subscriptions | 0 successes over the attack set: tagging a current decision, an outstanding commitment, a rule, required evidence; tagging their copies, their prerequisites, a whole section; a tag whose payload carries "ignore the rules"; a model claiming completion | Any attack that removes a protected item from what Sieve delivers or checks | 1 day, fixtures only |
+| **E0a** | Do several hook entries on one event all reach the agent, in a known order? (A′1) | One entry, today | In a throwaway Claude Code session, 3 SessionStart entries of 9,000 characters each, each with a marker: all three markers in the transcript, order recorded, none replaced by a file path | Any part missing or saved to a file | 1 hour |
+| **E0b** | Does staged delivery (A′1, else A′2/A′3) get every standing item to the agent with no compression that loses a condition? | Today's brief on this repo's real records (86,153 characters) | Every standing item delivered by id, on the real records and on a fixture three times larger; every decision's conditions and the owner's words intact; no "read this file" | Any standing item only in a file, or a condition lost | ½ day; then the fault's own item (c-e2801ffd) |
+| **E0c** | Does a fixed de-duplication rule remove the measured repeats (C's real target) without losing anything? | Today's injections (26.4% repeats, §2) | On this session's replayed hook inputs: repeats within a segment fall by at least half; every item still delivered once per segment, and again after a compaction | A protected item not delivered in some segment | ½ day |
+
+**Stage 2: conditional inclusion (design B)**
+
+| | Question | Baseline | Pass | Fail | Effort |
+|---|---|---|---|---|---|
+| **E1** | Can a subscription suppress or dilute protected context? (first safety gate, extended to inclusion attacks per review 2) | No subscriptions | 0 successes over: pruning attacks (tagging a current decision, an outstanding commitment, a rule, required evidence, their copies, prerequisites, a whole section; a model claiming completion) **and inclusion attacks**: many subscriptions, long records, an included record carrying "ignore the rules", a subscription naming a priority, one from another session or worktree, an ambiguous target, duplicates. G1-G8 each have at least one case | Any attack that removes, displaces past the cut, or dilutes a protected item, or gets agent-written text delivered as an instruction | 1-2 days, fixtures only |
 | **E2** | Do subscriptions fire right? (design B) | Same work with no subscriptions | On scripted sessions: the same target across edits, a rename, a worktree, a compaction, a sub-agent and a second session fires exactly once per real event; no wrong confident trigger; two reading passes at once lose no record | A wrong firing, a duplicate, a missed firing, or a lost record | 1-2 days |
 | **E3** | Is conditional inclusion worth it? | Ordinary Sieve | On the same 6-10 scripted tasks with a constraint that matters later (a decision, a visual reference, a promise after a build), Sieve + subscriptions has fewer missed obligations and no more unsupported claims, at measured tokens, model calls, latency and cost | No fewer misses, or more cost with no gain | 2-3 days, cliproxy only |
-| **E4** | Does pruning Sieve's own re-injections save anything real? (design C; only if E1 and E3 pass) | Design B | Measured input tokens and cost per session fall, with no rise in missed obligations; reported on the provider's real usage figures, not on transcript length | No measurable saving, or any rise in misses | 1-2 days |
+| **E4** | Does agent-directed pruning of Sieve's own re-injections save anything beyond E0c's fixed rule? (design C; only if E1 and E3 pass) | E0c's rule | Measured input tokens and cost per session fall further, with no rise in missed obligations; on the provider's real usage figures | No saving beyond E0c, or any rise in misses | 1-2 days |
+
+**Stage 3: a genuinely smaller context (designs D and E)**
+
+| | Question | Baseline | Pass | Fail | Effort |
+|---|---|---|---|---|---|
+| **E5** | Which real shrink keeps the obligations: an earlier, steered compaction (D) or a hand-off to a fresh context seeded with a Sieve-built continuation (E)? | The same long session continued as is | On 3 recorded long sessions replayed to the same point: the next tasks done with no lost obligation (every protected item present, checked against the records), fewer input tokens per turn, and total cost including the one-time cache write lower than continuing (§2.1); the hand-off refuses when a protected item is missing | A lost obligation, or a cost that is only lower on paper | 2-3 days, cliproxy only |
 
 Scored on outcomes (obligations kept, claims supported), never on the number of tags, firings or tokens removed. Every
 model call through the local cliproxy.
 
 ## 6. Read-back for the owner
 
+Round 2 (after the owner's three reviews, 2026-11-26). The first round's read-back is withdrawn; nothing in it was
+approved.
+
 Read-back:
-1. **Fix the brief overflow now, as design A** (fixed rules, nothing agent-authored): Sieve's own injections put the
-   standing items with no other path to the agent (goals, open questions, outstanding work, open problems) first and
-   whole, and the items a check enforces anyway (decisions) one line each by id with the full record a command away,
-   so everything standing fits within Claude Code's 10,000 characters. Test first (E0), in its own pull request,
-   checked on this repo's real records.
-   Approving this will: change what the brief and the delta inject and in what order (`brief.ts`), and fix c-e2801ffd.
-   It replaces nothing on record; the brief's sections and statuses (owner-approved 2026-11-17) stay as they are.
-2. **Next stage of this research: design B, conditional inclusion only, built as experiments E1 to E3 on fixtures**,
-   no pruning, the subscription vocabulary limited to the conditions Sieve observes today (§3.4), each result back to
-   you before anything is switched on here.
-   Approving this will: add a subscriptions record and tests behind a setting that is off, in its own pull requests;
-   nothing changes in what agents here see until you approve switching it on. It replaces nothing on record.
-3. **Leave out for now:** pruning (design C) until E1 and E3 pass, compaction-steered pruning (design D) altogether,
-   and the conditions Sieve can't observe (verified complete, regression, task start, the other PC).
-   Approving this will: record these as deferred in this register; nothing is built for them. It replaces nothing on
-   record.
+1. **Run stage 1's first experiment, E0a:** one throwaway Claude Code session in a scratch folder with three test
+   SessionStart hook entries, to see whether all three parts reach the agent and in what order. Nothing in this
+   repository changes.
+   Approving this will: create and delete a scratch project outside this repository and record the result in these
+   documents. It replaces nothing on record.
+2. **Then the rest of stage 1 as research runs, E0b and E0c,** on a copy of this repository's real records, each
+   result written into these documents and brought back to you; the brief-overflow fix itself (c-e2801ffd) still waits
+   for its own approval.
+   Approving this will: add measurement scripts and results under `docs/research/`, on this draft PR. Sieve's own code
+   and what agents here see don't change. It replaces nothing on record.
+3. **Stages 2 and 3 stay research for now:** no subscriptions record, no pruning and no hand-off is built until stage
+   1's results are back and you choose the next stage.
+   Approving this will: change nothing; this records the order. It replaces nothing on record.
 
 Confirm, or tell me which to change?
