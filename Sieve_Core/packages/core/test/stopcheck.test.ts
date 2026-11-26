@@ -171,6 +171,16 @@ describe("changes under several approved items", () => {
       expect(String((await stop()).systemMessage ?? "")).not.toContain("without saying which item");
     });
 
+    // Found live (2026-11-26, c-9069b1ae): a turn whose only commands ran on another machine over ssh drew the note; the
+    // change record, which saw no change in the project, is what counts, not a guess from the command's text.
+    it("says nothing when the change record shows no change in the turn, whatever the commands looked like", async () => {
+      confirmed();
+      agentSaid("Run 72 of 80 is done.");
+      change("t0", { at: "2026-11-21T09:00:00Z" });
+      action({ at: "2026-11-21T10:05:00Z", tool: "Bash", ok: true, input: 'ssh linux-host "cd /tmp/x && python3 judge.py out claims.jsonl > judge.log"' });
+      expect(String((await stop()).systemMessage ?? "")).not.toContain("without saying which item");
+    });
+
     it("still asks when one change is tied to nothing", async () => {
       confirmed();
       agentSaid("Done: the cache module is in place and the setting is added.");
