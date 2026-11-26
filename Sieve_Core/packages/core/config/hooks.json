@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "what": "The four hook moments, which parts run at which Claude Code event, and the hook command. `sieve install` writes Claude Code's hooks from this file. command: null runs the installed core's dist/hook.js; a layer may set its own. events gives an event its own settings: async runs it in the background (its output arrives on the next turn), timeout_seconds its own time limit.",
+  "what": "Recovery baseline: only persistent memory, tool-result capture and compaction recovery. No approvals or tool/stop gates. Targeted SemAtlas, change and visual modules are ported separately.",
   "command": null,
   "timeout_seconds": 10,
   "events": {
@@ -44,13 +44,10 @@
       "repair"
     ],
     "UserPromptSubmit": [
-      "rules",
-      "brief",
-      "readback"
+      "brief"
     ],
-    "PreToolUse": [
-      "readback"
-    ],
+    "PreToolUse": [],
+    "PermissionRequest": [],
     "PostToolUse": [
       "record"
     ],
@@ -60,11 +57,13 @@
     "Stop": [
       "reading"
     ],
+    "SubagentStop": [],
     "PreCompact": [
       "repair"
     ],
     "PostCompact": [
       "repair"
-    ]
+    ],
+    "SessionEnd": []
   }
 }
