@@ -64,6 +64,28 @@ current-state line. **C** (by their absence from the checks above)
 - This is the strongest evidence for the brief's idea: Sieve already needs to choose what goes into a limited window,
   and today it chooses by position.
 
+**Measured on the real records (2026-11-26, owner's review 1; the latest saved session-start brief, 86,153
+characters, counted by `measure-context.mjs` in the session's scratch):** **C**
+
+| Section | Items | Characters | Longest item | One line each (~96 chars) |
+|---|---|---|---|---|
+| Where things stand | 1 | 394 | | |
+| Goals | 20 | 3,405 | 414 | 1,920 |
+| Open questions | 12 | 2,894 | 457 | 1,152 |
+| Current decisions | 131 | 30,522 | 460 | 12,576 |
+| Outstanding work | 3 | 1,234 | 514 | 288 |
+| Deferred work | 1 | 496 | 393 | 96 |
+| Problems (open) | 61 | 18,586 | 4,070 | 5,856 |
+| Compaction repair ("dropped these; they still stand") | 127 | 27,362 | 4,070 | 12,192 |
+
+- The read-back rule text before the brief is 1,191 characters.
+- The standing sections with no other path to the agent (state, goals, questions, outstanding work, problems) are
+  **26,513 characters in full**, and decisions one line each add 12,576: about **40,300 with the preamble, four times
+  the 10,000 limit**. The first round's design A ("everything standing fits in 10,000") was wrong; the owner's review
+  was right.
+- The brief has grown from 17,388 to 86,193 characters over 3.7 days of this session (45 saved briefs), so any fixed
+  compression rule falls behind; a bounded, staged delivery is needed whatever the compression (§4 A′).
+
 ### 1.5 "Bring X back when Y" already exists, with fixed triggers
 
 Before a tool call (decisions, commitments as stop reasons), before an edit (SemAtlas links, meaning guesses, visual
@@ -96,6 +118,22 @@ through `~/.sieve/projects.json` but don't share records (`copies.ts:1-9`). **C*
   (**D**). Whether hook text stays out of the cached prefix is **A** from the prefix rule. So per-turn injections are
   paid at full input price each time, while a long session's history is cheap to keep: a "saving" from pruning exists
   only for what Sieve would otherwise inject again.
+- **How much Sieve injects again, measured (owner's review 3)** over this whole session's transcript (3.7 days, 18
+  compactions): 803 hook injections, 1,519,642 characters; **401,284 characters (26.4%) were lines already injected
+  earlier in the same compaction segment**, i.e. still in the conversation when sent again. **C** By event:
+
+  | Event | Injections | Characters | Already injected in the same segment |
+  |---|---|---|---|
+  | SessionStart | 43 | 430,000 (each at the 10,000 cap) | 207,060 |
+  | UserPromptSubmit | 197 | 322,643 | 35,118 |
+  | PreToolUse | 526 | 720,555 | 147,501 |
+  | Stop (blocks) | 37 | 46,444 | 11,605 |
+
+  The largest share is SessionStart after a resume (a T3 restart re-runs it while the conversation still holds the
+  last brief), then PreToolUse (the same approved-work lines for each file an edit touches, and compaction repair's
+  list repeated). At about 4 characters a token (**A**), that is ~100,000 tokens over the session, ~5,000 per
+  compaction segment: real but modest, and each repeat is paid once at full input price, then read from the cache.
+  So "stop re-injecting" (design C) has a measurable target, mostly on resume, not a large one.
 - **Sub-agents.** Tool hooks fire inside sub-agents with `agent_id` (**D**); a non-fork sub-agent doesn't get the
   parent's conversation (**D**); `SubagentStart` can inject at its start (**D**). Whether the parent's hook context
   reaches it is **U**.

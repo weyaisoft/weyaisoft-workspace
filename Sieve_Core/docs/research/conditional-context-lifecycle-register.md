@@ -43,16 +43,15 @@ section). Wording below is the agent's; where the owner's own words matter, they
 
 ## 4. Open decisions (for the owner, after the findings)
 
-The findings' read-back (§6) puts these to the owner, with the agent's recommendation:
+The findings' read-back (§6) puts these to the owner, revised after the first round:
 
-- D1 How to fix the brief overflow (findings §1.4): fixed delivery rules (design A, recommended) or wait for the
-  conditional design.
-- D2 Which actions the first version has: inclusion only (design B, recommended), or pruning as well (C).
-- D3 Which conditions are in: only those Sieve observes today (findings §3.4, recommended), or new records for
-  "verified complete", regressions and task starts first.
-- D4 Who may register a subscription: any agent for inclusion (recommended, since inclusion can only add); pruning, if
-  ever built, never on protected items, with eligibility computed by Sieve.
-- D5 Where experiments run: fixtures first (recommended), this repository's real records only after E1 passes.
+- D1 How Sieve delivers what doesn't fit in one hook output (findings §4 A′): which staged mechanism.
+- D2 The minimal guarantees an inclusion must meet before it is called safe (findings §4 B, G1-G8).
+- D3 What pruning means per environment, and which real-shrink route is worth a first experiment (findings §2.1, §4
+  C-E).
+- D4 Which conditions are in first: those Sieve observes today, or new records for "verified complete", regressions
+  and task starts.
+- D5 Where experiments run: fixtures first, this repository's real records only after the bypass gate passes.
 
 ## 5. Unknowns and exclusions
 
@@ -63,9 +62,24 @@ The findings' read-back (§6) puts these to the owner, with the agent's recommen
 - Whether two reading passes at once can lose a bucket update (no lock found; E2 tests it).
 - The Agent SDK's controls for starting a session with chosen context (not checked).
 
-**Proposed exclusions** (the owner decides, read-back item 3):
-- Removing anything already sent to the provider: Claude Code offers no way to, so "pruning" can only mean Sieve not
-  injecting it again.
-- Compaction-steered pruning (design D).
-- Conditions Sieve can't observe today: an investigation verified complete, a matching regression, a dependent task
-  starting, events on the other PC.
+**No exclusions** (owner, 2026-11-26, review 3 and read-back r-15ed1f36: "don't prematurely narrow pruning out of
+the goal"). Real pruning of discretionary working context stays in scope. What each environment allows is recorded as
+a limitation with its source, not as an exclusion:
+- Claude Code hooks can't remove anything already sent (documented); other ways to get a genuinely smaller working
+  context are researched in the findings (§2.1).
+- Compaction-steered pruning is not treated as safe, and not discarded either.
+- Conditions Sieve can't observe today (an investigation verified complete, a matching regression, a dependent task
+  starting, events on the other PC) stay in scope as things that would need records first.
+
+## 6. The owner's first-round answers (2026-11-26)
+
+From the owner's three reviews on #564 and the confirmed read-back that followed (r-99944be8 to r-67df33ca; the
+wording below is the agent's):
+- Nothing is approved for building or running yet; the brief-overflow fault (c-e2801ffd) is fixed later under its
+  own approved item.
+- Design A's fit had to be measured first (it didn't fit: findings §1.4), with a deterministic continuation that
+  doesn't rely on the agent reading a file.
+- Inclusion-only is not safe by construction: inclusion-based bypass (crowding out, flooding, hostile content, scope,
+  isolation) must be analysed and tested.
+- Pruning stays in the goal; its achievable meaning per environment, its likely benefit and its risks are researched,
+  with the re-injected volume measured.
