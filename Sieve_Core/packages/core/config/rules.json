@@ -206,7 +206,8 @@
       "needs_user_rule": false,
       "patterns": [
         "promised.next"
-      ]
+      ],
+      "enforces": "rules.enforces_no_stop_on_promise"
     },
     {
       "id": "readback_same_reply",
@@ -2016,6 +2017,22 @@
       "must_not_match": [
         "Tests run fail-fast; test first for every fix.",
         "Run the full suite and report"
+      ]
+    },
+    "rules.enforces_no_stop_on_promise": {
+      "what": "A rule file's line that no_stop_on_promise enforces: fixing faults found without asking, and not ending a turn on a promise or with the agent's own work outstanding (2026-11-26: the fix-faults rule was listed as enforced by nothing it does).",
+      "regex": "\\bno_stop_on_promise\\b|\\bfix\\s+(?:any|every|known)\\s+faults?(?:\\s+found)?\\b|\\bturn\\s+(?:that\\s+)?ends\\s+on\\s+a\\s+promise\\b",
+      "flags": "i",
+      "must_match": [
+        "**Fix any fault found without asking first** (the standing job, above).",
+        "The standing job is to make sure everything Sieve does works, here and on agents, and to fix any fault found without asking first.",
+        "Fix known faults without asking; report after.",
+        "a turn that ends on a promise is sent back"
+      ],
+      "must_not_match": [
+        "A failure isn't finished until its cause is shown.",
+        "Fix the mechanism, not the test.",
+        "Ask the owner before fixing anything."
       ]
     }
   },
