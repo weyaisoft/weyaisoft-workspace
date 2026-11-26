@@ -199,6 +199,23 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     with SendMessage or started by the Workflow tool, and two parallel calls whose hooks run at the same moment. Stopped
     though harmless: a `Start-Process` the command ends with `Stop-Process` rather than waits for, and opening a file or
     URL with `Start-Process`; the owner's read-back lets such a call through.
+  - **visual** (owner, 2026-11-25/26: the design `docs/design/visual-atlas.md` accepted and ordered built; being
+    built in parts). Built so far, capture and store: `sieve visual capture [screen ...]` captures each declared screen
+    (`visual.screens`: name, url, and optionally steps, viewports, data, masks, color_scheme, user, real_data) at each
+    viewport in a hidden headless Chrome or Edge driven over its DevTools protocol with Node's own WebSocket (no new
+    package; `visual.browser` names one, else the usual places are tried). Animations are paused and transitions
+    turned off; the clock and remote responses are recorded as not controlled. Declared masks (`visual.masks` and a
+    screen's own) are blanked in the page before the shot, so their content never reaches the store, and a mask that
+    matched nothing is reported. Regions are the elements with a box the shot shows (their place in the tree, tag,
+    box, role and name from the accessibility tree, test id, id, own text, a few computed styles), with masked text
+    never kept and the rest passed through the same secret redaction as Sieve's other records; boxes the shot doesn't
+    show are counted. Each capture records its comparison context: checkout, commit and a hash of any uncommitted
+    changes, each declared data source's fingerprint or "declared, not observed" (a source under `.sieve/state` is
+    read from the state root, also from a worktree), the steps, the user's name, viewport, colour scheme, browser,
+    platform and fonts. Images are kept by SHA-256 under `visual/images/`, apart from each capture's record
+    (`visual/captures.jsonl`, schema-checked on writing and reading) and regions (`visual/captures/<id>.json`). A
+    screen marked `real_data` is captured only when named; `visual.auto_capture` stays off until the masking test
+    (V10) passes. `sieve visual captures [screen]` lists what is on record.
   - **meaning** (owner approved, 2026-11-23, item 4 of the meaning-search plan; SemAtlas's search by meaning, which
     the core no longer has a switch for): in the background at SessionStart and at Stop, the batch model describes
     each unit SemAtlas's map has an id for (`config/instructions/meaning-describe.md`: what it does, inputs, outputs,

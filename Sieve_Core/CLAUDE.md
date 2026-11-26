@@ -49,7 +49,9 @@ changes.
    `no_false_attribution`; items approved in a read-back are listed as the agent's wording); the extensions `evidence` and `guards` (the hard rules below stopped before the tool: a
    stopped call goes through once only after the owner confirms a read-back naming its `guard-` id or the exact
    command, and again if that call fails), and `meaning`
-   (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer); and
+   `visual` (`docs/design/visual-atlas.md`, being built in parts; so far `sieve visual capture` and `captures`:
+   declared screens of this repo's app captured in a hidden headless browser, regions, masks, comparison context). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.
