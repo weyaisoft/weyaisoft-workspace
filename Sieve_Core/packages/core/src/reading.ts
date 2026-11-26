@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { authorOf, authorPatterns, readEntry, type Author, type Entry } from "./author.js";
 import { loadConfig, pattern, statusOf, type Config } from "./config.js";
+import { parseWhen, type Condition } from "./conditions.js";
 import { askExtensions } from "./extensions.js";
 import { callRole, type CallOptions, type RoleResult } from "./models.js";
 import { readLinks } from "./parts/changes.js";
@@ -97,6 +98,11 @@ export interface BucketItem {
    * another).
    */
   lesson?: boolean;
+  /**
+   * Commitments and decisions only: the condition its words name that Sieve observes (conditions.ts), so Sieve brings
+   * it back when that happens (subscriptions.ts; owner, 2026-11-26, r-f5f9829f).
+   */
+  when?: Condition;
   /**
    * `at` is when the pass filed it; `message` and `said_at` (2026-11-23) are the transcript entry its words came from
    * and when they were said.
@@ -1177,6 +1183,7 @@ export async function readingPass(
       ...(approvedWording ? { wording: "agent" as const } : {}),
       ...delegation(it.bucket!, segment!, it.delegated_by),
       ...(it.bucket === "problems_corrections" && (it as { lesson?: unknown }).lesson === true ? { lesson: true } : {}),
+      ...((it.bucket === "commitments_tasks" || it.bucket === "decisions") && parseWhen((it as { when?: unknown }).when) ? { when: parseWhen((it as { when?: unknown }).when)! } : {}),
       source: { session, role: segment!.role, at: now, ...(segment!.uuid ? { message: segment!.uuid } : {}), ...(saidAt(segment!, it.quote!) ? { said_at: saidAt(segment!, it.quote!) } : {}) },
       history: [{ at: now, status, session, quote: it.quote! }],
       ...tied,

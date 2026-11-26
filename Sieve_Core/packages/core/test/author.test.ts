@@ -258,6 +258,32 @@ describe("the readers file who wrote each item", () => {
     });
   }
 
+  // Owner, 2026-11-26, r-f5f9829f: the condition a record names is kept on it, so Sieve brings it back then, with no
+  // agent choosing. Only commitments and decisions carry one, and only a condition Sieve can observe.
+  it("a commitment or decision keeps the condition the reader found; another bucket, or one Sieve can't observe, doesn't", async () => {
+    raw(owner("Before committing, run the migration check. When you touch src/cache.ts keep the old key format. Use Redis. The service must stay fast."));
+    await hook(
+      "Stop",
+      {},
+      "S",
+      proxy(
+        answer([
+          { bucket: "commitments_tasks", text: "Run the migration check before committing", status: "outstanding", who: "agent", source: "O1", quote: "Before committing, run the migration check", when: { event: "commit" } },
+          { bucket: "decisions", text: "Keep the old key format in src/cache.ts", status: "current", source: "O1", quote: "When you touch src/cache.ts keep the old key format", when: { event: "edit", path: "src/cache.ts" } },
+          { bucket: "problems_corrections", text: "The service was slow", status: "open", source: "O1", quote: "The service must stay fast", when: { event: "commit" } },
+          { bucket: "decisions", text: "Use Redis", status: "current", source: "O1", quote: "Use Redis", when: { event: "edit", path: "/etc/hosts" } },
+        ]),
+      ),
+    );
+    expect(bucket("commitments_tasks")[0]!.when).toEqual({ event: "commit" });
+    const [cache, redis] = bucket("decisions");
+    expect(cache!.when).toEqual({ event: "edit", path: "src/cache.ts" });
+    expect(redis!.when).toBeUndefined();
+    const problem = bucket("problems_corrections")[0];
+    expect(problem).toBeDefined();
+    expect(problem!.when).toBeUndefined();
+  });
+
   it("a problem the reader marks as a lesson keeps the mark; a fault, or an item in another bucket, doesn't take it", async () => {
     raw(owner("Why did that break?"), agent("I missed it because I ran only the test named after the change. The export also drops the last row."));
     await hook(

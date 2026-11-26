@@ -496,20 +496,23 @@ matching words or meaning. The core should record the link when the change is ma
    commit, with what the commit named, from all its records: "names item 2, but this change it carries isn't tied to
    it" when what it named tied other changes (by the judge, or by rule), "named no approved item or open commitment"
    only when it named none, and the note of what it named that didn't count (an item no open read-back approves).
-   **Subscriptions** (research #564, design B; owner, 2026-11-26, r-323eabc1; `src/subscriptions.ts`, part
-   `subscriptions` at PreToolUse and, last, PostToolUse; settings `subscriptions.enabled`, false until stage 2's
-   experiments pass and the owner says yes): `sieve subscribe --when <condition> --bring <ids> --why <text>` checks what
-   is asked; the hook records it from the successful call with Claude Code's session and agent ids, in
-   `<state>/subscriptions.jsonl`, an append-only log of events folded on reading (hooks of parallel calls write at
-   once). Conditions are ones Sieve already observes: an edit tool on a path or glob (in the project or another
-   checkout of it), a commit (`git [options] commit`, not a dry run or a mention), and a test or build run's outcome as
-   the evidence extension recorded it (no recorded run, no firing). A file named exactly follows a rename the change
-   record shows; a glob stays. A firing gives
-   the named records, quoted, with who wrote each, as data, after everything else and only in the room left in that
-   output, none while parts Sieve owes are queued; what doesn't fit is noted when the note fits and kept on the
-   subscription (`missed`). Records already given to the agent since the last compaction aren't repeated (`repeat_once`,
-   `repeats.ts`). No option sets a priority, order or scope or drops anything; each guarantee (G1-G8) has its case in
-   `test/subscriptions-e1.test.ts` (E1).
+   **Subscriptions** (research #564, design B; owner, 2026-11-26, r-f5f9829f, replacing the agent-registered version of
+   r-323eabc1: no agent chooses; `src/subscriptions.ts`, `src/conditions.ts`, part `subscriptions` at PreToolUse and,
+   last, PostToolUse; settings `subscriptions.enabled`, false until stage 2's experiments pass and the owner says yes):
+   the reading pass records a condition (`when`) on a commitment or decision whose words name one, and only a path the
+   words name; Sieve brings that record back when the condition happens, for as long as it stands (outstanding or
+   current, not unsure). There is no command to add, change or remove one; `sieve subscriptions` only lists them.
+   Conditions are ones Sieve already observes: an edit tool on a path or glob (in the project or another checkout of
+   it; an absolute path or one leaving the project is dropped), a commit (`git [options] commit`, not a dry run or a
+   mention), and a test or build run's outcome as the evidence extension recorded it (no recorded run, no firing). A
+   file named exactly follows a rename the change record shows; a glob stays. A firing gives the record, quoted, with
+   who wrote it, as data, after everything else and only in the room left in that output, none while parts Sieve owes
+   are queued; what doesn't fit is noted when the note fits and logged (`missed`) in `<state>/subscriptions.jsonl`, an
+   append-only log of events folded on reading (hooks of parallel calls write at once). A record whose words were
+   already given to the agent since the last compaction (the brief gives every standing record) comes as a one-line
+   pointer that it applies now, once per thing that happened. Each guarantee (G1-G8) has its case in
+   `test/subscriptions-e1.test.ts` (E1), and the firing across edits, renames, worktrees, compactions, sub-agents and
+   sessions in `test/subscriptions-e2.test.ts` (E2).
    **The known-faults gate** (owner, 2026-11-23, the fix plan's read-back item 4; `src/faults.ts`, rule
    `known_faults`): a repo names the tests whose known-failure marks count in settings `known_faults.paths` (folders or
    files, relative to the project folder; this repo's layer names `packages/core/test/reference-faults`). A mark is a

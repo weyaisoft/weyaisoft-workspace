@@ -240,8 +240,8 @@ const PARTS: Record<string, Part> = {
     },
     onAfterTool: (c, folder, input, ok, ctx) => changes.afterTool(c, ctx.project, ctx.root, folder, input, ok, new Date().toISOString(), ctx.deadlineMs),
   },
-  // Subscriptions (research #564, design B; r-323eabc1): records an agent asked to have back when an edit, a commit or a
-  // test or build outcome happens. Off unless settings subscriptions.enabled; given last, in the room left (below).
+  // Subscriptions (research #564, design B; r-f5f9829f): commitments and decisions whose records name an edit, a commit
+  // or a test or build outcome, brought back when it happens. Off unless settings subscriptions.enabled; given last, in the room left (below).
   subscriptions: {
     onTool: (c, folder, input, ctx) => {
       const text = subscriptions.onTool(c, ctx.root, folder, ctx.project, input);
