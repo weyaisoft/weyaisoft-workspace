@@ -43,7 +43,7 @@ import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { faultPaths, faultsLine, knownFaults } from "../faults.js";
 import { onTool as readbackHold } from "./readback.js";
 import { unreviewed, unreviewedLines } from "./content.js";
-import { damagedRecords, diffLines, itemLabel, linksFor, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
+import { damagedRecords, diffLines, itemLabel, linksFor, mergeOwnFiles, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -230,29 +230,27 @@ function subjectOf(dir: string, sha: string): string {
 // (2026-11-24: `git merge --no-edit origin/main` in a pull request's worktree made one, and merge_when_clean stopped
 // the pull request over it); a merge whose tree differs from that still needs its record.
 
+// A merge's own files: changes.mergeOwnFiles.
+
 /**
- * For a merge commit, the files (repository paths, as the records keep them, relative to the project folder) whose
- * content differs from git's automatic merge of its parents: the merge's own work. Null for a commit that isn't a
- * two-parent merge, or when git can't tell.
+ * Records written before linkCommits kept a merge to its own files (2026-11-26, #541): a change to a file the merge
+ * brought in but didn't commit was linked to the merge, and the later commit that carries it looked uncovered. Read
+ * now, such a change counts for a commit whose own diff holds its work in that file.
  */
-function mergeOwnFiles(dir: string, sha: string): Set<string> | null {
-  try {
-    const parents = run(dir, ["show", "-s", "--format=%P", sha]).trim().split(/\s+/).filter(Boolean);
-    if (parents.length !== 2) return null;
-    let auto: string;
-    try {
-      auto = run(dir, ["merge-tree", "--write-tree", parents[0]!, parents[1]!]).trim().split(/\r?\n/)[0] ?? "";
-    } catch (e) {
-      // A conflict: git still writes the tree (with conflict markers) as the first line of its output.
-      auto = String((e as { stdout?: string }).stdout ?? "").trim().split(/\r?\n/)[0] ?? "";
+function heldElsewhere(sources: { links: CommitLink[]; changes: Change[] }[], project: string, sha: string, file: string): Change | undefined {
+  const owns = new Map<string, Set<string> | null>();
+  for (const s of sources) {
+    for (const c of s.changes) {
+      if (!c.id || !(c.files ?? []).some((f) => f.path === file || f.from === file)) continue;
+      for (const l of s.links) {
+        if (l.commit === sha || !l.changes.includes(c.id)) continue;
+        if (!owns.has(l.commit)) owns.set(l.commit, mergeOwnFiles(project, l.commit));
+        const own = owns.get(l.commit);
+        if (own && !own.has(file) && carries(project, sha, [file], c)) return c;
+      }
     }
-    if (!/^[0-9a-f]{40,64}$/.test(auto)) return null;
-    const prefix = run(dir, ["rev-parse", "--show-prefix"]).trim();
-    const changed = run(dir, ["diff", "--name-only", auto, sha]).split(/\r?\n/).filter(Boolean);
-    return new Set(changed.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length)));
-  } catch {
-    return null;
   }
+  return undefined;
 }
 
 /**
@@ -295,7 +293,12 @@ export function commitScope(_config: Config, root: string, shas: string[], proje
     // an edit made in it): the files it brought in from the other side are commits made elsewhere (found live
     // 2026-11-24, #464: every file main brought in was reported as work no recorded change holds).
     const own = mergeOwnFiles(project, sha);
-    const files = [...new Set(found.flatMap(({ l }) => l.files))].filter((f) => !covered.has(f) && (!own || own.has(f)));
+    const files = [...new Set(found.flatMap(({ l }) => l.files))].filter((f) => {
+      if (covered.has(f) || (own && !own.has(f))) return false;
+      const held = heldElsewhere(sources, project, sha, f);
+      if (held && !seen.has(held.id)) (seen.add(held.id), scope.committed.push(held));
+      return !held;
+    });
     if (files.length) scope.uncovered!.push({ commit: sha, subject: found[0]?.l.subject ?? "", files });
   }
   return scope;
