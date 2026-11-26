@@ -52,8 +52,9 @@ changes.
    command, and again if that call fails), and `meaning`
    (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer); and
    `visual` (`docs/design/visual-atlas.md`, being built in parts; so far `sieve visual capture` and `captures`:
-   declared screens of this repo's app captured in a hidden headless browser, regions, masks, comparison context; and
-   pictures in model calls, behind settings `models.images`, off unless a repo switches it on). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
+   declared screens of this repo's app captured in a hidden headless browser, regions, masks, comparison context;
+   lasting region ids, comparability and diffs, structural and pixel apart: `sieve visual diff`, `regions`, `eval`;
+   and pictures in model calls, behind settings `models.images`, off unless a repo switches it on). The packages are on npm (`sieve-core`, `sieve-app`, `sieve-core-cli`), unlicensed by the
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.
