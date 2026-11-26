@@ -78,7 +78,12 @@ Rules for every item and update:
 - When the owner puts a task off ("hold off on publishing for now", "that can wait until next month", "not yet"),
   update it to "deferred"; when the owner takes it up again ("go ahead and publish now"), back to "outstanding". Only
   the owner's [O] words defer a task or take one up again; the agent leaving something for later doesn't. If the
-  owner's words are also a decision ("defer publishing"), file the decision and update the task. Settled items can
+  owner's words are also a decision ("defer publishing"), file the decision and update the task. In the same way, a
+  question the owner puts off, parks, or objects to being asked ("leave it parked", "not now", "stop asking about
+  that", "an item that I have deferred") is updated to "deferred"; it comes back only when the owner raises it
+  ("needs_revisiting"). The owner putting something off until a condition ("leave it parked until after the visual
+  work is done") is not a commitment for the agent to bring it back or ask about it then: file none, unless the owner
+  asks to be reminded. Settled items can
   be reopened: a question answered before that the owner raises again is "needs_revisiting"; a task marked completed
   whose result the owner rejects ("that's not what I wanted") is "outstanding" again; a fact shown false is
   "retracted", and one that was true but no longer is ("we moved off Node 18") is "outdated". Give the id exactly as

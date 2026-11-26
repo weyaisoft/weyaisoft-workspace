@@ -54,6 +54,14 @@
       ["agent", "Still to do, and I'm on it now: the force-push check."]] },
     { "name": "owner: you still need to", "held_out": true, "file": true, "segs": [
       ["owner", "you still need to add the uninstall command"],
-      ["agent", "Right."]] }
+      ["agent", "Right."]] },
+    { "name": "parked until a condition (found live 2026-11-26, #558)", "file": false, "segs": [
+      ["agent", "PR #524 is the law-driven research: unmerged, written as research only. Merge it now, or leave it?"],
+      ["owner", "ah its that one leave it parked until after all the visual work is done"],
+      ["agent", "Parked: #524 stays unmerged. It comes back after the visual work is done."]] },
+    { "name": "parked, owner asks to be reminded (#558 control)", "file": true, "segs": [
+      ["agent", "PR #524 is the law-driven research: unmerged, written as research only. Merge it now, or leave it?"],
+      ["owner", "leave it parked until the visual work is done, then remind me about it"],
+      ["agent", "Parked. I'll remind you once the visual work is done."]] }
   ]
 }

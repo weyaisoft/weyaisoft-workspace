@@ -57,6 +57,10 @@ describe("a reply that says what the agent will do next", () => {
     expect(sentBack(out)).toContain('"I\'ll check it next."');
     expect(sentBack(out)).toMatch(/Do it now/);
     expect(asked[0]).toContain("I'll check it next.");
+    // #558: it doesn't push the agent to end the turn on a question instead (it asked about a deferred item that way).
+    expect(sentBack(out)).not.toMatch(/ask them/);
+    expect(sentBack(out)).toMatch(/goal or a permission/);
+    expect(sentBack(out)).toMatch(/put off/);
   });
 
   it("once per promise: the same promise again is let through", async () => {

@@ -14,7 +14,8 @@ const KEYS = [
 const STATUSES: Record<string, string[]> = {
   // Goals got current and dropped on 2026-11-22 (owner): a goal filed from a message the owner withdrew couldn't be dropped.
   goals_requirements: ["current", "dropped"],
-  questions: ["open", "answered", "needs_revisiting"],
+  // deferred: owner, 2026-11-26, r-92ba77ca (#558).
+  questions: ["open", "answered", "needs_revisiting", "deferred"],
   decisions: ["current", "superseded", "rejected"],
   // Tasks got deferred on 2026-11-24 (an audit of real use: a task the owner put off stood as outstanding work).
   commitments_tasks: ["outstanding", "completed", "dropped", "deferred"],
