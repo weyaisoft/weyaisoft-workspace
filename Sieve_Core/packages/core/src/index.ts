@@ -98,5 +98,6 @@ export { judgeEvent, type EventJudgement, type EventVerdict, type StandingEvent 
 export { READ_BUCKETS } from "./reading.js";
 export { languageOf, unitsOf, type Unit } from "./atlas/index.js";
 export { findRepo } from "./repo.js";
-export { all as allSubscriptions, enabled as subscriptionsOn, missing as missingRecords, parse as parseSubscription, type Subscription } from "./subscriptions.js";
+export { all as allSubscriptions, enabled as subscriptionsOn, type Subscription } from "./subscriptions.js";
+export { describeWhen, parseWhen, WHENS, type Condition, type When } from "./conditions.js";
 export { codeElsewhere, governs, mapFor, otherCheckouts, projectPath, unitsHere, where, whereElsewhere, type WhereLine } from "./parts/atlas.js";

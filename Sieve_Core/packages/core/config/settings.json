@@ -43,7 +43,7 @@
     "suggest": true
   },
   "subscriptions": {
-    "what": "Subscriptions (research #564, design B; owner, 2026-11-26, r-323eabc1: stage 2, behind a setting that stays off until its experiments pass and the owner says yes). An agent runs `sieve subscribe --when <edit:path|commit|tests_pass|tests_fail|build_pass|build_fail> --bring <record ids> --why <text>`; the hook records it for that session and agent, and brings those records back when the condition happens, after everything else Sieve gives and only in the room left, labelled as data with who wrote each (subscriptions.ts). Off: nothing is recorded or brought back.",
+    "what": "Subscriptions (research #564, design B; owner, 2026-11-26, r-f5f9829f: stage 2, behind a setting that stays off until its experiments pass and the owner says yes). The reading pass records a condition on a commitment or decision whose words name one (an edit of a file or folder, a commit, tests or a build passing or failing); Sieve brings that record back when it happens, after everything else Sieve gives and only in the room left, labelled as data with who wrote it (subscriptions.ts). No agent adds, changes or removes one. Off: nothing is brought back.",
     "enabled": false
   },
   "extensions": {}

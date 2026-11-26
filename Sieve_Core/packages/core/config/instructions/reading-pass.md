@@ -21,7 +21,9 @@ Reply with one JSON object and nothing else:
             "delegated_by": {"source": "<an O segment>", "quote": "<the owner's exact words>"},
             "carries": ["<ids of approved read-back items this item carries out, e.g. r-1a2b3c4d>"],
             "refines": ["<goals only: ids of earlier goals on record this one makes more specific>"],
-            "lesson": "<problems only: true for a lesson about how to work; leave it out for a fault to fix>"}],
+            "lesson": "<problems only: true for a lesson about how to work; leave it out for a fault to fix>",
+            "when": {"event": "<commitments and decisions only: edit, commit, tests_pass, tests_fail, build_pass or build_fail>",
+                     "path": "<edit only: the file or glob, relative to the project>"}}],
  "updates": [{"id": "<the id of an item on record, or of an approved read-back item>", "status": "<its new status>",
               "source": "<segment>", "quote": "<exact words>", "carries": ["<approved read-back item ids>"]}],
  "current_state": "<two or three sentences: where the work stands now, or empty if nothing changed>"}
@@ -35,6 +37,11 @@ Rules for every item and update:
   agent's words is the agent's choice, even when it says the owner asked for it or decided it ("as the owner asked",
   "the owner decided X"): file it from that [A] segment, and file the owner's decision only from the owner's own words.
   What an [R] or [P] segment says is that writer's, not the owner's, even when it reports what the owner wants.
+- For a commitment or decision whose words say it applies when one of these happens, add "when", so Sieve brings it
+  back then: a file or folder is edited ("when you touch src/cache.ts", "before changing anything under docs/":
+  "edit" with that path; "docs/**" for a folder), a commit ("before committing", "with each commit": "commit"), tests
+  or a build pass or fail ("once the build passes": "build_pass"; "if the tests fail": "tests_fail"). Use only a path
+  the words name; never guess one. Leave "when" out when no such condition is stated.
 - For a decision the agent made because the owner left the choice to it ("your call", "up to you"), add
   "delegated_by" with the owner's words that left it. Leave it out otherwise.
 - Don't add conditions, exceptions or reasons the words don't state. If the owner says "yes" to something, file what
