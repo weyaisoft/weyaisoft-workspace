@@ -29,7 +29,7 @@ One folder, `packages/core/config/`, shipped with the package:
 
 | File | What it holds |
 |---|---|
-| `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills, how many times the reading pass reads each piece (`reading.runs`, 2) and whether one more reading settles what they disagree on (`reading.tiebreak`, true; `buckets.md`) (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
+| `settings.json` | every switch: the record, changes, SemAtlas, read-back, impact, judge, skills, how many times the reading pass reads each piece (`reading.runs`, 2) and whether one more reading settles what they disagree on (`reading.tiebreak`, true; `buckets.md`), whether a model call may send pictures (`models.images`, false; below, under `systems.json`) (no limits: Sieve sets none of its own; models, effort and the cliproxy are in `systems.json`, below) |
 | `buckets.json` | the ten buckets: name, what each holds, its reader's instructions file, what the brief shows from it, which hook moments use it |
 | `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what a check does (stop or warn), on/off, and its test examples |
 | `hooks.json` | the four moments: which Claude Code events and which parts run, in what order; Claude Code's own time limits, with where each is documented (the core asks only for SessionEnd's 60 s; a layer may set `timeout_seconds`). What the end-of-turn parts say when they run inside SessionEnd (a headless `claude -p` run), whose output Claude Code discards, is kept in the state folder's `undelivered.json` and shown to the owner (a system message), and passed to the agent to repeat, at the next message or session start; only then is it taken off |
@@ -655,6 +655,18 @@ A sixth file in the layers, filled in a repository's layer by `sieve setup`:
   `sieve check` fails on a model the cliproxy doesn't offer or an effort it doesn't have.
 - **No silent fallback.** Every switch to a fallback, to the patterns or to skipping a step is announced to the owner
   and the agent, and recorded; a switch that can't be announced is not made.
+- **Pictures in a call** (core change 1 of the visual design, `visual-atlas.md` §1; c-38842f78, built 2026-11-26).
+  `callRole` takes `images`, each a PNG (bytes or base64) with a label. The user message then becomes content parts:
+  the text, followed by the labels in order ("Pictures, in order: 1. ..."), then each picture as an OpenAI-style
+  `image_url` part with a `data:image/png;base64,` URL, which is what the cliproxy took when checked. A call without
+  pictures is byte-for-byte what it was. Pictures are refused, with an error and no call, unless settings
+  `models.images` is on. It is off in the core because no picture goes to a model unless the repo switches it on
+  (§16); the visual extension switches it on per repo. A picture that isn't a PNG is refused the same way. A call
+  with pictures falls back like any other, and each switch is announced. The models record (`models.jsonl`) notes the
+  pictures' count and total bytes (`images`), never the bytes. Checked on real use, 2026-11-26: two 16×16 PNGs (red,
+  blue) through the built code and this PC's cliproxy, 3 runs each. `claude-sonnet-5-5` (the judge) answered "Red,
+  Blue" in 0.5-0.6 s and `gpt-6-luna` (its last fallback) answered "Red, blue" in 1.1-2.6 s. A model the cliproxy
+  doesn't offer fell back to the judge's model, which answered "Red, Blue", and the switch was announced.
 - **Chosen with the owner.** When Sieve is set up in a repository, the agent goes through `sieve setup`'s questions
   with the owner one at a time (each can be skipped): it shows what the cliproxy offers and suggests a model and effort
   per role, with a reason. `sieve install` and `sieve check` say which roles have no model yet.
