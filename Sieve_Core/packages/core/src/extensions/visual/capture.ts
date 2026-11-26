@@ -165,7 +165,12 @@ export const frozenClock = (ms: number) =>
   `(() => { const T = ${ms}; const D = Date; class F extends D { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } } window.Date = F; })();`;
 
 const STILL ="*,*::before,*::after{transition:none!important;animation-play-state:paused!important;caret-color:transparent!important}";
-const MASKED = "[data-sieve-masked]{color:transparent!important;background:#000!important;text-shadow:none!important;border-color:#000!important}[data-sieve-masked] *{visibility:hidden!important}[data-sieve-masked]::placeholder{color:transparent!important}";
+// A masked element is one black box (V10, docs/design/visual-atlas.md §9: found by planting fake content, 2026-11-26:
+// rounded corners left the page's own pixels in the box, and a picture, a ::after text with its own colour and a
+// text-fill colour were still drawn): no rounding, no shadow, everything inside it hidden, and what still paints
+// (a picture's pixels, a pseudo-element) turned black by the filter.
+const MASKED =
+  "[data-sieve-masked]{color:transparent!important;-webkit-text-fill-color:transparent!important;background:#000!important;text-shadow:none!important;border-color:#000!important;border-radius:0!important;box-shadow:none!important;outline:none!important;opacity:1!important;mix-blend-mode:normal!important;filter:brightness(0)!important}[data-sieve-masked] *,[data-sieve-masked]::before,[data-sieve-masked]::after{visibility:hidden!important}[data-sieve-masked]::placeholder{color:transparent!important}";
 
 /** Captures one screen at one viewport and stores it. */
 export async function captureScreen(c: Config, project: string, root: string, screen: Screen, viewport: { width: number; height: number; scale?: number }): Promise<{ capture: Capture; regions: Region[] }> {

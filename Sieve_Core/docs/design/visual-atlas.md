@@ -9,6 +9,10 @@ cause kept apart (§12), what makes two captures comparable (§15), and capture 
 Nothing in it is approved until the owner confirms a read-back of its content. Each experiment and any build comes
 back as its own read-back.
 
+**Build status (2026-11-26):** accepted (r-fb1802f6) and being built in parts without further read-backs (r-c49587e2,
+c-38842f78); each part's results are in §9 and its entry in `core-config.md`, "visual". Part 5 built the masking test
+(V10, passed), retention, automatic capture at Stop (on in this repo), the event log and the record query.
+
 Labels: **checked (code)** read in the source at `main` f11a1782 (§§1-11) or `main` c07f41e3 (§§12-16), with the
 place; **checked (run)** tried on this PC on 2026-11-25; **assumption** not yet checked, with how it would be.
 
@@ -118,7 +122,13 @@ captures comparable. Two derived checks:
 | When asked | `sieve visual look <screen or picture>`, `sieve visual where`/`governs` for a region, `sieve visual diff <screen> [from] [to]` (names provisional) | extension commands |
 
 Captures never block a tool call; every child process starts hidden. What is captured, masked and kept, and what may
-go to a model, is bounded by §16; automatic capture isn't switched on before V10.
+go to a model, is bounded by §16; automatic capture isn't switched on before V10. **Built** (2026-11-26, part 5): the
+"On stop" row as `visual.auto` (behind `visual.auto_capture`, on in this repo since V10 passed), diffed against the
+last comparable capture rather than one at HEAD (a capture at HEAD would need the app built at HEAD); the "After tool"
+row as `origin_changed` events, written at Stop from the change record. Found on real use: the declared screens point
+at `sieve app` on 7341, a build of the main checkout, so an uncommitted UI edit in a worktree isn't in what is
+captured; the automatic capture then reports only what the running app changed (state counts), labelled co-changed
+with the edit, never caused by it.
 
 ## 5. How a capture is taken (open; V0)
 
@@ -242,6 +252,29 @@ Results, part 3 (region -> code).
   199.0 kB (56.99 kB gzipped against 54.72, +4%). The fail condition (most visible regions with no exact link, or
   wrong units on a checked sample) didn't happen. Captures of `sieve app` today carry no sources (its production
   build doesn't run the step), so `sieve visual where` gives guesses there until the app is built with it.
+
+Results, part 5 (masking, retention, automatic capture, events).
+
+- **V10 Result (2026-11-26).** A test page (`test/visual-masking.test.ts`) served locally and captured in headless
+  Chrome at 800x700, with planted fake content: in six declared masks, a string Sieve's secret pattern matches (in a
+  box with rounded corners), another in an input's value, a fake email with a text shadow, a fake customer name in an
+  inline span, a picture (bright green and magenta) with the name in its alt text, and a `::after` text with its own
+  colour; outside any mask, a third secret, a second email and a second name. Nothing went to a model. **With the
+  first mask the test failed twice:** the rounded corners left the page's white in the masked box, and, once that was
+  fixed, the masked picture was still drawn in full colour (the mask hid text by colour, which a picture doesn't
+  have). The mask now makes a masked element one black box (no rounding or shadow, everything inside it and its
+  pseudo-elements hidden, and what still paints turned black by a filter). Then: **all 6 masks applied, every masked
+  box uniformly black (one colour, 0,0,0) in the stored picture, and in the crop a model would get of every one of the
+  page's regions; no masked string, nor any of its words of five letters or more, in any file of the visual store**
+  (the picture, the regions, the capture record, the event log, the identity map) or in any crop's bytes; masked
+  regions' text and names are kept as `<masked>`. **Undeclared planted content: 3 of 3 got through.** The secret was
+  redacted from the structure's text by Sieve's secret pattern but drawn in the picture; the email and the name were
+  readable in both. So masking by declaration is enough only for what a repo declares: anything undeclared reaches
+  the store as pixels (and as text unless the secret pattern catches it). Automatic capture stays limited to declared
+  screens run against the data the repo declares, never `real_data` screens; a detector for undeclared content isn't
+  built (no picture goes to a model unless a repo switches it on, and the store is the state folder's). On this
+  result `visual.auto_capture` was switched on for Sieve's own repo, whose app shows Sieve's own state, not user or
+  customer data.
 
 ## 10. Beyond web UIs
 
@@ -399,6 +432,10 @@ changes, show me Y": a search for subscribe, watch, trigger, notify and tag in `
   (`sieve visual record <id>`, name provisional). Who writes subscriptions, where they live, when they are delivered
   and how they are deduplicated belong to that separate idea.
 - No new experiment: the interface stands on V1 (identity), V4 and V9 (events), and V7 (origins).
+- **Built** (2026-11-26, part 5): the log `visual/events.jsonl` (kinds `capture`, `region_changed`,
+  `region_unexplained`, `origin_changed`, and `reference_differs`, `reference_stale`, `reference_replaced` for
+  whatever holds references to write) and `sieve visual record <region>`, also the extension's answer `visual.record`.
+  Until references exist, every region's approved appearance is "none on record".
 
 ## 15. What makes two captures comparable
 
@@ -484,3 +521,8 @@ and a hash is an id for identical bytes, not privacy.
 - **Not claimed:** masks by declaration miss sensitive content nobody declared. V10 measures how much gets through,
   before any automatic capture, storage or model dispatch is switched on; whether a detector is needed comes from that
   result, not in advance.
+- **Built** (2026-11-26, part 5): V10 passed after two faults in the mask were fixed, and 3 of 3 undeclared planted
+  items got through (§9). Retention as `visual.keep_images` (default: every image kept) and `sieve visual clean`;
+  citations in `visual/cited.jsonl` (a reference's while it is open; a claim's until a later claim on the same screen
+  and viewport); removed images in `visual/removed.jsonl`, the records untouched. A model's picture of a region is the
+  masked capture cropped to its box (`regionPicture`).

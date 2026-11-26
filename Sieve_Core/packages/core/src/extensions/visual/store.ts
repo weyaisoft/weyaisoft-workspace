@@ -5,7 +5,9 @@
  *
  * - images/<2>/<sha>.png: the bytes;
  * - captures.jsonl: one line per capture (what, when, the comparison context, the image's hash and size);
- * - captures/<id>.json: the capture's regions.
+ * - captures/<id>.json: the capture's regions;
+ * - removed.jsonl: images whose bytes were deleted later (retention.ts), applied to the records as they are read;
+ * - events.jsonl (events.ts) and cited.jsonl (retention.ts).
  *
  * Every record is checked against its schema when written and when read (`checkCapture`).
  */
@@ -60,6 +62,31 @@ export const visualDir = (root: string) => join(root, "visual");
 export const imagePath = (root: string, sha: string) => join(visualDir(root), "images", sha.slice(0, 2), `${sha}.png`);
 const capturesFile = (root: string) => join(visualDir(root), "captures.jsonl");
 const regionsFile = (root: string, id: string) => join(visualDir(root), "captures", `${id}.json`);
+/** Images whose bytes `sieve visual clean` deleted (retention.ts), one line each: the records stay as they were written. */
+export const removedFile = (root: string) => join(visualDir(root), "removed.jsonl");
+
+export interface Removal {
+  at: string;
+  image: string;
+  captures: string[];
+  bytes: number;
+}
+
+/** Each capture whose image was removed, with when. */
+function removedImages(root: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const file = removedFile(root);
+  if (!existsSync(file)) return out;
+  for (const l of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
+    try {
+      const r = JSON.parse(l) as Removal;
+      if (typeof r.at === "string" && Array.isArray(r.captures)) for (const c of r.captures) if (!out.has(c)) out.set(c, r.at);
+    } catch {
+      // a broken line names no capture
+    }
+  }
+  return out;
+}
 
 /** Keeps image bytes by their hash; the same bytes are stored once. */
 export function putImage(root: string, bytes: Buffer): string {
@@ -111,6 +138,7 @@ export function readCaptures(root: string): { captures: Capture[]; bad: string[]
   if (!existsSync(file)) return { captures: [], bad: [] };
   const captures: Capture[] = [];
   const bad: string[] = [];
+  const removed = removedImages(root);
   readFileSync(file, "utf8")
     .split("\n")
     .filter(Boolean)
@@ -119,7 +147,7 @@ export function readCaptures(root: string): { captures: Capture[]; bad: string[]
         const c = JSON.parse(line) as Capture;
         const p = checkCapture(c);
         if (p.length) bad.push(`line ${i + 1}: ${p.join("; ")}`);
-        else captures.push(c);
+        else captures.push(removed.has(c.id) && !c.image_removed ? { ...c, image_removed: removed.get(c.id)! } : c);
       } catch {
         bad.push(`line ${i + 1}: not JSON`);
       }
