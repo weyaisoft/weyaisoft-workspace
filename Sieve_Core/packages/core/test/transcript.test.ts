@@ -49,6 +49,30 @@ it("another session's message doesn't end the agent's reply either, even with no
   expect(lastReply(path, notOwner())).toContain("Proposal: use Redis.");
 });
 
+// A command the owner runs in Claude Code with none of their words in it (/compact, /clear, /context) and the output
+// Claude Code prints for a command aren't the owner speaking (found live, 2026-11-26: the agent wrote a read-back, the
+// owner ran /compact, then said "confirm", and the read-back was no longer the reply the "confirm" was read against).
+// Shapes as Claude Code writes them (this project's transcripts): a meta caveat, the command, then its output.
+const CAVEAT = { type: "user", isMeta: true, message: { role: "user", content: "<local-command-caveat>The command below was run directly in Claude Code, not sent to you as a request.</local-command-caveat>" } };
+const command = (name: string, args = "") => owner(`<command-name>/${name}</command-name>\n            <command-message>${name}</command-message>\n            <command-args>${args}</command-args>`);
+const STDOUT = owner("<local-command-stdout>Compacted PreCompact completed successfully</local-command-stdout>");
+
+it("a command with none of the owner's words, and its output, don't end the agent's reply", () => {
+  for (const name of ["compact", "clear", "context", "model"]) {
+    const path = write([owner("go"), agent("Read-back:\n1. Merge it.\nConfirm 1?"), CAVEAT, command(name), STDOUT]);
+    expect(lastReply(path, notOwner()), name).toContain("Read-back:");
+  }
+  const stderr = write([owner("go"), agent("Read-back:\n1. X."), CAVEAT, command("login"), owner("<local-command-stderr>failed</local-command-stderr>")]);
+  expect(lastReply(stderr, notOwner())).toContain("Read-back:");
+});
+
+it("a command carrying the owner's words still ends the reply", () => {
+  const path = write([owner("go"), agent("OLD reply"), command("goal", "build the parser until its tests pass"), agent("NEW reply")]);
+  const reply = lastReply(path, notOwner());
+  expect(reply).toContain("NEW reply");
+  expect(reply).not.toContain("OLD reply");
+});
+
 it("the owner's own words still end the reply, including ones that mention a notice", () => {
   const path = write([owner("go"), agent("OLD reply"), owner("what does <task-notification> mean?"), agent("NEW reply")]);
   const reply = lastReply(path, notOwner());
