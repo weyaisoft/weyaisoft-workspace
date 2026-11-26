@@ -27,8 +27,10 @@ import { join } from "node:path";
 import type { Config } from "../../config.js";
 import { itemStatuses, type ItemStatus } from "../../parts/readback.js";
 import type { Screen } from "./capture.js";
+import { logEvents, readEvents as readVisualEvents, type VisualEvent } from "./events.js";
 import { readIdentity } from "./identity.js";
 import type { Region } from "./regions.js";
+import { citedNow, cite, uncite } from "./retention.js";
 import { putImage, visualDir } from "./store.js";
 
 export const REFERENCE_SCHEMA = "sieve-visual-reference/1";
@@ -248,7 +250,37 @@ export function referenceStates(config: Config, root: string, screens: Screen[],
     s.stale = staleness(root, s.ref, screens);
     if (s.ref.picture && (s.status === "approved" || s.status === "replaced")) keepPicture(root, s, events, write);
   }
+  if (write) afterStates(root, states);
   return { states, bad: [...badRefs, ...badEvents] };
+}
+
+/** Who cites a reference's capture (retention.ts): one citer per reference, so ending one ends no other. */
+export const citer = (id: string) => `reference ${id}`;
+
+/**
+ * What part 5 leaves to whatever holds references (retention.ts, events.ts): an approved reference (stale or not) cites
+ * the capture it was made from, so `sieve visual clean` keeps its image, and the citation ends when it is withdrawn or
+ * replaced; a replacement and each new reason for staleness are logged in the event log, once.
+ */
+function afterStates(root: string, states: RefState[]): void {
+  const cited = citedNow(root);
+  for (const s of states) {
+    const cap = s.ref.capture;
+    if (!cap) continue;
+    const open = (cited.get(cap) ?? []).some((c) => c.by === citer(s.ref.id));
+    if (s.status === "approved" && !open) cite(root, cap, citer(s.ref.id), `${s.ref.id} approved by ${s.item ?? "?"}`, { screen: s.ref.screen, viewport: s.ref.viewport });
+    else if ((s.status === "withdrawn" || s.status === "replaced") && open) uncite(root, cap, citer(s.ref.id), `${s.ref.id} ${s.status}${s.replaced_by ? ` by ${s.replaced_by}` : ""}`);
+  }
+  const { events } = readVisualEvents(root);
+  const seen = (kind: VisualEvent["kind"], ref: string, extra: (e: VisualEvent) => boolean = () => true) => events.some((e) => e.kind === kind && e.detail.ref === ref && extra(e));
+  const now = new Date().toISOString();
+  const base = (s: RefState) => ({ v: 1, at: now, screen: s.ref.screen, viewport: s.ref.viewport, capture: s.ref.capture, commit: null, regions: s.ref.regions.map((g) => g.id) });
+  const out: VisualEvent[] = [];
+  for (const s of states) {
+    if (s.status === "replaced" && !seen("reference_replaced", s.ref.id)) out.push({ ...base(s), kind: "reference_replaced", detail: { ref: s.ref.id, replaced_by: s.replaced_by, item: s.item } });
+    if (s.status === "approved") for (const why of s.stale) if (!seen("reference_stale", s.ref.id, (e) => e.detail.why === why)) out.push({ ...base(s), kind: "reference_stale", detail: { ref: s.ref.id, why } });
+  }
+  logEvents(root, out);
 }
 
 /** Keeps an approved picture's bytes in the store (promoted: §16), once, if the file is still the one proposed. */

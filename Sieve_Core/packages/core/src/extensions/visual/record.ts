@@ -16,6 +16,7 @@ import { settings } from "./capture.js";
 import { codeLinks, decisionsOn, findRegion, guessSources, type CodeLink } from "./code.js";
 import { readEvents, type Attribution, type VisualEvent } from "./events.js";
 import { parseSource } from "./paths.js";
+import { referenceStates, type RefState } from "./references.js";
 import { describe, viewportOf } from "./report.js";
 
 export interface HistoryEntry {
@@ -42,7 +43,8 @@ export interface Tie {
 
 export interface RegionRecord {
   region: { id: string; what: string; screen: string; viewport: string; capture: string; at: string; box: number[] } | null;
-  approved: { status: "none on record"; why: string };
+  /** From the references covering the region (references.ts, read only): approved and open, stale, or none. */
+  approved: { status: "none on record" | "approved" | "stale"; why: string; references?: string[] };
   decisions: { id: string; text: string; status: string; via: "region" | "code"; at?: string }[];
   history: HistoryEntry[];
   origins: { ties: Tie[]; changed: { at: string; change: string | null; origin: unknown; link: unknown }[] };
@@ -103,7 +105,7 @@ export function recordOf(config: Config, root: string, id: string, project?: str
   const changed = mine.filter((e) => e.kind === "origin_changed").map((e) => ({ at: e.at, change: e.change ?? null, origin: e.detail.origin, link: e.detail.link }));
   return {
     region: { id, what: describe(r), screen: c.screen, viewport: viewportOf(c), capture: c.id, at: c.at, box: r.box.map(Math.round) },
-    approved: { status: "none on record", why: "no reference covers this region" },
+    approved: approvedOf(config, root, id),
     decisions: decisions.map((d) => ({ id: d.id, text: d.text, status: d.status, via: d.via, ...(d.at ? { at: d.at } : {}) })),
     history,
     origins: { ties, changed },
@@ -111,7 +113,18 @@ export function recordOf(config: Config, root: string, id: string, project?: str
   };
 }
 
-const sayOrigin = (a: Attribution) => `${a.origin.file ?? a.origin.source} (${a.origin.kind}): ${a.level}`;
+/** A region's approved appearance: the approved references covering it, open first, then stale ones (never counted). */
+function approvedOf(config: Config, root: string, id: string): RegionRecord["approved"] {
+  const { states } = referenceStates(config, root, settings(config).screens, false);
+  const mine = states.filter((s) => s.status === "approved" && s.ref.regions.some((g) => g.id === id));
+  const say = (s: RefState) => `${s.ref.id} (${s.ref.kind}), approved by ${s.item ?? "?"}`;
+  const open = mine.filter((s) => !s.stale.length);
+  if (open.length) return { status: "approved", why: open.map(say).join("; "), references: open.map((s) => s.ref.id) };
+  if (mine.length) return { status: "stale", why: `${mine.map((s) => `${say(s)}, stale: ${s.stale.join("; ")}`).join("; ")}; it counts for nothing until the owner's word replaces it`, references: mine.map((s) => s.ref.id) };
+  return { status: "none on record", why: "no reference covers this region" };
+}
+
+const sayOrigin =(a: Attribution) => `${a.origin.file ?? a.origin.source} (${a.origin.kind}): ${a.level}`;
 
 /** `sieve visual record <region id>`: the lines to print. */
 export function recordReport(config: Config, project: string, root: string, id: string): { lines: string[]; code: number } {

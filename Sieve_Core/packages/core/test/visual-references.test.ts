@@ -20,8 +20,10 @@ import { findBrowser } from "../src/extensions/visual/browser.js";
 import { decide, grey, landmarksOf, latestTargets, matchPicture } from "../src/extensions/visual/look.js";
 import type { Rgba } from "../src/extensions/visual/png.js";
 import type { Region } from "../src/extensions/visual/regions.js";
+import { readEvents as readVisualEvents } from "../src/extensions/visual/events.js";
+import { recordOf } from "../src/extensions/visual/record.js";
 import { pastedPictures, readReferences } from "../src/extensions/visual/references.js";
-import { putCapture, putImage, readCaptures, readRegions, SCHEMA, type Capture } from "../src/extensions/visual/store.js";
+import { imagePath, putCapture, putImage, readCaptures, readRegions, SCHEMA, type Capture } from "../src/extensions/visual/store.js";
 
 let project: string;
 let env: NodeJS.ProcessEnv;
@@ -276,6 +278,71 @@ describe("a reference's life: approved only by the owner's confirmed read-back",
     expect(list.code).toBe(1);
     expect(list.text).toMatch(/Records that fail their schema \(not used\): references.jsonl line 1: id vref-zz isn't vref-<8 hex>/);
     expect(readReferences(root()).refs).toEqual([]);
+  });
+});
+
+// Part 5 (retention, the event log, the record query) left these to whatever holds references (retention.ts, events.ts,
+// record.ts); found when part 4 was merged with it, 2026-11-26.
+describe("references with retention, the event log and the record query", () => {
+  const yellow = { path: "html/body/div/button", ink: [255, 200, 0] as [number, number, number], color: "rgb(255, 200, 0)" };
+  const red = { path: "html/body/div/button", ink: [220, 30, 30] as [number, number, number], color: "rgb(220, 30, 30)" };
+  const keep = (n: number) =>
+    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ extensions: { visual: { enabled: true } }, visual: { screens: SCREENS, viewports: [{ width: 400, height: 300 }], keep_images: n } }));
+  const hasImage = (c: Capture) => existsSync(imagePath(root(), c.image!));
+
+  it("an approved reference keeps its capture's image through `sieve visual clean`, with no other command first; replaced, it doesn't", async () => {
+    keep(1);
+    const c0 = store("home", render(HOME));
+    const a = refId((await run(["reference", "add", c0.id])).text);
+    confirm("S20", `Read-back:\n1. Approve ${a}.`, later(1));
+    const c1 = store("home", render(HOME, yellow));
+    const first = await run(["clean"]);
+    expect(first.text).toMatch(new RegExp(`Kept, cited: ${c0.id} \\(reference ${a}`));
+    expect(hasImage(c0)).toBe(true);
+    const b = refId((await run(["reference", "add", c1.id, "--replaces", a])).text);
+    confirm("S20", `Read-back:\n1. Approve ${b}.`, later(2));
+    store("home", render(HOME, red));
+    const second = await run(["clean"]);
+    expect(second.text).toMatch(new RegExp(`Removed the images of 1 capture .*: ${c0.id}\\.`));
+    expect(second.text).toMatch(new RegExp(`Kept, cited: ${c1.id} \\(reference ${b}`));
+    const replaced = readVisualEvents(root()).events.filter((e) => e.kind === "reference_replaced");
+    expect(replaced).toMatchObject([{ detail: { ref: a, replaced_by: b }, capture: c0.id }]);
+    // Read again: logged once.
+    await run(["references"]);
+    expect(readVisualEvents(root()).events.filter((e) => e.kind === "reference_replaced")).toHaveLength(1);
+  });
+
+  it("a reference only proposed keeps nothing", async () => {
+    keep(1);
+    const c0 = store("home", render(HOME));
+    await run(["reference", "add", c0.id]);
+    store("home", render(HOME, yellow));
+    expect((await run(["clean"])).text).toMatch(new RegExp(`Removed the images of 1 capture .*: ${c0.id}\\.`));
+  });
+
+  it("compare logs a difference from a reference once per capture, and the record query gives the approved appearance", async () => {
+    const c0 = store("home", render(HOME));
+    const id = refId((await run(["reference", "add", c0.id, "--regions", "all"])).text);
+    const before = recordOf(loadConfig(project, env), root(), "vr-00000000");
+    expect(before.approved.status).toBe("none on record");
+    confirm("S21", `Read-back:\n1. Approve ${id}.`, later(1));
+    const c1 = store("home", render(HOME, yellow));
+    const cmp = (await run(["compare", "home"])).text;
+    const button = /(vr-[0-9a-f]{8}) html\/body\/div\/button: differs/.exec(cmp)![1]!;
+    await run(["compare", "home"]);
+    const differs = readVisualEvents(root()).events.filter((e) => e.kind === "reference_differs");
+    expect(differs).toHaveLength(1);
+    expect(differs[0]).toMatchObject({ capture: c1.id, screen: "home", detail: { ref: id } });
+    expect(differs[0]!.regions).toContain(button);
+    const rec = recordOf(loadConfig(project, env), root(), button);
+    expect(rec.approved).toMatchObject({ status: "approved", references: [id] });
+    expect((await run(["record", button])).text).toMatch(new RegExp(`Approved appearance: approved \\(${id} \\(capture\\), approved by r-[0-9a-f]{8}\\)`));
+    // Stale: shown as such, and logged once.
+    store("home", render(HOME.filter((s) => s.path !== "html/body/div/button")));
+    await run(["references"]);
+    await run(["references"]);
+    expect(readVisualEvents(root()).events.filter((e) => e.kind === "reference_stale")).toMatchObject([{ detail: { ref: id } }]);
+    expect(recordOf(loadConfig(project, env), root(), button).approved.status).toBe("stale");
   });
 });
 

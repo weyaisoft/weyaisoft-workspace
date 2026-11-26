@@ -16,6 +16,7 @@ import type { Config } from "../../config.js";
 import { settings } from "./capture.js";
 import { compareContexts } from "./compare.js";
 import { TOLERANCE } from "./diff.js";
+import { logEvents, readEvents, type VisualEvent } from "./events.js";
 import { keysOf as keysOfRegions, lookLikeness, lookOf, matchRegions, signatures } from "./identity.js";
 import { decodePng, type Rgba } from "./png.js";
 import type { Region } from "./regions.js";
@@ -166,6 +167,7 @@ export function intentReport(config: Config, root: string, screen: string, captu
       lines.push(`  ${r.id}${key ? ` ${key}` : ""}: ${r.verdict}${r.says.length ? `: ${r.says.join("; ")}` : ""}`);
     }
   }
+  if (write) logDiffers(root, latest, out.results);
   out.uncovered = Object.values(ids).filter((id) => !covered.has(id));
   const total = Object.keys(ids).length;
   if (!open.length) lines.push(`No approved appearance on record for any of the ${total} regions of ${screen}: nothing here says it looks as intended.`);
@@ -182,6 +184,21 @@ export function intentReport(config: Config, root: string, screen: string, captu
   else if (out.verdict === "differs") lines.push(`Differs from what was approved in ${regionsWord(new Set(differs.map((r) => r.id)).size)}${unsure.length ? `; ${regionsWord(new Set(unsure.map((r) => r.id)).size)} not compared or not measured` : ""}. Not as intended.`);
   else lines.push(`Not shown to look as intended${unsure.length ? `: ${regionsWord(new Set(unsure.map((r) => r.id)).size)} covered by a reference weren't compared or measured` : ""}.`);
   return out;
+}
+
+/** A capture's differences from each reference, in the event log (events.ts, read by the record query): once each. */
+function logDiffers(root: string, capture: Capture, results: RegionResult[]): void {
+  const byRef = new Map<string, string[]>();
+  for (const r of results) if (r.verdict === "differs") byRef.set(r.ref, [...new Set([...(byRef.get(r.ref) ?? []), r.id])]);
+  if (!byRef.size) return;
+  const { events } = readEvents(root);
+  const out: VisualEvent[] = [];
+  for (const [ref, regions] of byRef) {
+    if (events.some((e) => e.kind === "reference_differs" && e.capture === capture.id && e.detail.ref === ref)) continue;
+    const says = Object.fromEntries(results.filter((r) => r.ref === ref && r.verdict === "differs").map((r) => [r.id, r.says]));
+    out.push({ v: 1, at: new Date().toISOString(), kind: "reference_differs", screen: capture.screen, viewport: viewportOf(capture), capture: capture.id, commit: capture.context.commit ?? null, regions, detail: { ref, says } });
+  }
+  logEvents(root, out);
 }
 
 function compareOne(root: string, st: RefState, latest: Capture, regionsNow: Region[] | null, keyOf: Map<string, string>, imgNow: Rgba | null, captures: Capture[]): RegionResult[] {
