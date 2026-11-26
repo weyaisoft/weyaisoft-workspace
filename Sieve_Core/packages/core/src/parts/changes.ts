@@ -200,6 +200,8 @@ interface Pending {
   commitDir?: string;
   /** The other checkout the call works in (absent: the project itself). */
   checkout?: Checkout;
+  /** A shell call's place (where its git commit runs, else its folder), when that was no other checkout before it ran. */
+  place?: string;
   /** Other calls open when this one started, with a file tool's file in the same checkout. */
   open?: { id: string; file?: string }[];
 }
@@ -859,7 +861,8 @@ export function beforeTool(config: Config, project: string, root: string, folder
   const cwd = String(input.cwd ?? project);
   // A command that commits works where its git commit runs, whatever folder it moves to afterwards.
   const commit = isShell(tool) ? commandMatch(String(args.command ?? ""), pattern(config, "changes.git_commit"), cwd) : null;
-  const checkout = checkoutFor(home, commit ? commit.dir : placeOf(tool, args, cwd));
+  const place = commit ? commit.dir : placeOf(tool, args, cwd);
+  const checkout = checkoutFor(home, place);
   const repo = repoIn(checkout, home, root, folder, now);
   if (!repo) return;
   // The calls open now, with a file tool's file: what ran at the same time as this one.
@@ -877,6 +880,8 @@ export function beforeTool(config: Config, project: string, root: string, folder
   if (isShell(tool)) {
     // Every checkout's HEAD, so a commit is linked however the command reaches its checkout (cd "$W", a script).
     pending.heads = Object.fromEntries(projectHeads(home).map((h) => [norm(h.project), h.head]));
+    // A place that is no other checkout yet may be one the command itself creates (git worktree add ... && cd ...).
+    if (!checkout.key) pending.place = resolve(home, place);
     if (commit) {
       pending.commits = true;
       pending.commitDir = norm(checkout.project);
@@ -891,6 +896,32 @@ function placeOf(tool: string, args: Record<string, unknown>, cwd: string): stri
   if (typeof file === "string" && file) return file;
   if ((tool === "Bash" || tool === "PowerShell") && typeof args.command === "string") return commandDir(args.command, cwd);
   return cwd;
+}
+
+/**
+ * The commit a checkout started at, when it was created at or after `since` (its reflog of HEAD begins then); null
+ * when it was there before, or its start can't be read. Found live, 2026-11-26 (#549): a command that created a
+ * worktree and committed in it was the main checkout's call, since the worktree didn't exist when it began, and its
+ * commit went unrecorded.
+ */
+function startOf(dir: string, since: string): string | null {
+  const first = reflog(dir)?.at(-1);
+  return first && first.time >= Math.floor(Date.parse(since) / 1000) ? first.sha : null;
+}
+
+/** The checkout a shell call's place is in, when the call created it: with the commit it started at and that commit's tree of the project's folder. */
+function createdBy(home: string, root: string, pending: Pending): { checkout: Checkout; base: string; before: string } | null {
+  if (!pending.place || !pending.heads) return null;
+  const checkout = checkoutFor(home, pending.place);
+  if (!checkout.key || pending.heads[norm(checkout.project)] !== undefined) return null;
+  const base = startOf(checkout.project, pending.at);
+  const repo = base ? findRepo(checkout.project, root) : null;
+  if (!base || !repo) return null;
+  try {
+    return { checkout, base, before: run(checkout.project, ["rev-parse", treeOf(repo, base)]).trim() };
+  } catch {
+    return null;
+  }
 }
 
 /** Whether another checkout is still a worktree of the project's repository (not removed, nor left as a bare folder). */
@@ -984,6 +1015,15 @@ function recordOwn(config: Config, home: string, root: string, folder: string, i
 
 function recordCall(config: Config, home: string, root: string, folder: string, input: Record<string, unknown>, ok: boolean, now: string, until: number, pending: Pending): Taken | null {
   const id = String(input.tool_use_id ?? "");
+  const made = pending.checkout ? null : createdBy(home, root, pending);
+  if (made && pending.heads) {
+    // The call works in a checkout it created: its work there is measured from the commit the checkout started at, and
+    // its commits are linked from that commit, as when the checkout is made by one call and worked in by the next.
+    pending.checkout = made.checkout;
+    pending.before = made.before;
+    pending.heads[norm(made.checkout.project)] = made.base;
+    if (pending.commits) pending.commitDir = norm(made.checkout.project);
+  }
   const checkout: Checkout = pending.checkout ?? { project: home, key: null };
   // A worktree removed while the call ran (found live, 2026-11-23: its leftover folder was snapshotted as an ignored
   // folder of the main checkout, and the call's record was lost): an error, so the call is closed as unfinished.
@@ -1081,7 +1121,8 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     // or a script), the commits made during the call (a pull's were made elsewhere, before), and without git commit in
     // the command's words only those that carry this session's changes.
     for (const h of projectHeads(home)) {
-      const was = pending.heads[norm(h.project)];
+      // A checkout created while the call ran (by it, or by a script it ran): from the commit it started at.
+      const was = pending.heads[norm(h.project)] ?? startOf(h.project, pending.at) ?? undefined;
       if (was === undefined || !h.head || h.head === was) continue;
       const own = pending.commits && pending.commitDir === norm(h.project);
       linkCommits(config, h.project, root, folder, was, now, said(), until, home, pending.at, !pending.commits, !!own, id);
