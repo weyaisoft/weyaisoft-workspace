@@ -70,3 +70,44 @@ describe("a reply asking the owner to approve what still needs a read-back, with
     expect(sentBack(await stop(PUBLISH, judge("NEEDS | Shall I publish it to npm now?")))).not.toMatch(/read-back in the same reply/);
   });
 });
+
+// #557, found by the confirmations audit: Stop send-backs made the agent write more after its read-back, in the same
+// turn, so the read-back ended far up and the owner couldn't find it ("Show me the readback I have missed it"); and the
+// owner's yes was judged against a last reply with no read-back in it, so it confirmed nothing. Now a turn whose final
+// reply has lost a read-back written since the owner's last message is sent back once to show it again, last, whole.
+describe("a read-back buried under later text in the same turn", () => {
+  const RB = "Read-back:\n1. Merge #535, the visual build.\n   Approving this will: merge it; replaces nothing on record.\n\nConfirm 1?";
+  const turn = (...agent: string[]) =>
+    writeFileSync(
+      transcript,
+      [
+        { type: "user", message: { role: "user", content: "what's next for the visual build?" } },
+        ...agent.map((text) => ({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } })),
+      ]
+        .map((e) => `${JSON.stringify(e)}\n`)
+        .join(""),
+    );
+
+  it("is sent back once to show it again last, with its text, and with no model needed", async () => {
+    const final = "Committed the doc fix the done check asked for; records are clean.";
+    turn(`The build is ready.\n\n${RB}`, "Stop hook feedback handled.", final);
+    const out = sentBack(await stop(final));
+    expect(out).toMatch(/read-back.*buried|buried.*read-back/i);
+    expect(out).toContain("1. Merge #535, the visual build.");
+    expect(out).toContain("Approving this will: merge it; replaces nothing on record.");
+    expect(sentBack(await stop(final))).toBe("");
+  });
+
+  it("not when the final reply holds the read-back, nor when no read-back was written since the owner spoke", async () => {
+    turn("Working on it.", `Done with the docs.\n\n${RB}`);
+    expect(sentBack(await stop(`Done with the docs.\n\n${RB}`))).toBe("");
+    turn("Merged #565.", "All clean.");
+    expect(sentBack(await stop("All clean."))).toBe("");
+  });
+
+  it("not with the read-back switched off", async () => {
+    layer("settings.json", { readback: { enabled: false } });
+    turn(`Ready.\n\n${RB}`, "More text after it.");
+    expect(sentBack(await stop("More text after it."))).toBe("");
+  });
+});

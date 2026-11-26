@@ -85,12 +85,19 @@ export function sentences(config: Config, reply: string): Sentence[] {
   const mark = pattern(config, "readback.mark");
   const out: Sentence[] = [];
   let readback = false;
+  let gap = false;
   for (const raw of lines) {
     if (!raw.trim()) {
-      readback = false;
+      gap = true;
       continue;
     }
-    if (mark.test(raw.replace(/[*_]/g, ""))) readback = true;
+    // A read-back runs on over blank lines while what follows is still its own: a numbered or listed item, an indented
+    // line, or an "Approving this will:" line (#557: items apart by blank lines were read as claims). The first other
+    // line after a blank one ends it; the question to confirm it, a question, is never a claim either way.
+    const bare = raw.replace(/[*_]/g, "");
+    if (readback && gap && !/^\s+\S|^\s*(?:[-•*+]\s+)?\d+[.)]\s|^\s*[-•*+]\s|^\s*approving this will\b/i.test(bare)) readback = false;
+    gap = false;
+    if (mark.test(bare)) readback = true;
     const blockquote = /^\s{0,3}>/.test(raw);
     // The list mark comes off before the line is split, so "1. It's done." stays one sentence.
     const line = raw.replace(/^\s{0,3}>\s?/, "").replace(/^\s*(?:[-•*+]|\d+[.)])\s+/, "");

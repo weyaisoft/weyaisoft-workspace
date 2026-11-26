@@ -352,7 +352,7 @@ const PARTS: Record<string, Part> = {
     onStop: async (c, folder, input, ctx) => {
       const reply =
         typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""), pattern(c, "readback.not_owner"));
-      return upfront.onStop(c, folder, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls);
+      return upfront.onStop(c, folder, reply, { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.calls, String(input.transcript_path ?? ""));
     },
   },
 };
