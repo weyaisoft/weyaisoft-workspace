@@ -128,7 +128,14 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
   (`answers`: its own, which other parts ask with `askExtensions`, or the core's `CORE_QUESTIONS`; the reading pass asks
   `reading.filed` with the items it just filed, and keeps each answer's "may be the same as" as `related` on the item;
   the on-stop check asks `stopcheck.delegated` with `{ session, folder, transcript_path }`, and each answer lists the
-  sub-agents and delegates still running as `{ id, what, brief, files? }`, which **guards** gives, below).
+  sub-agents and delegates still running as `{ id, what, brief, files? }`, which **guards** gives, below; and, since
+  2026-11-26 (visual-atlas.md §1, core change 4; c-38842f78), the done check (the `records` part, in the foreground
+  Stop hook) asks `done.claims` with `{ session, folder, project, transcript_path, claims }`, the reply's claims as the
+  claim reader read them, `[{ sentence, kinds }]`; each answer is a list of `{ sentence, why }`, claims lacking the
+  evidence the extension holds them to, and any finding sends the turn back as the core's own records rules do (only
+  reported once Claude Code says a stop hook already sent the turn back, or when the reply is a read-back). The reply
+  is read for claims for it only while a switched-on extension answers `done.claims`: with none, nothing changes. An
+  answer that isn't a list of findings, or an extension that fails, sends nothing back).
   - **evidence** (owner approved, 2026-11-22; the old system's EFFECT and RESULT, rewritten): after each tool, a shell
     command in command position (also after a loop's or condition's `do`, `then`, `else`; found by the audit of
     2026-11-24: a run in a `for ... do` loop went unrecorded) that runs tests, lints, builds or a project's checks

@@ -78,8 +78,21 @@ const CORE_CLAIM_KINDS = ["tests", "build", "done", "whole"];
  * text of files their briefs name. Work the agent said it would do whose id or words are in a running one's brief is
  * reported as with that agent, not as left undone (found live, 2026-11-24). The guards extension answers it; with none
  * answering, the check is as before.
+ * "done.claims": at the done check (the records part, in the foreground Stop hook), with `{ session, folder, project,
+ * transcript_path, claims }`, `claims` the reply's claims as the claim reader read them (`[{ sentence, kinds }]`); an
+ * answer is a list of `{ sentence, why }`: claims that lack the evidence the extension holds them to (visual-atlas.md
+ * §1, core change 4). Any finding sends the turn back as the core's own records rules do. Asked only while an
+ * extension answers it, and only then is the reply read for claims; with none answering, nothing changes.
  */
-export const CORE_QUESTIONS = ["reading.filed", "stopcheck.delegated"];
+export const CORE_QUESTIONS = ["reading.filed", "stopcheck.delegated", "done.claims"];
+
+/** A claim an extension found lacking, as an answer to "done.claims" gives it. */
+export interface DoneFinding {
+  /** The claim's sentence (one of the claims it was asked with). */
+  sentence?: string;
+  /** What the claim lacks, said to the agent and the owner. */
+  why: string;
+}
 
 /** One sub-agent or delegate still running, as an answer to "stopcheck.delegated" gives it. */
 export interface RunningAgent {
@@ -420,6 +433,11 @@ export async function extensionCommand(config: Config, word: string): Promise<{ 
 /** The CLI words the switched-on extensions add, with the extension adding each. */
 export function extensionCommands(config: Config): { word: string; extension: string }[] {
   return on(config).flatMap((e) => Object.keys(e.manifest!.commands ?? {}).map((word) => ({ word, extension: e.name })));
+}
+
+/** Whether any switched-on extension answers `question` (its extension.json `answers`). */
+export function answered(config: Config, question: string): boolean {
+  return on(config).some((e) => e.manifest!.answers?.includes(question));
 }
 
 /**

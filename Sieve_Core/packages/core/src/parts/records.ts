@@ -33,6 +33,7 @@ import { itemId } from "../ids.js";
 import { checkoutFor, homeProject } from "../checkout.js";
 import { pattern, type Config } from "../config.js";
 import { elsewhere, type Copy } from "../copies.js";
+import { answered, askExtensions, type DoneFinding } from "../extensions.js";
 import { mainBranch } from "../reading.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
@@ -695,7 +696,10 @@ export async function onStop(
   // repo names paths (settings known_faults.paths); with none named, or none left, it does nothing.
   const faults = ruleOn(config, "known_faults") && faultPaths(config).length ? knownFaults(config, project) : null;
   const gate = faults?.marks.length ? faults : null;
-  if (!done && !gate) return undefined;
+  // The core's question to extensions at the done check (extensions.ts "done.claims"; visual-atlas.md §1, core change
+  // 4): asked only while one answers it.
+  const asking = answered(config, "done.claims");
+  if (!done && !gate && !asking) return undefined;
   const pieces = turnPieces(config, input);
   project = homeProject(project);
   const file = join(folder, "records.json");
@@ -719,12 +723,27 @@ export async function onStop(
     if (report.clean) save(file, { ...load<object>(file, {}), clean_at: now });
   }
   const unclean = report && !report.clean ? report : null;
-  if (!unclean && !gate) return notes.join("\n") || undefined;
+  if (!unclean && !gate && !asking) return notes.join("\n") || undefined;
   // Only now, with something to send back for, is the reply read for claims (the judge, or the patterns).
   const readings = await readClaims(config, folder, pieces, call, calls, now);
   const by = patternNote(readings);
   const patterns = by ? ` (Read as a claim by the patterns: ${by}.)` : "";
-  const found: { lines: string[]; fix: string; later: string }[] = [];
+  // `own`: an extension's finding, whose fix (taking the evidence it asks for) the hold doesn't forbid.
+  const found: { lines: string[]; fix: string; later: string; own?: boolean }[] = [];
+  const claims = asking ? claimsOf(readings) : [];
+  if (claims.length) {
+    const asked = await askExtensions(config, root, "done.claims", { session: basename(folder), folder, project, transcript_path: String(input.transcript_path ?? ""), claims });
+    for (const a of asked) {
+      const findings = Array.isArray(a.answer) ? (a.answer as unknown[]).filter((f): f is DoneFinding => !!f && typeof f === "object" && typeof (f as DoneFinding).why === "string" && !!(f as DoneFinding).why.trim()) : [];
+      if (!findings.length) continue;
+      found.push({
+        lines: findings.map((f) => `Sieve (${a.extension}): your reply says "${f.sentence ?? claims[0]!.sentence}", but ${f.why.trim().replace(/\.$/, "")}.${patterns}`),
+        fix: "Get the evidence it needs, or take the claim back, then say what is done and what isn't.",
+        later: "Get the evidence once the owner has answered.",
+        own: true,
+      });
+    }
+  }
   // A claim that the whole system works is a claim that work is done, too.
   const saidDone = unclean ? claimsOf(readings, ["done", "whole"]) : [];
   if (unclean && saidDone.length) {
@@ -743,7 +762,7 @@ export async function onStop(
     });
   }
   if (!found.length) return notes.join("\n") || undefined;
-  const forbidden = fixForbidden(config, folder, project);
+  const forbidden = found.some((f) => !f.own) ? fixForbidden(config, folder, project) : null;
   const mark = pattern(config, "readback.mark");
   const readbackReply = pieces.some((p) => p.split(/\r?\n/).some((l) => mark.test(l.replace(/[*_]/g, ""))));
   if (forbidden || readbackReply) {
