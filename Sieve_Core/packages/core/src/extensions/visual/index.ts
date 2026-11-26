@@ -34,14 +34,26 @@
  * - `sieve visual compare <screen> [capture]`: the capture against the open references; "looks as intended" only
  *   from that, a clean diff from the previous capture never;
  * - `sieve visual look <picture>`: a pasted picture matched to its screen and region.
+ *
+ * The fifth part: masking checked, retention, automatic capture, the event log and the record query (§§4, 9 V10, 14, 16).
+ * - V10 (test/visual-masking.test.ts): masked boxes uniformly blank in the stored picture and in a model's crop of any
+ *   region (crop.ts), no masked text anywhere in the store;
+ * - `visual.keep_images` and `sieve visual clean` (retention.ts): older image bytes deleted, records kept and saying so;
+ * - automatic capture at Stop of the screens whose drawing code changed in the turn (auto.ts, `visual.auto_capture`),
+ *   reported on the next prompt;
+ * - the event log (events.ts) and `sieve visual record <region>`, also the answer `visual.record` (record.ts).
  */
 import type { Config } from "../../config.js";
 import type { CommandContext, Metric } from "../../extensions.js";
+import { autoParts } from "./auto.js";
 import { captureScreen, settings } from "./capture.js";
-import { doneClaims } from "./checks.js";
+import { doneClaims, parts as checkParts } from "./checks.js";
 import { govern, whereReport } from "./code.js";
 import { loadCases, runEval, sayEval } from "./eval.js";
-import { diffReport, idsFor, regionsReport, viewportOf } from "./report.js";
+import { afterCapture, readEvents } from "./events.js";
+import { recordOf, recordReport } from "./record.js";
+import { diffReport, regionsReport } from "./report.js";
+import { clean } from "./retention.js";
 import { imagePath, readCaptures } from "./store.js";
 import { compareCmd, lookCmd, referenceAdd, referencesList } from "./refcli.js";
 import { referenceStates } from "./references.js";
@@ -50,7 +62,11 @@ export { intentReport, type IntentResult } from "./intent.js";
 export { referenceStates, readReferences, checkReference, type Reference, type RefState } from "./references.js";
 export { matchPicture, decide, latestTargets, LOOK } from "./look.js";
 
-export { parts } from "./checks.js";
+export const parts = { ...checkParts, ...autoParts };
+export { afterCapture, checkEvent, logEvents, originsChanged, readEvents } from "./events.js";
+export { cite, citedNow, uncite } from "./retention.js";
+export { cropRgba, encodePng, regionPicture } from "./crop.js";
+export { recordOf } from "./record.js";
 export { codeLinks, findRegion, guessSources, latestCaptures } from "./code.js";
 export { sourcePath } from "./paths.js";
 
@@ -63,7 +79,7 @@ export { captureScreen, codeContext } from "./capture.js";
 export { checkCapture, putCapture, putImage, readCaptures, readRegions } from "./store.js";
 
 const USAGE =
-  "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | where <region> | govern <decision> <region ...> | eval | reference add <capture|picture|mockup.html> [--regions …] [--note …] | references [screen] | compare <screen> [capture] | look <picture> [--at x,y]";
+  "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | where <region> | record <region> | govern <decision> <region ...> | clean | eval | reference add <capture|picture|mockup.html> [--regions …] [--note …] | references [screen] | compare <screen> [capture] | look <picture> [--at x,y]";
 
 async function cli(args: string[], ctx: CommandContext): Promise<number> {
   const [sub, ...rest] = args;
@@ -91,8 +107,8 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
         try {
           const started = Date.now();
           const { capture } = await captureScreen(ctx.config, ctx.project, ctx.root, screen, vp);
-          // Lasting region ids given now, so a hook later only reads them.
-          idsFor(ctx.root, capture.screen, viewportOf(capture), readCaptures(ctx.root).captures);
+          // Lasting region ids given now (so a hook later only reads them), and the capture's events logged.
+          afterCapture(ctx.config, ctx.project, ctx.root, capture);
           const src = capture.sources;
           const gaps = capture.context.data.filter((d) => d.seen !== "observed").map((d) => d.source);
           ctx.print(
@@ -148,6 +164,22 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
       return 1;
     }
   }
+  if (sub === "record") {
+    if (!rest[0]) {
+      ctx.print(USAGE);
+      return 2;
+    }
+    const { lines, code } = recordReport(ctx.config, ctx.project, ctx.root, rest[0]);
+    for (const l of lines) ctx.print(l);
+    return code;
+  }
+  if (sub === "clean") {
+    // Approvals since the last command that read references cite their captures first, so their images are kept.
+    referenceStates(ctx.config, ctx.root, s.screens, true);
+    const { lines, code } = clean(ctx.config, ctx.root);
+    for (const l of lines) ctx.print(l);
+    return code;
+  }
   if (sub === "eval") {
     const cases = loadCases();
     if (!cases.length) {
@@ -171,9 +203,17 @@ function counts(c: Config, root: string): Metric[] {
     { name: "records failing their schema", value: bad.length, what: "Capture records that don't match the schema, so they are never used." },
     { name: "references approved", value: states.filter((x) => x.status === "approved" && !x.stale.length).length, what: "References the owner approved by a confirmed read-back, open and not stale: how screens should look." },
     { name: "references proposed", value: states.filter((x) => x.status === "proposed").length, what: "References proposed and not yet approved: they count for nothing until the owner confirms a read-back naming them." },
+    { name: "images removed", value: captures.filter((x) => x.image_removed).length, what: "Captures whose image bytes `sieve visual clean` deleted; their records stay." },
+    { name: "events", value: readEvents(root).events.length, what: "Entries in the visual event log: captures taken, regions changed (and with no explained origin), origins changed." },
   ];
 }
 
+/** The answer `visual.record`: `{ region, project? }` in, everything on record for that region out (record.ts). */
+function recordAnswer(c: Config, root: string, input: unknown): unknown {
+  const q = (input ?? {}) as { region?: string; project?: string };
+  return recordOf(c, root, String(q.region ?? ""), q.project);
+}
+
 export const commands: Record<string, (args: string[], ctx: CommandContext) => Promise<number>> = { "visual.cli": cli };
-export const answers: Record<string, (c: Config, root: string, input: unknown) => unknown> = { "done.claims": doneClaims };
+export const answers: Record<string, (c: Config, root: string, input: unknown) => unknown> = { "done.claims": doneClaims, "visual.record": recordAnswer };
 export const metrics: Record<string, (c: Config, root: string) => Metric[]> = { "visual.counts": counts };

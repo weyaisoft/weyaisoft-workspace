@@ -137,11 +137,12 @@ const write = (path: string, text: string) => {
 const read = (path: string) => readFileSync(join(project, path), "utf8");
 const map = (): AtlasMap => loadMap(root())!;
 const idOf = (path: string, name: string) => Object.entries(map().ids).find(([, e]) => e.status === "unit" && e.path === path && e.name === name)?.[0] as string;
-async function edit(id: string, path: string, from: string, to: string, session = "A") {
+async function edit(id: string, path: string, from: string, to: string, session = "A", agent?: string) {
   const input = { file_path: join(project, path), old_string: from, new_string: to };
-  const before = await handle({ hook_event_name: "PreToolUse", ...base(session), tool_name: "Edit", tool_use_id: id, tool_input: input }, env);
+  const who = agent ? { agent_id: agent, agent_type: "general-purpose" } : {};
+  const before = await handle({ hook_event_name: "PreToolUse", ...base(session), ...who, tool_name: "Edit", tool_use_id: id, tool_input: input }, env);
   write(path, read(path).replace(from, to));
-  await handle({ hook_event_name: "PostToolUse", ...base(session), tool_name: "Edit", tool_use_id: id, tool_input: input, tool_response: {} }, env);
+  await handle({ hook_event_name: "PostToolUse", ...base(session), ...who, tool_name: "Edit", tool_use_id: id, tool_input: input, tool_response: {} }, env);
   return String((before.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext ?? "");
 }
 const sieve = async (...args: string[]) => {
@@ -378,6 +379,17 @@ describe("a visual done-claim needs a capture after the last change to code draw
     const found = ask(claim);
     expect(found).toEqual([{ sentence: "The footer looks right now.", why: expect.stringMatching(new RegExp(`the latest capture of home \\(cap-00000002\\) differs from what the owner approved \\(${ref}\\) in 1 region: vr-[0-9a-f]{8} html/body/footer: text "Made here" approved, now "Made by us"`)) }]);
     expect(ask([{ sentence: "It's done.", kinds: ["done"] }])).toHaveLength(1);
+  });
+
+  // Found live, 2026-11-26: the main agent's "Part 5 ... is ready as #539" was sent back over App.tsx, which a sub-agent
+  // had edited (and reverted) in its own worktree. A sub-agent's changes are its own; the main agent's claim rests on
+  // the main agent's work, as the evidence brief already judges (only the agent's own changes).
+  it("judges the main agent's claim by its own changes, not a sub-agent's", async () => {
+    capture("cap-00000001", regions(), EARLY);
+    await edit("e1", "src/ui.tsx", "Made here", "Made by us", "A", "sub-1");
+    expect(ask([{ sentence: "Part 5 is ready as #539.", kinds: ["done"] }])).toEqual([]);
+    await edit("e2", "src/ui.tsx", "Made by us", "Made by all");
+    expect(ask([{ sentence: "The footer looks right now.", kinds: ["visual"] }])).toHaveLength(1);
   });
 
   it("names every screen a shared file draws in one sentence (found on real use: one sentence per screen)", async () => {

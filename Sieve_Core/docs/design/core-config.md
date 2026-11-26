@@ -254,8 +254,8 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     saw (with none declared the headless browser follows the machine's), browser, platform and fonts. Images are kept
     by SHA-256 under `visual/images/`, apart from each capture's record
     (`visual/captures.jsonl`, schema-checked on writing and reading) and regions (`visual/captures/<id>.json`). A
-    screen marked `real_data` is captured only when named; `visual.auto_capture` stays off until the masking test
-    (V10) passes. `sieve visual captures [screen]` lists what is on record.
+    screen marked `real_data` is captured only when named, never automatically. `sieve visual captures [screen]` lists
+    what is on record.
     Built second, identity and diffs: every region of a screen's captures at one viewport gets a lasting id
     (`vr-<8 hex>`), kept in `visual/identity/<screen>@<viewport>.json` (schema `sieve-visual-identity/1`, checked on
     reading and writing; each capture's ids by region, how each continued id was matched, and each id's status:
@@ -331,7 +331,36 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     captures, by landmark text regions cut to their ink, the scale settled from text every screen shows, light and
     dark swapped counted; a match that isn't sure says so with the candidates (settings in `look.ts`, `LOOK`, measured
     by V5). Pictures aren't sent to a model for it (`models.images` stays off). The app's numbers add references
-    approved and proposed.
+    approved and proposed. Part 5's hooks for references: an approved reference cites the capture it was made from
+    (`cite`, by `reference <id>`, so `sieve visual clean` keeps its image; every command that reads references,
+    `clean` included, records approvals first), and the citation ends when it is withdrawn or replaced; the event
+    log gets `reference_differs` (once per capture and reference, from `compare`), `reference_stale` (once per
+    reference and reason) and `reference_replaced`; and `sieve visual record` gives a region's approved appearance from
+    the open references covering it (approved, stale, or none on record).
+    Built fifth, masking checked, retention, automatic capture, the event log and the record query (c-38842f78;
+    visual-atlas.md §§4, 9 V10, 14, 16). A masked element is blanked as one black box (no rounded corners or shadow,
+    everything inside it and its `::before`/`::after` hidden, and what still paints, a picture, turned black by a
+    filter): V10 found rounded corners and a masked picture readable with the first mask. A region's picture as a model
+    would get it is the stored, masked picture cropped to its box (`regionPicture`, a PNG with no chunk but pixels).
+    Image bytes are kept apart from records: `visual.keep_images` (default null: every image kept, no cap without proof)
+    sets how many captures' images to keep per screen and viewport, newest first, and `sieve visual clean` deletes the
+    others' bytes, keeping those an open citation holds (`visual/cited.jsonl`: a reference calls `cite`/`uncite`; a
+    visual or done claim the done check let through cites the captures it rested on, until a later claim cites a newer
+    capture of the same screen and viewport) and bytes a kept capture shares; records are never deleted, and a capture
+    whose image went says "image removed <date>" (`visual/removed.jsonl`, applied as the records are read). With
+    `visual.auto_capture` on (this repo: on since V10 passed), a background Stop part (`visual.auto`) captures every
+    declared screen whose drawing code (its `code` globs, `visual.code`, files its captures' sources name) changed in
+    the turn (the session's recorded changes since the owner's message), except `real_data` screens, one run at a time
+    (`visual/auto.lock`), diffs each against its last comparable capture and reports at the owner's next message
+    (`visual.auto_report`), once. The event log `visual/events.jsonl` (append-only, schema-checked on writing and
+    reading) holds `capture`, `region_changed` (with the origins that changed between the two captures, each
+    co-changed or dependency traced), `region_unexplained`, `origin_changed` (from the change record at Stop, whether
+    or not captures are on: code a captured region is traced to, a screen's declared code or a declared data file) and,
+    for references, `reference_differs`, `reference_stale` and `reference_replaced`; each with its capture, commit and
+    region ids. `sieve visual record <region>` (and the answer `visual.record`, `{ region, project? }`) gives the
+    region's approved appearance (none on record until references exist), the decisions governing it, its change
+    history with earlier regressions (no explained origin, or differing from its reference), and its origins: traced
+    ties, inferred guesses, and each change's attribution level; never "caused", which needs a reproduction.
   - **meaning** (owner approved, 2026-11-23, item 4 of the meaning-search plan; SemAtlas's search by meaning, which
     the core no longer has a switch for): in the background at SessionStart and at Stop, the batch model describes
     each unit SemAtlas's map has an id for (`config/instructions/meaning-describe.md`: what it does, inputs, outputs,

@@ -28,6 +28,7 @@ import { intentReport } from "./intent.js";
 import { parseSource } from "./paths.js";
 import type { Region } from "./regions.js";
 import { describe, idsFor, imageOf, sayChange, viewportOf } from "./report.js";
+import { cite } from "./retention.js";
 import { readCaptures, readRegions, visualDir, type Capture } from "./store.js";
 
 // ------------------------------------------------------------------------------------------ before an edit
@@ -154,7 +155,7 @@ const git = (project: string, args: string[]): string | null => {
 };
 
 /** Whether a project file draws the screen: the screen's or every screen's declared code, or a file its captures' regions are drawn in. */
-function drawsScreen(config: Config, root: string, screen: Screen, captures: Capture[]): (file: string) => boolean {
+export function drawsScreen(config: Config, root: string, screen: Screen, captures: Capture[]): (file: string) => boolean {
   const globs = [...(screen.code ?? []), ...settings(config).code];
   const sources = new Set<string>();
   for (const c of captures.filter((x) => x.screen === screen.name).slice(-4)) {
@@ -211,13 +212,16 @@ export function doneClaims(config: Config, root: string, input: unknown): DoneFi
   const claims = (q.claims ?? []).filter((c) => c.kinds.some((k) => k === "visual" || k === "done" || k === "whole"));
   const s = settings(config);
   if (!claims.length || !s.screens.length) return [];
-  const changes = readChanges(root).filter((c) => c.session === q.session && c.ok !== false && !c.pull && (c.files ?? []).length);
+  // The agent's own changes only: a sub-agent's are its own (found live, 2026-11-26: the main agent's report that a pull
+  // request was ready was sent back over a sub-agent's edit, reverted, in its own worktree), as the evidence brief judges.
+  const changes = readChanges(root).filter((c) => c.session === q.session && !c.agent && c.ok !== false && !c.pull && (c.files ?? []).length);
   if (!changes.length) return [];
   const { captures } = readCaptures(root);
   const why: string[] = [];
   // Screens with no capture since the same change, said together (found on real use, 2026-11-26: a shared component's
   // edit gave eight sentences, one per screen).
   const uncaptured = new Map<string, { change: string; screens: string[] }>();
+  const restedOn: Capture[] = [];
   for (const screen of s.screens) {
     const draws = drawsScreen(config, root, screen, captures);
     const hits = changes.filter((c) => c.files.some((f) => draws(f.path)));
@@ -232,6 +236,7 @@ export function doneClaims(config: Config, root: string, input: unknown): DoneFi
     }
     const odd = unexplained(config, q.project, root, after[after.length - 1]!, captures, draws);
     if (odd) why.push(odd);
+    else restedOn.push(after[after.length - 1]!);
     // How it should look (part 4, §13; found by V9): a capture after the change is evidence of how the screen looks,
     // not that it looks as intended; where the owner approved a reference, the capture must not differ from it.
     const intent = intentReport(config, root, screen.name, undefined, false);
@@ -248,7 +253,11 @@ export function doneClaims(config: Config, root: string, input: unknown): DoneFi
     const one = screens.length === 1;
     why.unshift(`no capture of ${names} was taken after the last change to code that draws ${one ? "it" : "them"} (${change}); take ${one ? "one" : "them"} with \`sieve visual capture ${screens.join(" ")}\` and look at \`sieve visual diff <screen>\``);
   }
-  if (!why.length) return [];
+  if (!why.length) {
+    // The claim stands on these captures: it cites them, so retention keeps their images (retention.ts, §16).
+    for (const c of restedOn) cite(root, c.id, "claim", claims[0]!.sentence, { screen: c.screen, viewport: viewportOf(c) });
+    return [];
+  }
   return [{ sentence: claims[0]!.sentence, why: why.join("; and ") }];
 }
 
