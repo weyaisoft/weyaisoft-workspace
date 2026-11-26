@@ -41,7 +41,7 @@ import { turnReplyPieces, turnText } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { faultPaths, faultsLine, knownFaults } from "../faults.js";
-import { onTool as readbackHold } from "./readback.js";
+import { approvedList, onTool as readbackHold } from "./readback.js";
 import { unreviewed, unreviewedLines } from "./content.js";
 import { damagedRecords, diffLines, itemLabel, linksFor, mergeOwnFiles, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
@@ -569,7 +569,7 @@ export async function beforeTool(
         ? `Sieve (reason_per_commit): the commit ${unmatched.join("; ")}; its changes take only ${named.map(itemLabel).join(", ")}.`
         : "";
       if ((config.settings as { records?: { check_reason?: boolean } }).records?.check_reason && call) {
-        const got = await judgeReason(config, named, message, carried, call);
+        const got = await judgeReason(config, named, message, carried, call, reasonContext(config, folder, named));
         calls?.push(got.result);
         // The verdict is kept for the ties made after the commit (changes.ts commitTies).
         saveCheck(folder, String(input.tool_use_id ?? ""), { at: now, fits: got.fits, ...(got.why ? { why: got.why } : {}) });
@@ -871,11 +871,25 @@ export function parseFit(text: string): { fits: boolean; why: string } | null {
   return no ? { fits: false, why: (no[1] ?? "").trim() } : null;
 }
 
-/** What the judge is shown: the reasons, the commit's message and the changes (whole: no cap, owner's rule). */
-export function reasonInput(reasons: ItemRef[], message: string, changes: Pick<Change, "files" | "diff">[]): string {
+/**
+ * What the judge is shown: the reasons, the whole confirmed reply each named item comes from (p-ecede0a8: "fix all
+ * nine issues" was judged by its own words, and a commit for one of the nine stopped as "a different fault"), the
+ * commit's message and the changes (whole: no cap, owner's rule).
+ */
+export function reasonInput(reasons: ItemRef[], message: string, changes: Pick<Change, "files" | "diff">[], context: string[] = []): string {
   const named = reasons.map((r) => `- ${itemLabel(r)}: ${r.text}`).join("\n");
   const work = changes.map((c) => c.diff).join("\n");
-  return `Reasons the commit names:\n${named}\n\nCommit message:\n${message.trim()}\n\nThe changes it carries:\n${work}`;
+  const from = context.length ? `\n\nThe confirmed read-back${context.length > 1 ? "s" : ""} the items come from, whole (what an item refers to, such as a list above it):\n${context.join("\n\n---\n\n")}` : "";
+  return `Reasons the commit names:\n${named}${from}\n\nCommit message:\n${message.trim()}\n\nThe changes it carries:\n${work}`;
+}
+
+/** The confirmed read-backs of this session that the named items come from, whole. */
+export function reasonContext(config: Config, folder: string, reasons: ItemRef[]): string[] {
+  const ids = new Set(reasons.filter((r) => r.kind !== "commitment" && r.kind !== "decision" && r.id).map((r) => r.id!));
+  if (!ids.size) return [];
+  const session = basename(folder);
+  const state = load<{ confirmed?: { at: string; readback: string }[] }>(join(folder, "readback.json"), {});
+  return (state.confirmed ?? []).filter((c) => approvedList(config, c.readback).some((i) => ids.has(itemId(session, c.at, i.number)))).map((c) => c.readback);
 }
 
 /** One judge call: do these changes fit these reasons? fits is null when no model answered. */
@@ -885,11 +899,12 @@ export async function judgeReason(
   message: string,
   changes: Pick<Change, "files" | "diff">[],
   options: Omit<CallOptions, "system" | "user" | "accept">,
+  context: string[] = [],
 ): Promise<{ fits: boolean | null; why: string; result: RoleResult }> {
   const result = await callRole(config, "judge", {
     ...options,
     system: config.instructions("judge-reason"),
-    user: reasonInput(reasons, message, changes),
+    user: reasonInput(reasons, message, changes, context),
     accept: (text) => parseFit(text) !== null,
   });
   const fit = result.text ? parseFit(result.text) : null;

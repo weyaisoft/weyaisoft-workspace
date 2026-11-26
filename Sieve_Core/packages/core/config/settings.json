@@ -11,7 +11,7 @@
     "enabled": true
   },
   "records": {
-    "what": "The records rules (rules.json: reason_per_commit, merge_when_clean, done_means_checked). check_reason: at each commit the judge role checks that the reason the commit names fits its changes, and stops the commit when it doesn't (judge-reason.md; measured 2026-11-23 on this repo's real commits: 51 of 51 right over three runs, every wrong reason caught, no right one stopped). When no model answers, the commit goes through with a warning.",
+    "what": "The records rules (rules.json: reason_per_commit, merge_when_clean, done_means_checked). check_reason: at each commit the judge role checks that the reason the commit names fits its changes, and stops the commit when it doesn't (judge-reason.md; measured 2026-11-23 on this repo's real commits: 51 of 51 right over three runs, every wrong reason caught, no right one stopped). For an approved item the judge is shown the whole confirmed read-back it comes from, so an item that refers to a list above it (\"fix all nine issues\") is checked against that list (2026-11-26, p-ecede0a8: live, the real commit it had stopped fit 3 of 3 with it, 1 of 3 without; an unrelated commit under the same item still stopped 3 of 3). When no model answers, the commit goes through with a warning.",
     "check_reason": true
   },
   "claims": {
