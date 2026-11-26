@@ -274,6 +274,35 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     innermost region holding them; tolerance 0, from V3's measured noise), kept apart; the described diff (model
     words) is a seam, not built. PNGs are decoded with node:zlib (8-bit RGB and RGBA, all five filters).
     `sieve visual regions <capture>` lists each region with its id and how it continued.
+    Built fourth, references and pasted pictures (§§6, 13): how a screen should look, kept apart from how it looked
+    (captures) and how it looks now (the latest capture). `sieve visual reference add <capture | picture | mockup.html>
+    [--kind capture|annotation|image|mockup] [--screen s] [--regions all|vr-…,…] [--note words] [--replaces vref-…]
+    [--at x,y]` records a **proposed** reference (`vref-<8 hex>`; `visual/references.jsonl`, schema
+    `sieve-visual-reference/1`, checked on writing and reading): a promoted capture; an annotation (regions of a capture
+    with the owner's words); a pasted picture, matched to its screen and regions as `look` does, read where it is (a
+    file, or `transcript:<file>#<n>` for an image part) and kept in the store only once approved; or a mockup, an HTML
+    file whose structure is rendered once (`visual/references/<id>.json`) or a picture. A reference counts only once the
+    owner confirms a read-back with an item naming its id, confirmed after it was proposed (the read-back records of
+    every session in the state root, `readback.itemStatuses`); the approving item's lasting `r-` id is written to
+    `visual/reference-events.jsonl` (schema `sieve-visual-reference-event/1`), so it stands when the session's folder
+    is gone. It is **withdrawn** when that item is dropped or replaced, **replaced** (`replaced_by`) when a later
+    reference naming it (`--replaces`) is approved, and **stale** (shown, never dropped, counting for nothing until the
+    owner's word replaces it) when a region it covers is gone or ambiguous, the screen's declared steps change, the
+    screen isn't declared any more, or its mockup file changed. `sieve visual references [screen]` lists them and where
+    each stands. `sieve visual compare <screen> [capture]` compares the latest capture (or the one named) against the
+    open references, per covered region: a promoted capture by structure (observed) and by the region's pixels inside
+    the shot (measured, the diff's tolerance; "as approved" needs the pixels); a picture by its pixels at the same
+    scale, and only by look (not evidence) at another; an HTML mockup by structure only, never pixels; an annotation and
+    a picture mockup are shown with the region as it is now and never counted as matching (their described comparison
+    isn't built). "Looks as intended" is said only from that comparison, only of the regions a reference covers; the
+    rest have "no approved appearance on record"; an identical previous capture is named and not counted (V9).
+    `sieve visual look <picture> [--at x,y] [--screen s]`, or `--from <transcript.jsonl>` / `--session <id>` for the
+    owner's latest pasted picture (an `image` part decoded in memory, or the path T3 says it saved it at), answers which
+    declared screen and region it shows, with the region's record (its id, history and references), from the latest
+    captures, by landmark text regions cut to their ink, the scale settled from text every screen shows, light and
+    dark swapped counted; a match that isn't sure says so with the candidates (settings in `look.ts`, `LOOK`, measured
+    by V5). Pictures aren't sent to a model for it (`models.images` stays off). The app's numbers add references
+    approved and proposed.
   - **meaning** (owner approved, 2026-11-23, item 4 of the meaning-search plan; SemAtlas's search by meaning, which
     the core no longer has a switch for): in the background at SessionStart and at Stop, the batch model describes
     each unit SemAtlas's map has an id for (`config/instructions/meaning-describe.md`: what it does, inputs, outputs,
