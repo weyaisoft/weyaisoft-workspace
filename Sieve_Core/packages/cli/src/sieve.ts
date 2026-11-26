@@ -112,6 +112,7 @@ const USAGE = [
   "  sieve unsubscribe <s-id>   retire one of your subscriptions;  sieve subscriptions   list them",
   "  sieve commitment add <what>   file an open commitment (a fault found along the way, say) whose id a commit can name",
   "  sieve commitment done <id> --by <#PR or commit>   settle an open commitment as completed, once that pull request is merged or that commit is on the main branch (checked in git; refused otherwise) and the judge finds the work does what the commitment says",
+  "  sieve problem fixed <p-id> --by <#PR or commit>   settle an open problem (a fault found) as fixed, checked the same way as commitment done",
   "  sieve tie-old   tie the untied changes of commits recorded before commits tied anything to what each commit's message names (an item of the read-back open then, or a commitment); first, old records' pulls and plain merges are marked, and changes a commit carried though they are pulls or were made in another checkout are taken off it; then each decision with no work on record takes its turn's changes, from its session's transcript; last, lines that came in from another checkout before origins were carried across take back that checkout's origin for them",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
   "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
@@ -842,7 +843,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     print(`sieve subscribe: checked; Sieve's hook records it for this session and agent and tells you its id.`);
     return 0;
   }
-  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "governs", "atlas", "commitment", "tie-old", "store"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "skills", "extensions", "changes", "where", "units", "governs", "atlas", "commitment", "problem", "tie-old", "store"].includes(command ?? "")) {
     if (!command) return (print(USAGE), 2);
     // An extension's command gets everything after its word, its own flags included; only --project is Sieve's.
     const own = args.filter((a, i) => a !== "--project" && args[i - 1] !== "--project");
@@ -884,19 +885,21 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     print(`sieve tie-old: ${turns.placed} decision${turns.placed === 1 ? "" : "s"} placed in the turn ${turns.placed === 1 ? "it was" : "they were"} said in, ${turns.withWork} of them with recorded changes (their diffs and code).`);
     return 0;
   }
-  if (command === "commitment") {
+  if (command === "commitment" || command === "problem") {
     const text = words.slice(2).join(" ").trim();
-    if (words[1] === "done") {
+    // A fault recorded as a problem is settled the same way, as fixed (p-665beda8).
+    if (command === "problem" && (words[1] !== "fixed" || !/^p-[0-9a-f]{8}$/.test(text))) return (print(USAGE), 2);
+    if (words[1] === "done" || command === "problem") {
       const byAt = args.indexOf("--by");
       const by = byAt >= 0 ? (args[byAt + 1] ?? "") : "";
       if (!text || !by) return (print(USAGE), 2);
       // The judge checks the work named is this commitment's (p-608b5901), through the local cliproxy as every call.
       return settleChecked(config, stateRoot(project, config.settings.state_dir, env), homeProject(project), text, by, { deadlineMs: 60_000, home: env.HOME || env.USERPROFILE || homedir() }).then((got) => {
         if (!got.ok) {
-          print(`sieve commitment: ${text} not settled: ${got.why}.`);
+          print(`sieve ${command}: ${text} not settled: ${got.why}.`);
           return 1;
         }
-        print(`sieve commitment: settled ${text} as completed, by ${got.evidence}.`);
+        print(`sieve ${command}: settled ${text} as ${text.startsWith("p-") ? "fixed" : "completed"}, by ${got.evidence}.`);
         return 0;
       });
     }

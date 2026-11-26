@@ -944,16 +944,29 @@ export async function settleChecked(
   call: Omit<CallOptions, "system" | "user" | "accept"> | null,
   now = new Date().toISOString(),
 ): Promise<{ ok: true; evidence: string } | { ok: false; why: string }> {
-  const item = (load<{ items?: { id: string; text: string; status: string }[] }>(join(root, "buckets", "commitments_tasks.json"), {}).items ?? []).find((i) => i.id === id && i.status === "outstanding");
+  const kind = settled(id);
+  const item = (load<{ items?: { id: string; text: string; status?: string }[] }>(join(root, "buckets", `${kind.bucket}.json`), {}).items ?? []).find((i) => i.id === id && kind.open(i.status));
   const work = item ? workOf(project, ref) : null;
   if (!item || !work) return settleCommitment(root, project, id, ref, now);
   if (call) {
-    const got = await judgeReason(config, [{ kind: "commitment", id, number: 0, text: item.text }], work.messages, [{ files: [], diff: work.diff }], call);
-    if (got.fits === false) return { ok: false, why: `the judge finds ${ref.trim()}'s work isn't this commitment's: ${got.why || "it does something else"}` };
+    const text = kind.bucket === "problems_corrections" ? `Fix this fault: ${item.text}` : item.text;
+    const got = await judgeReason(config, [{ kind: "commitment", id, number: 0, text }], work.messages, [{ files: [], diff: work.diff }], call);
+    if (got.fits === false) return { ok: false, why: `the judge finds ${ref.trim()}'s work isn't this ${kind.name}'s: ${got.why || "it does something else"}` };
     if (got.fits === true) return settleCommitment(root, project, id, ref, now);
   }
   const done = settleCommitment(root, project, id, ref, now);
-  return done.ok ? { ok: true, evidence: `${done.evidence} (not checked against the commitment: no model answered)` } : done;
+  return done.ok ? { ok: true, evidence: `${done.evidence} (not checked against the ${kind.name}: no model answered)` } : done;
+}
+
+/**
+ * What settling an id means: an open commitment becomes completed; an open problem (or one filed before problems had
+ * statuses) becomes fixed (2026-11-26, p-665beda8: a fault found and fixed in one session stayed open, as nothing could
+ * settle a problem with evidence, and the end-of-turn check sent each turn back for merged work).
+ */
+function settled(id: string): { bucket: string; name: string; open: (status?: string) => boolean; done: string; command: string } {
+  return id.startsWith("p-")
+    ? { bucket: "problems_corrections", name: "problem", open: (s) => !s || s === "open", done: "fixed", command: "sieve problem fixed" }
+    : { bucket: "commitments_tasks", name: "commitment", open: (s) => s === "outstanding", done: "completed", command: "sieve commitment done" };
 }
 
 /** The work a pull request (#N, its GitHub merge on the main branch) or a commit on it holds: its messages and diff; null when it can't be found. */
@@ -979,10 +992,11 @@ function workOf(project: string, ref: string): { messages: string; diff: string 
 }
 
 export function settleCommitment(root: string, project: string, id: string, ref: string, now = new Date().toISOString()): { ok: true; evidence: string } | { ok: false; why: string } {
-  const path = join(root, "buckets", "commitments_tasks.json");
+  const kind = settled(id);
+  const path = join(root, "buckets", `${kind.bucket}.json`);
   const items = load<{ items?: Record<string, unknown>[] }>(path, {}).items ?? [];
-  const item = items.find((i) => i.id === id && i.status === "outstanding");
-  if (!item) return { ok: false, why: `there is no open commitment ${id}` };
+  const item = items.find((i) => i.id === id && kind.open(i.status as string | undefined));
+  if (!item) return { ok: false, why: `there is no open ${kind.name} ${id}` };
   const branch = mainBranch(project);
   if (!branch) return { ok: false, why: "this project has no main branch in git to check the work against" };
   const git = (args: string[]) => {
@@ -1009,9 +1023,9 @@ export function settleCommitment(root: string, project: string, id: string, ref:
     }
   }
   const evidence = `merged into ${branch}: ${sha.slice(0, 8)} "${git(["show", "-s", "--format=%s", sha])}"`;
-  item.status = "completed";
+  item.status = kind.done;
   const history = (item.history as Record<string, unknown>[] | undefined) ?? [];
-  item.history = [...history, { at: now, status: "completed", session: "sieve-cli", by: "agent", evidence, quote: `sieve commitment done ${id} --by ${ref.trim()}` }];
+  item.history = [...history, { at: now, status: kind.done, session: "sieve-cli", by: "agent", evidence, quote: `${kind.command} ${id} --by ${ref.trim()}` }];
   save(path, { items });
   return { ok: true, evidence };
 }

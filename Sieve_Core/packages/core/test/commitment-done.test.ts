@@ -85,6 +85,55 @@ describe("sieve commitment done", () => {
   });
 });
 
+// Found 2026-11-26 (p-665beda8, p-70e13ee5): a fault the agent found and fixed in the same session was filed as an open
+// problem, and nothing could settle a problem with evidence, so the end-of-turn check sent every turn back for work
+// already merged. `sieve problem fixed <p-id> --by <#PR or commit>` settles one the same way a commitment is settled.
+describe("sieve problem fixed", () => {
+  const problem = (id: string, status: string) => {
+    mkdirSync(join(root, "buckets"), { recursive: true });
+    writeFileSync(join(root, "buckets", "problems_corrections.json"), JSON.stringify({ items: [{ id, text: "A test still expected out-of-date wording and failed", status, source: { session: "S", role: "agent", at: "2026-11-26T00:00:00.000Z" }, history: [] }] }));
+  };
+  const fault = (id: string) => loadBucket(root, "problems_corrections").find((p) => p.id === id)!;
+
+  it("settles an open problem (or one filed before problems had statuses) as fixed by merged work, keeping what showed it", () => {
+    for (const status of ["open", ""]) {
+      problem("p-0000000a", status);
+      const got = settleCommitment(root, repo, "p-0000000a", "#7", "2026-11-26T01:00:00.000Z");
+      expect(got.ok, status).toBe(true);
+      expect(fault("p-0000000a").status).toBe("fixed");
+      expect(String((fault("p-0000000a").history!.at(-1) as { evidence?: string }).evidence)).toMatch(/Merge pull request #7/);
+    }
+  });
+
+  it("refuses work not on the main branch, and a problem that isn't open", () => {
+    problem("p-0000000b", "open");
+    expect(settleCommitment(root, repo, "p-0000000b", git("rev-parse", "side"))).toMatchObject({ ok: false, why: expect.stringMatching(/main branch/) });
+    expect(fault("p-0000000b").status).toBe("open");
+    expect(settleCommitment(root, repo, "p-0000000c", "#7")).toMatchObject({ ok: false, why: expect.stringMatching(/no open problem/) });
+    expect(settleCommitment(root, repo, "p-0000000b", "#7").ok).toBe(true);
+    expect(settleCommitment(root, repo, "p-0000000b", "#7")).toMatchObject({ ok: false, why: expect.stringMatching(/no open problem/) });
+  });
+
+  it("is checked by the judge against the problem, like a commitment", async () => {
+    problem("p-0000000d", "open");
+    mkdirSync(join(repo, ".sieve", "config"), { recursive: true });
+    writeFileSync(
+      join(repo, ".sieve", "config", "systems.json"),
+      JSON.stringify({ machines: { box: { hostname: "BOX" } }, proxies: { box: { machine: "box", url: "http://127.0.0.1:8317", key: null } }, providers: { anthropic: { models: { j: {} } } }, roles: { judge: { model: "j", effort: null, fallbacks: [], when_all_fail: "patterns" } } }),
+    );
+    const config = loadConfig(repo, { SIEVE_HOME: join(root, "home"), HOME: join(root, "h"), SIEVE_HOSTNAME: "BOX" });
+    const seen: string[] = [];
+    const post: Post = async (_u, _h, body) => {
+      seen.push((body as { messages: { content: string }[] }).messages[1]!.content);
+      return { status: 200, body: { choices: [{ message: { content: "DOESN'T FIT: it fixes the B60 test, not the wording" } }] } };
+    };
+    const got = await settleChecked(config, root, repo, "p-0000000d", "#7", { deadlineMs: 30_000, home: join(root, "h"), host: "BOX", post });
+    expect(got).toMatchObject({ ok: false });
+    expect(fault("p-0000000d").status).toBe("open");
+    expect(seen[0]).toContain("out-of-date wording");
+  });
+});
+
 // Found 2026-11-26 (p-608b5901): "merge #535" was settled by #536, because any merged pull request was accepted. Work
 // finished under another id still counts (the design above), so the commit judge decides whether the pull request's
 // work does the commitment, as it does for a commit's reason; with no model, it settles as before, and says so.
