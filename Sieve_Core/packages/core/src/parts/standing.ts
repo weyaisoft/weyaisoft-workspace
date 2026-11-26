@@ -441,6 +441,42 @@ export async function onTool(
   const list = candidates(config, root, folder, tool, input, agent);
   if (!list.length) return null;
   const oldest = list.filter((c) => c.kind === "before").map((g) => lastAt(g.item)).sort()[0];
+  const { judged, verdicts, readback } = await judgeList(config, root, folder, list, (approved, owner) => standingInput(tool, input, list, oldest ? actionsSince(folder, oldest) : [], approved, owner), now, options, calls, transcript, "call");
+  const breaking = judged.filter((x) => x.v.stop);
+  if (!breaking.length) return null;
+  // The owner's yes to a read-back naming this exact call, later than its stop, lets it through once.
+  const id = callId(tool, input);
+  if (released(folder, id, readback, breaking, now)) return null;
+  return [
+    "Sieve stopped this call: it goes against what the owner decided or what is still owed.",
+    ...breaking.map((b) => say(b, "call")),
+    verdicts ? "" : "(Read by the word patterns: no model answered.)",
+    `Keep to what stands. If the owner wants this anyway, or the commitment is met, write a read-back that names ${id} and says what the call does and what it replaces, and wait for their yes; then make exactly the same call again, and it goes through once.`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+type Judged = { c: Candidate; v: Verdict; overruled?: { quote: string; said: string } };
+
+/**
+ * The judge's verdicts on what stands (judge-standing.md), shared by a tool call and an event: what the owner approved
+ * after the items were filed and the owner's own later messages go in `user`; an OVERRULED verdict counts only when
+ * its quote is the owner's own and newer than the decision, which is then marked superseded. With no model, the word
+ * patterns' verdicts, announced.
+ */
+async function judgeList(
+  config: Config,
+  root: string,
+  folder: string,
+  list: Candidate[],
+  user: (approved: string[], owner: OwnerMessage[]) => string,
+  now: string,
+  options: Omit<CallOptions, "system" | "user" | "accept">,
+  calls: RoleResult[],
+  transcript: string | undefined,
+  noun: "call" | "event",
+): Promise<{ judged: Judged[]; verdicts: Map<string, Verdict> | null; readback: ReadbackState }> {
   const readback = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
   // What the owner approved after the items were filed (found live, 2026-11-25: a version bump the owner had just
   // confirmed was stopped as going against the one-off "publish 0.2.0", since the judge saw only the decision).
@@ -452,54 +488,177 @@ export async function onTool(
   const result = await callRole(config, "judge", {
     ...options,
     system: config.instructions("judge-standing"),
-    user: standingInput(tool, input, list, oldest ? actionsSince(folder, oldest) : [], approved, owner),
+    user: user(approved, owner),
     accept: (t) => parseStanding(t, list.map((c) => c.item.id)) !== null,
   });
   const verdicts = result.text ? parseStanding(result.text, list.map((c) => c.item.id)) : null;
-  if (!verdicts) result.announcements.push(PATTERNS_NOTE);
+  if (!verdicts) result.announcements.push(noun === "call" ? PATTERNS_NOTE : PATTERNS_NOTE.replace("this call", "this event"));
   calls.push(result);
-  const judged = list.map((c) => {
+  const judged = list.map((c): Judged => {
     const v: Verdict = verdicts?.get(c.item.id.toLowerCase()) ?? { stop: c.patterns, why: "" };
     if (!v.overruled) return { c, v };
     // Overruled by the owner's own newer words: a decision only, and only when what the judge quotes is theirs and
     // later than the decision. Otherwise the judge has said the call goes against it: it is stopped.
     const quote = v.why.replace(/^["“'\s]+|["”'\s.]+$/g, "");
     const said = c.kind === "before" ? null : overrulingMessage(owner, c.item, quote);
-    if (!said) return { c, v: { stop: true, why: "it goes against the decision, and the owner's own newer messages don't say otherwise" } };
+    if (!said) return { c, v: { stop: true, why: `it goes against the decision, and the owner's own newer messages don't say otherwise` } };
     const decision = c.kind === "replaced" ? c.current : c.item;
     if (decision) supersede(root, decision.id, quote, said.at, basename(folder), now);
     result.announcements.push(
-      `Sieve (decisions): the owner's own words "${quote}" (${said.at}) overrule the decision "${c.item.text}" [${c.item.id}] for this call, so it goes ahead${decision ? `; [${decision.id}] is marked superseded` : ""}.`,
+      `Sieve (decisions): the owner's own words "${quote}" (${said.at}) overrule the decision "${c.item.text}" [${c.item.id}] for this ${noun}, so it goes ahead${decision ? `; [${decision.id}] is marked superseded` : ""}.`,
     );
-    return { c, v: { stop: false, why: "" } };
+    return { c, v: { stop: false, why: "" }, overruled: { quote, said: said.at } };
   });
-  const breaking = judged.filter((x) => x.v.stop);
-  if (!breaking.length) return null;
-  // The owner's yes to a read-back naming this exact call, later than its stop, lets it through once.
-  const id = callId(tool, input);
+  return { judged, verdicts, readback };
+}
+
+/**
+ * Whether a stopped call or event goes through now: the owner confirmed a read-back naming its id after its stop
+ * (once). Otherwise its stop is recorded, for that read-back to name.
+ */
+function released(folder: string, id: string, readback: ReadbackState, breaking: Judged[], now: string): boolean {
   const state = load<{ stopped: Stop[] }>(stateFile(folder), { stopped: [] });
   const stop = state.stopped.find((s) => s.id === id && !s.used);
   if (stop && readback.confirmed.some((r) => isOpen(r) && r.at > stop.at && r.readback.includes(id))) {
     stop.used = now;
     save(stateFile(folder), state);
-    return null;
+    return true;
   }
   if (!stop) state.stopped.push({ id, at: now, items: breaking.map((b) => b.c.item.id) });
   save(stateFile(folder), state);
-  const say = ({ c, v }: { c: Candidate; v: { why: string } }) => {
-    const why = v.why ? ` (${v.why})` : "";
-    if (c.kind === "replaced") {
-      return `- It puts back ${c.value}, from a decision the owner replaced: "${c.item.text}" [${c.item.id}, ${c.item.status}].${c.current ? ` What stands: "${c.current.text}" [${c.current.id}].` : ""}${why}`;
+  return false;
+}
+
+/** One stopped item, in words. */
+function say({ c, v }: { c: Candidate; v: { why: string } }, noun: "call" | "event"): string {
+  const why = v.why ? ` (${v.why})` : "";
+  if (c.kind === "replaced") {
+    return `- It puts back ${c.value}, from a decision the owner replaced: "${c.item.text}" [${c.item.id}, ${c.item.status}].${c.current ? ` What stands: "${c.current.text}" [${c.current.id}].` : ""}${why}`;
+  }
+  if (c.kind === "breaks") return `- It goes against a current decision${c.value ? ` (it takes out ${c.value})` : ""}: "${c.item.text}" [${c.item.id}].${why}`;
+  return `- An open commitment says something must happen before ${c.gate}, and this ${noun} does that: "${c.item.text}" [${c.item.id}].${why}`;
+}
+
+// ------------------------------------------------------------------------------------- an event, not a tool call
+
+/**
+ * Something another part saw that isn't a tool call, described for the decisions and commitments check (visual-atlas.md
+ * §1, core change 5): "a capture of the home screen shows the header region changed".
+ */
+export interface StandingEvent {
+  /** What happened, in a line. */
+  what: string;
+  /** What it shows now (as a call's added text): the values or words of the changed state. */
+  shows: string;
+  /** What it shows went away (as an edit's old text), when known. */
+  removed?: string;
+  /** Decisions or commitments the caller knows govern what changed (their ids: a recorded link, e.g. a region's). */
+  items?: string[];
+  /** Where it comes from (a capture's id): with the rest, it makes the event's standing- id. */
+  source?: string;
+}
+
+export interface EventVerdict {
+  id: string;
+  text: string;
+  kind: Candidate["kind"];
+  stop: boolean;
+  why: string;
+  /** The owner's own newer words the judge quoted, and when they were said: the decision is marked superseded. */
+  overruled?: { quote: string; said: string };
+}
+
+export interface EventJudgement {
+  /** The event's id (`standing-` and 8 hex digits): a read-back naming it lets the event through once. */
+  id: string;
+  /** Whether the event goes against what stands, after the release rules. */
+  stopped: boolean;
+  /** The verdicts on each item that stands for it (none: nothing stands for it, or the owner has since spoken). */
+  verdicts: EventVerdict[];
+  /** Who judged: the model, the word patterns (no model answered), or no one (nothing to judge). */
+  by: "model" | "patterns" | null;
+  /** What to tell the agent and the owner when it is stopped, or null. */
+  reason: string | null;
+  /** A read-back naming the event's id let it through this time. */
+  released?: true;
+}
+
+/** An event in the judge's words: as a call, but said not to be one. */
+export function eventInput(event: StandingEvent, list: Candidate[], approved: string[] = [], owner: OwnerMessage[] = []): string {
+  const lines = ["The call: none. This is an event Sieve saw, not a tool call: judge it as the change it shows, as you would a call that made that change."];
+  lines.push(`About it: ${event.what}`);
+  if (event.removed) lines.push("It takes out:", "<<<", event.removed, ">>>");
+  lines.push("What it shows now:", "<<<", event.shows, ">>>");
+  const since = (c: Candidate) => (owner.length ? ` (on record since ${lastAt(c.item)})` : "");
+  lines.push("What stands:", ...list.map((c) => `[${c.item.id}]${since(c)} ${label(c)}`));
+  if (approved.length) {
+    lines.push("What the owner confirmed since those items were filed (read-backs the owner said yes to, oldest first):");
+    for (const r of approved) lines.push("<<<", r, ">>>");
+  }
+  if (owner.length) {
+    lines.push("The owner's own messages since those items were filed (oldest first, each with its time; only those later than an item count for it):");
+    for (const m of owner) lines.push(`${m.at}:`, "<<<", m.text, ">>>");
+  }
+  return lines.join("\n");
+}
+
+/**
+ * What stands for an event: the current decisions and open commitments the caller names (judged by the model only: a
+ * link says it governs what changed, not that the change goes against it), and the decisions what the event shows
+ * touches, found as for a call (with the word patterns' verdicts). Less those the owner has since spoken to. Each
+ * check's rule switches it, as before a tool.
+ */
+export function eventCandidates(config: Config, root: string, folder: string, event: StandingEvent): Candidate[] {
+  const out: Candidate[] = [];
+  const named = new Set((event.items ?? []).map((i) => i.toLowerCase()));
+  if (rulesOn(config, "decisions_hold")) {
+    out.push(...decisionCandidates(config, root, { added: event.shows, removed: event.removed ?? "", about: event.what }));
+    for (const d of loadBucket(root, "decisions")) {
+      if (d.status === "current" && named.has(d.id.toLowerCase()) && !out.some((o) => o.item.id === d.id)) out.push({ kind: "breaks", item: d, patterns: false, touch: "a recorded link" });
     }
-    if (c.kind === "breaks") return `- It goes against a current decision${c.value ? ` (it takes out ${c.value})` : ""}: "${c.item.text}" [${c.item.id}].${why}`;
-    return `- An open commitment says something must happen before ${c.gate}, and this call does that: "${c.item.text}" [${c.item.id}].${why}`;
-  };
-  return [
-    "Sieve stopped this call: it goes against what the owner decided or what is still owed.",
-    ...breaking.map(say),
+  }
+  if (rulesOn(config, "commitments_gate")) {
+    for (const c of loadBucket(root, "commitments_tasks")) {
+      if (c.status === "outstanding" && named.has(c.id.toLowerCase())) out.push({ kind: "before", item: c, gate: gateOf(config, c.text)?.phrase ?? "what it names", patterns: false });
+    }
+  }
+  const readback = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
+  return out.filter((c) => !ownerSaid(readback, c));
+}
+
+/**
+ * The decisions and commitments check on an event that isn't a tool call (visual-atlas.md §1, core change 5): the same
+ * judge instructions, the same verdicts, and the same release rules as before a tool (a read-back naming its id after
+ * its stop lets it through once; a confirmed read-back newer than an item naming it, and the owner's own later
+ * messages ordering what a decision ruled out, are the owner's newer word). Nothing standing for it: no model call.
+ * The caller decides what a stop does (report it, send the turn back); model calls go into `calls`.
+ */
+export async function judgeEvent(
+  config: Config,
+  root: string,
+  folder: string,
+  event: StandingEvent,
+  now: string,
+  options: Omit<CallOptions, "system" | "user" | "accept">,
+  calls: RoleResult[],
+  transcript?: string,
+): Promise<EventJudgement> {
+  const id = callId("event", { what: event.what, shows: event.shows, removed: event.removed ?? "", source: event.source ?? "" });
+  const list = eventCandidates(config, root, folder, event);
+  if (!list.length) return { id, stopped: false, verdicts: [], by: null, reason: null };
+  const { judged, verdicts, readback } = await judgeList(config, root, folder, list, (approved, owner) => eventInput(event, list, approved, owner), now, options, calls, transcript, "event");
+  const out: EventVerdict[] = judged.map(({ c, v, overruled }) => ({ id: c.item.id, text: c.item.text, kind: c.kind, stop: v.stop, why: v.why, ...(overruled ? { overruled } : {}) }));
+  const by = verdicts ? "model" : "patterns";
+  const breaking = judged.filter((x) => x.v.stop);
+  if (!breaking.length) return { id, stopped: false, verdicts: out, by, reason: null };
+  if (released(folder, id, readback, breaking, now)) return { id, stopped: false, verdicts: out, by, reason: null, released: true };
+  const reason = [
+    `Sieve (decisions and commitments): ${event.what}, and that goes against what the owner decided or what is still owed.`,
+    ...breaking.map((b) => say(b, "event")),
     verdicts ? "" : "(Read by the word patterns: no model answered.)",
-    `Keep to what stands. If the owner wants this anyway, or the commitment is met, write a read-back that names ${id} and says what the call does and what it replaces, and wait for their yes; then make exactly the same call again, and it goes through once.`,
+    `Keep to what stands, or put it back. If the owner wants this anyway, write a read-back that names ${id} and says what changed and what it replaces, and wait for their yes; the same event then goes through once.`,
   ]
     .filter(Boolean)
     .join("\n");
+  return { id, stopped: true, verdicts: out, by, reason };
 }
