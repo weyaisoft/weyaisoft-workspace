@@ -1630,7 +1630,16 @@ function applyTies(root: string, changes: Change[]): void {
   for (const l of links) for (const t of l.tied ?? []) events.push({ ...t, at: l.at, how: "commit" });
   // tie-old's untie is for a change no commit carried: it holds only while that is so (2026-11-24: a faulty repair took
   // changes off their commits, and tie-old untied them; once the repair was withdrawn, their ties came back).
-  for (const t of jsonLines<Tie>(join(root, "ties.jsonl"))) if (!(t.how.includes("carried by no commit") && carried.has(t.change))) events.push(t);
+  // The judge's untie (records.untieUnfit) is for a change the stopped commit would carry: one a recorded commit had
+  // carried already wasn't, so the untie doesn't hold for it (found live 2026-11-26, #542).
+  const carriedAt = new Map<string, string>();
+  for (const l of links) for (const id of l.changes) if (!carriedAt.has(id) || l.at < carriedAt.get(id)!) carriedAt.set(id, l.at);
+  const before = (t: Tie) => (carriedAt.get(t.change) ?? "￿") < (t.at ?? "");
+  for (const t of jsonLines<Tie>(join(root, "ties.jsonl"))) {
+    if (t.how.includes("carried by no commit") && carried.has(t.change)) continue;
+    if (t.how.startsWith("untied: the judge") && before(t)) continue;
+    events.push(t);
+  }
   // Stable: events with the same time keep their file order (links first, then ties.jsonl, as before).
   const ordered = events.map((e, i) => ({ e, i })).sort((a, b) => ((a.e.at ?? "") < (b.e.at ?? "") ? -1 : (a.e.at ?? "") > (b.e.at ?? "") ? 1 : a.i - b.i));
   const byId = new Map(changes.map((c) => [c.id, c]));
