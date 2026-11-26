@@ -146,6 +146,40 @@ describe("changes under several approved items", () => {
     expect(await stop()).toEqual({});
   });
 
+  // Found live (2026-11-26, p-42365b12): every change of the turn was tied by its commit to an approved item or to a
+  // commitment the agent filed for a fault, and the note still asked the agent to say which. The record says it; the
+  // note is for changes the record can't account for.
+  describe("when the change record already ties each change", () => {
+    const change = (id: string, extra: object = {}) => appendFileSync(join(session(), "changes.jsonl"), `${JSON.stringify({ at: "2026-11-21T10:02:30Z", session: "T", id, tool: "Edit", ok: true, input: "app/cache.py", before: "", after: "", files: [{ path: "app/cache.py", status: "M" }], diff: "", ...extra })}\n`);
+    const link = (ids: string[], items: object[]) => appendFileSync(join(state(), "links.jsonl"), `${JSON.stringify({ at: "2026-11-21T10:03:00Z", session: "T", commit: "abc1234", message: "m", changes: ids, tied: ids.map((change) => ({ change, readback_at: "2026-11-21T10:00:00Z", items })) })}\n`);
+
+    it("says nothing when each change is tied to an item or a commitment, as it happened or by its commit", async () => {
+      confirmed();
+      agentSaid("Done: the cache module is in place and the setting is added.");
+      change("t1", { for: { readback_at: "2026-11-21T10:00:00Z", how: "description", items: [{ number: 1, text: "Redis" }] } });
+      change("t2");
+      link(["t2"], [{ number: 0, id: "c-0a1b2c3d", kind: "commitment", text: "A fault the agent filed" }]);
+      expect(String((await stop()).systemMessage ?? "")).not.toContain("without saying which item");
+    });
+
+    it("a file added and removed again in the turn leaves nothing to say which item it was for", async () => {
+      confirmed();
+      agentSaid("Done: the cache module is in place and the setting is added.");
+      change("t1", { for: { readback_at: "2026-11-21T10:00:00Z", how: "description", items: [{ number: 1, text: "Redis" }] } });
+      change("t2", { tool: "Write", input: "test/tmp-debug.test.ts", files: [{ path: "test/tmp-debug.test.ts", status: "A" }] });
+      change("t3", { tool: "Bash", input: "rm test/tmp-debug.test.ts", files: [{ path: "test/tmp-debug.test.ts", status: "D" }] });
+      expect(String((await stop()).systemMessage ?? "")).not.toContain("without saying which item");
+    });
+
+    it("still asks when one change is tied to nothing", async () => {
+      confirmed();
+      agentSaid("Done: the cache module is in place and the setting is added.");
+      change("t1", { for: { readback_at: "2026-11-21T10:00:00Z", how: "description", items: [{ number: 1, text: "Redis" }] } });
+      change("t2");
+      expect((await stop()).systemMessage).toContain("changed files under 2 approved items without saying which item each change was for");
+    });
+  });
+
   it("still count the agent's own changes inside the project, by full or relative path", async () => {
     confirmedOnly();
     action({ at: "2026-11-21T10:02:00Z", tool: "Edit", ok: true, input: join(project, "src", "cache.ts") });

@@ -17,12 +17,13 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config } from "../config.js";
 import type { RunningAgent } from "../extensions.js";
 import { loadBucket, type BucketItem } from "../reading.js";
 import { load, save } from "../state.js";
 import { loadSkills, usedSkills, type Skill } from "../skills.js";
+import { readChanges } from "./changes.js";
 import { approvedItems, changesFiles, prose, sessionLines, type ReadbackState } from "./readback.js";
 import { changedFiles, covered, findings, isSkill, needsSkill } from "./rulecheck.js";
 
@@ -222,7 +223,21 @@ export function onStop(config: Config, project: string, root: string, folder: st
         ownProjectChange(project, a) &&
         changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly, ps),
     );
-    if (items > 1 && changed && !pattern(config, "readback.names_item").test(reply)) {
+    // The change record may say it already: each change of the turn tied, as it happened or by the commit that carried
+    // it, to an item or to a commitment (one the agent filed for a fault, say). Then nothing is asked of the agent
+    // (p-42365b12); read only when the note would otherwise be said.
+    const since = [last.at, fresh.find((a) => a.at)?.at ?? ""].sort().at(-1)!;
+    const recordSaysWhich = () => {
+      if (!config.settings.changes?.enabled || !existsSync(join(folder, "changes.jsonl"))) return false;
+      const session = basename(folder);
+      const turn = readChanges(root).filter((c) => c.session === session && c.at >= since && (c.files ?? []).length && !(c as { put_back?: unknown }).put_back && !c.pull && !c.note);
+      // A file added and removed again within the turn (a scratch test, say) leaves nothing behind to account for.
+      const added = new Set(turn.flatMap((c) => (c.files ?? []).filter((f) => f.status === "A").map((f) => f.path)));
+      const gone = new Set(turn.flatMap((c) => (c.files ?? []).filter((f) => f.status === "D" && added.has(f.path)).map((f) => f.path)));
+      const left = turn.filter((c) => (c.files ?? []).some((f) => !gone.has(f.path)));
+      return left.length > 0 && left.every((c) => (c.for?.items ?? []).length > 0);
+    };
+    if (items > 1 && changed && !pattern(config, "readback.names_item").test(reply) && !recordSaysWhich()) {
       said.push(`Sieve: the agent changed files under ${items} approved items without saying which item each change was for. Say it in your next reply.`);
     }
   }
