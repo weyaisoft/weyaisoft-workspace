@@ -23,6 +23,7 @@
     "paths": ["packages/core/test/reference-faults"]
   },
   "visual": {
+    "auto_capture": true,
     "viewports": [{ "width": 1440, "height": 900 }],
     "code": ["packages/app/src/ui/**"],
     "screens": [

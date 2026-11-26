@@ -10,7 +10,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 import type { Post } from "../src/models.js";
 import { clusters, describedDiff, parseClaims } from "../src/extensions/visual/described.js";
-import { cropRgba, decodePng, encodePng } from "../src/extensions/visual/png.js";
+import { encodePng } from "../src/extensions/visual/crop.js";
+import { decodePng } from "../src/extensions/visual/png.js";
 import type { Region } from "../src/extensions/visual/regions.js";
 import type { DiffResult } from "../src/extensions/visual/report.js";
 import { putCapture, putImage, SCHEMA, type Capture } from "../src/extensions/visual/store.js";
@@ -22,21 +23,6 @@ function img(fill: [number, number, number]) {
   for (let i = 0; i < W * H; i++) data.set([...fill, 255], i * 4);
   return { width: W, height: H, data };
 }
-
-describe("PNG encoding and crops", () => {
-  it("encodes pixels that decode back the same, and crops a box clipped to the picture", () => {
-    const a = img([10, 20, 30]);
-    a.data.set([200, 0, 0, 255], (5 * W + 7) * 4);
-    const back = decodePng(encodePng(a));
-    expect(back.width).toBe(W);
-    expect(Buffer.from(back.data).equals(Buffer.from(a.data))).toBe(true);
-    const c = cropRgba(a, [5, 3, 4, 4])!;
-    expect([c.width, c.height]).toEqual([4, 4]);
-    expect([...c.data.subarray((2 * 4 + 2) * 4, (2 * 4 + 2) * 4 + 4)]).toEqual([200, 0, 0, 255]);
-    expect(cropRgba(a, [W + 5, 0, 10, 10])).toBeNull();
-    expect(cropRgba(a, [W - 2, H - 2, 10, 10])).toMatchObject({ width: 2, height: 2 });
-  });
-});
 
 const R = (path: string, box: [number, number, number, number], extra: Partial<Region> = {}): Region => ({ path, tag: path.split("/").pop()!, box, styles: {}, ...extra });
 

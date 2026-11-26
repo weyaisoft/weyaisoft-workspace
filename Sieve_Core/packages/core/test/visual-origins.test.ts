@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 import { extensionCommand } from "../src/extensions.js";
 import { findBrowser } from "../src/extensions/visual/browser.js";
+import { readEvents } from "../src/extensions/visual/events.js";
 import {
   attributeRegion,
   dataDiff,
@@ -247,6 +248,15 @@ describe.skipIf(!browser)("`sieve visual diff` shows origins per region (a hidde
     expect(li, text).toBeGreaterThan(0);
     expect(text.split("\n")[li + 1]).toMatch(/origin: dependency traced: data\/items\.json items\[id=i-1\].*co-changed with 1 other origin.*cause not shown/);
     expect(text).not.toMatch(/causally demonstrated/);
+    // The event log says the same, entry by entry.
+    const changed = readEvents(root()).events.filter((e) => e.kind === "region_changed" && JSON.stringify(e.detail).includes("alpha, longer"));
+    expect(changed.length).toBeGreaterThan(0);
+    expect(changed[0]!.detail.origins).toEqual(
+      expect.arrayContaining([
+        { origin: { kind: "data", file: "data/items.json", key: "items[id=i-1]" }, level: "dependency traced" },
+        { origin: { kind: "data", file: "data/items.json", key: "other.n" }, level: "co-changed" },
+      ]),
+    );
   }, 90000);
 
   it("says unexplained when nothing recorded changed between two captures whose regions differ", async () => {

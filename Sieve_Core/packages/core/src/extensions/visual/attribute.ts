@@ -24,7 +24,7 @@ import { dirname, join } from "node:path";
 import type { Config } from "../../config.js";
 import { captureScreen, settings, type Screen } from "./capture.js";
 import { readBlob, readData, dataDiff, codeOrigins, putAttribution, type AttributionRun, type Origin, type RegionResult } from "./origins.js";
-import { cropRgba } from "./png.js";
+import { cropRgba } from "./crop.js";
 import type { Region } from "./regions.js";
 import { keysOf } from "./identity.js";
 import { choosePair, diffReport, idsFor, imageOf, viewportOf } from "./report.js";
@@ -174,9 +174,9 @@ async function serve(project: string, r: Reproduce, data: string, wait: number):
 }
 
 /** A region's state for comparison: what the structure says of it and the exact pixels of its box. */
-function stateOf(r: Region | undefined, img: ReturnType<typeof imageOf>): string | null {
+function stateOf(r: Region | undefined, img: ReturnType<typeof imageOf>, scale: number): string | null {
   if (!r) return null;
-  const crop = img ? cropRgba(img, r.box) : null;
+  const crop = img ? cropRgba(img, r.box, scale) : null;
   const look = crop ? createHash("sha256").update(crop.data).digest("hex").slice(0, 16) : "";
   return JSON.stringify([r.tag, r.text ?? "", r.name ?? "", r.role ?? "", r.styles, r.box, look]);
 }
@@ -285,7 +285,7 @@ export async function attribute(config: Config, project: string, root: string, s
       });
       return m;
     });
-    const state = (i: number, id: string) => stateOf(byId[i]!.get(id)?.region, imgs[i]!);
+    const state = (i: number, id: string) => stateOf(byId[i]!.get(id)?.region, imgs[i]!, vp.scale ?? 1);
     const every = new Set(byId.flatMap((m) => [...m.keys()]));
     const target = [...every].filter((id) => state(0, id) !== state(1, id));
     // The real captures' changed regions, to carry results onto and to say what the rebuilt states didn't reproduce.

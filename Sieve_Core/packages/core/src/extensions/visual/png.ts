@@ -4,7 +4,7 @@
  * Sieve's own app, 2026-11-26: Chrome writes 8-bit RGB or RGBA, non-interlaced). Anything else is refused with the
  * reason, never guessed at.
  */
-import { crc32, deflateSync, inflateSync } from "node:zlib";
+import { crc32, inflateSync } from "node:zlib";
 
 export class PngError extends Error {}
 
@@ -90,10 +90,6 @@ export function decodePng(bytes: Buffer | Uint8Array): Rgba {
     }
   }
   if (channels === 4) return { width, height, data: pix };
-  return rgbToRgba(pix, width, height);
-}
-
-function rgbToRgba(pix: Uint8Array, width: number, height: number): Rgba {
   const data = new Uint8Array(width * height * 4);
   for (let i = 0, j = 0; i < pix.length; i += 3, j += 4) {
     data[j] = pix[i]!;
@@ -102,41 +98,4 @@ function rgbToRgba(pix: Uint8Array, width: number, height: number): Rgba {
     data[j + 3] = 255;
   }
   return { width, height, data };
-}
-
-/** Encodes RGBA pixels as an 8-bit RGBA PNG (filter 0 on every row), for crops sent to a model (§3, described diff). */
-export function encodePng(img: Rgba): Buffer {
-  const { width, height, data } = img;
-  const raw = Buffer.alloc((width * 4 + 1) * height);
-  for (let y = 0; y < height; y++) {
-    raw[y * (width * 4 + 1)] = 0;
-    Buffer.from(data.buffer, data.byteOffset + y * width * 4, width * 4).copy(raw, y * (width * 4 + 1) + 1);
-  }
-  const chunk = (type: string, body: Buffer) => {
-    const head = Buffer.alloc(8);
-    head.writeUInt32BE(body.length, 0);
-    head.write(type, 4, "latin1");
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), body])), 0);
-    return Buffer.concat([head, body, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
-  return Buffer.concat([Buffer.from(SIGNATURE), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
-}
-
-/** The pixels inside a box (CSS pixels at the picture's scale), clipped to the picture; null when nothing is left. */
-export function cropRgba(img: Rgba, box: [number, number, number, number]): Rgba | null {
-  const x0 = Math.max(0, Math.floor(box[0]));
-  const y0 = Math.max(0, Math.floor(box[1]));
-  const x1 = Math.min(img.width, Math.ceil(box[0] + box[2]));
-  const y1 = Math.min(img.height, Math.ceil(box[1] + box[3]));
-  if (x1 <= x0 || y1 <= y0) return null;
-  const w = x1 - x0;
-  const out = new Uint8Array(w * (y1 - y0) * 4);
-  for (let y = y0; y < y1; y++) out.set(img.data.subarray((y * img.width + x0) * 4, (y * img.width + x1) * 4), (y - y0) * w * 4);
-  return { width: w, height: y1 - y0, data: out };
 }

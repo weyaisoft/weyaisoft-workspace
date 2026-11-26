@@ -11,7 +11,8 @@
  */
 import type { Config } from "../../config.js";
 import { callRole, type ImageInput, type Post } from "../../models.js";
-import { cropRgba, encodePng, type Rgba } from "./png.js";
+import { cropRgba, encodePng } from "./crop.js";
+import type { Rgba } from "./png.js";
 import type { Region } from "./regions.js";
 import { describe as sayRegion, imageOf, type DiffResult } from "./report.js";
 import { readRegions } from "./store.js";
@@ -62,17 +63,17 @@ export function parseClaims(text: string): string[] | null {
   }
 }
 
-/** A crop of a capture's picture with every masked region's box blanked again (black). */
-function maskedCrop(img: Rgba, box: Box, regions: Region[]): Buffer | null {
+/** A crop of a capture's picture (boxes in CSS pixels, at the capture's scale) with every masked region blanked again. */
+function maskedCrop(img: Rgba, box: Box, regions: Region[], scale: number): Buffer | null {
   const copy = { ...img, data: new Uint8Array(img.data) };
   for (const r of regions) {
     if (!r.masked) continue;
-    const [x0, y0] = [Math.max(0, Math.floor(r.box[0])), Math.max(0, Math.floor(r.box[1]))];
-    const [x1, y1] = [Math.min(img.width, Math.ceil(r.box[0] + r.box[2])), Math.min(img.height, Math.ceil(r.box[1] + r.box[3]))];
+    const [x0, y0] = [Math.max(0, Math.floor(r.box[0] * scale)), Math.max(0, Math.floor(r.box[1] * scale))];
+    const [x1, y1] = [Math.min(img.width, Math.ceil((r.box[0] + r.box[2]) * scale)), Math.min(img.height, Math.ceil((r.box[1] + r.box[3]) * scale))];
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) copy.data.set([0, 0, 0, 255], (y * img.width + x) * 4);
   }
-  const c = cropRgba(copy, box);
-  return c ? encodePng(c) : null;
+  const c = cropRgba(copy, box, scale);
+  return c.width && c.height ? encodePng(c) : null;
 }
 
 interface Options {
@@ -103,8 +104,8 @@ export async function describedDiff(config: Config, root: string, diff: DiffResu
   const images: ImageInput[] = [];
   const named: string[] = [];
   boxes.forEach((b, i) => {
-    const a = maskedCrop(imgA, b, regionsA);
-    const z = maskedCrop(imgB, b, regionsB);
+    const a = maskedCrop(imgA, b, regionsA, diff.from.context.viewport.scale ?? 1);
+    const z = maskedCrop(imgB, b, regionsB, diff.to.context.viewport.scale ?? 1);
     if (!a || !z) return;
     const held = diff.changed.filter((c) => inside(c.region.box as Box, b)).sort((p, q) => area(q.region.box as Box) - area(p.region.box as Box));
     named.push(`Box ${i + 1} (${b.map(Math.round).join(", ")}): ${held.length ? held.slice(0, 1).map((c) => sayRegion(c.region)).join("") : "part of the page"}`);
