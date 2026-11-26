@@ -165,9 +165,12 @@
   },
   "skills": {
     "enabled": false,
-    "suggest": false
+    "suggest": false,
+    "mode": "all_except",
+    "list": []
   },
   "subscriptions": {
     "enabled": false
-  }
+  },
+  "passive_profile_note": "Only memory, code tracking, SemAtlas and visual diffing run. Unwanted hooks and extensions are disabled by the project hook configuration. Existing data untouched."
 }
