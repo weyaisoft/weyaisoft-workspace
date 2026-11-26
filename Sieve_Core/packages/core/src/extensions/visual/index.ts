@@ -22,6 +22,12 @@ import { captureScreen, settings } from "./capture.js";
 import { loadCases, runEval, sayEval } from "./eval.js";
 import { diffReport, regionsReport } from "./report.js";
 import { imagePath, readCaptures } from "./store.js";
+import { compareCmd, lookCmd, referenceAdd, referencesList } from "./refcli.js";
+import { referenceStates } from "./references.js";
+
+export { intentReport, type IntentResult } from "./intent.js";
+export { referenceStates, readReferences, checkReference, type Reference, type RefState } from "./references.js";
+export { matchPicture, decide, latestTargets, LOOK } from "./look.js";
 
 export { regionsOf } from "./regions.js";
 export { assignIds, matchRegions, readIdentity, signatures } from "./identity.js";
@@ -31,11 +37,16 @@ export { decodePng } from "./png.js";
 export { captureScreen, codeContext } from "./capture.js";
 export { checkCapture, putCapture, putImage, readCaptures, readRegions } from "./store.js";
 
-const USAGE = "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | eval";
+const USAGE = "usage: sieve visual capture [screen ...] | captures [screen] | diff <screen> [from-capture] [to-capture] | regions <capture> | eval | reference add <capture|picture|mockup.html> [--regions …] [--note …] | references [screen] | compare <screen> | look <picture> [--at x,y]";
 
 async function cli(args: string[], ctx: CommandContext): Promise<number> {
   const [sub, ...rest] = args;
   const s = settings(ctx.config);
+  // References and pasted pictures (part 4, refcli.ts).
+  if (sub === "reference" && rest[0] === "add") return referenceAdd(rest.slice(1), ctx);
+  if (sub === "references") return referencesList(rest, ctx);
+  if (sub === "compare") return compareCmd(rest, ctx);
+  if (sub === "look") return lookCmd(rest, ctx);
   if (sub === "capture") {
     if (!s.screens.length) {
       ctx.print("sieve visual: no screens are declared; list them in the settings, visual.screens (name, url, and optionally steps, viewports, data, masks).");
@@ -106,12 +117,16 @@ async function cli(args: string[], ctx: CommandContext): Promise<number> {
   return 2;
 }
 
-function counts(_c: Config, root: string): Metric[] {
+function counts(c: Config, root: string): Metric[] {
   const { captures, bad } = readCaptures(root);
+  // Read only: an approval is written to the references' log by the commands, not by the app reading numbers.
+  const { states } = referenceStates(c, root, settings(c).screens, false);
   return [
     { name: "captures", value: captures.length, what: "Screens captured, each at one viewport, with its regions and comparison context." },
     { name: "screens captured", value: new Set(captures.map((x) => x.screen)).size, what: "Declared screens with at least one capture." },
     { name: "records failing their schema", value: bad.length, what: "Capture records that don't match the schema, so they are never used." },
+    { name: "references approved", value: states.filter((x) => x.status === "approved" && !x.stale.length).length, what: "References the owner approved by a confirmed read-back, open and not stale: how screens should look." },
+    { name: "references proposed", value: states.filter((x) => x.status === "proposed").length, what: "References proposed and not yet approved: they count for nothing until the owner confirms a read-back naming them." },
   ];
 }
 
