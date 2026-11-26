@@ -21,10 +21,6 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
   unreadable lines into `<file>.damaged` first.
 - `sieve store [--clean]`: what Sieve's snapshot store holds and what the recorded changes put there (binary content
   not in the repository is left out); `--clean` removes what nothing needs any more.
-- `sieve subscriptions`: the commitments and decisions whose records name a condition (an edit of a path, a commit, a
-  test or build outcome), how often each was brought back and how often there was no room. Read only: the reading pass
-  records the conditions, and Sieve brings the records back while settings `subscriptions.enabled` is on (off by
-  default).
 - `sieve commitment add <what>`: file an open commitment (a fault found along the way, say) and print its id, which a
   commit can name.
 - `sieve problem fixed <p-id> --by <#PR or commit>`: settle an open problem (a fault found) as fixed, checked the same

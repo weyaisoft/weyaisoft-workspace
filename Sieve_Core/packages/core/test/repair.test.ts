@@ -534,8 +534,6 @@ describe("whether an item is in the summary", () => {
     // before the agent's tools, after every part that may stop the call, extensions' included (so what it delivers is
     // never lost to a stop)
     expect(hooks.parts.PreToolUse.slice(-2)).toEqual(["repair", "changes"]);
-    expect(hooks.last.PreToolUse.slice(-2)).toEqual(["repair", "changes"]);
-    // Only parts that never stop a call may come between the last that may and repair (subscriptions only gives context).
-    expect(hooks.last.PreToolUse.slice(0, -2).every((p: string) => ["subscriptions"].includes(p))).toBe(true);
+    expect(hooks.last.PreToolUse).toEqual(["repair", "changes"]);
   });
 });

@@ -258,9 +258,9 @@ describe("the readers file who wrote each item", () => {
     });
   }
 
-  // Owner, 2026-11-26, r-f5f9829f: the condition a record names is kept on it, so Sieve brings it back then, with no
-  // agent choosing. Only commitments and decisions carry one, and only a condition Sieve can observe.
-  it("a commitment or decision keeps the condition the reader found; another bucket, or one Sieve can't observe, doesn't", async () => {
+  // Conditional context was ended and its code removed (owner, 2026-11-26, d-3baa6504): a condition a reader still
+  // gives ("when") is no longer kept on any record, and the items are filed as before.
+  it("a condition the reader gives is not kept on any record", async () => {
     raw(owner("Before committing, run the migration check. When you touch src/cache.ts keep the old key format. Use Redis. The service must stay fast."));
     await hook(
       "Stop",
@@ -275,13 +275,9 @@ describe("the readers file who wrote each item", () => {
         ]),
       ),
     );
-    expect(bucket("commitments_tasks")[0]!.when).toEqual({ event: "commit" });
-    const [cache, redis] = bucket("decisions");
-    expect(cache!.when).toEqual({ event: "edit", path: "src/cache.ts" });
-    expect(redis!.when).toBeUndefined();
-    const problem = bucket("problems_corrections")[0];
-    expect(problem).toBeDefined();
-    expect(problem!.when).toBeUndefined();
+    const filed = [...bucket("commitments_tasks"), ...bucket("decisions"), ...bucket("problems_corrections")];
+    expect(filed).toHaveLength(4);
+    for (const it of filed) expect("when" in it).toBe(false);
   });
 
   it("a problem the reader marks as a lesson keeps the mark; a fault, or an item in another bucket, doesn't take it", async () => {
