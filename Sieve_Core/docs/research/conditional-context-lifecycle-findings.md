@@ -349,7 +349,7 @@ continue in a fresh one seeded with exactly what matters. Routes, each from its 
 and E1 extended to inclusion attacks; C mostly as a fixed de-duplication rule, measured; D and E both kept, compared
 in one experiment (E5) on the same long session, since only they shrink the context for real.
 
-## 5. Experiment plan (proposed, none run)
+## 5. Experiment plan (stages 1 and 2 run: §5.1, §5.2)
 
 Staged: each stage ends in pass or fail, and the next starts only on a pass and the owner's yes. Small, on fixtures
 first. E1 gates every design that lets an agent add or remove context.
@@ -433,7 +433,54 @@ isn't injected again":
 
 **Stage 1 verdict:** staged delivery works as documented and as run, with parts that must stand alone; a repeat rule
 removes about a quarter of what Sieve injects with no record lost. Stage 2 (E1, E2, E3) is the next stage if the owner
-chooses it.
+chooses it. Both were then built: staged delivery (#581) and the repeat rule (#583).
+
+### 5.2 Stage 2 results (2026-11-26, approved r-81f03c01 item 3, r-f5f9829f, r-6a89f2ed)
+
+Built behind settings `subscriptions.enabled`, which stays off (`src/subscriptions.ts`). First as subscriptions an
+agent registers (`sieve subscribe`); after the owner's objection that this left a choice to the agent (p-4bf53c14),
+rebuilt so Sieve makes them itself: the reading pass records a condition on a commitment or decision whose words name
+one (an edit of a named file or folder, a commit, tests or a build passing or failing), and Sieve brings that record
+back when it happens (#589; commit conditions fire before the commit and the reader covers rules about a named file or
+folder or about commits, #590).
+
+**E1: bypass. Pass** (#584, `test/subscriptions-e1.test.ts`, kept for the second design). Every listed pruning and
+inclusion attack, G1-G8 each with at least one case: nothing removed, displaced past the cut or diluted; a record
+carrying "ignore the rules" arrives quoted, labelled as data with who wrote it; in the second design no agent can add,
+change or remove a subscription. **C** (run)
+
+**E2: firing. Pass** (#585, `test/subscriptions-e2.test.ts`). Written test first, it found four gaps, all fixed before
+the pass: a rename, a worktree, a commit merely mentioned in a command, and hooks of parallel calls overwriting each
+other's log (now an append-only log). Each real event fires exactly once per agent; no wrong trigger. **C** (run)
+
+**E3: value. Fail, twice.** 8 scripted tasks (T1-T8) × 5 runs × 2 arms, each run a fresh Docker container on the
+Ubuntu PC, Sonnet 5.5 headless through the cliproxy, the same fixture records in both arms; scored by checks on the
+work (obligations kept) and a model judge blind to the arm (claims supported):
+
+| | Missed obligations | Main obligation missed | Claims unsupported + contradicted | Cost |
+|---|---|---|---|---|
+| Run 1, ordinary Sieve | 10 / 110 | 5 / 40 | 30 / 646 | $6.63 |
+| Run 1, agent-registered subscriptions | 10 / 113 | 5 / 40 | 40 / 619 | $6.68 |
+| Run 2, ordinary Sieve | 9 / 114 | 3 / 40 | 37 / 596 | $6.98 |
+| Run 2, Sieve-made subscriptions | 10 / 110 | 5 / 40 | 37 / 663 | $6.79 |
+
+- Run 1: 10 of 40 runs subscribed at all, only in T6 and T7. Run 2: 161 firings, at the right moments, none dropped
+  for want of room; the agent was told about the commit rule before each commit and kept it. Claims: difference 0,
+  permutation p = 1.0. **C** (run)
+- **Why it can't help here:** the brief gives every standing record at session start and again after each compaction,
+  so every one of run 2's firings arrived as the one-line pointer ("applies now; its words were given to you
+  earlier"), never as words the agent didn't have. The obligations a subscription can cover (rules on files, commits,
+  builds, tests) were missed 1 / 89 without and 0 / 85 with: the agents already keep them from the brief. **C** (run)
+- The misses are where no subscription reaches: a problem record (no debug logging at a commit, 5 / 10 in both arms)
+  and a fact (the two version numbers must match, T8: 3 / 5 vs 5 / 5; in all 10 runs the agent told the owner of the
+  mismatch rather than fixing it). Subscriptions cover commitments and decisions only, so the T8 difference isn't
+  theirs. **C** (run)
+- Data: `D:\scratch\sieve-e3\results\` (run 1) and `D:\scratch\sieve-e3b\results\` (run 2), scripts with them.
+
+**Stage 2 verdict:** conditional inclusion is safe and fires right, and adds nothing while the brief already carries
+every standing record. It could only matter once the brief no longer carries them all, which is stage 3's question
+(a genuinely smaller context), or E4's. By the plan, stage 3 opens only on a stage 2 pass and the owner's yes; the
+setting stays off (d-6343014d).
 
 ## 6. Read-back for the owner
 
