@@ -577,7 +577,7 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
   // Set aside for work that changes nothing (the judge only): nothing to read back yet, and nothing held.
   if (does === "aside") {
     if (state.pending) save(file(folder), { ...state, pending: null });
-    return tell("The owner set your proposal aside for now and asked for work that changes nothing: do that. What you proposed is not approved; when you propose it again, write the read-back again.");
+    return tell("The owner set your proposal (or part of it) aside for now, or put it off: nothing is held, and nothing in it is approved. Do whatever else they asked, if anything; when you propose it again, write the read-back again.");
   }
   // A read-back already waiting stays held while the owner asks.
   if (does === "question") return tell(state.pending ? STILL_WAITS : "");
@@ -592,6 +592,30 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
 /** SessionStart: ask the agent to write the read-back into its first reply (owner, 2026-11-22). */
 export function onStart(config: Config): string {
   return config.settings.readback.enabled ? instructions(config, "readback-upfront") : "";
+}
+
+/**
+ * Whether a call is work the owner already confirmed, so the hold on a later answer doesn't cover it (owner, 2026-11-26,
+ * read-back r-43b46971: while "524 confirmed parked" waited for its read-back, merging the visual build's confirmed
+ * pull requests was held too). The call's description names the lasting id of an item of a confirmed read-back that
+ * still stands (an id only the owner's yes creates; an item number alone is ambiguous with the waiting answer's), and
+ * the waiting answer doesn't name that item: an answer about it may change it, so then it waits.
+ */
+function confirmedWork(config: Config, folder: string, state: ReadbackState, description: string): boolean {
+  const named = itemIds(description);
+  if (!named.length || !state.pending) return false;
+  const session = basename(folder);
+  const waiting = state.pending.owner ?? "";
+  const waitingIds = new Set(itemIds(waiting));
+  const waitingNumbers = new Set(itemNumbers(config, waiting).flat());
+  return state.confirmed
+    .filter((r) => isOpen(r))
+    .some((r) =>
+      openItems(config, r).some((i) => {
+        const id = itemId(session, r.at, i.number);
+        return named.includes(id) && !waitingIds.has(id) && !(r === state.confirmed.filter((x) => isOpen(x)).at(-1) && waitingNumbers.has(i.number));
+      }),
+    );
 }
 
 /** PreToolUse: the reason to hold this call while a read-back waits, or null. */
@@ -615,6 +639,7 @@ export function onTool(config: Config, folder: string, tool: string, input: Reco
   if (!state.pending) return null;
   if (since && since < state.pending.at) return null;
   const hold = agent ? SUBAGENT_HOLD : HOLD;
+  if (confirmedWork(config, folder, state, String(input.description ?? ""))) return null;
   // Notes written into the temp folder, outside the project, change nothing the read-back is about (found live,
   // 2026-11-23: a researcher's scratch notes were held).
   if (project && EDIT_TOOLS.has(tool) && scratchFile(String(input.file_path ?? input.notebook_path ?? ""), project)) return null;
