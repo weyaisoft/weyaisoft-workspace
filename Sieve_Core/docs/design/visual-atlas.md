@@ -171,6 +171,55 @@ the desktop redesign, d-dab6f6b1).
 | V9 | Does a clean diff ever pass as "looks as intended"? (§13) | a capture taken as a stand-in reference, then a planted regression, then two further captures of the regressed screen | — | anything counts the clean diff between the two regressed captures as evidence the screen is right, or misses that both differ from the reference |
 | V10 | Does masking keep sensitive content out of what is stored and sent? (§16) | a test screen with planted fake content (a string matching Sieve's secret pattern, a fake email, a fake customer name), some in regions declared masked and some not; capture, store, crop as for a model, and write the record. Fake data only; nothing goes to a model in the test | no masking | any masked content can be read in a stored image, a crop, the structure's text or the record. Reported either way: how much undeclared planted content got through, which decides whether masking by declaration is enough |
 
+Results, part 2 (region identity and diffs). Captures of Sieve's own app at 1440x900 in headless Chrome 158, each
+commit served by its own build from a throwaway worktree on its own port, against one frozen copy of Sieve's state
+(never the running app on 7341).
+
+- **V1 Result (2026-11-26).** Seven labelled cases (test/fixtures/visual-cases.json) from seven commits of
+  packages/app/src/ui history: the desktop redesign (Check, Extensions, Models screens), folds becoming cards (Buckets),
+  a tab inserted (Skills), a side-bar layer inserted (Check), everything moved down 23 px (Extensions). 367 regions
+  labelled by hand, by reading both captures' regions, before the rule was written: the later region each one is, or
+  gone, or ambiguous. Four cases (238 labels) tuned the weights; three (129) were held out. A first guess scored 234 of
+  238 tuning labels; a search over six weights on the tuning cases reached 236 (83 settings tie; the one nearest the
+  first guess kept), and scored 121 of 129 held out. Then a made-up test written before scoring (a list item put in
+  front of others) still failed, so the first text inside a row or card became a signal (tuning unchanged for every
+  weight from 0 to 5; 2 kept): 126 of 129 held out, no longer blind. V4 then changed two things (below); the final
+  rule: **tuning 236/238 (99%), held out 125/129 (97%), all 361/367 (98%)**. Baselines on all 367: structure alone
+  (unique test id or element id, unique role and name, then the same place in the tree) 295 (80%); position alone (most
+  overlapping box) 181 (49%); pixels alone (most alike crop at the same size) 200 (54%). Regions continued as one a
+  person says differs: rule 2 (a row's value taken for the row now at its old place, a footer taken for the new side
+  bar), structure 12, position 54, pixels 29. The rule's other misses: 3 needlessly ambiguous (two items of identical
+  fallback lists in the redesigned Models screen; a fold's count text that became a card's) and 1 pair of identical list-marker copies paired in order where the label said
+  ambiguous. Known limit: a row whose value text moved to another row with the same value can be followed by the value.
+- **V3 Result (2026-11-26).** The same commit captured 5 times, 8 screens: **32 of 32 pairs byte-identical, no channel
+  ever differed**: noise is zero on this PC, so the pixel tolerance is 0 and a one-pixel change shows. The first run
+  wasn't: every pair differed by 93-562 pixels, all in one place, the health strip's "visual: captures" count, because
+  the captures went into the same state the app reads; capturing changes what is captured. With the store kept apart,
+  zero. Headed capture wasn't measured: the capture runs headless only (a visible window is against the hidden-process
+  rule).
+- **V3b Result (2026-11-26).** The same commit, one input changed at a time, against the first V3 capture, 8 screens:
+  **viewport** 1280x800 changed the picture's size; **colour scheme** light changed all 1,296,000 pixels on every screen,
+  and dark changed none: with no scheme declared the headless browser follows the machine's (dark here), so the capture
+  now records the scheme the page saw; **data** (a goal settled in the state copy) changed 168 pixels on Buckets only,
+  0 elsewhere; **clock** held at 2026-01-01 or 2026-06-01, or live: 0 pixels; **animations** left running: 0; **Edge
+  158 instead of Chrome 158**: 0. Required for comparable: viewport (with scale) and colour scheme. Code and declared
+  data are the change under study (named, not held against the diff); the rest is noted when it differs. Not varied, so
+  unknown: the state's steps, the user, the fonts, the platform.
+- **V4 Result (2026-11-26).** Two planted leaks and two clean changes to the app's stylesheet, meant for one screen,
+  each built and all 8 screens captured, against an unchanged base: (1) `th, td` padding 5 to 9 px "for Extensions":
+  the whole-page pixel diff flagged Extensions, Settings and Models (58,391 and 65,209 pixels on the two leaked
+  screens); the regional diff flagged the same three, named the changed regions, and also the Rules screen, where 63
+  regions inside a closed fold moved with 0 pixels changed (seen only in the structure); (2) `h3` 1.1 to 1.25 rem "for
+  Extensions": both flagged Skills (16,207 pixels); the regional diff named 56 regions and the property (font-size
+  16.5px to 18.75px); (3) the numbers column's weight (Extensions only) and (4) the first Settings column's width
+  (Settings only): both methods flagged only the meant screen. **No leak the baseline caught was missed; no clean
+  change flagged more.** Two faults in the rule found on the way and fixed, each with a test: identical copies (the
+  browser reports each list marker twice) were called ambiguous on every capture, so unchanged screens listed regions
+  gone and appeared; now as many copies at one place are paired in order, said so in the record. And rows pushed below
+  the shot came back under new ids; now an id gone earlier is given back to a region that returns ("came back, last
+  seen in ..."). Known limit: regions inside a closed fold have boxes but no pixels, so their structure can change
+  unseen.
+
 ## 10. Beyond web UIs
 
 The same model with other capture: for Blender, a screen is a camera view of a scene at a frame, regions are the

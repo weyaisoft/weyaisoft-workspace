@@ -38,6 +38,10 @@ export interface Settings {
   load_wait_ms: number;
   settle_ms: number;
   auto_capture: boolean;
+  /** An instant (ISO) the page's clock is held at, or "" for the live clock (V3b, docs/design/visual-atlas.md §15). */
+  clock: string;
+  /** Animations paused and transitions off before the shot (true), or left running (false). */
+  hold_still: boolean;
 }
 
 export function settings(c: Config): Settings {
@@ -50,6 +54,8 @@ export function settings(c: Config): Settings {
     load_wait_ms: own.load_wait_ms ?? 30000,
     settle_ms: own.settle_ms ?? 300,
     auto_capture: own.auto_capture ?? false,
+    clock: own.clock ?? "",
+    hold_still: own.hold_still ?? true,
   };
 }
 
@@ -141,7 +147,14 @@ async function step(page: Page, s: Step, wait: number): Promise<void> {
   }
 }
 
-const STILL = "*,*::before,*::after{transition:none!important;animation-play-state:paused!important;caret-color:transparent!important}";
+/**
+ * A page script holding the page's clock (Date) at one instant, run before any of the page's own: `new Date()` and
+ * `Date.now()` give that instant; dates built from values are untouched. Timers and performance.now() still run.
+ */
+export const frozenClock = (ms: number) =>
+  `(() => { const T = ${ms}; const D = Date; class F extends D { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } } window.Date = F; })();`;
+
+const STILL ="*,*::before,*::after{transition:none!important;animation-play-state:paused!important;caret-color:transparent!important}";
 const MASKED = "[data-sieve-masked]{color:transparent!important;background:#000!important;text-shadow:none!important;border-color:#000!important}[data-sieve-masked] *{visibility:hidden!important}[data-sieve-masked]::placeholder{color:transparent!important}";
 
 /** Captures one screen at one viewport and stores it. */
@@ -158,17 +171,22 @@ export async function captureScreen(c: Config, project: string, root: string, sc
     await page.send("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: scale, mobile: false });
     const features = [{ name: "prefers-reduced-motion", value: "reduce" }, ...(screen.color_scheme ? [{ name: "prefers-color-scheme", value: screen.color_scheme }] : [])];
     await page.send("Emulation.setEmulatedMedia", { media: "", features });
+    const clockAt = s.clock ? Date.parse(s.clock) : NaN;
+    if (s.clock && Number.isNaN(clockAt)) throw new Error(`visual.clock isn't an instant: ${s.clock}`);
+    if (!Number.isNaN(clockAt)) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: frozenClock(clockAt) });
     await load(page, screen.url, s.load_wait_ms);
     for (const st of screen.steps ?? []) await step(page, st, s.load_wait_ms);
-    // Held still: animations paused at their current frame, transitions off; the clock and remote responses aren't.
-    await page.send("Animation.enable");
-    await page.send("Animation.setPlaybackRate", { playbackRate: 0 });
+    // Held still: animations paused at their current frame, transitions off; remote responses aren't.
+    if (s.hold_still) {
+      await page.send("Animation.enable");
+      await page.send("Animation.setPlaybackRate", { playbackRate: 0 });
+    }
     const masks = [...s.masks, ...(screen.masks ?? [])];
     const marked = (await evaluate(
       page,
       `(async () => {
         const style = document.createElement("style");
-        style.textContent = ${JSON.stringify(STILL + MASKED)};
+        style.textContent = ${JSON.stringify((s.hold_still ? STILL : "") + MASKED)};
         document.head.appendChild(style);
         const unmatched = [];
         let applied = 0;
@@ -180,9 +198,10 @@ export async function captureScreen(c: Config, project: string, root: string, sc
         }
         await document.fonts.ready;
         const fonts = [...document.fonts].map((f) => [f.family, f.weight, f.style, f.status].join(" ")).sort();
-        return { applied, unmatched, fonts };
+        const scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        return { applied, unmatched, fonts, scheme };
       })()`,
-    )) as { applied: number; unmatched: string[]; fonts: string[] };
+    )) as { applied: number; unmatched: string[]; fonts: string[]; scheme: string };
     await new Promise((r) => setTimeout(r, s.settle_ms));
     const shot = (await page.send("Page.captureScreenshot", { format: "png" })) as { data: string };
     const snap = (await page.send("DOMSnapshot.captureSnapshot", { computedStyles: [...STYLES], includeDOMRects: true })) as unknown as Snapshot;
@@ -204,9 +223,18 @@ export async function captureScreen(c: Config, project: string, root: string, sc
       context: {
         ...code,
         viewport: { width: viewport.width, height: viewport.height, scale },
-        color_scheme: screen.color_scheme ?? null,
+        // The scheme the page saw, not only the one declared: with none declared, the headless browser follows the
+        // machine's own (found by V3b, 2026-11-26: undeclared captures on this PC were dark, and differed from light
+        // ones in every pixel).
+        color_scheme: marked.scheme,
         renderer: { browser: page.version.product, headless: true, platform: process.platform, fonts: sha(marked.fonts.join("\n")).slice(0, 16) },
-        steadiers: { animations: "observed", transitions: "observed", clock: "not controlled", remote: "not controlled" },
+        steadiers: {
+          animations: s.hold_still ? "observed" : "not controlled",
+          transitions: s.hold_still ? "observed" : "not controlled",
+          clock: Number.isNaN(clockAt) ? "not controlled" : "observed",
+          remote: "not controlled",
+        },
+        ...(Number.isNaN(clockAt) ? {} : { clock_at: new Date(clockAt).toISOString() }),
       },
     };
     putCapture(root, capture, regions);

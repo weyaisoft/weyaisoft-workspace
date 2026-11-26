@@ -242,18 +242,38 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     (`visual.screens`: name, url, and optionally steps, viewports, data, masks, color_scheme, user, real_data) at each
     viewport in a hidden headless Chrome or Edge driven over its DevTools protocol with Node's own WebSocket (no new
     package; `visual.browser` names one, else the usual places are tried). Animations are paused and transitions
-    turned off; the clock and remote responses are recorded as not controlled. Declared masks (`visual.masks` and a
+    turned off (`visual.hold_still`, on by default); the clock is live unless `visual.clock` holds it at an instant;
+    remote responses are recorded as not controlled. Declared masks (`visual.masks` and a
     screen's own) are blanked in the page before the shot, so their content never reaches the store, and a mask that
     matched nothing is reported. Regions are the elements with a box the shot shows (their place in the tree, tag,
     box, role and name from the accessibility tree, test id, id, own text, a few computed styles), with masked text
     never kept and the rest passed through the same secret redaction as Sieve's other records; boxes the shot doesn't
     show are counted. Each capture records its comparison context: checkout, commit and a hash of any uncommitted
     changes, each declared data source's fingerprint or "declared, not observed" (a source under `.sieve/state` is
-    read from the state root, also from a worktree), the steps, the user's name, viewport, colour scheme, browser,
-    platform and fonts. Images are kept by SHA-256 under `visual/images/`, apart from each capture's record
+    read from the state root, also from a worktree), the steps, the user's name, viewport, the colour scheme the page
+    saw (with none declared the headless browser follows the machine's), browser, platform and fonts. Images are kept
+    by SHA-256 under `visual/images/`, apart from each capture's record
     (`visual/captures.jsonl`, schema-checked on writing and reading) and regions (`visual/captures/<id>.json`). A
     screen marked `real_data` is captured only when named; `visual.auto_capture` stays off until the masking test
     (V10) passes. `sieve visual captures [screen]` lists what is on record.
+    Built second, identity and diffs: every region of a screen's captures at one viewport gets a lasting id
+    (`vr-<8 hex>`), kept in `visual/identity/<screen>@<viewport>.json` (schema `sieve-visual-identity/1`, checked on
+    reading and writing; each capture's ids by region, how each continued id was matched, and each id's status:
+    region, gone with the capture it went at, or ambiguous with its candidates). The rule weighs the structure (test or
+    element id, role and name, own text, the first text inside a row or card, the words inside, place in the tree,
+    parent, what it holds) checked against position, size and look (a 4x4 grey grid and mean colour of its crop);
+    best pairs first, one to one; a region with tied candidates is ambiguous (a copy appeared, a split), as many
+    identical copies at one place as before are paired in order, and an id gone earlier is given back to a region
+    that returns. Its weights were settled by V1 on labelled cases from this repo's app (`test/fixtures/visual-cases.json`,
+    not shipped since they hold the app's text; `sieve visual eval` scores the rule against the structure alone,
+    position alone and pixels alone). `sieve visual diff <screen> [from] [to]` (default: the last two comparable
+    captures) first compares the two contexts: comparable (viewport and colour scheme equal, the only fields V3b found
+    move pixels), comparable with gaps (an input not observed in one, named), or not comparable (the differing field
+    named; no diff, the two listed side by side); then per region by id, the structural diff (appeared, gone, moved,
+    resized, text, role, name and computed style changed) and the pixel diff (changed pixels and share, shown on the
+    innermost region holding them; tolerance 0, from V3's measured noise), kept apart; the described diff (model
+    words) is a seam, not built. PNGs are decoded with node:zlib (8-bit RGB and RGBA, all five filters).
+    `sieve visual regions <capture>` lists each region with its id and how it continued.
   - **meaning** (owner approved, 2026-11-23, item 4 of the meaning-search plan; SemAtlas's search by meaning, which
     the core no longer has a switch for): in the background at SessionStart and at Stop, the batch model describes
     each unit SemAtlas's map has an id for (`config/instructions/meaning-describe.md`: what it does, inputs, outputs,

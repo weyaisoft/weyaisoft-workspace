@@ -7,6 +7,8 @@
     "load_wait_ms": 30000,
     "settle_ms": 300,
     "auto_capture": false,
+    "clock": "",
+    "hold_still": true,
     "what": {
       "screens": "The screens to capture, declared not guessed: each a name and url, and optionally steps (click, type, wait_for, wait_ms, goto) that put it in the state to capture, viewports, data (files or folders it draws from, fingerprinted at each capture), masks (selectors blanked before the shot), color_scheme, user (a name, never credentials) and real_data (true: captured only when named).",
       "viewports": "The window sizes a screen is captured at when it names none: width, height and optionally scale (device pixels per CSS pixel).",
@@ -14,7 +16,9 @@
       "browser": "The Chrome, Edge or Chromium to use; empty finds one in the usual places.",
       "load_wait_ms": "How long the browser may take to start, a page to load, or a step's element to appear, before the capture is reported as failed rather than hanging. Measured on Sieve's own app, 2026-11-26: start and load take about a second; 30 s leaves room for a slow first start.",
       "settle_ms": "A pause after the page is held still and masked, before the shot, for layout that follows fonts and late styles.",
-      "auto_capture": "Whether screens are captured automatically at the end of a turn. Off until the masking test (V10) passes (docs/design/visual-atlas.md §16)."
+      "auto_capture": "Whether screens are captured automatically at the end of a turn. Off until the masking test (V10) passes (docs/design/visual-atlas.md §16).",
+      "clock": "An instant (ISO) the page's clock (Date) is held at during a capture, or empty for the live clock. Recorded in the capture's context. On Sieve's own app neither the live clock nor the instant moved a pixel (V3b, 2026-11-26), so it isn't required for two captures to be comparable.",
+      "hold_still": "Whether animations are paused and transitions turned off before the shot. On Sieve's own app leaving them running moved no pixel (V3b, 2026-11-26); recorded in the context either way."
     }
   }
 }
