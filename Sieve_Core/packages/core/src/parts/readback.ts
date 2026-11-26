@@ -1072,10 +1072,27 @@ function sshCommand(args: string[]): string | null {
   return i < args.length && command ? command : null;
 }
 
-/** gh: only the subcommand-and-action pairs the list names ("pr view"); `gh api` and anything else is held. */
+/**
+ * gh: the subcommand-and-action pairs the list names ("pr view"), and `gh api` when it is a GET: no method and no field
+ * or body (a field alone makes it a POST, per gh's own help), or the method given as GET (its fields become the query).
+ * Anything else is held. Found live, 2026-11-26 (p-5d416edc): reading a PR's comments with `gh api` was held.
+ */
 function ghReadOnly(args: string[], list: ReadOnlyList): boolean {
   const [sub, action] = args;
+  if (sub === "api") return ghApiReads(args.slice(1));
   return Boolean(sub && action && (list.gh ?? []).includes(`${sub} ${action}`));
+}
+
+function ghApiReads(args: string[]): boolean {
+  let method: string | null = null;
+  let body = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i] as string;
+    const m = /^(?:-X|--method)(?:=|$)(.*)$/.exec(a) ?? /^-X(.+)$/.exec(a);
+    if (m) method = (m[1] || args[++i] || "").toUpperCase();
+    else if (/^(?:-f|-F|--field|--raw-field|--input)(?:=|$)/.test(a) || /^-[fF]./.test(a)) body = true;
+  }
+  return method === null ? !body : method === "GET";
 }
 
 // ---------------------------------------------------------------------------------------------- PowerShell

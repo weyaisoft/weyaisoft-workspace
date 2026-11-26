@@ -242,6 +242,40 @@ describe("each change tied to the approved item it is for", () => {
     expect(changes()[0]?.for).toMatchObject({ how: "reply", items: [{ number: 2, text: "The setting: yes." }] });
   });
 
+  // Found live, 2026-11-26 (c-88743b07): the agent named item 3, did and committed it, then moved to other work; its
+  // later words weren't in the transcript yet (Claude Code writes them after the hook reads it), so the last words
+  // there still named item 3, and an edit for the other work was tied to it. A commit closes the work its earlier
+  // words named: words from before this session's last commit don't tie a later change, which its own commit then
+  // names.
+  it("doesn't take the item from words the agent said before its last commit", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.\n3. The proposal: yes.");
+    const said = (text: string, at: string) =>
+      writeFileSync(transcript, `${JSON.stringify({ type: "assistant", timestamp: at, message: { role: "assistant", content: [{ type: "text", text }] } })}\n`);
+    said("Now item 3: the proposal.", new Date(Date.now() - 60_000).toISOString());
+    await call("Edit", "p1", { file_path: join(project, "a.ts") }, () => write("a.ts", "proposal\n"));
+    expect(changes()[0]?.for).toMatchObject({ how: "reply", items: [{ number: 3 }] });
+    await call("Bash", "p2", { command: 'git commit -qam "the proposal (item 3)"' }, () => git("commit", "-qam", "the proposal (item 3)"));
+    await call("Edit", "p3", { file_path: join(project, "b.ts") }, () => write("b.ts", "another fault\n"));
+    expect(changes().find((c) => c.id === "p3")?.for).toMatchObject({ how: "unnamed", items: [] });
+    // Words said after that commit still name the item.
+    said("Item 2 next: the setting.", new Date(Date.now() + 1000).toISOString());
+    await call("Edit", "p4", { file_path: join(project, "a.ts") }, () => write("a.ts", "setting\n"));
+    expect(changes().find((c) => c.id === "p4")?.for).toMatchObject({ how: "reply", items: [{ number: 2 }] });
+  });
+
+  // The same fault in a commit's reasons (c-88743b07): a second commit's reasons were read from the agent's words from
+  // before the first commit, so it named item 3 though its message didn't.
+  it("doesn't read a commit's reasons from words said before the session's previous commit", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.\n3. The proposal: yes.");
+    writeFileSync(transcript, `${JSON.stringify({ type: "assistant", timestamp: new Date(Date.now() - 60_000).toISOString(), message: { role: "assistant", content: [{ type: "text", text: "Now item 3: the proposal." }] } })}\n`);
+    await call("Edit", "q1", { file_path: join(project, "a.ts") }, () => write("a.ts", "proposal\n"));
+    await call("Bash", "q2", { command: 'git commit -qam "the proposal"' }, () => git("commit", "-qam", "the proposal"));
+    expect(readLinks(root()).at(-1)?.items.map((i) => i.number)).toEqual([3]);
+    await call("Edit", "q3", { file_path: join(project, "b.ts") }, () => write("b.ts", "tidy\n"));
+    await call("Bash", "q4", { command: 'git commit -qam "tidy b"' }, () => git("commit", "-qam", "tidy b"));
+    expect(readLinks(root()).at(-1)?.items ?? []).toEqual([]);
+  });
+
   it("does not read a duration as an item", async () => {
     confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
     await call("Bash", "i7", { command: "./wait.sh", description: "Wait for 2 minutes then build" }, () => write("a.ts", "built\n"));

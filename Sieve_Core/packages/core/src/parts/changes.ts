@@ -56,7 +56,7 @@ import { checkoutFor, homeProject, projectHeads, type Checkout } from "../checko
 import { pattern, type Config } from "../config.js";
 import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, pause, RETRY_MS, save, transient } from "../state.js";
-import { lastAgentText, turnText } from "../transcript.js";
+import { lastAgentTextAt, turnTextAt } from "../transcript.js";
 import { itemId } from "../ids.js";
 import { approvedList, bareNumbers, changesFiles, isOpen, itemIds, itemNumbers, openItems, resolveItems, UNSURE, type NamedItem, type ReadbackState, type Resolved } from "./readback.js";
 import { brief, plainText, redact } from "./record.js";
@@ -1186,7 +1186,8 @@ function recordCall(config: Config, home: string, root: string, folder: string, 
     append(join(folder, "changes.jsonl"), line);
   }
   // The agent's words of this turn only (found live, 2026-11-24: a commit took c-05b5104c from the reply of the day before).
-  const said = () => `${String(args.command ?? "")}\n${turnText(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner"))}`;
+  // And only those since this session's last commit (sinceLastCommit, c-88743b07).
+  const said = () => `${String(args.command ?? "")}\n${sinceLastCommit(root, basename(folder), turnTextAt(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner")))}`;
   if (pending.heads) {
     // Every checkout whose HEAD moved while the call ran: its new commits are linked. In the checkout where the
     // command's own git commit runs, all of them (as before); in another (the command reached it through a variable,
@@ -1345,6 +1346,17 @@ function noteOf(r: Resolved, request?: { owner: string; at: string }): string | 
   return notes.length ? notes.join("; ") : undefined;
 }
 
+/**
+ * The agent's words, unless they were written before this session's last recorded commit: a commit closes the work
+ * its earlier words named, so they no longer name what a later change or commit is for (c-88743b07: the agent's newer
+ * words weren't in the transcript yet when the hook read it, and words from before a commit tied an edit, and named a
+ * later commit's reason, for other work). Words with no time are taken as before.
+ */
+export function sinceLastCommit(root: string, session: string, said: { text: string; at: string }): string {
+  if (!said.at || !said.text) return said.text;
+  return readLinks(root).some((l) => l.session === session && l.at > said.at) ? "" : said.text;
+}
+
 function itemFor(config: Config, folder: string, description: string, transcript: string): ChangeFor | undefined {
   if (!config.settings.readback.enabled) return undefined;
   const state = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
@@ -1364,7 +1376,7 @@ function itemFor(config: Config, folder: string, description: string, transcript
   let ids = itemIds(description);
   if (!named.length && !ids.length && transcript) {
     how = "reply";
-    naming = lastAgentText(transcript);
+    naming = sinceLastCommit(dirname(folder), basename(folder), lastAgentTextAt(transcript));
     named = [...new Set(itemNumbers(config, naming).at(-1) ?? [])];
     ids = itemIds(naming);
   }

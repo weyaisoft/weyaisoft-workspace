@@ -36,6 +36,11 @@ function ownerSpoke(entry: Entry, notOwner?: RegExp): boolean {
 
 /** The agent's latest words: the last text it wrote, as it stands when a tool call it made after them is running. */
 export function lastAgentText(path: string): string {
+  return lastAgentTextAt(path).text;
+}
+
+/** The agent's last words in the transcript, with when they were written ("" when the entry carries no time). */
+export function lastAgentTextAt(path: string): { text: string; at: string } {
   const lines = tail(path);
   for (let i = lines.length - 1; i >= 0; i--) {
     const line = lines[i] as string;
@@ -48,9 +53,9 @@ export function lastAgentText(path: string): string {
     }
     if (entry.type !== "assistant" || !Array.isArray(entry.message?.content)) continue;
     const texts = entry.message.content.filter((p) => p?.type === "text" && p.text).map((p) => p.text as string);
-    if (texts.length) return texts.join("\n");
+    if (texts.length) return { text: texts.join("\n"), at: entry.timestamp ?? "" };
   }
-  return "";
+  return { text: "", at: "" };
 }
 
 /** The agent's latest reply (all its text between two owner messages) that the pattern matches, or "". */
@@ -177,7 +182,12 @@ export function turnStart(path: string, notOwner?: RegExp): string {
 
 /** The agent's latest words in the current turn (turnReplyPieces), or "" when it has written none since the turn began. */
 export function turnText(path: string, notOwner?: RegExp): string {
-  return turnReplyPieces(path, notOwner).at(-1)?.text ?? "";
+  return turnTextAt(path, notOwner).text;
+}
+
+/** turnText, with when those words were written ("" when the entry carries no time). */
+export function turnTextAt(path: string, notOwner?: RegExp): { text: string; at: string } {
+  return turnReplyPieces(path, notOwner).at(-1) ?? { text: "", at: "" };
 }
 
 /** One entry of the agent's latest reply, in file order: a piece of its text, or a tool call it made. */

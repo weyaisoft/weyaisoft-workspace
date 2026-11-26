@@ -37,13 +37,13 @@ import { answered, askExtensions, type DoneFinding } from "../extensions.js";
 import { mainBranch } from "../reading.js";
 import { run } from "../repo.js";
 import { load, save } from "../state.js";
-import { turnReplyPieces, turnText } from "../transcript.js";
+import { turnReplyPieces, turnTextAt } from "../transcript.js";
 import { callRole, type CallOptions, type RoleResult } from "../models.js";
 import { claimsOf, patternClaims, patternNote, readClaims } from "../claims.js";
 import { faultPaths, faultsLine, knownFaults } from "../faults.js";
 import { approvedList, onTool as readbackHold } from "./readback.js";
 import { unreviewed, unreviewedLines } from "./content.js";
-import { damagedRecords, diffLines, itemLabel, linksFor, mergeOwnFiles, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
+import { damagedRecords, diffLines, itemLabel, linksFor, mergeOwnFiles, namedReasons, plainMerge, readChanges, readLinks, samePlace, saveCheck, sinceLastCommit, undoes, type Change, type CommitLink, type ItemRef } from "./changes.js";
 import { commandMatch, maskQuoted } from "./rulecheck.js";
 
 export interface Scope {
@@ -552,7 +552,8 @@ export async function beforeTool(
       // agent's words count only from this turn (found live, 2026-11-24: a commit was said to name c-05b5104c, which
       // came from the agent's reply of the day before).
       const message = [command, ...messageFiles(command, commits.dir, commits.index)].join("\n");
-      const said = `${message}\n${turnText(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner"))}`;
+      // And only from since this session's last commit (sinceLastCommit, c-88743b07).
+      const said = `${message}\n${sinceLastCommit(root, basename(folder), turnTextAt(String(input.transcript_path ?? ""), pattern(config, "readback.not_owner")))}`;
       const reasons = namedReasons(config, root, folder, said);
       const named = reasons.items;
       // What it names that doesn't count is said, not dropped (an item no open read-back has, a closed commitment).
