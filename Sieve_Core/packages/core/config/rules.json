@@ -623,10 +623,11 @@
     },
     "readback.not_owner": {
       "what": "A message in the owner's channel that the owner didn't write, told by its opening: Claude Code's own notices (a background task's notice, another session's message, the continuation summary) and another agent's or session's message relayed in (T3's \"From <name>: ...\" and \"From the <name> lead/thread/agent ...\", T3's delegate results and briefs, Claude Code's \"... sent a message:\"). It asks for no read-back, confirms none, ends none, and doesn't end the agent's reply (checked over this PC's transcripts, 2026-11-23: about 3,100 relayed messages, none of them the owner's).",
-      "regex": "^\\s*(?:<(?:task-notification|cross-session-message|agent-message)\\b|This session is being continued from a previous conversation\\b|\\[SYSTEM NOTIFICATION\\b|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:the\\s+|my\\s+|our\\s+|your\\s+)?(?:last|previous|earlier|same|first|next|current|this|that|other|each|every|one|another|any)\\s)(?:(?:the|an?)\\s+)?(?:[\\w'’.-]+\\s+){0,6}?(?:lead|orchestrator|coordinator|agent|thread|session|sub-?agent|delegate|worker|reviewer|proof|bot)(?:\\s+(?:agent|thread|session))?(?:\\s+again)?(?:\\s+(?:in|on|building|for|at)\\s(?:[^\\n:]|:(?!\\s)){0,80}?)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)+(?:'s\\s+agent|\\s+agent(?:\\s+thread)?|\\s+thread|\\s+session|\\s+lead)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*(?:\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.](?=\\s|$)|(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from\\s+(?:the\\s+)?[A-Z][\\w-]*(?:\\s+[A-Z][\\w-]*)?(?:\\s+(?:for|to|on|about)\\s[^\\n.:]{1,80})?\\s*[:.,](?=\\s|$)|Delegated task node:|(?:The\\s+[\\w .-]{1,60}?|Another\\s+Claude\\s+session)\\s+sent\\s+a\\s+message(?:\\s+while\\s+you\\s+were\\s+working)?:|Act as the [\\w -]{1,40}?sub-agent for this task\\.)",
+      "regex": "^\\s*(?:<(?:task-notification|cross-session-message|agent-message)\\b|This session is being continued from a previous conversation\\b|\\[SYSTEM NOTIFICATION\\b|Note:\\s+the\\s+T3\\s+server\\s+restarted,\\s+and\\s+this\\s+background\\s+work\\b|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:the\\s+|my\\s+|our\\s+|your\\s+)?(?:last|previous|earlier|same|first|next|current|this|that|other|each|every|one|another|any)\\s)(?:(?:the|an?)\\s+)?(?:[\\w'’.-]+\\s+){0,6}?(?:lead|orchestrator|coordinator|agent|thread|session|sub-?agent|delegate|worker|reviewer|proof|bot)(?:\\s+(?:agent|thread|session))?(?:\\s+again)?(?:\\s+(?:in|on|building|for|at)\\s(?:[^\\n:]|:(?!\\s)){0,80}?)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)+(?:'s\\s+agent|\\s+agent(?:\\s+thread)?|\\s+thread|\\s+session|\\s+lead)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.,](?=\\s|$)|(?:(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from|From)\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*(?:\\s+(?!(?:Now|Here|There|Then|Today|Tomorrow|Yesterday|Memory|What|My|Our|Your|This|That|The|A|An)\\b)[A-Z][A-Za-z0-9]*)?(?:\\s*\\([^)\\n]{1,300}\\))?\\s*[:.](?=\\s|$)|(?:Note|Update|Message|Reply|Word|News|Report|Answer)\\s+from\\s+(?:the\\s+)?[A-Z][\\w-]*(?:\\s+[A-Z][\\w-]*)?(?:\\s+(?:for|to|on|about)\\s[^\\n.:]{1,80})?\\s*[:.,](?=\\s|$)|Delegated task node:|(?:The\\s+[\\w .-]{1,60}?|Another\\s+Claude\\s+session)\\s+sent\\s+a\\s+message(?:\\s+while\\s+you\\s+were\\s+working)?:|Act as the [\\w -]{1,40}?sub-agent for this task\\.)",
       "flags": "",
       "must_match": [
         "<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>",
+        "Note: the T3 server restarted, and this background work was cancelled before it finished. It will not report back on its own, so resume or restart what you still need and wait for its result:\n- subagent: Transcript audit (id ac8ae4b1267a02f9d)",
         "  <cross-session-message from=\"worker\">done</cross-session-message>",
         "This session is being continued from a previous conversation that ran out of context.",
         "From Training_Assistant: TA's token needs more scopes.",
@@ -663,6 +664,7 @@
         "yes",
         "yes to all 3",
         "what does <task-notification> mean?",
+        "Note: the T3 server restarted overnight, check the app is still up",
         "<b>yes</b> go ahead",
         "From now on, use tabs in this repo.",
         "From now on, use port 9200.",
@@ -748,10 +750,11 @@
     },
     "author.claude_code": {
       "what": "Text in a user entry that Claude Code wrote itself, not the owner: its tags (a command's name and output, task and CI notices, reminders: lower case, with a hyphen), the interrupted marker, notices and the continuation summary's opening (for transcripts that don't mark it isCompactSummary). Set aside by the reader, and counted.",
-      "regex": "^\\s*(?:<[a-z]+-[\\w-]*[\\s>/]|Caveat:|\\[Request interrupted\\b|\\[SYSTEM NOTIFICATION\\b|\\[Image:|This session is being continued from a previous conversation\\b|Stop hook feedback:|Base directory for this skill:)",
+      "regex": "^\\s*(?:<[a-z]+-[\\w-]*[\\s>/]|Caveat:|\\[Request interrupted\\b|\\[SYSTEM NOTIFICATION\\b|Note:\\s+the\\s+T3\\s+server\\s+restarted,\\s+and\\s+this\\s+background\\s+work\\b|\\[Image:|This session is being continued from a previous conversation\\b|Stop hook feedback:|Base directory for this skill:)",
       "flags": "",
       "must_match": [
         "<command-name>/compact</command-name>\n<command-message>compact</command-message>",
+        "Note: the T3 server restarted, and this background work was cancelled before it finished. It will not report back on its own:\n- subagent: Code audit (id a241734fa179d7adb)",
         "<local-command-stdout>Compacted </local-command-stdout>",
         "<ci-monitor-event>\"Auto-fix pull requests\" is watching PR #7",
         "[Request interrupted by user for tool use]",
@@ -762,6 +765,7 @@
       "must_not_match": [
         "use redis",
         "<3 thanks",
+        "the T3 server restarted, and this background work is gone: redo it",
         "<b>yes</b> go ahead",
         "yes, go ahead <now>",
         "This session should use tabs.",
