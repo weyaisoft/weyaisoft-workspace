@@ -47,6 +47,13 @@ for (const cand of candidates) {
     }
   }
   console.log(`${cand}: ${total} judged over ${runs} run(s): ${extra.length} extra rounds, ${missed.length} missed read-backs (${total - extra.length - missed.length} right)`);
+  // Per session (the id's first part): one session's messages can tune the judge while another's stay held out.
+  for (const s of [...new Set(cases.map((c) => c.id.split("-")[0]))]) {
+    const n = cases.filter((c) => c.id.startsWith(`${s}-`)).length * runs;
+    const e = extra.filter((w) => w.id.startsWith(`${s}-`)).length;
+    const m = missed.filter((w) => w.id.startsWith(`${s}-`)).length;
+    console.log(`   session ${s}: ${n} judged, ${e} extra rounds, ${m} missed`);
+  }
   for (const w of extra) console.log(`   extra  [${w.label} -> ${w.said}] ${w.id}: ${JSON.stringify(w.owner).slice(0, 100)}`);
   for (const w of missed) console.log(`   missed [${w.label} -> ${w.said}] ${w.id}: ${JSON.stringify(w.owner).slice(0, 100)}`);
 }

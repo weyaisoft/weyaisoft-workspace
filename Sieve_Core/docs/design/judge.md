@@ -37,7 +37,11 @@ does none of these (**other**). The read-back acts on that the same way it acts 
   `tools/score-owner-messages.mjs` counts two errors apart: an extra round (a read-back asked where none should be)
   and a missed read-back. The replay has no session state (what was confirmed earlier), so cases that rely on it
   count against the judge. Baseline after #560, `claude-sonnet-5-5` low, one run: 25 extra rounds, 6 missed, 225
-  right. Every change to the judge, the hold or a gate is scored on it. `sieve check` also shows, for the latest
+  right. After #552 (a yes the judge reads as confirming, with no read-back in the reply to confirm, is a clear order;
+  the instructions take "agreed" to a specific offer, an answer that says what to do instead, and a correction of a
+  fact as orders or other), two runs: 24 extra rounds and 13 missed in 512 (12 and 6.5 a run; 5b522841 11 and 9 of
+  178, c81deee5 13 and 4 of 334), and the judge cases 104 of 104 over two runs. Every change to the judge, the hold
+  or a gate is scored on it; the scorer lists each session apart. `sieve check` also shows, for the latest
   session, after how many owner messages a read-back was asked for and how many clear orders went straight through.
 - **A go-ahead on confirmed work (2026-11-22):** the judge's input also says whether the owner confirmed a read-back
   earlier in the session. When it did, and the agent's last reply says the work is already confirmed and only waits

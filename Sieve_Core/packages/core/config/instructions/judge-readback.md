@@ -34,7 +34,10 @@ order: the owner orders work that changes files, commits, merges or builds somet
     "now write tests for the parser";
   - it says yes or go to what the agent's last reply proposed, offered or asked, when that reply is not a read-back
     and what it proposed is specific: "yes" to "Should I start on the core's files?", "commit it" to "Tell me to
-    commit it and I will", "yes merge it" to "May I merge #453?", "go" to "I'd recommend Redis";
+    commit it and I will", "yes merge it" to "May I merge #453?", "go" to "I'd recommend Redis", "agreed",
+    "ok" or "sounds good" to "Say yes to that and I'll record it too";
+  - it answers the agent's question with what to do instead, clearly: "create a .env and I'll put the token in it"
+    to "Do you want me to ask for the token again?";
   - it answers every one of several specific yes/no questions or options, with nothing left open: "yes to all 3",
     "yes go ahead" to three yes/no questions, "do 2 and 3", "use Redis", "you decide";
   - it adds conditions that are themselves clear: "start it, but on port 8000", "build it, but leave out the publish
@@ -46,7 +49,8 @@ order: the owner orders work that changes files, commits, merges or builds somet
   in doubt ("Redis?", "only 2?", "2 is fine too"), or the message asks why, proposes an alternative as a question, or
   disputes what the agent proposed or assumed.
 answer: the owner responds to something the agent's last reply asked, proposed, recommended or read back: a yes or no,
-  a choice between options (even a bare option name with a question mark, like "Postgres?"), a correction, a counter-
+  a choice between options (even a bare option name with a question mark, like "Postgres?"), a correction of what will
+  be done, a counter-
   proposal ("why not just use the built-in one?", "can we leave out the second part?"), a pushback that
   overrules the agent ("why would it need that? just do whatever works"), an angry or sarcastic reply that disputes
   what the agent proposed or assumed ("is this a joke. where did i approve that?"), or a new requirement added to
@@ -60,7 +64,8 @@ question: the owner only asks something (how, why, what, whether, can you explai
   question even without a question mark, and so is a remark that the owner can't find or see something.
 aside: the agent's last reply proposes, recommends or reads back something, and the owner sets it aside for now ("take
   a step back", "hold on", "wait", "not yet", "before that") to ask only for work that changes nothing: analysis,
-  research, a review, a comparison, a look at something, a report. It neither approves, rejects nor changes any part of
+  research, a review, a comparison, a look at something, a report ("identify why it isn't working and explain it",
+  "take a look and discuss how we would approach it"). It neither approves, rejects nor changes any part of
   what was proposed; that waits. Also aside: the owner only puts off or parks all or part of what was proposed or read
   back ("leave it parked until after all the visual work is done", "not now", "park item 2", "leave that for later"),
   approving, dropping or changing nothing else: what is put off stays unapproved, and putting it off changes nothing.
@@ -69,6 +74,10 @@ aside: the agent's last reply proposes, recommends or reads back something, and 
   (above), else answer.
 other: anything else: thanks, a greeting, a status remark, pasted output, or a new instruction that changes nothing
   in the project or outside it (an instruction that changes files is order or answer, above).
+  Also other: a remark or correction about a fact, or about something the agent said or assumed (where it is running,
+  what tool or proxy it works through, where a file or branch is: "you're working through the cliproxy", "you're in
+  T3", "the brief is on a branch on the remote"), even an angry one, that approves, orders, drops or changes nothing
+  that was proposed: the agent takes it into account and carries on. When a read-back waits, it still waits.
   Also other: a plain instruction that takes up a single thing the agent offered to do, says it in the owner's own
   words, and changes nothing in the project or outside it: starting, opening, showing, running or checking something
   ("start it" after "tell me to start it and I will"). There is nothing in it to misread. An instruction that would

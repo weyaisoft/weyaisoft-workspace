@@ -273,11 +273,15 @@ describe("the read-back", () => {
       expect(state.confirmed.at(-1).readback).toBe("Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\nConfirm?");
     });
 
-    it("still asks for a read-back when nothing was confirmed earlier", () => {
+    // Before the owner's rule of 2026-11-26 (r-92ba77ca, #552) this asked for a read-back; now the judge's yes with nothing
+    // confirmed earlier is a clear order, acted on and filed; the patterns' yes is still read back.
+    it("takes the judge's go-ahead with nothing confirmed earlier as a clear order; the patterns' still asks for a read-back", () => {
       mkdirSync(folder(), { recursive: true });
-      const told = onPrompt(config(), folder(), SETTLED, "build it", at, "confirm");
-      expect(told).toContain("Read-back:");
-      expect(isPending(folder())).toBe(true);
+      expect(onPrompt(config(), folder(), SETTLED, "build it", at, "confirm")).toMatch(/clear order/);
+      expect(isPending(folder())).toBe(false);
+      const other = join(project, ".sieve", "state", "B");
+      mkdirSync(other, { recursive: true });
+      expect(onPrompt(config(), other, SETTLED, "yes", at)).toContain("Read-back:");
     });
 
     it("tells the judge so, and the judge's instructions say when a go-ahead confirms", () => {
@@ -502,6 +506,17 @@ describe("what a read-back waits on and binds", () => {
       repoSettings({ readback: { judge: false } });
       agentSaid(QUESTIONS);
       expect(await say("yes go ahead")).toContain("Read-back:");
+    });
+
+    // #552: a yes the judge reads as confirming, when the reply before it holds no read-back to confirm (it pointed back to
+    // one, or said it was still waiting), was turned into an answer and read back again: "accept all", "confirm", and
+    // "how many times do I need to confirm this" among the owner's real messages.
+    it("takes the judge's yes with no read-back shown as a clear order, not an answer to read back", () => {
+      mkdirSync(folder(), { recursive: true });
+      const told = onPrompt(config(), folder(), "The 14-item design read-back above is still waiting: accept all, or tell me which to change?", "accept all", "2026-11-26T09:00:00.000Z", "confirm");
+      expect(told).not.toContain("Read-back:");
+      expect(told).toMatch(/clear order/i);
+      expect(isPending(folder())).toBe(false);
     });
 
     it("knows the judge's word for it, and the judge's instructions say what a clear order is and what still needs a read-back", () => {
