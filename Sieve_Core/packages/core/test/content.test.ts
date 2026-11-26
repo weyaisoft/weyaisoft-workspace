@@ -247,6 +247,50 @@ describe("before a merge", () => {
     expect(await unreviewed(config, state(), changes, ["527"], call(judge("CONTENT")))).toEqual([]);
   });
 
+  // #554, found by the confirmations audit: the owner's "merge it" on the visual design's pull request was stopped by
+  // this check, then a shorter content read-back was asked for again ("how many times do I need to confirm this"). The
+  // owner's clear orders are filed (readback.fileOrder) and are now read as approvals too: one after the work's last
+  // change that names it and that the judge finds accepts its content as it stands (merge it, build from it) reviews it.
+  it("the owner's clear order to merge or build it, after its last change and naming it, reviews it; an order asking for something else doesn't", async () => {
+    judgeRole();
+    const config = loadConfig(proj, env);
+    confirmed("S", DESIGN_RB, DESIGN_AT);
+    change("S", "toolu_1", "2026-11-25T15:44:28.131Z", "docs/design/visual-atlas.md", ITEM2);
+    const changes = readChanges(state());
+    const order = (id: string, quote: string, at: string) => ({
+      id,
+      text: `The owner's order: "${quote}", answering the agent's "The design is on PR #527 (docs/design/visual-atlas.md). Merge it?"`,
+      status: "outstanding",
+      quote,
+      who: "agent",
+      author: "owner",
+      source: { session: "S", role: "owner", at },
+      history: [],
+    });
+    const orders = (...items: object[]) => {
+      mkdirSync(join(state(), "buckets"), { recursive: true });
+      writeFileSync(join(state(), "buckets", "commitments_tasks.json"), JSON.stringify({ items }));
+    };
+    const ordersJudge = (verdict: "ACCEPTS" | "OTHER"): Post => async (url, headers, body) => {
+      const [system, user] = (body as { messages: { content: string }[] }).messages.map((m) => m.content);
+      if (/owner's\s+order/i.test(system!) && /accepts/i.test(system!)) {
+        asked.push(user!);
+        return { status: 200, body: { choices: [{ message: { content: `${verdict} | judged` } }] } };
+      }
+      return judge("WORK")(url, headers, body);
+    };
+    orders(order("c-11111111", "put the design to me as a read-back first", "2026-11-25T17:00:00.000Z"));
+    expect(await unreviewed(config, state(), changes, ["527"], call(ordersJudge("OTHER")))).toHaveLength(1);
+    expect(asked.at(-1)).toContain("put the design to me as a read-back first");
+    orders(order("c-22222222", "merge it", "2026-11-25T17:05:00.000Z"));
+    expect(await unreviewed(config, state(), changes, ["527"], call(ordersJudge("ACCEPTS")))).toEqual([]);
+    // Before the last change, it reviews nothing; with no model, nothing either.
+    orders(order("c-33333333", "merge it", "2026-11-25T15:40:00.000Z"));
+    expect(await unreviewed(config, state(), changes, ["527"], call(ordersJudge("ACCEPTS")))).toHaveLength(1);
+    orders(order("c-44444444", "build it", "2026-11-25T18:00:00.000Z"));
+    expect(await unreviewed(config, state(), changes, ["527"], null)).toHaveLength(1);
+  });
+
   it("a read-back confirmed before the document's last change doesn't review the later version", async () => {
     judgeRole();
     const config = loadConfig(proj, env);

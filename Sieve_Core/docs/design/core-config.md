@@ -518,7 +518,11 @@ matching words or meaning. The core should record the link when the change is ma
    live, the item that built this rule matched as if it asked for a design); a group is
    open until a read-back the owner confirmed after its last change names its file or pull request and, by the judge
    (`judge-content.md`, cached in `content-verdicts.json`), sets out its main choices (CONTENT), not only approves
-   doing the work or settles one point (WORK). In the same foreground Stop hook, a turn that wrote such work (its own
+   doing the work or settles one point (WORK), or until the owner's clear order given after its last change names it
+   and, by the judge (`judge-content-order.md`), accepts its content as it stands: "merge it", "build it" (ACCEPTS),
+   not a request for changes, a read-back first or a review (OTHER) (#554; both kinds are read from one record of the
+   owner's approvals, `parts/approvals.ts`; live, `claude-sonnet-5-5` low, three runs on
+   `tools/content-order-cases.json`: 21/21 tuned, 15/15 held out). In the same foreground Stop hook, a turn that wrote such work (its own
    changes only, since the turn began: work of earlier turns waits for the merge check) is sent
    back once per version (`content.json`) to put its content to the owner as its own read-back (not when the reply is
    that read-back); `gh pr merge` of a pull request carrying an open group is stopped after its records are clean.
