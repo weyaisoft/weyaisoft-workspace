@@ -196,9 +196,15 @@ function settleEarlier(config: Config, folder: string, state: ReadbackState, ent
   const fresh = approvedList(config, entry.readback);
   const reverses = pattern(config, "readback.item_reverses");
   for (const item of fresh.filter((i) => reverses.test(i.text))) {
+    // What an item takes back is what its taking-back sentences name, not every word of the item: the rest of a long item
+    // shares a repo's routine words ("merged when its records are clean") with unrelated earlier items (c-35b8f986).
+    const takesBack = item.text
+      .split(/(?<=[.;!?])\s+|\n+/)
+      .filter((s) => reverses.test(s))
+      .join(" ");
     for (const r of state.confirmed.filter((c) => c !== entry && isOpen(c))) {
       for (const old of openItems(config, r)) {
-        if (!namesItem(item.text, old.text)) continue;
+        if (!namesItem(takesBack, old.text)) continue;
         (r.replaced_items ??= []).push({ number: old.number, at: now, by: itemId(session, entry.at, item.number) });
         told.push(`item ${old.number} of the read-back confirmed ${r.at} ("${old.text}") is replaced by new item ${item.number} ("${item.text}"): no longer approved`);
       }
