@@ -64,13 +64,20 @@ export async function autoCapture(c: Config, folder: string, _input: HookInput, 
   if (!changes.length) return;
   originsChanged(c, ctx.project, ctx.root, changes);
   if (!s.auto_capture) return;
+  // Only the agent's own changes in the checkout the screens show trigger a capture: a sub-agent's edits are its own
+  // turn's (as the done-check's, #540), and an edit made in another checkout (a git worktree) isn't in the app the
+  // declared screens point at (§4), so capturing would only report what else changed in it meanwhile (found live
+  // 2026-11-26: a helper's edits in its worktree had every screen captured, reporting data drift).
+  const own = changes.filter((x) => !x.agent && !x.checkout);
+  if (!own.length) return;
   const all = readCaptures(ctx.root).captures;
-  const files = [...new Set(changes.flatMap((x) => x.files.map((f) => f.path.replace(/\\/g, "/"))))];
+  const files = [...new Set(own.flatMap((x) => x.files.map((f) => f.path.replace(/\\/g, "/"))))];
   const hit = s.screens.map((screen) => ({ screen, drawn: files.filter(drawsScreen(c, ctx.root, screen, all)) })).filter((x) => x.drawn.length);
   if (!hit.length) return;
   const release = takeLock(ctx.root);
-  const lines: string[] = [];
-  if (!release) lines.push("Sieve (visual): another automatic capture was running, so the screens this turn's change drew weren't captured; `sieve visual capture` takes them.");
+  const lines: Line[] = [];
+  const say = (text: string, owner = true) => lines.push({ text, owner });
+  if (!release) say("Sieve (visual): another automatic capture was running, so the screens this turn's change drew weren't captured; `sieve visual capture` takes them.");
   else {
     try {
       for (const { screen, drawn } of hit.filter((x) => !x.screen.real_data)) {
@@ -81,21 +88,23 @@ export async function autoCapture(c: Config, folder: string, _input: HookInput, 
             const got = afterCapture(c, ctx.project, ctx.root, capture);
             const head = `Sieve (visual): captured ${name} automatically after this turn's change to ${drawn.join(", ")} (capture ${capture.id})`;
             if (!got.from) {
-              lines.push(`${head}; no earlier comparable capture to diff it against.`);
+              say(`${head}; no earlier comparable capture to diff it against.`);
               continue;
             }
             if (!got.changed.length) {
-              lines.push(`${head}; against ${got.from.id} (${got.verdict}): nothing changed, no region's structure and no pixel.`);
+              say(`${head}; against ${got.from.id} (${got.verdict}): nothing changed, no region's structure and no pixel.`);
               continue;
             }
-            const per = got.changed.map((x) => `  ${x.id} ${describe(x.region)}: ${x.what.join("; ")}${x.explained === false ? " (UNEXPLAINED: no origin feeding it changed)" : ""}`);
-            lines.push(
-              `${head}; against ${got.from.id} (${got.verdict}): ${got.changed.length} region${got.changed.length === 1 ? "" : "s"} changed${got.unexplained.length ? `, ${got.unexplained.length} with no explained origin` : ""}:`,
-              ...per,
-              `\`sieve visual diff ${screen.name}\` shows the whole diff; \`sieve visual record <region>\` a region's record.`,
+            // Brief (found live 2026-11-26: 18 lines for one edit, html, body and every div around it): the innermost
+            // changed regions, and any unexplained one; a region holding a changed one changed because it holds it.
+            const shown = got.changed.filter((x) => x.explained === false || !got.changed.some((y) => y !== x && y.region.path.startsWith(`${x.region.path}/`)));
+            const n = got.changed.length;
+            say(
+              `${head}; against ${got.from.id} (${got.verdict}): ${n} region${n === 1 ? "" : "s"} changed${got.unexplained.length ? `, ${got.unexplained.length} with no explained origin` : ""}; \`sieve visual diff ${screen.name}\` shows all.`,
             );
+            for (const x of shown) say(`  ${x.id} ${describe(x.region)}: ${x.what.join("; ")}${x.explained === false ? " (UNEXPLAINED: no origin feeding it changed)" : ""}`, false);
           } catch (error) {
-            lines.push(`Sieve (visual): ${name} wasn't captured automatically: ${(error as Error).message}`);
+            say(`Sieve (visual): ${name} wasn't captured automatically: ${(error as Error).message}`);
           }
         }
       }
@@ -104,22 +113,28 @@ export async function autoCapture(c: Config, folder: string, _input: HookInput, 
     }
   }
   const skipped = hit.filter((x) => x.screen.real_data).map((x) => x.screen.name);
-  if (skipped.length) lines.push(`Not captured automatically (they show real data): ${skipped.join(", ")}; \`sieve visual capture ${skipped.join(" ")}\` takes them on request.`);
+  if (skipped.length) say(`Not captured automatically (they show real data): ${skipped.join(", ")}; \`sieve visual capture ${skipped.join(" ")}\` takes them on request.`);
   if (!lines.length) return;
-  const earlier = load<string[]>(pendingFile(folder), []);
+  const earlier = load<(Line | string)[]>(pendingFile(folder), []);
   mkdirSync(folder, { recursive: true });
   writeFileSync(pendingFile(folder), JSON.stringify([...earlier, ...lines]));
 }
 
-/** On the owner's next message: what the automatic captures found, said once, to the agent and the owner. */
+/** A line of the report; `owner` false for the detail only the agent gets. */
+interface Line {
+  text: string;
+  owner: boolean;
+}
+
+/** On the owner's next message: what the automatic captures found, said once: all of it to the agent, a line per screen to the owner. */
 export function autoReport(_c: Config, folder: string): string | { context: string; owner: string } {
   const file = pendingFile(folder);
   if (!existsSync(file)) return "";
-  const lines = load<string[]>(file, []);
+  // A plain string is a line written before lines said who they are for: everyone's.
+  const lines = load<(Line | string)[]>(file, []).map((l): Line => (typeof l === "string" ? { text: l, owner: true } : l));
   rmSync(file, { force: true });
   if (!lines.length) return "";
-  const text = lines.join("\n");
-  return { context: text, owner: text };
+  return { context: lines.map((l) => l.text).join("\n"), owner: lines.filter((l) => l.owner).map((l) => l.text).join("\n") };
 }
 
 export const autoParts: Record<string, Part> = {

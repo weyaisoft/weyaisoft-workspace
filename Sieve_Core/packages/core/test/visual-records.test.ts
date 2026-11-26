@@ -327,11 +327,52 @@ describe.skipIf(!browser)("automatic capture at Stop (§4 'On stop'): screens wh
     expect(said).toMatch(new RegExp(`Sieve \\(visual\\): captured home 400x300 automatically after this turn's change to src/page\\.html \\(capture ${caps[1]!.id}\\)`));
     expect(said).toMatch(new RegExp(`against ${caps[0]!.id} \\(comparable\\): \\d+ regions? changed`));
     expect(said).toMatch(/text "Made here" to "Made by us"/);
+    // Brief (found live 2026-11-26: 18 lines for one edit, html, body and every div around it): only the innermost
+    // changed regions are listed; the regions holding them changed because they hold them.
+    expect(said).not.toMatch(/^ +vr-\S+ (html|body):/m);
+    expect(said).toMatch(/`sieve visual diff home` shows all/);
     expect(said).toMatch(/Not captured automatically \(they show real data\): private/);
+    // The owner gets one line per screen, not the regions.
     expect(String(next.systemMessage ?? "")).toMatch(/captured home 400x300 automatically/);
+    expect(String(next.systemMessage ?? "")).not.toMatch(/vr-/);
     // Said once.
     const again = await prompt("And?");
     expect(String((again.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext ?? "")).not.toMatch(/automatically/);
+  }, 90000);
+
+  // Found live 2026-11-26: a helper's edits in its own worktree had the main session capture every screen at Stop, and
+  // report only what the running app's data changed meanwhile.
+  it("doesn't capture for a sub-agent's edit (its own turn), but still logs the origin change", async () => {
+    settings({ auto_capture: true, screens: screens(), viewports: [{ width: 400, height: 300 }] });
+    expect((await visual("capture", "home")).code).toBe(0);
+    await prompt("Have a helper reword the footer.");
+    const input = { file_path: join(project, "src/page.html"), old_string: "Made here", new_string: "Made by us" };
+    const who = { agent_id: "helper1", agent_type: "general-purpose" };
+    await handle({ hook_event_name: "PreToolUse", ...base(), ...who, tool_name: "Edit", tool_use_id: "s1", tool_input: input } as never, env);
+    write("src/page.html", read("src/page.html").replace("Made here", "Made by us"));
+    await handle({ hook_event_name: "PostToolUse", ...base(), ...who, tool_name: "Edit", tool_use_id: "s1", tool_input: input, tool_response: {} } as never, env);
+    expect(readChanges(root()).find((c) => c.id === "s1")?.agent?.id).toBe("helper1");
+    await stop();
+    expect(readCaptures(root()).captures).toHaveLength(1);
+    expect(readEvents(root()).events.filter((e) => e.kind === "origin_changed").map((e) => e.change)).toEqual(["s1"]);
+  }, 90000);
+
+  it("doesn't capture for an edit made in another checkout (a git worktree), which the declared screens don't show", async () => {
+    settings({ auto_capture: true, screens: screens(), viewports: [{ width: 400, height: 300 }] });
+    expect((await visual("capture", "home")).code).toBe(0);
+    const tree = join(project, "temp", "wt");
+    git("worktree", "add", "-q", "-b", "work", tree);
+    const there = join(tree, "proj", "src", "page.html");
+    await prompt("Reword the footer in the worktree.");
+    const input = { file_path: there, old_string: "Made here", new_string: "Made by us" };
+    await handle({ hook_event_name: "PreToolUse", ...base(), tool_name: "Edit", tool_use_id: "w1", tool_input: input } as never, env);
+    writeFileSync(there, readFileSync(there, "utf8").replace("Made here", "Made by us"));
+    await handle({ hook_event_name: "PostToolUse", ...base(), tool_name: "Edit", tool_use_id: "w1", tool_input: input, tool_response: {} } as never, env);
+    expect(readChanges(root()).find((c) => c.id === "w1")?.checkout).toBeTruthy();
+    await stop();
+    expect(readCaptures(root()).captures).toHaveLength(1);
+    const next = await prompt("Thanks.");
+    expect(String((next.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext ?? "")).not.toMatch(/automatically/);
   }, 90000);
 
   it("captures nothing while visual.auto_capture is off (the default), but still logs the origin change", async () => {

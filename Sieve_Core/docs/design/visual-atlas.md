@@ -132,8 +132,11 @@ go to a model, is bounded by §16; automatic capture isn't switched on before V1
 last comparable capture rather than one at HEAD (a capture at HEAD would need the app built at HEAD); the "After tool"
 row as `origin_changed` events, written at Stop from the change record. Found on real use: the declared screens point
 at `sieve app` on 7341, a build of the main checkout, so an uncommitted UI edit in a worktree isn't in what is
-captured; the automatic capture then reports only what the running app changed (state counts), labelled co-changed
-with the edit, never caused by it.
+captured; capturing for it reported only what the running app's data changed meanwhile. So (2026-11-26) only the
+agent's own edits in the checkout the screens show trigger it: not a sub-agent's (its own turn, as the done-check), nor
+one made in another checkout. Its report is brief: one line per screen for the owner; for the agent, also the
+innermost changed regions and every unexplained one (a region holding a changed one changed because it holds it), with
+`sieve visual diff` for the rest.
 
 ## 5. How a capture is taken (open; V0)
 
