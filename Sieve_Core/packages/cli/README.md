@@ -24,7 +24,9 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve commitment add <what>`: file an open commitment (a fault found along the way, say) and print its id, which a
   commit can name.
 - `sieve commitment done <id> --by <#PR or commit>`: settle an open commitment as completed, once that pull request is
-  merged or that commit is on the main branch (checked in git; refused otherwise). For work finished under another id,
+  merged or that commit is on the main branch (checked in git; refused otherwise), and the judge finds its work does
+  what the commitment says (its commits and diff shown; refused with why when it doesn't; with no model, settled with
+  a note that the work wasn't checked). For work finished under another id,
   or before the commitment was filed: a merged commit naming the commitment's own id settles it without this.
 - `sieve tie-old`: tie the untied changes of commits recorded before commits tied anything to what each commit's
   message names (an item of the read-back open when it was made, or a commitment); what no message names stays untied.
@@ -58,7 +60,9 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - A switched-on extension can add its own commands (`sieve extensions` lists them), getting every argument after its
   word: the extension `meaning` adds `sieve find "<question>" [--all]`, ranked guesses by word match over the code's
   descriptions, the buckets, the changes and the commits; a best match that is a decision or item with a recorded link
-  to its code is printed first, as on record.
+  to its code is printed first, as on record; the extension `visual` adds `sieve visual capture`, `captures`, `diff`,
+  `attribute`, `regions`, `where`, `record`, `govern`, `correct-entry`, `clean`, `eval`, `reference add`,
+  `references`, `compare` and `look` (`sieve visual` with no command prints their usage).
 
 The project is `--project`, else `SIEVE_PROJECT`, else `CLAUDE_PROJECT_DIR`, else the current folder. `sieve` with no
 command prints the full usage.
