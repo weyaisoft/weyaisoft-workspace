@@ -538,7 +538,9 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
     save(file(folder), { ...rest, pending: null });
     return "The owner gave the go-ahead on work they already confirmed. Do that work now, exactly as it was confirmed; ask for no further read-back. It approves nothing new: anything you proposed since that read-back still needs its own.";
   }
-  if (does === "confirm" && !shown) does = "answer";
+  // The judge's yes with no read-back in the reply to confirm (it pointed back to one, or said one still waits) is a clear
+  // order to go ahead (#552: "accept all", "confirm" were read back again); the patterns' yes, as before, an answer.
+  if (does === "confirm" && !shown) does = decision === "confirm" ? "order" : "answer";
   // After a read-back, a message the judge reads as about something else holds changes as an answer would, so nothing
   // it asks for changes files without a confirmed read-back; but the agent is told what the judge found, not that the
   // owner answered (found live, 2026-11-25: a message meant for another chat, then "ignore that wrong chat", were each
@@ -578,7 +580,7 @@ function decidePrompt(config: Config, folder: string, before: string, prompt: st
   // A clear order (the judge only; owner, 2026-11-26, #551): acted on now, with no read-back. It is filed as the owner's
   // commitment, so the work's commits have a reason to name. A read-back already waiting stays held: the order doesn't
   // answer it.
-  if (does === "order" && decision === "order") {
+  if (does === "order" && (decision === "order" || decision === "confirm")) {
     const id = fileOrder(config, folder, before, prompt, now);
     const waits = state.pending ? " A read-back that waited before it still waits: changes stay held until the owner answers it." : "";
     return tell(`The owner gave a clear order: do it now, with no read-back. Sieve filed it as ${id}: name it in the commits for this work.${waits} If doing it turns out to need something they didn't say (a choice between ways, deleting, publishing, rewriting history or overruling a decision), ask then, as a finished read-back.`);
