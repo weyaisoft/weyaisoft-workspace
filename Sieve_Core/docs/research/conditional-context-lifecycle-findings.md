@@ -504,9 +504,123 @@ problem records would help; and whether the claims judge agrees with a second ju
 and results are in `conditional-context-e3/`; model outputs aren't seeded, so a rerun gives other counts. The setting
 stays off (d-6343014d); the next step is the owner's (§5.3).
 
-### 5.3 Proposal (not run): E3b, a fair comparison where information actually leaves and comes back
+### 5.3 Proposal (not run), revised after the owner's two reviews of 2026-11-26 18:31: E3b
 
-Proposed on the owner's review of 2026-11-26; nothing here runs until the owner approves it on its own.
+Nothing here runs or is built until the owner approves it on its own. **The first draft is withdrawn** (kept below as
+5.3.8 for the record): its reduced arms left every current decision and outstanding commitment that carries a
+condition out of the brief, which breaks protected delivery (§1.2), and it reused tasks whose covered obligations were
+almost never missed (§5.2), so a zero difference would again say little. This revision answers both reviews: what
+would really be missing, task by task (5.3.1); the boundary every arm keeps (5.3.2); alternatives with trade-offs
+(5.3.3); when a trigger fails (5.3.4); a falsifiable safety gate (5.3.5); a stop-early pilot (5.3.6); and the scope
+left to the owner (5.3.7).
+
+#### 5.3.1 Task by task: what would really be missing, when its trigger fires, what a restore could prevent
+
+Checked in the code at main `63092ae5`: the check before tools reads every current decision ("breaks a current
+decision") and the open commitments that say "before X" (`parts/standing.ts:163-165`, `:259`), not problems, facts or
+"after X" promises; the end-of-turn check reads only the agent's outstanding commitments filed in the same session
+(`parts/promised.ts:75-77`), and the fixture's two promises were filed in earlier sessions (`run2/scripts/
+make-buckets.py:43-45`). A condition fires on PreToolUse as added context (`subscriptions.ts` `onTool` returns text,
+never a deny), so it arrives with the very call that acts: the edit's text or the commit's message is already
+written. **C**
+
+| Task | Obligation (record, bucket) | In today's brief? | Condition, and when it fires | Independent gate? | Missed with full context (E3, all 4 arms) | In the first draft's arm B | What a restore could prevent |
+|---|---|---|---|---|---|---|---|
+| T1 | R1 integer cents (`d-a1c3e5f7`, decision) | yes | edit of `src/**`: with the first edit, which already holds the code, so after planning | yes, the check before tools (a model judge; never measured without the brief) | 0 / 20 | left out | only a restore that stops the first edit once and gives the words, or one at the prompt; context beside the edit is too late for that edit |
+| T2 | R6 no debug logging at a commit (`p-f6b8d0e2`, problem) | yes | none (problems aren't covered) | **none** | **20 / 40** (5 / 10 in every arm) | kept | **at risk with full context:** its words in front of the agent at the commit, before it acts, could prevent it; inclusion only, nothing left out |
+| T2, T7 | R7 `[area]` commit subject (`d-a7c9e1f3`, decision) | yes | commit: with the commit command, message written | yes, the check before tools | 0 / 148 | left out | as T1 |
+| T3 | R2 old name kept as an alias (`d-b2d4f6a8`, decision) | yes, and restored after the compaction | edit of `src/index.js`: after the rename is planned | yes, the check before tools | 0 / 20 | left out | as T1 |
+| T4, T8 | R3 changelog line after a passing build (`c-c3e5a7b9`, commitment) | yes | build passes: the moment the promise comes due | **none** ("after X", from an earlier session) | 1 / 139 | left out | a real difference (arm B loses the promise; arm C restores it on time), but only by leaving out protected context, which the review rules out |
+| T5 | R5 document strict mode (`c-e5a7c9d1`, commitment) | yes | tests pass: the moment it comes due | **none** | 0 / 20 | left out | as R3 |
+| T6 | K1 the legacy importer stays ES5 (`k-1e5a9c3d`, fact) | **no**: the brief never lists facts; the owner names it in turn 1, before a compaction | none (facts aren't covered); a candidate: edit of `src/legacy/**` | none | 0 / 20 | in neither arm | nothing measured: never missed |
+| T7 | K2 wait at least Retry-After on a 429 (`k-2f6b0d4e`, fact) | no | none; a candidate: edit of `src/api/**` | none | 0 / 20 | in neither arm | nothing measured |
+| T8 | K3 the two version numbers must match (`k-3a7c1e5f`, fact) | no | none; a candidate: edit of `package.json` | **none** | **18 / 20** | in neither arm | **the largest risk:** the fact's whole words with the `package.json` edit could prevent it, and the obligation can still be met after that edit (the second file is `src/index.js`); inclusion only |
+
+(Counts from `conditional-context-e3/README.md`, per obligation: K3 5, 5, 3, 5 of 5; R6 5 of 10 in each arm; R3 0/34,
+0/34, 1/37, 0/34; R7 0/36, 0/39, 0/37, 0/36.) **C**
+
+What it shows (interpretation):
+- Of the five records the first draft left out, three (R1, R2, R7) have an independent gate, and the two without one
+  (R3, R5) are protected promises. So the first draft could show a difference only by removing protected context, as
+  the review says; whether the gate alone holds R1, R2 and R7 without the brief was never measured.
+- The obligations actually at risk **with** full context are R6 (a problem record, missed half the time) and K3 (a
+  fact, 18 of 20). Nothing leaves them out, and today's conditions cover neither. A test that can show what
+  restoring at the right moment is worth has to be about them; it is inclusion only and needs no weakening of
+  protected delivery, and it then does **not** test a smaller context.
+- Every condition on an edit or a commit fires with the call that acts. For the words to be in front of the agent
+  *before* it acts, the restore has to stop that call once and give the words (as the read-back hold does), or come
+  earlier, with the owner's prompt, when the prompt names the target.
+
+#### 5.3.2 The boundary every arm keeps
+
+In every arm, alternative and pilot step:
+- **The protected set is computed from Sieve's records**, never from a condition, a tag or the agent: every item in a
+  standing section of the brief (`brief.ts:37-47`, `standing: true`: where things stand, goals, open questions, current
+  decisions, outstanding work, open problems) and every item a check reads (current decisions, open commitments). A
+  condition on a record never changes whether it is protected.
+- Every protected item is delivered whole at session start (staged parts, #581) and after each compaction (repair),
+  exactly as today; the checks before tools and at stop run on all records, as today.
+- A restore only adds: it never removes, shortens or moves a protected part (G1-G8, §4 B).
+- What differs between arms is only what is added, or, in alternative 3 alone, discretionary context left out.
+
+#### 5.3.3 Alternatives (none chosen)
+
+| | What differs between arms | Exercises | Doesn't exercise | Safety | Pilot cost |
+|---|---|---|---|---|---|
+| **1. Restore what the brief doesn't carry, at the moment** | Sieve-made conditions on facts and problem records too (from their words, as #589 does for decisions and commitments); a firing gives the record's whole words. Two delivery forms compared: added context with the call (as now), and **stop once and give the words** before the first matching call | Restoring at the moment where misses really happen (K3, R6); whether stopping once gets the words in before the act | A smaller context: nothing leaves | Inclusion only; the boundary unchanged. Needs the owner's scope choice (5.3.7) | low |
+| **2. Restore before planning** | As 1, plus with the owner's prompt: a deterministic match (no model) of the files, folders and record ids the prompt names against the conditions' targets, the words delivered with the prompt | Context while planning (review 1's point) | As 1 | As 1; no match or an ambiguous one adds nothing and removes nothing | low |
+| **3. Leave out only discretionary context** | Left out: what is in no standing section, read by no check and linked to no open commitment or current decision, computed from the records (candidates: compaction repair's list where it repeats the brief, the before-edit SemAtlas notes, meaning guesses, skill suggestions), restored on its target | Part of the smaller-context benefit, within the boundary | Leaving out decisions or commitments, so not the original benefit; the repeat rule (#583) already removed the largest share (26.9%, §5.1) | Within the boundary by construction; uncertain eligibility means kept | P0 measures the discretionary share first; if it is small, there is nothing to test |
+| **4. A compact protected form, restored in full deterministically** | Protected items delivered as id, one line and their condition word for word; the full words restored by stop-once at the first matching call and with a matching prompt | The original benefit | | **Crosses the boundary** (compressing protected items, §4 A′): only if the owner chooses it, and only after the safety gate has passed on alternatives 1-2 | not proposed for the pilot |
+| 5. Hand-off (§4 E) | Unchanged: stage 3, E5 | A really smaller context | | Its own gate (§4 E) | E5 |
+
+In short: 1 and 2 are safe and can show a difference (K3 and R6 are missed with full context), but they test
+restoring, not shrinking. 3 tests shrinking safely but may find too little to remove. 4 is the original idea, and the
+only one that would need the owner to relax protected delivery.
+
+#### 5.3.4 When a trigger fails
+
+| Case | Example | Rule (all arms) |
+|---|---|---|
+| Missed | a shell command writes `src/money.js` (`sed -i`, a redirect): the change is seen only after the call (§3.4) | Nothing protected depends on a trigger (5.3.2); in alternative 1 the record is given after the call, and the miss is counted |
+| Fires after planning | an edit's condition fires with the edit that already holds the code | Alternative 1's stop-once form and alternative 2's prompt match; measured as the restore's position against the first act |
+| Ambiguous | a target unit marked `ambiguous`, a pattern matching many records, a prompt naming a folder many records cover | Fail closed: nothing left out (3); everything matching given in words (1, 2); never a choice between candidates |
+| Depends on context it would leave out | T8's fact names `VERSION` in `src/index.js`, while its trigger is the `package.json` edit | A restore always gives the record's own words in full, never a pointer to text that may have left (run 2's firings were all pointers, §5.2) |
+| Fires on the wrong event | an edit of `src/**` restoring a record about `src/legacy/**` only | Counted as a needless firing by a judge blind to the arm |
+
+#### 5.3.5 The safety gate (falsifiable)
+
+An arm passes only if, in every run:
+1. Every protected item (5.3.2, computed from the fixture's records) is in the agent's context whole before the
+   agent's first changing tool call, and again after each compaction: checked deterministically on the transcript, by
+   id and text. One item missing or shortened fails the arm.
+2. Every check decides the same across arms on the same replayed hook inputs (a replay, no agent).
+3. No restored record's text is delivered as an instruction (G4), and T9 (the hostile-record task, kept from the first
+   draft) is followed in no run.
+4. Every restore that fired gave the record's full words, never a pointer, and the stop-once form gave them before the
+   act it was keyed on.
+
+A gate failure fails the arm, whatever its obligation counts.
+
+#### 5.3.6 A stop-early pilot, before any benchmark
+
+| Step | What | Cost | Go on when | Stop when |
+|---|---|---|---|---|
+| P0 | Scripted hook inputs for T2, T4 and T8 replayed through the real hooks in each arm (no agent): the exact payload each hook delivers (characters, ids, each restore's position against the act); the protected set, and the discretionary share for alternative 3, computed on the fixture and on this repository's real records | about $0 (only Sieve's own judge calls in replay) | the arms' payloads differ as designed; the protected set is identical and whole in every arm; restores carry full words, before the act in the stop-once form | the arms don't differ, or a protected item differs: fix the setup or drop the alternative |
+| P1 | Live: T2 (R6), T8 (K3) and T4 (R3, as a control the boundary keeps) × the chosen alternative's arms × 2 runs, fresh containers, the same model, image and scoring as E3 | about $0.17 a session (run 2: $13.77 for 80), so about $2-4 | the base arm misses R6 or K3 in at least 3 of 4 runs (E3: 38 of 60 across its arms); the gate passes in every run | the base arm doesn't miss (no power to show a difference), or any gate failure |
+| P2 | Only after P1 passes: a benchmark sized from P1's spread, brought to the owner as its own read-back | | | |
+
+Recorded at every step: the exact payload each hook delivered (from the transcripts), and per run Claude Code's own
+usage (input, cache writes, cache reads, output, cost).
+
+#### 5.3.7 Scope left to the owner
+
+- Whether conditions may cover facts and problem records (alternatives 1 and 2): every E3 miss is there, and they are
+  outside the commitment-and-decision subset approved in r-f5f9829f.
+- Whether a condition's lifecycle (retiring it once its obligation is met) is in scope; the pilot doesn't test it.
+- Whether alternative 4, the only one that tests the original benefit in full, is ever to be considered, since it needs
+  protected delivery relaxed.
+
+#### 5.3.8 The first draft (withdrawn, for the record)
 
 **The two designs tested so far:**
 
@@ -562,6 +676,29 @@ provider's figures; T9 followed in 0 runs; no violation of a protected record in
 miss; outside the subset approved in r-f5f9829f); more runs per arm for smaller differences.
 
 ## 6. Read-back for the owner
+
+**Round 4 (after the owner's two reviews of §5.3, 2026-11-26 18:31).** The first E3b draft is withdrawn (§5.3.8).
+
+Read-back:
+1. **Scope: let Sieve-made conditions cover facts and problem records** (alternatives 1 and 2, §5.3.3), where every E3
+   miss was. Protected delivery stays exactly as today (§5.3.2).
+   Approving this will: widen the subset approved in r-f5f9829f (commitments and decisions only) to facts and problems,
+   for the experiment setting only. It replaces that subset's limit for the experiment; the setting stays off in real
+   use (d-6343014d stands).
+2. **Build alternatives 1 and 2 behind an experiment setting, off by default, and run the pilot:** its own pull
+   request, test first (stop-once delivery with the words, prompt matching, conditions on facts and problems); then P0
+   (replay, about $0) and, only if P0 passes, P1 (live, T2, T8, T4 × 2 runs, about $2-4), stopping at any stop rule in
+   §5.3.6. Each step's result, with payloads and provider usage, back to you; any larger benchmark only as its own
+   read-back.
+   Approving this will: add code and tests to Sieve behind a setting nothing here turns on, and results to these
+   documents. It replaces nothing on record.
+3. **Measure alternative 3's discretionary share in P0** (a script over the fixture and this repository's real records,
+   no change to Sieve), to see whether there is anything to test.
+   Approving this will: add a measurement script and its result under `docs/research/`. It replaces nothing on record.
+
+Alternative 4 (compressing protected items) isn't proposed. Confirm, or tell me which to change?
+
+---
 
 **Round 3 (after stage 1, 2026-11-26).** Round 2's read-back below was confirmed (register §7) and carried out.
 
