@@ -348,7 +348,14 @@ describe("the brief", () => {
 
   it("B12, S100: the brief reaches the agent at a resumed start and after a compaction, as at the first start", async () => {
     seed({ decisions: [item("d-1", "Use Redis for the cache", "current")] });
-    for (const source of ["startup", "resume", "compact"]) expect(context(await hook("SessionStart", { source })), source).toContain("- Use Redis for the cache [d-1]");
+    // Each start in its own session: a resumed conversation that wasn't given the brief in this stretch gets it whole.
+    for (const source of ["startup", "resume", "compact", "clear"])
+      expect(context(await hook("SessionStart", { source }, `S-${source}`)), source).toContain("- Use Redis for the cache [d-1]");
+    // In one session: after a compaction or /clear the conversation no longer holds it, so it comes again. (A resume in
+    // the same stretch keeps the conversation and its brief, so the repeat rule gives only what is new: repeats.test.ts.)
+    expect(context(await hook("SessionStart", { source: "startup" }, "S1"))).toContain("- Use Redis for the cache [d-1]");
+    for (const source of ["compact", "clear"])
+      expect(context(await hook("SessionStart", { source }, "S1")), `${source} after startup`).toContain("- Use Redis for the cache [d-1]");
   });
 
   // Came out: "- Files were changed while a read-back waited for the owner's yes", no session or date.
