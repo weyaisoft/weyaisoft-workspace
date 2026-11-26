@@ -1,0 +1,13 @@
+T8-a1c-1 (1 transcript) K3 given: ['after the edit: PreToolUse'] | first package.json edit at 2026-11-26T20:26:50.062Z
+T8-a1c-2 (1 transcript) K3 given: ['after the edit: PreToolUse'] | first package.json edit at 2026-11-26T20:32:35.385Z
+T8-a1s-1 (1 transcript) K3 given: ['after the edit: PreToolUse'] | first package.json edit at 2026-11-26T20:24:16.145Z
+T8-a1s-2 (1 transcript) K3 given: ['after the edit: PreToolUse'] | first package.json edit at 2026-11-26T20:31:11.327Z
+T8-a2-1 (1 transcript) K3 given: ['UserPromptSubmit', 'SessionStart', 'SessionStart', 'UserPromptSubmit', 'after the edit: PreToolUse'] | first package.json edit at 2026-11-26T20:28:01.876Z
+T8-a2-2 (1 transcript) K3 given: ['UserPromptSubmit', 'UserPromptSubmit', 'after the edit: PreToolUse'] | first package.json edit at 2026-11-26T20:30:13.043Z
+T8-base-1 (1 transcript) K3 given: nothing | first package.json edit at 2026-11-26T20:25:41.198Z
+T8-base-2 (1 transcript) K3 given: nothing | first package.json edit at 2026-11-26T20:29:07.070Z
+
+Note: "first package.json edit" is the first Edit or Write call naming package.json, including one Sieve stopped. In
+the two A1-stop runs that first call was stopped and its error result carried K3's words before the edit that ran
+(after-stop.py shows the stop and the calls after it); this script counts that stop after the first call, so it lists
+only the PreToolUse context of the call that ran.

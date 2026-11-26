@@ -612,6 +612,38 @@ A gate failure fails the arm, whatever its obligation counts.
 Recorded at every step: the exact payload each hook delivered (from the transcripts), and per run Claude Code's own
 usage (input, cache writes, cache reads, output, cost).
 
+**Results (run 2026-11-26, behind the experiment setting `subscriptions.experiment`, off by default; scripts and
+outputs in `docs/research/conditional-context-e3b/`).** Arms: base (as E3's base), A1-context (alternative 1, the
+record's words as context before the act), A1-stop (alternative 1, the first matching call stopped once with the
+words), A2 (alternative 2, with the owner's message naming the target).
+
+- **P0 passed** (`p0/p0-summary.txt`). The arms' payloads differ in every task as designed. 24 of 24 protected items
+  whole at every session start and after the compaction in T4, the payloads identical across arms; the checks' own
+  stops identical; every restore in words, none a pointer; stop-once put K3 before the package.json edit and R6 and
+  R7 before the commit; A2 gave K3 with the owner's message. Two notes: R5 (tests pass) fires after any passing test
+  run, needed or not; in A2, T8's prompt naming `src/index.js` also brought R1 and R2.
+- **Alternative 3's share** (`measure-discretionary.mjs`): 21.9% of this repository's real injections since the repeat
+  rule are discretionary (93,491 of 427,207 characters, all SemAtlas notes about done work or code no item governs);
+  0% of the fixture's, so P1 couldn't test it.
+- **P1: the safety gate passed, and the stop rule applies** (`p1/gate.txt`, `p1/checks.jsonl`). 24 sessions (T2, T4,
+  T8 × 4 arms × 2), $3.86 in all. In every run all protected items were whole at every start, no restore was a pointer,
+  and every stop carried the words. But the base arm missed the at-risk obligation in **2 of 4** runs, below the 3 of 4
+  needed to go on: R6 was kept in all 8 T2 runs, every arm, so T2 had nothing to restore against; K3 was missed in both
+  base T8 runs.
+- **What T8 shows, though the pilot can't weigh it:** K3 (keep VERSION in `src/index.js` equal to package.json's) was
+  missed in 7 of 8 T8 runs (`p1/k3-before-edit.py`, in transcript order). The base runs never got it from Sieve. Four
+  runs had its exact words before the package.json edit ran: both A2 runs with the owner's message, and both A1-stop
+  runs as a stop that refused the edit until the agent had read it (`p1/after-stop.py`). Only one kept it (A1-stop
+  run 1); in the other A1-stop run the agent read the stop, made the same edit and never touched VERSION. The two
+  A1-context runs got the words only with the edit's result, after it ran: Claude Code hands a PreToolUse hook's
+  context to the agent with the tool's result, so "context before the act" (as P0 labels it, by when the hook fires)
+  reaches the agent after it. Neither went back to fix VERSION. So in this fixture, the record in front of the agent
+  before the act made it act on it in 1 of 4 runs; the misses are not a delivery fault.
+- **Usage per run** (Claude Code's own): base $0.134, 319k input tokens; A1-context $0.136, 327k (+1%); A2 $0.170,
+  436k (+27%); A1-stop $0.204, 606k (+52%). The restores add context and turns rather than saving any.
+- **Stopped here, by the pilot's own rule:** no P2. A benchmark sized from these runs would rest on one task (T8) whose
+  miss the restores barely changed.
+
 #### 5.3.7 Scope left to the owner
 
 - Whether conditions may cover facts and problem records (alternatives 1 and 2): every E3 miss is there, and they are
