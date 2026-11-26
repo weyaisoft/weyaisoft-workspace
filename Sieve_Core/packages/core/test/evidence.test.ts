@@ -90,6 +90,24 @@ describe("judging a run", () => {
     expect(outcomeOf(c, "pytest -q", "\u001b[32m===== 4 passed in 0.10s =====\u001b[0m", true)).toMatchObject({ outcome: "passed" });
   });
 
+  // Found 2026-11-26 replaying E3b's tasks: Node's own runner (`node --test`, the test project's `npm test`) wasn't known
+  // as a test run, and its summary lines ("ℹ pass 12", "ℹ fail 1"; "# pass 3" in TAP) weren't read, so a passing run
+  // never counted as tests passing.
+  it("knows Node's own test runner and reads its summary", () => {
+    const c = config();
+    expect(kindOf(c, "node --test test/")).toBe("test");
+    expect(kindOf(c, "node --test test/money.test.js test/invoice.test.js")).toBe("test");
+    expect(kindOf(c, "node --experimental-test-coverage --test")).toBe("test");
+    expect(kindOf(c, "cd pkg && node.exe --test")).toBe("test");
+    expect(kindOf(c, "node scripts/build.js")).not.toBe("test");
+    expect(kindOf(c, `echo "node --test"`)).toBeNull();
+    const spec = "✔ toCents (0.6ms)\n✔ formatCents (0.2ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ duration_ms 35.8\n";
+    expect(outcomeOf(c, "node --test test/", spec, true)).toMatchObject({ outcome: "passed", line: "ℹ pass 12" });
+    const failing = "ℹ tests 12\nℹ pass 11\nℹ fail 1\n\n✖ failing tests:\n";
+    expect(outcomeOf(c, "node --test test/ 2>&1 | tail -6", failing, true)).toMatchObject({ outcome: "failed", line: "ℹ fail 1" });
+    expect(outcomeOf(c, "node --test --test-reporter=tap", "TAP version 13\nok 1 - a\n# tests 3\n# pass 3\n# fail 0\n", true)).toMatchObject({ outcome: "passed" });
+  });
+
   it("carries every pattern's examples, and they pass", () => {
     const c = config();
     const mine = runExamples(c).filter((r) => r.name.startsWith("evidence."));
