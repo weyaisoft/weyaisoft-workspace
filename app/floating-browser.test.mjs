@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { mkdir, readFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
-import { enforcesTimingBudget, SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
+import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 import { promisify } from 'node:util'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -28,37 +28,30 @@ test('D8 schema README Placement row explains float', async () => {
   expect(/position|screen|overlay|viewport/i.test(row ?? '')).toBe(true)
 })
 
-// Ticket 2337 spec. Expected red: browser-test-setup.mjs has no shared helper yet, so D6 cannot ask whether to enforce its budget.
-test('D6 unit: the time budget is enforced everywhere except GitHub Actions, and only when GITHUB_ACTIONS is exactly "true"', async () => {
+// Ticket 2337: one shared helper says whether a timing floor is asserted (screen-isolation.test.mjs's frame floor uses it).
+test('timing floors are enforced everywhere except GitHub Actions, and only when GITHUB_ACTIONS is exactly "true"', async () => {
   const setup = await import('./browser-test-setup.mjs')
-  expect(setup.enforcesTimingBudget, 'one shared helper decides whether D6 asserts its budget').toBeTypeOf('function')
+  expect(setup.enforcesTimingBudget, 'one shared helper decides whether a timing floor is asserted').toBeTypeOf('function')
   expect(setup.enforcesTimingBudget({})).toBe(true)
   expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: '' })).toBe(true)
   expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'false' })).toBe(true)
   expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: '1' })).toBe(true)
   expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'TRUE' })).toBe(true)
-  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'true' }), 'GitHub runs report D6 and do not assert its budget').toBe(false)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'true' }), 'GitHub runs report a timing floor and do not assert it').toBe(false)
   expect(setup.SCREEN_SAMPLE_LOCK, 'screen checks of one test run share a sample lock path').toBeTypeOf('string')
 })
 
-// Issue 620: D6's budget is per page the screen check opens, so a new page doesn't break it while a slow page still does.
-// The check opens the first root's initial page and, when it has more than one, each of its pages, at 1440 px
-// (screen-check.mjs). Measured as D6 itself on PR 597 with its review fixes, windows-host, 1% and 7% CPU load before each
-// run, when the check also ran at 375 px: 149,580 ms and 150,368 ms for 22 pages opened (10 pages and the initial one, at
-// each of the two widths), so 6,799 ms a page, best of two. Each width's run costs the same, so the figure stands with
-// one width. The budget keeps the headroom ticket 2220 set (120 s against 107.5 s unloaded, about 12%): 7,600 ms a
-// page, 167.2 s for those 22. The child's process limit is the shared SCREEN_PROCESS_TIMEOUT (240 s), which test-scheduling.test.mjs
-// requires of a process a browser file starts; the budget stays under half of it for up to 15 pages.
-const PAGE_BUDGET = 7600
+// Issue 620 kept a per-page time budget here (7,600 ms a page, measured once on PR 597 with a 5 MB image). Issue 1078: the
+// owner's limits rule drops a limit with no proof it is needed, and none was on file, so D6 reports its time and the
+// child's process limit (SCREEN_PROCESS_TIMEOUT) alone still stops a check that hangs. The count of pages the check opens stays.
 function pagesChecked(image) {
   const root = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()[0]
   const pages = Object.values(image.capsules).filter(capsule => capsule.renderer === 'page' && capsule.home?.capsule === root).length
   return 1 + (pages > 1 ? pages : 0)
 }
 const D6_IMAGE = JSON.parse(await readFile('cas-image.json', 'utf8'))
-const D6_BUDGET = pagesChecked(D6_IMAGE) * PAGE_BUDGET
 
-test('D6 a shipped float passes the screen check with faults within half the process limit', async () => {
+test('D6 a shipped float passes the screen check with faults within the process limit', async () => {
   // Ticket 2220: run this same assertion unloaded and with ticket 2003's 32 BelowNormal Node burners.
   const started = performance.now()
   const paths = ['cas-image.json', 'demo-image.json']
@@ -68,23 +61,14 @@ test('D6 a shipped float passes the screen check with faults within half the pro
   expect(floatPaths.length, 'CAS or demo must ship a resolved float placement').toBeGreaterThan(0)
   // Run only after the fixture assertion: otherwise a green screen check never exercises target float.
   // One shipped float-bearing image proves D6; the workflow separately checks both complete images.
-  // Ticket 2337: GitHub's shared runner is not a quiet host (decision timing_on_a_quiet_host), so there the run
-  // reports its elapsed time and the budget instead of asserting the budget; everywhere else the assertion stands.
-  expect(floatPaths[0], 'the per-page budget counts the pages of the image D6 checks').toBe('cas-image.json')
-  const budget = D6_BUDGET, enforce = enforcesTimingBudget()
+  expect(floatPaths[0], 'the page count is of the image D6 checks').toBe('cas-image.json')
   const { stdout, stderr } = await promisify(execFile)(process.execPath,
     ['screen-check.mjs', '--faults', floatPaths[0]], { windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
-    .finally(() => {
-      const elapsed = performance.now() - started
-      console.info(`D6 elapsed: ${elapsed.toFixed(0)} ms; half-limit budget: ${budget} ms (${pagesChecked(D6_IMAGE)} pages at ${PAGE_BUDGET} ms)${enforce ? '' : ' (reported, not asserted: GitHub Actions)'}`)
-      // Also report the budget failure if the slower child reaches its process timeout.
-      if (enforce) expect(elapsed, 'D6 must leave at least half its process limit free, including under CPU load')
-        .toBeLessThanOrEqual(budget)
-    })
+    .finally(() => console.info(`D6 elapsed: ${(performance.now() - started).toFixed(0)} ms for ${pagesChecked(D6_IMAGE)} pages`))
   expect(stderr).not.toMatch(/screen-check:|failed to catch/)
-  // The budget's page count is the check's own: it reports one "passed" line for each page it opened.
+  // The check reports one "passed" line for each page it opened.
   expect(stdout.match(/^cas-image\.json: 1440px (?:page \S+ )?passed\r?$/gm)?.length,
-    'the per-page budget counts the pages the screen check opened').toBe(pagesChecked(D6_IMAGE))
+    'the check opens the first root\'s initial page and each of its pages').toBe(pagesChecked(D6_IMAGE))
   // Fault evidence must belong to the float-bearing image, even if an implementation checks only one image.
   const runs = stdout.split(/(?=^[^\r\n]+\.json: 1440px passed\r?$)/m)
   const checkedFloat = floatPaths.find(path => [1440].every(width =>
