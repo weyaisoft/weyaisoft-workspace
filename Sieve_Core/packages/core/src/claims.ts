@@ -22,6 +22,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { pattern, type Config } from "./config.js";
+import { extensionClaimKinds } from "./extensions.js";
 import { callRole, localProxy, type CallOptions, type RoleResult } from "./models.js";
 import { load, save } from "./state.js";
 
@@ -29,8 +30,29 @@ import { load, save } from "./state.js";
  * "whole": the whole system or project works, or all its faults are fixed, or nothing is left broken (the known-faults
  * gate, rule known_faults, owner 2026-11-23, item 4); a claim about one piece of work is "done", not "whole".
  */
-export type ClaimKind = "tests" | "build" | "done" | "whole";
-export const CLAIM_KINDS: ClaimKind[] = ["tests", "build", "done", "whole"];
+export type CoreClaimKind = "tests" | "build" | "done" | "whole";
+/** A core kind, or one a switched-on extension adds (its extension.json `claims`: visual-atlas.md §1, core change 3). */
+export type ClaimKind = CoreClaimKind | (string & {});
+export const CLAIM_KINDS: CoreClaimKind[] = ["tests", "build", "done", "whole"];
+
+/** Every claim kind read here: the core's, then those the switched-on extensions add. */
+export const claimKinds = (config: Config): ClaimKind[] => [...CLAIM_KINDS, ...Object.keys(extensionClaimKinds(config))];
+
+/**
+ * What the judge is told of the kinds the switched-on extensions add, after judge-claims.md; "" when none adds one, so
+ * the judge is asked exactly as before.
+ */
+function addedKinds(config: Config): string {
+  const added = Object.entries(extensionClaimKinds(config));
+  if (!added.length) return "";
+  return [
+    "",
+    "",
+    "There are also these kinds, which the extensions switched on here add (the same rules say what is not a claim):",
+    "",
+    ...added.map(([kind, spec]) => `${kind}: ${spec.what}`),
+  ].join("\n");
+}
 
 export interface Claim {
   /** The sentence as the agent wrote it. */
@@ -101,6 +123,10 @@ export function patternKinds(config: Config, s: Sentence): ClaimKind[] {
   if (!past && pattern(config, "claims.build").test(s.plain)) kinds.push("build");
   if (!s.splitDone && pattern(config, "claims.done").test(s.plain)) kinds.push("done");
   if (!s.splitDone && pattern(config, "claims.whole").test(s.plain)) kinds.push("whole");
+  // An extension's kind, by the pattern its extension.json names (none: only the judge reads it).
+  for (const [kind, spec] of Object.entries(extensionClaimKinds(config))) {
+    if (spec.pattern && !s.splitDone && !past && pattern(config, spec.pattern).test(s.plain)) kinds.push(kind);
+  }
   return kinds;
 }
 
@@ -119,9 +145,9 @@ export function claimsInput(reply: string, list: Sentence[]): string {
 
 /**
  * The judge's answer (judge-claims.md): "none", or one line per claim, "N: kind, kind". Null when it is neither, or
- * names a sentence that isn't there.
+ * names a sentence that isn't there. `known`: the kinds read here (claimKinds).
  */
-export function parseClaims(text: string, count: number): Map<number, ClaimKind[]> | null {
+export function parseClaims(text: string, count: number, known: readonly string[] = CLAIM_KINDS): Map<number, ClaimKind[]> | null {
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -136,7 +162,7 @@ export function parseClaims(text: string, count: number): Map<number, ClaimKind[
     const kinds = (m[2] ?? "")
       .toLowerCase()
       .split(/[^a-z]+/)
-      .filter((k): k is ClaimKind => (CLAIM_KINDS as string[]).includes(k));
+      .filter((k): k is ClaimKind => known.includes(k));
     if (n < 1 || n > count || !kinds.length) return null;
     got.set(n, [...new Set([...(got.get(n) ?? []), ...kinds])]);
   }
@@ -156,7 +182,7 @@ interface Store {
 }
 
 const storeFile = (folder: string) => join(folder, "claims.json");
-const hash = (text: string) => createHash("sha1").update(text).digest("hex");
+const digest = (text: string) => createHash("sha1").update(text).digest("hex");
 /** Whether a layer switched the judge off for claims (settings claims.judge); it is on by default. */
 export const judgeOn = (config: Config) => (config.settings as { claims?: { judge?: boolean } }).claims?.judge !== false;
 
@@ -168,10 +194,10 @@ export function noModelHere(config: Config, home: string, host?: string): string
   return typeof proxy === "string" ? proxy : null;
 }
 
-/** The claims of the given kinds in some readings, each sentence once. */
-export function claimsOf(readings: Reading[], kinds: ClaimKind[] = CLAIM_KINDS): Claim[] {
+/** The claims of the given kinds (any kind, by default) in some readings, each sentence once. */
+export function claimsOf(readings: Reading[], kinds?: ClaimKind[]): Claim[] {
   const seen = new Set<string>();
-  return readings.flatMap((r) => r.claims).filter((c) => c.kinds.some((k) => kinds.includes(k)) && !seen.has(c.sentence) && (seen.add(c.sentence), true));
+  return readings.flatMap((r) => r.claims).filter((c) => (!kinds || c.kinds.some((k) => kinds.includes(k))) && !seen.has(c.sentence) && (seen.add(c.sentence), true));
 }
 
 /** The note of the first reading the patterns made, to say so in a report. */
@@ -191,6 +217,10 @@ export async function readClaims(
   now = new Date().toISOString(),
 ): Promise<Reading[]> {
   const store = folder ? load<Store>(storeFile(folder), { readings: {} }) : { readings: {} };
+  // The kinds read here: a reading made with other kinds isn't this one (the key is as before when no extension adds one).
+  const known = claimKinds(config);
+  const extra = known.slice(CLAIM_KINDS.length);
+  const hash = (text: string) => digest(extra.length ? `${extra.join(",")}\u0000${text}` : text);
   const out: (Reading | null)[] = pieces.map((p) => store.readings[hash(p)] ?? null);
   const todo = pieces.map((p, i) => ({ p, i })).filter(({ i }) => !out[i]);
   if (!todo.length) return out as Reading[];
@@ -205,12 +235,12 @@ export async function readClaims(
   } else {
     const result = await callRole(config, "judge", {
       ...options!,
-      system: config.instructions("judge-claims"),
+      system: config.instructions("judge-claims") + addedKinds(config),
       user: claimsInput(todo.map(({ p }) => p).join("\n\n"), all),
-      accept: (text) => parseClaims(text, all.length) !== null,
+      accept: (text) => parseClaims(text, all.length, known) !== null,
     });
     calls.push(result);
-    const parsed = result.text ? parseClaims(result.text, all.length) : null;
+    const parsed = result.text ? parseClaims(result.text, all.length, known) : null;
     let n = 0;
     todo.forEach(({ p, i }, k) => {
       const list = lists[k]!;

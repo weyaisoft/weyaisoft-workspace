@@ -57,7 +57,10 @@ to the core, each small and each its own read-back when the time comes:
 1. image parts in model calls (`models.ts`);
 2. decisions as link targets for visual links (**built** 2026-11-26: `linkNamed`, `records.decision_ref`;
    `docs/design/core-config.md`, SemAtlas);
-3. a visual claim kind and captures as evidence (`claims.ts`, the evidence extension's run kinds);
+3. a visual claim kind and captures as evidence (`claims.ts`, the evidence extension's run kinds) (**built**
+   2026-11-26 as the mechanism: an extension's `extension.json` `claims` and `evidence`; the `visual` extension
+   declaring its own kinds is its part of the build; `docs/design/core-config.md`, "Claim kinds and kinds of evidence
+   an extension adds");
 4. a core question at the done check that an extension can answer to stop a claim;
 5. a judge entry point for an event that isn't a tool call (a capture showing a governed region changed).
 

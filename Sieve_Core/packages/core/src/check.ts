@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { EXTENSION_FILES, FILES, layers, loadConfig, readJson, type Config } from "./config.js";
-import { eventParts, findExtensions } from "./extensions.js";
+import { eventParts, extensionClaimKinds, extensionEvidenceKinds, findExtensions } from "./extensions.js";
 import { faultPaths, knownFaults, type KnownFaults } from "./faults.js";
 import { enforcement, parseRules, ruleFiles } from "./rules.js";
 import { layersOf } from "./examples.js";
@@ -221,6 +221,18 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     return { problems: [...problems, (error as Error).message], warnings: [], layers: found };
   }
   const moments = Object.keys(config.hooks.moments ?? {});
+
+  // Claim kinds and kinds of evidence the switched-on extensions add (visual-atlas.md §1, core change 3): each pattern
+  // they name is in the merged rules.json, and each kind of evidence a claim kind rests on is one an extension gives.
+  const evidenceKinds = extensionEvidenceKinds(config);
+  for (const [kind, spec] of Object.entries(extensionClaimKinds(config))) {
+    const at = `extension ${spec.extension}: claim kind "${kind}"`;
+    if (spec.pattern && !config.rules.patterns?.[spec.pattern]) problems.push(`${at} names a pattern "${spec.pattern}" that isn't in rules.json`);
+    for (const e of spec.evidence ?? []) if (!evidenceKinds[e]) problems.push(`${at} is backed by "${e}", which no switched-on extension gives as a kind of evidence`);
+  }
+  for (const [kind, spec] of Object.entries(evidenceKinds)) {
+    if (!config.rules.patterns?.[spec.pattern]) problems.push(`extension ${spec.extension}: kind of evidence "${kind}" names a pattern "${spec.pattern}" that isn't in rules.json`);
+  }
 
   for (const rule of config.rules.rules ?? []) {
     const r = rule as typeof rule & { patterns?: string[]; lists?: string[] };

@@ -164,6 +164,18 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     model that fails is announced, and a report built on the patterns' reading says so. A blockquote, a read-back's
     lines and a question never go to the judge. One reading per text per turn is kept, so the checks at one Stop share
     a call.
+  - **Claim kinds and kinds of evidence an extension adds** (2026-11-26, visual-atlas.md §1, core change 3;
+    c-38842f78): `extension.json` `claims` maps a claim kind (a word of letters starting with the extension's name, not
+    a core kind) to `{ what, pattern?, evidence? }`: `what` is told to the judge after `judge-claims.md`, and the
+    judge's answer naming the kind counts; `pattern` (in its `rules.json`) reads it when no model answers, as the core's
+    `claims.*` do; `evidence` names the kinds of evidence that back it. `extension.json` `evidence` maps a kind of
+    evidence (`<name>.<word>`) to `{ what, pattern }`: a shell command the pattern matches is a run of that kind for the
+    evidence extension, after its own kinds (tests, lint, build, check), judged by the same summary line and exit
+    status. At Stop the evidence extension checks a claim of an added kind against its backing kinds: none before it,
+    the last one failed, unreadable or still running, or the code changed after it, is reported as any claim is. The
+    core never knows what a kind is about. `sieve check` refuses a kind that isn't the extension's own word, a pattern
+    not in `rules.json`, and a claim backed by a kind no switched-on extension gives. With no extension adding one, the
+    judge is asked exactly as before and nothing else changes.
   - **guards** (owner approved, 2026-11-22; the hard rules in CLAUDE.md): before a tool call it stops a force-push
     (`--force`, `-f` in a flag group, `--force-with-lease`, `--mirror`, a `+refspec`, also one held in a variable the
     same command sets, `gh api` forcing a ref; after `cd`, `&&`, `;` and with `git -C`) and a branch's protection or a
