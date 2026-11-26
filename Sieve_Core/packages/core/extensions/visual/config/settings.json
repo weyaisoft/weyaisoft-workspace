@@ -14,7 +14,12 @@
     "described": false,
     "describe_role": "default",
     "reproduce": null,
+    "kinds": {
+      "keep_images": "number",
+      "reproduce": "object"
+    },
     "what": {
+      "kinds": "The kind a setting whose default is null takes, where it isn't text (sieve check holds a layer to it).",
       "keep_images": "How many captures' images to keep per screen and viewport, newest first, when `sieve visual clean` runs; null keeps every one (the default: no cap without proof one is needed). Images an open reference or a claim cites are kept whatever it says, and records are never deleted: a capture whose image went says \"image removed <date>\" (docs/design/visual-atlas.md §16).",
       "described": "Whether `sieve visual diff` adds the described diff: a model's words for what changed, from masked crops of the changed regions only, labelled judged and never evidence on its own. Needs settings models.images on as well. Off by default. V6 passed (docs/design/visual-atlas.md §9, 2026-11-26: Claude and GPT said every planted change and the four the structure can't see; Claude made 2 wrong claims of 42, GPT none), so a repo may switch it on.",
       "describe_role": "The model role (systems.json roles) the described diff calls.",

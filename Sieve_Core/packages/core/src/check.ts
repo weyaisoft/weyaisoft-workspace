@@ -125,10 +125,15 @@ const isObject = (v: unknown): v is Record<string, Json> => typeof v === "object
 const kind = (v: unknown) => (v === null ? "null" : Array.isArray(v) ? "list" : typeof v);
 const article = (k: string) => (/^[aeiou]/.test(k) ? `an ${k}` : `a ${k}`);
 
-/** A layer's value against the core's at the same place: same kind, and (where `closed`) no keys the core lacks. */
-function compareTypes(over: Json, core: Json, path: string, layer: string, closed: (path: string) => boolean, out: string[]): void {
+/**
+ * A layer's value against the core's at the same place: same kind, and (where `closed`) no keys the core lacks. A core
+ * value of null takes text, unless the object holding it names its kind in `kinds` (found 2026-11-26, c-43d24a43:
+ * visual.reproduce, an object, and visual.keep_images, a number, were refused as "should be text or null").
+ */
+function compareTypes(over: Json, core: Json, path: string, layer: string, closed: (path: string) => boolean, out: string[], declared?: string): void {
   if (core === null) {
-    if (over !== null && typeof over !== "string") out.push(`${path} (${layer}): should be text or null, not ${article(kind(over))}`);
+    const want = declared ?? "string";
+    if (over !== null && kind(over) !== want) out.push(`${path} (${layer}): should be ${want === "string" ? "text" : article(want)} or null, not ${article(kind(over))}`);
     return;
   }
   if (kind(over) !== kind(core)) {
@@ -138,7 +143,8 @@ function compareTypes(over: Json, core: Json, path: string, layer: string, close
   if (!isObject(over) || !isObject(core)) return;
   for (const [key, value] of Object.entries(over)) {
     const at = `${path}.${key}`;
-    if (key in core) compareTypes(value, core[key] as Json, at, layer, closed, out);
+    const kinds = isObject(core.kinds) ? core.kinds : {};
+    if (key in core) compareTypes(value, core[key] as Json, at, layer, closed, out, typeof kinds[key] === "string" ? (kinds[key] as string) : undefined);
     else if (closed(path)) out.push(`${at} (${layer}): not a ${path.startsWith("settings") ? "setting" : "field"} Sieve knows`);
   }
 }
