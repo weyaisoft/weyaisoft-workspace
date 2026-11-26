@@ -51,7 +51,7 @@ changes.
    stopped call goes through once only after the owner confirms a read-back naming its `guard-` id or the exact
    command, and again if that call fails), and `meaning`
    (search by meaning: `sieve find`, guesses before an edit where no recorded link exists, never an answer); and
-   `visual` (`docs/design/visual-atlas.md`, being built in parts; so far `sieve visual capture` and `captures`:
+   `visual` (`docs/design/visual-atlas.md`, built as designed; renders beyond web UIs, §10, not yet): `sieve visual capture` and `captures`:
    declared screens of this repo's app captured in a hidden headless browser, regions, masks, comparison context;
    lasting region ids, comparability and diffs, structural and pixel apart: `sieve visual diff`, `regions`, `eval`;
    pictures in model calls, behind settings `models.images`, off unless a repo switches it on; region -> code:

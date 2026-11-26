@@ -717,6 +717,11 @@
          3, another false claim 3 of 3, a true approval passed 3 of 3. Items filed from a confirmation carry `wording:
          "agent"` and the brief lists them as "approved by the owner in a read-back; the wording is the agent's", with
          the owner's own words beside each.
+- [x] The visual add-on (owner, 2026-11-25/26: design accepted `r-fb1802f6`, ordered built with no further read-backs
+      `r-c49587e2`, c-38842f78): built in six parts (#532, #537, #538, #541, #539, #542), with the five core changes
+      (#535), experiments V0 to V10 run and written up in `docs/design/visual-atlas.md` §9. Automatic capture went on here after V10 passed.
+      Faults found building it were fixed along the way (#540, #544, #546, #547). Not built: other kinds of capture
+      (§10: Blender renders, animation, games), in scope, not first.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is

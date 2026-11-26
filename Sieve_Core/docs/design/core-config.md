@@ -237,8 +237,8 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
     with SendMessage or started by the Workflow tool, and two parallel calls whose hooks run at the same moment. Stopped
     though harmless: a `Start-Process` the command ends with `Stop-Process` rather than waits for, and opening a file or
     URL with `Start-Process`; the owner's read-back lets such a call through.
-  - **visual** (owner, 2026-11-25/26: the design `docs/design/visual-atlas.md` accepted and ordered built; being
-    built in parts). Built so far, capture and store: `sieve visual capture [screen ...]` captures each declared screen
+  - **visual** (owner, 2026-11-25/26: the design `docs/design/visual-atlas.md` accepted and ordered built; built
+    in six parts, all merged by 2026-11-26). Part 1, capture and store: `sieve visual capture [screen ...]` captures each declared screen
     (`visual.screens`: name, url, and optionally steps, viewports, data, masks, color_scheme, user, real_data) at each
     viewport in a hidden headless Chrome or Edge driven over its DevTools protocol with Node's own WebSocket (no new
     package; `visual.browser` names one, else the usual places are tried). Animations are paused and transitions
