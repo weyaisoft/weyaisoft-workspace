@@ -19,6 +19,9 @@ What it does, at Claude Code's hook moments:
   through extra session-start hooks, then with the next prompt and tool calls, and nothing is changed until every part
   has arrived; a record line the brief, compaction repair or a before-edit note already gave this agent since the last
   compaction isn't given again (a resume keeps the conversation that holds it; a compaction or /clear starts afresh);
+  subscriptions, off unless settings `subscriptions.enabled` is on (an experiment, research #564 stage 2): an agent's
+  `sieve subscribe` asks for records back when an edit, a commit or a test or build outcome happens, and they come
+  after everything else Sieve gives, only in the room left, labelled as data (`subscriptions.ts`);
   and the approval read-back: the agent writes each proposal as a read-back of what it will
   do and what that changes, so the owner's yes confirms it in one round; an answer that changes it is read back
   again, and nothing changes until the owner says yes; a yes after the owner only asked questions about a read-back

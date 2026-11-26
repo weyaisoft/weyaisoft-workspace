@@ -496,6 +496,17 @@ matching words or meaning. The core should record the link when the change is ma
    commit, with what the commit named, from all its records: "names item 2, but this change it carries isn't tied to
    it" when what it named tied other changes (by the judge, or by rule), "named no approved item or open commitment"
    only when it named none, and the note of what it named that didn't count (an item no open read-back approves).
+   **Subscriptions** (research #564, design B; owner, 2026-11-26, r-323eabc1; `src/subscriptions.ts`, part
+   `subscriptions` at PreToolUse and, last, PostToolUse; settings `subscriptions.enabled`, false until stage 2's
+   experiments pass and the owner says yes): `sieve subscribe --when <condition> --bring <ids> --why <text>` checks what
+   is asked; the hook records it from the successful call with Claude Code's session and agent ids, in
+   `<state>/subscriptions.json`. Conditions are ones Sieve already observes: an edit tool on a path or glob, a commit,
+   and a test or build run's outcome as the evidence extension recorded it (no recorded run, no firing). A firing gives
+   the named records, quoted, with who wrote each, as data, after everything else and only in the room left in that
+   output, none while parts Sieve owes are queued; what doesn't fit is noted when the note fits and kept on the
+   subscription (`missed`). Records already given to the agent since the last compaction aren't repeated (`repeat_once`,
+   `repeats.ts`). No option sets a priority, order or scope or drops anything; each guarantee (G1-G8) has its case in
+   `test/subscriptions-e1.test.ts` (E1).
    **The known-faults gate** (owner, 2026-11-23, the fix plan's read-back item 4; `src/faults.ts`, rule
    `known_faults`): a repo names the tests whose known-failure marks count in settings `known_faults.paths` (folders or
    files, relative to the project folder; this repo's layer names `packages/core/test/reference-faults`). A mark is a

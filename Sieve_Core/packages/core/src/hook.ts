@@ -41,6 +41,7 @@ import { lastReply, lastReplyMatching, lastReplyMatchingSince, turnStart } from 
 import { load, save, sessionFolder, stateRoot } from "./state.js";
 import { firingKey, partText, queued, stage, takeQueued } from "./staged.js";
 import { dropRepeats, resetRepeats } from "./repeats.js";
+import * as subscriptions from "./subscriptions.js";
 
 export type HookInput = { hook_event_name?: string; session_id?: string; transcript_path?: string; cwd?: string } & Record<
   string,
@@ -238,6 +239,15 @@ const PARTS: Record<string, Part> = {
       return null;
     },
     onAfterTool: (c, folder, input, ok, ctx) => changes.afterTool(c, ctx.project, ctx.root, folder, input, ok, new Date().toISOString(), ctx.deadlineMs),
+  },
+  // Subscriptions (research #564, design B; r-323eabc1): records an agent asked to have back when an edit, a commit or a
+  // test or build outcome happens. Off unless settings subscriptions.enabled; given last, in the room left (below).
+  subscriptions: {
+    onTool: (c, folder, input, ctx) => {
+      const text = subscriptions.onTool(c, ctx.root, folder, ctx.project, input);
+      return text ? { context: text } : null;
+    },
+    onAfterTool: (c, folder, input, ok, ctx) => subscriptions.onAfterTool(c, ctx.root, folder, input, ok, new Date().toISOString()),
   },
   // SemAtlas: the map's first build at HEAD (in the background at SessionStart), and before an edit the approved items
   // tied to the code it touches. Its steps after each change and commit ride on the change memory, which has the trees.
@@ -602,10 +612,40 @@ export async function handle(
   if (event !== "Stop" && event !== "PreCompact" && event !== "PostCompact") {
     // Record lines this agent was already given since the last compaction aren't given again (repeats.ts).
     const once = new Set(config.hooks.repeat_once ?? []);
-    const joined = texts
-      .map((t, i) => (main && once.has(givers[i] ?? "") ? dropRepeats(folder, agent, t) : t))
-      .filter(Boolean)
-      .join("\n\n");
+    // Each subscription's firing is placed on its own (one call can fire several).
+    for (let i = texts.length - 1; i >= 0; i--) {
+      const pieces = texts[i]!.split(new RegExp(`\\n\\n(?=${subscriptions.INCLUSION_HEADER})`));
+      if (pieces.length < 2) continue;
+      texts.splice(i, 1, ...pieces);
+      givers.splice(i, 1, ...pieces.map(() => givers[i] ?? ""));
+    }
+    const dedupe = (t: string, i: number) => (main && once.has(givers[i] ?? "") ? dropRepeats(folder, agent, t) : t);
+    // What a subscription brings comes after everything else, only in the room left in this output: it never pushes
+    // what Sieve must deliver into a later part, and what doesn't fit is named, not given (subscriptions.ts, G1, G2).
+    // It is marked as given only once it is placed.
+    const isInclusion = (t: string) => t.startsWith(subscriptions.INCLUSION_HEADER);
+    const kept = texts.map((t, i) => (isInclusion(t) ? "" : dedupe(t, i))).filter(Boolean);
+    // Parts Sieve still owes (staged.ts) fill the room after this text, so while any is queued there is none for these.
+    const owed = max ? queued(folder) : false;
+    let room = max ? (owed ? 0 : max - kept.join("\n\n").length) : Infinity;
+    texts.forEach((t, i) => {
+      if (!isInclusion(t)) return;
+      const sub = t.slice(subscriptions.INCLUSION_HEADER.length).match(/s-[0-9a-f]{8}/)?.[0] ?? "";
+      if (t.length + 2 <= room) {
+        const given = dedupe(t, i);
+        if (given) kept.push(given);
+        room -= given.length + 2;
+        return;
+      }
+      const ids = [...new Set([...t.matchAll(/\[([gqdckp]-[0-9a-f]{8})\]/g)].map((m) => m[1]!))];
+      subscriptions.missed(root, sub, ids, new Date().toISOString());
+      const note = `Sieve: subscription ${sub} fired, but what it brings (${ids.join(", ")}) wasn't given: no room beside what Sieve must deliver at this moment (\`sieve subscriptions\` lists it).`;
+      if (note.length + 2 <= room) {
+        kept.push(note);
+        room -= note.length + 2;
+      }
+    });
+    const joined = kept.join("\n\n");
     const context = main && max ? delivered(folder, event, joined, max, key, config.hooks.part_hooks?.[event] ?? 0) : fit(joined, "context");
     if (context) out.hookSpecificOutput = { hookEventName: event, additionalContext: context };
   }
