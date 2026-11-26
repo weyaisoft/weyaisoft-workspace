@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import {
   addCommitment,
   readbackStats,
-  settleCommitment,
+  settleChecked,
   answer,
   baseline,
   changesScope,
@@ -857,13 +857,15 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       const byAt = args.indexOf("--by");
       const by = byAt >= 0 ? (args[byAt + 1] ?? "") : "";
       if (!text || !by) return (print(USAGE), 2);
-      const got = settleCommitment(stateRoot(project, config.settings.state_dir, env), homeProject(project), text, by);
-      if (!got.ok) {
-        print(`sieve commitment: ${text} not settled: ${got.why}.`);
-        return 1;
-      }
-      print(`sieve commitment: settled ${text} as completed, by ${got.evidence}.`);
-      return 0;
+      // The judge checks the work named is this commitment's (p-608b5901), through the local cliproxy as every call.
+      return settleChecked(config, stateRoot(project, config.settings.state_dir, env), homeProject(project), text, by, { deadlineMs: 60_000, home: env.HOME || env.USERPROFILE || homedir() }).then((got) => {
+        if (!got.ok) {
+          print(`sieve commitment: ${text} not settled: ${got.why}.`);
+          return 1;
+        }
+        print(`sieve commitment: settled ${text} as completed, by ${got.evidence}.`);
+        return 0;
+      });
     }
     if (words[1] !== "add" || !text) return (print(USAGE), 2);
     // Filed under the Claude Code session it runs in (CLAUDE_CODE_SESSION_ID, set in its shell calls: measured

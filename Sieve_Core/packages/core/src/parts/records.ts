@@ -929,6 +929,55 @@ export function addCommitment(root: string, text: string, now = new Date().toISO
  * check, or before they were filed; the agent saying so settled nothing. Nothing is settled without the merge: work on
  * another branch, a pull request not merged, or a ref git doesn't know is refused, and so is an id that isn't open.
  */
+/**
+ * Settles an open commitment as settleCommitment does, once the judge finds the work named does it (p-608b5901: "merge
+ * #535" was settled by #536, since any merged pull request was accepted). The judge (judge-reason.md, as for a commit's
+ * reason) is shown the commitment and the work: a pull request's commits and diff, or a commit's. With no model to ask,
+ * it settles as before, and the evidence says the work wasn't checked.
+ */
+export async function settleChecked(
+  config: Config,
+  root: string,
+  project: string,
+  id: string,
+  ref: string,
+  call: Omit<CallOptions, "system" | "user" | "accept"> | null,
+  now = new Date().toISOString(),
+): Promise<{ ok: true; evidence: string } | { ok: false; why: string }> {
+  const item = (load<{ items?: { id: string; text: string; status: string }[] }>(join(root, "buckets", "commitments_tasks.json"), {}).items ?? []).find((i) => i.id === id && i.status === "outstanding");
+  const work = item ? workOf(project, ref) : null;
+  if (!item || !work) return settleCommitment(root, project, id, ref, now);
+  if (call) {
+    const got = await judgeReason(config, [{ kind: "commitment", id, number: 0, text: item.text }], work.messages, [{ files: [], diff: work.diff }], call);
+    if (got.fits === false) return { ok: false, why: `the judge finds ${ref.trim()}'s work isn't this commitment's: ${got.why || "it does something else"}` };
+    if (got.fits === true) return settleCommitment(root, project, id, ref, now);
+  }
+  const done = settleCommitment(root, project, id, ref, now);
+  return done.ok ? { ok: true, evidence: `${done.evidence} (not checked against the commitment: no model answered)` } : done;
+}
+
+/** The work a pull request (#N, its GitHub merge on the main branch) or a commit on it holds: its messages and diff; null when it can't be found. */
+function workOf(project: string, ref: string): { messages: string; diff: string } | null {
+  const branch = mainBranch(project);
+  if (!branch) return null;
+  const git = (args: string[]) => {
+    try {
+      return run(project, args);
+    } catch {
+      return "";
+    }
+  };
+  const pr = /^#(\d+)$/.exec(ref.trim());
+  if (pr) {
+    const sha = git(["log", branch, "--merges", "-E", `--grep=^Merge pull request #${pr[1]} `, "--format=%H", "-1"]).trim();
+    if (!sha) return null;
+    return { messages: git(["log", "--format=%B", `${sha}^1..${sha}^2`]), diff: git(["diff", `${sha}^1`, sha]) };
+  }
+  if (!/^[0-9a-f]{4,40}$/i.test(ref.trim())) return null;
+  const sha = git(["rev-parse", "--verify", "-q", `${ref.trim()}^{commit}`]).trim();
+  return sha ? { messages: git(["show", "-s", "--format=%B", sha]), diff: git(["show", "--format=", sha]) } : null;
+}
+
 export function settleCommitment(root: string, project: string, id: string, ref: string, now = new Date().toISOString()): { ok: true; evidence: string } | { ok: false; why: string } {
   const path = join(root, "buckets", "commitments_tasks.json");
   const items = load<{ items?: Record<string, unknown>[] }>(path, {}).items ?? [];

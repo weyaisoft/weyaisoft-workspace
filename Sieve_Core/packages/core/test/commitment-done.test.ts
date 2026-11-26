@@ -3,12 +3,14 @@
 // commitment was settled only by a merged commit naming its own id, and these were finished under another id (the same
 // work filed twice), by a check, or before the commitment was filed; the agent saying so in a reply settled nothing.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { loadConfig } from "../src/config.js";
+import type { Post } from "../src/models.js";
 import { loadBucket } from "../src/reading.js";
-import { addCommitment, settleCommitment } from "../src/parts/records.js";
+import { addCommitment, settleChecked, settleCommitment } from "../src/parts/records.js";
 
 let repo: string;
 let root: string;
@@ -80,5 +82,47 @@ describe("sieve commitment done", () => {
     expect(settleCommitment(root, repo, id, "#7").ok).toBe(true);
     // Settled already: not open any more.
     expect(settleCommitment(root, repo, id, "#7")).toMatchObject({ ok: false, why: expect.stringMatching(/no open commitment/) });
+  });
+});
+
+// Found 2026-11-26 (p-608b5901): "merge #535" was settled by #536, because any merged pull request was accepted. Work
+// finished under another id still counts (the design above), so the commit judge decides whether the pull request's
+// work does the commitment, as it does for a commit's reason; with no model, it settles as before, and says so.
+describe("the work named must be the commitment's", () => {
+  const judgeSays =
+    (answer: string, seen: string[] = []): Post =>
+    async (_u, _h, body) => {
+      const m = (body as { messages: { content: string }[] }).messages;
+      seen.push(m[1]!.content);
+      return { status: 200, body: { choices: [{ message: { content: answer } }] } };
+    };
+  const setup = () => {
+    mkdirSync(join(repo, ".sieve", "config"), { recursive: true });
+    writeFileSync(
+      join(repo, ".sieve", "config", "systems.json"),
+      JSON.stringify({ machines: { box: { hostname: "BOX" } }, proxies: { box: { machine: "box", url: "http://127.0.0.1:8317", key: null } }, providers: { anthropic: { models: { j: {} } } }, roles: { judge: { model: "j", effort: null, fallbacks: [], when_all_fail: "patterns" } } }),
+    );
+    return loadConfig(repo, { SIEVE_HOME: join(root, "home"), HOME: join(root, "h"), SIEVE_HOSTNAME: "BOX" });
+  };
+  const call = (post: Post) => ({ deadlineMs: 30_000, home: join(root, "h"), host: "BOX", post });
+
+  it("refuses a merged pull request whose work the judge finds is something else, and says why", async () => {
+    const config = setup();
+    const id = addCommitment(root, "Merge #535, the visual capture part", "2026-11-25T00:00:00.000Z");
+    const seen: string[] = [];
+    const got = await settleChecked(config, root, repo, id, "#7", call(judgeSays("DOESN'T FIT: it fixes the B60 test, not the visual capture", seen)));
+    expect(got).toMatchObject({ ok: false, why: expect.stringMatching(/B60 test, not the visual capture/) });
+    expect(task(id).status).toBe("outstanding");
+    expect(seen[0]).toContain("Merge #535, the visual capture part");
+    expect(seen[0]).toContain("fix the B60 test");
+  });
+
+  it("settles when the judge finds it fits, and with no model to ask, as before, noting the work wasn't checked", async () => {
+    const config = setup();
+    const a = addCommitment(root, "Fix the B60 test", "2026-11-25T00:00:00.000Z");
+    expect(await settleChecked(config, root, repo, a, "#7", call(judgeSays("FITS")))).toMatchObject({ ok: true });
+    const b = addCommitment(root, "Fix the B60 test again", "2026-11-25T00:00:01.000Z");
+    const got = await settleChecked(config, root, repo, b, "#7", null);
+    expect(got).toMatchObject({ ok: true, evidence: expect.stringMatching(/not checked/) });
   });
 });
