@@ -437,6 +437,21 @@ export function prCommits(dir: string, number: string | null): string[] | null {
   return null;
 }
 
+/**
+ * Where a command merges a pull request, and the folder it runs in: gh pr merge in its own words (records.pr_merge), or
+ * a merge through GitHub's API (found live, 2026-11-26: merge_when_clean stopped `gh pr merge 564` and the merge went
+ * through `gh api -X PUT .../pulls/564/merge`). The API merge is read in the whole command, quotes included (a URL or a
+ * GraphQL query is often quoted), but only where the command's own words call the API (records.api_caller), so a
+ * commit message or a quoted note naming it isn't a merge.
+ */
+export function mergeCall(config: Config, command: string, cwd: string): { index: number; dir: string } | null {
+  const plain = commandMatch(command, pattern(config, "records.pr_merge"), cwd);
+  if (plain) return plain;
+  const caller = commandMatch(command, pattern(config, "records.api_caller"), cwd);
+  if (!caller) return null;
+  return pattern(config, "records.api_merge").test(command.slice(caller.index)) ? caller : null;
+}
+
 /** gh pr merge's options that take a value (gh pr merge --help): the value isn't the pull request. */
 const MERGE_VALUE_OPTIONS = new Set(["-b", "--body", "-F", "--body-file", "-t", "--subject", "-A", "--author-email", "--match-head-commit"]);
 
@@ -448,7 +463,11 @@ const MERGE_VALUE_OPTIONS = new Set(["-b", "--body", "-F", "--body-file", "-t", 
 export function prTarget(command: string): string | null {
   const masked = maskQuoted(command);
   const at = /\bgh\s+pr\s+merge\b/.exec(masked);
-  if (!at) return null;
+  if (!at) {
+    // A merge through GitHub's REST API names its pull request in the path (found live, 2026-11-26).
+    const api = /\bpulls\/(\d+)\/merge\b/.exec(command);
+    return api ? (api[1] as string) : null;
+  }
   const words = masked.slice(at.index + at[0].length).split(/[;&|\n]/)[0]?.trim().split(/\s+/).filter(Boolean) ?? [];
   for (let i = 0; i < words.length; i++) {
     const w = words[i] as string;
@@ -540,7 +559,7 @@ export async function beforeTool(
   // Only the command's own words, not quoted text or a heredoc; each in the folder it runs in.
   const cwd = String(input.cwd ?? project);
   const commits = ruleOn(config, "reason_per_commit") ? commandMatch(command, pattern(config, "changes.git_commit"), cwd) : null;
-  const merges = ruleOn(config, "merge_when_clean") ? commandMatch(command, pattern(config, "records.pr_merge"), cwd) : null;
+  const merges = ruleOn(config, "merge_when_clean") ? mergeCall(config, command, cwd) : null;
   if (!commits && !merges) return null;
   const warnings: string[] = [];
   if (commits) {

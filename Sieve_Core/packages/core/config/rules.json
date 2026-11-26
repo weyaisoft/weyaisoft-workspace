@@ -164,8 +164,8 @@
     },
     {
       "id": "merge_when_clean",
-      "what": "No merge until the records are clean: gh pr merge is stopped until every commit of the pull request has its record, and each of their changes has a reason and, for code, SemAtlas's links.",
-      "source": "owner, 2026-11-23 (read-back item 3)",
+      "what": "No merge until the records are clean: gh pr merge, and a merge through GitHub's API (gh api or curl: a PUT on pulls/<n>/merge, or GraphQL's mergePullRequest), is stopped until every commit of the pull request has its record, and each of their changes has a reason and, for code, SemAtlas's links.",
+      "source": "owner, 2026-11-23 (read-back item 3); the API route, 2026-11-26 (found live: a merge the rule stopped went through `gh api -X PUT .../pulls/564/merge`)",
       "moments": [
         "before_tool"
       ],
@@ -173,6 +173,8 @@
       "enforces": "rules.enforces_merge_when_clean",
       "patterns": [
         "records.pr_merge",
+        "records.api_caller",
+        "records.api_merge",
         "rules.enforces_merge_when_clean"
       ]
     },
@@ -1281,6 +1283,40 @@
         "gh pr view 447",
         "gh pr create --title merge",
         "git merge main"
+      ]
+    },
+    "records.api_caller": {
+      "what": "A command that calls GitHub's API: gh api or curl, in the command's own words (matched after quoted text is blanked, so a commit message naming them isn't one). Where it is, records.api_merge is read in the whole command, quotes included, since the URL or the GraphQL query is often quoted.",
+      "regex": "(?:^|[;&|(\\n]|\\bthen|\\bdo)\\s*(?:\\w+=\\S*\\s+)*(?:gh\\s+api|curl)\\b",
+      "flags": "",
+      "must_match": [
+        "gh api -X PUT repos/o/r/pulls/5/merge",
+        "cd x && curl -X PUT https://api.github.com/repos/o/r/pulls/5/merge",
+        "GH_TOKEN=x gh api graphql -f query=q"
+      ],
+      "must_not_match": [
+        "gh pr merge 5",
+        "echo use gh api later",
+        "npm run curl-test"
+      ]
+    },
+    "records.api_merge": {
+      "what": "A GitHub API call that merges a pull request: a PUT on pulls/<n>/merge (gh api -X PUT, --method PUT, curl -X PUT or --request PUT) in the same command, or GraphQL's mergePullRequest mutation. Reading the merge state (a GET on pulls/<n>/merge) isn't one, nor a PUT on another endpoint.",
+      "regex": "(?:^|[;&|\\n])[^;&|\\n]*?(?=[^;&|\\n]*(?<![\\w-])(?:-X\\s*|--method[\\s=]+|--request[\\s=]+)['\"]?PUT\\b)[^;&|\\n]*\\bpulls/\\d+/merge\\b|\\bmergePullRequest\\b",
+      "flags": "",
+      "must_match": [
+        "gh api -X PUT repos/weyaisoft/weyaisoft-workspace/pulls/564/merge -f merge_method=merge",
+        "gh api --method PUT /repos/o/r/pulls/12/merge",
+        "gh api repos/o/r/pulls/12/merge --method=PUT -f sha=abc",
+        "curl -s -X PUT -H \"Authorization: Bearer $T\" \"https://api.github.com/repos/o/r/pulls/9/merge\"",
+        "gh pr ready 564 && gh api -XPUT repos/o/r/pulls/564/merge",
+        "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"X\"}) { clientMutationId } }'"
+      ],
+      "must_not_match": [
+        "gh api repos/o/r/pulls/564/merge",
+        "gh api repos/o/r/pulls/564 --jq .merged",
+        "gh api -X PUT repos/o/r/pulls/564/requested_reviewers",
+        "gh api -X PUT repos/o/r/topics; gh api repos/o/r/pulls/5/merge"
       ]
     },
     "claims.done": {

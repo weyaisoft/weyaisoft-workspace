@@ -18,7 +18,7 @@ import { loadConfig } from "../src/config.js";
 import { handle } from "../src/hook.js";
 import { readChanges, readLinks } from "../src/parts/changes.js";
 import { type Change } from "../src/parts/changes.js";
-import { addCommitment, checkRecords, commitScope, holdsWork, messageFiles, prTarget, reportLines, tieOld } from "../src/parts/records.js";
+import { addCommitment, checkRecords, commitScope, holdsWork, mergeCall, messageFiles, prTarget, reportLines, tieOld } from "../src/parts/records.js";
 
 let repo: string;
 let project: string;
@@ -465,6 +465,33 @@ describe("which pull request a merge names", () => {
     expect(prTarget("gh pr merge feature/x --merge")).toBe("feature/x");
     expect(prTarget("gh pr merge --merge 2>&1")).toBeNull();
     expect(prTarget("gh pr merge")).toBeNull();
+  });
+
+  // Found live, 2026-11-26: merge_when_clean stopped `gh pr merge 564`, and the merge went through GitHub's REST API
+  // instead (`gh api -X PUT repos/o/r/pulls/564/merge`), which the rule didn't see.
+  it("a merge through GitHub's API is a merge, and names its pull request", () => {
+    const config = loadConfig(project, env);
+    const merge = { test: (command: string) => mergeCall(config, command, project) !== null };
+    expect(merge.test("gh pr merge 5 --merge")).toBe(true);
+    // Quoted text naming it isn't a merge: only the command's own words calling the API count.
+    expect(merge.test(`git commit -m "use gh api -X PUT repos/o/r/pulls/5/merge"`)).toBe(false);
+    expect(merge.test(`echo "curl -X PUT .../pulls/5/merge"`)).toBe(false);
+    for (const command of [
+      "gh api -X PUT repos/weyaisoft/weyaisoft-workspace/pulls/564/merge -f merge_method=merge",
+      "gh api --method PUT /repos/o/r/pulls/12/merge",
+      "gh api repos/o/r/pulls/12/merge --method=PUT -f sha=abc",
+      "curl -s -X PUT -H \"Authorization: Bearer $GITHUB_TOKEN\" https://api.github.com/repos/o/r/pulls/9/merge",
+      "gh pr ready 564 && gh api -XPUT repos/o/r/pulls/564/merge",
+      "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"X\"}) { clientMutationId } }'",
+    ]) expect(merge.test(command), command).toBe(true);
+    for (const command of [
+      "gh api repos/o/r/pulls/564/merge",
+      "gh api repos/o/r/pulls/564 --jq .merged",
+      "gh api -X PUT repos/o/r/pulls/564/requested_reviewers",
+      "gh pr view 564 --json mergeable",
+    ]) expect(merge.test(command), command).toBe(false);
+    expect(prTarget("gh api -X PUT repos/o/r/pulls/564/merge -f merge_method=merge")).toBe("564");
+    expect(prTarget("curl -X PUT https://api.github.com/repos/o/r/pulls/9/merge")).toBe("9");
   });
 });
 
