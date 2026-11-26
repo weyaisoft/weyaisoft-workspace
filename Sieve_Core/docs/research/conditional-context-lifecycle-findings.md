@@ -380,7 +380,85 @@ first. E1 gates every design that lets an agent add or remove context.
 Scored on outcomes (obligations kept, claims supported), never on the number of tags, firings or tokens removed. Every
 model call through the local cliproxy.
 
+### 5.1 Stage 1 results (2026-11-26, approved r-8e6c7dc1 and r-3fb1ab9b)
+
+**E0a: several hook entries on one event. Pass, with one finding.** A throwaway Claude Code 2.1.332 session (`claude
+-p`) in a scratch project with three SessionStart entries, each printing ~9,000 characters with a start and end
+marker; run three times, the project then deleted.
+- All three parts reached the agent whole every time: the transcript shows one SessionStart context of 27,143
+  characters with all six markers, none replaced by a file path, and the agent listed all six. So the 10,000 cap is
+  per hook, and the total can exceed it. **C** (run)
+- **The order is not fixed:** 1-3-2, 1-2-3, 3-1-2 across the three runs (the hooks run in parallel). So each part must
+  stand alone ("part k of n", its own section headings) and nothing may depend on which part comes first.
+- Scripts: the session's scratch (`e0a/run-e0a.mjs`, `part-hook.mjs`), not kept in the repo.
+
+**E0b: staged delivery of the whole brief. Pass.** `conditional-context-e0b.mjs`, on a copy of this repository's
+buckets and on a fixture three times larger, packs `fullBrief`'s output into parts of at most 10,000 characters by
+whole items, each part with its header and section heading:
+
+| | Brief | Live items | Parts | Largest part | Over the limit | Items missing / split / in two parts |
+|---|---|---|---|---|---|---|
+| Real records (copy) | 58,818 chars | 228 | 7 | 9,991 | 0 | 0 / 0 / 0 |
+| Fixture ×3 | 178,352 chars | 684 | 19 | 9,975 | 0 | 0 / 0 / 0 |
+
+- Nothing compressed, so every decision's conditions and the owner's words are intact by construction. **C** (run)
+- `fullBrief` alone is 58,818 characters; the 86,153 measured in §1.4 also held the read-back rule text and compaction
+  repair's list. Those are separate outputs and can be separate parts.
+- What it leaves open, for the design: the number of hook entries is fixed when `sieve install` writes them, while the
+  brief grows (17,388 to 86,193 characters in 3.7 days), so a fixed *n* will be outrun; the remainder needs A′2 or
+  A′3. And delivering ~59,000 characters (~15,000 tokens, **A**) at every session start is a cost the owner may want
+  set against relevance, which is the conditional design's job.
+- Two faults in the script's own check were found and fixed while running it: copied goals were first matched by a
+  prefix of their text, which counted the fixture's copies as the same item ("in two parts" 30, then 10). Matching the
+  whole line gave 0. The packing itself was unchanged. **C**
+
+**E0c: a fixed rule against repeats. Pass, with one caveat.** `conditional-context-e0c.mjs` replays this session's
+real hook injections (19 compaction segments) with "a line of 20 or more characters already injected in this segment
+isn't injected again":
+
+| Event | Injected | With the rule |
+|---|---|---|
+| SessionStart | 440,000 | 222,847 |
+| UserPromptSubmit | 326,913 | 290,433 |
+| PreToolUse | 725,305 | 576,078 |
+| Stop | 49,218 | 36,868 |
+| **All** | **1,541,436** | **1,126,226 (26.9% less)** |
+
+- Record ids delivered in a segment before the rule but not after: **0**. **C** (run)
+- The rule removes essentially all the within-segment repeats measured in §2 (26.4%), so the pass criterion (at least
+  half) is met.
+- **Caveat:** the replay treats every injection alike. A tool's deny reason and a Stop block reason must always carry
+  their reason, even when repeated, or the agent sees a refusal with nothing in it. The rule applies only to context,
+  never to reasons. A replay can't show whether a repeat was *useful* (a reminder the agent needed); E3 or E5 would.
+
+**Stage 1 verdict:** staged delivery works as documented and as run, with parts that must stand alone; a repeat rule
+removes about a quarter of what Sieve injects with no record lost. Stage 2 (E1, E2, E3) is the next stage if the owner
+chooses it.
+
 ## 6. Read-back for the owner
+
+**Round 3 (after stage 1, 2026-11-26).** Round 2's read-back below was confirmed (register §7) and carried out.
+
+Read-back:
+1. **Fix the brief overflow (c-e2801ffd) with staged delivery, as its own approved item:** the brief and the
+   read-back rule text delivered as standalone parts of at most 10,000 characters through several SessionStart hook
+   entries (E0a, E0b), anything beyond the installed entries delivered with the first prompt and tool calls (A′2),
+   nothing compressed. Test first, its own pull request, checked on this repository's real records.
+   Approving this will: change how Sieve's hooks are installed (`hooks.json`, `sieve install`) and how the brief is
+   delivered (`brief.ts`, `hook.ts`); agents here then get every standing item without reading a file. It replaces
+   today's single SessionStart output and its "read this file" overflow.
+2. **The repeat rule (E0c) as its own pull request:** context lines already injected in the same compaction segment
+   aren't injected again; deny and block reasons always are. Test first, checked on replayed real injections.
+   Approving this will: change what Sieve's hooks inject (`hook.ts`), about a quarter less on this session's figures.
+   It replaces nothing on record.
+3. **Stage 2 next:** E1 (the bypass test with inclusion attacks), E2 and E3 on fixtures, behind a setting that stays
+   off, each result back to the owner.
+   Approving this will: add a subscriptions record and its tests, off by default; nothing changes for agents here.
+   It replaces nothing on record.
+
+Confirm, or tell me which to change?
+
+---
 
 Round 2 (after the owner's three reviews, 2026-11-26). The first round's read-back is withdrawn; nothing in it was
 approved.

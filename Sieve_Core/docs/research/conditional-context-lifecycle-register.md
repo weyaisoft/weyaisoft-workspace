@@ -71,6 +71,21 @@ a limitation with its source, not as an exclusion:
 - Conditions Sieve can't observe today (an investigation verified complete, a matching regression, a dependent task
   starting, events on the other PC) stay in scope as things that would need records first.
 
+## 7. The owner's second-round answers (2026-11-26)
+
+The owner confirmed the read-back on `conditional-context-lifecycle-findings.md` (r-581805a8 to r-3fb1ab9b; the
+wording is the agent's):
+1. Its findings are the agreed starting point: the brief can't fit one 10,000-character output; pruning in Claude Code
+   can only mean Sieve not re-sending; only a steered compaction or a hand-off really shrinks the context; ~26% of
+   injections repeat text already in the conversation.
+2. Its designs are the options to test, none chosen: staged delivery with no compression that loses conditions or the
+   owner's words; conditional inclusion only under G1-G8; a fixed repeat rule; compaction and hand-off compared.
+3. Its staged plan sets the order: stage 1 (what Sieve must deliver), stage 2 (conditional inclusion, after E1),
+   stage 3 (real shrink); each stage needs a pass and the owner's yes.
+4. E0a run (results in the findings, §5).
+5. E0b and E0c run on a copy of the real records (results in the findings, §5); the overflow fix (c-e2801ffd) still
+   waits for its own approval.
+
 ## 6. The owner's first-round answers (2026-11-26)
 
 From the owner's three reviews on #564 and the confirmed read-back that followed (r-99944be8 to r-67df33ca; the
