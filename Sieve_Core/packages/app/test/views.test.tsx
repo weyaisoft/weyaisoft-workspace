@@ -275,11 +275,11 @@ describe("folds", () => {
   it("Sessions: each session folds with its count of tool calls; opening one asks for its record, whose long lists start closed", () => {
     const onOpen = vi.fn();
     const sessions: SessionSummary[] = [
-      { id: "5b522841-1", modified: "2026-11-21T10:00:00Z", actions: 287, pending: false },
+      { id: "3d7f9c21-1", modified: "2026-11-21T10:00:00Z", actions: 287, pending: false },
       { id: "77aa-2", modified: "2026-11-21T09:00:00Z", actions: 1, pending: true },
     ];
     const detail: SessionDetail = {
-      id: "5b522841-1",
+      id: "3d7f9c21-1",
       actions: [
         { at: "t1", tool: "Bash", input: { command: "ls" }, ok: true, result: longText },
         { at: "t2", tool: "Edit", input: {}, ok: false, error: "refused" },
@@ -291,13 +291,13 @@ describe("folds", () => {
       models: [],
     };
     const { container, rerender } = render(<SessionsView sessions={sessions} details={{}} onOpen={onOpen} />);
-    const first = fold(container, /^5b522841-1 — 287 tool calls/);
+    const first = fold(container, /^3d7f9c21-1 — 287 tool calls/);
     expect(first.open).toBe(false);
     expect(fold(container, /^77aa-2 — 1 tool call · .*read-back waiting/).open).toBe(false);
     expect(onOpen).not.toHaveBeenCalled();
     fireEvent.click(first.querySelector("summary") as HTMLElement);
-    expect(onOpen).toHaveBeenCalledWith("5b522841-1", true);
-    rerender(<SessionsView sessions={sessions} details={{ "5b522841-1": detail }} onOpen={onOpen} />);
+    expect(onOpen).toHaveBeenCalledWith("3d7f9c21-1", true);
+    rerender(<SessionsView sessions={sessions} details={{ "3d7f9c21-1": detail }} onOpen={onOpen} />);
     expect(fold(container, /^After-tool record — 2 calls, 1 failed$/).open).toBe(false);
     expect(fold(container, /^Reading pass — 1 run/).open).toBe(false);
     expect(container.textContent).toContain("line 40 of a long quote");

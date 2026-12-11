@@ -23,7 +23,7 @@ from synapse_hud.core.store import SEED, Store, StoreError
 from synapse_hud.service import tokens
 from synapse_hud.service.providers import IdentityError, LauncherError, Providers, T3, read_launcher, run_hidden
 
-UUID = "5a800eab-77be-49da-aed7-701bd2161e19"
+UUID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
 HEX64 = "0123456789abcdef" * 4
 PLAIN = "3f2b8c1e-9d4a-4b6e-8f10-2a7c5d9e1b34"
 OLD_PATTERN = "[A-Za-z0-9][A-Za-z0-9-]{0,99}"
@@ -52,7 +52,7 @@ REFUSED = {
     "delegated key with quote": f'thread:delegated-task:command%3Amcp%3A{UUID}%3Adelegate-task%3Ax"',
     "delegated key with slash": f"thread:delegated-task:command%3Amcp%3A{UUID}%3Adelegate-task%3A../x",
     "mcp without a uuid": "mcp:",
-    "mcp with a short uuid": "mcp:5a800eab-77be",
+    "mcp with a short uuid": "mcp:0a1b2c3d-4e5f",
     "mcp upper case": f"mcp:{UUID.upper()}",
     "mcp fork twice": f"mcp:{UUID}:fork:fork",
     "mcp launch short": "mcp:launch:0123",

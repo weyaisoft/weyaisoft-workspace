@@ -3,7 +3,7 @@
 // with the whole brief, and reminds it of a read-back still waiting.
 //
 // The hooks run in Claude Code's real order: PreCompact, SessionStart (source "compact"), then PostCompact. Measured on
-// this repo's session c81deee5, 2026-11-23 (measured, not taken from documentation): for the main agent's compaction, Sieve
+// this repo's session 8e2a4b6d, 2026-11-23 (measured, not taken from documentation): for the main agent's compaction, Sieve
 // saved SessionStart's output at 20:07:32.233Z (the transcript logs it at 20:07:32.242Z) and PostCompact's record was
 // written at 20:07:32.343Z; for a sub-agent's in the same session, SessionStart's output at 23:10:12.005Z (transcript
 // 23:10:12.015Z) and PostCompact's record at 23:10:12.110Z. This test used to run PostCompact first, which hid that each
@@ -187,9 +187,9 @@ describe("after a compaction, in Claude Code's order", () => {
     expect(context(await event("PreToolUse", READ))).not.toContain("dropped these");
   });
 
-  // Real case: in this repo's session c81deee5 a sub-agent's compaction (23:10:11Z) wrote the session's one record.
+  // Real case: in this repo's session 8e2a4b6d a sub-agent's compaction (23:10:11Z) wrote the session's one record.
   it("keeps a sub-agent's compactions apart from the main agent's, both ways", async () => {
-    const SUB = { agent_id: "1486c49a1ac3dd8e", agent_type: "general-purpose" };
+    const SUB = { agent_id: "f0e1d2c3b4a59687", agent_type: "general-purpose" };
     only({ decisions: [item("d-log", "Log every failure to notes/failed.txt", "current"), item("d-2", "Rename reports.py to summaries.py", "current")] });
     // the main agent's compaction misspells the path; nothing has reached it yet
     await compaction("Agreed: log every failure to notes/failled.txt; rename reports.py to summaries.py.");

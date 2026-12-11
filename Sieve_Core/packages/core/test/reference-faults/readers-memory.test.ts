@@ -199,7 +199,7 @@ describe("compaction repair", () => {
     expect(owner.join("\n")).not.toContain("failled");
   });
 
-  // Claude Code runs SessionStart:compact before PostCompact (this repo's session c81deee5: the SessionStart:compact
+  // Claude Code runs SessionStart:compact before PostCompact (this repo's session 8e2a4b6d: the SessionStart:compact
   // output is logged at 20:07:32.242Z, the PostCompact record written at 20:07:32.343Z, and it is still on disk).
   // Came out: nothing about this compaction's losses at the restart or at the next owner message.
   it("B23: the summary's losses reach the agent before it acts, in the order Claude Code runs the hooks", async () => {

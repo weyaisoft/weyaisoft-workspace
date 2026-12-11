@@ -5,7 +5,7 @@
  * record: an item the summary dropped, changed (another path, name, number or version) or reversed comes back to the
  * agent, said as the record has it; so does a replaced decision the summary brings back.
  *
- * The order Claude Code runs the hooks in (measured, not taken from documentation: this repo's session c81deee5,
+ * The order Claude Code runs the hooks in (measured, not taken from documentation: this repo's session 8e2a4b6d,
  * 2026-11-23): PreCompact, then SessionStart with source "compact", then PostCompact, about 100 ms later (SessionStart's
  * output saved at 20:07:32.233Z and, for a sub-agent's compaction, 23:10:12.005Z; PostCompact's record written at
  * 20:07:32.343Z and 23:10:12.110Z). So the restart can't wait for PostCompact's record. Each comparison is made from one summary and belongs to one compaction:
@@ -334,7 +334,7 @@ interface State {
 /**
  * Each agent's compactions have their own record. Claude Code runs a sub-agent's hooks in its parent's session, with
  * agent_id set (hooks reference, common input fields), and a sub-agent's conversation is compacted on its own: in this
- * repo's session c81deee5, sub-agent 1486c49a1ac3dd8e's compaction at 23:10:11Z wrote the session's one record,
+ * repo's session 8e2a4b6d, sub-agent f0e1d2c3b4a59687's compaction at 23:10:11Z wrote the session's one record,
  * replacing the main agent's. The main agent keeps compaction.json.
  */
 const file = (folder: string, agent?: string) => join(folder, agent ? `compaction-${agent.replace(/[^\w-]/g, "_")}.json` : "compaction.json");

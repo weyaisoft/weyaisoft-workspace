@@ -1,4 +1,4 @@
-<!-- Written by Synapse_Overlay's own build thread (Fleet Scout Advisory, 5b8840b2-eccd-409b-a03a-6f5639b29cd4) on 16 November 2026, at Synapse_HUD's request, from Synapse_Overlay master eccb6d3. Copied here word for word as a source for docs/reference/overlay-buttons/. Where it and the code differ, the code wins. -->
+<!-- Written by Synapse_Overlay's own build thread (Fleet Scout Advisory, 7d6c5b4a-3e2f-4d1c-8b9a-0f1e2d3c4b5a) on 16 November 2026, at Synapse_HUD's request, from Synapse_Overlay master eccb6d3. Copied here word for word as a source for docs/reference/overlay-buttons/. Where it and the code differ, the code wins. -->
 
 # How the overlay's buttons work (Synapse_Overlay at master `eccb6d3`)
 

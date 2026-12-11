@@ -6,6 +6,6 @@ git (default origin/main)
   gone       branch feat/quick-spike  (its remote branch was deleted but it holds commits not in the default branch)
   keep       worktree Capsuleer/temp/runs/spike-wt  (in use, outside temp/, or holds changes)
 Claude Code session scratch
-  active      341.0 MB     0.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\de2943db-244d-443d-8d0e-74aa7d7a3648
+  active      341.0 MB     0.0d  C:\Users\owner\AppData\Local\Temp\claude\D--Projects-Capsuleer\8f9e0d1c-2b3a-4e5f-9a8b-7c6d5e4f3a2b
 processes
   detached services left alone: InterChat 8
