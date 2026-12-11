@@ -15,7 +15,7 @@ animation was read and set with `run/anim.ps1`. The guest clock is Pacific time 
 
 ## the owner's store, upgraded with the merged branch
 
-A read-only copy of `D:\Projects\Synapse_HUD\runtime\hud.db` (sqlite backup API, `mode=ro`) into scratch, upgraded by
+A read-only copy of `Synapse_HUD\runtime\hud.db` (sqlite backup API, `mode=ro`) into scratch, upgraded by
 `Store.load_seed()` from this branch (`run/upgrade.py`, output `upgrade.txt`), then deleted:
 
 - `check()` `[]`; `kept_whole` `{}`; `removed` `[]`; added 23 (the attention kinds, panel, list, menus, settings and

@@ -3,7 +3,7 @@
 One file per Synapse_Overlay button, for rebuilding each in the HUD. Each file is meant to be enough on its own: what
 the owner sees, the whole behaviour as pseudocode, the source line for every step, and what the HUD lacks for it.
 
-Read from `D:\Projects\Synapse_Overlay` at master `eccb6d3` (2026-11-15). Paths in the files are relative to that
+Read from `Synapse_Overlay` at master `eccb6d3` (2026-11-15). Paths in the files are relative to that
 repo. Where the overlay's code and its docs or records disagree, the code is taken as the truth and the difference is
 noted in the file.
 

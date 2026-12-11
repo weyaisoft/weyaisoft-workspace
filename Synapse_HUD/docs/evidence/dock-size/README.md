@@ -14,7 +14,7 @@ program's default theme.
 - HUD: main at `ff2f2950`, packed with `git archive` and without the VM-only test docks, so it has its default
   layout and theme. Fresh database, started with `scripts/hud_service.py start`. The base VM had no `num2words`, so
   the README's `g.sh run pip` step ran first.
-- Overlay: `D:\Projects\Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
+- Overlay: `Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
   `.venv` from its `requirements.txt`, started with its own `scripts/overlay_service.py start`. Default layout and
   theme (Fluent Mica). Its default layout has no programs dock, so one was made through its Docks key → "Dock of most
   used apps" (`raw/ov-docks-panel.png`), as the earlier comparison did (`docs/evidence/overlay-better/`).

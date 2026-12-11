@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 9,
+  "revision": 10,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -72,7 +72,7 @@
     },
     {
       "id": "IMP-0002",
-      "revision": 3,
+      "revision": 4,
       "kind": "spike",
       "title": "Prove a Windows VM on the Ubuntu PC",
       "description": "Create a Windows VM with Cua's windows image on linux-host, run a command in it, copy a file in, take a screenshot, drive a click, and remove it. If it can't be made to work, report to the product owner with evidence; never fall back to his PC.",
@@ -97,14 +97,14 @@
         {
           "id": "REQ-0015",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Inspection needs somewhere to run."
+          "reviewed_revision": 2,
+          "review_note": "Inspection needs somewhere to run. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "The VM step."
+          "reviewed_revision": 3,
+          "review_note": "The VM step. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -119,13 +119,17 @@
         {
           "revision": 3,
           "summary": "Spike done: a Windows VM on linux-host booted, ran commands, copied files, took screenshots, took clicks and typing, ran Node and was removed (docs/evidence/vm-and-window-spikes.md)."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0003",
-      "revision": 4,
+      "revision": 5,
       "kind": "spike",
       "title": "Prove the window host in the VM",
       "description": "In the Windows VM, a pywebview/WebView2 window with the Win32 flags of ARC-0011 set through ctypes proves together that it never takes focus, is missing from a screen capture, passes clicks through, has no Alt+Tab tile, and focuses a text field only on click and gives the foreground back. An Electron spike already confirmed the affinity order and the click-through toggle on Chromium; this re-proves them on WebView2, the stack the product owner wants.",
@@ -150,14 +154,14 @@
         {
           "id": "REQ-0004",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Window behaviour."
+          "reviewed_revision": 4,
+          "review_note": "Window behaviour. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Window host; the spike's added focus rule is in ARC-0011."
+          "reviewed_revision": 6,
+          "review_note": "Window host; the spike's added focus rule is in ARC-0011. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0002",
@@ -168,8 +172,8 @@
         {
           "id": "IMP-0002",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Needs the VM."
+          "reviewed_revision": 4,
+          "review_note": "Needs the VM. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -188,6 +192,10 @@
         {
           "revision": 4,
           "summary": "Spike done on WebView2 (15 November 2026): all six window-host points passed in a Windows VM on linux-host (docs/evidence/vm-and-window-spikes.md); ARC-0011 gained one focus rule."
+        },
+        {
+          "revision": 5,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [
@@ -237,8 +245,8 @@
         {
           "id": "IMP-0003",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Only once the window host is proven."
+          "reviewed_revision": 5,
+          "review_note": "Only once the window host is proven. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -269,7 +277,7 @@
     },
     {
       "id": "IMP-0005",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Record store, kinds and schemas",
       "description": "The SQLite store, kind records with their schemas, validation on write, seed loading and revisions (ARC-0003, ARC-0004).",
@@ -295,8 +303,8 @@
         {
           "id": "REQ-0002",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Nodes."
+          "reviewed_revision": 3,
+          "review_note": "Nodes. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0003",
@@ -313,8 +321,8 @@
         {
           "id": "ARC-0003",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Store."
+          "reviewed_revision": 4,
+          "review_note": "Store. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0004",
@@ -341,6 +349,10 @@
         {
           "revision": 3,
           "summary": "Implemented 15 November 2026 on branch feat/imp-0005-store: SQLite store with forward-only migrations, revisions and seed loading that keeps the product owner's changes; 27 kind records in one shape under data/seed/kinds, checked on every write with jsonschema; the stores for kinds, assets, templates, and agents and providers."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [
@@ -379,26 +391,26 @@
         {
           "id": "REQ-0002",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Tree."
+          "reviewed_revision": 3,
+          "review_note": "Tree. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Permissions."
+          "reviewed_revision": 4,
+          "review_note": "Permissions. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Engine."
+          "reviewed_revision": 4,
+          "review_note": "Engine. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Store first."
+          "reviewed_revision": 4,
+          "review_note": "Store first. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -451,8 +463,8 @@
         {
           "id": "REQ-0007",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Behaviours."
+          "reviewed_revision": 4,
+          "review_note": "Behaviours. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0006",
@@ -529,8 +541,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Store first."
+          "reviewed_revision": 4,
+          "review_note": "Store first. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -583,8 +595,8 @@
         {
           "id": "REQ-0004",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Docks."
+          "reviewed_revision": 4,
+          "review_note": "Docks. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0005",
@@ -613,8 +625,8 @@
         {
           "id": "REQ-0014",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Look."
+          "reviewed_revision": 3,
+          "review_note": "Look. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0010",
@@ -625,8 +637,8 @@
         {
           "id": "ARC-0016",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Scene."
+          "reviewed_revision": 3,
+          "review_note": "Scene. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0007",
@@ -691,20 +703,20 @@
         {
           "id": "REQ-0004",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Docks as windows."
+          "reviewed_revision": 4,
+          "review_note": "Docks as windows. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Trusted surface."
+          "reviewed_revision": 4,
+          "review_note": "Trusted surface. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Window host."
+          "reviewed_revision": 6,
+          "review_note": "Window host. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0009",
@@ -763,8 +775,8 @@
         {
           "id": "REQ-0015",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Render tool."
+          "reviewed_revision": 2,
+          "review_note": "Render tool. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0012",
@@ -914,14 +926,14 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Providers."
+          "reviewed_revision": 3,
+          "review_note": "Providers. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0008",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Bridge."
+          "reviewed_revision": 3,
+          "review_note": "Bridge. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0009",
@@ -960,7 +972,7 @@
     },
     {
       "id": "IMP-0014",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Final proof on the product owner's PC",
       "description": "With his yes, start the HUD hidden on his PC, take him through every user check, and mark REQ-0002 to REQ-0016 implemented with evidence.",
@@ -987,20 +999,20 @@
         {
           "id": "REQ-0004",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Seen on his PC."
+          "reviewed_revision": 4,
+          "review_note": "Seen on his PC. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0015",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Inspected before he sees it."
+          "reviewed_revision": 2,
+          "review_note": "Inspected before he sees it. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Final proof only on his PC."
+          "reviewed_revision": 3,
+          "review_note": "Final proof only on his PC. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0010",
@@ -1029,6 +1041,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": []
@@ -1061,8 +1077,8 @@
         {
           "id": "REQ-0002",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Proves REQ-0002."
+          "reviewed_revision": 3,
+          "review_note": "Proves REQ-0002. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0003",
@@ -1079,8 +1095,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Proves IMP-0005."
+          "reviewed_revision": 4,
+          "review_note": "Proves IMP-0005. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1133,14 +1149,14 @@
         {
           "id": "REQ-0002",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Proves REQ-0002."
+          "reviewed_revision": 3,
+          "review_note": "Proves REQ-0002. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0008",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Proves REQ-0008."
+          "reviewed_revision": 4,
+          "review_note": "Proves REQ-0008. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0006",
@@ -1199,8 +1215,8 @@
         {
           "id": "REQ-0007",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Proves REQ-0007."
+          "reviewed_revision": 4,
+          "review_note": "Proves REQ-0007. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0007",
@@ -1309,8 +1325,8 @@
         {
           "id": "REQ-0004",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Proves REQ-0004."
+          "reviewed_revision": 4,
+          "review_note": "Proves REQ-0004. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0006",
@@ -1333,8 +1349,8 @@
         {
           "id": "REQ-0014",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Proves REQ-0014."
+          "reviewed_revision": 3,
+          "review_note": "Proves REQ-0014. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0009",
@@ -1389,8 +1405,8 @@
         {
           "id": "REQ-0004",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Proves REQ-0004."
+          "reviewed_revision": 4,
+          "review_note": "Proves REQ-0004. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0010",
@@ -1509,8 +1525,8 @@
         {
           "id": "REQ-0015",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Proves REQ-0015."
+          "reviewed_revision": 2,
+          "review_note": "Proves REQ-0015. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0011",
@@ -1543,7 +1559,7 @@
     },
     {
       "id": "TST-0010",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Providers",
       "description": "An answer reaches a test T3 thread and a test herdr pane, once.",
@@ -1570,8 +1586,8 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Proves REQ-0010."
+          "reviewed_revision": 3,
+          "review_note": "Proves REQ-0010. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0013",
@@ -1592,6 +1608,10 @@
         {
           "revision": 3,
           "summary": "Verified 15 November 2026 by tests/test_bridge.py with test doubles of the t3 and herdr commands (IMP-0013); the real host commands on the product owner's PC are left to the final proof (IMP-0014)."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [
@@ -1604,7 +1624,7 @@
     },
     {
       "id": "TST-0011",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "The HUD appears from records, hidden and never taking focus",
       "description": "the product owner's check, on his PC.",
@@ -1631,8 +1651,8 @@
         {
           "id": "REQ-0004",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Checks REQ-0004."
+          "reviewed_revision": 4,
+          "review_note": "Checks REQ-0004. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0006",
@@ -1643,14 +1663,14 @@
         {
           "id": "REQ-0014",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Checks REQ-0014."
+          "reviewed_revision": 3,
+          "review_note": "Checks REQ-0014. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Checks IMP-0014."
+          "reviewed_revision": 3,
+          "review_note": "Checks IMP-0014. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1661,6 +1681,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [],
@@ -1674,7 +1698,7 @@
     },
     {
       "id": "TST-0012",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Move a button by changing data",
       "description": "the product owner's check, on his PC.",
@@ -1701,8 +1725,8 @@
         {
           "id": "REQ-0002",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Checks REQ-0002."
+          "reviewed_revision": 3,
+          "review_note": "Checks REQ-0002. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0005",
@@ -1713,8 +1737,8 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Checks IMP-0014."
+          "reviewed_revision": 3,
+          "review_note": "Checks IMP-0014. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1725,6 +1749,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [],
@@ -1738,7 +1766,7 @@
     },
     {
       "id": "TST-0013",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Switch through all 21 themes",
       "description": "the product owner's check, on his PC.",
@@ -1771,8 +1799,8 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Checks IMP-0014."
+          "reviewed_revision": 3,
+          "review_note": "Checks IMP-0014. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1783,6 +1811,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [],
@@ -1794,7 +1826,7 @@
     },
     {
       "id": "TST-0014",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Approve a permission ask",
       "description": "the product owner's check, on his PC.",
@@ -1821,14 +1853,14 @@
         {
           "id": "REQ-0008",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Checks REQ-0008."
+          "reviewed_revision": 4,
+          "review_note": "Checks REQ-0008. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Checks IMP-0014."
+          "reviewed_revision": 3,
+          "review_note": "Checks IMP-0014. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1839,6 +1871,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [],
@@ -1851,7 +1887,7 @@
     },
     {
       "id": "TST-0015",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "An agent uses the HUD through the MCP bridge",
       "description": "the product owner's check, on his PC.",
@@ -1884,8 +1920,8 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Checks REQ-0010."
+          "reviewed_revision": 3,
+          "review_note": "Checks REQ-0010. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "REQ-0003",
@@ -1896,8 +1932,8 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Checks IMP-0014."
+          "reviewed_revision": 3,
+          "review_note": "Checks IMP-0014. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1908,6 +1944,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [],
@@ -1920,7 +1960,7 @@
     },
     {
       "id": "TST-0016",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "An asset sheet with layers and a comment",
       "description": "the product owner's check, on his PC.",
@@ -1947,14 +1987,14 @@
         {
           "id": "REQ-0015",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Checks REQ-0015."
+          "reviewed_revision": 2,
+          "review_note": "Checks REQ-0015. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Checks IMP-0014."
+          "reviewed_revision": 3,
+          "review_note": "Checks IMP-0014. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1965,6 +2005,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [],

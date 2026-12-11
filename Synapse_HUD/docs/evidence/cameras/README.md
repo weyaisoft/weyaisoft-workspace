@@ -11,7 +11,7 @@ gives it two test webcams, "VM Test Camera" and "VM Second Camera". Each is list
 pattern in place of DirectShow. `cam.sh on N` and `off N` plug them in and out. Everything above the finder and the
 reader is the shipped code: the list, the pick, the windows, the MJPEG stream, the panel and the agent tools.
 
-Overlay paths below are in `D:\Projects\Synapse_Overlay`, which was read but never run.
+Overlay paths below are in `Synapse_Overlay`, which was read but never run.
 
 ## Steps
 

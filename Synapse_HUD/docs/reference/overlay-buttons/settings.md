@@ -109,7 +109,7 @@ OPEN, the opened summary row, the group drawn open: memory only
 
 
 What the overlay's Settings button and its window do, read from the overlay's own code at commit 0c97d44
-(`D:\Projects\Synapse_Overlay`, read only). Every step names its source as `file:line`; paths are under
+(`Synapse_Overlay`, read only). Every step names its source as `file:line`; paths are under
 `synapse_overlay/` unless they start with `schemas/`, `archive/` or `PRD/`. The owner's own words are quoted with the
 overlay session transcript they come from (`1ab9d81a` is `C:\Users\owner\.claude\projects\D--Projects-Synapse-Overlay\
 1ab9d81a-f5c9-44c3-9b1c-6caa3559081a.jsonl`; times are UK, GMT in November).

@@ -282,22 +282,22 @@ class HousekeepingTests(unittest.TestCase):
 
 
 class ProcessTests(unittest.TestCase):
-    ROOT = Path("D:/Projects/Example")
+    ROOT = Path("Example")
 
     def procs(self):
         return [
             {"ProcessId": 1, "ParentProcessId": 0, "Name": "explorer.exe", "CommandLine": "explorer"},
             {"ProcessId": 10, "ParentProcessId": 1, "Name": "python.exe",
-             "CommandLine": r"python D:\Projects\Example\scripts\validate_traceability.py"},
+             "CommandLine": r"python Example\scripts\validate_traceability.py"},
             {"ProcessId": 11, "ParentProcessId": 999, "Name": "python.exe",
              "CommandLine": 'python -c "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=999, pipe_handle=4)"'},
             {"ProcessId": 12, "ParentProcessId": 998, "Name": "python3.exe",
              "CommandLine": r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\python3.exe -"},
             {"ProcessId": 13, "ParentProcessId": 997, "Name": "pythonw.exe",
              "CommandLine": r"pythonw E:\Projects\Workbench\workers.py --base http://127.0.0.1:3212"},
-            {"ProcessId": 14, "ParentProcessId": 1, "Name": "node.exe", "CommandLine": r"node D:\Projects\Other\serve.mjs"},
+            {"ProcessId": 14, "ParentProcessId": 1, "Name": "node.exe", "CommandLine": r"node Other\serve.mjs"},
             {"ProcessId": 15, "ParentProcessId": 996, "Name": "python.exe",
-             "CommandLine": r"python D:\Projects\Example\temp\hung.py -"},
+             "CommandLine": r"python Example\temp\hung.py -"},
             {"ProcessId": 16, "ParentProcessId": 1, "Name": "python.exe",
              "CommandLine": 'python -c "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=1, pipe_handle=4)"'},
         ]
@@ -317,9 +317,9 @@ class ProcessTests(unittest.TestCase):
     def ours_abandoned(self):
         return self.procs() + [
             {"ProcessId": 20, "ParentProcessId": 995, "Name": "python.exe",
-             "CommandLine": r'"D:\Projects\Example\temp\traceability-venv\Scripts\python.exe" -'},
+             "CommandLine": r'"Example\temp\traceability-venv\Scripts\python.exe" -'},
             {"ProcessId": 23, "ParentProcessId": 990, "Name": "python.exe",
-             "CommandLine": r'"D:\Projects\Example\temp\traceability-venv\Scripts\python.exe" -c '
+             "CommandLine": r'"Example\temp\traceability-venv\Scripts\python.exe" -c '
                             r'"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=990, pipe_handle=4)"'}]
 
     def test_nothing_is_marked_for_stopping_automatically(self):
@@ -346,9 +346,9 @@ class ProcessTests(unittest.TestCase):
     def test_a_sibling_folder_with_the_same_prefix_is_not_ours(self):
         procs = self.procs() + [
             {"ProcessId": 21, "ParentProcessId": 994, "Name": "python.exe",
-             "CommandLine": r'"D:\Projects\Example-Other\venv\Scripts\python.exe" -'},
+             "CommandLine": r'"Example-Other\venv\Scripts\python.exe" -'},
             {"ProcessId": 22, "ParentProcessId": 993, "Name": "python.exe",
-             "CommandLine": r"D:/Projects/Example/temp/venv/Scripts/python.exe -"}]
+             "CommandLine": r"Example/temp/venv/Scripts/python.exe -"}]
         by_pid = {r["pid"]: r for r in hk.classify_processes(procs, self.ROOT)[0]}
         self.assertEqual((by_pid[21]["status"], by_pid[21]["owner"]), ("abandoned", "Example-Other"))
         self.assertEqual((by_pid[21]["ours"], by_pid[22]["ours"]), (False, True))
@@ -360,7 +360,7 @@ class ProcessTests(unittest.TestCase):
 
     def test_owner_comes_from_the_project_folder_named(self):
         self.assertEqual(hk.owner_of(r"pythonw E:\Projects\Workbench\workers.py"), "Workbench")
-        self.assertEqual(hk.owner_of("node D:/Projects/weyaisoft-web/server/serve.mjs"), "weyaisoft-web")
+        self.assertEqual(hk.owner_of("node weyaisoft-web/server/serve.mjs"), "weyaisoft-web")
         self.assertIsNone(hk.owner_of("python -c pass"))
 
 

@@ -10,7 +10,7 @@ click; both programs' menus were pictured in the same VM, one program running at
 - HUD: this branch at `ce827420`, packed with `git archive`, fresh database, started with
   `scripts/hud_service.py start` (the base lacked newer packages, so the README's `g.sh run pip` ran first). It filled
   its Programs dock at the first start (Snipping Tool, Paint, Notepad, as `host.log` shows).
-- Overlay: `D:\Projects\Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
+- Overlay: `Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
   `.venv` from its `requirements.txt`, started with its own `scripts/overlay_service.py start`. Its default layout has
   no dock of the owner's, so one was made with its Docks key's "Dock of most used apps" (`raw/ov-02-docks.png`).
 - Pictures are QEMU screendumps (both programs keep their windows out of in-guest capture). Every click and key was

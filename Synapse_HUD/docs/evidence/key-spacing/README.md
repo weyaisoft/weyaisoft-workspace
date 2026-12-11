@@ -8,7 +8,7 @@ measured from the icons' centres on the screendumps. The full run is in
 
 ## The difference
 
-O is `D:\Projects\Synapse_Overlay` at eccb6d3.
+O is `Synapse_Overlay` at eccb6d3.
 
 | What | Overlay | HUD before | HUD now |
 |---|---|---|---|

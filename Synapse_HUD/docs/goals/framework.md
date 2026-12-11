@@ -3,7 +3,7 @@
 Build Synapse_HUD's framework (the core) until it is fully working and tested. Do nothing else in Synapse_HUD until it
 is done. The owner asked for this on 2026-11-14.
 
-Repo: the `Synapse_HUD/` folder of `weyaisoft/weyaisoft-workspace`, cloned at `D:\Projects\weyaisoft-workspace`,
+Repo: the `Synapse_HUD/` folder of `weyaisoft/weyaisoft-workspace`, cloned at `weyaisoft-workspace`,
 branch `main`. Push, pull requests, merges and pulls are plain git and gh, as the synapse-hud-rules skill says.
 
 ## Read first, in this order

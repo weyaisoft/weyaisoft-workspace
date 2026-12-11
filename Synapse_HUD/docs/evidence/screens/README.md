@@ -14,7 +14,7 @@ size and SHA-256 checked against the pins, because the guest's Python has no CA 
 is the owner turning on wireless debugging. Everything above adb is the shipped code: discovery, the list, the panel, the
 page and its server, the Cameras panel and the agent tools.
 
-Overlay paths below are in `D:\Projects\Synapse_Overlay\synapse_overlay`, which was read but never run.
+Overlay paths below are in `Synapse_Overlay\synapse_overlay`, which was read but never run.
 
 ## Steps
 

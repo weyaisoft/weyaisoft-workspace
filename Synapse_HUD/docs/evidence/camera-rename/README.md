@@ -9,7 +9,7 @@ typing; both programs were run in the same VM, one at a time.
   1280x800 at 150% with Windows' text size 110%. Removed afterwards with its folder on linux-host.
 - HUD: this branch at `0e1d0263`, packed with `tests/vm_host/pack.sh`, fresh database, started with
   `scripts/hud_service.py start` (the base lacked `num2words`, so `g.sh run pip` ran first).
-- Overlay: `D:\Projects\Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
+- Overlay: `Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
   `.venv` from its `requirements.txt`, started and stopped with its own `scripts/overlay_service.py`.
 - The VM has no camera. Both programs got the same two test webcams, "VM Test Camera" and "VM Second Camera", in the
   VM only: the HUD through `tests/vm_host/cameras/vmcamera.py` (as in `docs/evidence/cameras/`), the overlay through

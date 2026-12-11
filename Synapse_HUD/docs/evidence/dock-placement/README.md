@@ -8,7 +8,7 @@ with `tests/vm_host/host/placement.sh` (`placement-run.log`); the last run's hos
 
 ## The four differences
 
-O is `D:\Projects\Synapse_Overlay` at 0c97d44, H is this repo at eb2fbc53 (before the fix).
+O is `Synapse_Overlay` at 0c97d44, H is this repo at eb2fbc53 (before the fix).
 
 | # | What | Overlay | HUD before | HUD now |
 |---|---|---|---|---|

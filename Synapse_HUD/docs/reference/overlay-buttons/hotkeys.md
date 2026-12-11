@@ -1,6 +1,6 @@
 # Hotkeys (Settings, Hotkeys group, and the keys themselves)
 
-Read from `D:\Projects\Synapse_Overlay` at master `885a329` (2026-11-17). Its `synapse_overlay/` and `schemas/` are the
+Read from `Synapse_Overlay` at master `885a329` (2026-11-17). Its `synapse_overlay/` and `schemas/` are the
 same as at `eccb6d3`, the commit the other files here were read at (`git diff --stat eccb6d3 885a329 --
 synapse_overlay schemas` is empty). Paths are relative to that repo.
 

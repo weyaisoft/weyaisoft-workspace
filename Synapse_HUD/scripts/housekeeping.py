@@ -391,7 +391,7 @@ def list_processes():
 
 
 def owner_of(command_line):
-    """The project folder a command line names (D:/Projects/X or E:/Projects/X), if any."""
+    """The project folder a command line names (X or E:/Projects/X), if any."""
     m = re.search(r"[A-Za-z]:[\\/]+Projects[\\/]+([^\\/\s\"']+)", command_line or "")
     return m.group(1) if m else None
 
@@ -419,7 +419,7 @@ def windows_forms(path):
 
 
 def path_pattern(forms):
-    """Matches any of the path forms as a whole path, so D:/Projects/Example-Other doesn't count as ours."""
+    """Matches any of the path forms as a whole path, so Example-Other doesn't count as ours."""
     alternatives = "|".join(re.escape(form) for form in sorted(forms, key=len, reverse=True))
     return re.compile(rf"(?<![\w.-])(?:{alternatives})(?=$|[\\/\"'\s])", re.I)
 
