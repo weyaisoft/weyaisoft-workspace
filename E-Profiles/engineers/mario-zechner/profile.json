@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "engineer_id": "mario-zechner",
+  "name": "Mario Zechner",
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (29 evidence records, 2025-08 to 2026-09): seven posts on his own site plus his issues, comments and commits in pi-mono (now earendil-works/pi) and his pi-subagent repo. He built the pi coding agent as a deliberately minimal harness: a system prompt and four tools under 1000 tokens, no MCP, plan mode, to-dos, background bash or sub-agent tool, and no permission checks (he calls them security theatre). Working state goes in files and tmux; capabilities come as CLI tools with READMEs read on demand. He built his own LLM API and TUI rather than adopt the Vercel AI SDK or existing TUI libraries, and argues canonical LLM session state belongs on the client. Later he accepted MCP and sub-agents as extensions outside the core. He tests claims with repeated-run evaluations he describes as unscientific. On contributions he moved from a PR approval gate (2026-01) to auto-closing all new contributors' issues and PRs (2026-04), citing AI-generated low-quality submissions. In 2026-03 he argued for human-paced agent use with architecture written by hand. In 2026-04 pi moved to Earendil with an MIT core; Fair Source and proprietary tiers were then only planned.",
+  "principles": [
+    {
+      "statement": "Keep the harness core minimal; put plans, to-dos and context in files and the shell, and everything else in extensions",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-dec-0001",
+        "mario-zechner-meth-0002"
+      ]
+    },
+    {
+      "statement": "Expose capabilities as CLI tools with on-demand READMEs rather than always-loaded MCP tools; the protocol matters less than tool design",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-dec-0002",
+        "mario-zechner-meth-0001"
+      ]
+    },
+    {
+      "statement": "Observability of agent work: avoid black-box sub-agents; when delegating, make children inspectable and steerable",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-dec-0001",
+        "mario-zechner-dec-0008"
+      ]
+    },
+    {
+      "statement": "Harness permission rails are security theatre; isolate with containers (for 'mom' he proposed keeping credentials outside the container)",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-dec-0003"
+      ]
+    },
+    {
+      "statement": "Canonical LLM session state lives on the client; provider state is cache",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-dec-0005"
+      ]
+    },
+    {
+      "statement": "Human-paced agent use: review capacity caps generated code; architecture and APIs by hand",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-dec-0009",
+        "mario-zechner-meth-0004"
+      ]
+    },
+    {
+      "statement": "Gate outside contributions by default against AI-generated low-quality submissions",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-dec-0006",
+        "mario-zechner-dec-0007"
+      ]
+    },
+    {
+      "statement": "Test contrarian claims with repeated runs, but label the evidence's limits (synthesis of two evaluations)",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "mario-zechner-meth-0003"
+      ]
+    }
+  ],
+  "research_gaps": [
+    "X posts not collected (no anonymous access; paid API).",
+    "Only 5 badlogic comments/issues in pi-mono collected out of many (a GitHub search on 2026-11-21 matched 195 threads he commented on for 'plan mode', subagent, sub-agent or todo alone); PR review discussions not yet collected.",
+    "Why he opened the MCP extension example (#563) and what #106 'htool' implemented for 'mom' are not in collected sources.",
+    "pi-subagent's motivation is not stated in its commits or README; the link to his 2025 observability objection is inferred.",
+    "No evidence before 2025 collected: libGDX, RoboVM and Spine history appears only in his own 2026 retrospective.",
+    "Terminal-Bench results are images in the post and were not machine-read; no independent replication of his MCP-vs-CLI or benchmark runs.",
+    "Earendil-era authorship: some pi commits come from 'pidalf' and 'robopipi[bot]'; whether these act for Mario is not established.",
+    "Not collected: pi-skills, agent-tools, and 2024-2025 posts such as 'Prompts are code' (collected but not extracted).",
+    "Inferred, not yet tested: Mario's CLI-plus-README approach (mario-zechner-dec-0002) and Theo's single MCP server for many harnesses (theo-dec-0001) both answer q-capability-distribution differently. A comparison candidate, not a finding."
+  ],
+  "evidence_ids": [
+    "mario-zechner-ev-0001",
+    "mario-zechner-ev-0002",
+    "mario-zechner-ev-0003",
+    "mario-zechner-ev-0004",
+    "mario-zechner-ev-0005",
+    "mario-zechner-ev-0006",
+    "mario-zechner-ev-0007",
+    "mario-zechner-ev-0008",
+    "mario-zechner-ev-0009",
+    "mario-zechner-ev-0010",
+    "mario-zechner-ev-0011",
+    "mario-zechner-ev-0012",
+    "mario-zechner-ev-0013",
+    "mario-zechner-ev-0014",
+    "mario-zechner-ev-0015",
+    "mario-zechner-ev-0016",
+    "mario-zechner-ev-0017",
+    "mario-zechner-ev-0018",
+    "mario-zechner-ev-0019",
+    "mario-zechner-ev-0020",
+    "mario-zechner-ev-0021",
+    "mario-zechner-ev-0022",
+    "mario-zechner-ev-0023",
+    "mario-zechner-ev-0024",
+    "mario-zechner-ev-0025",
+    "mario-zechner-ev-0026",
+    "mario-zechner-ev-0027",
+    "mario-zechner-ev-0028",
+    "mario-zechner-ev-0029"
+  ]
+}

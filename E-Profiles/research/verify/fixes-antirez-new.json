@@ -1,0 +1,18 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Fixes after results-antirez-new.json (separate verifier agent).",
+ "results": [
+  {
+   "record_id": "antirez-dec-0009",
+   "action": "fixed",
+   "change": "event_at -> 2025-01-27 (first hnsw.c commit, date unknown noted); 'or Redis needs it' removed; deletion/RDB stated as header design goals",
+   "added_evidence": []
+  },
+  {
+   "record_id": "antirez-meth-0005",
+   "action": "fixed",
+   "change": "'rather than trusted from defaults' removed; condition reworded to the source; limitation on 100.46% max recall added",
+   "added_evidence": []
+  }
+ ]
+}

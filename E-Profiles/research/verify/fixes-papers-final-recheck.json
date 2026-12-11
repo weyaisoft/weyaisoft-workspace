@@ -1,0 +1,36 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Fixes after results-papers-final-recheck.json (separate verifier agent).",
+ "results": [
+  {
+   "record_id": "link-d75ee753d9",
+   "action": "fixed",
+   "change": "added ev-0015/ev-0016 (authors' causal hedge)",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-9ad9f6835a",
+   "action": "fixed",
+   "change": "source moved to claim-0002 (the experiment); swap-and-tie comparison marked as E-Profiles' reading",
+   "added_evidence": [],
+   "new_ids": [
+    "link-0f03a650ca"
+   ]
+  },
+  {
+   "record_id": "link-8ecf7a48e4",
+   "action": "fixed",
+   "change": "refines -> informs (different quantity: dimension vs N-scaling)",
+   "added_evidence": [],
+   "new_ids": [
+    "link-3a88328ee8"
+   ]
+  },
+  {
+   "record_id": "link-711e2243a9",
+   "action": "fixed",
+   "change": "equivalence marked as E-Profiles' reading; 'by design' attached to zero signed preference",
+   "added_evidence": []
+  }
+ ]
+}

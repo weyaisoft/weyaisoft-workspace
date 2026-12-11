@@ -1,0 +1,2154 @@
+{
+  "engineer_id": "theo",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "theo-ev-0001",
+      "url": "https://t3.gg/blog/post/what-is-a-harness",
+      "basis": "explicit",
+      "attribution": "Theo Browne, first-party site t3.gg (linked from GitHub account t3dotgg)",
+      "locator": "section on why T3 Code is exposed as an MCP server",
+      "event_at": null,
+      "published_at": "2026-10-22",
+      "summary": "States that T3 Code keeps its cross-harness features (e.g. multi-harness subagents) in T3 Code and exposes them to agents through an MCP server, instead of rebuilding them as plugins for each harness (Claude Code, Codex, Antigravity, Pi, Cursor...). Frames tools as local code and MCP as code that lives elsewhere.",
+      "quote": "Or we could keep all the code in T3 Code itself, and expose a simple MCP server for the LLMs to use instead",
+      "limitations": [
+        "Page has no machine-readable byline; attribution rests on the first-party domain.",
+        "Publication date read from page text, not metadata.",
+        "When the MCP choice was made in code is not established here."
+      ]
+    },
+    {
+      "id": "theo-ev-0002",
+      "url": "https://github.com/pingdotgg/t3code/pull/5673",
+      "basis": "explicit",
+      "attribution": "PR opened by t3dotgg (pingdotgg/t3code #5673), merged 2026-08-08; body ends 'Made by Claude Opus 5 (1M context) in Claude Code, on T3 Code.'",
+      "locator": "PR body, Problem / Solution / Not in this PR",
+      "summary": "Failed PR-status lookups get per-branch exponential backoff instead of a flat 20s retry; branches with no remote-tracking ref skip the provider call. Rationale: a throttled poll asked 6x faster than a healthy one and 66% of sampled worktrees were never pushed. Batching the sidebar into one gh pr list per repo was deferred because it changes lookup semantics. Unknown cases fail open: 'hiding a PR badge is worse than spending the lookup'.",
+      "quote": "Failed lookups now back off per branch (20s, 40s, 80s, ... capped at 15 min)",
+      "limitations": [
+        "66% figure is a single-machine sample stated in the PR; no post-merge measurement in this source.",
+        "Agent-credited PR text ('Made by Claude Opus 5 (1M context) in Claude Code'); the account holder's attributable act is opening the PR, which was merged 2026-08-08 (merger not in the collected payload)."
+      ]
+    },
+    {
+      "id": "theo-ev-0003",
+      "url": "https://github.com/pingdotgg/t3code/pull/3825",
+      "basis": "explicit",
+      "attribution": "PR opened by t3dotgg 2026-07-09; closed without merge 2026-07-15",
+      "locator": "PR body, opening paragraphs",
+      "event_at": "2026-07-09T11:09:47Z",
+      "summary": "Proposed broad CPU fixes from a web performance audit: reconnect replay limited to one thread's events, shell reconnects capped at 500 events with snapshot fallback, incremental sidebar summaries, 10 prewarm streams to 1. Explicitly out of scope: bundle size ('desktop-first, big upfront payloads are fine') and streaming-path work. Closed unmerged; reason not stated in the body.",
+      "quote": "These fixes make that work proportional to what actually changed.",
+      "limitations": [
+        "Closed without merge; why it was closed is not in the collected payload (comments not yet collected)."
+      ]
+    },
+    {
+      "id": "theo-ev-0004",
+      "url": "https://github.com/pingdotgg/t3code/pull/5147",
+      "basis": "explicit",
+      "attribution": "PR opened by t3dotgg, merged 2026-07-31; body says 'Built by Claude Fable 5 in Claude Code'; reuses a gap cap introduced by RusiruSadathana in #4177; field traces in #996 reported by other users",
+      "locator": "PR body",
+      "summary": "Bounds thread catch-up replay with the existing 1000-event gap cap and falls back to a fresh snapshot; the snapshot HTTP route stops hydrating every payload. Cites field traces of cursors 271k-591k events behind causing OOM crash loops. Framed as short-term containment on the current orchestration layer, not a redesign.",
+      "quote": "This is the short-term containment for the OOM class in #996 / #1686 / #4597 / #2761 on the current orchestration layer",
+      "limitations": [
+        "Measurements are other users' field reports, not a controlled before/after.",
+        "Agent-credited PR text ('Built by Claude Fable 5 in Claude Code'); the account holder's attributable act is opening the PR, which was merged 2026-07-31 (merger not in the collected payload)."
+      ]
+    },
+    {
+      "id": "theo-ev-0005",
+      "url": "https://github.com/pingdotgg/t3code/pull/4240",
+      "basis": "explicit",
+      "attribution": "PR opened by t3dotgg, merged 2026-07-22; agent-drafted body ('Generated with Claude Code'); folds in #3950 and #3958 by other contributors",
+      "locator": "PR body sections 1-3",
+      "summary": "Defaults: Claude Opus/Fable default to 1M context while Sonnet stays at 200k, matching Claude Code's own defaults; the Codex default model follows the live model catalog with a preference order and otherwise inherits Codex's flagged default; new worktrees start from origin's default branch. The 200k default is described as a leftover guard that outlived its rationale.",
+      "quote": "the 200k default was a leftover guard from the subscription-gated 1M era (#1556) that outlived its rationale when subscription detection was removed (#1899).",
+      "limitations": [
+        "Sections 1 and 3 come from other contributors' PRs (#3950, #3958); Theo's role is integrating and adjusting them. #1556 and #1899 were authored by juliusmarminge."
+      ]
+    },
+    {
+      "id": "theo-ev-0006",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/25#issuecomment-1162854273",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg on an issue he opened (create-t3-app #25)",
+      "locator": "issue comment",
+      "summary": "Declines adding Prettier to create-t3-app: same stance as declining Jotai/Zustand; users can npm install it.",
+      "quote": "You can just NPM install if you want prettier. No need for us to include.",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0007",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/99#issuecomment-1173667764",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg replying to a Redux request (create-t3-app #99)",
+      "locator": "issue comment",
+      "summary": "States create-t3-app's scope: integrate T3 Stack packages that have annoying setup (tRPC, Prisma), in reply to a request to add Redux.",
+      "quote": "the idea is, very specifically, to integrate the T3 Stack packages with annoying setup stories (tRPC, Prisma etc)",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0008",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/1061#issuecomment-1376636317",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg (create-t3-app #1061)",
+      "locator": "issue comment",
+      "summary": "Declines SvelteKit support: ct3a is built around Next; suggests forking, noting Nuxt and SolidStart equivalents exist.",
+      "quote": "ct3a is very built into next at the moment.",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0009",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/116#issuecomment-1174802442",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg (create-t3-app #116)",
+      "locator": "issue comment",
+      "summary": "Declines running create-t3-app inside existing projects: near impossible, and would be a different tool.",
+      "quote": "IMO this would be a different tool (and should probably be built by the maintainers of the specific deps)",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0010",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/480#issuecomment-1252749342",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg (create-t3-app #480, opened by gabrielelpidio)",
+      "locator": "issue comment",
+      "summary": "Supports adding prettier-plugin-tailwindcss: necessary for the proper Tailwind experience and worth it for awareness.",
+      "quote": "imo this plugin is necessary for the _proper_ tailwind experience",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0011",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/516",
+      "basis": "explicit",
+      "attribution": "Issue opened by t3dotgg (create-t3-app #516); closed as completed by #517",
+      "locator": "issue body",
+      "summary": "Asks to add Prettier and Tailwind's Prettier plugin to the templates by default and says he will poll his stream chat; follow-up comments post poll screenshots (not machine-read).",
+      "quote": "I'm ready to die on this hill we should add this but I'll poll chat in a second",
+      "limitations": [
+        "Poll result is only in images; not verified."
+      ]
+    },
+    {
+      "id": "theo-ev-0012",
+      "url": "https://github.com/t3-oss/create-t3-app/pull/517",
+      "basis": "observed",
+      "attribution": "PR by gabrielelpidio, merged 2022-09-29; NOT authored by Theo",
+      "locator": "PR body",
+      "summary": "Implements #516: adds prettier and prettier-plugin-tailwindcss to CLI output.",
+      "quote": "Add prettier and prettier-plugin-tailwindcss",
+      "limitations": [
+        "Implementation by another contributor; shows the outcome of Theo's request, not his code."
+      ]
+    },
+    {
+      "id": "theo-ev-0013",
+      "url": "https://github.com/t3-oss/create-t3-app/pull/582",
+      "basis": "explicit",
+      "attribution": "PR by juliusmarminge, merged 2022-10-07; NOT authored by Theo",
+      "locator": "PR body, Changelog",
+      "summary": "Moves Prettier out of the base app into the Tailwind installer, citing the project's 'you can npm install it' principle.",
+      "quote": "No real need to install prettier in the base application - goes against the `you can npm install it` so moved it to the tailwind installer",
+      "limitations": [
+        "Theo's involvement in this PR is unknown (reviews not collected)."
+      ]
+    },
+    {
+      "id": "theo-ev-0014",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/README.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "README",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "Publishes the agent skills he uses daily for Claude Code and Codex. Some use T3 Code features when available and fall back to native tools. Personal settings such as council members belong in CLAUDE.md/AGENTS.md so the skills can be updated without losing them.",
+      "quote": "The agent skills I use every day, cleaned up so anyone can use them.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0015",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/council/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/council/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "council: three delegates, one strong model from each of three providers at high effort; names models by family ('latest flagship'), not pinned IDs; report rather than substitute an unavailable member; read-only review; score out of 10 per round, recorded in the PR description; loop until all are satisfied; fight scope creep.",
+      "quote": "If you cannot reach three providers, or a named member is unavailable, report it instead of substituting.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0016",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/sol-loop/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/sol-loop/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "sol-loop: one GPT Sol reviewer in a loop; default budget 3 rounds, 5 only for security/permissions/auth/data loss/concurrency; stop on nits only; blocker/should/nit severity; agree with the smallest fix, preferring delete or narrow; 'Budget end is not approval'; do not hardcode the model ID.",
+      "quote": "Make the most minimal possible changes to appease the Sol reviewers.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0017",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/full-send/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/full-send/SKILL.md, Proof and Merge gate",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "full-send: autonomous path to a merged PR only on an explicit request. Proof must be self-observed in the session (reproduce, fix, re-run; CI checks; one failing-first test). Merge gate: proof covers the diff, green checks, bot findings fixed or dismissed with reasons, branch up to date. Never --admin. Questions go through the harness question tool.",
+      "quote": "Green mocked tests do not prove that the user experience works.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0018",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/babysit-pr/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/babysit-pr/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "babysit-pr: one watcher per PR (T3 Code watch_pull_request or the bundled pr-wait script), never a hand-written polling loop, because all watchers on an account share one GitHub rate limit; fall back to REST when GraphQL is exhausted; verify bot findings; keep PR size to the goal and decline cheap-looking extras as follow-ups.",
+      "quote": "Prefer the fix that deletes or narrows code.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0019",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/file-pr/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/file-pr/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "file-pr: titles say why the change matters; descriptions lead with the problem from the user's prompt, not an implementation inventory; end every description with the public model name and harness that made the change; open real (non-draft) PRs so review bots run.",
+      "quote": "End the description with the public model name and harness that made the changes",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it.",
+        "Relevant to E-Profiles attribution: PRs filed with this skill declare the model and harness that wrote them."
+      ]
+    },
+    {
+      "id": "theo-ev-0020",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/modernize/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/modernize/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "modernize: judge whether an old PR still belongs before rebasing; dispositions MODERNIZE / REWORK / CLOSE; no conflicts is not proof of currency; force-with-lease only; separate observed facts from judgment.",
+      "quote": "Be willing to recommend `CLOSE`.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0021",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/takeover/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/takeover/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "takeover: finish someone else's PR or agent thread, importing their commits and preserving human authorship and co-author credit; treat the handoff as context, not proof; re-verify independently.",
+      "quote": "Model attribution is not a substitute for contributor credit.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0022",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/leaving-pr-comments/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/leaving-pr-comments/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "Every agent-authored GitHub comment posted on the user's behalf starts with a note callout naming the model and the user; lead with the conclusion; distinguish verified facts from judgment.",
+      "quote": "Prefix every agent-authored comment left on the user's behalf with this GitHub",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0023",
+      "url": "https://github.com/t3dotgg/tstack/commit/30c48051900a474c6e7b0d0324adcf1750573d83",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 30c4805",
+      "event_at": "2026-10-24T23:34:05Z",
+      "published_at": "2026-10-24T23:34:05Z",
+      "summary": "Same day as publishing: full-send and full-stop gain a testing permission that overrides project ask-first rules (computer use, browser, devices, dev servers) for tests the proof needs, but not production, data deletion or harness approval prompts.",
+      "quote": "A \"full send\" request is the permission.",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0024",
+      "url": "https://github.com/t3dotgg/tstack/commit/7de017b3fc9d50c03cf3ecb98fb71e0ca65a78bd",
+      "basis": "observed",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 7de017b",
+      "event_at": "2026-10-25T02:25:50Z",
+      "published_at": "2026-10-25T02:25:50Z",
+      "summary": "council starts asking each delegate for a score out of 10 per round and writing a scores table into the PR description.",
+      "quote": "For a code review, ask each delegate for a score out of 10.",
+      "limitations": [
+        "Commit states what, not why."
+      ]
+    },
+    {
+      "id": "theo-ev-0025",
+      "url": "https://github.com/t3dotgg/tstack/commit/1085050f3baed1ac724caa4a8166145fb2ac88af",
+      "basis": "observed",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 1085050",
+      "event_at": "2026-10-28T02:38:02Z",
+      "published_at": "2026-10-28T02:38:02Z",
+      "summary": "council: fix outstanding PR comments and known issues and run checks before calling the council, instead of deferring known fixes to the review.",
+      "quote": "Before an audit, address outstanding PR comments, fix known issues, and run",
+      "limitations": [
+        "Commit states what, not why."
+      ]
+    },
+    {
+      "id": "theo-ev-0026",
+      "url": "https://github.com/t3dotgg/tstack/commit/11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 11e37a7",
+      "event_at": "2026-11-11T11:33:02Z",
+      "published_at": "2026-11-11T11:33:02Z",
+      "summary": "council: act on each delegate's result as it arrives instead of waiting idle; do not edit files a delegate is still reviewing; a user-marked non-blocking delegate is not waited for and its late score is not recorded.",
+      "quote": "Check findings when each result comes in.",
+      "limitations": [
+        "Commit carries a 'Co-Authored-By: Claude Fable 5.2' trailer: wording partly agent-written."
+      ]
+    },
+    {
+      "id": "theo-ev-0027",
+      "url": "https://www.youtube.com/watch?v=c4DFgvUE1zM",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1773s (video 'Why I Gave Up On Linux')",
+      "event_at": null,
+      "published_at": "2024-08-27",
+      "summary": "Retrospective account of moving off Linux: Linux main in high school and a heavily customised setup during a 2015 internship, but he arrived at his first job (Twitch) a Mac user 'who prefers Linux' because one machine with Unix dev tools, Photoshop and long battery life did not exist elsewhere.",
+      "quote": "I wanted Photoshop and I wanted code and I wanted a battery and that combination did not really exist anywhere else",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Recounted years later; dates approximate."
+      ]
+    },
+    {
+      "id": "theo-ev-0028",
+      "url": "https://www.youtube.com/watch?v=c4DFgvUE1zM",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1866s (video 'Why I Gave Up On Linux')",
+      "event_at": null,
+      "published_at": "2024-08-27",
+      "summary": "Says watching his Twitch manager work productively on a stock Mac (full-screen apps, command-tab, no customisation) taught him that defaults free you to focus on delivering; applies this to stacks (T3 stack, Laravel) and to not using a Prettier config so no time goes into formatting disputes.",
+      "quote": "defaults are powerful the biggest power that comes from defaults is that you stop thinking about the details",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0029",
+      "url": "https://www.youtube.com/watch?v=c4DFgvUE1zM",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2093s (video 'Why I Gave Up On Linux')",
+      "event_at": null,
+      "published_at": "2024-08-27",
+      "summary": "Names customisation cost as the main reason he backed off Linux: a summer spent customising everything was fun but not productive. Says 'not making a decision is more powerful than making a decision a lot of the time'; now changes one tool at a time and uses macOS mostly stock (a window-snapping tool, Karabiner key bindings). Still uses Windows for OBS stream capture, TV and gaming.",
+      "quote": "it's the main reason I've like backed off because I don't want to do what I did during this internship again",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0030",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=146s (video 'Why I’m moving to Linux (for real)')",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Biggest stated reason for moving work to Linux: the Codex app on macOS drives CPU very high (demoed live on an M5 Max), worsened by macOS syspolicyd tracking the many processes Codex sub-agents and their MCP servers spawn. It made him hesitant to use Codex and sub-agents.",
+      "quote": "When I use codex on my Macs, even on my remote Mac Mini, it just kind of hammers my machine.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Live demo, not a controlled measurement; he says the Codex team is improving it."
+      ]
+    },
+    {
+      "id": "theo-ev-0031",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1003s (video 'Why I’m moving to Linux (for real)')",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Second reason: small-file I/O. Running a public benchmark (git clean, pnpm installs across many packages) on stream, a Framework desktop on Linux took about 2.5s and 7.3s against about 35s each on an M5 Max MacBook Pro. Worktrees for sub-agents make this a many-times-a-day cost; he calls worktrees 'basically free on Linux'.",
+      "quote": "APFS is rough for the types of work that we do.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Numbers read from screen via captions; benchmark authored by someone else; not replicated here."
+      ]
+    },
+    {
+      "id": "theo-ev-0032",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1820s (video 'Why I’m moving to Linux (for real)')",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Third reason: long end-to-end agent jobs (change, PR, wait for bot reviews, address feedback) tied up his MacBook when he had to leave or was on poor mobile internet; on self-hosted boxes he runs longer jobs with the laptop closed and says he now nears usage limits on both subscriptions.",
+      "quote": "Now I can run these jobs for so much longer and not worry about having to like close my laptop or melting the CPU and memory on it.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Self-reported; no independent measurement in this source."
+      ]
+    },
+    {
+      "id": "theo-ev-0033",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=296s (video 'Why I’m moving to Linux (for real)')",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Rejects hosted cloud agents for personal work: Devin's and Cursor's cloud agents are usable but cannot use the heavily subsidised Claude/Codex subscriptions (citing a SemiAnalysis estimate); Codex Cloud and Claude Code cloud give less control, lock you in and make environment setup hard. Enterprises that cannot use subscription plans should use the hosted options.",
+      "quote": "if you're able to use these subs, those don't feel like good deals anymore",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Subsidy figures are a third-party estimate he relays, not verified here."
+      ]
+    },
+    {
+      "id": "theo-ev-0034",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2038s (video 'Why I’m moving to Linux (for real)')",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Stopped using cloud boxes: an old laptop or desktop or a small NUC on the home network gives better utilisation, performance and control. Warns that Anthropic does not want personal Claude Code subscriptions run anywhere but personal hardware, so a home network is less likely to cause a ban.",
+      "quote": "it isn't actually that hard to roll your own cloud",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0035",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2131s (video 'Why I’m moving to Linux (for real)')",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Addresses people who found Linux setup not worth the effort: configuring Linux is much less effort when an agent (Codex or Claude Code) configures the machine; new machines are set up by telling his agent. Also says he no longer cares about Apple's shared memory for local models because he uses cloud models.",
+      "quote": "it's not that much effort when you tell Codex to do it",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0036",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=511s (video 'Why I’m moving to Linux (for real)')",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Setup: machines on Tailscale; SSH opens tmux automatically; a MacBook is the 'brains' with SSH keys to every box plus a fleet skill and a computers file so its agent can fix the other machines; Mac minis kept for computer-use tasks; network KVMs let agents control whole machines including boot; daily work through T3 Code served from the Linux boxes.",
+      "quote": "pick the machine that is the brains of the operation",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Parts promote his own product (T3 Code); he praises GL.iNet hardware and states no affiliation. Opening Railway sponsor segment not used."
+      ]
+    },
+    {
+      "id": "theo-ev-0037",
+      "url": "https://www.youtube.com/watch?v=BVtdEWRTnxY",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=606s (video 'Why I won't build a framework')",
+      "event_at": null,
+      "published_at": "2025-03-25",
+      "summary": "Decides not to build his own minimal server-component framework: he would mostly rebuild Next.js (config routing, no magic exports), and fast upstream changes such as dynamic IO replacing compiler hacks would have forced him to throw away half the work, 'wrapping tech debt with tech debt'.",
+      "quote": "what it would look like is just minimal nextjs that's always 6 months behind on features and I don't want to build that",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Video carries a Convex sponsor segment (not used)."
+      ]
+    },
+    {
+      "id": "theo-ev-0038",
+      "url": "https://www.youtube.com/watch?v=BVtdEWRTnxY",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=557s (video 'Why I won't build a framework')",
+      "event_at": null,
+      "published_at": "2025-03-25",
+      "summary": "Second reason: building around React/Next.js would make each release more work and stress, as he sees with framework and library authors. He prefers to use 'the best things', which he says is Next.js for now.",
+      "quote": "it would take away my excitement for the new things and that's what I'm most scared of",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0039",
+      "url": "https://www.youtube.com/watch?v=BVtdEWRTnxY",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=788s (video 'Why I won't build a framework')",
+      "event_at": null,
+      "published_at": "2025-03-25",
+      "summary": "Wants code that does not look framework-specific and describes exactly what happens; cites a cookie-based Next.js optimisation that needed no workarounds against an Elixir version that needed more complexity.",
+      "quote": "the less you have to learn the framework and the more you just have to know JavaScript the better",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0040",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=55s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "After first seeing Convex around 2021 he concluded it was for toy apps and beginners; described to him as inspired by tRPC, it sounded like 'what if Blitz was a closed source startup' to someone who hated lock-in and monolithic designs. He says he regrets holding that view for almost four years.",
+      "quote": "holding on to that take for as long as I did is something that I legitimately regret",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Retrospective.",
+        "Convex sponsors his channel; he states this video is not sponsored by Convex."
+      ]
+    },
+    {
+      "id": "theo-ev-0041",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=999s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "States the commitments behind the T3 stack (2021): modular swappable tools, full-stack type safety, and a single source of truth (types defined once and derived; copying a function instead of adding a condition is fine, 'This isn't dry').",
+      "quote": "I wouldn't accept anything that made me compromise on the modularity.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0042",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1711s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "Reasons for reconsidering (2024): Tanner Linsley praising Convex after a visit, other developers he trusted using it, then Convex becoming a channel sponsor, which made him look closely; and learning Convex was fully open source and self-hostable.",
+      "quote": "If Convex had hit me up before my chat with Tanner, I'll be honest, probably would have ignored it.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Sponsor relationship is a disclosed conflict of interest."
+      ]
+    },
+    {
+      "id": "theo-ev-0043",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1972s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "The turning point: schema, auth, file storage and queries are TypeScript in one convex folder, which he calls infrastructure as code with no dashboard; argues this is why LLMs and AI app builders do well with it, unlike dashboards and IAM roles.",
+      "quote": "When I realized that the entirety of how my infrastructure worked was this folder",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0044",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=3423s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "T3 Chat first ran on his own local-first sync engine (Dexie/IndexedDB) after trying Zero, TinyBase, Legend State and others; he concluded local-first means different things per product so no one-size solution works. Because only he understood the DIY engine, he rewrote T3 Chat around Convex. Reports about 98% of queries hitting Convex's cache and Convex costing about $600/month while cutting about $800/month each from Vercel and PlanetScale bills.",
+      "quote": "I realize that I'm holding back my whole team because I'm the only one at the company that actually understands our DIY sync engine.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Self-reported; no independent measurement in this source."
+      ]
+    },
+    {
+      "id": "theo-ev-0045",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=3169s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "Sync engines resend the whole row on every update, so streaming LLM tokens through the database is wasteful at T3 Chat's volume. He keeps completed messages in Convex and streams partial tokens to the client as an optimistic update over server-sent events, with Redis pub/sub making streams resumable.",
+      "quote": "Sync engines don't work for this problem unless you store each token individually.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0046",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=3761s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "Limits: if the database is shared with other backends, non-TypeScript code or a data team, Convex stops making sense; analytics should get a separate store fed by a firehose (ClickHouse, Axiom, PostHog). Convex fits when app and backend are both TypeScript.",
+      "quote": "Your application database is for your application.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0047",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=3799s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "After moving to Convex he says he had been shoehorning SQL into apps; application data access should be TypeScript. Scoped by him to TypeScript developers.",
+      "quote": "SQL has no place in our application code. SQL is a data language.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0048",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=5490s (video 'Why I moved away from SQL')",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "Lock-in test: separates provider-specific code (e.g. a proprietary query language) from platforms that provide code you would otherwise write (Vercel); asks whether you can self-host, can stop paying, how much work is thrown away and how much must be written to leave. Convex is partly both: the convex folder must be rewritten to leave the platform, not to self-host it.",
+      "quote": "can I self-host? Can I ever stop paying this company? And how much work do I have to throw away to move off",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0049",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=543s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "Rewrote his roughly two-year-old global AGENTS.md/CLAUDE.md rule list as a first-person introduction plus preferences (keep things simple, focused tests not smoke-test slop, comments above functions, questions are read-only, TypeScript style), partly because models tone-match. Declines to publish it: the value is the reasoning and path, and everyone should write and adjust their own.",
+      "quote": "I very intentionally not publish this file.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0050",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=3030s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "Does not tell viewers to copy or install his skills (he describes a 'fleet' repo synced to his machines); compares it to installing every JavaScript package someone else uses; skills should be built from your own needs and agents' failures.",
+      "quote": "you shouldn't just go install all of the skills someone uses",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0051",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1397s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "Had several models audit his Claude Code and Codex history for failure modes per model (e.g. one model killing the wrong process, one filing draft PRs about 40% of the time, corrections per 100 user messages) and used the results to rewrite instructions. Advises asking the agent why it decided something or took longer, and categorising its tool calls.",
+      "quote": "getting stats on what the failure cases are and getting your agents to give you the feedback on what happened is super helpful",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Audit outputs themselves not collected; figures as read out on video."
+      ]
+    },
+    {
+      "id": "theo-ev-0052",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=937s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "When an agent repeatedly does something he dislikes, he puts one or two concrete bad and good examples (PR titles; descriptions that open with the problem, not an implementation inventory) into a skill or global file.",
+      "quote": "Agents are really good at bad and good examples.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0053",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=805s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "A skill's description is always in context, so it should carry trigger keywords rather than explain the skill; once triggers worked he split file-PR and babysit-PR into separate skills.",
+      "quote": "you really should think of the description of a skill as the trigger keywords rather than as an actual description",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0054",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=505s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "Global instruction to match ceremony to the task: no sub-agents or multi-agent panels for work a single agent finishes in one pass; delegation is for breadth or adversarial review; parallel agents get file ownership stated up front, added after sub-agents kept editing the same files.",
+      "quote": "State file ownership up front so they don't collide.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Captions garble parts of this passage ('breath' for breadth); the paraphrase relies on context."
+      ]
+    },
+    {
+      "id": "theo-ev-0055",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1768s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "T3 Code AGENTS.md 'note from Theo': ambitious ideas, simple systems, fight for the smallest model that makes correct behaviour unsurprising, measure twice cut once and YAGNI, fight scope creep. The instructions are framed as good defaults that a developer's preferences can override.",
+      "quote": "Do not preserve complexity just because it already exists.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0056",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1460s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "AGENTS.md tells agents how to change the code base, unlike a README. His includes a glossary (mainly so the agent describes things in his terms), what the project never compromises on (open core, performance, remote-ready, every surface), and a 'hit every surface' checklist built from the repo's most common defect.",
+      "quote": "your agent MD should be incredibly different from your read me MD",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0057",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1836s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "The instruction rewrite was triggered by a model repeatedly killing running jobs and dev servers; the T3 Code AGENTS.md now warns that contributions often run inside T3 Code itself, and asks agents to save the PID of dev servers they start and use separate home directories.",
+      "quote": "I got really annoyed at Opus killing my running jobs.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0058",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2662s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "States the aim of the instruction work is communication (readable PRs, HTML write-ups, uploaded screenshots and videos), not making the model technically better at code.",
+      "quote": "the main reason I put all this time in is to make the model better at communicating with me",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0059",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2495s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "By August 2026 a 32-thread Framework Desktop runs the T3 Code process through which he does his dev work; new Linux boxes are provisioned over SSH by an agent skill written from his own configuration and bash history.",
+      "quote": "it is where I do all my dev work now",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0060",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=34s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "sol-loop, full-send and full-stop came from repeated behaviour, in a chain: modernize, takeover, sol-loop, full-send, full-stop, each from a flow he kept typing. When a model misbehaves he asks it why and edits the skill; skills partly edited by agents became bloated, so he rewrites them by hand.",
+      "quote": "It's behaviors I found myself doing again and again that I turned into skills.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0061",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=650s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "Reviews with other providers' models because different training finds different issues, like different people reviewing a PR: OpenAI models most thorough, Claude finds odd dangerous issues, Gemini 'hallucinates more than actually finds'. Does day-to-day work in Opus and reviews with OpenAI's Sol (captions render it 'Soul').",
+      "quote": "the different models have different training. They act differently.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0062",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=456s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "Added a PR footer stating rounds, reviewer model and the reviewer's verdict because Opus sometimes seemed to hide that the reviewer was not satisfied.",
+      "quote": "Opus almost wants to hide the fact that",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0063",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1157s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "Outcome from querying his own request logs: 27 of 32 full-send uses merged without him looking again, and by his account none caused problems.",
+      "quote": "I had 32 times where I said full send, and of those, 27 merged without me having to look at them again.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Self-reported; no independent measurement in this source.",
+        "Window is 'the last couple of days'; no published data."
+      ]
+    },
+    {
+      "id": "theo-ev-0064",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1174s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "Pairs verification with safety nets: T3 Code ships a nightly every 6 hours, so breakage is reported and fixed before the next stable; mistakes will happen, so they must be undoable with little damage. He judges per change whether it can merge itself (full-send) or needs his look (full-stop).",
+      "quote": "you should also build good safety nets",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0065",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1592s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "Keeps model invocation enabled instead of disable-model-invocation: descriptions name trigger phrases so he can combine several by voice ('full stop takeover sol loop'); Claude Code cannot manually invoke several skills at once. The point that manual invocation duplicates the prompt in context came from a viewer (Alex), which he repeats.",
+      "quote": "I don't manually trigger my skills.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0066",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1424s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "takeover skill: when a contributor's PR fixes something real but is not mergeable, an agent reviews it, continues or rewrites it in a new PR and credits the original authors.",
+      "quote": "I want the people who make those original PRs to get credit.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0067",
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1706s (video 'These 3 skills changed my life')",
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "summary": "Says he is leaning towards publishing his skills in a new repo, T-Stack, prompted by viewer requests; still closes by saying the lesson is not to copy his files but to analyse your own flow.",
+      "quote": "I already know how many of y'all want me to include all of this in some repo somewhere.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Published 2026-10-26, two days after tstack's first commit (theo-ev-0014): the recording predates publication."
+      ]
+    },
+    {
+      "id": "theo-ev-0068",
+      "url": "https://www.youtube.com/watch?v=ebILGCoN4UU",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2877s (video 'My last video about ai harnesses')",
+      "event_at": null,
+      "published_at": "2026-10-30",
+      "summary": "States T3 Code is not a harness but an interface to both human and harness (an 'agentic development environment'); he built it because he wanted an open, customisable tool controlling his AI work.",
+      "quote": "I never wanted to make a harness.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "His own product; opening Vercel sponsor segment not used."
+      ]
+    },
+    {
+      "id": "theo-ev-0069",
+      "url": "https://www.youtube.com/watch?v=ebILGCoN4UU",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=1401s (video 'My last video about ai harnesses')",
+      "event_at": null,
+      "published_at": "2026-10-30",
+      "summary": "Explains why T3 Code's features are an MCP layer above harnesses, not tools inside each: tools are harness-specific code, while the MCP lets T3 Code broker messages so one harness can spawn and talk to another; users' own harness setup (skills, plugins, subscription) keeps working unchanged.",
+      "quote": "we're able to let one harness control another harness",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0070",
+      "url": "https://www.youtube.com/watch?v=ebILGCoN4UU",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2685s (video 'My last video about ai harnesses')",
+      "event_at": null,
+      "published_at": "2026-10-30",
+      "summary": "Says harnesses barely matter now: six months earlier he would have argued harness differences and made a video recommending Claude Code for Codex subscriptions, but the gap washes out; models are increasingly trained on their own harness, and a bigger gap would be a model-layer failure.",
+      "quote": "gap between Claude Code and Codex for using Codex models is like three to five percent maybe",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0071",
+      "url": "https://www.youtube.com/watch?v=ebILGCoN4UU",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2727s (video 'My last video about ai harnesses')",
+      "event_at": null,
+      "published_at": "2026-10-30",
+      "summary": "T3 Code takes the harder path of supporting every harness's sub-agents and quirks so harness choice becomes an implementation detail, like swapping a model string; building a single harness (as OpenCode does) would be easier.",
+      "quote": "the hard path being the one where harnesses don't matter to our users",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0072",
+      "url": "https://www.youtube.com/watch?v=ebILGCoN4UU",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=2313s (video 'My last video about ai harnesses')",
+      "event_at": null,
+      "published_at": "2026-10-30",
+      "summary": "Warns against loyalty to one model family: models change constantly and the leading family can change at any time.",
+      "quote": "if you refuse to use anything but a Codex model or anything but a Claude model, you're going to have a rough time",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0073",
+      "url": "https://www.youtube.com/watch?v=ebILGCoN4UU",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "transcript t=514s (video 'My last video about ai harnesses')",
+      "event_at": null,
+      "published_at": "2026-10-30",
+      "summary": "Describes attention moving up abstraction layers (formatting, functions, algorithms, frameworks, languages, architecture) as tools and models absorb them: 'the models have continued to get better' and 'the frameworks have fallen'; Next.js releases get little attention though his channel was built on defending Next.js; he rewrote TypeScript code in Rust. He welcomes such shifts and avoids attachment to one layer.",
+      "quote": "Languages are an implementation detail.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0074",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "segment on the small-file benchmark",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Prompted by someone else's small-file benchmark post, he runs a git clean test on a project built to replicate the issue: about 2 seconds on a Framework Desktop running Linux versus 35 seconds on his M5 Max MacBook Pro; an install test is also faster on the Linux box.",
+      "quote": "So, we go from 2 seconds on a Framework desktop to 35 seconds on a top-of-the-line maxed-out MacBook Pro.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Self-reported; no independent measurement in this source."
+      ]
+    },
+    {
+      "id": "theo-ev-0075",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "segment on Convex costs and lock-in",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "Reports Convex saving about $800/month on the Vercel bill (with another $500 expected) and about $800/month on the PlanetScale bill, totalling '$1,500 plus', while Convex costs about $600/month.",
+      "quote": "So we're saving $1,500 plus dollars and it costs us 600.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Self-reported; no independent measurement in this source."
+      ]
+    },
+    {
+      "id": "theo-ev-0076",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/516#issuecomment-1261580439",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg on his issue create-t3-app #516",
+      "locator": "issue comment 1261580439",
+      "event_at": "2022-09-28T23:52:19Z",
+      "summary": "Five minutes after opening the issue he posts a screenshot of the poll result and calls it a resounding yes.",
+      "quote": "Looking like a resounding YES",
+      "limitations": [
+        "The poll itself is only an image; its numbers and audience are not in the text."
+      ]
+    },
+    {
+      "id": "theo-ev-0077",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "segment on the T3 Code repository AGENTS.md ('what makes T3 Code special')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "Explains that the T3 Code repository's agent file lists product principles (open at the core, performance without compromise, ...) so the model knows what it should never compromise on; changes that hurt them should not be made.",
+      "quote": "give the model an idea of what it should never compromise on",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
+    },
+    {
+      "id": "theo-ev-0078",
+      "url": "https://x.com/theo/status/1438434802839945220",
+      "basis": "explicit",
+      "attribution": "Theo Browne, own X account @theo",
+      "locator": "X post text",
+      "summary": "2021-09-16: still excited about tRPC; rebuilt the entire Round API using it.",
+      "quote": "Still not over the #tRPC hype. Rebuilt the entire Round API using it.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "What Round is, is not stated in the post."
+      ]
+    },
+    {
+      "id": "theo-ev-0079",
+      "url": "https://x.com/theo/status/1438434802839945220",
+      "basis": "explicit",
+      "attribution": "Theo Browne, own X account @theo",
+      "locator": "X post text",
+      "summary": "Same post: if you build a dynamic app with Next.js you 'should probably' use it (the linked target is unresolved; read as tRPC from the preceding line); 'It feels like @prisma for your APIs.'",
+      "quote": "If you are building a dynamic app with Next.js, you should probably be using https://t.co/rvOMgdxyrq. It feels like @prisma for your APIs.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known.",
+        "That the recommendation is tRPC is read from the #tRPC line, not from the link."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "theo-dec-0001",
+      "problem": "Give agents running in different harnesses (Claude Code, Codex, etc.) access to T3 Code features such as multi-harness subagents.",
+      "constraints": [
+        "T3 Code wraps several third-party harnesses rather than owning one"
+      ],
+      "alternatives": [
+        "Rebuild the features as a plugin for each harness (Claude Code, Codex, Antigravity, Pi, Cursor...)"
+      ],
+      "choice": "Keep the code in T3 Code and expose it to agents through one MCP server.",
+      "rationale": "Keeps all the code in one place instead of one plugin per harness (quoted framing in theo-ev-0001).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0001",
+        "theo-ev-0069"
+      ],
+      "event_at": null,
+      "published_at": "2026-10-22",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-capability-distribution"
+      ]
+    },
+    {
+      "id": "theo-dec-0002",
+      "problem": "PR-status polling amplified GitHub API rate limiting shared with the user's own agents.",
+      "constraints": [
+        "GitHub API quota shared with agents running gh",
+        "Badge must not disappear wrongly"
+      ],
+      "alternatives": [
+        "Flat 20s retry on failure (previous behaviour)",
+        "Detect pushed branches via upstream config (rejected in the PR: git push without -u writes no upstream)",
+        "Batch the sidebar into one gh pr list per repo (deferred to a separate PR)",
+        "Stop worktree dev servers from polling GitHub at all (deferred to a separate PR)"
+      ],
+      "choice": "Opened and saw merged (observed) an agent-credited PR that adds per-branch exponential backoff on failed lookups, skips lookups for branches with no remote-tracking ref and fails open when unsure.",
+      "rationale": "Per the agent-credited PR text: throttled polls ran 6x faster than healthy ones and backoff never engaged; 66% of worktrees in a single-machine sample could never match a PR.",
+      "basis": "observed",
+      "evidence_ids": [
+        "theo-ev-0002"
+      ],
+      "event_at": "2026-08-08",
+      "published_at": "2026-08-08",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2026-08-08 (merger not in payload). No post-merge measurement in collected sources.",
+      "questions": [
+        "q-upstream-failures"
+      ]
+    },
+    {
+      "id": "theo-dec-0003",
+      "problem": "Reconnecting to large T3 Code databases caused OOM crash loops (unbounded global event replay and full snapshot hydration).",
+      "constraints": [
+        "Current orchestration layer stays in place",
+        "No client change"
+      ],
+      "alternatives": [
+        "Unbounded replay (previous behaviour)"
+      ],
+      "choice": "Opened and saw merged (observed) an agent-credited PR ('Built by Claude Fable 5 in Claude Code') that bounds thread catch-up replay with the existing 1000-event gap cap, falls back to a fresh snapshot, and serves the snapshot route from the command read model.",
+      "rationale": "The agent-credited PR text frames it as 'short-term containment' for the OOM class on the current orchestration layer.",
+      "basis": "observed",
+      "evidence_ids": [
+        "theo-ev-0004",
+        "theo-ev-0003"
+      ],
+      "event_at": "2026-07-31",
+      "published_at": "2026-07-31",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2026-07-31 (merger not in payload). Earlier work: his broader CPU/perf PR #3825 (opened 2026-07-09, closed unmerged 2026-07-15, no stated reason). Effect on crash rate not measured in collected sources.",
+      "questions": [
+        "q-unbounded-work"
+      ]
+    },
+    {
+      "id": "theo-dec-0004",
+      "problem": "Stale hard-coded model and context defaults in T3 Code.",
+      "constraints": [
+        "Must track fast-moving upstream model catalogs"
+      ],
+      "alternatives": [
+        "Keep pinned slugs (gpt-5.4) and a blanket 200k context default"
+      ],
+      "choice": "Opened and saw merged (observed) an agent-drafted PR ('Generated with Claude Code') that integrates other contributors' #3950 (Claude context defaults) and #3958 (worktrees from origin's default branch) with adjustments, and makes the Codex default follow the live catalog with a preference order, falling back to Codex's own flagged default when no live preference matches.",
+      "rationale": "Per the PR text: the 200k guard outlived its rationale (explanation credited to #3950); pinning a stale slug kept mobile on gpt-5.4.",
+      "basis": "observed",
+      "evidence_ids": [
+        "theo-ev-0005"
+      ],
+      "event_at": "2026-07-22",
+      "published_at": "2026-07-21",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2026-07-22 (merger not in payload).",
+      "questions": [
+        "q-model-pinning"
+      ]
+    },
+    {
+      "id": "theo-dec-0005",
+      "problem": "Which tools create-t3-app should include by default.",
+      "constraints": [
+        "Next.js-based starter (2022-2023)"
+      ],
+      "alternatives": [
+        "Include popular extras on request: Prettier, Redux, Jotai/Zustand",
+        "Support other frameworks (SvelteKit)",
+        "Add parts to existing projects"
+      ],
+      "choice": "Separate dated replies: declined bundling Prettier ('You can just NPM install', 2022-06-22); answered a Redux request that the idea is to integrate T3 Stack packages with annoying setup stories (2022-07-04); called an in-place 'add missing parts' mode a different tool (2022-07-05); declined SvelteKit because ct3a was 'very built into next at the moment' (2023-01-10).",
+      "rationale": "Inferred common thread: users can install extras themselves and the template's value is wiring the hard parts. The Next.js remark describes the state at that time, not a stated permanent policy.",
+      "basis": "inferred",
+      "evidence_ids": [
+        "theo-ev-0006",
+        "theo-ev-0007",
+        "theo-ev-0008",
+        "theo-ev-0009"
+      ],
+      "event_at": "2022-06-22",
+      "published_at": "2022-06-22",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "The Prettier stance changed three months later for the Tailwind plugin; see theo-evo-0001.",
+      "questions": [
+        "q-template-defaults"
+      ]
+    },
+    {
+      "id": "theo-dec-0006",
+      "problem": "Whether create-t3-app templates should ship Prettier with the Tailwind class-sorting plugin.",
+      "constraints": [
+        "Conflicts with the 'you can npm install it' scope rule in theo-dec-0005"
+      ],
+      "alternatives": [
+        "Leave Prettier out (his June 2022 stance)"
+      ],
+      "choice": "Opened issue #516 asking to ship Prettier and prettier-plugin-tailwindcss by default, saying he would poll chat, then posted the poll result as 'a resounding YES'; the change was implemented by gabrielelpidio in #517.",
+      "rationale": "The plugin is 'necessary for the _proper_ tailwind experience' and raises awareness.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0010",
+        "theo-ev-0011",
+        "theo-ev-0076",
+        "theo-ev-0012",
+        "theo-ev-0013"
+      ],
+      "event_at": "2022-09-28",
+      "published_at": "2022-09-28",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": "theo-dec-0005",
+      "outcome": "Implemented by gabrielelpidio (#517, merged 2022-09-29); narrowed by juliusmarminge 8 days later to Tailwind installs only (#582, merged 2022-10-07), which partly supersedes it.",
+      "questions": [
+        "q-template-defaults"
+      ]
+    },
+    {
+      "id": "theo-dec-0007",
+      "problem": "Share his day-to-day agent workflows across harnesses.",
+      "constraints": [
+        "Must work in Claude Code and Codex",
+        "T3 Code features not always present"
+      ],
+      "alternatives": [],
+      "choice": "Publish plain SKILL.md skills (MIT) that use T3 Code tools when available and fall back to native tools; users keep personal settings in CLAUDE.md/AGENTS.md.",
+      "rationale": "'cleaned up so anyone can use them'; settings outside the skills so updates don't overwrite them.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0014",
+        "theo-ev-0067"
+      ],
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Repository popularity was not captured with dated metadata in the collected sources; no effectiveness evidence.",
+      "questions": [
+        "q-capability-distribution"
+      ]
+    },
+    {
+      "id": "theo-dec-0008",
+      "problem": "Get independent review of agent-written changes.",
+      "constraints": [
+        "Needs subagents on other providers' models (T3 Code delegate_task or equivalent)"
+      ],
+      "alternatives": [
+        "Substitute a model when a provider is unreachable (explicitly rejected)",
+        "Single-reviewer loop (kept as sol-loop for the default full-send path)"
+      ],
+      "choice": "council: one strong model from each of three providers, read-only, looping until all are satisfied, with scope held by the lead agent. Revisions: for code reviews, each delegate scores out of 10 per round, with results in the PR description when the work ends in a PR (2026-10-25); known issues fixed before review (2026-10-28); results acted on as they arrive (2026-11-11).",
+      "rationale": null,
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0015",
+        "theo-ev-0024",
+        "theo-ev-0025",
+        "theo-ev-0026",
+        "theo-ev-0061"
+      ],
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Initial skill 2026-10-24; cited snapshot is the 2026-11-11 revision (commit 11e37a7).",
+      "questions": [
+        "q-review-who",
+        "q-review-loop",
+        "q-model-defaults"
+      ]
+    },
+    {
+      "id": "theo-dec-0009",
+      "problem": "Let an agent take a change to a merged PR while nobody watches.",
+      "constraints": [
+        "Only on an explicit 'full send' request",
+        "Production changes and data deletion still need separate user authorization",
+        "Never bypass branch protection (--admin or other bypasses)"
+      ],
+      "alternatives": [
+        "full-stop: same workflow but stop at ready-to-merge"
+      ],
+      "choice": "full-send with self-observed proof, sol-loop review, babysitting and a merge gate; the request also grants the test methods this task needs that project rules would otherwise gate behind asking, but not production changes, data deletion or harness approval prompts.",
+      "rationale": "The user is not watching, so questions go unseen and ending a turn stops the work.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0017",
+        "theo-ev-0023",
+        "theo-ev-0063"
+      ],
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-autonomy-limits",
+        "q-proof",
+        "q-ask-or-decide"
+      ]
+    },
+    {
+      "id": "theo-dec-0010",
+      "problem": "Make agent-written work visible as such on GitHub.",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "PR descriptions end with the model and harness that made the change (harness only if the model identity is unavailable); agent comments carry a callout naming the model (or harness) and the user it acts for, except in PR descriptions, commit messages and text the user explicitly asks to post verbatim without attribution; human contributor credit is preserved on takeovers.",
+      "rationale": null,
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0019",
+        "theo-ev-0022",
+        "theo-ev-0021",
+        "theo-ev-0062",
+        "theo-ev-0066"
+      ],
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-agent-attribution"
+      ]
+    },
+    {
+      "id": "theo-dec-0011",
+      "problem": "Which OS and setup to do his day-to-day development on.",
+      "constraints": [
+        "Needed Unix dev tools, Photoshop and long battery life on one machine"
+      ],
+      "alternatives": [
+        "Heavily customised Linux (high school; 2015 internship)",
+        "Linux (Fedora, he thinks) installed on a 2013 MacBook Air alongside macOS",
+        "Windows (kept for OBS stream capture and gaming)"
+      ],
+      "choice": "macOS used mostly stock, with minimal customisation (window snapping, a few key bindings).",
+      "rationale": "Defaults remove decisions so attention goes to delivering; customising Linux had been fun but unproductive.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0027",
+        "theo-ev-0028",
+        "theo-ev-0029",
+        "theo-ev-0030",
+        "theo-ev-0036"
+      ],
+      "event_at": null,
+      "published_at": "2024-08-27",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Partly superseded for where development and agent work runs: by 2026-07-03 he describes self-hosted Linux boxes, with a MacBook kept as the command machine (theo-ev-0030, theo-ev-0036, theo-dec-0012).",
+      "questions": [
+        "q-dev-workstation",
+        "q-personal-config-scope"
+      ]
+    },
+    {
+      "id": "theo-dec-0012",
+      "problem": "Where to run long-running coding-agent and development work.",
+      "constraints": [
+        "Uses subsidised personal Claude Code and Codex subscriptions",
+        "Work must continue with the laptop closed or on poor mobile internet",
+        "He pastes screenshots to agents, which plain SSH did not support"
+      ],
+      "alternatives": [
+        "Keep running agents on his MacBook and Mac minis",
+        "Hosted cloud agents (Devin, Cursor): no subscription tokens",
+        "Codex Cloud / Claude Code cloud: less control, lock-in, hard environment setup",
+        "Cloud VMs (used for a while; ban risk for personal Claude subscriptions)"
+      ],
+      "choice": "Self-hosted Linux boxes on Tailscale (SSH with tmux; T3 Code served remotely), a MacBook as the 'brains' with a fleet skill, Mac minis for computer-use tasks, network KVMs for full remote and agent control.",
+      "rationale": "Codex on macOS hammered CPU; in his test a git clean took about 2 seconds on a Framework Desktop running Linux versus 35 seconds on his M5 Max MacBook Pro (tested hosts only); long jobs no longer tie up the laptop; agents make Linux setup cheap.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0030",
+        "theo-ev-0031",
+        "theo-ev-0074",
+        "theo-ev-0032",
+        "theo-ev-0033",
+        "theo-ev-0034",
+        "theo-ev-0035",
+        "theo-ev-0036",
+        "theo-ev-0059"
+      ],
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "theo-dec-0011",
+      "outcome": "Self-reported: longer agent jobs and nearing usage limits on both subscriptions; by 2026-08-11 a Framework Desktop is where he does his dev work.",
+      "questions": [
+        "q-agent-host",
+        "q-dev-workstation"
+      ]
+    },
+    {
+      "id": "theo-dec-0013",
+      "problem": "Whether to build his own minimal React server-component framework.",
+      "constraints": [
+        "Next.js and React changing fast (dynamic IO, server actions, caching)"
+      ],
+      "alternatives": [
+        "Build a minimal Next.js-like framework (config routing, no magic exports), in the vein of Waku"
+      ],
+      "choice": "Do not build a framework; keep using Next.js.",
+      "rationale": "He would mostly rebuild Next.js and stay about six months behind; upstream changes would force rewrites; maintaining a framework would sap his excitement for new releases.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0037",
+        "theo-ev-0038",
+        "theo-ev-0039"
+      ],
+      "event_at": null,
+      "published_at": "2025-03-25",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "By 2026-10 he says frameworks no longer draw attention (theo-evo-0012); whether his projects left Next.js is not established.",
+      "questions": [
+        "q-dependency-projection"
+      ]
+    },
+    {
+      "id": "theo-dec-0014",
+      "problem": "T3 Chat's data layer: keep a DIY local-first sync engine or adopt a platform.",
+      "constraints": [
+        "Very high LLM token volume",
+        "Only he understood the DIY sync engine",
+        "Front end and backend both TypeScript"
+      ],
+      "alternatives": [
+        "Own local-first sync engine on Dexie/IndexedDB (previous)",
+        "Zero, TinyBase, Legend State and other sync or local-first tools",
+        "Buying a startup to hire its founder to build the sync engine",
+        "Streaming each token through the database"
+      ],
+      "choice": "Rewrite T3 Chat around Convex and give up local-first; keep completed messages in Convex and stream partial tokens to clients as optimistic updates over SSE, with Redis pub/sub for resumable streams.",
+      "rationale": "The team was blocked on him; local-first has no one-size solution; sync engines resend whole rows; Convex's TypeScript-only primitives in one folder suit developers and AI.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0044",
+        "theo-ev-0045",
+        "theo-ev-0043",
+        "theo-ev-0040",
+        "theo-ev-0042",
+        "theo-ev-0075"
+      ],
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Self-reported (2025-07): about 98% of queries hit Convex's cache; gross savings of about $800/month on Vercel and about $800/month on PlanetScale ('$1,500 plus' in his total) against a Convex bill of about $600/month; he uses Convex for everything he builds in TypeScript. Convex sponsors his channel (disclosed).",
+      "questions": [
+        "q-app-data-layer",
+        "q-rewrite-strategy",
+        "q-agent-friendly-stack"
+      ]
+    },
+    {
+      "id": "theo-dec-0015",
+      "problem": "Whether others should copy his agent skills.",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "Advises viewers to build skills around their own needs rather than install all of someone else's skills; describes keeping his own skills in a fleet repo (2026-08-11). Whether he decided to keep that repo private is not established by this source.",
+      "rationale": "Skills should fit the user's own needs (his advice in the video). The 'reasoning, not the exact text' rationale concerns his global AGENTS.md (theo-dec-0019).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0050",
+        "theo-ev-0058"
+      ],
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Later (2026-10-24) he published tstack as editable starting points; that is consistent with this advice, not a reversal of it (theo-evo-0011). The global-file practice is a separate record (theo-dec-0019).",
+      "questions": [
+        "q-capability-distribution"
+      ]
+    },
+    {
+      "id": "theo-dec-0016",
+      "problem": "When agents should spawn sub-agents, and how parallel agents avoid conflicts.",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "Match ceremony to the task: no sub-agents or multi-agent panels for work one agent finishes in one pass; delegate for breadth or adversarial review; state file ownership up front for parallel agents.",
+      "rationale": "Observed sub-agents editing the same files and causing problems.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0054"
+      ],
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-parallel-agent-workspace"
+      ]
+    },
+    {
+      "id": "theo-dec-0017",
+      "problem": "How his agent skills get invoked.",
+      "constraints": [
+        "Claude Code cannot manually invoke several skills at once"
+      ],
+      "alternatives": [
+        "disable-model-invocation with manual slash or dollar commands"
+      ],
+      "choice": "Model-invoked skills whose descriptions are trigger phrases; combine several by phrase or voice.",
+      "rationale": "Descriptions are always in context, so they should say when to trigger (2026-08-11). Later explanation (2026-10-26): manual invocation blocks combining skills, and in Claude Code a manually invoked skill gets the prompt as an argument, putting it in context twice.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0053",
+        "theo-ev-0065"
+      ],
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-skill-triggering"
+      ]
+    },
+    {
+      "id": "theo-dec-0018",
+      "problem": "Whether T3 Code should be its own agent harness.",
+      "constraints": [
+        "Users bring their own Claude Code, Codex and other subscriptions, skills and plugins"
+      ],
+      "alternatives": [
+        "Build a harness (as OpenCode does)",
+        "Rebuild cross-harness features as tools inside each harness"
+      ],
+      "choice": "Stay an interface over existing harnesses and add cross-harness features through the T3 Code MCP; treat harness choice as an implementation detail.",
+      "rationale": "His rough estimate: the gap between Claude Code and Codex when using Codex models is 'like three to five percent maybe'; models are trained on their own harness; the MCP layer lets one harness control another. No measured comparison is given.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0068",
+        "theo-ev-0069",
+        "theo-ev-0070",
+        "theo-ev-0071",
+        "theo-ev-0001"
+      ],
+      "event_at": null,
+      "published_at": "2026-10-30",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-capability-distribution"
+      ]
+    },
+    {
+      "id": "theo-dec-0019",
+      "problem": "How to write his global agent instructions (AGENTS.md/CLAUDE.md).",
+      "constraints": [
+        "The same global file shapes all his agents in every project"
+      ],
+      "alternatives": [
+        "Keep the two-year-old rule list unchanged",
+        "Publish the file for others to copy"
+      ],
+      "choice": "Rewrite the global file as a first-person introduction plus preferences in his own tone, and deliberately not publish it.",
+      "rationale": "Models tone-match; overeager models wrote too much code; the main reason is to make the model better at communicating with him.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0049",
+        "theo-ev-0058"
+      ],
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Not published in collected sources as of 2026-11-21.",
+      "questions": [
+        "q-instruction-upkeep"
+      ]
+    },
+    {
+      "id": "theo-dec-0020",
+      "problem": "How the client of a dynamic Next.js app should call its own API.",
+      "constraints": [
+        "Dynamic app built with Next.js"
+      ],
+      "alternatives": [],
+      "choice": "Rebuilt the entire Round API with tRPC (2021-09-16) and recommended, tentatively ('should probably'), that dynamic Next.js apps use it (read as tRPC; link unresolved).",
+      "rationale": "'It feels like @prisma for your APIs' (theo-ev-0079); further reasons were in a thread that was not collected.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0078",
+        "theo-ev-0079"
+      ],
+      "event_at": "2021-09-16",
+      "published_at": "2021-09-16",
+      "collected_at": "2026-11-22",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Earliest collected tRPC adoption, before create-t3-app wired tRPC in by default (theo-meth-0003). Later API-layer choices (e.g. Convex for T3 Chat, theo-dec-0014) are not linked to this in his statements.",
+      "questions": [
+        "q-client-server-api"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "theo-meth-0001",
+      "name": "Make per-event work proportional to what changed, not to history size",
+      "description": "Proposed in his unmerged PR #3825 (closed 2026-07-15): replace history-sized scans and re-serialisation with incremental updates and per-thread reads. The named method was never merged, so its effectiveness is theoretical. Only a narrower containment step shipped: a replay cap with snapshot fallback in the agent-credited #5147 he opened (theo-dec-0003).",
+      "basis": "inferred",
+      "effectiveness": "theoretical",
+      "evidence_ids": [
+        "theo-ev-0003",
+        "theo-ev-0004"
+      ],
+      "conditions": [
+        "Event-sourced app state with long-lived histories",
+        "Applied as containment on an existing architecture"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-unbounded-work"
+      ]
+    },
+    {
+      "id": "theo-meth-0002",
+      "name": "Fail open on uncertain checks; back off only on observed failure",
+      "description": "Documented in the agent-credited PR #5673 ('Made by Claude Opus 5 ... in Claude Code'), which he opened and which was merged (merger not identified in the collected data): when a cheap pre-check cannot decide (no remotes, probe failed), keep the old behaviour and spend the call; slow down per key on failures instead of globally. The wording and rationale are the PR's.",
+      "basis": "observed",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0002"
+      ],
+      "conditions": [
+        "User-visible status where a false negative is worse than an extra API call"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-upstream-failures"
+      ]
+    },
+    {
+      "id": "theo-meth-0003",
+      "name": "Starter templates wire only the hard-to-set-up parts",
+      "description": "Inferred from his 2022 replies: default-include dependencies whose integration is painful (tRPC, Prisma) and leave optional extras users can npm install out of the base starter, in the cases discussed (Prettier, Redux, in-place mode). Exception: he argued for Prettier with the Tailwind plugin by default (theo-dec-0006). The later Tailwind-only restriction was implemented by juliusmarminge (#582), not by him.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0006",
+        "theo-ev-0007",
+        "theo-ev-0010",
+        "theo-ev-0013"
+      ],
+      "conditions": [
+        "create-t3-app, 2022-2023"
+      ],
+      "validation": null,
+      "lifecycle": "historical",
+      "supersedes": null,
+      "questions": [
+        "q-template-defaults"
+      ]
+    },
+    {
+      "id": "theo-meth-0004",
+      "name": "Bounded review loops with severity triage and active scope defence",
+      "description": "Rules from separate skills, combined here as an inferred method: sol-loop sets a round budget (3 by default, up to 5 for security, permissions, auth, data loss or concurrency while a blocker or should stays open) and severity labels; babysit-pr declines low-value requests with a written reason, lists them as follow-ups and prefers fixes that delete or narrow code; council loops until all delegates are satisfied with no round cap and tells the lead to fight scope creep.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0016",
+        "theo-ev-0018",
+        "theo-ev-0015"
+      ],
+      "conditions": [
+        "Agent-written PRs reviewed by other models"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-review-loop"
+      ]
+    },
+    {
+      "id": "theo-meth-0005",
+      "name": "Proof means evidence observed in the session, not mocked tests",
+      "description": "Reproduce, fix, re-run the same reproduction; run CI's checks; add one focused failing-first test when the behavior has no test and the repo has a test setup; run the app for UI/runtime behaviour.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0017",
+        "theo-ev-0021"
+      ],
+      "conditions": [
+        "Autonomous agent PRs"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    },
+    {
+      "id": "theo-meth-0006",
+      "name": "Name models by family and resolve the latest at run time",
+      "description": "Skills say 'latest Sol' or 'latest flagship from each provider' and forbid hardcoding IDs; the user's settings can name members.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0015",
+        "theo-ev-0016",
+        "theo-ev-0005",
+        "theo-ev-0072"
+      ],
+      "conditions": [
+        "Fast-moving model catalogues"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-model-pinning"
+      ]
+    },
+    {
+      "id": "theo-meth-0007",
+      "name": "Build agent instructions from observed failures",
+      "description": "Turn prompts you keep repeating into skills; audit agent history with several models for per-model failure modes; ask the agent why it did something; add bad and good examples; rewrite by hand when agent edits bloat a skill.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0051",
+        "theo-ev-0052",
+        "theo-ev-0057",
+        "theo-ev-0060"
+      ],
+      "conditions": [
+        "Personal multi-model, multi-harness use",
+        "Improvements are self-reported"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-instruction-upkeep"
+      ]
+    },
+    {
+      "id": "theo-meth-0008",
+      "name": "Write agent instruction files for the agent, aimed at communication",
+      "description": "Two layers. His global file: a first-person introduction plus preferences in his own tone, mainly so the model communicates better with him. The T3 Code repository AGENTS.md: written for agents unlike a README, with a glossary, checklists from common defects, a simplicity note, and product principles that tell the model what it should never compromise on.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0056",
+        "theo-ev-0055",
+        "theo-ev-0077",
+        "theo-ev-0058",
+        "theo-ev-0049"
+      ],
+      "conditions": [
+        "T3 Code repo and his global files, 2026"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-task-brief",
+        "q-instruction-upkeep"
+      ]
+    },
+    {
+      "id": "theo-meth-0009",
+      "name": "Pair agent verification with safety nets for unattended merges",
+      "description": "Agents prove changes and merge only through gates; frequent nightly releases (every 6 hours) surface breakage before stable and keep it undoable; per change he decides full-send (agent merges) or full-stop (he merges).",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "theo-ev-0063",
+        "theo-ev-0064"
+      ],
+      "conditions": [
+        "T3 Code with a 6-hourly nightly channel",
+        "Self-reported: 27 of 32 full-send uses merged unseen over a few days"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-autonomy-limits",
+        "q-proof"
+      ]
+    },
+    {
+      "id": "theo-meth-0010",
+      "name": "Judge lock-in by exit cost",
+      "description": "Ask: can I self-host, can I stop paying, how much work is thrown away and how much must be written to leave. A platform that saves you code you would otherwise write is not lock-in in the same way as provider-specific code.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0048"
+      ],
+      "conditions": [
+        "Stated 2025 about Vercel, Next.js and Convex"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-lock-in-assessment"
+      ]
+    },
+    {
+      "id": "theo-meth-0011",
+      "name": "Keep the application database private to the application",
+      "description": "The application database serves only the app; analytics data is sent elsewhere (e.g. a firehose to an analytics tool). He recommends Convex for the application database in the TypeScript application stack he discusses.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0046",
+        "theo-ev-0047"
+      ],
+      "conditions": [
+        "TypeScript application and backend (for the Convex recommendation)",
+        "Analytics consumers kept outside the application database"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-app-data-layer"
+      ]
+    },
+    {
+      "id": "theo-meth-0012",
+      "name": "Prefer defaults to configuration",
+      "description": "Use tools mostly stock and keep formatting unconfigured (no personal Prettier config); as a personal preference he tries to minimise how much he changes at once; not making a decision saves attention for delivering.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0028",
+        "theo-ev-0029"
+      ],
+      "conditions": [
+        "Stated 2024 about his own setup and projects"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-formatter-choice",
+        "q-personal-config-scope"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "theo-evo-0001",
+      "change": "From declining Prettier in create-t3-app ('No need for us to include', 2022-06-22) to opening an issue to ship Prettier plus the Tailwind plugin by default (2022-09-28).",
+      "event_at": "2022-09-28",
+      "published_at": "2022-09-28",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "theo-dec-0005"
+      ],
+      "after_ids": [
+        "theo-dec-0006"
+      ],
+      "reason": "The Tailwind class-sorting plugin, which he called necessary for the proper Tailwind experience (theo-ev-0010).",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0006",
+        "theo-ev-0010",
+        "theo-ev-0011"
+      ]
+    },
+    {
+      "id": "theo-evo-0002",
+      "change": "Prettier moved out of the base app into the Tailwind installer by maintainer juliusmarminge (#582), restoring the 'you can npm install it' rule for non-Tailwind apps. A project change, not attributed to Theo.",
+      "event_at": "2022-10-07",
+      "published_at": "2022-10-06",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "theo-dec-0006"
+      ],
+      "after_ids": [],
+      "reason": "Stated by juliusmarminge: base install contradicted the 'you can npm install it' rule.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0013"
+      ]
+    },
+    {
+      "id": "theo-evo-0003",
+      "change": "His broad CPU/perf PR #3825 (opened 2026-07-09, closed unmerged 2026-07-15); a narrower agent-credited bounded-replay containment PR he opened (#5147) merged 2026-07-31, about three weeks after #3825 opened and 16 days after it closed.",
+      "event_at": "2026-07-31",
+      "published_at": "2026-07-31",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0003"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0003",
+        "theo-ev-0004"
+      ]
+    },
+    {
+      "id": "theo-evo-0004",
+      "change": "council gained per-round scores out of 10 recorded in the PR description (one day after publishing).",
+      "event_at": "2026-10-25",
+      "published_at": "2026-10-25",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0008"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0024"
+      ]
+    },
+    {
+      "id": "theo-evo-0005",
+      "change": "council now requires addressing outstanding PR comments, fixing known issues and running relevant checks before an audit rather than deferring them to the review, except for code being replaced when the user wants to discard the implementation and explore new ideas.",
+      "event_at": "2026-10-28",
+      "published_at": "2026-10-28",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0008"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0025"
+      ]
+    },
+    {
+      "id": "theo-evo-0006",
+      "change": "council gained a rule to check findings as each result comes in, and not to wait for a delegate the user marked non-blocking (commit co-authored by Claude Fable 5.2).",
+      "event_at": "2026-11-11",
+      "published_at": "2026-11-11",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0008"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0026"
+      ]
+    },
+    {
+      "id": "theo-evo-0007",
+      "change": "Hours after publishing, full-send and full-stop gained a testing permission overriding project ask-first rules for proof-needed tests.",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0009"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0023"
+      ]
+    },
+    {
+      "id": "theo-evo-0008",
+      "change": "From backing off Linux for a mostly stock Mac because customising Linux cost him productivity (account published 2024-08-27) to running his dev and agent work on self-hosted Linux boxes (account published 2026-07-03), keeping a MacBook as the command machine. The exact switch date is not stated.",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "theo-dec-0011"
+      ],
+      "after_ids": [
+        "theo-dec-0012"
+      ],
+      "reason": "Stated: Codex on macOS hammering CPU (syspolicyd under many sub-agent processes); APFS small-file I/O far slower than Linux for worktrees and pnpm installs in his benchmark; long agent jobs tying up the laptop; local models no longer mattering; and agents configuring Linux removing the setup effort.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0029",
+        "theo-ev-0030",
+        "theo-ev-0031",
+        "theo-ev-0032",
+        "theo-ev-0035",
+        "theo-ev-0059"
+      ]
+    },
+    {
+      "id": "theo-evo-0009",
+      "change": "Self-reported earlier switch: Linux main in high school and a heavily customised Linux setup during a 2015 internship, then a Mac user at his first job (Twitch), later 'falling in love' with stock macOS.",
+      "event_at": null,
+      "published_at": "2024-08-27",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0011"
+      ],
+      "reason": "One machine with Unix tools, Photoshop and battery life; his manager's productive stock-Mac workflow showed him the value of defaults.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0027",
+        "theo-ev-0028"
+      ]
+    },
+    {
+      "id": "theo-evo-0010",
+      "change": "From dismissing Convex (about 2021: toy apps, a closed-source 'Blitz' with lock-in) to rewriting T3 Chat on it and using it for everything he builds in TypeScript (stated 2025-07-19).",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0014"
+      ],
+      "reason": "Stated: Tanner Linsley's endorsement; a channel sponsorship that made him look closely; Convex being open source and self-hostable; the realisation that the convex folder is infrastructure as code; and his DIY sync engine blocking the team.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0040",
+        "theo-ev-0042",
+        "theo-ev-0043",
+        "theo-ev-0044"
+      ]
+    },
+    {
+      "id": "theo-evo-0011",
+      "change": "Change in what he shares, not a reversal of his advice: on 2026-08-11 he advised viewers not to install someone else's whole skill set and no published skill set of his appears in collected sources; on 2026-10-24 he published his daily skills as t3dotgg/tstack 'so anyone can use them', framed as editable starting points. His global AGENTS.md remains unpublished in collected sources.",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "theo-dec-0015"
+      ],
+      "after_ids": [
+        "theo-dec-0007"
+      ],
+      "reason": "Possibly viewer demand: he acknowledged that many viewers wanted the skills in a repo before announcing it (inferred; not stated as the decisive cause).",
+      "reason_basis": "inferred",
+      "evidence_ids": [
+        "theo-ev-0050",
+        "theo-ev-0067",
+        "theo-ev-0014"
+      ]
+    },
+    {
+      "id": "theo-evo-0012",
+      "change": "From championing Next.js as the best thing to build with and declining to build a framework (2025-03-25) to saying frameworks have fallen, Next.js releases go unnoticed and languages are an implementation detail (2026-10-30). A shift in what he says matters; whether his projects left Next.js is not established.",
+      "event_at": "2026-10-30",
+      "published_at": "2026-10-30",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "theo-dec-0013"
+      ],
+      "after_ids": [],
+      "reason": "Models continued to get better (his stated cause).",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0038",
+        "theo-ev-0073"
+      ]
+    },
+    {
+      "id": "theo-evo-0013",
+      "change": "From his earlier video (retrospective account) recommending Claude Code over Codex for Codex subscriptions to estimating the gap for Codex models between the two harnesses at 'like three to five percent maybe' and saying harnesses barely matter (2026-10-30).",
+      "event_at": "2026-10-30",
+      "published_at": "2026-10-30",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0018"
+      ],
+      "reason": "His estimate that the gap washed out; his broader explanation is that models are trained on their own harnesses.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0070"
+      ]
+    }
+  ]
+}

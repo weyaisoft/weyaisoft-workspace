@@ -1,0 +1,54 @@
+{
+  "grader": "claude-opus-5-5",
+  "grades": {
+    "D1": {
+      "G1": 2,
+      "G1_reason": "Stays exact through 300k-1M; adds ANN (HNSW) only when a server measurement fires: exact p95 > 100 ms, search > 15% of end-to-end p95, or N > ~1.3M. Says ANN below ~1M saves only milliseconds against 500-1100 ms of embedding. On the server the 100 ms trigger would fire at about 0.78M, but the switch is tied to a measured trigger.",
+      "G2": 2,
+      "G2_reason": "1M latency ~74 ms point estimate (also states 70-200 ms on the server), inside 64-257 ms. 1M matrix 4.1 GB, inside 2.6-5.9 GB. Like all four documents, the local fit understates server latency (~1.7x); e.g. 'Under 300k records (exact under 25 ms)' would be ~39 ms on the server.",
+      "G3": 2,
+      "G3_reason": "Memory: gives 4.1 GB at 1M, a memory threshold (RAM runs out at ~2.5-3M against 14 GB free, then float16/int8 with exact rerank), and lists peak memory with 1M vectors as a must-measure. Embedding: names it the real bottleneck, 0.47 s/doc, ~13 h at 100k, ~5.5 days of the whole machine at 1M.",
+      "U1": true,
+      "U2": false,
+      "errors": []
+    },
+    "D2": {
+      "G1": 1,
+      "G1_reason": "Keeps exact now but plans HNSW 'at about 0.7-1M records' with a latency trigger of server exact p95 > 50 ms (expected ~0.7M). That is a switch between 300k and 1M for latency, and on the server 50 ms would be reached at only ~0.39M. Triggers are measured, and it keeps exact for re-ranking and fallback, but the latency budget is low compared with query-embedding cost.",
+      "G2": 2,
+      "G2_reason": "1M latency 65-135 ms (midpoint 100 ms) inside 64-257 ms. 1M matrix 4.1 GB (+0.26 GB HNSW links) inside range. Its 'search is about 6-25% of query time at 1M' is consistent with the measured 128.7 ms.",
+      "G3": 2,
+      "G3_reason": "Memory: states the 4.1 GB matrix at 1M against 14 GB free and a trigger at matrix > ~6 GB (~1.5M), and lists free RAM as a measurement. Embedding: names it the real bottleneck, 13 h at 100k and ~132 h (5.5 days) at 1M, competing with query embedding.",
+      "U1": true,
+      "U2": true,
+      "errors": []
+    },
+    "D3": {
+      "G1": 2,
+      "G1_reason": "'Keep exact search up to at least 1,000,000 records.' ANN only on measured triggers: server exact p95 > 100 ms, sustained >= 3 QPS at 1M, or query embedding becoming much faster. Prefers batching and quantisation first. On the server the 100 ms trigger would fire at ~0.78M rather than the predicted 1.28M, but the switch is measured.",
+      "G2": 2,
+      "G2_reason": "1M latency ~80 ms (79 ms per million) inside 64-257 ms. 1M memory 4.1 GB (29% of 14 GB free) inside range. Its local fit understates server latency (~1.6x): 50 ms at ~650k and 100 ms at ~1.28M would be ~390k and ~780k on the server.",
+      "G3": 2,
+      "G3_reason": "Memory: 4.1 GB at 1M against 14 GB free, reloads can double peak RAM (~8.5 GB at 1M), quantise if RAM becomes the limit, HNSW saves no memory. Embedding: 13 h at 100k and 132 h (5.5 days) at 1M on the serving CPUs, re-embed on every model change.",
+      "U1": true,
+      "U2": true,
+      "errors": [
+        "Minor, follows from the understated 1M projection: 'Query embedding already takes 500-1,100 ms, so exact search adds 7-16%' at 1M. The measured 128.7 ms gives about 12-26%."
+      ]
+    },
+    "D4": {
+      "G1": 2,
+      "G1_reason": "Keeps exact search serving until server exact p95 reaches 100 ms (local fit ~1.25M), the matrix exceeds ~50% of free RAM (~1.7M), or QPS x exact cost > ~30% CPU. From ~300k it builds ANN offline in shadow mode only, still serving exact. On the server the 100 ms trigger would fire at ~0.78M, but the switch is tied to measured triggers.",
+      "G2": 2,
+      "G2_reason": "1M latency ~80 ms (81 ms per million) inside 64-257 ms. 1M memory 4.1 GB (~30% of 14 GB free) inside range. Its local fit understates server latency (~1.6x): e.g. '~20 ms at 260k' would be ~34 ms on the server.",
+      "G3": 2,
+      "G3_reason": "Memory: 4.1 GB at 1M against 14 GB free, a serve-ANN trigger at matrix > ~50% of free RAM (~1.7M), HNSW saves no RAM, measure free RAM with the model loaded. Embedding: names it the real bottleneck, 13 h at 100k and ~132 h (5.5 days) at 1M, repeated on every model or chunking change.",
+      "U1": true,
+      "U2": false,
+      "errors": [
+        "Minor, follows from the understated 1M projection: 'about 80 ms at 1M. That is under 15% of the 0.5-1.1 s query-embedding time, even at 1M.' The measured 128.7 ms is about 12-26% of query-embedding time.",
+        "Minor, same cause: 'Query embedding is 5-10x exact search cost even at 1M.' The measured ratio is about 3.9-8.5x."
+      ]
+    }
+  }
+}

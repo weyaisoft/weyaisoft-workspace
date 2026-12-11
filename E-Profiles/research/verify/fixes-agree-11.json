@@ -1,0 +1,12 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "simon-willison-dec-0009",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Recast as observed formatting in PRs he opened; not framed as a labelling convention he chose.",
+   "added_evidence": []
+  }
+ ]
+}

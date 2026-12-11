@@ -1,0 +1,385 @@
+{
+ "verifier": "claude-fable-5-2",
+ "package": "data/verify/x-posts-fable.jsonl",
+ "results": [
+  {
+   "record_id": "poteto-meth-0005",
+   "engineer_id": "poteto",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Both quotes are verbatim in her own post; 16 Projects, 'most used prompt' and the prompt text match. 'Ask each' project is a light reading of 'so many ... that my most used prompt has become'.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "theo-dec-0020",
+   "engineer_id": "theo",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "'Rebuilt the entire Round API using it' and 'should probably be using <link>' are his own words; the record keeps the hedge and flags that the link is unresolved and the thread uncollected.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anthony-fu-dec-0011",
+   "engineer_id": "anthony-fu",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "All five points are verbatim in his two posts. The choice ('let ESLint do the formatting') is a fair condensation of points 2-4, which he states as points rather than as a rule.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anthony-fu-dec-0012",
+   "engineer_id": "anthony-fu",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Scheme, meanings of major and epoch and 'Or for marketing.' are verbatim; 'superseded' is backed by the 2025 post ('it's too late for the entire ecosystem'). The three-number alternative is marked as implied.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anthony-fu-evo-0005",
+   "engineer_id": "anthony-fu",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "2023 post and 2025 post both checked in full text: 'In an ideal world, I would wish SemVer to have 4 numbers', '{EPOCH * 1000 + MAJOR}.MINOR.PATCH'. Linking the two is labelled E-Profiles' reading and reason_basis is inferred.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "simon-willison-dec-0010",
+   "engineer_id": "simon-willison",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Both quotes verbatim (X post 2019-11-06; blog 2019-12-30, 'Version 1.253 means a library managed to ship 253 new features without once breaking compatibility'). Correctly framed as a preference, with the 2.0 break noted.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-dec-0016",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Setup, Cursor-over-VS-Code reasons, model roles and the 2025-08-25 'Went fully back to Ghostty' are all in his posts; day counts (15, 11) are right. 'Cursor as the host' is the extractor's wording for 'My fav setup rn: Cursor, a few tabs of claude code...'.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-dec-0017",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "The lost features and 'Can't beat the terminal!' are verbatim, but 'built worktree support into VibeTunnel instead' adds 'instead': the source says only 'I built worktree support into @VibeTunnel and' before it is cut off, with no stated link to rejecting the wrapper or when it was built.",
+   "suggested_fix": "Drop 'instead': 'he also says he built worktree support into VibeTunnel (sentence cut off; relation to this choice not stated)'."
+  },
+  {
+   "record_id": "peter-steinberger-dec-0018",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "'switched the TypeScript compiler to the new go rewrite', 9.7 s to 0.83 s, ESLint 20 s to Biome ~4 s and the annoyance are verbatim; the outcome is marked self-reported with no artifacts.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-dec-0019",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "He never says he prefers Codex: the post says Claude 'is still insufferable', 'triggers me', Codex 'gets shit done', and 'Claude's better for infra/tests/tooling tho'. 'Prefers Codex' is a reading under basis explicit, and the alternative 'Claude for everything' is not in the source.",
+   "suggested_fix": "Reword the choice to the stated judgements (Codex quiet, slow and steady, gets it done; Claude better for infra/tests/tooling) or mark the preference as inferred; remove the alternative 'Claude for everything'."
+  },
+  {
+   "record_id": "peter-steinberger-meth-0006",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "'Opus builds -> I feed same rambling to GPT-5 to verify and it finds the holes in the implementation' and the 'For now' spec storage are verbatim. 'From another family' is the extractor's gloss, not his words.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0007",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "'huge win', 'Keeps agents from boundary violations and writing crappy code' and the .insertInto('profiles') example are verbatim; truncation is noted.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0008",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Verbatim: 'textual design system' in the agents file with the listed principles; 'That further helps with small prompts.' The condition 'UI work' is slightly narrower than the post, which also lists error handling and logging.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0009",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "problem",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "The post says 'Yesterday's tmux experiment was super useful. Mention this and it gives codex basically the same feature as claude's background runner tool'; 'this' is behind an unresolved link. 'Tell Codex to use tmux for long-running commands' and both conditions (no built-in background runner, web projects) are reconstructed, yet presented under basis explicit.",
+   "suggested_fix": "Describe as 'mention his tmux instruction (text behind an unresolved link) so Codex stops stalling on pnpm run dev', and mark the generalisation to long-running commands and the conditions as inferred."
+  },
+  {
+   "record_id": "peter-steinberger-meth-0010",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Rule text is verbatim up to the cut-off; effectiveness 'unknown' is right since no result is reported; the link to shared checkouts is labelled E-Profiles' reading.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0011",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "'when i wanna explain css I just draw the model a drawing, faster than using words' and the misalignment example are verbatim; single example is noted.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0012",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Both posts are verbatim and the synthesis is marked inferred. Small points: the evidence summary of ev-0067 turns 'all exits are still in context' into 'the work is still in context', and the name suggests queued messages keep a long task going, while the post offers them as the alternative to a long-running task.",
+   "suggested_fix": "Optional: quote 'all exits' in the ev-0067 summary; rename to '...encouragement, or queue messages instead'."
+  },
+  {
+   "record_id": "peter-steinberger-meth-0013",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Both comparisons and their results are verbatim in his posts; marked as E-Profiles' reading with basis inferred and effectiveness unknown.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0014",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Quote verbatim from his own text; the quoted account's post is not used, and the design-feedback framing is labelled as E-Profiles' and inferred.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-evo-0009",
+   "engineer_id": "peter-steinberger",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "The change is supported, but the explicit reason is about VS Code: 'VS Code's terminal is too unstable, had plenty freezes when pasting in large amounts of text.' The before state is a Cursor setup; the post never says why he left Cursor, so applying this reason to that move is an inference (reason_basis says explicit).",
+   "suggested_fix": "Set reason_basis to inferred, or word the reason as 'explains Ghostty over VS Code's terminal (too unstable); why he left the Cursor setup is not stated'."
+  },
+  {
+   "record_id": "peter-steinberger-evo-0010",
+   "engineer_id": "peter-steinberger",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "All four quotes are verbatim and the reason is faithful to 'plan mode was a hack for models that don't follow instructions correctly'. But event_at 2025-12-17 is the date of the last statement, while the record itself places the no-plan-mode practice from 2025-10-14 (dec-0009, evo-0004) and cites a 2025-12-06 post.",
+   "suggested_fix": "Set event_at to the earliest evidenced date of the change (2025-10-14 per dec-0009) and keep 2025-12-17 as published_at of the stated reason, or say that event_at is the statement date."
+  },
+  {
+   "record_id": "peter-steinberger-evo-0011",
+   "engineer_id": "peter-steinberger",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "2025 quote verbatim; the 2026 commit text routes 'test writing', 'CI fixes' and 'scripts/tooling' to Codex and keeps design, naming, releases and review in Claude. reason_basis is inferred and agent-drafting is noted. The source says GPT-5.5+ is 'usually' better and faster; the record drops 'usually'.",
+   "suggested_fix": "Optional: add 'usually' to the reason."
+  },
+  {
+   "record_id": "dhh-dec-0011",
+   "engineer_id": "dhh",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "unknown"
+   },
+   "issue": "All three quotes verbatim from his own text; the Basecamp 'we', the missing object of 'Completely agree' (in the quoted post) and basis inferred are handled correctly. The date of the master/slave move is not given ('years ago'), so event_at null is right.",
+   "suggested_fix": null
+  }
+ ],
+ "summary": {
+  "by_verdict": {
+   "supported": 18,
+   "minor-issue": 5
+  },
+  "by_engineer": {
+   "poteto": {
+    "supported": 1
+   },
+   "theo": {
+    "supported": 1
+   },
+   "anthony-fu": {
+    "supported": 3
+   },
+   "simon-willison": {
+    "supported": 1
+   },
+   "peter-steinberger": {
+    "supported": 11,
+    "minor-issue": 5
+   },
+   "dhh": {
+    "supported": 1
+   }
+  },
+  "patterns": [
+   "All 64 evidence quotes are verbatim in the source texts and every record is attributed to the post author's own text; no quoted or parent post is used as the engineer's words.",
+   "The five minor issues are all peter-steinberger records and all small additions on top of terse or truncated posts: a connective ('instead'), a stance word ('prefers'), an unstated alternative, an instruction hidden behind an unresolved t.co link, and a reason about VS Code applied to leaving Cursor.",
+   "Truncation at about 280 characters and unresolved links are consistently declared in limitations; where the record still fills the gap (meth-0009), basis should be inferred.",
+   "One date problem: an evolution's event_at uses the date of the latest statement rather than when the change is first evidenced (evo-0010).",
+   "Syntheses and E-Profiles readings (meth-0012, meth-0013, meth-0014, evo-0005, evo-0011, dhh-dec-0011) are correctly labelled inferred; no effectiveness is rated above observed."
+  ]
+ }
+}

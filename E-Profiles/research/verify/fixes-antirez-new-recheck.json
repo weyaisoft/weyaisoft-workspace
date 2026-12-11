@@ -1,0 +1,12 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Fix after results-antirez-new-recheck.json (separate verifier agent).",
+ "results": [
+  {
+   "record_id": "antirez-dec-0009",
+   "action": "fixed",
+   "change": "constraints: deletion credited to the hnsw.c header (ev-0024), RDB save/load to the blog (ev-0026)",
+   "added_evidence": []
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "offdomain-v0",
+  "note": "Queries no researched record should answer. Used with retrieval-v0.json to choose the minimum match score from data instead of by guess.",
+  "queries": [
+    "plan a wedding seating chart for cousins",
+    "bake a sourdough loaf with a stiff starter",
+    "replace the brake pads on a 2015 hatchback",
+    "choose a running shoe for marathon training",
+    "write a cover letter for a nursing job",
+    "pick paint colours for a north-facing bedroom",
+    "train a puppy to stop barking at night",
+    "file a tax return as a sole trader"
+  ]
+}

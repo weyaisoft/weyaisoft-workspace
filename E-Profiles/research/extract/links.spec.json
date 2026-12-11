@@ -1,0 +1,98 @@
+{
+  "note": "Links between engineer records, papers/claims, comparisons and code artifacts. Built into links/links.jsonl by tools/research_papers.py build_links (python tools/papers.py links). Basis 'inferred' means E-Profiles' reading: no evidence that either side influenced the other unless stated.",
+  "written_at": "2026-11-22",
+  "author": "claude-opus-5-5 (orchestrator)",
+  "links": [
+    {
+      "relation": "implements",
+      "source": "antirez-dec-0009",
+      "target": "arxiv-1603.09320",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0023",
+        "antirez-ev-0026"
+      ],
+      "artifact": {
+        "repo": "redis/redis",
+        "commit": "c6db0a7c20ff5638f3a0c9ce9c106303daeb2f67",
+        "path": "hnsw.c (vector-sets subtree; later modules/vector-sets/hnsw.c)",
+        "attribution": "all 21 commits touching hnsw.c in this history are by antirez (GitHub API, 2026-11-22)",
+        "license": "Copyright Redis Ltd., All Rights Reserved (LICENSE at this commit)"
+      },
+      "note": "hnsw.c header: 'Based on the paper by Yu. A. Malkov, D. A. Yashunin.' Shipped as Redis vector sets."
+    },
+    {
+      "relation": "extends",
+      "source": "antirez-dec-0009",
+      "target": "arxiv-1603.09320-claim-0011",
+      "basis": "inferred",
+      "evidence_ids": [
+        "antirez-ev-0024"
+      ],
+      "note": "Deletion is in the v1 abstract and the v1/v2 element-removal complexity section; v3/v4 list element updates and removal as future work. antirez implements true deletion with relinking, which he says reciprocal links make possible. No published measurement of its effect on recall."
+    },
+    {
+      "relation": "evaluates",
+      "source": "antirez-meth-0005",
+      "target": "antirez-dec-0009",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0025"
+      ],
+      "note": "redis-cli --vset-recall measures the recall of Redis's own vector-set HNSW (antirez-dec-0009: int8 quantisation, normalisation, bidirectional-only links) on a user's vector set against an exact scan; it does not evaluate the paper or its claims and the PR does not cite the paper. His example (fastText, d=300, queries mixed from 3 random element vectors, top-100, EF=500) averages 98.95% with a 41.91% minimum."
+    },
+    {
+      "relation": "informs",
+      "source": "arxiv-2310.19126-claim-0005",
+      "target": "antirez-meth-0005",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0011",
+        "arxiv-2310.19126-ev-0012"
+      ],
+      "note": "Convergent, not causal: the worst-case paper says answer quality should be validated per application; antirez's tool does that on the user's data. No evidence he read the paper."
+    },
+    {
+      "relation": "informs",
+      "source": "arxiv-2404.13076-claim-0001",
+      "target": "cmp-0001",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2404.13076-ev-0001"
+      ],
+      "note": "Self-preference of LLM evaluators (summaries, judge = author model) bears on q-review-who: whether a reviewer should come from a different model family than the author. No paper here isolates same-vendor, different-model judging as a variable (2404.13076 and 2306.05685 include GPT-4 judging GPT-3.5 outputs)."
+    },
+    {
+      "relation": "informs",
+      "source": "arxiv-2410.21819-claim-0002",
+      "target": "cmp-0001",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2410.21819-ev-0001"
+      ],
+      "note": "GPT-4 judging Chatbot Arena pairs shows the largest self-preference among tested judges; relevant to cross-family reviewer rules (Theo's council, Poteto's cross-vendor judge)."
+    },
+    {
+      "relation": "informs",
+      "source": "arxiv-2404.13076-claim-0001",
+      "target": "poteto-meth-0003",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2404.13076-ev-0001",
+        "poteto-ev-0013",
+        "poteto-ev-0015"
+      ],
+      "note": "Poteto's pstack used a cross-family per-PR verifier (Orchestrate playbook, removed by #1249 on 2026-11-16) and uses a cross-vendor arena judge; its default panels include two Anthropic seats, so panels are not vendor-disjoint from a Claude author. The paper reports evaluators favouring their own generations. Her records cite no paper; convergent only."
+    },
+    {
+      "relation": "informs",
+      "source": "arxiv-2404.13076-claim-0001",
+      "target": "theo-dec-0008",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2404.13076-ev-0001"
+      ],
+      "note": "Theo's council uses one model per provider; self-preference is one argument for provider diversity. His records cite no paper; convergent only."
+    }
+  ]
+}

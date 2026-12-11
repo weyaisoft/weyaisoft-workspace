@@ -1,0 +1,19 @@
+{
+  "paper_id": "arxiv-2502.01534",
+  "sources": [
+    {
+      "id": "arxiv-2502.01534-arxiv",
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2502.01534",
+      "status": "verified",
+      "note": "arXiv OAI-PMH metadata + version text"
+    },
+    {
+      "id": "arxiv-2502.01534-openalex",
+      "kind": "openalex",
+      "url": "doi:10.48550/arXiv.2502.01534",
+      "status": "verified",
+      "note": "OpenAlex work (merges preprint and published versions)"
+    }
+  ]
+}

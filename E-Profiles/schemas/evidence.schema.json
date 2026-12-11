@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-Profiles evidence record",
+  "type": "object",
+  "required": [
+    "id",
+    "engineer_id",
+    "source_id",
+    "url",
+    "basis",
+    "attribution",
+    "collected_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "engineer_id": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "basis": {
+      "enum": [
+        "explicit",
+        "observed",
+        "inferred",
+        "disputed",
+        "unknown"
+      ]
+    },
+    "attribution": {
+      "type": "string"
+    },
+    "locator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "collected_at": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

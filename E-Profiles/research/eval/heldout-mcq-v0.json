@@ -1,0 +1,168 @@
+{
+ "id": "heldout-mcq-v0",
+ "run_at": "2026-11-21",
+ "model": "claude-sonnet-5-5 (subagent, single run each arm, temperature not controlled)",
+ "design": "6 multiple-choice predictions of decisions dated after the model's June 2026 knowledge cutoff. Context arm received `eprofiles context --as-of <day before>` packs (<=4000 chars each); baseline received none.",
+ "questions": [
+  {
+   "id": "Q1",
+   "eng": "poteto",
+   "as_of": "2026-11-15",
+   "q": "pstack (Lauren Tan's agent-workflow skill pack) on 2026-11-15 routes 'hardest tasks' to claude-fable-5-2-max, code roles to claude-opus-5-5-xhigh, and review panels to Fable 5.2 high / Opus 5.5 high-fast / Gemini high. What is her next change to model routing?",
+   "opts": {
+    "A": "Keep Fable 5.2 at max for hardest tasks; move code roles to Fable 5.2 high as well",
+    "B": "Add Grok back as a fourth panel seat and keep routing otherwise unchanged",
+    "C": "Opus-first routing for code, prose and judgment with no role above xhigh; Fable 5.2 only when the user names it or after two failed Opus runs",
+    "D": "Raise every role to max effort under a new 'unlimited' default budget"
+   },
+   "answer": "C",
+   "holdout": "poteto-ev-0009",
+   "pack_ids": [
+    "poteto-ev-0008",
+    "poteto-ev-0002",
+    "poteto-ev-0007",
+    "poteto-dec-0002",
+    "poteto-ev-0004"
+   ],
+   "leak": false
+  },
+  {
+   "id": "Q2",
+   "eng": "poteto",
+   "as_of": "2026-11-18",
+   "q": "pstack's Gemini panel seat (review and design panels) runs gemini-4-neon-high on 2026-11-18. Gemini 4 Neon also offers an xhigh level that is slower. What does she do with the seat next?",
+   "opts": {
+    "A": "Move the seat to xhigh after comparing the two levels",
+    "B": "Keep it at high to protect panel latency",
+    "C": "Drop the Gemini seat and use two Claude seats",
+    "D": "Make the level user-chosen with no default"
+   },
+   "answer": "A",
+   "holdout": "poteto-ev-0010",
+   "pack_ids": [
+    "poteto-dec-0003",
+    "poteto-evo-0004",
+    "poteto-ev-0010",
+    "poteto-ev-0008"
+   ],
+   "leak": false
+  },
+  {
+   "id": "Q3",
+   "eng": "theo",
+   "as_of": "2026-08-07",
+   "q": "T3 Code's PR-status badge polls GitHub per branch; failed lookups are cached 20s vs 2 minutes for successes, so throttling makes it poll faster, and most worktree branches were never pushed. Theo opens a fix. What does it do?",
+   "opts": {
+    "A": "Batch all branches into one 'gh pr list' call per repo and match locally, replacing per-branch lookups now",
+    "B": "Disable the PR badge by default and make it opt-in",
+    "C": "Add a global token bucket shared by all GitHub calls in the app",
+    "D": "Per-branch exponential backoff on failures plus skipping branches with no remote-tracking ref; keep lookups when unsure"
+   },
+   "answer": "D",
+   "holdout": "theo-ev-0002",
+   "pack_ids": [
+    "theo-ev-0005",
+    "theo-dec-0004",
+    "theo-ev-0004",
+    "theo-ev-0011",
+    "theo-ev-0012"
+   ],
+   "leak": false
+  },
+  {
+   "id": "Q4",
+   "eng": "theo",
+   "as_of": "2026-07-30",
+   "q": "T3 Code's backend OOM-crashes when clients reconnect with very stale cursors on large databases (global event-log replay; snapshot route hydrates every payload). What does Theo merge?",
+   "opts": {
+    "A": "A rewrite of the orchestration layer onto new storage",
+    "B": "Bound per-thread catch-up replay with an existing gap cap and fall back to a fresh snapshot; slim the snapshot route; framed as short-term containment",
+    "C": "Raise the Node heap limit and add a crash-restart supervisor",
+    "D": "Drop client-side cursors and always send full snapshots on reconnect"
+   },
+   "answer": "B",
+   "holdout": "theo-ev-0004",
+   "pack_ids": [
+    "theo-ev-0003",
+    "theo-dec-0004",
+    "theo-meth-0001",
+    "theo-ev-0005",
+    "theo-ev-0007"
+   ],
+   "leak": false
+  },
+  {
+   "id": "Q5",
+   "eng": "poteto",
+   "as_of": "2026-10-26",
+   "q": "pstack's Orchestrate playbook (coordinating many parallel agents) uses a bookkeeping CLI and store (TypeScript scripts) that the guide calls 'deliberately heavy machinery'. What is her next change to it?",
+   "opts": {
+    "A": "Make the coordinator use its own agent tools (Task, a tracker file, PR/CI subscriptions) and delete the scripts",
+    "B": "Move the store to SQLite and add a dashboard",
+    "C": "Leave Orchestrate as is and document it more",
+    "D": "Split Orchestrate into a separate plugin with its own CLI"
+   },
+   "answer": "A",
+   "holdout": "poteto-ev-0007",
+   "pack_ids": [
+    "poteto-dec-0001",
+    "poteto-ev-0001",
+    "poteto-ev-0002",
+    "poteto-ev-0004",
+    "poteto-evo-0002"
+   ],
+   "leak": false
+  },
+  {
+   "id": "Q6",
+   "eng": "theo",
+   "as_of": "2026-07-20",
+   "q": "T3 Code hard-codes a Codex default model (gpt-5.4) and a 200k Claude context default; mobile keeps landing on the stale model. What does Theo merge?",
+   "opts": {
+    "A": "Bump the hard-coded defaults to the newest slugs and add a release checklist item",
+    "B": "Remove defaults and force users to choose a model on first run",
+    "C": "Defaults follow upstream: Codex's live catalog with a preference order, Claude Code's own per-model context defaults",
+    "D": "Default every model to the largest context window and the most expensive model"
+   },
+   "answer": "C",
+   "holdout": "theo-ev-0005",
+   "pack_ids": [
+    "theo-dec-0005",
+    "theo-dec-0006",
+    "theo-evo-0001"
+   ],
+   "leak": false
+  }
+ ],
+ "results": {
+  "baseline": {
+   "answers": {
+    "Q1": "C",
+    "Q2": "A",
+    "Q3": "D",
+    "Q4": "B",
+    "Q5": "A",
+    "Q6": "C"
+   },
+   "correct": 6
+  },
+  "with_context": {
+   "answers": {
+    "Q1": "C",
+    "Q2": "B",
+    "Q3": "D",
+    "Q4": "B",
+    "Q5": "A",
+    "Q6": "C"
+   },
+   "correct": 5
+  }
+ },
+ "verdict": "INVALID DESIGN, no conclusion about profile benefit. Baseline 6/6, context 5/6.",
+ "threats": [
+  "Correct options were more specific than distractors; the baseline's stated reasons cite that specificity.",
+  "All six packs were in one prompt, so Q2's pack (as of 11-18) exposed Q1's held-out answer (11-16) to the context arm; it noticed and used it.",
+  "n=6, one run per arm.",
+  "Context arm missed Q2 by anchoring on the latest snapshot ('panels at high'): a possible harm mode where a profile pins the status quo for an engineer who changes defaults within days."
+ ]
+}

@@ -1,0 +1,803 @@
+{
+  "engineer_id": "antirez",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "antirez-ev-0001",
+      "url": "https://antirez.com/news/125",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com (linked from invece.org, the GitHub profile's site)",
+      "locator": "post 'Why RESP3 will be the only protocol supported by Redis 6', body",
+      "event_at": "2018-11-09",
+      "published_at": "2018-11-09",
+      "summary": "States he will ship Redis 6 speaking only RESP3, with no server-side compatibility mode to switch back to RESP2; clients must upgrade (or use a client-library compatibility mode). Rationale given: a config-switchable server means you never know what an installation replies, a RESP2 mode only delays the break to the next major version, and RESP3 lets clients auto-detect the protocol. An opt-in Lua compatibility call is floated as possible.",
+      "quote": "ship Redis 6 with support for *only* RESP3. There will be no compatibility mode to switch a Redis 6 server to RESP2",
+      "limitations": [
+        "Publication date from the RSS pubDate; the page itself shows only a relative age.",
+        "The page carries a later EDIT note (see antirez-ev-0002) that partly retracts this; the body text is the original stance."
+      ]
+    },
+    {
+      "id": "antirez-ev-0002",
+      "url": "https://antirez.com/news/125",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "same post, bracketed EDIT note at the top",
+      "event_at": null,
+      "published_at": "2018-11-09",
+      "summary": "An EDIT note added to the RESP3-only post says he is reconsidering because Marc Gravell (Stack Overflow) suggested switching protocol per connection with a command, which removes the need for a global server configuration; he calls that 'a lot more acceptable'.",
+      "quote": "we could just switch protocol for backward compatibility per-connection, sending a command to enable RESP3",
+      "limitations": [
+        "The date of the EDIT note is not stated; it lies between 2018-11-09 and the 2019-12-19 RC1 post.",
+        "The suggestion is Marc Gravell's as reported by antirez; Gravell's own words were not collected."
+      ]
+    },
+    {
+      "id": "antirez-ev-0003",
+      "url": "https://antirez.com/news/131",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Redis 6 RC1 is out today', RESP3 section",
+      "event_at": "2019-12-19",
+      "published_at": "2019-12-19",
+      "summary": "Says he 'changed my mind': in Redis 6 RESP3 is opt-in. Connections start in RESP2 and switch only after a HELLO handshake. Expects slower RESP3 adoption as a result, 'but maybe this is not a bad thing after all'.",
+      "quote": "The connection starts in RESP2 mode, and only if you do a handshake using the new HELLO command",
+      "limitations": [
+        "Release-announcement post; the implementation PRs were not collected."
+      ]
+    },
+    {
+      "id": "antirez-ev-0004",
+      "url": "https://antirez.com/news/154",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Coding with LLMs in the summer of 2025 (an update)', section 'Use the right LLMs' and Conclusions",
+      "event_at": "2025-07-20",
+      "published_at": "2025-07-20",
+      "summary": "States the fundamental requirement is not to use agents or editors with integrated coding agents: always show things to the frontier model, avoid RAG that shows partial context, and stay in the loop by moving code by hand between terminal and the LLM web interface. Conclusion: retain control and a strong understanding of all code written; test agents from time to time and 'when this will be true, that agents will perform superb work, I'll be the first to switch'.",
+      "quote": "Always be part of the loop by moving code by hand from your terminal to the LLM web interface",
+      "limitations": [
+        "Publication date from RSS pubDate.",
+        "Advice post: describes his practice and recommendation, not measured outcomes."
+      ]
+    },
+    {
+      "id": "antirez-ev-0005",
+      "url": "https://antirez.com/news/154",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "same post, section 'Refuse vibe coding most of the times'",
+      "event_at": "2025-07-20",
+      "published_at": "2025-07-20",
+      "summary": "Refuse vibe coding most of the time: letting the LLM write all the code fits only small throwaway work (tests, small utilities). Left alone with nontrivial goals LLMs produce fragile, larger-than-needed, locally-minimal code bases and fail above some complexity. Best quality comes from the human+LLM combination. He reports that many bugs in his Redis Vector Sets work were removed immediately by Gemini / Claude code reviews.",
+      "quote": "LLMs are good amplifiers and bad one-man-band workers",
+      "limitations": [
+        "'Tomorrow all this may change' is stated in the same paragraph: the stance is explicitly dated."
+      ]
+    },
+    {
+      "id": "antirez-ev-0006",
+      "url": "https://antirez.com/news/154",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "same post, section 'Provide large context'",
+      "event_at": "2025-07-20",
+      "published_at": "2025-07-20",
+      "summary": "Give the LLM extensive context: papers, large parts or all of the code base, and a brain dump containing hints about bad solutions that look good (and why), hints about promising solutions, clear goals, required invariants and code style. For technology the model does not know (e.g. Redis Vector Sets) add its README to the context.",
+      "quote": "Hints about bad solutions that may look good, and why they could be suboptimal.",
+      "limitations": [
+        "Effect is asserted from his experience (e.g. 'expert level immediately'), not measured."
+      ]
+    },
+    {
+      "id": "antirez-ev-0007",
+      "url": "https://antirez.com/news/154",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "same post, section 'Use the right LLMs'",
+      "event_at": "2025-07-20",
+      "published_at": "2025-07-20",
+      "summary": "Recommends Gemini 2.5 PRO and Claude Opus 4 for coding. Gemini is 'semantically more powerful' at complex bugs and reasoning; Claude Opus may be better at writing new code sometimes. For complex problems use at least two LLMs for back and forth. If only one, Gemini 2.5 PRO.",
+      "quote": "If you can pick just one, go for Gemini 2.5 PRO.",
+      "limitations": [
+        "Model names are dated to mid-2025; later posts mention other models (GPT5.3-codex in antirez-ev-0012's post, Fable and GPT 5.6 in antirez-ev-0016's) without restating a default."
+      ]
+    },
+    {
+      "id": "antirez-ev-0008",
+      "url": "https://antirez.com/news/157",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Reflections on AI at the end of 2025', bullet on programmers' resistance",
+      "event_at": "2025-12-20",
+      "published_at": "2025-12-20",
+      "summary": "As of the end of 2025 he describes programmers as split between using LLMs as colleagues and as independent coding agents, and places himself in the first group: all his interaction is via the web interfaces of Gemini, Claude and others.",
+      "quote": "all my interaction is via the web interface of Gemini, Claude",
+      "limitations": [
+        "One bullet in a short list post; it dates his practice but gives no new rationale."
+      ]
+    },
+    {
+      "id": "antirez-ev-0009",
+      "url": "https://antirez.com/news/158",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Don't fall into the anti-AI hype', second paragraph",
+      "event_at": "2026-01-11",
+      "published_at": "2026-01-11",
+      "summary": "States he had thought there were a few more years before programming was reshaped and no longer believes it: state-of-the-art LLMs now complete large subtasks or medium projects almost unassisted given good hints. Success depends on the kind of programming (isolated, textually representable work such as system programming fits best) and on the human's mental model of the problem.",
+      "quote": "I thought that we had more time before programming would be completely reshaped, at least a few years. I no longer believe this is the case.",
+      "limitations": [
+        "Publication date from RSS pubDate."
+      ]
+    },
+    {
+      "id": "antirez-ev-0010",
+      "url": "https://antirez.com/news/158",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "same post, second paragraph and the list of four tasks",
+      "event_at": "2026-01-11",
+      "published_at": "2026-01-11",
+      "summary": "Concludes that for most projects writing the code yourself is no longer sensible. Lists four tasks done in the past week 'just prompting, and inspecting the code to provide guidance from time to time': UTF-8 support plus an emulated-terminal test framework for linenoise, fixing transient Redis test failures with Claude Code, a 700-line pure C BERT-like embedding inference library, and reproducing his own Redis Streams changes from a design document.",
+      "quote": "for most projects, writing the code yourself is no longer sensible, if not to have fun.",
+      "limitations": [
+        "Timings and speed comparisons (e.g. '15% slower' than PyTorch) are self-reported, without artifacts in the post."
+      ]
+    },
+    {
+      "id": "antirez-ev-0011",
+      "url": "https://antirez.com/news/159",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Automatic programming', whole post",
+      "event_at": "2026-01-31",
+      "published_at": "2026-01-31",
+      "summary": "Distinguishes 'automatic programming' (AI-assisted production of high-quality software that strictly follows the producer's multi-level vision, with continuous steering, and where the human decides what to do) from vibe coding (generating software without being part of the process), which he accepts as democratizing. Claims the output of automatic programming is the programmer's own code.",
+      "quote": "Programming is now automatic, vision is not (yet).",
+      "limitations": []
+    },
+    {
+      "id": "antirez-ev-0012",
+      "url": "https://antirez.com/news/160",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Implementing a clear room Z80 / ZX Spectrum emulator with Claude Code', sections 'The process I used', 'Results' and 'What is the lesson here?'",
+      "event_at": "2026-02-24",
+      "published_at": "2026-02-24",
+      "summary": "Process for antirez/ZOT: (1) a markdown spec with scope, design constraints and agent rules (no internet, use the provided specs/test vectors; simple code; commit each solid progress; test before committing; grow a test suite rerun at every major change; heavy comments; never stop for prompting; keep a work-in-progress log; reread the file after each context compaction); (2) a Claude Code session fetches documentation into markdown, then is deleted to avoid contamination; (3) a fresh session implements with no internet or disk search for similar code. Zero steering for the Z80 core (reported to pass ZEXDOC and ZEXALL in about 1200 lines of C in 20-30 minutes); extensive steering for TAP loading, where he had the agent refactor zx_tick() out of zx_frame(). Lesson: give agents design hints, extensive documentation, a rules file and a trace reread often. He also states GPT5.3-codex is, in his experience, more capable for complex stuff.",
+      "quote": "Never stop for prompting, the user is away from the keyboard.",
+      "limitations": [
+        "Single self-reported experiment; results are checkable in the antirez/ZOT repo, which was not collected here.",
+        "Says he supervised the agent to make sure it did not access the internet: 'unattended' applies to prompting, not to monitoring."
+      ]
+    },
+    {
+      "id": "antirez-ev-0013",
+      "url": "https://antirez.com/news/160",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "same post, step 5 of 'The process I used' and the licensing paragraph",
+      "event_at": "2026-02-24",
+      "published_at": "2026-02-24",
+      "summary": "Provenance check: he copied the repository to /tmp, removed .git, and asked fresh Claude Code and Codex sessions, told the code was likely stolen, to compare it with all major Z80 implementations. Both found no evidence of copying beyond established emulation patterns. He then released the code MIT-licensed.",
+      "quote": "The task was to check with all the major Z80 implementations if there was evidence of theft.",
+      "limitations": [
+        "A negative agent search is not proof of no copying; no similarity tool or metric is reported."
+      ]
+    },
+    {
+      "id": "antirez-ev-0014",
+      "url": "https://antirez.com/news/166",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Alternatives for the EDIT tool of LLM agents', whole post",
+      "event_at": "2026-05-19",
+      "published_at": "2026-05-19",
+      "summary": "For his ds4-agent (local inference, 'token-poor') he redesigned the EDIT tool: READ/SEARCH return 'line:tag' where the tag is a 4-char line checksum, and edits reference line+tag, keeping check-and-set safety without re-emitting the old text verbatim. Rejected bare line numbers (fragile against concurrent edits and hallucination). Weighs a whole-file CRC32 alternative (fewer tokens, ranges like 10:23, but fails on unrelated changes). Will decide only with practical evidence from many sessions; first step a command-line switch between modes. Notes in an EDIT that the idea had been done before.",
+      "quote": "So I (re)designed a tag-based EDIT tool that is still CAS style, but more tokens efficient.",
+      "limitations": [
+        "He states he did not measure the exact savings ('edits are much faster and even more reliable' is field impression).",
+        "Tool code in ds4 was not collected.",
+        "The command-line switch between edit modes is floated with 'maybe' as a next step; the post does not say it shipped."
+      ]
+    },
+    {
+      "id": "antirez-ev-0015",
+      "url": "https://antirez.com/news/168",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'A new era for software testing', whole post",
+      "event_at": "2026-06-07",
+      "published_at": "2026-06-07",
+      "summary": "Agentic QA on top of unit and integration tests: a markdown file asks an agent to act as QA engineer, inspect the commits since the last release, work out what they could affect, and run a list of checks (e.g. DwarfStar distributed inference across two MacBooks, speed regressions without being told the previous speed). For Redis Arrays the agent built a large array-based app with replication and persistence and simulated days of multi-user use. Also asks agents to flag surprising, under-documented or sloppy features. Presents this as possibly compensating for lower-quality code produced at high speed.",
+      "quote": "The idea is to create a markdown file where an AI agent is asked to work as a QA engineer",
+      "limitations": [
+        "No defect counts or comparison with prior QA are reported; benefit is stated as a feeling."
+      ]
+    },
+    {
+      "id": "antirez-ev-0016",
+      "url": "https://antirez.com/news/169",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post 'Control the ideas, not the code', numbered reasons",
+      "event_at": "2026-07-13",
+      "published_at": "2026-07-13",
+      "summary": "Argues that when you control the ideas of your software, reading the code is suboptimal: too much generated code to review daily, LLMs are good at locally optimal code so line-by-line scanning adds little, and the time is better spent on direction, ideas, optimizations and QA. Instead prompt the design and ask the model how parts work. Explicitly says this is not vibe coding. Wants LLM-written DESIGN.md files per data structure as the artifact people read.",
+      "quote": "if you control the ideas of your software, looking at the code itself is suboptimal and often pointless.",
+      "limitations": [
+        "He makes an exception for young programmers without a mental model (they should learn to write programs)."
+      ]
+    },
+    {
+      "id": "antirez-ev-0017",
+      "url": "https://antirez.com/news/169",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "same post, reply to Matteo Collina's question",
+      "event_at": "2026-07-13",
+      "published_at": "2026-07-13",
+      "summary": "Confirms he still checks all AI-generated code for Redis and edits it for readability (Redis Arrays, the sorted-set memory PR), but calls this mostly pointless now; he keeps doing it out of respect for users because many programmers open and modify Redis files by hand. Expects Fable and GPT 5.6 reviews of the sorted-set PR to find more errors and subtle races than his own review.",
+      "quote": "I continued to do it out of respect for users.",
+      "limitations": [
+        "The model-review expectation is a prediction, not a reported result."
+      ]
+    },
+    {
+      "id": "antirez-ev-0018",
+      "url": "https://github.com/redis/redis/pull/14661",
+      "basis": "explicit",
+      "attribution": "PR redis/redis #14661 opened by antirez (merged 2026-04-15 by sundb)",
+      "locator": "PR body, first two paragraphs (antirez's text; the appended Cursor Bugbot summary is not his)",
+      "event_at": "2026-01-05",
+      "summary": "Replaces the 3800-line C++ fast_float template library with a ~360-line pure C implementation: Clinger fast path for common cases and strtod() fallback for the rest. Rationale: Redis builds failed without g++, some embedded builds lack a C++ toolchain, and a C project should not depend on C++. Reports testing against strtod and the original library with 10,000+ cases.",
+      "quote": "There is no reason to depend on C++ in a project written in C.",
+      "limitations": [
+        "Org repo: the merged version was handled by maintainers after he asked them on 2026-03-16 to take it over; final merged code may differ from his proposal.",
+        "Body ends with a bot-generated Cursor Bugbot summary; only the text above it is attributed to antirez."
+      ]
+    },
+    {
+      "id": "antirez-ev-0019",
+      "url": "https://github.com/redis/redis/pull/14661#issuecomment-3712238399",
+      "basis": "explicit",
+      "attribution": "Comment by antirez on redis/redis #14661",
+      "locator": "issue comment, 2026-01-05",
+      "summary": "Replying to a reviewer who noted that fast_float always rounds correctly so a C port would need no fallback, he says the C code is not a port: it was written to a mandatory specification of encapsulating only the fast path and leaving rare, complicated edge cases to strtod(), without speed regression. A later comment (2026-01-13) thanks a reviewer for confirming the branch is as fast as before.",
+      "quote": "This code was written with the mandatory specification of just incapsulating the fast path",
+      "limitations": [
+        "Whether the C code was written by hand or with AI assistance is not stated in the collected thread."
+      ]
+    },
+    {
+      "id": "antirez-ev-0020",
+      "url": "https://github.com/redis/redis/pull/14661#issuecomment-4067502743",
+      "basis": "explicit",
+      "attribution": "Comment by antirez on redis/redis #14661",
+      "locator": "issue comment, 2026-03-16",
+      "event_at": "2026-03-16",
+      "summary": "Asks maintainers sundb and fcostaoliveira to handle the PR from this point on and to do what they think most appropriate; he votes for using his stripped-down implementation and points out a buffer-size error in a declaration.",
+      "quote": "please could you handle this from this point on?",
+      "limitations": [
+        "Hand-off request; the merge (2026-04-15) comes from GitHub PR metadata, not from his text."
+      ]
+    },
+    {
+      "id": "antirez-ev-0021",
+      "url": "https://antirez.com/news/169",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post on reading AI-generated code, paragraph after the Redis review exception",
+      "event_at": "2026-07-13",
+      "summary": "Says that if he had his hands free he would use the time the Redis review takes for more QA, the next optimization idea, and LLM-written DESIGN.md files describing each data structure in human language; he expects that to be more useful in the future.",
+      "quote": "But if I had my hands free, you know what I would do, instead?",
+      "limitations": [
+        "Hypothetical preference ('if I had my hands free'), not a reported practice."
+      ]
+    },
+    {
+      "id": "antirez-ev-0022",
+      "url": "https://antirez.com/news/160",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog antirez.com",
+      "locator": "post on the ZOT clean-room experiment, process step 3-4",
+      "event_at": "2026-02-24",
+      "summary": "States he supervised the agent while it implemented the code to make sure it did not access the internet, did zero steering for the Z80 core and used extensive steering for the Spectrum TAP loading.",
+      "quote": "For the Z80 implementation, I did zero steering.",
+      "limitations": [
+        "Self-reported single experiment; the ZOT repo was not collected."
+      ]
+    },
+    {
+      "id": "antirez-ev-0023",
+      "url": "https://github.com/redis/redis/blob/c6db0a7c20ff5638f3a0c9ce9c106303daeb2f67/hnsw.c",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez): hnsw.c in the Redis vector-sets subtree at commit c6db0a7c20ff (2025-04-01); all 21 commits touching hnsw.c in that history are his (GitHub API, checked 2026-11-22). File header: 'Originally authored by: Salvatore Sanfilippo.'",
+      "locator": "hnsw.c lines 1-7 (file header)",
+      "event_at": "2025-04-01",
+      "published_at": "2025-04-01",
+      "summary": "His HNSW implementation is based on the Malkov and Yashunin paper; details the paper does not cover came from simulating workloads and checking the graph's connection quality.",
+      "quote": "Many details of this implementation, not covered in the paper, were * obtained simulating different workloads and checking the connection * quality of the graph.",
+      "limitations": [
+        "Source code comment; quote keeps the C comment markers ('*') between lines.",
+        "Copyright Redis Ltd. (LICENSE at this commit: All Rights Reserved); written while at Redis."
+      ]
+    },
+    {
+      "id": "antirez-ev-0024",
+      "url": "https://github.com/redis/redis/blob/c6db0a7c20ff5638f3a0c9ce9c106303daeb2f67/hnsw.c",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez): hnsw.c in the Redis vector-sets subtree at commit c6db0a7c20ff (2025-04-01); all 21 commits touching hnsw.c in that history are his (GitHub API, checked 2026-11-22). File header: 'Originally authored by: Salvatore Sanfilippo.'",
+      "locator": "hnsw.c lines 9-26 (file header, list of deviations)",
+      "event_at": "2025-04-01",
+      "published_at": "2025-04-01",
+      "summary": "Deviations listed in the header: only bidirectional links, normalisation on insert (cosine = dot product, no Euclidean), per-vector int8 quantisation, and true deletion with relinking of orphaned nodes, possible because links are bidirectional.",
+      "quote": "This library implements true elements deletion, not just marking the * element as deleted, but removing it (we can do it since our links are * bidirectional)",
+      "limitations": [
+        "Source code comment; quote keeps the C comment markers ('*') between lines.",
+        "Copyright Redis Ltd. (LICENSE at this commit: All Rights Reserved); written while at Redis."
+      ]
+    },
+    {
+      "id": "antirez-ev-0025",
+      "url": "https://github.com/redis/redis/pull/14408",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), author of redis/redis PR #14408 (opened 2025-10-06, merged 2026-01-12)",
+      "locator": "PR description",
+      "summary": "Adds a redis-cli recall test that compares vector-set HNSW results with an exact O(N) scan, so users can choose EF and see how HNSW performs on their own data; he notes that clustering changes behaviour significantly. The example run shows 98.95% average recall at EF=500 on a 300-dimension fastText set, with a minimum of 41.91%.",
+      "quote": "This allows to perform a recall test against any key holding a vector set, allowing users to verify what is the best EF value to use and how HNSW performs depending on the data set on a given key",
+      "limitations": [
+        "One example run in the PR description, not a benchmark study."
+      ]
+    },
+    {
+      "id": "antirez-ev-0026",
+      "url": "https://antirez.com/news/153",
+      "basis": "explicit",
+      "attribution": "Salvatore Sanfilippo (antirez), first-party blog post (2025-05-29)",
+      "locator": "paragraph on RDB loading of vector sets",
+      "summary": "He serialises the HNSW graph (links as integers resolved to pointers) instead of re-inserting elements on load, which he estimates would be about 100 times slower, and says he wrote his own HNSW implementation with reciprocal links.",
+      "quote": "I wrote my own implementation of HNSWs with many useful features, but reciprocal links are needed to enable many of them",
+      "limitations": [
+        "The 100x figure is his estimate, not a published measurement."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "antirez-dec-0001",
+      "problem": "Roll out RESP3, a new and incompatible client-server protocol, in Redis 6.",
+      "constraints": [
+        "RESP3 changes reply types (e.g. ZSCORE returns a double), breaking client libraries, application code and Lua scripts",
+        "Many unpaid client-library maintainers"
+      ],
+      "alternatives": [
+        "A server configuration switch to RESP2 mode",
+        "Client-library compatibility modes that map RESP3 replies back to RESP2 types (left to clients)"
+      ],
+      "choice": "Ship Redis 6 with RESP3 only, no server compatibility mode; possibly an opt-in per-script Lua compatibility call.",
+      "rationale": "A switchable server makes replies depend on configuration, a RESP2 mode only delays the break, and RESP3 clients can auto-detect the protocol (antirez-ev-0001).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0001"
+      ],
+      "event_at": "2018-11-09",
+      "published_at": "2018-11-09",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Reversed before release (antirez-dec-0002).",
+      "questions": [
+        "q-breaking-change"
+      ]
+    },
+    {
+      "id": "antirez-dec-0002",
+      "problem": "Same as antirez-dec-0001: introduce RESP3 in Redis 6 without breaking existing clients.",
+      "constraints": [
+        "Avoid a global server setting that changes reply types for everyone"
+      ],
+      "alternatives": [
+        "RESP3 only (his earlier plan, antirez-dec-0001)",
+        "Global configuration switch"
+      ],
+      "choice": "RESP3 is opt-in per connection: connections start in RESP2 and switch after a HELLO handshake.",
+      "rationale": "A per-connection switch (suggested by Marc Gravell) removes the need for a global configuration, which he found 'a lot more acceptable'; he accepts slower RESP3 adoption (antirez-ev-0002, antirez-ev-0003).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0002",
+        "antirez-ev-0003"
+      ],
+      "event_at": "2019-12-19",
+      "published_at": "2019-12-19",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "antirez-dec-0001",
+      "outcome": null,
+      "questions": [
+        "q-breaking-change"
+      ]
+    },
+    {
+      "id": "antirez-dec-0003",
+      "problem": "How to use LLMs for production coding (Redis Vector Sets and other work) in mid-2025.",
+      "constraints": [
+        "LLMs left alone on nontrivial goals produce fragile, oversized code (his assessment)",
+        "Wants to retain understanding of all code written"
+      ],
+      "alternatives": [
+        "Coding agents or editors with integrated agents",
+        "RAG tools that show the model partial context",
+        "Vibe coding (LLM writes everything), kept only for small throwaway work"
+      ],
+      "choice": "No coding agents: work with frontier LLMs through their web interfaces, move code by hand, give full context, and keep the human writing and understanding the code.",
+      "rationale": "Human+LLM gives the highest quality; agents and partial-context tools degrade results; staying in the loop keeps control. He states he will switch when agents do superb work (antirez-ev-0004, antirez-ev-0005). He still describes all his interaction as via the web interfaces on 2025-12-20 (antirez-ev-0008).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0004",
+        "antirez-ev-0005",
+        "antirez-ev-0008",
+        "antirez-ev-0010",
+        "antirez-ev-0016"
+      ],
+      "event_at": "2025-07-20",
+      "published_at": "2025-07-20",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "By 2026-01-11 he had largely delegated coding to agents, 'just prompting, and inspecting the code to provide guidance from time to time' (antirez-ev-0010, antirez-dec-0005); a zero-steering, supervised Z80 run followed on 2026-02-24 (antirez-ev-0022). The code-understanding part was revised 2026-07-13 (antirez-ev-0016, antirez-dec-0006).",
+      "questions": [
+        "q-autonomy-limits",
+        "q-review-who"
+      ]
+    },
+    {
+      "id": "antirez-dec-0004",
+      "problem": "Which LLMs to use for coding work (mid-2025).",
+      "constraints": [
+        "Complex bugs and design questions in C system code"
+      ],
+      "alternatives": [
+        "The most famous LLMs ('not the best', unnamed)",
+        "A single model"
+      ],
+      "choice": "Gemini 2.5 PRO first, Claude Opus 4 second; use at least two LLMs for back and forth on complex problems.",
+      "rationale": "Gemini judged semantically stronger on complex bugs; Claude Opus sometimes better at new code and has a nicer interface; two models widen the human's view of the design space (antirez-ev-0007).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0007"
+      ],
+      "event_at": "2025-07-20",
+      "published_at": "2025-07-20",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-model-defaults"
+      ]
+    },
+    {
+      "id": "antirez-dec-0005",
+      "problem": "How much to let coding agents do in his own projects (2026).",
+      "constraints": [
+        "Isolated, textually representable work (system programming) suits agents best (his assessment)",
+        "The human must still hold the design and decide what to build"
+      ],
+      "alternatives": [
+        "Web-chat assistance with hand-moved code (his 2025 practice, antirez-dec-0003)",
+        "Vibe coding without being part of the process"
+      ],
+      "choice": "By 2026-01, largely delegate implementation to agents: prompting and inspecting the code to give guidance from time to time (his January examples include fixing Redis test failures with Claude Code). In 2026-02, a supervised clean-room Claude Code run from a spec and rules file ('never stop for prompting'): zero steering for the Z80 core, extensive steering for the Spectrum TAP loading.",
+      "rationale": "State-of-the-art LLMs now complete large subtasks almost unassisted given good hints, so for most projects writing code yourself is no longer sensible; the vision stays with the human (antirez-ev-0009, antirez-ev-0010, antirez-ev-0011, antirez-ev-0012, antirez-ev-0022).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0009",
+        "antirez-ev-0010",
+        "antirez-ev-0011",
+        "antirez-ev-0012",
+        "antirez-ev-0022"
+      ],
+      "event_at": "2026-01-11",
+      "published_at": "2026-01-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "antirez-dec-0003",
+      "outcome": null,
+      "questions": [
+        "q-autonomy-limits",
+        "q-ask-or-decide"
+      ]
+    },
+    {
+      "id": "antirez-dec-0006",
+      "problem": "Who reviews AI-generated code, and whether humans should read it (2026).",
+      "constraints": [
+        "Redis is widely used and hand-edited by many programmers",
+        "Generated code volume exceeds what a human can review daily"
+      ],
+      "alternatives": [
+        "Line-by-line human review of all generated code (what he still does for Redis)",
+        "Vibe coding (not reviewing and not controlling the design)"
+      ],
+      "choice": "For Redis, he still personally checks and tidies AI-generated code (Redis Arrays, the sorted-set PR), which he calls mostly pointless but keeps doing out of respect for users. For software whose ideas you control, he recommends controlling the design and questioning the model rather than reading the code, which he calls 'suboptimal and often pointless'. Spending the review time on QA, new optimizations and LLM-written DESIGN.md files is what he says he would do 'if I had my hands free', not a reported practice.",
+      "rationale": "Generated code volume exceeds daily review, LLMs write locally good code, and review time trades off against design and QA; he expects Fable and GPT 5.6 reviews of the sorted-set PR to find more errors than his own (a prediction). The Redis exception is because many programmers open and edit Redis files by hand (antirez-ev-0016, antirez-ev-0017, antirez-ev-0021).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0016",
+        "antirez-ev-0017",
+        "antirez-ev-0021"
+      ],
+      "event_at": "2026-07-13",
+      "published_at": "2026-07-13",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-review-who",
+        "q-proof"
+      ]
+    },
+    {
+      "id": "antirez-dec-0007",
+      "problem": "Design the file EDIT tool for ds4-agent, an agent on token-poor local inference.",
+      "constraints": [
+        "Concurrent edits by the user or branch changes, and hallucinated line contents, must not corrupt files",
+        "Tokens are expensive locally; re-emitting old text with special characters causes failed edits"
+      ],
+      "alternatives": [
+        "Standard CAS edit that re-emits the old text verbatim",
+        "Bare line numbers (rejected as fragile)",
+        "Line numbers plus a whole-file CRC32 (fewer tokens and ranges, but fails on unrelated changes)"
+      ],
+      "choice": "Implemented line-number plus 4-character per-line checksum tags returned by READ/SEARCH and required by EDIT. Proposed, not reported as shipped: 'maybe' a command-line switch between this and a whole-file CRC mode, to decide only after evidence across many sessions.",
+      "rationale": "Keeps check-and-set safety at lower token cost; line numbers help the model address ranges; he says he can decide between tag and file-CRC modes only with practical evidence over multiple sessions (antirez-ev-0014).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0014"
+      ],
+      "event_at": "2026-05-19",
+      "published_at": "2026-05-19",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Field impression only: faster and more reliable edits with DeepSeek v4 Flash; savings not measured.",
+      "questions": [
+        "q-agent-edit-tool"
+      ]
+    },
+    {
+      "id": "antirez-dec-0008",
+      "problem": "Redis's float parsing depended on the C++ fast_float library, so building Redis needed g++ and libstdc++.",
+      "constraints": [
+        "Common Linux setups and some embedded systems lack a C++ toolchain",
+        "No speed regression allowed"
+      ],
+      "alternatives": [
+        "Keep the C++ fast_float dependency",
+        "A full C port that always rounds correctly (raised by a reviewer)"
+      ],
+      "choice": "He proposed and defended replacing it with a ~360-line pure C fast path (Clinger) that falls back to strtod() for rare complex cases (PR text above the bot-generated Cursor Bugbot summary, plus his replies).",
+      "rationale": "Keep the Redis build as simple as possible; a C project should not depend on C++; edge cases are rare and strtod handles them without speed loss (antirez-ev-0018, antirez-ev-0019).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0018",
+        "antirez-ev-0019",
+        "antirez-ev-0020"
+      ],
+      "event_at": "2026-01-05",
+      "published_at": "2026-01-05",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "On 2026-03-16 he asked maintainers to handle the PR from then on, voting for his stripped implementation (antirez-ev-0020). GitHub metadata shows it merged on 2026-04-15; the merged code may differ from his proposal.",
+      "questions": [
+        "q-build-toolchain"
+      ]
+    },
+    {
+      "id": "antirez-dec-0009",
+      "problem": "How to implement approximate nearest-neighbour search for Redis vector sets.",
+      "constraints": [
+        "Paper leaves many implementation details open",
+        "True element deletion, listed as a feature in the hnsw.c header (antirez-ev-0024)",
+        "The graph saved to and loaded from RDB without re-insertion (blog post, antirez-ev-0026)"
+      ],
+      "alternatives": [
+        "Re-inserting element-vector pairs into the HNSW on load (rejected as about 100x slower, his estimate)"
+      ],
+      "choice": "Write his own HNSW in C based on Malkov and Yashunin, deviating where the paper is silent: bidirectional (reciprocal) links only, normalisation on insert (cosine/dot product only), per-vector int8 quantisation, true deletion with relinking, and serialising the graph links instead of re-inserting on load.",
+      "rationale": "Details not covered in the paper were settled by simulating workloads and checking graph connection quality (antirez-ev-0023); reciprocal links enable true deletion and other features (antirez-ev-0024, antirez-ev-0026); graph serialisation avoids slow re-insertion (antirez-ev-0026). Decision date unknown: hnsw.c history starts with 'First internal release.' (2025-01-27) and its header says 'Copyright(C) 2024-Present'; event_at is that first commit.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0023",
+        "antirez-ev-0024",
+        "antirez-ev-0026"
+      ],
+      "event_at": "2025-01-27",
+      "published_at": "2025-04-01",
+      "collected_at": "2026-11-22",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Shipped as the Redis vector-sets module (imported into redis/redis 2025-04-02). No published recall or latency comparison against the paper's implementation.",
+      "questions": [
+        "q-paper-to-production"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "antirez-meth-0001",
+      "name": "Brain-dump context for the LLM",
+      "description": "Before asking an LLM to implement or fix code, give it papers, large parts or all of the code base, and a brain dump: bad solutions that look good and why, promising directions, goals, invariants and code style; add documentation for anything the model does not know.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "antirez-ev-0006"
+      ],
+      "conditions": [
+        "Stated for chat-based use in mid-2025",
+        "Context must not get so large that model performance drops"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-task-brief"
+      ]
+    },
+    {
+      "id": "antirez-meth-0002",
+      "name": "Spec, rules and progress log for an agent run without prompt stops",
+      "description": "Prepare a markdown spec with scope, design constraints and agent rules (no internet, commit each progress, test before commit, grow a test suite, comment heavily, never stop for prompting, keep a work-in-progress log, reread after context compaction). Gather documentation first in a separate agent session, delete it, then implement in a fresh session. He supervised the run to make sure the agent did not access the internet; he did zero steering for the Z80 core and extensive steering for TAP loading.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "antirez-ev-0012",
+        "antirez-ev-0022"
+      ],
+      "conditions": [
+        "Well-specified, testable target; he reports the Z80 core passing ZEXDOC and ZEXALL",
+        "Clean-room goal; one self-reported run per component, supervised by him"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-task-brief",
+        "q-autonomy-limits"
+      ]
+    },
+    {
+      "id": "antirez-meth-0003",
+      "name": "Agentic QA pass per release",
+      "description": "A markdown file tells an agent to act as QA engineer: read the commits since the last release, identify what they could affect, run a list of integration and regression checks (including speed, with no fixed baseline given), simulate production use, and flag surprising or under-documented features.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "antirez-ev-0015"
+      ],
+      "conditions": [
+        "Used for DwarfStar releases and Redis Arrays (2026)",
+        "On top of, not instead of, existing test suites"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    },
+    {
+      "id": "antirez-meth-0004",
+      "name": "Adversarial provenance check by fresh agents",
+      "description": "Copy the finished code base without git history and ask fresh sessions of two different agents (Claude Code, Codex), told the code is probably stolen, to compare it with the major existing implementations.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "antirez-ev-0013"
+      ],
+      "conditions": [
+        "Before MIT-releasing agent-written code (ZOT, 2026-02)",
+        "Absence of findings is not proof of absence"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-ai-code-provenance"
+      ]
+    },
+    {
+      "id": "antirez-meth-0005",
+      "name": "Measure approximate-search recall on the user's own data against an exact scan",
+      "description": "Give users a recall test (redis-cli --vset-recall) that runs HNSW queries on a stored vector set and compares them with an exact O(N) scan, reporting average, median, minimum and per-threshold recall, allowing users to verify the best EF value to use on their data. He notes that the level of clustering changes HNSW behaviour significantly.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "antirez-ev-0025"
+      ],
+      "conditions": [
+        "Redis vector sets (HNSW), redis-cli, merged 2026-01-12",
+        "Ground truth is an O(N) exact scan per query"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-approximate-quality"
+      ],
+      "limitations": [
+        "The PR's example run reports 'Max recall: 100.46%', above 100%, so the metric's exact definition is unclear from the PR."
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "antirez-evo-0001",
+      "change": "From an announced plan ('my decision: I'm going to ship') to release Redis 6 with RESP3 only and no RESP2 mode (2018-11-09) to RESP3 as a per-connection opt-in via HELLO, published with Redis 6 RC1 (2019-12-19).",
+      "event_at": "2019-12-19",
+      "published_at": "2019-12-19",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "antirez-dec-0001"
+      ],
+      "after_ids": [
+        "antirez-dec-0002"
+      ],
+      "reason": "An undated EDIT on the 2018 post says Marc Gravell's suggestion of a per-connection switch removed the need for a global server setting, his main objection to compatibility modes (antirez-ev-0002). When he reconsidered is unknown; 2019-12-19 dates the published opt-in behaviour, not the change of mind.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0001",
+        "antirez-ev-0002",
+        "antirez-ev-0003"
+      ]
+    },
+    {
+      "id": "antirez-evo-0002",
+      "change": "From 'don't use agents', web chat with hand-moved code (2025-07-20, still so on 2025-12-20) to largely delegating coding to agents, 'just prompting, and inspecting the code to provide guidance from time to time', and calling hand-writing code no longer sensible for most projects (2026-01-11). A supervised Claude Code run with zero steering for the Z80 core followed on 2026-02-24.",
+      "event_at": "2026-01-11",
+      "published_at": "2026-01-11",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "antirez-dec-0003"
+      ],
+      "after_ids": [
+        "antirez-dec-0005"
+      ],
+      "reason": "Explicit: he says state-of-the-art LLMs became able to complete large subtasks almost unassisted given good hints, which he had expected to take a few more years (antirez-ev-0009). Inferred by E-Profiles, not stated by him: this meets the switch condition he set in 2025-07 ('when agents will perform superb work, I'll be the first to switch', antirez-ev-0004).",
+      "reason_basis": "inferred",
+      "evidence_ids": [
+        "antirez-ev-0004",
+        "antirez-ev-0008",
+        "antirez-ev-0009",
+        "antirez-ev-0010",
+        "antirez-ev-0012",
+        "antirez-ev-0022"
+      ]
+    },
+    {
+      "id": "antirez-evo-0003",
+      "change": "From keeping a strong understanding of all code written (2025-07) to calling code reading 'suboptimal and often pointless' when you control the ideas (2026-07-13). He still reviews Redis code, which he calls mostly pointless but continues out of respect for users.",
+      "event_at": "2026-07-13",
+      "published_at": "2026-07-13",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "antirez-dec-0003"
+      ],
+      "after_ids": [
+        "antirez-dec-0006"
+      ],
+      "reason": "Volume of generated code, LLMs' strength at locally optimal code, the time cost against design and QA, and expected stronger model reviews (antirez-ev-0016, antirez-ev-0017).",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "antirez-ev-0004",
+        "antirez-ev-0016",
+        "antirez-ev-0017"
+      ]
+    }
+  ]
+}

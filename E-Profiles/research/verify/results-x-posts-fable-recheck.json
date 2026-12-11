@@ -1,0 +1,60 @@
+{
+  "verifier": "claude-fable-5-2",
+  "package": "data/verify/x-posts-fable-recheck.jsonl",
+  "results": [
+    {
+      "record_id": "peter-steinberger-dec-0017",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "The post states the preference and the four lost features directly: 'not a fan of wrapping claude. You lose features: I don't see inline diffs, no todo list, can't cancel, no plan mode. Can't beat the terminal!' 'Stay with' and 'features he relies on' are light readings of that preference; the VibeTunnel sentence is correctly marked as cut off.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0019",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "Choice and rationale match the post word for word, and the overall Codex preference is correctly labelled inferred. The outcome sentence about the daily driver two days later rests on peter-steinberger-dec-0004, whose evidence is not in this package, so it was not checked here.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-meth-0009",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "ok", "dates": "unknown"},
+      "issue": "The post says 'Mention this and it gives codex basically the same feature as claude's background runner tool'; what 'this' is sits behind the unresolved link, so calling it 'his tmux instruction' with a 'text' is an assumption stated as fact. Lifecycle 'current' rests only on two posts from 2025-10-13.",
+      "suggested_fix": "Describe it as 'mention what he shows behind an unresolved link (presumably a tmux instruction from his tmux experiment)', and mark lifecycle as current as of 2025-10-13 or historical, since the inferred condition itself is dated October 2025."
+    },
+    {
+      "record_id": "peter-steinberger-evo-0009",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "Before and after states match the three posts ('My fav setup rn: Cursor, a few tabs of claude code, one gemini and GPT-5 sidebar'; 'Went fully back to Ghostty for my main setup, with VS Code on the side to look up code and Cursor/GPT-5 for reviews'). The reason is correctly limited to Ghostty over VS Code's terminal and marked inferred for the move away from Cursor. 'Cursor-hosted' is a reasonable reading, backed by the 2025-08-14 remark about command-clicking files 'vs pure Terminal'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-evo-0010",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "unknown"},
+      "issue": "The change and the reason are faithful to the four posts ('plan mode was a hack for models that don't follow instructions correctly and started coding before a clear go. Not needed with the gpt models or Opus 4.5'). event_at 2025-10-14 is not backed by any evidence the record cites: the earliest cited no-plan-mode source is 2025-12-06, and the 2025-10-14 date comes only from linked peter-steinberger-dec-0009, whose source is not in this package.",
+      "suggested_fix": "Add the evidence id that dates peter-steinberger-dec-0009's no-plan-mode practice to 2025-10-14 to evidence_ids, or set event_at to 2025-12-06, the earliest date the cited evidence shows."
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 3, "minor-issue": 2},
+    "by_engineer": {"peter-steinberger": {"supported": 3, "minor-issue": 2}},
+    "patterns": [
+      "Attribution is clean throughout: every quote is the post author's own text, and inferences are labelled inside the records.",
+      "Remaining issues come from content behind unresolved t.co links being described as known (meth-0009) and from dates or outcomes that depend on linked records whose evidence is not cited in the record itself (evo-0010, dec-0019 outcome).",
+      "Lifecycle 'current' on a 2025 method has no later source confirming it still holds."
+    ]
+  }
+}

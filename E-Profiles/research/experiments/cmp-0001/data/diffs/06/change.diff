@@ -1,0 +1,82 @@
+diff --git a/src/sheet-catalog.ts b/src/sheet-catalog.ts
+index 6179b6e..a9f0b11 100644
+--- a/src/sheet-catalog.ts
++++ b/src/sheet-catalog.ts
+@@ -34,7 +34,7 @@ function summarize(sheet: Sheet): SheetSummary {
+   const title = sheet.title?.trim();
+   return {
+     code: sheet.code,
+-    label: title || sheet.code,
++    label: title || sheet.code.toUpperCase(),
+     scale: sheet.scale,
+   };
+ }
+@@ -48,20 +48,58 @@ function pageBounds(offset: number, limit: number): void {
+   }
+ }
+ 
++type ManifestRead = Promise<Manifest | undefined>;
++
++function editionKey(ref: EditionRef): string {
++  return JSON.stringify([ref.catalog, ref.edition]);
++}
++
++class ActiveReads {
++  private readonly reads = new Map<string, ManifestRead>();
++
++  read(ref: EditionRef, store: ManifestStore): ManifestRead {
++    const key = editionKey(ref);
++    const existing = this.reads.get(key);
++    if (existing) {
++      return existing;
++    }
++
++    const request = store.read(ref).finally(() => {
++      this.reads.delete(key);
++    });
++    this.reads.set(key, request);
++    return request;
++  }
++
++  forget(ref: EditionRef): void {
++    this.reads.delete(editionKey(ref));
++  }
++}
++
+ export class SheetCatalog {
++  private readonly active = new ActiveReads();
+   private readonly store: ManifestStore;
+ 
+   constructor(store: ManifestStore) {
+     this.store = store;
+   }
+ 
++  /** Called after an edition update becomes visible in the store. */
++  editionUpdated(ref: EditionRef): void {
++    this.active.forget(ref);
++  }
++
++  private manifest(ref: EditionRef): ManifestRead {
++    return this.active.read(ref, this.store);
++  }
++
+   async page(
+     ref: EditionRef,
+     offset: number,
+     limit: number,
+   ): Promise<CatalogPage | undefined> {
+     pageBounds(offset, limit);
+-    const manifest = await this.store.read(ref);
++    const manifest = await this.manifest(ref);
+     if (!manifest) {
+       return undefined;
+     }
+@@ -77,7 +115,7 @@ export class SheetCatalog {
+     ref: EditionRef,
+     code: string,
+   ): Promise<SheetSummary | undefined> {
+-    const manifest = await this.store.read(ref);
++    const manifest = await this.manifest(ref);
+     const sheet = manifest?.sheets.find((item) => item.code === code);
+     return sheet && summarize(sheet);
+   }

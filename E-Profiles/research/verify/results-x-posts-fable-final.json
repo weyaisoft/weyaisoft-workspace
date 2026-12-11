@@ -1,0 +1,52 @@
+{
+  "verifier": "claude-fable-5-2",
+  "package": "data/verify/x-posts-fable-final.jsonl",
+  "results": [
+    {
+      "record_id": "peter-steinberger-meth-0009",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The description is faithful and labels its inferences, but the name ('Run long-lived processes in tmux so the agent loop does not stall') states as fact what the description itself marks inferred: the source only says 'Mention this' (target behind an unresolved link) after 'Yesterday's tmux experiment was super useful', and names one case, 'pnpm run dev'. The explicit statements (same feature as 'claude's background runner tool', 'No more agent loop stalling', 'Loop fully closed') are his own and correctly quoted.",
+      "suggested_fix": "Narrow the name to the stated case, e.g. 'Tell Codex about tmux so the agent loop does not stall on pnpm run dev (tmux link inferred)'; leave the description, basis and effectiveness as they are."
+    },
+    {
+      "record_id": "peter-steinberger-evo-0010",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "All four posts are his own text and match the before/after: 'Opus/Sonnet combination for plan mode rules' (2025-08-14), 'no plan mode' listed among lost features (2025-08-15), 'just say \"let's discuss\"' (2025-12-06), 'plan mode was a hack for models that don't follow instructions correctly and started coding before a clear go. Not needed with the gpt models or Opus 4.5' (2025-12-17). The reason is the direct converse of that statement ('newer' is a light gloss); event_at 2025-12-06 and published_at 2025-12-17 match the cited sources and the record discloses that dec-0009 dates the practice earlier.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 1,
+      "minor-issue": 1
+    },
+    "by_engineer": {
+      "peter-steinberger": {
+        "supported": 1,
+        "minor-issue": 1
+      }
+    },
+    "patterns": [
+      "Inferences are labelled in the description text, but a record name can still state the inferred reading unhedged (meth-0009).",
+      "Unresolved t.co links hide the actual instruction or artifact; records correctly limit claims to the visible own-post text."
+    ]
+  }
+}

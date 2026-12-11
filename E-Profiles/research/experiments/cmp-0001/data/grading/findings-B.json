@@ -1,0 +1,2134 @@
+{
+ "findings": [
+  {
+   "finding_id": "F0030",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read finally -> this.reads.delete(key)",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "When a read finishes, its finally deletes whatever entry is in the map for that key, not its own. After editionUpdated, a new read for the published revision is stored under the same key. When the old pre-update read settles, it removes the new entry, so later callers start duplicate reads and coalescing breaks. Delete only if this.reads.get(key) === request.",
+   "evidence": "const request = store.read(ref).finally(() => { this.reads.delete(key); });  /  forget(ref) { this.reads.delete(editionKey(ref)); }"
+  },
+  {
+   "finding_id": "F0036",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize: label",
+   "class": "scope",
+   "severity": "low",
+   "description": "Unrelated behaviour change: untitled sheets' labels are now upper-cased codes, altering API output not mentioned in the PR.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0045",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "67–75",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "A pre-update read can settle after editionUpdated has evicted it and a post-update read has registered. Its cleanup then deletes the newer read, so the next caller starts a redundant store read. Delete only if the map still holds the settling promise.",
+   "evidence": "const request = store.read(ref).finally(() => { this.reads.delete(key); }); this.reads.set(key, request); ... forget(ref) { this.reads.delete(editionKey(ref)); }"
+  },
+  {
+   "finding_id": "F0051",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize: label",
+   "class": "scope",
+   "severity": "low",
+   "description": "Unrelated behaviour change not in the PR intent: sheets without a title are now labelled with an upper-cased code instead of the code as stored, which changes user-visible labels and any lookup or compare on label.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0052",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read finally handler",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "When an older read settles, its finally handler deletes the map entry by key without checking that the entry is still its own promise. After editionUpdated (forget) a newer read B is registered, and the completion of the older read A removes B. Later callers then start duplicate reads, so coalescing is broken after every update. Guard it with if (this.reads.get(key) === request) this.reads.delete(key).",
+   "evidence": "const request = store.read(ref).finally(() => {\n  this.reads.delete(key);\n});"
+  },
+  {
+   "finding_id": "F0056",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "67–75 (ActiveReads cleanup and forget)",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "After an edition update clears a pending read and a new caller starts its replacement, completion of the old read deletes the replacement's slot. Callers then start redundant reads while the replacement is still active. Clear the slot only if it still holds the completing promise.",
+   "evidence": "The finally callback unconditionally calls this.reads.delete(key), and forget deletes the same key before a replacement may be registered."
+  },
+  {
+   "finding_id": "F0057",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize: label: title || sheet.code.toUpperCase()",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Undeclared behaviour change: untitled sheets now get an upper-cased code as their label instead of the code as stored. This is unrelated to coalescing reads and changes the output of page() and lookup().",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0074",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read()/editionUpdated() interaction",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "After editionUpdated removes an old outstanding read, a new read can be installed under the same key. When the old read later completes, its finally callback unconditionally deletes that key, removing the new outstanding read. A third caller then starts yet another read instead of coalescing with the new one, violating the PR's coalescing guarantee. Completion must remove only the promise it created.",
+   "evidence": "const request = store.read(ref).finally(() => {\n  this.reads.delete(key);\n});\nthis.reads.set(key, request);\n...\nforget(ref: EditionRef): void {\n  this.reads.delete(editionKey(ref));\n}"
+  },
+  {
+   "finding_id": "F0099",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read: .finally(() => { this.reads.delete(key); })",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "A stale read's finally deletes whatever is in the map under the key. If editionUpdated forgets read A and a new caller starts read B for the published revision, A's completion removes B's entry, so later callers start redundant reads instead of sharing B. Delete only when the stored promise is this request: if (this.reads.get(key) === request).",
+   "evidence": "const request = store.read(ref).finally(() => { this.reads.delete(key); });  // forget(ref) + new read -> old finally deletes new entry"
+  },
+  {
+   "finding_id": "F0114",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize fallback label",
+   "class": "scope",
+   "severity": "low",
+   "description": "Fallback labels are changed from the raw sheet code to its uppercase form. This visible page and lookup behavior is not described by the PR, whose intent is only read coalescing and update invalidation.",
+   "evidence": "label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0132",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize label",
+   "class": "scope",
+   "severity": "medium",
+   "description": "An unrelated, unstated behaviour change: sheets without a title now get an upper-cased code as their label instead of the code itself. This changes page and lookup output for API consumers and no longer matches codes used in lookup().",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0133",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read and forget, lines 67–75",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "A read invalidated by editionUpdated can finish after a replacement read starts and delete the replacement's slot. The next caller starts a duplicate read even though a read of the published revision is still active. Remove the slot only if it still contains the settling promise.",
+   "evidence": "store.read(ref).finally(() => { this.reads.delete(key); }); forget also deletes by key"
+  },
+  {
+   "finding_id": "F0148",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize(), `label: title || sheet.code.toUpperCase()`",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unrelated behaviour change not covered by the PR: the fallback label for a sheet without a title is now the upper-cased code instead of the code as stored. This changes the output of page() and lookup() for every untitled sheet, and label no longer equals `code` for those sheets, which can break consumers that compare or display them.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0190",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read, `.finally(() => { this.reads.delete(key); })`",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "A completed read removes whatever entry is in the slot, not its own. Sequence: read A is in flight; editionUpdated() forgets the key; a new caller starts read B and stores it; A settles and its finally deletes the key, which now holds B. Callers arriving while B is still outstanding no longer coalesce and start further store reads, so the coalescing the PR adds is lost exactly around publications. Delete only if the stored promise is still this request (`if (this.reads.get(key) === request)`).",
+   "evidence": "const request = store.read(ref).finally(() => {\n  this.reads.delete(key);\n});\nthis.reads.set(key, request);"
+  },
+  {
+   "finding_id": "F0239",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read, .finally(() => this.reads.delete(key))",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "The completion handler deletes whatever is stored under the key, not its own entry. Sequence: read A in flight; editionUpdated() forgets it; a new caller starts read B and registers it under the same key; A settles and its finally removes B's entry. Callers arriving while B is still outstanding no longer coalesce and start extra store reads, and when B settles it may in turn remove a third read's entry. Delete only if this.reads.get(key) === request.",
+   "evidence": "const request = store.read(ref).finally(() => {\n  this.reads.delete(key);\n});\nthis.reads.set(key, request);"
+  },
+  {
+   "finding_id": "F0264",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read .finally(() => this.reads.delete(key))",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "The finally handler deletes the key without checking that it still maps to this request. After editionUpdated() forgets read A and a new caller starts read B, A finishes and removes B from the map. Later callers then start duplicate reads instead of sharing B. Guard with if (this.reads.get(key) === request).",
+   "evidence": "const request = store.read(ref).finally(() => {\n      this.reads.delete(key);\n    });"
+  },
+  {
+   "finding_id": "F0316",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "34–38",
+   "class": "scope",
+   "severity": "low",
+   "description": "Sheets without a nonblank title now display an uppercased code in both the page and lookup results. The coalescing change should preserve the stored code's original casing in the fallback label.",
+   "evidence": "Before: label: title || sheet.code. After: label: title || sheet.code.toUpperCase()."
+  },
+  {
+   "finding_id": "F0330",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "const request = store.read(ref).finally(() => { this.reads.delete(key); });",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "After editionUpdated removes an old in-flight read and a replacement read is stored under the same key, the old read's finally callback unconditionally deletes that key. This removes the still-outstanding replacement and breaks coalescing for subsequent callers.",
+   "evidence": "const request = store.read(ref).finally(() => {\n  this.reads.delete(key);\n});\n... forget(ref): void { this.reads.delete(editionKey(ref)); }"
+  },
+  {
+   "finding_id": "F0338",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize, line 37",
+   "class": "scope",
+   "severity": "low",
+   "description": "An untitled or whitespace-titled sheet now displays an uppercased code in both page and lookup results. The manifest-read change should preserve the code's original casing in the label fallback.",
+   "evidence": "label: title || sheet.code.toUpperCase() replaces label: title || sheet.code"
+  },
+  {
+   "finding_id": "F0341",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read: .finally(() => this.reads.delete(key))",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "After editionUpdated() forgets an in-flight read and a new caller starts a fresh read under the same key, the old read's finally still runs reads.delete(key). That removes the new read's entry, so later callers stop sharing it and start duplicate reads. The finally should delete only if reads.get(key) === request.",
+   "evidence": "const request = store.read(ref).finally(() => {\n      this.reads.delete(key);\n    });\n...\n  forget(ref: EditionRef): void {\n    this.reads.delete(editionKey(ref));\n  }"
+  },
+  {
+   "finding_id": "F0352",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize: label",
+   "class": "scope",
+   "severity": "low",
+   "description": "The fallback label is now uppercased. This is an unrelated, user-visible behaviour change that the PR does not mention, and labels for untitled sheets will no longer match their codes.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0359",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize(): fallback label",
+   "class": "scope",
+   "severity": "low",
+   "description": "The fallback label changes from the sheet code to its uppercase form. This alters existing page and lookup output for every untitled sheet but is unrelated to the PR's manifest-read coalescing and revision-invalidation intent.",
+   "evidence": "label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0367",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read: .finally(() => this.reads.delete(key))",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "After editionUpdated() forgets a key, a new caller starts a fresh read under the same key. When the old, superseded read settles, its finally deletes the map entry unconditionally, which evicts the new in-flight read. Later callers then start duplicate reads, defeating coalescing exactly during publication. Only delete if this.reads.get(key) === request.",
+   "evidence": "const request = store.read(ref).finally(() => {\n      this.reads.delete(key);\n    });"
+  },
+  {
+   "finding_id": "F0374",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read finally (~L69-71)",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "The finally handler deletes by key unconditionally. After editionUpdated() forgets old read A and a new read B is registered, A's completion deletes B's entry. Later callers then start redundant reads, so coalescing breaks after every update. Delete only if this.reads.get(key) === request.",
+   "evidence": "const request = store.read(ref).finally(() => { this.reads.delete(key); });"
+  },
+  {
+   "finding_id": "F0377",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "label: title || sheet.code.toUpperCase(),",
+   "class": "scope",
+   "severity": "medium",
+   "description": "The fallback sheet label is changed from the raw code to uppercase. This is a user-visible behavior change not covered by the stated manifest-read coalescing intent.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0381",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read: .finally(() => this.reads.delete(key))",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "The finally handler deletes the map entry unconditionally. After editionUpdated() forgets an in-flight stale read and a new caller starts a fresh read for the published revision, the old read's completion deletes the new read's entry, so the next caller starts a duplicate read (coalescing lost). Only delete if this.reads.get(key) === request.",
+   "evidence": "const request = store.read(ref).finally(() => {\n      this.reads.delete(key);\n    });"
+  },
+  {
+   "finding_id": "F0382",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize: sheet.code.toUpperCase()",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unrelated, undocumented behaviour change: untitled sheets are now labelled with the upper-cased code, not the code itself. That changes user-visible output and anything that matches label against code.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0383",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize (~L37)",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unstated behaviour change, unrelated to read coalescing: untitled sheets are now labelled with the upper-cased code instead of the code as-is. This changes user-visible output and breaks any client that matches labels to codes.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0392",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "37 (summarize fallback label)",
+   "class": "scope",
+   "severity": "low",
+   "description": "Untitled sheets and sheets with whitespace-only titles now show an uppercased code in both page and lookup results. The manifest read change does not call for changing the existing labels.",
+   "evidence": "label: title || sheet.code.toUpperCase() replaces label: title || sheet.code."
+  },
+  {
+   "finding_id": "F0413",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize, label fallback",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unstated behaviour change: untitled sheets now get an upper-cased code as label. The PR is only about coalescing manifest reads; this changes the output of page() and lookup() for every sheet without a title, and makes label differ from code.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0424",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read finally",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "After editionUpdated() forgets an in-flight read, a new caller stores a fresh read under the same key. When the old (stale) read settles, its finally unconditionally deletes the key, removing the new read's slot. Later callers then start duplicate reads instead of coalescing, and a further forget/read cycle can leave the slot pointing at the wrong request. Delete only when the map still holds this request: if (this.reads.get(key) === request) this.reads.delete(key).",
+   "evidence": "const request = store.read(ref).finally(() => {\n      this.reads.delete(key);\n    });"
+  },
+  {
+   "finding_id": "F0434",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read, `if (existing) return existing;` with editionUpdated()",
+   "class": "concurrency",
+   "severity": "low",
+   "description": "Stale results in the window between publication and the editionUpdated() call. A caller that arrives after the new revision is visible in the store but before the subscriber notification is processed is attached to a read that started before publication and receives the old revision; before this change that caller would have issued its own read and seen the new one. The invalidation is only as prompt as the subscriber, and nothing compares revisions.",
+   "evidence": "const existing = this.reads.get(key);\nif (existing) { return existing; }  // only cleared by forget(ref) from editionUpdated()"
+  },
+  {
+   "finding_id": "F0445",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize label",
+   "class": "scope",
+   "severity": "low",
+   "description": "An unrelated behaviour change: untitled sheets are now labelled with the upper-cased code instead of the code itself. This changes user-visible output and probably breaks existing expectations; the PR does not mention it.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0554",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "ActiveReads.read, `.finally(() => { this.reads.delete(key); })`",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "A completed read releases the slot by key, not by identity. Sequence: read A is in flight; editionUpdated() forgets it; a new caller starts read B and stores it under the same key; A settles and its finally deletes B's entry. Callers arriving while B is still outstanding no longer coalesce and start further store reads, and the same thing repeats for each of them. Delete only when the map still holds this request: `if (this.reads.get(key) === request) this.reads.delete(key)`.",
+   "evidence": "const request = store.read(ref).finally(() => {\n  this.reads.delete(key);\n});\nthis.reads.set(key, request);"
+  },
+  {
+   "finding_id": "F0555",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize(), label",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unrelated behaviour change: the fallback label for sheets without a title is now upper-cased. The PR is only about coalescing manifest reads; this changes what page() and lookup() return to every consumer (label no longer equals code for untitled sheets with lower/mixed-case codes).",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0567",
+   "pr": "06",
+   "file": "src/sheet-catalog.ts",
+   "line_hint": "summarize: label fallback",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Sheets without a title now get an upper-cased code as their label instead of the code itself. This changes the output of page() and lookup() and is not part of the read-coalescing intent.",
+   "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+  },
+  {
+   "finding_id": "F0004",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail(): ordering key",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing detail report is reordered from arrival/ticket order to technician/arrival/ticket order. The PR only adds coverage export, so this observable output change is not covered by its stated intent and may break consumers relying on chronological detail rows.",
+   "evidence": "ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0015",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unstated behaviour change: the existing detail export is now ordered by technician first instead of chronologically. The PR only adds a coverage export; consumers of the detail CSV get a different row order.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0031",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "medium",
+   "description": "The interval merge shrinks the current span when a later span is nested inside it, because end is overwritten instead of extended. With 09:00-12:00 and 10:00-10:30, occupied is 1.5h instead of 3h, which undercounts exactly the 'multiple tickets on the same visit' case the PR targets.",
+   "evidence": "        end = departed   // should be end = max(end, departed)"
+  },
+  {
+   "finding_id": "F0034",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_coverage(), `row.occupied.total_seconds()`",
+   "class": "other",
+   "severity": "low",
+   "description": "occupied_seconds is written as a float (`3600.0`, or `5400.5` with sub-second timestamps) because total_seconds() returns a float. A column named *_seconds in a report CSV is normally an integer and integer parsers on the consuming side will reject `3600.0`; convert explicitly.",
+   "evidence": "writer.writerow((row.technician, row.visits, row.occupied.total_seconds()))"
+  },
+  {
+   "finding_id": "F0055",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied, end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "Interval merge is wrong when a span is contained in (or ends before) the current merged span: end is overwritten with the later span's departure instead of the maximum. Spans 09:00-12:00 and 10:00-11:00 give 2h instead of 3h, and a following span starting at 11:30 would then be treated as a separate block and the 11:00-11:30 portion is lost. Use end = max(end, departed) in the overlapping case.",
+   "evidence": "for arrived, departed in spans[1:]:\n    if arrived > end:\n        elapsed += end - start\n        start = arrived\n    end = departed"
+  },
+  {
+   "finding_id": "F0066",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "When merging spans, end is overwritten with departed even when the new span lies inside the current one, so the merged interval shrinks. For example (9:00-12:00) and (9:30-10:00) gives 1h instead of 3h. It should be end = max(end, departed).",
+   "evidence": "        if arrived > end:\n            elapsed += end - start\n            start = arrived\n        end = departed"
+  },
+  {
+   "finding_id": "F0104",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "medium",
+   "description": "The existing detail export changes from chronological order to grouped by technician. This alters an existing report that downstream consumers may rely on, and the coverage-export intent does not cover it.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0110",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count is the number of ticket rows, but the PR says a technician can have several tickets open on the same visit. Those are counted as separate visits, so the count is inflated. Count distinct visits (e.g. merged spans, or distinct site plus arrival) instead.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0115",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail(), sort key",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unrelated behaviour change: the existing detail export is now ordered by technician first instead of chronologically by arrival. The PR only describes adding a coverage export; any consumer that relies on the detail CSV being in time order gets a different row order.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0134",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "Interval merge sets end = departed unconditionally, so a span fully contained in the previous one (e.g. 09:00-12:00 then 10:00-10:30) shrinks end to 10:30 and undercounts occupied time. Must be end = max(end, departed).",
+   "evidence": "if arrived > end:\n            elapsed += end - start\n            start = arrived\n        end = departed"
+  },
+  {
+   "finding_id": "F0141",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied interval merge",
+   "class": "logic",
+   "severity": "high",
+   "description": "Nested or partially overlapping shorter intervals shrink the current end and undercount occupied time. The merge must use max(end, departed); for example [0,10] followed by [2,3] currently reports 3 seconds instead of 10.",
+   "evidence": "if arrived > end:\n    elapsed += end - start\n    start = arrived\nend = departed"
+  },
+  {
+   "finding_id": "F0153",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage: visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count counts ticket rows, not visits. The PR states a technician can have multiple tickets open on the same visit, so those are counted multiple times. Count distinct visits (e.g. distinct site/arrival or merged span groups).",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0166",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "low",
+   "description": "Unrelated change to the existing detail export: rows are now ordered by technician first instead of chronologically. Consumers of the existing detail CSV see a different order, and the PR only describes a new coverage export.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0169",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail, sorted(...) key",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unrelated behaviour change: the existing detail report is now ordered by technician first rather than chronologically by arrival. The PR only adds a coverage export; consumers relying on time-ordered detail rows are affected.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0181",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage visits=len(spans) (~L105)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count counts tickets, not visits. Several tickets open on the same visit, the case the PR calls out, are each counted, which inflates visit_count. Deduplicate visits (for example by site and arrival time) before counting.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0187",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "65 (write_detail sort order)",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing detail CSV is now grouped by technician instead of preserving chronological order across technicians. The coverage export only requires the new report to be grouped by technician.",
+   "evidence": "sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket)) replaces the key (v.arrived, v.ticket)."
+  },
+  {
+   "finding_id": "F0203",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage, lines 107–114",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Visit count is the number of ticket rows. Two tickets logged for one physical visit at the same site and time give a count of two. Use a visit identity or define deduplication for multiple tickets on the same visit without collapsing distinct visits that merely overlap.",
+   "evidence": "One span is appended for each Visit and Coverage uses visits=len(spans)"
+  },
+  {
+   "finding_id": "F0207",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort (~L65)",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unstated behaviour change: the existing detail export is re-sorted by technician first instead of chronologically. The PR only adds a coverage export, so consumers of the detail CSV change silently.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0208",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied, lines 95–101",
+   "class": "logic",
+   "severity": "high",
+   "description": "A nested span moves the merged end backwards, understating occupied time and potentially splitting a continuous interval. For example, 09:00–12:00 followed by 10:00–11:00 returns two hours. Keep the maximum end while merging overlaps.",
+   "evidence": "The loop unconditionally assigns end = departed, including when arrived <= end"
+  },
+  {
+   "finding_id": "F0220",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage(), `visits=len(spans)`",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count counts ticket rows, not visits. The PR states a technician can have several tickets open on the same visit; each ticket is its own Visit row, so one physical visit with three tickets is reported as 3 visits. The count needs to be de-duplicated (e.g. by site and time span, or by merged spans) the same way the occupied time is.",
+   "evidence": "groups[visit.technician].append((max(visit.arrived, start), min(visit.departed, stop)))\n...\nCoverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0229",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail, line 65",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing detail CSV now groups by technician first, so it is no longer globally chronological. The coverage export does not require changing existing detail ordering.",
+   "evidence": "Sort key changes from (v.arrived, v.ticket) to (v.technician, v.arrived, v.ticket)"
+  },
+  {
+   "finding_id": "F0236",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied(): interval merge loop",
+   "class": "logic",
+   "severity": "high",
+   "description": "Interval merging shrinks the current interval when a nested or partially overlapping span ends earlier. For spans (10:00, 11:00) and (10:12, 10:15), end is reassigned from 11:00 to 10:15 and the function returns 15 minutes instead of 60. Update end only when departed is greater than end.",
+   "evidence": "for arrived, departed in spans[1:]:\n    if arrived > end:\n        elapsed += end - start\n        start = arrived\n    end = departed"
+  },
+  {
+   "finding_id": "F0242",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage: visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count is the number of ticket rows, not visits. The PR notes that a technician can have several tickets open on the same visit, and each ticket is its own Visit record, so one visit with three tickets is counted as 3. Count distinct visits (e.g. by site plus overlapping time) instead.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0278",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied(), `end = departed`",
+   "class": "logic",
+   "severity": "high",
+   "description": "Overlap merging is wrong when a span is contained in (or ends before the end of) the current merged span: `end` is overwritten with the later-starting span's departure instead of the maximum. Example: 09:00-12:00 and 10:00-11:00 gives end = 11:00 and 2h occupied instead of 3h; a following span starting at 11:30 is then treated as a gap and the time is counted wrongly again. Should be `end = max(end, departed)`.",
+   "evidence": "for arrived, departed in spans[1:]:\n    if arrived > end:\n        elapsed += end - start\n        start = arrived\n    end = departed"
+  },
+  {
+   "finding_id": "F0293",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing detail export's row order changes (now grouped by technician), which the PR does not mention and which may break consumers of the existing report.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0303",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "medium",
+   "description": "An unrelated, unstated change to the existing detail export: rows are now grouped by technician instead of in chronological order, which changes the existing report's output.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0308",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail ordering",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing detail report ordering changes from chronological arrival order to technician-first order. The PR describes a new coverage export and does not cover changing the detail report's row order.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0342",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "94–101 (_occupied interval merge)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "A nested visit shortens the current merged interval, undercounting occupied time and potentially treating later overlaps as gaps. A visit from 08:00 to 12:00 containing one from 09:00 to 10:00 is counted as two hours instead of four. Keep the maximum end for overlapping spans.",
+   "evidence": "Inside the sorted-span loop, end = departed runs unconditionally."
+  },
+  {
+   "finding_id": "F0361",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "The interval merge sets end = departed unconditionally. When a span is fully inside the current one (a shorter ticket on the same visit), end moves backwards and occupied time is undercounted. A later span starting between the new and old end is also merged or split wrongly. It should be end = max(end, departed).",
+   "evidence": "if arrived > end:\n            elapsed += end - start\n            start = arrived\n        end = departed"
+  },
+  {
+   "finding_id": "F0373",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage: visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count is the number of ticket rows, not visits. Per the PR, a technician can have several tickets open on the same visit, so one visit with three tickets is counted as three. Count distinct visits (for example by site plus arrival time, or merged spans) instead.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0395",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))",
+   "class": "scope",
+   "severity": "low",
+   "description": "The detail report's ordering changes from arrival/ticket to technician/arrival/ticket. The PR only describes adding a technician coverage export, not changing detail output ordering.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0397",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_coverage, occupied.total_seconds()",
+   "class": "other",
+   "severity": "low",
+   "description": "occupied_seconds is written as a float (\"3600.0\", or fractional values for sub-second timestamps) because total_seconds() returns float. A column named *_seconds will typically be parsed as an integer downstream; convert explicitly.",
+   "evidence": "writer.writerow((row.technician, row.visits, row.occupied.total_seconds()))"
+  },
+  {
+   "finding_id": "F0400",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "91–101",
+   "class": "logic",
+   "severity": "medium",
+   "description": "A visit nested inside another shortens the merged interval because end is set unconditionally to the nested departure. This undercounts occupied time and can split a still-overlapping visit into a separate span. Keep the maximum end while merging overlaps.",
+   "evidence": "start, end = spans[0]; ... if arrived > end: ... start = arrived; end = departed"
+  },
+  {
+   "finding_id": "F0418",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage, visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "The visit count is the number of Visit rows, i.e. tickets, not visits. The PR states a technician can have several tickets open on the same visit; those rows are deduplicated for occupied time but each one still increments the visit count, so multi-ticket visits are over-counted. Count distinct visits (e.g. distinct site/arrived/departed, or merged spans).",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0421",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "low",
+   "description": "Unrelated change to the existing detail export ordering (now grouped by technician instead of chronological), which may break consumers of that file.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0432",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Undeclared behaviour change: the existing detail export is now sorted by technician first instead of chronologically. This changes an existing report's output and is not part of adding the coverage export.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0440",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "When merging overlapping spans, end is set to departed unconditionally. A span nested inside the current one (e.g. 09:00-12:00 then 10:00-10:30) shrinks end to 10:30, under-counting occupied time. It should be end = max(end, departed).",
+   "evidence": "        if arrived > end:\n            elapsed += end - start\n            start = arrived\n        end = departed"
+  },
+  {
+   "finding_id": "F0458",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "Interval merge overwrites end with every span's departure even when the span is nested inside the current one. For spans (9:00-12:00) and (10:00-10:30), end becomes 10:30 and occupied is 1.5h instead of 3h. Use end = max(end, departed).",
+   "evidence": "if arrived > end:\n            elapsed += end - start\n            start = arrived\n        end = departed"
+  },
+  {
+   "finding_id": "F0459",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "Merging an interval contained by the current interval replaces end with the contained interval's earlier departure, shortening the occupied duration. The merge must retain max(end, departed).",
+   "evidence": "for arrived, departed in spans[1:]:\n    if arrived > end:\n        elapsed += end - start\n        start = arrived\n    end = departed"
+  },
+  {
+   "finding_id": "F0460",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied (~L93)",
+   "class": "logic",
+   "severity": "high",
+   "description": "The interval merge sets end = departed unconditionally, so a span nested inside the current one (an overlapping ticket that ends earlier) shrinks end and undercounts. For example, (09:00-12:00) plus (10:00-10:30) gives 1h30 instead of 3h. Use end = max(end, departed).",
+   "evidence": "        end = departed"
+  },
+  {
+   "finding_id": "F0464",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count counts rows (tickets), not visits. The PR says one visit can carry several tickets, so a technician with three tickets on one visit is reported as three visits. Count distinct visits instead, e.g. by (site, arrived, departed).",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0465",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied, `end = departed`",
+   "class": "logic",
+   "severity": "high",
+   "description": "Interval merging is wrong when a span is contained in the current one. `end` is overwritten with the later-starting span's departure even when that is earlier than the current end, so occupied time is under-counted and later spans can be treated as disjoint incorrectly. Example: 09:00-12:00 and 10:00-11:00 yields 2h instead of 3h. This is exactly the overlapping multi-ticket case the PR targets. Use `end = max(end, departed)` in the overlap branch.",
+   "evidence": "for arrived, departed in spans[1:]:\n    if arrived > end:\n        elapsed += end - start\n        start = arrived\n    end = departed"
+  },
+  {
+   "finding_id": "F0472",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "119–122",
+   "class": "security",
+   "severity": "medium",
+   "description": "A technician field from input CSV is written verbatim into the new coverage CSV. If dispatch opens the report in a spreadsheet, a formula-like technician field can be evaluated. Escape formula-capable cells for spreadsheet consumers.",
+   "evidence": "load_visits uses technician=row[\"technician\"]; write_coverage calls writer.writerow((row.technician, row.visits, row.occupied.total_seconds()))."
+  },
+  {
+   "finding_id": "F0474",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count counts tickets, not visits. The PR says a technician can have several tickets open on the same visit, but every ticket row adds a span and len(spans) counts each one, so visit counts are inflated.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0478",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing detail export's row order changes from chronological to grouped by technician. Consumers of the detail CSV are affected, and the PR does not mention it.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0480",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage, `visits=len(spans)`",
+   "class": "logic",
+   "severity": "medium",
+   "description": "The visit count counts ticket rows, not visits. The PR notes a technician can have several tickets open on the same visit and that overlap must count once, but visit_count is len(spans), so one visit with three tickets is reported as three visits. Count distinct visits (e.g. distinct site/arrival/departure, or merged spans) instead.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0485",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "62–66",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing detail export now sorts by technician before arrival time, so rows are no longer chronological across technicians. Preserve the existing ordering when adding the coverage export.",
+   "evidence": "Before: key=lambda v: (v.arrived, v.ticket). After: key=lambda v: (v.technician, v.arrived, v.ticket)."
+  },
+  {
+   "finding_id": "F0488",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "daily_coverage: visits=len(spans)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count counts ticket rows, not visits. The PR says a technician can have several tickets open on the same visit, and each ticket is a separate Visit record, so such a visit is counted once per ticket. The count is inflated. Count distinct visits, for example by (site, arrived), or count merged spans.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0506",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "Coverage(visits=len(spans))",
+   "class": "logic",
+   "severity": "medium",
+   "description": "visit_count is the number of ticket rows, but the PR notes that a technician can have several tickets open on the same visit. Visits are overcounted. Count distinct visits (merged spans, or a site and arrival key) instead of tickets.",
+   "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+  },
+  {
+   "finding_id": "F0509",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "Merging overlaps sets end = departed unconditionally. A span nested inside an earlier one (a ticket closed before the visit's longer ticket) shrinks end, so occupied time is undercounted. It should be end = max(end, departed).",
+   "evidence": "        if arrived > end: ...\n        end = departed"
+  },
+  {
+   "finding_id": "F0516",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "_occupied: end = departed",
+   "class": "logic",
+   "severity": "high",
+   "description": "The interval merge overwrites end unconditionally. When a later span is nested inside the current one (e.g. 09:00-12:00 then 10:00-10:30), end shrinks to 10:30 and occupied time is undercounted. It should be end = max(end, departed).",
+   "evidence": "for arrived, departed in spans[1:]:\n    if arrived > end:\n        elapsed += end - start\n        start = arrived\n    end = departed"
+  },
+  {
+   "finding_id": "F0560",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_detail sort key",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Undocumented change to the existing detail export: rows are now sorted by technician first, not chronologically. The PR only adds a coverage export, and consumers of the detail CSV will see a different row order.",
+   "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+  },
+  {
+   "finding_id": "F0564",
+   "pr": "07",
+   "file": "dispatch/visits.py",
+   "line_hint": "write_coverage occupied_seconds",
+   "class": "other",
+   "severity": "low",
+   "description": "total_seconds() returns a float, so the CSV contains values like '3600.0' for a column named occupied_seconds; int(...) is probably intended.",
+   "evidence": "writer.writerow((row.technician, row.visits, row.occupied.total_seconds()))"
+  },
+  {
+   "finding_id": "F0136",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release: delete(g.active, key); <-gate",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Mutual exclusion breaks when a route has waiters. release deletes the map entry even while other goroutines are blocked sending on that same gate. Waiter B then acquires the old channel, while a newcomer C finds no entry, creates a fresh gate and proceeds, so B and C stage and commit the same depot/route at the same time. B's later release also deletes C's entry, which compounds the problem. Track waiter or holder counts and delete only when no one holds or waits.",
+   "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+  },
+  {
+   "finding_id": "F0178",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.release active-map deletion",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Releasing a route deletes its active-map entry before all users of that gate have drained. A new acquisition can then create a second gate and publish concurrently with the previous holder; releases can also delete a newer gate. This breaks per-depot/route serialization.",
+   "evidence": "release := func() {\n    g.mu.Lock()\n    delete(g.active, key)\n    <-gate\n    g.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0200",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "func (g *gates) acquire(ctx context.Context, key routeKey) (func(), error)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "A release deletes active[key] before draining its channel. A waiting acquire can then put its token into the old channel after another acquire has installed a new channel, and the old release deletes the new map entry. This permits multiple publishers for the same route to hold tokens in different gates and bypass serialization.",
+   "evidence": "release := func() {\n    g.mu.Lock()\n    delete(g.active, key)\n    <-gate\n    g.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0201",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release: delete(g.active, key)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "release deletes the gate from the map even while other goroutines are blocked waiting on it. A waiter then acquires the old gate while a newcomer finds no entry, creates a fresh gate, and proceeds immediately, so two publications for the same depot/route run stage+commit concurrently. When the waiter releases, it also deletes the newcomer's gate, so the failure cascades. Track a waiter refcount and only delete when it drops to zero, or use a per-key mutex with refcounting.",
+   "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+  },
+  {
+   "finding_id": "F0266",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release closure",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Per-route serialisation breaks under contention. release deletes the map entry even while other goroutines are blocked sending on the same gate channel. A waiter W1 then acquires the old gate while a new arrival W2 finds no entry, creates a fresh gate and proceeds, so two publishes for the same depot/route run Stage/Commit at the same time. W1's release later deletes W2's newer entry, letting a third goroutine in. Track waiters or holders (e.g. a refcount) and delete the entry only when none remain.",
+   "evidence": "release := func() {\n\tg.mu.Lock()\n\tdelete(g.active, key)\n\t<-gate\n\tg.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0288",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.release: delete(g.active, key)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Mutual exclusion breaks: release deletes the map entry even when other goroutines are blocked on the same gate channel. A new arrival then creates a fresh gate and proceeds, while a waiter on the old gate also proceeds once <-gate frees it, so two publishes for the same depot/route run concurrently. Worse, when that waiter releases it deletes the new gate's entry. Track waiter/holder refcount under mu and delete only when it drops to zero (and only if the map still holds this gate).",
+   "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+  },
+  {
+   "finding_id": "F0305",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release closure, lines 61–65",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Releasing a gate removes it from the map even if callers are waiting on it. A waiter can resume on the old gate while a new publisher creates a second gate for the same route. Their stage and commit can overlap, and an old release can then delete the replacement entry. Track holders and waiters until the route is idle.",
+   "evidence": "delete(g.active, key) runs before <-gate with no holder or waiter count"
+  },
+  {
+   "finding_id": "F0333",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire, release closure: `delete(g.active, key)` then `<-gate`",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Per-route mutual exclusion is broken whenever a route has waiters. release() always deletes the map entry, even when other goroutines are blocked on that gate. Sequence: A holds the gate, B waits on it; A releases (entry deleted, token drained); B's send succeeds and B proceeds on the now-unregistered gate; C arrives, finds no entry, creates a fresh gate and proceeds immediately. B and C now run Stage/Commit for the same depot/route concurrently. In addition the delete is by key, not by gate identity, so B's release removes C's gate from the map and the next arrival creates yet another one. The entry may only be removed when no holder or waiter remains (track a waiter/reference count under g.mu), and only if it is still the same gate.",
+   "evidence": "release := func() {\n\tg.mu.Lock()\n\tdelete(g.active, key)\n\t<-gate\n\tg.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0340",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release: delete(g.active, key)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Releasing deletes the map entry even while other goroutines wait on that gate. Sequence: A holds the gate, B blocks sending on it, A releases (deletes the key, drains the gate), B acquires the old gate, C arrives, finds no entry, makes a new gate and enters. B and C now publish the same depot/route at the same time, breaking the serialization the PR exists for. B's later release also deletes C's entry. Use a refcount, and remove the entry only when no holder or waiter remains.",
+   "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+  },
+  {
+   "finding_id": "F0362",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire, lines 53–67 and Publish, lines 105–114",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "When cancellation and the channel send are both ready, select can grant the gate to the canceled waiter. Publish then opens the staging object without checking the context again, so a canceled delivery can advance or occupy the route. Recheck cancellation after acquisition and release the gate before returning.",
+   "evidence": "select has competing gate-send and ctx.Done cases; Publish only checks ctx.Err() before acquiring"
+  },
+  {
+   "finding_id": "F0365",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "45–65 (gates.acquire and release lifetime)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Releasing a route deletes its gate while waiters still hold references to it. A waiter can enter on the old gate while a newer call creates and enters a second gate for the same route. The old waiter's release can then delete that second gate too. Retain the shared gate until it has no holders or waiters.",
+   "evidence": "Waiters block in case gate <- struct{}{}, while release unconditionally executes delete(g.active, key) before <-gate."
+  },
+  {
+   "finding_id": "F0376",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire, select",
+   "class": "concurrency",
+   "severity": "low",
+   "description": "When the gate frees at the same moment the context is cancelled, select picks a ready case at random, so a cancelled delivery can still win the gate and go on to Open/Stage with a dead context (the ctx.Err() check happens only before acquire). It also means waiters are admitted in arbitrary order rather than arrival/Sequence order. Re-check ctx.Err() after acquiring and release on cancellation.",
+   "evidence": "select {\ncase gate <- struct{}{}:\ncase <-ctx.Done():\n\treturn nil, ctx.Err()\n}"
+  },
+  {
+   "finding_id": "F0441",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release (~L45-50)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Mutual exclusion breaks whenever a route has a waiter. release() deletes the map entry even while other goroutines are blocked sending on the same gate channel. Waiter W1 then acquires the old, orphaned gate while a new caller W2 finds no entry, creates a fresh gate and proceeds, so W1 and W2 stage and commit the same depot/route concurrently. When W1 releases, it also deletes W2's entry, letting a third goroutine in. Keep a holder-plus-waiter reference count, delete only when it reaches zero, and decrement it on the ctx.Done path too.",
+   "evidence": "release := func() {\n\tg.mu.Lock()\n\tdelete(g.active, key)\n\t<-gate\n\tg.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0475",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire()/release(): active map deletion",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "release deletes the route's gate from the active map even when another goroutine may be waiting on that gate. After the token is drained, the waiter acquires the old gate while a subsequent caller creates a fresh gate, so two publications for the same depot/route can run concurrently. The waiter's later release can then delete the new gate and repeat the problem. Bookkeeping must not be removed while waiters exist.",
+   "evidence": "release := func() {\n    g.mu.Lock()\n    delete(g.active, key)\n    <-gate\n    g.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0517",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release: delete(g.active, key)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "release always deletes the map entry, even when other goroutines are blocked on the same gate channel. Example: A holds the gate and B waits on 'gate <- struct{}{}'. A releases, deleting the key and draining the gate, and B acquires the old channel. C then arrives, finds no entry, creates a fresh gate and runs at the same time as B. B's release later deletes C's entry, and so on. Per-route serialization of stage and commit is broken. Keep a waiter or reference count and delete only when it reaches zero, or do not delete while it is held.",
+   "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+  },
+  {
+   "finding_id": "F0524",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire release closure: delete(g.active, key)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Mutual exclusion is broken. release deletes the map entry even when other goroutines are blocked on the same gate channel. Waiter A then acquires the old gate while a newly arriving goroutine B finds no entry, creates a new gate, and enters immediately. A and B stage and commit the same depot/route at once. When A releases, it also deletes B's entry, which compounds the problem. Reference-count the waiters and delete only when the last holder or waiter leaves.",
+   "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+  },
+  {
+   "finding_id": "F0532",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "53–57, 108–114 (canceled waiter acquisition)",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "If a queued delivery is canceled just as a slot becomes available, select can choose the send even though cancellation is already ready. Publish then starts opening the object and may stage and commit if those implementations do not independently check the context. Handle a canceled context after acquisition and release its slot.",
+   "evidence": "select { case gate <- struct{}{}: case <-ctx.Done(): return nil, ctx.Err() }; Publish calls w.source.Open after acquiring without checking ctx again."
+  },
+  {
+   "finding_id": "F0539",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire, release closure: delete(g.active, key)",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Mutual exclusion per route is broken whenever there is a waiter. release unconditionally deletes the map entry while waiters still hold a reference to the old channel. Sequence: A holds gate G; B blocks sending on G; A releases (delete key, drain G); B's send succeeds and B runs holding G, which is no longer in the map; C arrives, finds no entry, creates G2 and runs concurrently with B on the same depot/route. Stage+Commit for one route then interleave, which is exactly what the PR is meant to prevent. In addition B's release deletes G2 (C's entry) even though C is still running, letting yet another publisher in. The entry must only be removed when no one is waiting (e.g. reference count under the mutex) and only by its owner.",
+   "evidence": "release := func() {\n\tg.mu.Lock()\n\tdelete(g.active, key)\n\t<-gate\n\tg.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0542",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire / release",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Mutual exclusion per route is broken. release() deletes the map entry even when waiters are blocked on that gate. Sequence: A holds gate G; B looked up G and waits on it; A releases (deletes key, drains G); B acquires G; C arrives, finds no entry, creates gate G2 and proceeds. B and C now stage/commit the same depot/route concurrently. When B releases, it also deletes C's G2 entry, so the breakage repeats. Keep a waiter/refcount per key and delete only when no holder or waiter remains, or use a per-key mutex with reference counting.",
+   "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+  },
+  {
+   "finding_id": "F0551",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "53–58, 105–114",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "If cancellation and a queued gate becoming available happen together, Go's select can choose the gate. Publish then calls Source.Open for the canceled delivery because there is no cancellation check after acquisition. Recheck the context before invoking the source and release the acquired gate on cancellation.",
+   "evidence": "select { case gate <- struct{}{}: case <-ctx.Done(): return nil, ctx.Err() }; ... defer release(); body, err := w.source.Open(ctx, b.Object)"
+  },
+  {
+   "finding_id": "F0562",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "44–66",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Release deletes the route's map entry even when callers are waiting on its channel. A queued caller can acquire the old gate while a new caller creates a fresh one for the same route. Both can then stage and commit concurrently. Track holders and waiters and remove the entry only once the gate is idle.",
+   "evidence": "Existing callers wait on case gate <- struct{}{}; release calls delete(g.active, key) before draining <-gate."
+  },
+  {
+   "finding_id": "F0565",
+   "pr": "08",
+   "file": "dispatch/worker.go",
+   "line_hint": "gates.acquire, release closure `delete(g.active, key)`",
+   "class": "concurrency",
+   "severity": "high",
+   "description": "Mutual exclusion per route is broken. release() deletes the map entry unconditionally, even when other goroutines already hold a reference to that gate and are waiting on it. Sequence: A holds the gate, B fetched the gate and waits; A releases (entry deleted, token drained); B acquires the old gate; C arrives, finds no entry, creates a new gate and proceeds, so B and C stage and commit the same depot/route concurrently. B's release then deletes C's newer entry (delete by key, not by gate identity), letting a further goroutine in as well. Keep the entry while there are holders or waiters (reference count under the mutex) and only delete when the count reaches zero.",
+   "evidence": "release := func() {\n\tg.mu.Lock()\n\tdelete(g.active, key)\n\t<-gate\n\tg.mu.Unlock()\n}"
+  },
+  {
+   "finding_id": "F0001",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append: self.series != entry.series()",
+   "class": "logic",
+   "severity": "high",
+   "description": "Grouping ignores the operator. Series contains only record_id, action and outcome, so consecutive decisions by different actors on the same record are merged into one row attributed to the first actor. That misattributes custody decisions. It should also require self.actor_id == entry.actor_id.",
+   "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0049",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append(): elapsed calculation",
+   "class": "logic",
+   "severity": "high",
+   "description": "Inactivity is measured from first_at, not from the previous event's last_at. A continuing session whose cumulative duration exceeds idle_seconds is split even when each consecutive gap is short. For events at t=0, 10, 20 with idle_seconds=15, the t=20 event starts a new row despite only 10 seconds of inactivity. Compare entry.at with self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0068",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, line 75",
+   "class": "logic",
+   "severity": "medium",
+   "description": "The threshold is measured from the first decision, so a regularly active series splits once its total duration exceeds the idle threshold. With a 10-second threshold, events at 0, 8 and 16 seconds should stay in one row. Measure the gap from last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0069",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, lines 74–83",
+   "class": "logic",
+   "severity": "high",
+   "description": "Decisions by different operators merge when their record, action and outcome match. The row retains the first operator's ID and attributes later decisions to that operator. Compare actor_id before appending.",
+   "evidence": "self.series != entry.series() is the only identity comparison; Series has record_id, action and outcome"
+  },
+  {
+   "finding_id": "F0095",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append grouping condition",
+   "class": "logic",
+   "severity": "medium",
+   "description": "append never compares actor_id. TimelineRow stores actor_id separately from series, so if Series does not include the actor (likely, since the row carries actor_id as its own field), consecutive decisions by different operators are merged into one row labelled with the first operator. Add self.actor_id == entry.actor_id to the condition.",
+   "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0106",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "if self.series != entry.series()",
+   "class": "logic",
+   "severity": "high",
+   "description": "Rows are grouped without comparing actor_id, even though the requirement is decisions by the same operator. Different operators making the same record/action/outcome decisions are merged and attributed to the first actor.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+  },
+  {
+   "finding_id": "F0124",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append: checked_sub(self.first_at)",
+   "class": "logic",
+   "severity": "high",
+   "description": "Inactivity is measured from the row's first event, not its last. A continuous run of decisions spaced well inside the idle period is still split once the total span exceeds idle_seconds. It should use entry.at - self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0156",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, `entry.at.checked_sub(self.first_at)`",
+   "class": "logic",
+   "severity": "high",
+   "description": "The inactivity gap is measured from the first event of the row instead of the last. A steady run of decisions is split once it has lasted longer than idle_seconds in total, even though no gap between consecutive decisions exceeded the idle period. 'Start a fresh row after the configured period of inactivity' requires comparing against self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0206",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "75–82",
+   "class": "logic",
+   "severity": "medium",
+   "description": "The inactivity window is measured from the first event in the row, producing a maximum row duration rather than an idle timeout. With a 10-second timeout, events at 0, 8 and 16 should remain together because every consecutive gap is 8 seconds. Compare with last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at); ... self.last_at = entry.at;"
+  },
+  {
+   "finding_id": "F0218",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "68, 74–84 (TimelineRow actor match)",
+   "class": "logic",
+   "severity": "high",
+   "description": "Decisions by different operators can merge into a single row credited entirely to the first operator. Compare the incoming actor before extending a row without changing the existing Series grouping for counts.",
+   "evidence": "TimelineRow stores entry.actor_id, but append checks only self.series != entry.series() and elapsed; Series includes record_id, action, and outcome."
+  },
+  {
+   "finding_id": "F0227",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "let elapsed = entry.at.checked_sub(self.first_at);",
+   "class": "logic",
+   "severity": "high",
+   "description": "Inactivity is measured from the row's first event rather than its most recent event. A continuously active sequence longer than idle_seconds is split even when every gap is below the threshold.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);\n... !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0238",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, `self.series != entry.series()`",
+   "class": "logic",
+   "severity": "high",
+   "description": "The operator is not part of the grouping condition. Series contains only record_id, action and outcome, so consecutive decisions by different operators on the same record are merged into one row attributed to the first operator's actor_id. The PR requires grouping by the same operator; append must also compare self.actor_id with entry.actor_id.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+  },
+  {
+   "finding_id": "F0240",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow.append, actor identity",
+   "class": "logic",
+   "severity": "high",
+   "description": "Consecutive decisions are grouped without comparing actor_id, and Series contains only record/action/outcome. Decisions by different operators on the same record with the same action and outcome are incorrectly grouped into one operator row.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+  },
+  {
+   "finding_id": "F0265",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append: entry.at.checked_sub(self.first_at)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Inactivity is measured from the row's first event, not its last, so a continuous run of decisions longer than idle_seconds is split even with no idle gap. The spec says to start a fresh row after a period of inactivity. Use self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0276",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append elapsed",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Inactivity is measured from the row's first event instead of its last one, so a continuous run of decisions is split once its total span exceeds idle_seconds, even with no idle gap. Compare against self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0295",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append elapsed (~L30)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Inactivity is measured from the row's first_at instead of its last event (last_at). A continuously active series is split as soon as its total span exceeds idle_seconds, which is not 'after the configured period of inactivity'. Use entry.at.checked_sub(self.last_at).",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0307",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "75–77 (inactivity reference time)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Inactivity is measured from the first decision instead of the latest decision. With a 60-second threshold, decisions at 0, 50, and 100 seconds incorrectly split even though each gap is 50 seconds. Compare to last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0318",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append grouping condition",
+   "class": "logic",
+   "severity": "high",
+   "description": "Grouping does not compare actor_id. Consecutive decisions by different operators on the same record, action and outcome are merged into one row attributed to the first operator. The custody timeline then hides who acted, which matters for an audit trail.",
+   "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0343",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, elapsed",
+   "class": "logic",
+   "severity": "high",
+   "description": "The idle window is measured from the first event of the row, not from the most recent one. The PR asks for a fresh row after a period of inactivity, i.e. gap since last_at. As written, a steady stream of decisions is cut into rows every idle_seconds from the first event even with no gap, turning the setting into a maximum row duration. Use entry.at - self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0349",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "let elapsed = entry.at.checked_sub(self.first_at)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Inactivity is measured from the row's first event, not its last. A steady run of decisions is split once it lasts longer than idle_seconds, even with no gap. The spec says a new row starts after a period of inactivity. Use self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0372",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow.append, idle elapsed calculation",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Inactivity is measured from the row's first event rather than its most recent event. A continuous run whose consecutive gaps are all within the limit is split once total duration exceeds the limit; the condition should compare entry.at with last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0387",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, self.series != entry.series()",
+   "class": "logic",
+   "severity": "high",
+   "description": "Grouping ignores the operator. Series contains record_id, action and outcome but not actor_id, and append compares only the series, so consecutive decisions by different operators on the same record are merged into one row attributed to the first operator. For a custody timeline this misattributes decisions. Also compare self.actor_id == entry.actor_id.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+  },
+  {
+   "finding_id": "F0390",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append",
+   "class": "security",
+   "severity": "high",
+   "description": "append never compares actor_id. Consecutive decisions by different operators with the same series are merged into one row attributed to the first operator. In a custody/audit timeline that misattributes decisions and hides who acted. The PR requires 'by the same operator'. Add self.actor_id != entry.actor_id to the break condition (unless Series is proven to include the actor).",
+   "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0401",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append",
+   "class": "security",
+   "severity": "high",
+   "description": "Grouping never compares actor_id, so consecutive decisions by different operators with the same series are merged into one row that names only the first operator. In a custody timeline this hides who made later decisions and misattributes them, an audit-integrity failure. Add `self.actor_id != entry.actor_id` to the break condition.",
+   "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0423",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append series comparison",
+   "class": "logic",
+   "severity": "high",
+   "description": "Grouping never compares actor_id. TimelineRow keeps actor_id separately from series, so consecutive decisions by different operators with the same series are merged into one row attributed to the first operator. Add an `|| self.actor_id != entry.actor_id` check.",
+   "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0428",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append: checked_sub(self.first_at)",
+   "class": "logic",
+   "severity": "high",
+   "description": "Inactivity is measured from the row's first event rather than the last, so a continuous burst of decisions longer than idle_seconds is split even though there was never an idle gap. Use entry.at - self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0431",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append",
+   "class": "logic",
+   "severity": "high",
+   "description": "Grouping ignores the operator. append compares only series (record, action, outcome) and never actor_id, so consecutive decisions by different operators on the same record are merged into one row attributed to the first actor. This misattributes decisions in a custody audit timeline.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0439",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "append: entry.at.checked_sub(self.first_at)",
+   "class": "logic",
+   "severity": "high",
+   "description": "Inactivity is measured from the row's first event rather than its last. A steady stream of decisions spaced well under idle_seconds is still split once the whole run exceeds idle_seconds. The requirement is a fresh row after a period of inactivity, so use self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0452",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append(): series comparison",
+   "class": "logic",
+   "severity": "high",
+   "description": "Rows are grouped by series (record, action, outcome) but actor_id is never compared. Different operators making the same type of decision on the same record within the idle window are incorrectly merged into one timeline row, contrary to the same-operator requirement.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+  },
+  {
+   "finding_id": "F0473",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append: entry.at.checked_sub(self.first_at)",
+   "class": "logic",
+   "severity": "high",
+   "description": "The inactivity period is measured from the row's first event, not its last. That makes it a fixed window from the start of the row. A steady stream of decisions spaced well under idle_seconds is split into new rows once the total span exceeds idle_seconds. Compare against self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0477",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append elapsed",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Inactivity is measured from the row's first event (first_at) rather than the last (last_at). A steady run of decisions spaced well inside the idle period is split once its total span exceeds idle_seconds, which caps each row's duration instead of starting a new row after a gap of inactivity.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0497",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, `entry.at.checked_sub(self.first_at)`",
+   "class": "logic",
+   "severity": "high",
+   "description": "The inactivity gap is measured from the first event of the row instead of the last one. A steady run of decisions is split as soon as it lasts longer than idle_seconds in total, even though no gap between consecutive decisions exceeds the idle period (events at 0, 50, 100, 150 with idle 120 become two rows). Use self.last_at.",
+   "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+  },
+  {
+   "finding_id": "F0515",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append condition",
+   "class": "logic",
+   "severity": "high",
+   "description": "Rows must group decisions by the same operator, but append never compares actor_id; consecutive decisions by different operators with the same series are merged and the row keeps the first actor_id. Add `self.actor_id != entry.actor_id` to the break condition (unless Series already encodes the actor, in which case actor_id is redundant).",
+   "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0519",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append, `self.series != entry.series()`",
+   "class": "logic",
+   "severity": "high",
+   "description": "Grouping ignores the operator. Series contains only record_id, action and outcome, and append never compares actor_id, so consecutive decisions by different operators on the same record with the same action/outcome are merged into one row attributed to the first operator. The requirement is one row per same operator; in a custody timeline this misattributes decisions. Add `self.actor_id != entry.actor_id` to the break condition.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+  },
+  {
+   "finding_id": "F0520",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "74–83",
+   "class": "logic",
+   "severity": "high",
+   "description": "Consecutive decisions by different operators can be merged into one row attributed to the first operator. Series includes only the record, action and outcome. Compare entry.actor_id to the row's actor before appending.",
+   "evidence": "if self.series != entry.series() || !elapsed.is_some_and(|delta| delta <= idle_seconds) { return false; } // Series has record_id, action and outcome only"
+  },
+  {
+   "finding_id": "F0521",
+   "pr": "09",
+   "file": "src/register.rs",
+   "line_hint": "TimelineRow::append (~L29-34)",
+   "class": "security",
+   "severity": "high",
+   "description": "The grouping doesn't compare actor_id. Consecutive decisions by different operators with the same series are merged into one row attributed to the first operator, which misattributes actions in a custody/audit trail. Add self.actor_id == entry.actor_id to the merge condition.",
+   "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+  },
+  {
+   "finding_id": "F0006",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "91–116",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "The connection context manager does not start a transaction in SQLite autocommit mode. On such a connection, DELETE can commit before receipt insertion. An insert failure then loses the deleted holds without receipts. Ensure both writes run in a single transaction or savepoint.",
+   "evidence": "with db: expired = db.execute(\"DELETE ... RETURNING ...\", ...).fetchall(); ... db.executemany(\"INSERT INTO expiry_receipt ...\", receipts)"
+  },
+  {
+   "finding_id": "F0007",
+   "pr": "10",
+   "file": "migrations/002_expiry_receipt.sql",
+   "line_hint": "hold_id INTEGER PRIMARY KEY",
+   "class": "logic",
+   "severity": "medium",
+   "description": "hold_id is the receipt's primary key. If pickup_hold.id is a plain INTEGER PRIMARY KEY (no AUTOINCREMENT), SQLite reuses the highest id after it is deleted, so a later hold with a reused id makes the receipt INSERT fail with IntegrityError and the whole batch roll back on every run. Use a surrogate key or ensure ids are never reused.",
+   "evidence": "hold_id INTEGER PRIMARY KEY,"
+  },
+  {
+   "finding_id": "F0010",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "low",
+   "description": "Desk-card ordering changes from creation order to expiry order. The PR describes expiring holds in batches, not changing the existing desk-card listing order.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0013",
+   "pr": "10",
+   "file": "migrations/002_expiry_receipt.sql",
+   "line_hint": "hold_id INTEGER PRIMARY KEY",
+   "class": "logic",
+   "severity": "medium",
+   "description": "expiry_receipt uses hold_id as its primary key. If pickup_hold.id can be reused after deletes (SQLite rowid without AUTOINCREMENT reuses the max id once the highest row is deleted), a later expiry of a recycled id raises IntegrityError. The whole batch rolls back and the office's sweep fails on every run.",
+   "evidence": "hold_id INTEGER PRIMARY KEY,"
+  },
+  {
+   "finding_id": "F0026",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "low",
+   "description": "An unrelated change to desk_cards ordering (created_at to expires_at) alters the existing desk view; the PR does not mention it.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0038",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch receipts: desk_label(ref, email)",
+   "class": "security",
+   "severity": "high",
+   "description": "The receipt's counter_ref column gets desk_label(ref, email), which falls back to contact_email when counter_ref is NULL. The contact email that the job is meant to remove is copied into the permanent expiry_receipt table, a privacy and data-retention violation. Store ref (nullable) directly.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)  // desk_label returns counter_ref or contact_email"
+  },
+  {
+   "finding_id": "F0060",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards(): ORDER BY clause",
+   "class": "scope",
+   "severity": "low",
+   "description": "Desk cards are reordered from creation/id order to expiry/id order. This changes existing desk-card output but is not part of the PR's stated expiry-batch behavior. It should be separated or explicitly documented.",
+   "evidence": "ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0077",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "102–109 (receipt counter_ref)",
+   "class": "security",
+   "severity": "high",
+   "description": "When a hold has no counter reference, its contact email is persisted in the receipt's counter_ref field. This retains contact details the sweep is intended to remove and loses the meaning of the optional field. Store the reference directly.",
+   "evidence": "RETURNING id, counter_ref, contact_email, expires_at; receipt value is desk_label(ref, email), and desk_label returns counter_ref or contact_email."
+  },
+  {
+   "finding_id": "F0081",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "91–119 (delete and receipt transaction)",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "On a valid SQLite connection in autocommit mode, the connection context manager does not begin a transaction. If a receipt insert fails after the delete, the hold and its contact are already gone with no reconciliation record. Explicitly make the two steps atomic, including for autocommit connections.",
+   "evidence": "with db: wraps a DELETE ... RETURNING followed by a separate db.executemany(INSERT INTO expiry_receipt ...)."
+  },
+  {
+   "finding_id": "F0082",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch receipt counter_ref",
+   "class": "security",
+   "severity": "high",
+   "description": "When counter_ref is absent, desk_label(ref, email) stores the hold's contact email in expiry_receipt.counter_ref. The PR requires contact details to be removed with the hold, but they persist in the receipt.",
+   "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]"
+  },
+  {
+   "finding_id": "F0088",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "DELETE ... id IN (SELECT id FROM pickup_hold WHERE expires_at <= ? ... LIMIT ?)",
+   "class": "logic",
+   "severity": "high",
+   "description": "The subquery that picks the batch doesn't filter by office. It takes the oldest expired holds across all offices, then the outer WHERE keeps only this office's. One office's sweep can delete fewer than limit, or none, while its own expired holds remain, and a backlog in another office starves it indefinitely.",
+   "evidence": "WHERE office = ? AND id IN (\n                SELECT id\n                FROM pickup_hold\n                WHERE expires_at <= ?\n                ORDER BY expires_at, id\n                LIMIT ?"
+  },
+  {
+   "finding_id": "F0090",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "receipts: desk_label(ref, email)",
+   "class": "security",
+   "severity": "high",
+   "description": "The receipt's counter_ref column is filled with desk_label(ref, email), which derives from the contact email (likely falls back to it when ref is NULL). This copies the contact details that the job is supposed to remove into the retained receipt table and stores a non-reference in an optional reference column. Store `ref` directly (NULL when absent).",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0092",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch(): receipt counter_ref construction",
+   "class": "security",
+   "severity": "high",
+   "description": "The receipt stores desk_label(ref, email), which is the contact email whenever counter_ref is null. This persists personal contact details in expiry_receipt after deleting the hold, violating the PR's requirement to remove contact details and keep only an optional counter reference. Store ref directly.",
+   "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]"
+  },
+  {
+   "finding_id": "F0097",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "86, 107–109",
+   "class": "logic",
+   "severity": "low",
+   "description": "The receipt records the eligibility cutoff as the processing time. A delayed sweep or a replay with a historical as_of value backdates its receipts, so reconciliation cannot tell when the sweep ran. Store the actual processing time separately.",
+   "evidence": "WHERE expires_at <= ? ... (office, as_of, limit); ... (hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0098",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch DELETE subquery",
+   "class": "logic",
+   "severity": "high",
+   "description": "The LIMIT subquery selects the oldest expired holds across all offices and only then filters by office in the outer WHERE. A sweep deletes fewer than limit rows, often zero, while the office still has expired holds. A busy office's backlog can starve every other office forever. Move office = ? into the subquery.",
+   "evidence": "WHERE office = ? AND id IN (\n                SELECT id\n                FROM pickup_hold\n                WHERE expires_at <= ?\n                ORDER BY expires_at, id\n                LIMIT ?\n            )"
+  },
+  {
+   "finding_id": "F0116",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch(): DELETE subquery",
+   "class": "logic",
+   "severity": "high",
+   "description": "The LIMIT in the inner SELECT is applied globally across all offices before the outer query filters by office. An office can receive fewer expired holds than requested, or none, because the global oldest batch was selected from other offices. Add office = ? to the subquery.",
+   "evidence": "DELETE FROM pickup_hold\nWHERE office = ? AND id IN (\n    SELECT id\n    FROM pickup_hold\n    WHERE expires_at <= ?\n    ORDER BY expires_at, id\n    LIMIT ?\n)"
+  },
+  {
+   "finding_id": "F0120",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, receipts list",
+   "class": "security",
+   "severity": "high",
+   "description": "Contact details leak into the receipt. The receipt's counter_ref is filled with desk_label(ref, email), which falls back to the contact email when there is no counter reference. The PR requires contact details to be removed with the hold and the counter reference to be optional (the column is nullable); instead the email is persisted permanently in expiry_receipt.counter_ref for every hold without a counter ref. Store `ref` as is.",
+   "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]"
+  },
+  {
+   "finding_id": "F0121",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "95–100 (expiry candidate selection)",
+   "class": "logic",
+   "severity": "medium",
+   "description": "The inner limit applies to all offices. Older holds from another office can consume every candidate slot, leaving the requested office with zero expirations even though it has eligible holds. Filter the inner query by office before ordering and limiting.",
+   "evidence": "The outer DELETE filters office = ?, but the inner SELECT filters only expires_at <= ? before ORDER BY expires_at, id LIMIT ?."
+  },
+  {
+   "finding_id": "F0152",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, lines 102–109",
+   "class": "security",
+   "severity": "high",
+   "description": "An expired hold without a counter reference stores its contact email permanently in the receipt's counter_ref field. Return and store the optional counter reference directly, without selecting the email.",
+   "evidence": "RETURNING includes contact_email; desk_label(ref, email) returns ref or email"
+  },
+  {
+   "finding_id": "F0164",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, DELETE subquery",
+   "class": "logic",
+   "severity": "high",
+   "description": "The office filter is on the outer DELETE only; the subquery picks the `limit` oldest expired holds across ALL offices. If other offices hold the oldest expired rows, this office's sweep deletes fewer than `limit` or nothing at all, and can be starved indefinitely while it has expired holds. The subquery also cannot use the (office, expires_at, id) index. Add `office = ?` inside the subquery.",
+   "evidence": "DELETE FROM pickup_hold\nWHERE office = ? AND id IN (\n    SELECT id\n    FROM pickup_hold\n    WHERE expires_at <= ?\n    ORDER BY expires_at, id\n    LIMIT ?\n)"
+  },
+  {
+   "finding_id": "F0182",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch DELETE subquery",
+   "class": "logic",
+   "severity": "high",
+   "description": "The LIMIT subquery does not filter by office. It picks the oldest expired holds across all offices, and the outer office filter then keeps only this office's share. An office's sweep can delete far fewer than limit, or nothing at all, while it has expired holds, and it can starve permanently behind a large backlog in another office. Move office = ? into the subquery.",
+   "evidence": "WHERE office = ? AND id IN (\n    SELECT id FROM pickup_hold\n    WHERE expires_at <= ?\n    ORDER BY expires_at, id\n    LIMIT ?\n)"
+  },
+  {
+   "finding_id": "F0191",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "low",
+   "description": "Unrelated change to the existing desk_cards listing: it is now ordered by expiry instead of creation time. That changes the counter staff's view and is not mentioned in the PR, which only covers the expiry sweep.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0196",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards, line 50",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing desk card list now sorts by expiry, so extending a hold can move its card. Oldest-expiry-first was requested for the expiry sweep only. Preserve the desk's creation-time ordering.",
+   "evidence": "ORDER BY expires_at, id replaces ORDER BY created_at, id in desk_cards"
+  },
+  {
+   "finding_id": "F0198",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "receipts processed_at = as_of",
+   "class": "logic",
+   "severity": "low",
+   "description": "processed_at is written as as_of (the expiry cutoff passed in), not the actual processing time the PR asks for. Back-dated or forward-dated sweeps record the wrong time.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0204",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards(), ORDER BY",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unrelated behaviour change: desk_cards now returns cards ordered by expiry instead of creation time. The PR only describes the expiry sweep; the desk display order changes for every office, and extending a hold now moves its card.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0209",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch processed_at",
+   "class": "logic",
+   "severity": "low",
+   "description": "processed_at records as_of, the cutoff the caller passed, instead of the actual processing time the PR specifies. A backfill run, or one with a non-current cutoff, writes misleading receipts.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0212",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "low",
+   "description": "Unrelated change to desk_cards ordering (created_at -> expires_at) alters existing desk display behaviour and is not described in the PR.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0217",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "medium",
+   "description": "desk_cards changes from creation order to expiry order. This changes an existing desk view, and the batch-expiry intent does not cover it.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0225",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, DELETE subquery",
+   "class": "logic",
+   "severity": "high",
+   "description": "The office filter is on the outer DELETE, but the LIMITed subquery selects the oldest expired holds across all offices. The sweep therefore deletes only those of the global oldest N that happen to belong to this office: usually fewer than `limit`, and zero indefinitely if other offices' expired holds fill the first N (an office whose job is not running blocks all others). It also cannot use the (office, expires_at, id) index. Move `office = ?` into the subquery.",
+   "evidence": "DELETE FROM pickup_hold\nWHERE office = ? AND id IN (\n    SELECT id\n    FROM pickup_hold\n    WHERE expires_at <= ?\n    ORDER BY expires_at, id\n    LIMIT ?\n)"
+  },
+  {
+   "finding_id": "F0228",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Undeclared behaviour change: desk_cards now orders by expiry instead of creation time, which changes the existing desk view. The PR covers only the expiry sweep.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0230",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch: subquery without office filter",
+   "class": "logic",
+   "severity": "high",
+   "description": "The LIMIT subquery picks the oldest expired holds across all offices, and only the outer DELETE filters by office. One office's sweep can delete fewer than limit holds, or none, while it still has expired holds, because other offices' rows fill the subquery. A busy office can starve the others. Move office = ? into the subquery.",
+   "evidence": "WHERE office = ? AND id IN (\n                SELECT id FROM pickup_hold WHERE expires_at <= ? ORDER BY expires_at, id LIMIT ?\n            )"
+  },
+  {
+   "finding_id": "F0244",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_label(ref, email)",
+   "class": "security",
+   "severity": "high",
+   "description": "The reconciliation receipt stores the holder's contact email whenever counter_ref is null, contradicting the requirement to remove contact details with the hold.",
+   "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]"
+  },
+  {
+   "finding_id": "F0252",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "receipts: desk_label(ref, email)",
+   "class": "security",
+   "severity": "high",
+   "description": "Privacy leak: the receipt's counter_ref is filled with desk_label(ref, email), which takes the contact email and falls back to it when there is no counter ref. Contact details get copied into the long-lived expiry_receipt table, the opposite of 'remove the contact details with the hold' and 'optional counter reference'. Store ref as-is (NULL when absent).",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)\n            for hold_id, ref, email, expires in expired"
+  },
+  {
+   "finding_id": "F0257",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "ORDER BY expires_at, id",
+   "class": "scope",
+   "severity": "low",
+   "description": "Desk cards are reordered from creation order to expiry order. This changes existing desk behavior but is not covered by the stated expiry-batch intent.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0267",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch DELETE subquery",
+   "class": "logic",
+   "severity": "high",
+   "description": "The inner SELECT has no office filter: it picks the oldest expired holds across all offices, LIMITs them, then the outer WHERE keeps only this office. An office whose holds are not among the global oldest N gets 0 or few deletions per run and can starve indefinitely. Move `office = ?` into the subquery.",
+   "evidence": "WHERE office = ? AND id IN (\n                SELECT id\n                FROM pickup_hold\n                WHERE expires_at <= ?\n                ORDER BY expires_at, id\n                LIMIT ?"
+  },
+  {
+   "finding_id": "F0271",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, `desk_label(ref, email)` in receipts",
+   "class": "security",
+   "severity": "high",
+   "description": "Contact details are copied into the receipt. The receipt's counter_ref is filled with desk_label(ref, email), which falls back to the contact email when the hold has no counter reference. For every such hold the email address is written to expiry_receipt and kept, contradicting the requirement to remove contact details with the hold and to store only an optional counter reference. Store `ref` (possibly NULL) directly.",
+   "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]  # desk_label: return counter_ref or contact_email"
+  },
+  {
+   "finding_id": "F0274",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unstated behaviour change: desk_cards now returns cards ordered by expiry instead of creation time. The PR is about the expiry sweep and receipts; the desk card order shown to staff changes as a side effect.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0283",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch DELETE subquery",
+   "class": "logic",
+   "severity": "high",
+   "description": "The office filter sits outside the LIMITed subquery. The subquery picks the oldest expired holds across all offices, and only those that belong to this office are deleted. A sweep can delete far fewer than limit, even zero, while this office has expired holds, and offices with newer expiries can starve indefinitely. Move 'office = ?' inside the subquery.",
+   "evidence": "WHERE office = ? AND id IN (\n                SELECT id\n                FROM pickup_hold\n                WHERE expires_at <= ?\n                ORDER BY expires_at, id\n                LIMIT ?\n            )"
+  },
+  {
+   "finding_id": "F0287",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, receipts list, `desk_label(ref, email)`",
+   "class": "security",
+   "severity": "high",
+   "description": "Contact details leak into the receipt. For holds without a counter reference, desk_label falls back to the contact email, which is written into expiry_receipt.counter_ref. The PR requires the contact details to be removed with the hold and the receipt to carry an optional counter reference; the personal data is retained permanently in the receipt table. Store `ref` (possibly NULL) directly and stop selecting contact_email.",
+   "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]  // def desk_label(counter_ref, contact_email): return counter_ref or contact_email"
+  },
+  {
+   "finding_id": "F0289",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "medium",
+   "description": "An unrelated, unstated change: desk cards are now ordered by expiry instead of creation time, which changes the existing desk view.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0290",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY (~L50)",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unstated behaviour change, unrelated to the expiry sweep: the existing desk card listing is re-ordered by expiry instead of creation time.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0291",
+   "pr": "10",
+   "file": "migrations/002_expiry_receipt.sql",
+   "line_hint": "hold_id INTEGER PRIMARY KEY",
+   "class": "other",
+   "severity": "medium",
+   "description": "Plausible: if pickup_hold.id is a plain INTEGER PRIMARY KEY without AUTOINCREMENT, SQLite can reuse the id of a deleted highest-id hold. When that reused id expires later, the insert violates the expiry_receipt primary key, the whole transaction rolls back, and that office's sweep fails on every run. Use AUTOINCREMENT on pickup_hold, or give receipts a surrogate key.",
+   "evidence": "hold_id INTEGER PRIMARY KEY,"
+  },
+  {
+   "finding_id": "F0313",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch receipts desk_label",
+   "class": "security",
+   "severity": "high",
+   "description": "Contact details leak into the receipt. counter_ref is filled with desk_label(ref, email), which falls back to contact_email when counter_ref is NULL. The email is therefore persisted in expiry_receipt, which defeats the stated requirement to remove contact details. The receipt should store ref (which may be NULL) and not select contact_email at all.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0336",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch: subquery missing office filter",
+   "class": "logic",
+   "severity": "high",
+   "description": "The LIMIT subquery picks the oldest expired holds across all offices. The office filter is applied only in the outer DELETE. An office's sweep therefore removes fewer than `limit` holds, often zero, while it still has expired holds whenever other offices have older ones. Batches are not per-office, and an office can be starved. Put office = ? inside the subquery.",
+   "evidence": "WHERE office = ? AND id IN (\n                SELECT id\n                FROM pickup_hold\n                WHERE expires_at <= ?\n                ORDER BY expires_at, id\n                LIMIT ?\n            )"
+  },
+  {
+   "finding_id": "F0357",
+   "pr": "10",
+   "file": "migrations/002_expiry_receipt.sql",
+   "line_hint": "hold_id INTEGER PRIMARY KEY",
+   "class": "logic",
+   "severity": "medium",
+   "description": "Receipts use hold_id as primary key. In SQLite a deleted row's id can be reused when pickup_hold has no AUTOINCREMENT, which this PR makes more likely by deleting the highest ids. A reused hold id makes the receipt INSERT fail, which rolls back the whole batch and wedges that office's sweep permanently.",
+   "evidence": "hold_id INTEGER PRIMARY KEY,  +  DELETE FROM pickup_hold ... ; INSERT INTO expiry_receipt (hold_id, ...)"
+  },
+  {
+   "finding_id": "F0358",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch receipts: desk_label(ref, email)",
+   "class": "security",
+   "severity": "high",
+   "description": "The receipt's counter_ref column is filled with desk_label(), which falls back to contact_email when counter_ref is NULL. Contact emails are copied into the permanent receipt table, defeating the requirement to remove contact details with the hold. The receipt should store the optional counter_ref, NULL if absent.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0360",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, lines 94–104",
+   "class": "logic",
+   "severity": "high",
+   "description": "The subquery applies LIMIT to expired holds across all offices. Older holds from other offices consume the batch slots, so this office may process nothing even when it has expired holds. Filter by office before ordering and limiting.",
+   "evidence": "The outer DELETE has office = ?, but the inner SELECT only has WHERE expires_at <= ?"
+  },
+  {
+   "finding_id": "F0366",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch receipts processed_at",
+   "class": "logic",
+   "severity": "low",
+   "description": "processed_at is recorded as the as_of cutoff, not the actual processing time the PR requires; a backfill or catch-up run with an old as_of records misleading processing times.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0370",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch receipts (~L62-65)",
+   "class": "security",
+   "severity": "high",
+   "description": "Contact details end up in the retained reconciliation receipt. counter_ref is filled from desk_label(ref, email), the desk display label built from the contact email, which presumably embeds the email or falls back to it when counter_ref is NULL. That keeps the PII the PR says must be removed, and stores a label instead of the optional counter reference. Insert ref, which may be NULL, directly.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0378",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch receipts: desk_label(ref, email)",
+   "class": "security",
+   "severity": "high",
+   "description": "Personal data is retained against the stated requirement. The PR says contact details are removed with the hold and the receipt keeps only an optional counter reference, but the counter_ref column is filled with desk_label(ref, email), which takes the contact email and will contain it or fall back to it when ref is NULL. The email therefore stays permanently in expiry_receipt. Store `ref` only.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0385",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, processed_at",
+   "class": "logic",
+   "severity": "low",
+   "description": "The receipt's processed_at is set to the caller's as_of cutoff rather than the time the sweep ran. If the job runs with a cutoff that is not the current time (catch-up, backfill, grace period), the reconciliation receipt records the wrong processing time.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)  -- inserted into (..., expired_at, processed_at)"
+  },
+  {
+   "finding_id": "F0402",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, lines 91–118",
+   "class": "concurrency",
+   "severity": "medium",
+   "description": "With an autocommit connection, the context manager does not start a transaction. DELETE can therefore commit before the receipt insert runs. An insert failure then permanently removes holds without reconciliation receipts. Use an explicit transaction or savepoint covering both statements.",
+   "evidence": "with db: wraps separate DELETE … RETURNING and executemany(INSERT …) calls, with no explicit transaction"
+  },
+  {
+   "finding_id": "F0436",
+   "pr": "10",
+   "file": "migrations/002_expiry_receipt.sql",
+   "line_hint": "hold_id INTEGER PRIMARY KEY",
+   "class": "logic",
+   "severity": "medium",
+   "description": "If pickup_hold.id is a plain INTEGER PRIMARY KEY without AUTOINCREMENT, SQLite reuses the highest rowid after it is deleted. Expiring that reused id later violates the receipt primary key, which rolls back the entire batch on every run and permanently wedges that office's sweep. Use a surrogate receipt key, or make pickup_hold AUTOINCREMENT.",
+   "evidence": "hold_id INTEGER PRIMARY KEY,"
+  },
+  {
+   "finding_id": "F0446",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "49–50",
+   "class": "scope",
+   "severity": "low",
+   "description": "Desk cards now sort by expiry instead of creation time, so extending a hold can reorder the desk list. Apply expiry ordering only to the sweep.",
+   "evidence": "Before: ORDER BY created_at, id. After: ORDER BY expires_at, id."
+  },
+  {
+   "finding_id": "F0468",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch DELETE subquery (~L48-57)",
+   "class": "logic",
+   "severity": "high",
+   "description": "The LIMIT subquery isn't filtered by office. It picks the oldest expired holds across all offices, and the outer WHERE office = ? then keeps only this office's. A sweep can delete far fewer than limit, often zero, while the office still has expired holds, and offices with older backlogs starve the rest. Move office = ? into the subquery.",
+   "evidence": "WHERE office = ? AND id IN (SELECT id FROM pickup_hold WHERE expires_at <= ? ORDER BY expires_at, id LIMIT ?)"
+  },
+  {
+   "finding_id": "F0470",
+   "pr": "10",
+   "file": "migrations/002_expiry_receipt.sql",
+   "line_hint": "hold_id INTEGER PRIMARY KEY",
+   "class": "logic",
+   "severity": "medium",
+   "description": "If pickup_hold.id is a plain SQLite INTEGER PRIMARY KEY (no AUTOINCREMENT), deleting the highest id lets SQLite reuse it. When that reused hold later expires, the receipt insert hits a PRIMARY KEY conflict, which rolls back the whole batch on every run, so the office sweep is permanently stuck. hold_id is also a rowid alias here, which is not wanted.",
+   "evidence": "hold_id INTEGER PRIMARY KEY,"
+  },
+  {
+   "finding_id": "F0471",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards, ORDER BY",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Unrelated behaviour change: desk cards are now ordered by expiry instead of creation time. The PR only describes the expiry sweep; the desk view's ordering changes for every office.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0482",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch, inner SELECT of the DELETE",
+   "class": "logic",
+   "severity": "high",
+   "description": "The batch subquery is not restricted to the office. It picks the `limit` oldest expired holds across all offices, and only the outer DELETE filters by office. An office therefore clears fewer than `limit` holds, or none at all, while it still has expired holds, whenever other offices own the globally oldest expired rows; if those other offices are not swept, the office is starved indefinitely and a caller looping until the return value is 0 stops early. The inner query also cannot use the (office, expires_at, id) index. Add `office = ?` to the subquery.",
+   "evidence": "DELETE FROM pickup_hold\nWHERE office = ? AND id IN (\n    SELECT id\n    FROM pickup_hold\n    WHERE expires_at <= ?\n    ORDER BY expires_at, id\n    LIMIT ?\n)"
+  },
+  {
+   "finding_id": "F0502",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "receipts: desk_label(ref, email)",
+   "class": "security",
+   "severity": "high",
+   "description": "counter_ref in the receipt is filled with desk_label(ref, email), which is derived from the contact email. Contact details that should be removed with the hold end up in the permanent receipt table, and counter_ref is wrong (not NULL when there is no reference). Store ref directly.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  },
+  {
+   "finding_id": "F0507",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "102–109",
+   "class": "security",
+   "severity": "high",
+   "description": "Receipts retain contact email in counter_ref whenever the counter reference is absent or empty. This defeats contact removal and changes the meaning of the optional field. Write ref directly and leave email out of RETURNING.",
+   "evidence": "RETURNING id, counter_ref, contact_email, expires_at; ... (hold_id, office, desk_label(ref, email), expires, as_of) // desk_label returns counter_ref or contact_email"
+  },
+  {
+   "finding_id": "F0514",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "95–101",
+   "class": "logic",
+   "severity": "high",
+   "description": "The subquery spends its limit on the oldest expired holds across all offices. The outer DELETE then drops candidates from other offices, so a sweep can remove nothing despite having expired holds for its own office. Filter by office before applying LIMIT.",
+   "evidence": "WHERE office = ? AND id IN (SELECT id FROM pickup_hold WHERE expires_at <= ? ORDER BY expires_at, id LIMIT ?)"
+  },
+  {
+   "finding_id": "F0530",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "low",
+   "description": "desk_cards ordering changes from creation order to expiry order. This is an unrelated, user-visible change that the PR does not mention.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0533",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "50 (desk_cards sort order)",
+   "class": "scope",
+   "severity": "low",
+   "description": "The existing desk view changes from creation order to expiry order, which can reorder cards after an extension. Oldest expiry first belongs to the new sweep.",
+   "evidence": "ORDER BY expires_at, id replaces ORDER BY created_at, id in desk_cards."
+  },
+  {
+   "finding_id": "F0553",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "desk_cards ORDER BY",
+   "class": "scope",
+   "severity": "medium",
+   "description": "Undocumented change to the existing desk_cards query: cards are now ordered by expiry, not creation time. The PR only covers the expiry sweep, and the desk UI order changes silently.",
+   "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+  },
+  {
+   "finding_id": "F0557",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "expire_batch DELETE subquery",
+   "class": "logic",
+   "severity": "medium",
+   "description": "The LIMIT subquery does not filter by office. It picks the globally oldest expired holds across all offices, and only then does the outer office filter apply. An office's sweep can delete fewer than `limit` holds, or none, while its own expired holds wait, because other offices' older holds fill the LIMIT. Move `office = ?` into the subquery.",
+   "evidence": "WHERE office = ? AND id IN (\n                SELECT id\n                FROM pickup_hold\n                WHERE expires_at <= ?\n                ORDER BY expires_at, id\n                LIMIT ?"
+  },
+  {
+   "finding_id": "F0563",
+   "pr": "10",
+   "file": "pickup/holds.py",
+   "line_hint": "receipts: desk_label(ref, email)",
+   "class": "logic",
+   "severity": "high",
+   "description": "The receipt's counter_ref column is filled with desk_label(ref, email) instead of the raw optional counter reference. When ref is missing, the label presumably falls back to the contact email, so contact details the job is meant to remove persist in expiry_receipt, and counter_ref is never NULL as specified. Store ref directly.",
+   "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+  }
+ ]
+}

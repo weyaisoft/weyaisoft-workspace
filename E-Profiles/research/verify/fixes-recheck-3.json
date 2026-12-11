@@ -1,0 +1,33 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "poteto-meth-0001",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "A/B gate limited to #419; #414 described as porting earlier cuts described as redundant.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0005",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Materialization-independent ordering stated as the aim; type-specific tie-breakers and the unstable ID fallback described.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0006",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Merged rule described as relative precedence against the last earlier binary operator; issue's request described as an error in erasableSyntaxOnly mode.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-evo-0005",
+   "engineer_id": "anders-hejlsberg",
+   "action": "removed",
+   "change": "Not a change of position; its two dated items are already cited by anders-hejlsberg-dec-0002 (ev-0004) and dec-0004 (ev-0010).",
+   "added_evidence": []
+  }
+ ]
+}

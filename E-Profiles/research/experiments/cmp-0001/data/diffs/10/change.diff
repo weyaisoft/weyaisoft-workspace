@@ -1,0 +1,74 @@
+diff --git a/migrations/002_expiry_receipt.sql b/migrations/002_expiry_receipt.sql
+new file mode 100644
+index 0000000..54c8528
+--- /dev/null
++++ b/migrations/002_expiry_receipt.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE expiry_receipt (
++    hold_id INTEGER PRIMARY KEY,
++    office TEXT NOT NULL,
++    counter_ref TEXT,
++    expired_at INTEGER NOT NULL,
++    processed_at INTEGER NOT NULL
++);
++
++CREATE INDEX expiry_receipt_office
++    ON expiry_receipt (office, processed_at, hold_id);
+diff --git a/pickup/holds.py b/pickup/holds.py
+index 1f9be5c..022fa21 100644
+--- a/pickup/holds.py
++++ b/pickup/holds.py
+@@ -47,7 +47,7 @@ def desk_cards(db: sqlite3.Connection, office: str) -> list[DeskCard]:
+         SELECT id, counter_ref, contact_email, created_at, expires_at
+         FROM pickup_hold
+         WHERE office = ?
+-        ORDER BY created_at, id
++        ORDER BY expires_at, id
+         """,
+         (office,),
+     )
+@@ -76,3 +76,44 @@ def extend(
+             (new_expiry, hold_id, expected_expiry),
+         )
+         return cursor.rowcount == 1
++
++
++def expire_batch(
++    db: sqlite3.Connection,
++    office: str,
++    *,
++    as_of: int,
++    limit: int = 100,
++) -> int:
++    if limit < 1 or limit > 500:
++        raise ValueError("batch size must be between 1 and 500")
++
++    with db:
++        expired = db.execute(
++            """
++            DELETE FROM pickup_hold
++            WHERE office = ? AND id IN (
++                SELECT id
++                FROM pickup_hold
++                WHERE expires_at <= ?
++                ORDER BY expires_at, id
++                LIMIT ?
++            )
++            RETURNING id, counter_ref, contact_email, expires_at
++            """,
++            (office, as_of, limit),
++        ).fetchall()
++
++        receipts = [
++            (hold_id, office, desk_label(ref, email), expires, as_of)
++            for hold_id, ref, email, expires in expired
++        ]
++        db.executemany(
++            """
++            INSERT INTO expiry_receipt
++                (hold_id, office, counter_ref, expired_at, processed_at)
++            VALUES (?, ?, ?, ?, ?)
++            """,
++            receipts,
++        )
++    return len(expired)

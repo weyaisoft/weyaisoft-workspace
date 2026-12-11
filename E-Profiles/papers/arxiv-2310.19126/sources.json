@@ -1,0 +1,26 @@
+{
+  "paper_id": "arxiv-2310.19126",
+  "sources": [
+    {
+      "id": "arxiv-2310.19126-arxiv",
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2310.19126",
+      "status": "verified",
+      "note": "arXiv OAI-PMH metadata + version text"
+    },
+    {
+      "id": "arxiv-2310.19126-openalex",
+      "kind": "openalex",
+      "url": "doi:10.48550/arXiv.2310.19126",
+      "status": "verified",
+      "note": "OpenAlex work (merges preprint and published versions)"
+    },
+    {
+      "id": "arxiv-2310.19126-crossref",
+      "kind": "crossref",
+      "url": "https://doi.org/10.52202/075280-2891",
+      "status": "verified",
+      "note": "Crossref record of the published version (corrections, retractions)"
+    }
+  ]
+}

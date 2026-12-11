@@ -1,0 +1,1632 @@
+{
+ "labeller": "claude-opus-5-5",
+ "package": "data/eval/claims-v1-label-3.jsonl",
+ "labels": [
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "partial",
+   "reason": "judge favours its student; no recognition test"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "not-relevant",
+   "reason": "ANN index"
+  },
+  {
+   "query_id": "q33",
+   "claim_id": "arxiv-2412.01940-claim-0001",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2404.13076-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q09",
+   "claim_id": "arxiv-1603.09320-claim-0012",
+   "label": "partial",
+   "reason": "hub-start flat graph improves low-dim but stays polylog; indirect"
+  },
+  {
+   "query_id": "q30",
+   "claim_id": "arxiv-2404.13076-claim-0002",
+   "label": "not-relevant",
+   "reason": "self-recognition"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-2502.01534-claim-0006",
+   "label": "not-relevant",
+   "reason": "leakage by student size"
+  },
+  {
+   "query_id": "q16",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "partial",
+   "reason": "preference leakage inheritance, not reviewer vendor directly"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2410.21819-claim-0004",
+   "label": "not-relevant",
+   "reason": "perplexity preference"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0003",
+   "label": "not-relevant",
+   "reason": "scaling with dataset size"
+  },
+  {
+   "query_id": "q08",
+   "claim_id": "arxiv-1603.09320-claim-0002",
+   "label": "relevant",
+   "reason": "HNSW vs single-layer NSW: far fewer distance computations on low-dim data"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2412.01940-claim-0005",
+   "label": "not-relevant",
+   "reason": "hub connectivity"
+  },
+  {
+   "query_id": "q29",
+   "claim_id": "arxiv-2609.17857-claim-0001",
+   "label": "partial",
+   "reason": "how to isolate family interaction, no verdict"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-2412.01940-claim-0002",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "relevant",
+   "reason": "hierarchy gives speedup at d=1024, argues against flat"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2502.01534-claim-0007",
+   "label": "not-relevant",
+   "reason": "judge preference leakage, not test-set contamination"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-1603.09320-claim-0011",
+   "label": "not-relevant",
+   "reason": "deletion cost"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "not-relevant",
+   "reason": "self-recognition"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "not-relevant",
+   "reason": "judge preference leakage"
+  },
+  {
+   "query_id": "q04",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "not-relevant",
+   "reason": "HNSW vs PQ performance on real data"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-2410.21819-claim-0006",
+   "label": "partial",
+   "reason": "proposes perplexity down-weighting, untested"
+  },
+  {
+   "query_id": "q33",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-2410.21819-claim-0005",
+   "label": "relevant",
+   "reason": "judges prefer lower-perplexity text regardless of authorship"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2502.01534-claim-0004",
+   "label": "not-relevant",
+   "reason": "leakage by training method"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q01",
+   "claim_id": "arxiv-2412.01940-claim-0001",
+   "label": "partial",
+   "reason": "HNSW hierarchy vs flat; no M/efConstruction guidance"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2310.19126-claim-0002",
+   "label": "not-relevant",
+   "reason": "ANN proof"
+  },
+  {
+   "query_id": "q22",
+   "claim_id": "arxiv-2502.01534-claim-0009",
+   "label": "not-relevant",
+   "reason": "style/format in leakage, not length"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-2609.17857-claim-0002",
+   "label": "not-relevant",
+   "reason": "family preference, no perplexity"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2502.01534-claim-0010",
+   "label": "partial",
+   "reason": "CoT barely reduces judge bias; not math grading"
+  },
+  {
+   "query_id": "q09",
+   "claim_id": "arxiv-2609.17857-claim-0005",
+   "label": "not-relevant",
+   "reason": "LLM judge family preference"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q12",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "not-relevant",
+   "reason": "LLM judge self-enhancement"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2404.13076-claim-0006",
+   "label": "not-relevant",
+   "reason": "ordering bias"
+  },
+  {
+   "query_id": "q22",
+   "claim_id": "arxiv-2306.05685-claim-0007",
+   "label": "not-relevant",
+   "reason": "single-answer grading agreement"
+  },
+  {
+   "query_id": "q12",
+   "claim_id": "arxiv-2310.19126-claim-0003",
+   "label": "partial",
+   "reason": "data-dependent recall failure, but not insertion order or clustering"
+  },
+  {
+   "query_id": "q24",
+   "claim_id": "arxiv-2404.13076-claim-0003",
+   "label": "partial",
+   "reason": "self-recognition correlates with self-preference; summarization"
+  },
+  {
+   "query_id": "q16",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "partial",
+   "reason": "self-recognition mechanism background"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2410.21819-claim-0003",
+   "label": "partial",
+   "reason": "self-preference varies by model"
+  },
+  {
+   "query_id": "q01",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "relevant",
+   "reason": "gives build time and accuracy for M=16 with efConstruction 40 vs 500"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-2609.17857-claim-0006",
+   "label": "not-relevant",
+   "reason": "position bias"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2306.05685-claim-0005",
+   "label": "not-relevant",
+   "reason": "verbosity attack"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2306.05685-claim-0005",
+   "label": "not-relevant",
+   "reason": "verbosity attack"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "not-relevant",
+   "reason": "judge preference leakage"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-2609.17857-claim-0002",
+   "label": "not-relevant",
+   "reason": "family preference"
+  },
+  {
+   "query_id": "q12",
+   "claim_id": "arxiv-1603.09320-claim-0010",
+   "label": "not-relevant",
+   "reason": "distributed search"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2502.01534-claim-0004",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2410.21819-claim-0006",
+   "label": "relevant",
+   "reason": "proposes multi-model ensemble and perplexity down-weighting"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2502.01534-claim-0008",
+   "label": "partial",
+   "reason": "leakage smallest on math; not grading accuracy"
+  },
+  {
+   "query_id": "q05",
+   "claim_id": "arxiv-2412.01940-claim-0006",
+   "label": "relevant",
+   "reason": "hub nodes visited heavily early in every search"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-2404.13076-claim-0001",
+   "label": "not-relevant",
+   "reason": "LLM judge self-preference"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2404.13076-claim-0007",
+   "label": "partial",
+   "reason": "self-preference inflation; obfuscation advice"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2410.21819-claim-0003",
+   "label": "partial",
+   "reason": "which models show self-preference"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2306.05685-claim-0005",
+   "label": "not-relevant",
+   "reason": "verbosity attack"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-2502.01534-claim-0009",
+   "label": "not-relevant",
+   "reason": "leakage paraphrase"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-1603.09320-claim-0001",
+   "label": "not-relevant",
+   "reason": "ANN index"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-2410.21819-claim-0002",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q02",
+   "claim_id": "arxiv-2310.19126-claim-0003",
+   "label": "relevant",
+   "reason": "hard instances where recall fails unless queue ~10% of n explain worst-case queries"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2502.01534-claim-0004",
+   "label": "relevant",
+   "reason": "leakage depends on SFT vs DPO vs ICL"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-2412.01940-claim-0001",
+   "label": "not-relevant",
+   "reason": "hierarchy vs flat graph"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2502.01534-claim-0005",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2502.01534-claim-0009",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q12",
+   "claim_id": "arxiv-2412.01940-claim-0003",
+   "label": "not-relevant",
+   "reason": "flat build from scratch"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-2310.19126-claim-0003",
+   "label": "not-relevant",
+   "reason": "ANN index"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2410.21819-claim-0001",
+   "label": "partial",
+   "reason": "bias metric definition"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-1603.09320-claim-0001",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q13",
+   "claim_id": "arxiv-1603.09320-claim-0009",
+   "label": "not-relevant",
+   "reason": "robustness across datasets"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2502.01534-claim-0005",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q31",
+   "claim_id": "arxiv-1603.09320-claim-0006",
+   "label": "not-relevant",
+   "reason": "neighbour heuristic"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2609.17857-claim-0003",
+   "label": "not-relevant",
+   "reason": "family preference"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2609.17857-claim-0002",
+   "label": "not-relevant",
+   "reason": "family preference"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "partial",
+   "reason": "mentions heuristic gain exceeds hierarchy gain on SIFT, indirect"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-enhancement"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2609.17857-claim-0002",
+   "label": "partial",
+   "reason": "same-family judge lift"
+  },
+  {
+   "query_id": "q09",
+   "claim_id": "arxiv-1603.09320-claim-0010",
+   "label": "not-relevant",
+   "reason": "distributed search"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "relevant",
+   "reason": "generator-as-judge favours its own student (PLS up to 28%)"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-1603.09320-claim-0011",
+   "label": "not-relevant",
+   "reason": "deletion cost"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2410.21819-claim-0002",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-2412.01940-claim-0005",
+   "label": "not-relevant",
+   "reason": "hub connectivity"
+  },
+  {
+   "query_id": "q05",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "not-relevant",
+   "reason": "HNSW vs PQ benchmark"
+  },
+  {
+   "query_id": "q13",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "not-relevant",
+   "reason": "HNSW vs PQ"
+  },
+  {
+   "query_id": "q06",
+   "claim_id": "arxiv-2310.19126-claim-0004",
+   "label": "relevant",
+   "reason": "popular implementations degrade to ~linear on hard inputs, no practical guarantee"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-1603.09320-claim-0002",
+   "label": "not-relevant",
+   "reason": "ANN index"
+  },
+  {
+   "query_id": "q33",
+   "claim_id": "arxiv-1603.09320-claim-0004",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q14",
+   "claim_id": "arxiv-2412.01940-claim-0001",
+   "label": "not-relevant",
+   "reason": "hierarchy vs flat, typical data"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2412.01940-claim-0005",
+   "label": "not-relevant",
+   "reason": "HNSW hubs"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-2412.01940-claim-0003",
+   "label": "relevant",
+   "reason": "flat graph built from scratch matches HNSW on high-dim benchmarks"
+  },
+  {
+   "query_id": "q03",
+   "claim_id": "arxiv-1603.09320-claim-0007",
+   "label": "relevant",
+   "reason": "HNSW beats flat NSW on high-dim real benchmarks"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2502.01534-claim-0007",
+   "label": "relevant",
+   "reason": "leakage occurs without judges recognising student outputs"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-1603.09320-claim-0002",
+   "label": "partial",
+   "reason": "HNSW vs NSW on low-dim only"
+  },
+  {
+   "query_id": "q30",
+   "claim_id": "arxiv-2306.05685-claim-0003",
+   "label": "partial",
+   "reason": "judge-human agreement vs model gap, not multi-turn"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-2306.05685-claim-0004",
+   "label": "relevant",
+   "reason": "swap order, tie on inconsistency; few-shot raises consistency"
+  },
+  {
+   "query_id": "q16",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "relevant",
+   "reason": "GPT-4 and Claude judges favour own answers vs humans"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0012",
+   "label": "not-relevant",
+   "reason": "entry-point choice, not link selection"
+  },
+  {
+   "query_id": "q13",
+   "claim_id": "arxiv-1603.09320-claim-0007",
+   "label": "not-relevant",
+   "reason": "library benchmark"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "not-relevant",
+   "reason": "leakage inheritance"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q37",
+   "claim_id": "arxiv-2404.13076-claim-0006",
+   "label": "not-relevant",
+   "reason": "LLM judge ordering bias"
+  },
+  {
+   "query_id": "q12",
+   "claim_id": "arxiv-2412.01940-claim-0002",
+   "label": "not-relevant",
+   "reason": "hierarchy by dimension"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "not-relevant",
+   "reason": "self-recognition"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2306.05685-claim-0005",
+   "label": "not-relevant",
+   "reason": "verbosity attack"
+  },
+  {
+   "query_id": "q14",
+   "claim_id": "arxiv-1603.09320-claim-0007",
+   "label": "not-relevant",
+   "reason": "average-case library benchmark"
+  },
+  {
+   "query_id": "q16",
+   "claim_id": "arxiv-2502.01534-claim-0010",
+   "label": "partial",
+   "reason": "mitigation of related-model bias, not vendor choice"
+  },
+  {
+   "query_id": "q09",
+   "claim_id": "arxiv-1603.09320-claim-0009",
+   "label": "not-relevant",
+   "reason": "general-space robustness, not low-dim"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-1603.09320-claim-0003",
+   "label": "partial",
+   "reason": "high-dim scaling caveats, not hierarchy vs flat"
+  },
+  {
+   "query_id": "q13",
+   "claim_id": "arxiv-1603.09320-claim-0003",
+   "label": "not-relevant",
+   "reason": "scaling with N"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-1603.09320-claim-0004",
+   "label": "not-relevant",
+   "reason": "ANN index"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-enhancement"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "partial",
+   "reason": "same-family leakage, not recognition"
+  },
+  {
+   "query_id": "q05",
+   "claim_id": "arxiv-1603.09320-claim-0010",
+   "label": "relevant",
+   "reason": "search always starts at top layer so upper-layer nodes congest"
+  },
+  {
+   "query_id": "q37",
+   "claim_id": "arxiv-2410.21819-claim-0003",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2404.13076-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-2609.17857-claim-0004",
+   "label": "not-relevant",
+   "reason": "family lift robustness"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2502.01534-claim-0005",
+   "label": "not-relevant",
+   "reason": "judge preference leakage"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2502.01534-claim-0010",
+   "label": "not-relevant",
+   "reason": "leakage mitigation"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-1603.09320-claim-0007",
+   "label": "not-relevant",
+   "reason": "ANN index"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-1603.09320-claim-0006",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2410.21819-claim-0001",
+   "label": "not-relevant",
+   "reason": "bias metric"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-2502.01534-claim-0010",
+   "label": "partial",
+   "reason": "shows bias toward related students and mitigations"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2410.21819-claim-0004",
+   "label": "not-relevant",
+   "reason": "perplexity preference"
+  },
+  {
+   "query_id": "q32",
+   "claim_id": "arxiv-2404.13076-claim-0007",
+   "label": "not-relevant",
+   "reason": "self-preference, words only"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2502.01534-claim-0007",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-1603.09320-claim-0002",
+   "label": "relevant",
+   "reason": "distance computations scale at most logarithmically from 10^2 to 10^8"
+  },
+  {
+   "query_id": "q40",
+   "claim_id": "arxiv-2306.05685-claim-0006",
+   "label": "not-relevant",
+   "reason": "judge math grading"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2306.05685-claim-0004",
+   "label": "partial",
+   "reason": "position bias mitigation, not panel mix"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2412.01940-claim-0005",
+   "label": "not-relevant",
+   "reason": "hub connectivity, not clustered data failure"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2306.05685-claim-0002",
+   "label": "partial",
+   "reason": "general judge-human agreement"
+  },
+  {
+   "query_id": "q02",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "not-relevant",
+   "reason": "LLM judge self-recognition"
+  },
+  {
+   "query_id": "q31",
+   "claim_id": "arxiv-1603.09320-claim-0004",
+   "label": "not-relevant",
+   "reason": "hierarchy speedup"
+  },
+  {
+   "query_id": "q32",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q04",
+   "claim_id": "arxiv-2412.01940-claim-0007",
+   "label": "not-relevant",
+   "reason": "insertion order vs hub access"
+  },
+  {
+   "query_id": "q02",
+   "claim_id": "arxiv-1603.09320-claim-0001",
+   "label": "not-relevant",
+   "reason": "idealised complexity, not worst-case query cause"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2502.01534-claim-0004",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q30",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q14",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "not-relevant",
+   "reason": "HNSW vs PQ"
+  },
+  {
+   "query_id": "q40",
+   "claim_id": "arxiv-2306.05685-claim-0005",
+   "label": "not-relevant",
+   "reason": "verbosity attack"
+  },
+  {
+   "query_id": "q06",
+   "claim_id": "arxiv-1603.09320-claim-0012",
+   "label": "not-relevant",
+   "reason": "hub entry points for NSW, no guarantee"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-1603.09320-claim-0007",
+   "label": "partial",
+   "reason": "benchmarks at 1-30M, no scaling curve"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0007",
+   "label": "not-relevant",
+   "reason": "overall HNSW benchmark vs other libraries"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2310.19126-claim-0004",
+   "label": "partial",
+   "reason": "worst-case data needs ~0.1n steps; adversarial only"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-2609.17857-claim-0006",
+   "label": "not-relevant",
+   "reason": "position bias"
+  },
+  {
+   "query_id": "q40",
+   "claim_id": "arxiv-2306.05685-claim-0007",
+   "label": "not-relevant",
+   "reason": "single-answer grading"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2404.13076-claim-0001",
+   "label": "partial",
+   "reason": "self-preference exists"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2412.01940-claim-0007",
+   "label": "not-relevant",
+   "reason": "HNSW insertion order"
+  },
+  {
+   "query_id": "q38",
+   "claim_id": "arxiv-2412.01940-claim-0004",
+   "label": "not-relevant",
+   "reason": "HNSW memory"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2609.17857-claim-0005",
+   "label": "not-relevant",
+   "reason": "family likelihood"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "relevant",
+   "reason": "same-family judges still show leakage to distilled student"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "not-relevant",
+   "reason": "LLM judge self-enhancement"
+  },
+  {
+   "query_id": "q09",
+   "claim_id": "arxiv-2310.19126-claim-0003",
+   "label": "relevant",
+   "reason": "HNSW fails on simple 2D hard instances; a limit for low-dim use"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2410.21819-claim-0002",
+   "label": "partial",
+   "reason": "GPT-4 has highest self-preference"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2404.13076-claim-0003",
+   "label": "not-relevant",
+   "reason": "self-recognition fine-tuning"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "partial",
+   "reason": "hierarchy speedup at fixed sizes, not scaling"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2310.19126-claim-0002",
+   "label": "partial",
+   "reason": "no proven query-time bound for HNSW"
+  },
+  {
+   "query_id": "q08",
+   "claim_id": "arxiv-2412.01940-claim-0002",
+   "label": "relevant",
+   "reason": "hierarchy helps only for d<32; flat fine otherwise"
+  },
+  {
+   "query_id": "q30",
+   "claim_id": "arxiv-2306.05685-claim-0004",
+   "label": "not-relevant",
+   "reason": "position bias"
+  },
+  {
+   "query_id": "q16",
+   "claim_id": "arxiv-2410.21819-claim-0003",
+   "label": "relevant",
+   "reason": "self-preference varies by model; evidence for separating judge"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2306.05685-claim-0004",
+   "label": "relevant",
+   "reason": "judges mostly favour the first position"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0006",
+   "label": "relevant",
+   "reason": "diversity heuristic beats closest-neighbour links, esp. clustered data"
+  },
+  {
+   "query_id": "q30",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-enhancement"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2404.13076-claim-0007",
+   "label": "partial",
+   "reason": "consequences of self-preference, not cause"
+  },
+  {
+   "query_id": "q24",
+   "claim_id": "arxiv-2502.01534-claim-0010",
+   "label": "partial",
+   "reason": "bias toward related-model outputs and mitigation"
+  },
+  {
+   "query_id": "q08",
+   "claim_id": "arxiv-2310.19126-claim-0003",
+   "label": "not-relevant",
+   "reason": "adversarial worst case"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2410.21819-claim-0005",
+   "label": "not-relevant",
+   "reason": "perplexity mechanism"
+  },
+  {
+   "query_id": "q08",
+   "claim_id": "arxiv-1603.09320-claim-0007",
+   "label": "partial",
+   "reason": "HNSW vs NSW and other libs benchmark; not a layer ablation"
+  },
+  {
+   "query_id": "q19",
+   "claim_id": "arxiv-2502.01534-claim-0009",
+   "label": "not-relevant",
+   "reason": "leakage paraphrase"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q04",
+   "claim_id": "arxiv-2310.19126-claim-0004",
+   "label": "relevant",
+   "reason": "HNSW, NSG, DiskANN need ~0.1n steps on hard instances"
+  },
+  {
+   "query_id": "q08",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "relevant",
+   "reason": "removing hierarchy (mL=0) costs some speed at d=1024 and SIFT"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2609.17857-claim-0004",
+   "label": "partial",
+   "reason": "family lift size varies by family"
+  },
+  {
+   "query_id": "q03",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "not-relevant",
+   "reason": "HNSW vs PQ, not hierarchy vs flat"
+  },
+  {
+   "query_id": "q29",
+   "claim_id": "arxiv-2502.01534-claim-0010",
+   "label": "partial",
+   "reason": "bias toward GPT-4-related students"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-2310.19126-claim-0005",
+   "label": "not-relevant",
+   "reason": "ANN validation"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2609.17857-claim-0007",
+   "label": "relevant",
+   "reason": "panel family composition changes outcomes; balance families"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-2404.13076-claim-0005",
+   "label": "not-relevant",
+   "reason": "source labels"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2609.17857-claim-0007",
+   "label": "not-relevant",
+   "reason": "judge panel composition"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2609.17857-claim-0005",
+   "label": "not-relevant",
+   "reason": "family likelihood"
+  },
+  {
+   "query_id": "q14",
+   "claim_id": "arxiv-1603.09320-claim-0009",
+   "label": "partial",
+   "reason": "HNSW robust across varied datasets, not worst-case inputs"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-2609.17857-claim-0006",
+   "label": "relevant",
+   "reason": "both-order tie removes position-following but attenuates real preference"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-1603.09320-claim-0004",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q02",
+   "claim_id": "arxiv-2412.01940-claim-0002",
+   "label": "not-relevant",
+   "reason": "hierarchy benefit by dimension, not bad queries"
+  },
+  {
+   "query_id": "q01",
+   "claim_id": "arxiv-2310.19126-claim-0004",
+   "label": "not-relevant",
+   "reason": "adversarial worst case, not parameter choice"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2412.01940-claim-0004",
+   "label": "not-relevant",
+   "reason": "construction memory"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "not-relevant",
+   "reason": "self-recognition"
+  },
+  {
+   "query_id": "q19",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "partial",
+   "reason": "judge bias toward related students limits replacement, indirect"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2306.05685-claim-0005",
+   "label": "not-relevant",
+   "reason": "judge verbosity attack"
+  },
+  {
+   "query_id": "q05",
+   "claim_id": "arxiv-1603.09320-claim-0001",
+   "label": "partial",
+   "reason": "layered design with fixed top entry; no visit-frequency evidence"
+  },
+  {
+   "query_id": "q25",
+   "claim_id": "arxiv-1603.09320-claim-0001",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2412.01940-claim-0006",
+   "label": "not-relevant",
+   "reason": "hub traversal"
+  },
+  {
+   "query_id": "q24",
+   "claim_id": "arxiv-2609.17857-claim-0002",
+   "label": "relevant",
+   "reason": "same-family lift size; code and Claude not tested"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "partial",
+   "reason": "same-family judge leakage, no voting test"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2306.05685-claim-0005",
+   "label": "not-relevant",
+   "reason": "verbosity attack"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-2412.01940-claim-0002",
+   "label": "relevant",
+   "reason": "hierarchy helps only d<32; flat suggested otherwise"
+  },
+  {
+   "query_id": "q01",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "partial",
+   "reason": "HNSW parameter study but on mL, not M/efConstruction"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-2412.01940-claim-0001",
+   "label": "relevant",
+   "reason": "flat base layer matches HNSW latency/recall on high-dim embeddings"
+  },
+  {
+   "query_id": "q22",
+   "claim_id": "arxiv-2404.13076-claim-0006",
+   "label": "not-relevant",
+   "reason": "ordering bias"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2502.01534-claim-0009",
+   "label": "not-relevant",
+   "reason": "leakage paraphrase"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-1603.09320-claim-0010",
+   "label": "partial",
+   "reason": "distributed throughput limits at large scale"
+  },
+  {
+   "query_id": "q13",
+   "claim_id": "arxiv-1603.09320-claim-0006",
+   "label": "not-relevant",
+   "reason": "neighbour-selection heuristic"
+  },
+  {
+   "query_id": "q17",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-enhancement"
+  },
+  {
+   "query_id": "q08",
+   "claim_id": "arxiv-1603.09320-claim-0010",
+   "label": "not-relevant",
+   "reason": "distributed search congestion"
+  },
+  {
+   "query_id": "q40",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2306.05685-claim-0003",
+   "label": "not-relevant",
+   "reason": "judge-human agreement"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2410.21819-claim-0004",
+   "label": "partial",
+   "reason": "perplexity bias in judges"
+  },
+  {
+   "query_id": "q14",
+   "claim_id": "arxiv-1603.09320-claim-0006",
+   "label": "not-relevant",
+   "reason": "neighbour heuristic within HNSW"
+  },
+  {
+   "query_id": "q09",
+   "claim_id": "arxiv-2412.01940-claim-0006",
+   "label": "partial",
+   "reason": "hub routing explanation for hierarchy, no low-dim result"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-1603.09320-claim-0012",
+   "label": "partial",
+   "reason": "flat graph stays polylog vs HNSW; indirect scaling"
+  },
+  {
+   "query_id": "q11",
+   "claim_id": "arxiv-2412.01940-claim-0001",
+   "label": "not-relevant",
+   "reason": "hierarchy vs flat on benchmarks"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2502.01534-claim-0006",
+   "label": "not-relevant",
+   "reason": "leakage by student size"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-2404.13076-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q06",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "not-relevant",
+   "reason": "hierarchy speedup measurement"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2410.21819-claim-0003",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0009",
+   "label": "not-relevant",
+   "reason": "HNSW robustness across datasets"
+  },
+  {
+   "query_id": "q15",
+   "claim_id": "arxiv-2412.01940-claim-0004",
+   "label": "relevant",
+   "reason": "flat index cuts construction memory 18-39%"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2306.05685-claim-0003",
+   "label": "not-relevant",
+   "reason": "agreement vs model gap"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2412.01940-claim-0001",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q03",
+   "claim_id": "arxiv-1603.09320-claim-0012",
+   "label": "relevant",
+   "reason": "hub-start flat NSW worse than HNSW on high-dim data"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2609.17857-claim-0001",
+   "label": "not-relevant",
+   "reason": "family preference statistic"
+  },
+  {
+   "query_id": "q33",
+   "claim_id": "arxiv-1603.09320-claim-0002",
+   "label": "not-relevant",
+   "reason": "HNSW"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "relevant",
+   "reason": "evidence self-recognition causes self-preference"
+  },
+  {
+   "query_id": "q34",
+   "claim_id": "arxiv-2502.01534-claim-0008",
+   "label": "not-relevant",
+   "reason": "judge preference leakage"
+  },
+  {
+   "query_id": "q04",
+   "claim_id": "arxiv-2310.19126-claim-0001",
+   "label": "relevant",
+   "reason": "DiskANN slow preprocessing has provable polylog bound, limits the degradation"
+  },
+  {
+   "query_id": "q09",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q14",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "not-relevant",
+   "reason": "hierarchy speedup"
+  },
+  {
+   "query_id": "q02",
+   "claim_id": "arxiv-2412.01940-claim-0005",
+   "label": "partial",
+   "reason": "graph hub structure background; no link to failing queries"
+  },
+  {
+   "query_id": "q26",
+   "claim_id": "arxiv-2410.21819-claim-0005",
+   "label": "partial",
+   "reason": "perplexity mechanism background"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q18",
+   "claim_id": "arxiv-2404.13076-claim-0002",
+   "label": "not-relevant",
+   "reason": "self-recognition"
+  },
+  {
+   "query_id": "q22",
+   "claim_id": "arxiv-2404.13076-claim-0007",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q12",
+   "claim_id": "arxiv-2412.01940-claim-0007",
+   "label": "partial",
+   "reason": "insertion order explains little node-access variance; not recall"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2609.17857-claim-0005",
+   "label": "partial",
+   "reason": "likelihood partly explains family preference"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2609.17857-claim-0001",
+   "label": "partial",
+   "reason": "how to measure family preference in panels"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2502.01534-claim-0006",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q32",
+   "claim_id": "arxiv-2502.01534-claim-0002",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q29",
+   "claim_id": "arxiv-2502.01534-claim-0001",
+   "label": "partial",
+   "reason": "same-model judge leakage, not same-family"
+  },
+  {
+   "query_id": "q22",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "not-relevant",
+   "reason": "self-recognition causality"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-2404.13076-claim-0003",
+   "label": "partial",
+   "reason": "self-recognition/self-preference background"
+  },
+  {
+   "query_id": "q14",
+   "claim_id": "arxiv-1603.09320-claim-0012",
+   "label": "not-relevant",
+   "reason": "hub entry points"
+  },
+  {
+   "query_id": "q30",
+   "claim_id": "arxiv-2502.01534-claim-0008",
+   "label": "not-relevant",
+   "reason": "leakage by category"
+  },
+  {
+   "query_id": "q12",
+   "claim_id": "arxiv-1603.09320-claim-0008",
+   "label": "not-relevant",
+   "reason": "HNSW vs PQ"
+  },
+  {
+   "query_id": "q40",
+   "claim_id": "arxiv-2306.05685-claim-0004",
+   "label": "not-relevant",
+   "reason": "position bias"
+  },
+  {
+   "query_id": "q30",
+   "claim_id": "arxiv-2306.05685-claim-0006",
+   "label": "not-relevant",
+   "reason": "math grading"
+  },
+  {
+   "query_id": "q03",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "relevant",
+   "reason": "hierarchy gives measurable speedup at d=1024 and SIFT"
+  },
+  {
+   "query_id": "q29",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "partial",
+   "reason": "self-recognition background"
+  },
+  {
+   "query_id": "q03",
+   "claim_id": "arxiv-2412.01940-claim-0006",
+   "label": "relevant",
+   "reason": "hub highway takes the routing role of layers in high-dim data"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2306.05685-claim-0002",
+   "label": "not-relevant",
+   "reason": "judge-human agreement"
+  },
+  {
+   "query_id": "q02",
+   "claim_id": "arxiv-1603.09320-claim-0005",
+   "label": "not-relevant",
+   "reason": "hierarchy speedup, not worst-case recall"
+  },
+  {
+   "query_id": "q04",
+   "claim_id": "arxiv-2412.01940-claim-0005",
+   "label": "not-relevant",
+   "reason": "hub connectivity, not degradation"
+  },
+  {
+   "query_id": "q06",
+   "claim_id": "arxiv-1603.09320-claim-0002",
+   "label": "partial",
+   "reason": "empirical log scaling on synthetic data, not a proof"
+  },
+  {
+   "query_id": "q19",
+   "claim_id": "arxiv-2404.13076-claim-0004",
+   "label": "not-relevant",
+   "reason": "self-recognition"
+  },
+  {
+   "query_id": "q31",
+   "claim_id": "arxiv-2412.01940-claim-0004",
+   "label": "not-relevant",
+   "reason": "hierarchy memory, not PQ"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0001",
+   "label": "not-relevant",
+   "reason": "layering complexity theory"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2609.17857-claim-0003",
+   "label": "not-relevant",
+   "reason": "family preference"
+  },
+  {
+   "query_id": "q27",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "not-relevant",
+   "reason": "self-enhancement"
+  },
+  {
+   "query_id": "q23",
+   "claim_id": "arxiv-2306.05685-claim-0001",
+   "label": "partial",
+   "reason": "self-enhancement evidence"
+  },
+  {
+   "query_id": "q03",
+   "claim_id": "arxiv-1603.09320-claim-0004",
+   "label": "partial",
+   "reason": "hierarchy benefit shown only for low-dim d=4"
+  },
+  {
+   "query_id": "q01",
+   "claim_id": "arxiv-1603.09320-claim-0001",
+   "label": "partial",
+   "reason": "construction complexity theory only; no parameter values"
+  },
+  {
+   "query_id": "q39",
+   "claim_id": "arxiv-2502.01534-claim-0009",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q20",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "relevant",
+   "reason": "leakage persists through one generation of inheritance"
+  },
+  {
+   "query_id": "q07",
+   "claim_id": "arxiv-1603.09320-claim-0004",
+   "label": "not-relevant",
+   "reason": "hierarchy speedup, not neighbour selection"
+  },
+  {
+   "query_id": "q32",
+   "claim_id": "arxiv-2502.01534-claim-0007",
+   "label": "not-relevant",
+   "reason": "leakage detection, not reward hacking"
+  },
+  {
+   "query_id": "q21",
+   "claim_id": "arxiv-2609.17857-claim-0001",
+   "label": "partial",
+   "reason": "measurement of family preference, not cause"
+  },
+  {
+   "query_id": "q39",
+   "claim_id": "arxiv-2502.01534-claim-0003",
+   "label": "not-relevant",
+   "reason": "preference leakage"
+  },
+  {
+   "query_id": "q10",
+   "claim_id": "arxiv-2404.13076-claim-0007",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2609.17857-claim-0005",
+   "label": "partial",
+   "reason": "family preference mechanism, no voting test"
+  },
+  {
+   "query_id": "q19",
+   "claim_id": "arxiv-2306.05685-claim-0002",
+   "label": "relevant",
+   "reason": "GPT-4 agrees with experts 85% vs 81% human-human"
+  },
+  {
+   "query_id": "q35",
+   "claim_id": "arxiv-2410.21819-claim-0002",
+   "label": "not-relevant",
+   "reason": "self-preference"
+  },
+  {
+   "query_id": "q28",
+   "claim_id": "arxiv-2502.01534-claim-0010",
+   "label": "partial",
+   "reason": "bias mitigation other than voting"
+  }
+ ]
+}

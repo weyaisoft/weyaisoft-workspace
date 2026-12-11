@@ -1,0 +1,38 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "arxiv-1603.09320-claim-0004",
+   "action": "fixed",
+   "change": "version_changes: the skip-list p=1/M justification starts in v3, not v4; v1/v2 dimensionless justification; v4 renames to mL.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0007",
+   "action": "fixed",
+   "change": "v3 added to versions; v1/v2 had no NSW baseline, so 'outperforms NSW' holds from v3.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0009",
+   "action": "fixed",
+   "change": "v3 added to versions; wording change dated to v3.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-48073f1bfe",
+   "action": "fixed",
+   "change": "Note no longer reverses the paper: v4 calls the SIFT improvement higher than on d=1024 but smaller than the heuristic's gain.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "link-e6a0fadf97",
+   "action": "fixed",
+   "change": "challenges -> informs (inferred): 2412.01940 does not test hub-start NSW.",
+   "added_evidence": [],
+   "new_ids": [
+    "link-63600a0703"
+   ]
+  }
+ ]
+}

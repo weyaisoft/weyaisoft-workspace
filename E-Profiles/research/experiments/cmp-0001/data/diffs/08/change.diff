@@ -1,0 +1,81 @@
+diff --git a/dispatch/worker.go b/dispatch/worker.go
+index f6a0cea..f78a357 100644
+--- a/dispatch/worker.go
++++ b/dispatch/worker.go
+@@ -7,6 +7,7 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"strings"
++	"sync"
+ )
+ 
+ type Bundle struct {
+@@ -29,13 +30,52 @@ type Sink interface {
+ 	Discard(string)
+ }
+ 
++type routeKey struct {
++	depot string
++	route string
++}
++
++type gates struct {
++	mu     sync.Mutex
++	active map[routeKey]chan struct{}
++}
++
++func (g *gates) acquire(ctx context.Context, key routeKey) (func(), error) {
++	g.mu.Lock()
++	gate, ok := g.active[key]
++	if !ok {
++		gate = make(chan struct{}, 1)
++		gate <- struct{}{}
++		g.active[key] = gate
++	}
++	g.mu.Unlock()
++
++	if ok {
++		select {
++		case gate <- struct{}{}:
++		case <-ctx.Done():
++			return nil, ctx.Err()
++		}
++	}
++
++	release := func() {
++		g.mu.Lock()
++		delete(g.active, key)
++		<-gate
++		g.mu.Unlock()
++	}
++	return release, nil
++}
++
+ type Worker struct {
++	gates  gates
+ 	source Source
+ 	sink   Sink
+ }
+ 
+ func NewWorker(source Source, sink Sink) *Worker {
+ 	return &Worker{
++		gates:  gates{active: make(map[routeKey]chan struct{})},
+ 		source: source,
+ 		sink:   sink,
+ 	}
+@@ -62,6 +102,15 @@ func (w *Worker) Publish(ctx context.Context, b Bundle) error {
+ 		return err
+ 	}
+ 
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	release, err := w.gates.acquire(ctx, routeKey{depot: b.Depot, route: b.Route})
++	if err != nil {
++		return err
++	}
++	defer release()
++
+ 	body, err := w.source.Open(ctx, b.Object)
+ 	if err != nil {
+ 		return fmt.Errorf("open %s: %w", b.Object, err)

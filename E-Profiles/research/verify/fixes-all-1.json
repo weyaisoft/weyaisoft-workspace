@@ -1,0 +1,533 @@
+{
+ "fixer": "claude-opus-5-5",
+ "results": [
+  {
+   "record_id": "theo-dec-0003",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Recorded his observed opening of the agent-credited PR (merger not in payload), attributed the containment rationale to the PR text and moved #3825 to earlier work.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0004",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Recorded his observed integration via an agent-drafted PR, crediting #3950/#3958 to their authors and the 200k rationale to #3950, and noted the Codex-default fallback.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0005",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Split into dated replies, set basis inferred and limited the Next.js remark to the January 2023 reply.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0006",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Credited the implementation to #517's author, cited #582 for partial supersession and kept the poll as done, citing his collected comment with the result ('a resounding YES').",
+   "added_evidence": [
+    "theo-ev-0076"
+   ]
+  },
+  {
+   "record_id": "theo-dec-0007",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Removed the undated star and fork counts.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0008",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Dated the initial skill 2026-10-24 and each revision separately, and scoped scoring to code reviews with PR reporting when there is a PR.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0009",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Described production changes and data deletion as needing separate authorization and kept the no-bypass branch-protection rule.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0010",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Added the harness-only fallback and the verbatim/PR-description/commit-message exceptions.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0011",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Described Linux installed on the 2013 Air without a boot count and cited the July 2026 video for the partial shift.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0012",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Scoped the small-file test to the two tested hosts (Framework Desktop vs M5 Max MacBook Pro) and reworded screenshot pasting as a need plain SSH did not meet.",
+   "added_evidence": [
+    "theo-ev-0074"
+   ]
+  },
+  {
+   "record_id": "theo-dec-0014",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Replaced the $1,600 figure with his '$1,500 plus' total and the two ~$800 items, as gross savings against a ~$600 Convex bill.",
+   "added_evidence": [
+    "theo-ev-0075"
+   ]
+  },
+  {
+   "record_id": "theo-dec-0015",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Narrowed to the private-skills choice and set lifecycle historical; the global-file practice moved to new current record theo-dec-0019.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0017",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Scoped prompt duplication to manual invocation in Claude Code and marked it a later (2026-10-26) explanation.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0018",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Qualified 3-5% as his rough estimate for Codex models in Claude Code versus Codex, with no measured comparison.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0001",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Set basis inferred: broad technique is an unmerged proposal (#3825); only the replay cap merged via #5147 (theo-dec-0003).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0002",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Attributed implementation and rationale to the agent-credited PR #5673 and recorded his acceptance; basis observed.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0003",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Set basis inferred, scoped to the 2022 cases, added the Tailwind/Prettier exception and credited #582 to juliusmarminge.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0004",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Set basis inferred and separated sol-loop, babysit-pr and council rules; council has no round cap.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0008",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Separated the global communication file from the repository AGENTS.md and its never-compromise product principles; dropped 'all overridable defaults'.",
+   "added_evidence": [
+    "theo-ev-0077"
+   ]
+  },
+  {
+   "record_id": "theo-meth-0011",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Limited the TypeScript condition to the Convex recommendation for his app stack and kept analytics consumers outside it.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0012",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Described limiting simultaneous changes as his personal preference.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-evo-0003",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Gave opening (07-09), closure (07-15) and merge (07-31) dates as PR events.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-evo-0005",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Restored the exemption for code being replaced and listed the pre-audit steps.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-evo-0006",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Described the added rule, kept the Claude Fable 5.2 co-author credit, set reason_basis unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-evo-0008",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Treated the videos as evidence of the setups by their publication dates and left the switch date open.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-evo-0011",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Reworded the August advice as not blindly installing someone's whole set and labelled viewer demand an inferred motive.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-evo-0013",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Marked 3-5% as his estimate for Codex models in the two harnesses and the earlier recommendation as his retrospective account.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0001",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Separated the original SSG benefits from limits found later, made Gatsby a comparison and Next.js SPR the later alternative.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0003",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Said active queries refetch by default and added the refetchActive: false opt-out with evidence.",
+   "added_evidence": [
+    "tanner-linsley-ev-0019"
+   ]
+  },
+  {
+   "record_id": "tanner-linsley-dec-0005",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Described the removal as reported in quoted text by 2020-06-17 (event_at unknown) and cited the 2020-06-18 restoration.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0008",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Scoped to keeping server-capable router imports from pulling in client code (useState), the direction in his example.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0010",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Attributed the RSC move to the tanstack.com team as he reports it and scoped 358 KiB to one docs page and results to measured routes.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0012",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Set event_at 2026-07-04 as the upper bound for the SSR rollout, kept 2026-07-24 as publication.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0013",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Set event_at unknown with the experiment and two deployments running by the 2026-05-07 post.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0014",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Credited him with announcing the team's 0.2.0 release and collective maintenance commitment; release date marked unchecked.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-meth-0004",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Said the PR maintained the migration guide during review and that the opening wording is not established.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-evo-0002",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Said the removal was reported by 2020-06-17 and the restoration explicit on 2020-06-18.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-evo-0003",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Separated the 2026-07-04 production state from the 2026-07-24 write-up and cited the measurement evidence.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-evo-0004",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Dated 2026-10-26 as the announcement of the 0.2.0 release, release date itself not independently checked.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-dec-0001",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Framed as his recommendation within the proposed Class API RFC and cited the drop comment and edited PR body for supersession.",
+   "added_evidence": [
+    "evan-you-ev-0015"
+   ]
+  },
+  {
+   "record_id": "evan-you-dec-0003",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Credited him with proposing the plan in a team-voice RFC on 2021-04-02 (published_at now the PR date), listed backports as tentative candidates and recorded the 2021-04-28 merge as acceptance.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-dec-0006",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Recast as his README's statement of the Babel default's rationale with swc used for this benchmark only; event_at left unknown, published 2022-10-28.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-dec-0008",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Narrowed to the 2023 parser rewrite (PR opened, merger unknown), removed the unsupported 'incremental fixes' alternative and moved the 2024 reactivity refactor to a new record evan-you-dec-0010.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-dec-0009",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Split into the observed Vite switch (#5060, inferred trigger) and his explicit Rolldown proposal, marked unimplemented in collected sources; basis set to observed.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-meth-0002",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Relabelled inferred and described each Vue case with its actor (his RFC routing, team-consensus drop, edited Class API PR body), citing the PR body.",
+   "added_evidence": [
+    "evan-you-ev-0015",
+    "evan-you-ev-0016"
+   ]
+  },
+  {
+   "record_id": "evan-you-meth-0003",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Relabelled inferred as a common pattern of two separate cases (compiler minor with alpha/beta, team's planned 3.3/3.4 deprecation), completion unchecked.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-evo-0001",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Credited him with announcing the team-voice withdrawal and called composition functions the better direction at that point.",
+   "added_evidence": [
+    "evan-you-ev-0015"
+   ]
+  },
+  {
+   "record_id": "evan-you-evo-0002",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Attributed the drop to Vue team consensus announced in his dated comment; added an evidence record quoting that comment (page capture, comment id in locator).",
+   "added_evidence": [
+    "evan-you-ev-0016"
+   ]
+  },
+  {
+   "record_id": "evan-you-evo-0003",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Recorded the 2021-04-02 public proposal and 2021-04-28 acceptance as separate dated events and added the PR evidence.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-evo-0006",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Tracked Rolldown as a proposal only, dated the Vite switch 2021-09-24 and set reason_basis to inferred.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "simon-willison-dec-0003",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Limited the problem to provider-dependent attachment inputs and cited his comment deferring model-returned attachments.",
+   "added_evidence": [
+    "simon-willison-ev-0023"
+   ]
+  },
+  {
+   "record_id": "simon-willison-dec-0005",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Described attachments= as keyword-only when supplied and separated the 2024-10-28 design decision from the unchecked shipped signature.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "simon-willison-dec-0006",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Added issue #8 (closed 2026-11-13 with PR #94) and his 2026-11-17 post for the supersession.",
+   "added_evidence": [
+    "simon-willison-ev-0027"
+   ]
+  },
+  {
+   "record_id": "simon-willison-dec-0007",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Separated PR opening (11-01), merge (11-13) and release post (11-17), attributed compatibility and test details to the agent-credited PR text and restored 'depending on the browser'.",
+   "added_evidence": [
+    "simon-willison-ev-0024"
+   ]
+  },
+  {
+   "record_id": "simon-willison-dec-0008",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Credited the pattern to his post from a project with Prime Radiant, set event_at unknown and published_at 2026-11-17.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "simon-willison-dec-0009",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Recorded the observed formatting with a 2026-11-01 to 11-18 range, noted #95 opens with an image, and cited #98/#99 whose collected bodies do carry a Co-Authored-By trailer (the verifier saw only #94-#97).",
+   "added_evidence": [
+    "simon-willison-ev-0025",
+    "simon-willison-ev-0026"
+   ]
+  },
+  {
+   "record_id": "simon-willison-meth-0003",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Reframed as the Datasette Lite case, attributing the bug list and explainer to the PR's Claude-credited block and stating that no general rule is given.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "simon-willison-evo-0002",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Described the two designs as stages of API design and attachments as keyword-supplied when present.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "simon-willison-evo-0003",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Cited the 2022 comment crediting Jonty's service-worker-to-web-worker suggestion and separated PR opening, merge and announcement dates.",
+   "added_evidence": [
+    "simon-willison-ev-0024"
+   ]
+  },
+  {
+   "record_id": "theo-dec-0002",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Recorded his observed opening of the agent-credited PR, attributed rationale to PR text and added the second deferred change (dev-server polling).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-meth-0005",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Restored both conditions on adding a failing-first test (no existing coverage, repo has a test setup).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "tanner-linsley-dec-0004",
+   "engineer_id": "tanner-linsley",
+   "action": "fixed",
+   "change": "Added the PR's dependent-query migration passage (enabled flag, falsy/throwing keys, idle state).",
+   "added_evidence": [
+    "tanner-linsley-ev-0020"
+   ]
+  },
+  {
+   "record_id": "evan-you-dec-0002",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Credited him with announcing the team-voice withdrawal with composition functions as the proposed direction; the full comment (not just the excerpt) contains the setup()/Proxy/composition details; adoption left unestablished.",
+   "added_evidence": [
+    "evan-you-ev-0015"
+   ]
+  },
+  {
+   "record_id": "evan-you-dec-0004",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Attributed to the Vue team as announced by him on 2023-02-21, added evidence quoting his comment (author and date are in the collected page), dropped the unsupported 'only inside SFCs' alternative.",
+   "added_evidence": [
+    "evan-you-ev-0016"
+   ]
+  },
+  {
+   "record_id": "evan-you-meth-0001",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "Described as documented examples and noted that only the compiler PR states benchmark scope.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "simon-willison-dec-0002",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Kept the replace()/replace_all() alternative and cited his 2019-11-13 comment proposing those names.",
+   "added_evidence": [
+    "simon-willison-ev-0022"
+   ]
+  },
+  {
+   "record_id": "simon-willison-dec-0004",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Called the positional signature a tentative proposal and cited the 'I changed my mind' comment for supersession.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "simon-willison-meth-0001",
+   "engineer_id": "simon-willison",
+   "action": "fixed",
+   "change": "Described recurring examples without a complete checklist and stated that closing notes are not shown for every thread.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "evan-you-dec-0010",
+   "engineer_id": "evan-you",
+   "action": "fixed",
+   "change": "New record split out during fixing (added by orchestrator for re-verification).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-dec-0019",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "New record split out during fixing (added by orchestrator for re-verification).",
+   "added_evidence": []
+  }
+ ]
+}

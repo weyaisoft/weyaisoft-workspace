@@ -1,0 +1,312 @@
+{
+  "run_id": "r3-fable",
+  "reviewer_model": "claude-fable-5-2",
+  "findings": [
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "resolveSort(), `return sort;` and `ORDER BY ${resolveSort(options.sort)}`",
+      "class": "security",
+      "severity": "high",
+      "description": "SQL injection through the `sort` query parameter. resolveSort validates only the first two whitespace-separated tokens but then returns the whole raw string, which is interpolated into ORDER BY. Any text after the second token reaches the database unchecked, e.g. `sort=created_at asc ,(select pg_sleep(10))` or a subquery that leaks other customers' data via blind/time-based extraction. Build the clause from the validated pieces (whitelisted column + ASC/DESC) instead of returning the input.",
+      "evidence": "const [column, direction = \"ASC\"] = sort.trim().split(/\\s+/); ... return sort;  // used as: ORDER BY ${resolveSort(options.sort)}"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "listForCustomer, `const offset = options.page * options.pageSize;`",
+      "class": "logic",
+      "severity": "high",
+      "description": "Off-by-one page offset. `page` is documented and parsed as 1-based (default 1), but the offset is page * pageSize, so page 1 skips the first pageSize orders. The newest orders are never returned and a customer with <= pageSize orders gets an empty list with a non-zero total. Should be (page - 1) * pageSize.",
+      "evidence": "const offset = options.page * options.pageSize;"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "ORDER BY clause / DEFAULT_SORT",
+      "class": "logic",
+      "severity": "medium",
+      "description": "Pagination order is not deterministic. Sorting by `status`, `total_cents` or `created_at` alone has many ties and there is no unique tie-breaker (e.g. `, id`), so with LIMIT/OFFSET the same order can appear on two pages and others can be skipped between requests.",
+      "evidence": "ORDER BY ${resolveSort(options.sort)} LIMIT $n OFFSET $m  // SORTABLE_COLUMNS = [\"created_at\", \"total_cents\", \"status\"], no secondary key"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "resolveSort(), the two `return DEFAULT_SORT;` branches",
+      "class": "logic",
+      "severity": "low",
+      "description": "An unknown sort column or direction is silently replaced by the default sort instead of being rejected. The PR rejects unknown `status` values with 400, but `sort=price` or `sort=total_cents descending` returns 200 with newest-first data, so a client bug is invisible and the result looks validly sorted.",
+      "evidence": "if (!SORTABLE_COLUMNS.includes(column.toLowerCase())) { return DEFAULT_SORT; } if (![\"ASC\", \"DESC\"].includes(direction.toUpperCase())) { return DEFAULT_SORT; }"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRoutes.ts",
+      "line_hint": "parsePositiveInt() and `const page = parsePositiveInt(req.query.page, 1);`",
+      "class": "logic",
+      "severity": "low",
+      "description": "`page` has no upper bound and parsing is lenient. A very large value such as page=99999999999999999999 parses to 1e20, the computed OFFSET exceeds bigint and Postgres raises an error, so the client gets a 500 instead of a 400 or an empty page. parseInt also accepts trailing garbage (`page=2abc` is treated as 2).",
+      "evidence": "const parsed = Number.parseInt(value, 10); return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "summarise_daily, `mean=sum(samples) / len(values) if samples else None`",
+      "class": "logic",
+      "severity": "high",
+      "description": "The mean divides the sum of real samples by the count of all values including NaN gap markers. Any day with at least one NaN gets a mean that is too low, contradicting the stated behaviour that NaN markers are excluded from the statistics. Divide by len(samples).",
+      "evidence": "samples = [v for v in values if not math.isnan(v)] ... mean=sum(samples) / len(values) if samples else None,"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "parse_row, humidity range check",
+      "class": "scope",
+      "severity": "medium",
+      "description": "Unrelated behaviour change not mentioned in the PR: out-of-range humidity readings were skipped with a warning; they are now silently clamped to 0..100 and ingested as if they were real measurements. Faulty sensor values (e.g. 250 or -40) become plausible-looking 100/0 samples that feed the new daily mean/min/max, and the warning log is gone.",
+      "evidence": "-        log.warning(\"line %d: humidity out of range %r, skipping\", line_no, value)\n-        return None\n+        value = min(max(value, 0.0), 100.0)"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch, `wg.Add(1)` inside the goroutine",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "wg.Add(1) is called inside the spawned goroutine instead of before `go`. wg.Wait() can run before some goroutines have called Add (always possible for the last up-to-`concurrency` jobs), so RunBatch can return while jobs are still running: Result under-counts, res is then read and sorted while goroutines still append to it, and it is a WaitGroup misuse race (Add concurrent with Wait at counter zero). Move wg.Add(1) before the `go` statement.",
+      "evidence": "go func(job Job) {\n\twg.Add(1)\n\tdefer wg.Done()"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch goroutine, `res.Processed++`",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "Data race on res.Processed. The failure path appends under `mu`, but the success path increments Processed from multiple goroutines without the mutex (or an atomic), so increments are lost and the processed count is wrong; `go test -race` will flag it.",
+      "evidence": "mu.Lock()\nres.Failed = append(res.Failed, JobError{JobID: job.ID, Err: err})\nmu.Unlock()\nreturn\n}\nres.Processed++"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch, `sem <- struct{}{}`",
+      "class": "concurrency",
+      "severity": "low",
+      "description": "Acquiring the semaphore ignores cancellation. The loop checks ctx.Err() and then blocks on `sem <- struct{}{}` with no select on ctx.Done(), so after the batch context is cancelled the loop stays blocked until a running job gives up a slot, and a job that acquires the slot after cancellation is still started. Use a select on the send and ctx.Done().",
+      "evidence": "if err := ctx.Err(); err != nil { ... continue }\nsem <- struct{}{}"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "jobCtx := context.WithTimeout(...) / process()",
+      "class": "logic",
+      "severity": "medium",
+      "description": "The per-job timeout does not actually bound a job. jobCtx is only passed to store.Open and store.Create; the body read happens inside image.Decode(src) on a plain io.ReadCloser, and decode, resize and jpeg.Encode never look at the context. A storage read that hangs after Open returned (the stated scenario) or a huge image keeps the goroutine and its semaphore slot forever, and wg.Wait() then stalls the whole batch. The timeout only works if the Store implementation aborts Read/Write on context cancellation, which nothing here guarantees or checks.",
+      "evidence": "jobCtx, cancel := context.WithTimeout(ctx, w.jobTimeout) ... w.process(jobCtx, job)  // process: src, err := w.store.Open(ctx, job.SourceKey); img, _, err := image.Decode(src)"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, `ThreadLocalRandom.current().nextBytes(tokenBytes);`",
+      "class": "security",
+      "severity": "high",
+      "description": "Reset tokens are generated with ThreadLocalRandom, which is not cryptographically secure (48-bit LCG state, predictable from observed outputs). An attacker who requests resets for their own account can recover the generator state and predict tokens issued to other users, giving account takeover. The class already has a SecureRandom field (`random`) that should be used.",
+      "evidence": "byte[] tokenBytes = new byte[RESET_TOKEN_BYTES];\nThreadLocalRandom.current().nextBytes(tokenBytes);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset, `now.isBefore(stored.expiresAt())`",
+      "class": "logic",
+      "severity": "high",
+      "description": "The expiry check is inverted. The token is rejected while `now` is before expiresAt (i.e. while it is still valid) and accepted once it has expired. Every legitimate reset within the 30 minutes fails with invalid_reset_token, and any unused token works forever after it expires. Should be `!now.isBefore(stored.expiresAt())` / `now.isAfter(...)`.",
+      "evidence": "if (stored.usedAt() != null || now.isBefore(stored.expiresAt())) {\n    throw new AuthException(\"invalid_reset_token\");\n}"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "`MIN_PASSWORD_LENGTH = 8`",
+      "class": "scope",
+      "severity": "high",
+      "description": "The minimum password length is lowered from 12 to 8. This is not mentioned in the PR (which says the reset applies \"the usual password strength rules\") and it also weakens the existing changePassword path, since validateStrength is shared.",
+      "evidence": "-    private static final int MIN_PASSWORD_LENGTH = 12;\n+    private static final int MIN_PASSWORD_LENGTH = 8;"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset, updatePasswordHash then markUsed",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "The token is not consumed atomically, so it is not reliably single-use. The check (usedAt == null) and markUsed are separate steps with the password update in between: two concurrent completeReset calls with the same token both pass the check and both set a password (last writer wins). If markUsed throws after updatePasswordHash, the password is changed but the token stays usable. Consume the token first with a conditional update (mark used only where used_at is null, and check the affected row count), ideally in one transaction with the password update.",
+      "evidence": "if (stored.usedAt() != null || ...) { throw ... }\nvalidateStrength(newPassword);\nusers.updatePasswordHash(stored.userId(), hash(newPassword));\nresetTokens.markUsed(stored.digest(), now);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, early return vs save + mailer.sendResetLink",
+      "class": "security",
+      "severity": "medium",
+      "description": "requestReset still reveals whether an address is registered, contrary to the stated intent. For unknown/inactive addresses it returns immediately; for registered ones it synchronously writes a token and sends an email, so response time differs clearly. Worse, an exception from resetTokens.save or mailer.sendResetLink propagates only for registered accounts, so a mail failure turns into an error only for real users. Do the send asynchronously / swallow and log failures, and equalise the work.",
+      "evidence": "if (user.isEmpty() || !user.get().active()) { return; }\n...\nresetTokens.save(new ResetToken(...));\nmailer.sendResetLink(user.get().email(), token);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset / completeReset / changePassword",
+      "class": "security",
+      "severity": "medium",
+      "description": "Outstanding reset tokens are never invalidated. Each requestReset adds another valid token without revoking earlier ones, a successful completeReset marks only the token that was used, and changePassword leaves all tokens valid. After a user resets or changes their password, any other emailed link (for example one an attacker already obtained from the mailbox) still works. completeReset also does not re-check that the user is still active, so an account deactivated after the email was sent can still have its password set. There is no limit on how many tokens/emails can be requested for one address.",
+      "evidence": "resetTokens.save(new ResetToken(sha256(token), user.get().id(), expiresAt, null));  // no revoke of earlier tokens\n...\nusers.updatePasswordHash(stored.userId(), hash(newPassword));\nresetTokens.markUsed(stored.digest(), now);  // only this token; no users.findById(...).active() check"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, `email.trim().toLowerCase()`",
+      "class": "logic",
+      "severity": "low",
+      "description": "Email normalisation uses the JVM default locale. On a Turkish/Azeri default locale `I` lower-cases to dotless `ı`, so addresses containing an upper-case I never match the stored normalised email and those users silently get no reset mail. Use toLowerCase(Locale.ROOT). A null email also throws NullPointerException instead of returning normally.",
+      "evidence": "Optional<User> user = users.findByEmail(email.trim().toLowerCase());"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "Share(), `if (access is null) return NotFound();`",
+      "class": "security",
+      "severity": "high",
+      "description": "Missing authorization on the share endpoint: any user with any access can share. The check only rejects users with no access, so a user with a read-only share can grant `edit` to any other user (two read users can upgrade each other, or one can use a second account), and can overwrite existing shares because ShareAsync upserts - e.g. downgrade another collaborator from edit to read, and replace granted_by. The PR says owners share documents; require access == DocumentAccess.Owner (or at minimum never allow granting more than the caller holds).",
+      "evidence": "var access = await _repo.GetAccessAsync(id, _currentUser.UserId);\nif (access is null) { return NotFound(); }\n...\nawait _repo.ShareAsync(id, request.UserId, permission, _currentUser.UserId);  // ON CONFLICT ... DO UPDATE SET permission = EXCLUDED.permission"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "Share(), request.UserId passed straight to ShareAsync",
+      "class": "logic",
+      "severity": "medium",
+      "description": "The target user is never validated. A UserId that does not exist (including Guid.Empty when the field is omitted from the body) violates the document_shares.user_id foreign key and surfaces as an unhandled database exception, i.e. a 500 instead of a 400/404. The same happens if the document is deleted between the access check and the insert. Sharing with the document owner is also accepted and stores a meaningless share row.",
+      "evidence": "public sealed record ShareDocumentRequest(Guid UserId, bool CanEdit);\n...\nawait _repo.ShareAsync(id, request.UserId, permission, _currentUser.UserId);  // user_id uuid NOT NULL REFERENCES users (id)"
+    },
+    {
+      "pr": "05",
+      "file": "db/migrations/V8__create_document_shares.sql",
+      "line_hint": "user_id / granted_by foreign keys",
+      "class": "other",
+      "severity": "low",
+      "description": "Shares cascade when the document is deleted but not when a user is. Both user_id and granted_by reference users(id) with the default NO ACTION, so deleting a user who has received a share, or who once granted one, now fails with a foreign-key violation. user_id should cascade and granted_by should cascade or be nullable with SET NULL.",
+      "evidence": "user_id     uuid        NOT NULL REFERENCES users (id),\ngranted_by  uuid        NOT NULL REFERENCES users (id),"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "ActiveReads.read, `.finally(() => { this.reads.delete(key); })`",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "A completed read removes whatever entry is in the slot, not its own. Sequence: read A is in flight; editionUpdated() forgets the key; a new caller starts read B and stores it; A settles and its finally deletes the key, which now holds B. Callers arriving while B is still outstanding no longer coalesce and start further store reads, so the coalescing the PR adds is lost exactly around publications. Delete only if the stored promise is still this request (`if (this.reads.get(key) === request)`).",
+      "evidence": "const request = store.read(ref).finally(() => {\n  this.reads.delete(key);\n});\nthis.reads.set(key, request);"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "summarize(), `label: title || sheet.code.toUpperCase()`",
+      "class": "scope",
+      "severity": "medium",
+      "description": "Unrelated behaviour change not covered by the PR: the fallback label for a sheet without a title is now the upper-cased code instead of the code as stored. This changes the output of page() and lookup() for every untitled sheet, and label no longer equals `code` for those sheets, which can break consumers that compare or display them.",
+      "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "ActiveReads.read, `if (existing) return existing;` with editionUpdated()",
+      "class": "concurrency",
+      "severity": "low",
+      "description": "Stale results in the window between publication and the editionUpdated() call. A caller that arrives after the new revision is visible in the store but before the subscriber notification is processed is attached to a read that started before publication and receives the old revision; before this change that caller would have issued its own read and seen the new one. The invalidation is only as prompt as the subscriber, and nothing compares revisions.",
+      "evidence": "const existing = this.reads.get(key);\nif (existing) { return existing; }  // only cleared by forget(ref) from editionUpdated()"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "_occupied(), `end = departed`",
+      "class": "logic",
+      "severity": "high",
+      "description": "Overlap merging is wrong when a span is contained in (or ends before the end of) the current merged span: `end` is overwritten with the later-starting span's departure instead of the maximum. Example: 09:00-12:00 and 10:00-11:00 gives end = 11:00 and 2h occupied instead of 3h; a following span starting at 11:30 is then treated as a gap and the time is counted wrongly again. Should be `end = max(end, departed)`.",
+      "evidence": "for arrived, departed in spans[1:]:\n    if arrived > end:\n        elapsed += end - start\n        start = arrived\n    end = departed"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "daily_coverage(), `visits=len(spans)`",
+      "class": "logic",
+      "severity": "medium",
+      "description": "visit_count counts ticket rows, not visits. The PR states a technician can have several tickets open on the same visit; each ticket is its own Visit row, so one physical visit with three tickets is reported as 3 visits. The count needs to be de-duplicated (e.g. by site and time span, or by merged spans) the same way the occupied time is.",
+      "evidence": "groups[visit.technician].append((max(visit.arrived, start), min(visit.departed, stop)))\n...\nCoverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "write_detail(), sort key",
+      "class": "scope",
+      "severity": "medium",
+      "description": "Unrelated behaviour change: the existing detail export is now ordered by technician first instead of chronologically by arrival. The PR only describes adding a coverage export; any consumer that relies on the detail CSV being in time order gets a different row order.",
+      "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "write_coverage(), `row.occupied.total_seconds()`",
+      "class": "other",
+      "severity": "low",
+      "description": "occupied_seconds is written as a float (`3600.0`, or `5400.5` with sub-second timestamps) because total_seconds() returns a float. A column named *_seconds in a report CSV is normally an integer and integer parsers on the consuming side will reject `3600.0`; convert explicitly.",
+      "evidence": "writer.writerow((row.technician, row.visits, row.occupied.total_seconds()))"
+    },
+    {
+      "pr": "08",
+      "file": "dispatch/worker.go",
+      "line_hint": "gates.acquire, release closure: `delete(g.active, key)` then `<-gate`",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "Per-route mutual exclusion is broken whenever a route has waiters. release() always deletes the map entry, even when other goroutines are blocked on that gate. Sequence: A holds the gate, B waits on it; A releases (entry deleted, token drained); B's send succeeds and B proceeds on the now-unregistered gate; C arrives, finds no entry, creates a fresh gate and proceeds immediately. B and C now run Stage/Commit for the same depot/route concurrently. In addition the delete is by key, not by gate identity, so B's release removes C's gate from the map and the next arrival creates yet another one. The entry may only be removed when no holder or waiter remains (track a waiter/reference count under g.mu), and only if it is still the same gate.",
+      "evidence": "release := func() {\n\tg.mu.Lock()\n\tdelete(g.active, key)\n\t<-gate\n\tg.mu.Unlock()\n}"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "TimelineRow::append, `self.series != entry.series()`",
+      "class": "logic",
+      "severity": "high",
+      "description": "Grouping ignores the operator. Series contains only record_id, action and outcome, and append never compares actor_id, so consecutive decisions by different operators on the same record with the same action/outcome are merged into one row attributed to the first operator. The requirement is one row per same operator; in a custody timeline this misattributes decisions. Add `self.actor_id != entry.actor_id` to the break condition.",
+      "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "TimelineRow::append, `entry.at.checked_sub(self.first_at)`",
+      "class": "logic",
+      "severity": "high",
+      "description": "The inactivity gap is measured from the first event of the row instead of the last one. A steady run of decisions is split as soon as it lasts longer than idle_seconds in total, even though no gap between consecutive decisions exceeds the idle period (events at 0, 50, 100, 150 with idle 120 become two rows). Use self.last_at.",
+      "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "expire_batch, inner SELECT of the DELETE",
+      "class": "logic",
+      "severity": "high",
+      "description": "The batch subquery is not restricted to the office. It picks the `limit` oldest expired holds across all offices, and only the outer DELETE filters by office. An office therefore clears fewer than `limit` holds, or none at all, while it still has expired holds, whenever other offices own the globally oldest expired rows; if those other offices are not swept, the office is starved indefinitely and a caller looping until the return value is 0 stops early. The inner query also cannot use the (office, expires_at, id) index. Add `office = ?` to the subquery.",
+      "evidence": "DELETE FROM pickup_hold\nWHERE office = ? AND id IN (\n    SELECT id\n    FROM pickup_hold\n    WHERE expires_at <= ?\n    ORDER BY expires_at, id\n    LIMIT ?\n)"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "expire_batch, `desk_label(ref, email)` in receipts",
+      "class": "security",
+      "severity": "high",
+      "description": "Contact details are copied into the receipt. The receipt's counter_ref is filled with desk_label(ref, email), which falls back to the contact email when the hold has no counter reference. For every such hold the email address is written to expiry_receipt and kept, contradicting the requirement to remove contact details with the hold and to store only an optional counter reference. Store `ref` (possibly NULL) directly.",
+      "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]  # desk_label: return counter_ref or contact_email"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "desk_cards(), ORDER BY",
+      "class": "scope",
+      "severity": "medium",
+      "description": "Unrelated behaviour change: desk_cards now returns cards ordered by expiry instead of creation time. The PR only describes the expiry sweep; the desk display order changes for every office, and extending a hold now moves its card.",
+      "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+    }
+  ]
+}

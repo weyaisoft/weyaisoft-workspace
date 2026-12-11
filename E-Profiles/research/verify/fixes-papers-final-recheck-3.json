@@ -1,0 +1,12 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "note": "Fix after results-papers-final-recheck-3.json (separate verifier agent).",
+ "results": [
+  {
+   "record_id": "link-711e2243a9",
+   "action": "fixed",
+   "change": "'equivalent' narrowed to reversed pairs; win+tie case differs",
+   "added_evidence": []
+  }
+ ]
+}

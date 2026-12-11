@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "seeded_on": "2026-11-21",
+  "engineers": [
+    {
+      "id": "poteto",
+      "name": "Lauren Tan (Poteto)",
+      "github_handle": "poteto",
+      "domains": [
+        "react",
+        "ai-agents",
+        "engineering-workflows"
+      ],
+      "stage": "researching_sample"
+    },
+    {
+      "id": "theo",
+      "name": "Theo Browne (T3)",
+      "github_handle": "t3dotgg",
+      "domains": [
+        "typescript",
+        "full-stack",
+        "developer-tools",
+        "ai-applications"
+      ],
+      "stage": "researching_sample"
+    },
+    {
+      "id": "primeagen",
+      "name": "ThePrimeagen",
+      "github_handle": "ThePrimeagen",
+      "domains": [
+        "systems",
+        "performance",
+        "developer-tools"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "jarred-sumner",
+      "name": "Jarred Sumner",
+      "github_handle": "Jarred-Sumner",
+      "domains": [
+        "javascript-runtime",
+        "performance",
+        "developer-tools"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "tanner-linsley",
+      "name": "Tanner Linsley",
+      "github_handle": "tannerlinsley",
+      "domains": [
+        "tanstack",
+        "react",
+        "full-stack",
+        "api-design"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "anthony-fu",
+      "name": "Anthony Fu",
+      "github_handle": "antfu",
+      "domains": [
+        "frontend-tooling",
+        "testing",
+        "vue",
+        "developer-experience"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "evan-you",
+      "name": "Evan You",
+      "github_handle": "yyx990803",
+      "domains": [
+        "vue",
+        "vite",
+        "framework-design",
+        "bundlers"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "mario-zechner",
+      "name": "Mario Zechner",
+      "github_handle": "badlogic",
+      "domains": [
+        "coding-agents",
+        "tooling",
+        "minimalism"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "simon-willison",
+      "name": "Simon Willison",
+      "github_handle": "simonw",
+      "domains": [
+        "llms",
+        "evaluation",
+        "databases",
+        "developer-tools"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "peter-steinberger",
+      "name": "Peter Steinberger",
+      "github_handle": "steipete",
+      "domains": [
+        "ai-agents",
+        "automation",
+        "developer-tools"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "mitchell-hashimoto",
+      "name": "Mitchell Hashimoto",
+      "github_handle": "mitchellh",
+      "domains": [
+        "infrastructure",
+        "terminal",
+        "systems",
+        "developer-tools"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "linus-torvalds",
+      "name": "Linus Torvalds",
+      "github_handle": "torvalds",
+      "domains": [
+        "kernel",
+        "systems",
+        "performance",
+        "code-review"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "antirez",
+      "name": "Salvatore Sanfilippo (antirez)",
+      "github_handle": "antirez",
+      "domains": [
+        "databases",
+        "systems",
+        "algorithms",
+        "performance"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "dhh",
+      "name": "David Heinemeier Hansson (DHH)",
+      "github_handle": "dhh",
+      "domains": [
+        "rails",
+        "web-architecture",
+        "developer-productivity"
+      ],
+      "stage": "sources_discovered"
+    },
+    {
+      "id": "anders-hejlsberg",
+      "name": "Anders Hejlsberg",
+      "github_handle": "ahejlsberg",
+      "domains": [
+        "typescript",
+        "compilers",
+        "type-systems",
+        "language-design"
+      ],
+      "stage": "sources_discovered"
+    }
+  ]
+}

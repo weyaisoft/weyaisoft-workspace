@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "engineer_id": "theo",
+  "sources": [
+    {
+      "id": "theo-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/t3dotgg",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/t3dotgg (id 6751787): name 'Theo Browne', blog t3.gg, company 'CEO @ Ping.gg', twitter 'theo'. Public REST/GraphQL; authenticated quota 5000/h, search 30/min."
+    },
+    {
+      "id": "theo-source-02",
+      "title": "T3 Code",
+      "url": "https://github.com/pingdotgg/t3code",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 1153130349, owner pingdotgg, MIT, created 2026-02-08. t3dotgg is #2 contributor by commits (juliusmarminge #1). Search 2026-11-21: 1446 PRs authored, 2513 issues/PRs commented by t3dotgg. Team repo: attribute per PR/comment, not per repo."
+    },
+    {
+      "id": "theo-source-03",
+      "title": "Create T3 App",
+      "url": "https://github.com/t3-oss/create-t3-app",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 495836457, owner t3-oss, MIT. Search 2026-11-21: 13 PRs authored and 67 threads commented by t3dotgg. Mostly community-maintained; Theo's own comments are the attributable unit."
+    },
+    {
+      "id": "theo-source-04",
+      "title": "YouTube",
+      "url": "https://www.youtube.com/@t3dotgg",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Channel id UCbRP3c757lWg9M-U7TyEkXA checked: every collected envelope's actor_id is youtube:UCbRP3c757lWg9M-U7TyEkXA (collector run with --channel-id), feed author 'Theo - t3.gg', and the uploads playlist UUbRP3c757lWg9M-U7TyEkXA lists the 7 videos. Transcript route: tools/collect.py youtube-transcript fetches the publicly shown auto-generated English captions with open-source tools (youtube-transcript-api / yt-dlp) per video; envelopes in research/collection/theo/theo-source-04.jsonl, raw timestamped snippets in data/raw/theo-source-04/. Stored: hashes, timestamps and short quotes only. Captions are auto-generated (transcription errors) and speakers are not separated, so only first-person monologue passages are attributed; sponsor segments are excluded. Earlier note (metadata only; captions.download needs owner OAuth) superseded by this public-caption route for research use. 7 videos collected 2026-11-21 (2024-08-27 to 2026-10-30)."
+    },
+    {
+      "id": "theo-source-05",
+      "title": "Twitch",
+      "url": "https://www.twitch.tv/t3dotgg",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "unavailable",
+      "verified_at": null,
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Page loads but content is a JS app. Helix API needs a registered client id/secret (not configured); VODs expire and have no transcripts. Identity not yet confirmed from a first-party link."
+    },
+    {
+      "id": "theo-source-06",
+      "title": "Website",
+      "url": "https://t3.gg",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Linked from GitHub profile blog field (first-party). No RSS, sitemap or robots.txt (404 = no restrictions). Blog index at https://t3.gg/blog lists 11 posts; collect per page with the 'page' adapter."
+    },
+    {
+      "id": "theo-source-07",
+      "title": "X posts",
+      "url": "https://x.com/theo",
+      "kind": "social",
+      "proposed_collector": "x_embed",
+      "status": "verified",
+      "verified_at": "2026-11-22",
+      "rights_reviewed_at": "2026-11-22",
+      "notes": "GitHub API users/t3dotgg (id 6751787) twitter_username 'theo'; seed URL x.com/t3dotgg was wrong. Single posts linked from verified sources, fetched without login via X's public embed endpoint (tools/collect.py x-embed; owner decision 2026-11-22). No timeline or search without an account, so coverage is limited to linked posts."
+    },
+    {
+      "id": "theo-source-08",
+      "title": "Bluesky",
+      "url": "https://bsky.app/profile/t3.gg",
+      "kind": "social",
+      "proposed_collector": "atproto",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "did:plc:cy4af3hlkdaht7wltvdmc35k; handle t3.gg (domain-verified, matches first-party site); Bluesky-verified. Public AppView API, no auth. 311 posts at check."
+    },
+    {
+      "id": "theo-source-09",
+      "title": "tstack (personal agent skills)",
+      "url": "https://github.com/t3dotgg/tstack",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 1431830406, owned by t3dotgg (personal, not org), MIT, created 2026-10-24. All 6 commits by t3dotgg at check; 19 PRs and 6 issues from others. Announced by Theo on X 2026-10-26 (per search results; X not collected). Missed in the first pass: found by owner prompt, not by discovery."
+    }
+  ]
+}

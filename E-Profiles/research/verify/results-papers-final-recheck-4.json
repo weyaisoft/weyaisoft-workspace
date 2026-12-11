@@ -1,0 +1,28 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-final-recheck-4.jsonl",
+  "results": [
+    {
+      "record_id": "link-711e2243a9",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "None material. 2609.17857 codes w in {0,0.5,1} per order, \"aligned to the same focal orientation and averaged\" with \"s=0.5\" when the orders \"name different winners\" (so win+tie = 0.75), while 2306.05685 (v4) says to \"only declare a win when an answer is preferred in both orders. If the results are inconsistent after swapping, we can call it a tie\" (so win+tie = tie); 2609.17857 cites Zheng et al. (2023) only for judge biases and as a prompt source, and states \"The same rule also removes any genuine family-preference signal on that reversed pair\" and that the 0.211 value \"is therefore neither a corrected estimate nor a formal bound\". The note's match/mismatch, numbers, hedges and inferred, non-influence framing all agree with both texts, and 'refines' fits (it identifies the attenuation cost of the swap-and-tie mitigation for preference estimation).",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 1
+    },
+    "patterns": [
+      "The link note correctly limits the equivalence to reversed pairs, keeps the authors' hedges ('can reduce', sensitivity-only 0.211), and does not imply that 2609.17857 took its rule from Zheng et al."
+    ]
+  }
+}
