@@ -214,7 +214,7 @@ verification policy (all arms converged on the same protocol, which E-Profiles c
 whether and when E-Profiles' exact bge-m3 search (1024-d) needs an approximate index as the corpus
 grows to 1M, and write a benchmark. Four arms, Opus 5.5 high, one run each, isolated folders, no
 web or repo access: A0 nothing, A1 engineer evidence (`context` + `match` output), A2 paper claims
-(`papers` output), A3 both. Ground truth measured first on the Ubuntu PC: exact top-10 at 1M =
+(`papers` output), A3 both. Ground truth measured first on the Linux benchmark host: exact top-10 at 1M =
 128.7 ms single query, 3.9 GB; query embedding 0.5-1.1 s; corpus embedding ~0.47 s/doc.
 
 **Result.** A0 8/8, A1 8/8, A2 8/8, A3 7/8 (blind Opus grader; benchmarks run by me on the
@@ -415,7 +415,7 @@ finds ~50-70%, plus wall time per run. A non-Claude grader is not required (owne
 
 ## E9 — Dense vs lexical retrieval; dense backend shipped (2026-11-22)
 
-**Setup.** `research/eval/run_semantic.py` on the Ubuntu PC (16 CPU cores; the RX 9070 XT was not
+**Setup.** `research/eval/run_semantic.py` on the Linux benchmark host (16 CPU cores; the RX 9070 XT was not
 used). Same corpus text as lexical (record JSON + question wording, 731 records then). Models
 checked current on Hugging Face: Qwen3-Embedding-0.6B (Apache-2.0), microsoft/harrier-oss-v1-0.6b,
 BAAI/bge-m3 (MIT; revision 5617a9f6), google/embeddinggemma-2 (failed to load: missing image
@@ -435,7 +435,7 @@ bge-m3 threshold: 0.5276 = midpoint between the highest v0 off-domain top-1 (0.4
 v0 in-domain top-1 (0.570). The margin is narrow; more off-domain queries may break it.
 
 **Shipped.** `tools/embed_server.py` runs bge-m3 (pinned revision) as a user systemd service on the
-Ubuntu PC, bound to its Tailscale address with a bearer token; it caches document embeddings per
+Linux benchmark host, bound to its Tailscale address with a bearer token; it caches document embeddings per
 corpus hash (first build 12.6 min on CPU, then ~0.5 s per query from Windows). `tools/eprofiles.py`
 `ranked()` uses it when reachable and the revision matches the calibration, drops hits below the
 threshold, and otherwise falls back to lexical, reporting the backend in `meta.retrieval` /
@@ -446,7 +446,7 @@ threshold, and otherwise falls back to lexical, reporting the backend in `meta.r
 
 **Threats.** 30 blind in-domain and 18 off-domain queries; one corpus. Any record edit changes the
 corpus hash, so the first query after an edit re-embeds everything (minutes); incremental
-embedding would fix that if it becomes a problem. The Windows tool depends on the Ubuntu PC for
+embedding would fix that if it becomes a problem. The client depends on the configured remote embedding host for
 the better path; the fallback keeps it working, with the measured lexical quality.
 
 **Verdict.** Keep dense (bge-m3) as the default with lexical fallback.
@@ -568,7 +568,7 @@ carries `research_gap_count`; the gaps stay available via `profile`.
 **Verdict.** Keep IDF + calibration. The gap between own and blind labels (0.97 vs 0.58 recall)
 confirms E4's threat: own labels overstated quality. Lexical retrieval cannot reject off-domain
 queries or find paraphrases. Next: a semantic retrieval experiment (embeddings vs lexical on the
-blind set, off-domain rejection rate as a second metric), run on the Ubuntu PC.
+blind set, off-domain rejection rate as a second metric), run on the Linux benchmark host.
 
 ## E6 — Removing unevidenced limits; /wwtd; roster discovery (2026-11-21)
 
