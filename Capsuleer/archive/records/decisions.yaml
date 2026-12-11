@@ -702,7 +702,7 @@ decisions:
     title: Fork questions go to the Fork repo and its wiki, then owner
     status: accepted
     context: Decision stack_on_the_fork sent Fork questions to its lead, fork-claude2, through InterChat. InterChat is off here since decision solo_build_internal_review (owner, 2026-11-07, "you wont be using interchat").
-    decision: Answer Fork questions from D:/Projects/Fork and its wiki, read only, and take what they don't answer to owner. This replaces only stack_on_the_fork's InterChat routing; the rest of that decision stands. Decided by the builder; owner can overturn it.
+    decision: Answer Fork questions from <projects>/Fork and its wiki, read only, and take what they don't answer to owner. This replaces only stack_on_the_fork's InterChat routing; the rest of that decision stands. Decided by the builder; owner can overturn it.
     consequences:
       - memory.yaml (the_fork) and PRD/fork-capabilities.md say the same.
   - id: restorable_reading
@@ -733,7 +733,7 @@ decisions:
     date: "2026-11-08"
     title: The build's refresh steps a store through every released setting catalogue version (amends Q3)
     status: accepted
-    context: Decision revision_writes_rulings (Q3) says a store saves only a version its runtime ships. owner's store is at setting catalogue 1; feat/no-id-behaviour ships 3, and the refresh stepped one version at a time, so his store could not be refreshed and its image would be refused.
+    context: Decision revision_writes_rulings (Q3) says a store saves only a version its runtime ships. the product owner's store is at setting catalogue 1; feat/no-id-behaviour ships 3, and the refresh stepped one version at a time, so his store could not be refreshed and its image would be refused.
     decision: The build's refresh (scripts/dev_store.py, run by scripts/cas.py) steps a store through each released version in order, one checked change set per version, each with that release's catalogue (capsuleer-schemas/catalogue/releases/settings-N.json, checked against setting-ledger.json before any write) and migration. The store saves the shipped version and the versions setting-ledger.json records as released on the way; each step is one version up. A store left at an intermediate version by a refused step emits an image the app's runtime refuses until the next refresh completes the steps. Amends Q3; decided by the builder, owner can overturn it.
     consequences:
       - fork/capsule-store/src/lib.rs accepts ledger-recorded releases; capsuleer-schemas/README.md "Adding a setting catalogue release".
@@ -1058,7 +1058,7 @@ decisions:
       node, and focuses that node, which is a focus stop until the next zoom; an end on a capsule with no parent zooms
       into that capsule and focuses its breadcrumb, and a stub to the zoomed capsule's own port, when it has no parent,
       has nowhere to go and stays words, as does a stub to a capsule the image lacks. The node arrived at has its own
-      Locate. Nothing is saved. The goal's check names the pop-out machine, but on owner's store neither pop-out
+      Locate. Nothing is saved. The goal's check names the pop-out machine, but on the product owner's store neither pop-out
       machine (casmachines.popout, machines.pop_out) has a wire crossing its edge, so its zoom has no stub, and no page
       or bar holds it, so Locate refuses it with its reason; the check clicks a stub on climate.guard.checks instead
       and presses Locate on the node it arrives at, and the Logic layer still finds the pop-out machine.
@@ -1071,7 +1071,7 @@ decisions:
     status: accepted
     context: >-
       Goal 23 (REQ-0035) asks for a minimap, and ARC-0016 says the minimap reads the image. The map's tree can hold
-      hundreds of rows (580 on owner's store), longer than a screen, and search and the Layer choice change which rows
+      hundreds of rows (580 on the product owner's store), longer than a screen, and search and the Layer choice change which rows
       show. The tree is one Tab stop whose arrow keys, Home and End reach every row.
     decision: >-
       Decided by the builder (wwud; owner can overturn). Above the tree, when more than one row shows, a 40 px strip as
@@ -1240,7 +1240,7 @@ decisions:
     consequences: >-
       A confidential setting changing doesn't flip its capsule's changed signal; that flip would itself say the secret
       changed. The store refuses a change set wiring a secret into text with the same diagnostic, so the hands-on check
-      is a refused change set on a copy of owner's store.
+      is a refused change set on a copy of the product owner's store.
   - id: theme_follow_rules_and_shapes
     date: "2026-11-10"
     title: The theme follows the device or ordered rules unless the person picked one, and themes carry wallpaper, density and shape
@@ -1394,7 +1394,7 @@ decisions:
       refusal shows its reason on the entry and now stays drawn.
     consequences:
       - "fork/capsule-store/src/lib.rs (image_as_of), src/module.rs (the image_as_of procedure), app/src/redraw.tsx, app/src/store.ts (imageAsOf), app/src/history.tsx, app/src/App.tsx, the regenerated bindings, six words in packages/cas/frame/text.en-GB.json."
-      - "On owner's store every revision before the CAS refresh is refused: the refresh rewrote capsules loaded before the log began, and the catalogue steps and theme revisions before it can't be walked back yet (PRD/triage.md)."
+      - "On the product owner's store every revision before the CAS refresh is refused: the refresh rewrote capsules loaded before the log began, and the catalogue steps and theme revisions before it can't be walked back yet (PRD/triage.md)."
       - "The History list in a redraw lists the entries as they stood right after its revision (the newest 100 the reader may see that were saved by then), read with the image, so the list and the capsules that hold or follow it are drawn as they were (review round 1)."
   - id: history_compare_two_times
     date: "2026-11-10"

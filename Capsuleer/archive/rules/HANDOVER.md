@@ -25,7 +25,7 @@ Replace this file at the next handover; Git keeps the old ones.
 
 These notes come from the Claude Code setup. Checked in T3 Code on 2026-11-09: a Claude session there runs on
 Claude Code, so the project skills load and the SessionStart and Stop hooks run as they did. The skills and hooks
-come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on current main.
+come from the checkout the session opens in, so keep `<projects>/Capsuleer` on current main.
 
 - `AGENTS.md` holds the rules. `CLAUDE.md` adds Claude Code notes on top of it.
 - The skills are plain files, `.claude/skills/<name>/SKILL.md`: capsuleer-build (how a change goes from goal to
@@ -42,18 +42,18 @@ come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on 
   review and check it, at most 3 running at once in total (owner, 2026-11-10), never Codex or GPT. If T3 Code changes who reviews, that is owner's call; record it as a decision.
 - Gates before a merge: `temp/traceability-venv/Scripts/python.exe -B scripts/ci.py --event pr --base origin/main`
   and `scripts/validate_traceability.py --base origin/main`. GitHub's check is information only.
-- Python is the venv at `D:/Projects/Capsuleer/temp/traceability-venv`. A new worktree's app needs `npm ci` in
+- Python is the venv at `<projects>/Capsuleer/temp/traceability-venv`. A new worktree's app needs `npm ci` in
   `app/` (patterns.yaml `worktree_app_tests_need_their_own_install`), and app tests need the runtime built:
   `cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`.
 
 ## Leave alone
 
-- owner's store at `D:/Projects/Capsuleer-merge/temp/cas`. Live checks use a copy.
-- `.env` in the main checkout (ignored by Git) holds owner's real keys.
+- the product owner's store at `<projects>/Capsuleer-merge/temp/cas`. Live checks use a copy.
+- Supply local credentials through ignored environment configuration. Never commit them.
 
 ## Other worktrees
 
 These existed when this was written. Nobody has checked whether they're still needed:
-`Capsuleer-merge` (main, holds owner's store), `Capsuleer-check`, `Capsuleer-probe2` (spike/hide-confirm),
+`Capsuleer-merge` (main, holds the product owner's store), `Capsuleer-check`, `Capsuleer-probe2` (spike/hide-confirm),
 `Capsuleer-shots`, `Capsuleer-tools` (tools/image-lines), `temp/wt2003` (records/2026-11-02-night) and the old
 experiment worktrees under `temp/dsfix/`.
