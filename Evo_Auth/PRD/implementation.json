@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 452,
+  "revision": 453,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -24852,8 +24852,8 @@
         {
           "id": "REQ-0113",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change. Re-read at r7: the record was reworded, the meaning unchanged."
         },
         {
           "id": "ARC-0055",
@@ -25656,8 +25656,8 @@
         {
           "id": "REQ-0113",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change. Re-read at r7: the record was reworded, the meaning unchanged."
         },
         {
           "id": "IMP-0070",
@@ -33545,8 +33545,8 @@
         {
           "id": "REQ-0113",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0113 r6: the chooser page draws the icon."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0113 r6: the chooser page draws the icon. Re-read at r7: the record was reworded, the meaning unchanged."
         },
         {
           "id": "REQ-0062",
@@ -34709,8 +34709,8 @@
         {
           "id": "REQ-0113",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0113 r6: this is the behaviour the test proves."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0113 r6: this is the behaviour the test proves. Re-read at r7: the record was reworded, the meaning unchanged."
         },
         {
           "id": "IMP-0093",
@@ -51176,7 +51176,7 @@
     },
     {
       "id": "IMP-0124",
-      "revision": 7,
+      "revision": 8,
       "kind": "task",
       "title": "Review 19 step 2: Next.js with Convex: examples/nextjs-convex, the guide's Convex section and the server actions' first check",
       "description": "Review 19 section 11 step 2 with section 12 and section 13 (S6 d, S7), for REQ-0222 to REQ-0224 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds the Convex half of ARC-0153 and the Convex and actions parts of ARC-0154. No mockup and no mockup step: the pages are the TanStack Convex example's pages in the approved look, shown to the owner as screenshots (TST-0238). Built so: (1) examples/nextjs-convex: a Next app with the same layout, proxy, route handler, AuthRefresh and pages as examples/nextjs-server (ARC-0153), ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ and the pages of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox), createEvoAuth's target being the deployment's HTTP actions origin, and one Convex query that reads the identity (the viewer's id). It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/nextjs.md. (3) The server actions' first check (section 12; section 13 S6 d), written first: tests/acceptance/app/nextjs-actions.spec.ts, whose first case is a server action called after the token has expired through useFreshSession, against examples/nextjs-server and then against examples/nextjs-convex, and which also shows what Next sends the client when an action returns { ok: false, error: \"unauthenticated\" } in a production build (Next masks a thrown error there, which is why the action returns the failure). If the first check finds that the package's requireAuthForAction or useFreshSession does not hold, the task stops that part and reports it with the evidence and a recommendation before changing the package. (4) a browser stack fixture for this example and its Convex backend beside tests/acceptance/app/nextjs-stack.ts, in its shape (review 19 section 15 A1), refusing with a message naming the port when that port is taken, and nextjs-signin.spec.ts and nextjs-session.spec.ts run against it too. Depends on: IMP-0123, which builds the package, the first example, the guide and the first two spec files. It changes no file that an open task of the username or rotation work changes, apart from tests/acceptance/exports/phase-1-exports.json only if the first check forces a package change, and playwright.config.ts and the Next stack and fixtures files that IMP-0123 adds. Paths it may change: examples/nextjs-convex/**, tests/acceptance/app/nextjs-actions.spec.ts, tests/acceptance/app/nextjs-shots.spec.ts, the Next stack and fixtures files IMP-0123 adds under tests/acceptance/app/, playwright.config.ts, package.json, pnpm-lock.yaml, docs/nextjs.md, scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row, packages/nextjs/src/server/create-evo-auth.ts, packages/nextjs/test/proxy/proxy.test.ts, packages/core/src/server/page-policy.ts, packages/core/test/server/page-policy.test.ts and CHANGELOG.md for review 19 section 18, and, only for a fix the first check finds and reports, packages/nextjs/** and examples/nextjs-server/**. Done when, each with --bail 1: in examples/nextjs-convex, pnpm test (the Convex query's test, TST-0237); pnpm test:nextjs test/server test/client only if the first check changed the package; pnpm test:core test/server/page-policy.test.ts; pnpm test:nextjs test/proxy; in examples/tanstack-convex, test/start/csp-build.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs; pnpm check:deps. The task's browser spec files, tests/acceptance/app/nextjs-actions.spec.ts against both examples and tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts against examples/nextjs-convex, pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those three files, selecting each example's project), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0238, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (the work is well specified: an example repeating the first one and a spec file; a reading of the records, since the review gives the size and not the role). Review: normal, and security for its changes under packages/ (review 19 section 18 V9). Tests it writes: TST-0236, TST-0237 and TST-0238. Review 19 sections 14 and 15, ruled after records pass 41: N1, this task's tests/acceptance/app/nextjs-actions.spec.ts holds the fuller set of server-action cases, while step 1's nextjs-session.spec.ts has the one case of an action pressed signed in and after expiry; N3, the example takes the page list of examples/tanstack-convex; N6, the builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over, and the three-engine run and the screenshots are the VM lane's under review 18 section 13's three conditions; N7, the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; A2, expiry in the browser cases is made by dropping the session cookie. Review 19 section 17 P5 (2026-11-16): the admin page is in scope from the start. examples/nextjs-convex gets app/admin/page.tsx rendering AdminPanel from @evo-auth/nextjs/admin (the entry IMP-0123 adds), with no requireAuth and no header link; admins: { userIds: [] } in its config with the TanStack comment; the README paragraph; the two CSS rules; and a Next-on-Convex browser spec that runs usernameAdminCases with the Convex stack's listAdmins. Review 19 section 18 (2026-11-16): the branch first joins main; the example's header rewrite (allowConvex) is replaced by createEvoAuth's policy.connectSrc, checked in core's pagePolicy; the CHANGELOG.md [Unreleased] line of V7; IMP-0129 merged first, so this task reruns the export check on the joined result. It writes TST-0257 as well.",
@@ -51332,6 +51332,10 @@
         {
           "revision": 7,
           "summary": "Marked implemented: merged as 69da1262 (pull request 214) after review and the three-engine run on the Convex example."
+        },
+        {
+          "revision": 8,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ]
     },
@@ -52312,7 +52316,7 @@
     },
     {
       "id": "TST-0236",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Server actions in Next.js: a server action after expiry through useFreshSession on both examples, what Next sends for the returned failure in a production build, and the first check's outcome",
       "description": "Review 19 section 12 point 4 and section 13 S6 (d) (REQ-0223, REQ-0218, REQ-0219, ARC-0154). In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against examples/nextjs-server and then examples/nextjs-convex, as a production build: the protected page's action, called with an expired token and a live refresh token, answers { ok: false, error: \"unauthenticated\" } from requireAuthForAction; the client's useFreshSession takes one fresh token with getToken({ force: true }), calls the action once more, and the page shows the action's result; the action never redirects to the handshake; with the refresh token gone the second answer is the failure again and the page shows it, with no third call. The case records what Next sent for the failure value (a plain returned object, not a masked thrown error), which is the point of section 12 point 4. If any step does not hold, the case fails and IMP-0124 stops that part and reports with the evidence, since the package's requireAuthForAction and useFreshSession are the unit under test. Written by IMP-0124 as tests/acceptance/app/nextjs-actions.spec.ts, run as pnpm exec playwright test with that file, selecting each example's project, never the whole browser suite.",
@@ -52417,8 +52421,8 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes. Re-read at r8: the record was reworded, the meaning unchanged."
         }
       ],
       "evidence": [
@@ -52440,12 +52444,16 @@
         {
           "revision": 3,
           "summary": "Passing on both examples: the Convex half in the three-engine run of IMP-0124 (merged as 69da1262)."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ]
     },
     {
       "id": "TST-0237",
-      "revision": 5,
+      "revision": 6,
       "kind": "automated_test",
       "title": "Next.js with Convex: the sign-in and session browser cases against examples/nextjs-convex, and the Convex query that reads the identity",
       "description": "Review 19 section 11 step 2 (REQ-0222, REQ-0224, ARC-0153, ARC-0154). In examples/nextjs-convex, a unit test of the Convex query that reads the identity on the local Convex test harness: signed in, it returns the viewer's id; signed out, it returns nothing. In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against the local Convex backend on 127.0.0.1 (no Convex login or cloud deployment): the cases of tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts that apply to this example, including an expired token on a full load and on a client-side navigation, with the Convex client reading the identity through ConvexProviderWithEvoAuth after each. Written by IMP-0124 in examples/nextjs-convex/test (the query) and by selecting the Convex example's project for the two spec files of IMP-0123, run as pnpm test in the example and pnpm exec playwright test with those two files, never the whole browser suite. Review 19 section 17 P5 (2026-11-16): also a Next-on-Convex spec that runs usernameAdminCases (tests/acceptance/app/usernames-admin-cases.ts) with the Convex stack's listAdmins, in the three engines, and in Chromium on a webpack production build. Review 19 section 18 V10: the whoami browser case runs with the deployment's origins passed through createEvoAuth's policy.connectSrc, not a rewritten header; examples/nextjs-convex/test/csp.test.ts tests convexOrigins.",
@@ -52544,8 +52552,8 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes. Re-read at r8: the record was reworded, the meaning unchanged."
         }
       ],
       "evidence": [
@@ -52575,6 +52583,10 @@
         {
           "revision": 5,
           "summary": "Written by IMP-0124 and passing in three engines and the webpack Chromium run (merged as 69da1262)."
+        },
+        {
+          "revision": 6,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ]
     },
@@ -52673,8 +52685,8 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes. Re-read at r8: the record was reworded, the meaning unchanged."
         }
       ],
       "evidence": [
@@ -52860,7 +52872,7 @@
     },
     {
       "id": "IMP-0126",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Review 22 slice 2: React Router with the standalone server: the package @evo-auth/react-router, examples/react-router-server, docs/react-router.md and the first browser cases",
       "description": "Review 22 section 5 slice 2 as section 7 and section 8 correct it, for REQ-0225, REQ-0226 and REQ-0228 to REQ-0233 (BRN-0110; the author's confidence 80% after the spike). Builds ARC-0157, ARC-0158, ARC-0159, the server example's half of ARC-0160, and ARC-0161. No mockup and no mockup step: the example's pages are examples/tanstack-server's, built with the existing components in the approved look and shown to the owner as screenshots (TST-0246, AGENTS.md). Built so: (1) the package (ARC-0157) with its two entries, its manifest and tests, wired into tsconfig.json, the root package.json (a test:react-router script, vitest run --project react-router --passWithNoTests) and the repository checks, with the export fixtures. (2) The server entry (ARC-0158): createEvoAuth and its nine members, the middleware's four steps, requireAuth's absolute redirects and redirectDocument, readAuth, requireAuthForAction's 401 response, the relay's absolute Locations, documentSetup. (3) The client entry (ARC-0159): AuthRefresh and useFreshFetcher. (4) examples/react-router-server (ARC-0160): the developer's files of REQ-0231 with the splat 404 route and the root loader's publicConfig, server.ts on Express with clientAddressContext from the socket and trust proxy off, the dev script with --conditions=development, the pages of examples/tanstack-server and a README. (5) docs/react-router.md with the developer's files, the guide rules, the deployment and troubleshooting sections and the development notes (REQ-0231, REQ-0229). (6) A browser stack fixture for the example beside the existing ones, refusing with a message naming the port when its port is taken, and the spec files tests/acceptance/app/react-router-signin.spec.ts, tests/acceptance/app/react-router-session.spec.ts and tests/acceptance/app/react-router-shots.spec.ts. Its first check (section 8): D7's splat route runs the middleware and the root loader on /nope, and the built root chunk holds no core code; if it does not hold, the task stops that part and reports it with the evidence before going on. What holds the author's confidence down, for the builder: D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked; react-router typegen and a type-check of the example are part of this task. The builder has a VM of its own (the fleet-vm skill) for the example's builds and one Chromium run of the two spec files, and closes it at hand-over; the three-engine run, the hand-run and the screenshots are the VM lane's after the hand-over, under review 18 section 13's three conditions (review 19 section 14 N6). Depends on: IMP-0125, whose core and React pieces the package imports. Paths it may change: packages/react-router/**, examples/react-router-server/**, docs/react-router.md, tests/acceptance/app/react-router-signin.spec.ts, tests/acceptance/app/react-router-session.spec.ts, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files it adds under tests/acceptance/app/, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, package.json, tsconfig.json, pnpm-lock.yaml, scripts/check-dependencies.mjs, scripts/check-packed-manifest.mjs, scripts/check-snippets.mjs, scripts/fixtures/dependencies/**, scripts/fixtures/packed/**, scripts/fixtures/snippets/**. Done when, each with --bail 1: pnpm test:react-router test/server test/client (TST-0241, TST-0242); in examples/react-router-server, pnpm test (TST-0243); in examples/react-router-server, react-router typegen and a type-check of the example pass. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes with the package's two entries, and pnpm check:deps and pnpm check:packed pass. The task's spec files tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts, with tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts and tests/acceptance/app/unlink-signs-out.spec.ts rerun once (section 5), pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those five files), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the development-server cases run in Chromium (section 8). The hand-run of TST-0245 is done by hand in the VM's own desktop, and the screenshots of TST-0246 are taken in the VM and shown to the owner (tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it holds the middleware, the handshake path and the client address (section 5). Tests it writes: TST-0241, TST-0242, TST-0243, TST-0244, TST-0245 and TST-0246. Rulings on records pass 42 (review 22 section 9). R7: the HTTPS-proxy case needs nginx, so it is tagged and runs in the VM only. R13: docs/supported-versions.md gains one sentence outside the table naming React Router 8.5 and later in framework mode, as review 19 N4 did for Next.js; that file joins the paths it may change. Order: when both are ready, IMP-0129 (release gates) is built before this task, because it makes the package lists read from the workspace, so the new package then needs no edits to check-packed-manifest.mjs or check-dependencies.mjs; a preference, not a dependency.",
@@ -53050,6 +53062,10 @@
         {
           "revision": 5,
           "summary": "Marked implemented: merged as 7c8bb276 (pull request 241) after reviews A and B, the three-engine run, the hand check and the screenshots."
+        },
+        {
+          "revision": 6,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -53062,7 +53078,7 @@
     },
     {
       "id": "IMP-0127",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 22 slice 3: React Router with Convex: examples/react-router-convex and the guide's Convex section",
       "description": "Review 22 section 5 slice 3, for REQ-0231 and REQ-0233 (BRN-0110; the author's confidence 80%). Builds the Convex half of ARC-0160. No mockup and no mockup step: the example's pages are built with the existing components in the approved look and shown to the owner as screenshots (TST-0248, AGENTS.md). Built so: (1) examples/react-router-convex: the same developer's files as examples/react-router-server with ConvexProviderWithEvoAuth, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, the pages of examples/tanstack-convex (a reading of the records), and one Convex query reading the identity. It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/react-router.md. (3) The browser stack for this example beside IMP-0126's, and tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts run against it. Depends on: IMP-0126, which builds the package, the server example, the guide and the spec files. Paths it may change: examples/react-router-convex/**, docs/react-router.md, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files IMP-0126 adds under tests/acceptance/app/, tests/acceptance/app/react-router-convex-stack.ts and tests/acceptance/app/react-router-convex.spec.ts (the Convex identity case of TST-0247) and playwright.config.ts (the Convex projects), added by the lead after the build as Next on Convex had them, package.json, pnpm-lock.yaml, and scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row. Done when, each with --bail 1: in examples/react-router-convex, pnpm test (the Convex query's test, TST-0247); pnpm check:deps. tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts against examples/react-router-convex pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those two files, selecting this example's stack), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0248, tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (an example repeating the first one against a backend the repository already has; a reading of the records, since the review gives the review size and not the role). Review: normal (section 5). Tests it writes: TST-0247 and TST-0248.",
@@ -53174,8 +53190,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes. Re-read at r6: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -53194,6 +53210,10 @@
         {
           "revision": 4,
           "summary": "Marked implemented: merged as 760c4656 (pull request 267) after reviews A and B and the three-engine run; the path list names the files the build added."
+        },
+        {
+          "revision": 5,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -53556,8 +53576,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes. Re-read at r6: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -53678,8 +53698,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes. Re-read at r6: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -53800,8 +53820,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes. Re-read at r6: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -53828,7 +53848,7 @@
     },
     {
       "id": "TST-0244",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "React Router with the standalone server in three browsers: the splat route first, sign-in, leaving, the document and client-side handshakes, useFreshFetcher, fetcher loads, basename, the streamed page's nonce, error pages, the client address, cross-tab Back, and the development server",
       "description": "Review 22 sections 5, 7 and 8 (REQ-0225, REQ-0226, REQ-0228, REQ-0229, REQ-0230, REQ-0231, ARC-0160, ARC-0161). On examples/react-router-server, in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, with the fake GitHub as the one provider; expiry is made by dropping the session cookie (review 19 section 15 A2) except where a case says otherwise. The first case is D7's: the splat route runs the middleware and the root loader on /nope and the built root chunk holds no core code. The cases carry the spike's checks of section 7 over on a production build (a reading of the records: section 5 names the two files and section 8 the cases still unchecked): sign-in by password, passkey and the fake provider; Sign out on a protected page rendering RedirectToSignIn lands on afterSignOutUrl, and account deletion on a requireAuth page lands there too (check 12); a document GET of a protected page after expiry makes one 307 carrying PAGE_HEADERS and the policy, one rotation, the page signed in (check 1); a <Link> click after expiry makes redirectDocument lead to a document load, one rotation, the page signed in, redirect= the page's path for a plain page, a trailing-slash page and the root, and the marker gone once the provider mounts (check 2); a useFreshFetcher save after expiry: the action answers 401, no revalidation request, no reload, one refresh, one resubmit, the input kept, the save done (check 3); a fetcher.load to a readAuth loader answers 401 with no reload (check 4); under a basename (/app) the absolute redirects and the 307 reach /app/auth/handshake exactly once and sign-in lands on the right page (check 5, D1); a streamed page carries the headers set after next() and the nonce on every script, with no CSP report (check 6); the 404 and 405 pages carry PAGE_HEADERS, the policy and nonced scripts, and the provider renders the signed-out initial state (check 7, D6); a forged X-Forwarded-For does not change the address (check 8); Back after a sign-out in another tab shows no signed-in page, sampled every 15 ms, with the other tab's visibility overridden to hidden and left visible (checks 10 and 11's headless half). Section 8's added cases: the development server for checks 1, 4, 5, 7, 9, 10 and 12, in Chromium; and expiry racing the provider's own refresh, with the page clock moved and no cookie dropped. Check 9 (nginx in front of Express) and check 5 (the basename) each need their own build of the example; how a spec sets them up is the builder's. Written by IMP-0126 as tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts, run as pnpm exec playwright test with those two files and tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts and tests/acceptance/app/unlink-signs-out.spec.ts rerun once, never the whole browser suite.",
@@ -53952,8 +53972,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes. Re-read at r6: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -53968,6 +53988,10 @@
         {
           "revision": 3,
           "summary": "Passing in three engines: merged as 7c8bb276 (pull request 241)."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -53980,7 +54004,7 @@
     },
     {
       "id": "TST-0245",
-      "revision": 3,
+      "revision": 4,
       "kind": "user_check",
       "title": "A real background tab on the React Router server example, by hand in the VM: a sign-out in another tab reloads the hidden tab, in Chromium and Firefox",
       "description": "Review 22 section 8 D10, by review 19 section 16 R2's method (REQ-0230, REQ-0231, ARC-0161). Headed Playwright leaves visibilityState at visible, so the real background tab is proven by hand: through the fleet-vm skill, a browser launched by hand, not by Playwright, on the VM's desktop, never on the Windows PC; mouse and keyboard on the browser's own tab bar make a real second tab and send the first to the background. Recorded: a small on-page log of visibilitychange events and document.visibilityState, AuthRefresh's console line, and a screenshot of the hidden tab after it is brought back. Once per browser the VM has: Chromium and Firefox. WebKit is named as not proven by hand, and its headless run with the visibility overridden holds (TST-0244). Done by the VM lane after IMP-0126's hand-over.",
@@ -54074,8 +54098,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes. Re-read at r6: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -54090,6 +54114,10 @@
         {
           "revision": 3,
           "summary": "Done by hand in Chromium and Firefox in a VM: merged as 7c8bb276 (pull request 241)."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -54203,8 +54231,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0126 marked implemented (merged as 7c8bb276 (pull request 241)); nothing here changes. Re-read at r6: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -54236,7 +54264,7 @@
     },
     {
       "id": "TST-0247",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "React Router with Convex: the sign-in and session browser cases against examples/react-router-convex, and the Convex query that reads the identity",
       "description": "Review 22 section 5 slice 3 (REQ-0231, REQ-0233, ARC-0160). In examples/react-router-convex, a unit test of the Convex query that reads the identity on the local Convex test harness: signed in, it returns the viewer's id; signed out, nothing. In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against the local Convex backend on 127.0.0.1 (no Convex login or cloud deployment): the cases of tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts that apply to this example, including an expired token on a document load and on a client-side navigation, with the Convex client reading the identity through ConvexProviderWithEvoAuth after each. Written by IMP-0127 in examples/react-router-convex/test and by selecting this example's stack for the two spec files of IMP-0126, run as pnpm test in the example and pnpm exec playwright test with those two files, never the whole browser suite.",
@@ -54336,8 +54364,8 @@
         {
           "id": "IMP-0127",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0127 marked implemented (merged as 760c4656 (pull request 267)); its path list now names the Convex spec and stack files; nothing here changes."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0127 marked implemented (merged as 760c4656 (pull request 267)); its path list now names the Convex spec and stack files; nothing here changes. Re-read at r5: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -54352,6 +54380,10 @@
         {
           "revision": 3,
           "summary": "Passing in three engines: merged as 760c4656 (pull request 267)."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -54458,8 +54490,8 @@
         {
           "id": "IMP-0127",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0127 marked implemented (merged as 760c4656 (pull request 267)); its path list now names the Convex spec and stack files; nothing here changes."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0127 marked implemented (merged as 760c4656 (pull request 267)); its path list now names the Convex spec and stack files; nothing here changes. Re-read at r5: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -54750,7 +54782,7 @@
     },
     {
       "id": "IMP-0130",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 21 step 3a: package readiness: each package's README and LICENSE, the manifest fields, check:packed's new rules, and the VM registry harness with no uplink",
       "description": "Review 21 build step 3a as the rulings split step 3 (Q8), for REQ-0236 and REQ-0240 (BRN-0111; the author's confidence 70%). Builds ARC-0164. Why: a tarball with no README or LICENSE gives a blank npm page and no licence in the package. Built so: (1) README.md in each package folder (core, convex, react, server, nextjs) with what the package is, the install line, one mount snippet checked by check:snippets, and links to the docs site and the changelog page from the docs address the release settings hold, the release refusing to pack a README with a link it cannot resolve. (2) The build copies the root LICENSE into each package folder, the copies git-ignored; check:packed checks core's dist/TRADEMARKS.md. (3) keywords and publishConfig: { access: \"public\" } in each manifest; homepage only from a configured docs address; no repository while the repository is private. (4) check:packed's new rules with fixtures. (5) The VM registry harness's configuration (Verdaccio with '@evo-auth/*' served locally and no proxy, above the default '@*/*' rule), its log kept in the VM record (Q2). Depends on: IMP-0129, since both change scripts/check-packed-manifest.mjs and the release script. Paths it may change: packages/core/README.md, packages/convex/README.md, packages/react/README.md, packages/server/README.md, packages/nextjs/README.md, packages/*/package.json, scripts/copy-assets.mjs, scripts/check-packed-manifest.mjs, scripts/fixtures/packed/**, scripts/check-snippets.mjs, scripts/fixtures/snippets/**, scripts/release.mjs, .gitignore, and the harness's configuration under scripts/ (the builder names it). Done when: pnpm check:packed passes with its new fixtures; pnpm check:snippets passes on the READMEs; the registry install from the VM registry with Verdaccio's log showing no uplink request for @evo-auth/* is recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0253.",
@@ -54878,6 +54910,10 @@
         {
           "revision": 3,
           "summary": "Marked implemented: merged as PR 239, and the VM registry proof passed on main 1ee3d6f6."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -55042,7 +55078,7 @@
     },
     {
       "id": "IMP-0132",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 21 step 4: the quickstart pages for the TanStack server and Convex stacks (and Next.js once its step 1 has merged), the VM registry harness, and three timed runs per stack",
       "description": "Review 21 build step 4 as the rulings give it (Q8, Q16 and A), for REQ-0238 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0166. Built so: (1) docs/quickstart/tanstack-server.md and docs/quickstart/tanstack-convex.md with the prerequisites and the nine and ten steps of REQ-0238, and docs/quickstart/nextjs-server.md once review 19 step 1 has merged; the site's sidebar lists them. (2) The harness in a clean VM: the VM registry of IMP-0130 holding the packed tarballs, a pseudo-terminal per run and a log of every prompt. (3) Three timed runs per stack, each by a sub-agent given only the page's text, recording the commands' wall time to the signed-in page's screenshot, the step count and every guess, against the target of REQ-0238. If a run misses the target, the page or init changes and the runs are repeated; a miss that the page cannot fix is reported with the record. What holds the author's confidence down, for the builder: the frameworks' create commands change their generated files between versions, and the timing threshold is the author's estimate. Depends on: IMP-0128 (the site) and IMP-0131 (init --stack). Paths it may change: docs/quickstart/**, site/.vitepress/config.mts (the sidebar), and the harness's scripts under scripts/ (the builder names them). Done when: pnpm check:snippets, pnpm check:docs and pnpm check:links pass on the pages; the timed runs' records meet the target for each stack built, run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the site builds with the pages. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0255.",
@@ -55180,6 +55216,10 @@
         {
           "revision": 3,
           "summary": "Marked implemented: the three pages' timed runs meet the target and the docs checks and site build pass on a3bd7059."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -55197,7 +55237,7 @@
     },
     {
       "id": "IMP-0133",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 21 step 5: the first release dry run: the CHANGELOG.md cleanup, the first snapshots, the full dry run with its VM leg, and the owner's list handed to him",
       "description": "Review 21 build step 5 as the rulings give it (A2 \"The first public release\", Q7, the owner's list), for REQ-0235, REQ-0236, REQ-0239 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds the first-release part of ARC-0163 and ARC-0164. Built so: (1) CHANGELOG.md: the [Unreleased] upgrade notes describing states never released are removed, and the first entry is \"Added\" only. (2) The schema and api snapshots taken from the release commit. (3) The full dry run, steps 1 to 6, and its VM leg: the reproduced-build comparison (SHA-256, or unpacked contents, the notes saying which held), the registry install with sign-in, the docs build with no dead links or anchors, and the timed quickstart. (4) temp/release/<v>/ holding the tarballs, release-notes.md and the VM record, and the owner's list of REQ-0239 handed to him, in order, with what each act sends outside. Depends on: IMP-0129, IMP-0130, IMP-0131 and IMP-0132. Paths it may change: CHANGELOG.md, scripts/fixtures/api/**, the schema snapshot's file. Done when: pnpm run release (the dry run) passes on the release commit, with its VM leg recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the notes name the build commit and the tagged commit; the owner has the list. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0256.",
@@ -55338,8 +55378,8 @@
         {
           "id": "IMP-0130",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0130 marked implemented (registry proof passed); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0130 marked implemented (registry proof passed); nothing here changes. Re-read at r4: the record was reworded, the meaning unchanged."
         },
         {
           "id": "IMP-0131",
@@ -55350,8 +55390,8 @@
         {
           "id": "IMP-0132",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0132 marked implemented (timed runs met for all three stacks on a3bd7059); this task's dry run can start."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0132 marked implemented (timed runs met for all three stacks on a3bd7059); this task's dry run can start. Re-read at r4: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -55366,6 +55406,10 @@
         {
           "revision": 3,
           "summary": "Marked implemented: merged as b3e55edc (pull request 285; the release commit 22666cc4 is on main); the dry run, its VM leg and the release's timed quickstart pass; the owner's list is in temp/release/0.1.0/owner-list.md."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -55830,7 +55874,7 @@
     },
     {
       "id": "TST-0253",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Package readiness: check:packed's README, LICENSE, TRADEMARKS, link and repository rules, the READMEs' snippets, and the VM registry install with no uplink",
       "description": "Review 21 A1 and Q2, Q12, Q13 (REQ-0236, ARC-0164). pnpm check:packed refuses, each by a fixture under scripts/fixtures/packed: a tarball with no README.md, with no LICENSE, core's with no TRADEMARKS.md, a README with a relative link, and a package.json with repository while the repository is configured as private; it passes on the real packages. pnpm check:snippets passes on each package's README. In a VM on the Ubuntu server, the packed tarballs installed by name from the VM registry into a fresh project, with Verdaccio's log showing no uplink request for @evo-auth/*. Written by IMP-0130 in scripts/fixtures/packed and the READMEs, run by pnpm check:packed and pnpm check:snippets, and the VM registry install.",
@@ -55924,8 +55968,8 @@
         {
           "id": "IMP-0130",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0130 marked implemented (registry proof passed); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0130 marked implemented (registry proof passed); nothing here changes. Re-read at r4: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -55936,6 +55980,10 @@
         {
           "revision": 2,
           "summary": "Written by IMP-0130; the fixtures and the registry proof pass."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -56074,7 +56122,7 @@
     },
     {
       "id": "TST-0255",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The quickstart's timed runs: three per stack by a sub-agent given only the page, in a clean VM from the VM registry, against the target",
       "description": "Review 21 A4 as the rulings replace its measure (Q16) (REQ-0238, ARC-0166). In a clean VM on the Ubuntu server with Node, pnpm and git, the VM registry holding the packed tarballs, a sub-agent given only one page's text follows it three times per stack in a pseudo-terminal that logs every prompt. Each run records the commands' wall time from the first command to the screenshot of the signed-in page, the steps taken and every guess (a command not on the page). The target, all of: a median command time of 3 minutes or less, downloads included; 9 steps for the server stack and 10 for Convex; each paste a single block; no guesses. Verdaccio's log shows no uplink request for @evo-auth/*. Written by IMP-0132 as the harness and the runs' record.",
@@ -56172,8 +56220,8 @@
         {
           "id": "IMP-0132",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0132 marked implemented: the runs below are its record; nothing in this test's measure changes."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0132 marked implemented: the runs below are its record; nothing in this test's measure changes. Re-read at r4: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [
@@ -56184,6 +56232,10 @@
         {
           "revision": 2,
           "summary": "Passing for all three stacks: the counted runs meet the target."
+        },
+        {
+          "revision": 3,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -56196,7 +56248,7 @@
     },
     {
       "id": "TST-0256",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "The first release dry run with its VM leg: steps 1 to 6 on the release commit, the reproduced build, the registry install with sign-in, the docs build and the timed quickstart",
       "description": "Review 21 A2 \"The first public release\" and the rulings (REQ-0235, REQ-0236, REQ-0239). pnpm run release on the release commit passes steps 1 to 6; the first CHANGELOG.md entry is \"Added\" only, with no upgrade notes for states never released; the snapshots are written. The VM leg, in a VM on the Ubuntu server: the build reproduced from the commit with identical SHA-256 or identical unpacked contents, the notes saying which; the registry install with a sign-in in a browser; the docs build with no dead link or anchor; the timed quickstart. temp/release/<v>/ holds the tarballs, release-notes.md and the VM record, and the owner's list is handed to him. Nothing is published, tagged or uploaded. Written by IMP-0133 as the dry run's record.",
@@ -56307,8 +56359,8 @@
         {
           "id": "IMP-0133",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0133 marked implemented (merged as b3e55edc (pull request 285; the release commit 22666cc4 is on main)): its dry run, VM leg and timed runs are this test's record; nothing in the measure changes."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0133 marked implemented (merged as b3e55edc (pull request 285; the release commit 22666cc4 is on main)): its dry run, VM leg and timed runs are this test's record; nothing in the measure changes. Re-read at r4: the record was reworded, the meaning unchanged."
         },
         {
           "id": "REQ-0240",
@@ -56333,6 +56385,10 @@
         {
           "revision": 4,
           "summary": "Passing: the dry run on the release commit, its VM leg and the timed quickstart for all three stacks."
+        },
+        {
+          "revision": 5,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ],
       "evidence": [
@@ -56451,8 +56507,8 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes. Re-read at r8: the record was reworded, the meaning unchanged."
         }
       ],
       "history": [

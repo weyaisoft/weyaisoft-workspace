@@ -167,7 +167,7 @@ Acceptance (phase 1 is done when all of these pass on `examples/tanstack-convex`
 ## 14. Working rules for the build
 
 - Planning before code: write the repo's PRD and architecture from this spec, and read back your interpretation to the owner before building.
-- Use the same development method as Evo_Bench (`D:\Projects\Evo_Bench\AGENTS.md`, "Development method"): one branch per change, affected tests once on the finished commit, one review stage, local merge, and no paid CI. Security code gets up to 5 review rounds.
+- Use the same development method as Evo_Bench (`Evo_Bench\AGENTS.md`, "Development method"): one branch per change, affected tests once on the finished commit, one review stage, local merge, and no paid CI. Security code gets up to 5 review rounds.
 - Agents are Claude only: Opus 5.5 high for auth logic and review, Sonnet 5.5 medium–high for well-specified work, Haiku 5.5 medium–high for mechanical work.
 - The edge-case rule applies, but security findings are never dismissed as edge cases.
 

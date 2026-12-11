@@ -624,7 +624,7 @@ def resolve(word, cwd, known):
         word = str(Path.home()) + word[1:]
     match = re.match(r'/([A-Za-z])(?:/|$)(.*)', word) if os.name == 'nt' else None
     if match:
-        word = match.group(1).upper() + ':/' + match.group(2)  # Git Bash: /d/Projects/x is D:/Projects/x.
+        word = match.group(1).upper() + ':/' + match.group(2)  # Git Bash: /d/Projects/x is x.
     elif os.name == 'nt' and word.startswith('/') and not word.startswith('/tmp'):
         return None  # A POSIX root path with no known mapping.
     if os.path.isabs(word) or re.match(r'[A-Za-z]:[\\/]', word) or word.startswith('/'):
@@ -1521,7 +1521,7 @@ def backslash_path(command, tool, host):
         return None
     if has(r'(?:^|\s)[A-Za-z]:\\[^\s]', code_only(command)):
         return ('Unquoted Windows backslash paths are mangled by Bash (backslashes are escapes). '
-                'Use forward slashes (D:/Projects/...) or quote the path.')
+                'Use forward slashes (...) or quote the path.')
     return None
 
 

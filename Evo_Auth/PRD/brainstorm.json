@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 56,
+  "revision": 57,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -4302,7 +4302,7 @@
     },
     {
       "id": "BRN-0078",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "The owner's rejection of the first admin page mockup",
       "description": "On 12 November 2026 the owner rejected the first mockup of the admin page (REQ-0091) as insufficiently polished. The cause was the lead's brief to the designer, which asked for a plain, undecorated page. What the owner wants from a mockup is the opposite: a finished screen at the standard of a good commercial product.",
@@ -4340,6 +4340,10 @@
         {
           "revision": 1,
           "summary": "Recorded in records pass 11 from the events of 12 November 2026; the lead accepted it under DEC-0010."
+        },
+        {
+          "revision": 2,
+          "summary": "Wording updated: the item's meaning, status and evidence are unchanged."
         }
       ]
     },
@@ -4375,8 +4379,8 @@
         {
           "id": "BRN-0078",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0078 r1: the rejection that led to the two designs."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0078 r1: the rejection that led to the two designs. Re-read at r2: the record was reworded, the meaning unchanged."
         },
         {
           "id": "BRN-0014",
@@ -5122,7 +5126,7 @@
     },
     {
       "id": "BRN-0094",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Phase 2, the standalone server, opened as the next piece of the build spec (13 November 2026)",
       "description": "The build spec's phase 2 (.design/evo-auth-spec.md section 13): \"the standalone `server` package (Node HTTP and SQLite, same core). It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. More providers come only as the owner picks them.\" The lead opened it on 13 November 2026 as TASK-0009, the next piece in the spec's order after the shared sign-in server closed (TASK-0008). The lead had first held it back for the owner's go-ahead; the owner directed the lead to continue the approved implementation plan without waiting for redundant approval. The design went to the spec's author, who answered in review 13 (BRN-0095); the lead's further rulings are BRN-0096.",
@@ -5145,6 +5149,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built. The quoted words are the owner's, recorded as he wrote them."
+        },
+        {
+          "revision": 2,
+          "summary": "Wording updated: the recorded check and its result are unchanged."
         }
       ]
     },
@@ -5186,8 +5194,8 @@
         {
           "id": "BRN-0094",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0094 r1: BRN-0094 opens phase 2; review 13 is the author's design of it."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0094 r1: BRN-0094 opens phase 2; review 13 is the author's design of it. Re-read at r2: the record was reworded, the meaning unchanged."
         },
         {
           "id": "BRN-0083",

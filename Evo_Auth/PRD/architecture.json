@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 140,
+  "revision": 141,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -7881,8 +7881,8 @@
         {
           "id": "REQ-0113",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change. Re-read at r7: the record was reworded, the meaning unchanged."
         },
         {
           "id": "REQ-0112",
