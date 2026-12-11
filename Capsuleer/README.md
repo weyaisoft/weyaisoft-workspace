@@ -1,7 +1,8 @@
 # Capsuleer
 
-Capsuleer builds apps from capsules: schemas and capsule documents make the UI. CAS, the Capsule App Shell, is
-the first app.
+Capsuleer is a schema-driven application platform in which capsules define user interfaces, state and behaviour. CAS (Capsule App Shell) is its first application and provides an environment for composing and running capsule-based worlds.
+
+The project combines a Rust runtime, a web application and a self-hosted Convex store. The examples below demonstrate the current capabilities; the planning and evidence records document requirements and verification.
 
 Start CAS and its local store (a self-hosted Convex backend, fetched on the first start) hidden with
 `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py` on Windows or `temp/traceability-venv/bin/python -B
@@ -64,7 +65,7 @@ browser. Run it again to reuse what is running; `--stop` stops it, and the store
 ## Serve a world to your Tailscale network
 
 One world can be used by several people at once from their own machines on your Tailscale network, and only there
-(REQ-0016). Add `--serve-tailnet` to any start, for example on the Ubuntu PC:
+(REQ-0016). Add `--serve-tailnet` to any start, for example on a Linux host:
 
 ```sh
 temp/traceability-venv/bin/python -B scripts/cas.py --blank --serve-tailnet
@@ -81,7 +82,7 @@ It starts the world as usual, then prints a second address, `http://<this machin
   live WebSocket at `/store`, and the local handler for outside calls at `/__cas`.
 - **Who each person is.** No password: the gate asks Tailscale who each request comes from (`tailscale whois`: the
   machine and its signed-in login, which Tailscale proves with the machine's own keys). The machine's own Tailscale user is
-  the owner, `--profile` (`owner` by default), on every machine they are signed in on. Anyone else is named in a people
+  the owner, `--profile` (the configured owner profile), on every machine they are signed in on. Anyone else is named in a people
   file passed with `--people FILE` ([`scripts/tailnet-people.schema.json`](scripts/tailnet-people.schema.json)): a
   `login` names everyone signed in with it, a `machine` names whoever uses that machine (one you lend, signed in as you;
   it is pinned to the machine Tailscale has by that name when the gate starts, so renaming it later changes nothing, and

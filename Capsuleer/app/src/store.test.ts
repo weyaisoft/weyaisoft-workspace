@@ -44,11 +44,11 @@ test.each([
 
 // trace: REQ-0016
 test("a store at the page's own origin is accepted, as the tailnet gate serves it at /store; any other origin is refused", () => {
-  vi.stubGlobal('location', new URL('http://100.64.0.26:5174/?page=history'))
+  vi.stubGlobal('location', new URL('http://100.64.0.10:5174/?page=history'))
   try {
-    expect(storeAddress(query('http://100.64.0.26:5174/store'))).toMatchObject({ store: 'http://100.64.0.26:5174/store', profile: PROFILE })
-    for (const other of ['http://100.64.0.26:5175/store', 'http://100.64.0.69:5174/store', 'https://100.64.0.26:5174/store',
-      'http://user:pass@100.64.0.26:5174/store'])
+    expect(storeAddress(query('http://100.64.0.10:5174/store'))).toMatchObject({ store: 'http://100.64.0.10:5174/store', profile: PROFILE })
+    for (const other of ['http://100.64.0.10:5175/store', 'http://100.64.0.11:5174/store', 'https://100.64.0.10:5174/store',
+      'http://user:pass@100.64.0.10:5174/store'])
       expect(() => storeAddress(query(other)), other).toThrow(said('cas.store.address.own'))
   } finally { vi.unstubAllGlobals() }
 })

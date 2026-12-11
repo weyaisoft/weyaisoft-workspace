@@ -42,7 +42,7 @@ STORE_SERVER = f"http://127.0.0.1:{STORE_PORT}"
 DEFAULT_ADDRESS = f"http://127.0.0.1:{APP_PORT}/?store={STORE_SERVER}&db=capsuleer-dev&profile=owner"
 CREATE_NO_WINDOW = 0x08000000
 ADMIN_KEY = "capsuleer-dev|0123456789abcdef"
-TAILNET = "100.64.0.26"
+TAILNET = "100.64.0.10"
 
 
 class FakeProcess:

@@ -15,8 +15,8 @@ import { createGate, encodeFrame, frameReader, nodesOf, onTailnet, pinMachines, 
 import { tempFolder } from './test-temp.mjs'
 
 const KEY = 'k'.repeat(64)
-const HOST = '100.64.0.26:5174', ORIGIN = `http://${HOST}`
-const WINDOWS = '100.64.0.69', UBUNTU = '100.64.0.26', STRANGER = '100.80.0.9', NOBODY = '100.99.0.1', RENAMED = '100.70.0.7'
+const HOST = '100.64.0.10:5174', ORIGIN = `http://${HOST}`
+const WINDOWS = '100.64.0.11', UBUNTU = '100.64.0.10', STRANGER = '100.80.0.9', NOBODY = '100.99.0.1', RENAMED = '100.70.0.7'
 const WHO = { [WINDOWS]: { login: 'Owner@example.com', machine: 'windows-host', node: 'nWIN' }, [UBUNTU]: { login: 'owner@example.com', machine: 'linux-host', node: 'nUBU' },
   [STRANGER]: { login: 'stranger@example.com', machine: 'their-pc', node: 'nTHEIRS' },
   // Sam's machine, signed in as the owner, renamed by Sam after the gate started.
