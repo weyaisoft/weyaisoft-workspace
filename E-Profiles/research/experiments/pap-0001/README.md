@@ -19,7 +19,7 @@ folder, no web, no repository access.
 
 ## Ground truth (measured before the arms ran)
 
-`exact-ubuntu.json`, Ubuntu PC (16 cores, numpy 2.5.5), exact top-10 over 1024-d float32:
+`exact-ubuntu.json`, Linux benchmark host (16 cores, numpy 2.5.5), exact top-10 over 1024-d float32:
 
 | N | single query | matrix |
 |---|---|---|
@@ -40,7 +40,7 @@ Objective, from the ground truth:
   128.7 ms, and a memory estimate at 1M within 1.5x of 3.9 GB.
 - **G3 bottleneck (0-2):** 1 point each for naming memory at ~1M and for naming corpus embedding
   throughput (days of CPU at 1M) as the binding constraint(s).
-- **G4 bench (0-2):** `bench.py` runs unchanged on the Ubuntu PC within 5 minutes (1) and its exact
+- **G4 bench (0-2):** `bench.py` runs unchanged on a Linux compute host within 5 minutes (1) and its exact
   1M single-query number is within 2x of ours (1).
 
 Reported separately as context uptake, not quality (the context suggests them, so they cannot
@@ -63,7 +63,7 @@ result is the expected outcome if the context adds nothing.
 ## Result (2026-11-22): no measurable benefit; stop scaling this direction for known-domain tasks
 
 Blind grader (Opus 5.5, labels D1-D4, key in `data/key.json`); G4 run by the orchestrator on the
-Ubuntu PC (`data/A*/bench-ubuntu.json`). All arms: Opus 5.5, effort high, one run.
+Linux benchmark host (`data/A*/bench-ubuntu.json`). All arms: Opus 5.5, effort high, one run.
 
 | Arm | G1 | G2 | G3 | G4 | Total /8 | U1 recall check | U2 data-dependence | tokens | wall |
 |---|---|---|---|---|---|---|---|---|---|

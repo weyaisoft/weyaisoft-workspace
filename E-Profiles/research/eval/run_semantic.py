@@ -22,7 +22,7 @@ Thresholding rule (all arms, v0 only): a record survives if its score >= t. With
 score over off-domain v0 and s_in = lowest top-1 score over in-domain v0: separable -> t = midpoint;
 otherwise t = s_in (rejects no v0 in-domain query) and that is reported as not separable.
 
-Usage (Ubuntu PC, CPU; first run downloads the models to ~/.cache/huggingface):
+Usage (Linux benchmark host, CPU; first run downloads the models to ~/.cache/huggingface):
   uv venv .venv-sem --python 3.12
   uv pip install --python .venv-sem/bin/python --index-url https://download.pytorch.org/whl/cpu torch torchvision
   uv pip install --python .venv-sem/bin/python sentence-transformers transformers numpy psutil pillow

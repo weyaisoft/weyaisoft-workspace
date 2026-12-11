@@ -2,7 +2,7 @@
 """Dense retrieval service for tools/eprofiles.py (E9: BAAI/bge-m3 beat lexical retrieval on the
 blind set and rejected all off-domain queries; see research/EXPERIMENTS.md).
 
-Runs on the Ubuntu PC (heavy compute and servers live there). Stdlib HTTP + sentence-transformers.
+Runs on a designated Linux compute host. Stdlib HTTP + sentence-transformers.
 
   POST /search  {"corpus_id": "<sha256>", "docs": [{"id", "text"}] (only when asked), "query": str}
       -> {"model", "revision", "scores": {"<id>": cosine, ...}}
@@ -15,7 +15,7 @@ records on 16 CPU cores). Each corpus is also cached as a matrix; a query costs 
 plus a matrix product. Requests must carry `Authorization: Bearer <token>` when a
 token file is configured. Bind to the Tailscale address, never a public interface.
 
-  python embed_server.py --host 100.64.0.26 --port 8865 --token-file ~/.config/eprofiles/embed.token
+  python embed_server.py --host <tailnet-address> --port 8865 --token-file ~/.config/eprofiles/embed.token
 """
 import argparse
 import hashlib

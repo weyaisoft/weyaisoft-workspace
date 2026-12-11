@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """pap-0001 ground truth: exact (brute-force) top-10 search cost for bge-m3-shaped vectors
-(1024-d, unit-normalised float32) on the Ubuntu PC, the machine E-Profiles' retrieval runs on.
+(1024-d, unit-normalised float32) on the Linux retrieval benchmark host.
 
 Measures, for N in 10k, 100k, 1M: memory of the matrix, single-query latency (median and p95
 of 50 queries, matrix-vector product + argpartition), and batch throughput (64 queries).
