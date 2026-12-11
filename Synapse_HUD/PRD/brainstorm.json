@@ -49,7 +49,7 @@
       "revision": 1,
       "kind": "research_finding",
       "title": "Synapse_Overlay is the reference for this rewrite",
-      "description": "Synapse_HUD is a rewrite from the ground up; the Synapse_Overlay repo (D:/Projects/Synapse_Overlay) is read as a reference only, never copied wholesale, edited or run from here. It is an agent-driven, always-on-top Windows overlay: agents post notifications, asks and reviews through a local tool server (56 tools, scoped tokens), the owner answers on the PC or a second screen, and the answer goes back to the agent's T3 thread. It also grew docks, themes, a stack monitor, lighting, cameras, second screens, voice and an IO feed. Its core loop (routing, answering off the PC, telling agents to use it) is the least finished part. Full summary, lessons and observations: docs/reference/synapse-overlay.md.",
+      "description": "Synapse_HUD is a rewrite from the ground up; the Synapse_Overlay repo (Synapse_Overlay) is read as a reference only, never copied wholesale, edited or run from here. It is an agent-driven, always-on-top Windows overlay: agents post notifications, asks and reviews through a local tool server (56 tools, scoped tokens), the product owner answers on the PC or a second screen, and the answer goes back to the agent's T3 thread. It also grew docks, themes, a stack monitor, lighting, cameras, second screens, voice and an IO feed. Its core loop (routing, answering off the PC, telling agents to use it) is the least finished part. Full summary, lessons and observations: docs/reference/synapse-overlay.md.",
       "status": "draft",
       "origin_ids": [
         "BRN-0003"
@@ -58,7 +58,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Recorded from a read of Synapse_Overlay at b84ae6e on 2026-11-14, at the owner's request, before any decisions on the rewrite."
+          "summary": "Recorded from a read of Synapse_Overlay at b84ae6e on 2026-11-14, at the product owner's request, before any decisions on the rewrite."
         }
       ],
       "evidence": [],
@@ -78,7 +78,7 @@
       "revision": 1,
       "kind": "idea",
       "title": "Everything Synapse_Overlay does",
-      "description": "Synapse_HUD covers everything Synapse_Overlay does (in the owner's words: everything it does), rebuilt from the ground up to be completely schema and data driven.",
+      "description": "Synapse_HUD covers everything Synapse_Overlay does (in the product owner's words: everything it does), rebuilt from the ground up to be completely schema and data driven.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0003",
@@ -95,7 +95,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Scope stated by the owner, 14 November 2026."
+          "summary": "Scope stated by the product owner, 14 November 2026."
         }
       ],
       "evidence": []
@@ -122,7 +122,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Stated by the owner, 14 November 2026; the code and capability split was read back and agreed the same day."
+          "summary": "Stated by the product owner, 14 November 2026; the code and capability split was read back and agreed the same day."
         }
       ],
       "evidence": []
@@ -150,7 +150,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Stated by the owner, 14 November 2026."
+          "summary": "Stated by the product owner, 14 November 2026."
         }
       ],
       "evidence": []
@@ -179,7 +179,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Stated by the owner, 14 November 2026 and read back."
+          "summary": "Stated by the product owner, 14 November 2026 and read back."
         }
       ],
       "evidence": []
@@ -209,7 +209,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Both rules approved by the owner, 14 November 2026."
+          "summary": "Both rules approved by the product owner, 14 November 2026."
         }
       ],
       "evidence": []
@@ -239,7 +239,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Approved by the owner, 14 November 2026."
+          "summary": "Approved by the product owner, 14 November 2026."
         }
       ],
       "evidence": []
@@ -268,7 +268,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Stated by the owner, 14 November 2026."
+          "summary": "Stated by the product owner, 14 November 2026."
         }
       ],
       "evidence": []
@@ -278,7 +278,7 @@
       "revision": 1,
       "kind": "decision",
       "title": "A complete, self-describing framework for agents",
-      "description": "Synapse_HUD is a complete framework for agents, made as trivial for them to use as possible. Every element describes where it is, what it contains, what it can do, and what it can input and output. Agents ask through tools answered from the schemas and data, and the answer is for the asking agent: what it can do, what needs the owner's Approve, what it cannot do. A matrix of every element's inputs, outputs and usable tools is generated from the data, never written by hand. A small set of generic tools (describe, find, act, create, move, delete) covers every element, but tools are not capped: new functionality may add a new type of tool, and tools are themselves described in data. Any agent in any repo with permission can use it, from T3 Code, herdr, Claude Code or Codex.",
+      "description": "Synapse_HUD is a complete framework for agents, made as trivial for them to use as possible. Every element describes where it is, what it contains, what it can do, and what it can input and output. Agents ask through tools answered from the schemas and data, and the answer is for the asking agent: what it can do, what needs the product owner's Approve, what it cannot do. A matrix of every element's inputs, outputs and usable tools is generated from the data, never written by hand. A small set of generic tools (describe, find, act, create, move, delete) covers every element, but tools are not capped: new functionality may add a new type of tool, and tools are themselves described in data. Any agent in any repo with permission can use it, from T3 Code, herdr, Claude Code or Codex.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -306,7 +306,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Stated by the owner, 14 November 2026; generated matrix, per-caller answers and uncapped generic tools agreed the same day."
+          "summary": "Stated by the product owner, 14 November 2026; generated matrix, per-caller answers and uncapped generic tools agreed the same day."
         }
       ],
       "evidence": []
@@ -339,7 +339,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "the owner's choice, 14 November 2026, pushing back on MCP only."
+          "summary": "the product owner's choice, 14 November 2026, pushing back on MCP only."
         }
       ],
       "evidence": []
@@ -349,7 +349,7 @@
       "revision": 1,
       "kind": "decision",
       "title": "Providers cover only what differs per agent host",
-      "description": "One UTCP manual serves every agent on every host. A provider covers only what differs per host: getting the owner's answer back to the agent (T3: t3 thread send; herdr: herdr agent prompt), identifying the agent (its thread or pane, and repo) and reading its status. Adding a host is adding a provider record, plus adapter code only where the host needs it.",
+      "description": "One UTCP manual serves every agent on every host. A provider covers only what differs per host: getting the product owner's answer back to the agent (T3: t3 thread send; herdr: herdr agent prompt), identifying the agent (its thread or pane, and repo) and reading its status. Adding a host is adding a provider record, plus adapter code only where the host needs it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -379,7 +379,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026; t3 thread send and herdr agent prompt checked on this PC."
+          "summary": "Agent's decision under WWUD at the product owner's request, 14 November 2026; t3 thread send and herdr agent prompt checked on this PC."
         }
       ],
       "evidence": []
@@ -416,7 +416,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Proposed by the owner, 14 November 2026, with both points (files in a managed folder, a fallback asset) approved by him."
+          "summary": "Proposed by the product owner, 14 November 2026, with both points (files in a managed folder, a fallback asset) approved by him."
         }
       ],
       "evidence": []
@@ -426,7 +426,7 @@
       "revision": 1,
       "kind": "decision",
       "title": "The stores Synapse_HUD uses",
-      "description": "Besides assets, these reusable libraries are stores of the same shape: templates (the empty dock, button and menu that new ones copy), theme tokens (colours, type, spacing, component styles), layouts (where docks sit, per screen and per program), programs (apps a button can start), services (services the owner enables and restarts), voices (Kokoro voices and pronunciation rules), lighting (alert colours per urgency and device profiles), text (every label, tooltip and help line in one place) and modes (capture and approval modes). Two are stores with stricter rules: secrets, sealed so agents can use a secret by name but never read it, and agents and providers, who may connect, with tokens kept only as hashes. Live things (attention items, screens and cameras found now, running services) are state: they use the same node shape but are not stores.",
+      "description": "Besides assets, these reusable libraries are stores of the same shape: templates (the empty dock, button and menu that new ones copy), theme tokens (colours, type, spacing, component styles), layouts (where docks sit, per screen and per program), programs (apps a button can start), services (services the product owner enables and restarts), voices (Kokoro voices and pronunciation rules), lighting (alert colours per urgency and device profiles), text (every label, tooltip and help line in one place) and modes (capture and approval modes). Two are stores with stricter rules: secrets, sealed so agents can use a secret by name but never read it, and agents and providers, who may connect, with tokens kept only as hashes. Live things (attention items, screens and cameras found now, running services) are state: they use the same node shape but are not stores.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -456,7 +456,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026: each store holds something the old overlay already kept in scattered files or code (BRN-0003); the store and state split keeps libraries apart from live state, which the old overlay tangled."
+          "summary": "Agent's decision under WWUD at the product owner's request, 14 November 2026: each store holds something the old overlay already kept in scattered files or code (BRN-0003); the store and state split keeps libraries apart from live state, which the old overlay tangled."
         }
       ],
       "evidence": []
@@ -467,7 +467,7 @@
       "kind": "decision",
       "status": "accepted",
       "title": "Every window-like surface is a dock",
-      "description": "Panels, windows, toasts, HUD pieces, the launcher and the see-through marks layer are not separate kinds: each is a dock with different settings. What differs between them (title bar, sizing, lifetime, click-through, what it holds) is data on the dock, so one structure covers every window the owner sees.",
+      "description": "Panels, windows, toasts, HUD pieces, the launcher and the see-through marks layer are not separate kinds: each is a dock with different settings. What differs between them (title bar, sizing, lifetime, click-through, what it holds) is data on the dock, so one structure covers every window the product owner sees.",
       "origin_ids": [
         "BRN-0002",
         "BRN-0005",
@@ -485,7 +485,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Agent's decision under WWUD at the owner's request, 14 November 2026: one structure for every window he sees follows BRN-0006, and the old overlay's separate part types each needed their own code and drifted apart."
+          "summary": "Agent's decision under WWUD at the product owner's request, 14 November 2026: one structure for every window he sees follows BRN-0006, and the old overlay's separate part types each needed their own code and drifted apart."
         }
       ],
       "evidence": []
@@ -494,8 +494,8 @@
       "id": "BRN-0017",
       "revision": 1,
       "kind": "standing_rule",
-      "title": "UI/UX work is inspected and fixed before the owner sees it",
-      "description": "Every UI/UX change is rendered, inspected and fixed by agents before anything is shown to the owner.",
+      "title": "UI/UX work is inspected and fixed before the product owner sees it",
+      "description": "Every UI/UX change is rendered, inspected and fixed by agents before anything is shown to the product owner.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -518,7 +518,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Stated by the owner, 14 November 2026."
+          "summary": "Stated by the product owner, 14 November 2026."
         }
       ],
       "evidence": []
@@ -528,7 +528,7 @@
       "revision": 1,
       "kind": "idea",
       "title": "More render layers",
-      "description": "Further render layers to add once the first set exists: a tree outline of the nesting; each element's inputs and outputs from the matrix; which theme token each colour, font and radius comes from; for the asking agent, each element marked allowed, needs the owner's Approve, or not allowed; hidden elements drawn faintly with the reason; a miniature map of every monitor and screen with where each dock sits.",
+      "description": "Further render layers to add once the first set exists: a tree outline of the nesting; each element's inputs and outputs from the matrix; which theme token each colour, font and radius comes from; for the asking agent, each element marked allowed, needs the product owner's Approve, or not allowed; hidden elements drawn faintly with the reason; a miniature map of every monitor and screen with where each dock sits.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -552,7 +552,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Suggested by the agent 14 November 2026; the owner agreed the first set (REQ-0015) now and these later."
+          "summary": "Suggested by the agent 14 November 2026; the product owner agreed the first set (REQ-0015) now and these later."
         }
       ],
       "evidence": []
@@ -563,7 +563,7 @@
       "kind": "research_finding",
       "status": "draft",
       "title": "What the plan does not yet cover from Synapse_Overlay",
-      "description": "A feature-by-feature inventory of Synapse_Overlay against this plan found the framework well covered (docks, buttons, menus, behaviours, permissions and approvals, tools, themes, marks, render) but most of what the old overlay does on the owner's PC and devices without a requirement yet. Ranked by what he would miss at cutover: the attention loop (ask and review items, attention panel, bell behaviour, answer line with retries and expiry, media); quiet hours, bell timers and full-screen-video auto-hide; second screens and Synapse Screen; cameras; the Feed and voice; stack monitor content; the settings window and hotkey recorder; lighting; three conflicts with accepted requirements (instant agent actions such as lights versus REQ-0008's always-ask, click-to-front versus REQ-0007's second-click-closes, never-kill versus the scripts force fallback); per-program layouts, services, capture modes, linked hosts, start-up, logging and importing the old overlay's data. About 20 lessons live only in the reference doc. Full inventory: docs/reference/synapse-overlay-features.md.",
+      "description": "A feature-by-feature inventory of Synapse_Overlay against this plan found the framework well covered (docks, buttons, menus, behaviours, permissions and approvals, tools, themes, marks, render) but most of what the old overlay does on the product owner's PC and devices without a requirement yet. Ranked by what he would miss at cutover: the attention loop (ask and review items, attention panel, bell behaviour, answer line with retries and expiry, media); quiet hours, bell timers and full-screen-video auto-hide; second screens and Synapse Screen; cameras; the Feed and voice; stack monitor content; the settings window and hotkey recorder; lighting; three conflicts with accepted requirements (instant agent actions such as lights versus REQ-0008's always-ask, click-to-front versus REQ-0007's second-click-closes, never-kill versus the scripts force fallback); per-program layouts, services, capture modes, linked hosts, start-up, logging and importing the old overlay's data. About 20 lessons live only in the reference doc. Full inventory: docs/reference/synapse-overlay-features.md.",
       "origin_ids": [
         "BRN-0019"
       ],
@@ -571,7 +571,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Inventory read on 14 November 2026 at Synapse_Overlay master 0c97d44, at the owner's request before cutover planning."
+          "summary": "Inventory read on 14 November 2026 at Synapse_Overlay master 0c97d44, at the product owner's request before cutover planning."
         }
       ],
       "evidence": [],
@@ -581,7 +581,7 @@
           "checked": "2026-11-14"
         },
         {
-          "ref": "D:/Projects/Synapse_Overlay",
+          "ref": "Synapse_Overlay",
           "checked": "2026-11-14"
         }
       ]
@@ -592,7 +592,7 @@
       "kind": "decision",
       "status": "accepted",
       "title": "Like-for-like comparisons with the old overlay run in a VM",
-      "description": "During implementation, every like-for-like comparison of a Synapse_HUD feature against Synapse_Overlay runs in a VM where possible, never on the owner's PC. Both products are Windows programs, so this needs a Windows VM: the Cua install on the Ubuntu PC offers a windows image, while the fleet-vm tool currently makes Ubuntu VMs only (not yet tried with Windows).",
+      "description": "During implementation, every like-for-like comparison of a Synapse_HUD feature against Synapse_Overlay runs in a VM where possible, never on the product owner's PC. Both products are Windows programs, so this needs a Windows VM: the Cua install on the Ubuntu PC offers a windows image, while the fleet-vm tool currently makes Ubuntu VMs only (not yet tried with Windows).",
       "origin_ids": [
         "BRN-0020"
       ],
@@ -600,7 +600,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "the owner's recommendation, 14 November 2026; Cua's windows image and the fleet-vm Ubuntu-only limit checked on the Ubuntu PC the same day."
+          "summary": "the product owner's recommendation, 14 November 2026; Cua's windows image and the fleet-vm Ubuntu-only limit checked on the Ubuntu PC the same day."
         }
       ],
       "evidence": []
@@ -610,7 +610,7 @@
       "revision": 3,
       "kind": "decision",
       "title": "Stack: Python and WebView2, as Synapse_Overlay",
-      "description": "Synapse_HUD uses the same stack as Synapse_Overlay: CPython 3.12 on Windows with exact pins, pywebview hosting WebView2 (Edge's engine) in WinForms windows, the Win32 flags set through ctypes, SQLite through Python's sqlite3, jsonschema for validation, the standard library HTTP server for tools, and unittest. The drawing pages are plain JavaScript and CSS with no build step. The old overlay proved this stack on the owner's PC, GPU included, with no window taking focus, windows kept out of screen captures and click-through, so its lessons (focus patch, stacking, per-pixel blending) carry over. Not prd-spec's TypeScript default, because the owner wants the old overlay's stack.",
+      "description": "Synapse_HUD uses the same stack as Synapse_Overlay: CPython 3.12 on Windows with exact pins, pywebview hosting WebView2 (Edge's engine) in WinForms windows, the Win32 flags set through ctypes, SQLite through Python's sqlite3, jsonschema for validation, the standard library HTTP server for tools, and unittest. The drawing pages are plain JavaScript and CSS with no build step. The old overlay proved this stack on the product owner's PC, GPU included, with no window taking focus, windows kept out of screen captures and click-through, so its lessons (focus patch, stacking, per-pixel blending) carry over. Not prd-spec's TypeScript default, because the product owner wants the old overlay's stack.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -634,21 +634,21 @@
           "id": "BRN-0017",
           "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "One drawing path makes inspection before showing the owner honest."
+          "review_note": "One drawing path makes inspection before showing the product owner honest."
         }
       ],
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+          "summary": "the product owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         },
         {
           "revision": 3,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
@@ -658,7 +658,7 @@
       "revision": 1,
       "kind": "idea",
       "title": "Streaming controls, camera picture-in-picture and capturable HUD elements",
-      "description": "the owner's words (15 November 2026): \"adding streaming controls and the ability for cameras to show on my overlay as a PIP sort of thing. what i would also need to add is the ability for me to make any HUD element able to be captured instead of invisable to screen capture and recording like it is currently\". The streaming software is OBS: \"OBS yes. its also used to get the phone cameras to work in the web browsers\" (through OBS Virtual Camera).",
+      "description": "the product owner's words (15 November 2026): \"adding streaming controls and the ability for cameras to show on my overlay as a PIP sort of thing. what i would also need to add is the ability for me to make any HUD element able to be captured instead of invisable to screen capture and recording like it is currently\". The streaming software is OBS: \"OBS yes. its also used to get the phone cameras to work in the web browsers\" (through OBS Virtual Camera).",
       "status": "draft",
       "origin_ids": [
         "BRN-0022"
@@ -667,7 +667,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Captured from the owner's messages, 15 November 2026."
+          "summary": "Captured from the product owner's messages, 15 November 2026."
         }
       ],
       "evidence": []
@@ -677,7 +677,7 @@
       "revision": 1,
       "kind": "idea",
       "title": "Watch other agents' live VMs on the HUD",
-      "description": "the owner's words (15 November 2026): \"is it possible we could see other threads agents live VM's?\"",
+      "description": "the product owner's words (15 November 2026): \"is it possible we could see other threads agents live VM's?\"",
       "status": "draft",
       "origin_ids": [
         "BRN-0023"
@@ -686,7 +686,7 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Captured from the owner's message, 15 November 2026."
+          "summary": "Captured from the product owner's message, 15 November 2026."
         }
       ],
       "evidence": []

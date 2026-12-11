@@ -75,7 +75,7 @@
       "revision": 3,
       "kind": "spike",
       "title": "Prove a Windows VM on the Ubuntu PC",
-      "description": "Create a Windows VM with Cua's windows image on linux-host, run a command in it, copy a file in, take a screenshot, drive a click, and remove it. If it can't be made to work, report to the owner with evidence; never fall back to his PC.",
+      "description": "Create a Windows VM with Cua's windows image on linux-host, run a command in it, copy a file in, take a screenshot, drive a click, and remove it. If it can't be made to work, report to the product owner with evidence; never fall back to his PC.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0002",
@@ -110,11 +110,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -128,7 +128,7 @@
       "revision": 4,
       "kind": "spike",
       "title": "Prove the window host in the VM",
-      "description": "In the Windows VM, a pywebview/WebView2 window with the Win32 flags of ARC-0011 set through ctypes proves together that it never takes focus, is missing from a screen capture, passes clicks through, has no Alt+Tab tile, and focuses a text field only on click and gives the foreground back. An Electron spike already confirmed the affinity order and the click-through toggle on Chromium; this re-proves them on WebView2, the stack the owner wants.",
+      "description": "In the Windows VM, a pywebview/WebView2 window with the Win32 flags of ARC-0011 set through ctypes proves together that it never takes focus, is missing from a screen capture, passes clicks through, has no Alt+Tab tile, and focuses a text field only on click and gives the foreground back. An Electron spike already confirmed the affinity order and the click-through toggle on Chromium; this re-proves them on WebView2, the stack the product owner wants.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0002",
@@ -175,15 +175,15 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+          "summary": "the product owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         },
         {
           "revision": 3,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 4,
@@ -244,15 +244,15 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+          "summary": "the product owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
         },
         {
           "revision": 3,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 4,
@@ -332,21 +332,21 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
-          "summary": "Implemented 15 November 2026 on branch feat/imp-0005-store: SQLite store with forward-only migrations, revisions and seed loading that keeps the owner's changes; 27 kind records in one shape under data/seed/kinds, checked on every write with jsonschema; the stores for kinds, assets, templates, and agents and providers."
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0005-store: SQLite store with forward-only migrations, revisions and seed loading that keeps the product owner's changes; 27 kind records in one shape under data/seed/kinds, checked on every write with jsonschema; the stores for kinds, assets, templates, and agents and providers."
         }
       ],
       "evidence": [
         {
           "path": "docs/evidence/store-and-kinds.md",
-          "check": "unittest tests.test_store -f ran 6 tests OK (shipped records validate, records breaking their kind refused, stale revision refused, newer database refused, seed upgrade keeps the owner's changes, a new kind is only a new record); unittest discover -s tests -f ran 12 tests OK.",
+          "check": "unittest tests.test_store -f ran 6 tests OK (shipped records validate, records breaking their kind refused, stale revision refused, newer database refused, seed upgrade keeps the product owner's changes, a new kind is only a new record); unittest discover -s tests -f ran 12 tests OK.",
           "result": "pass"
         }
       ]
@@ -404,11 +404,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -470,11 +470,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -536,11 +536,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -644,11 +644,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -716,15 +716,15 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
-          "summary": "Implemented 15 November 2026 on branch feat/imp-0010-host (on feat/imp-0009-drawing with main and feat/imp-0012-service merged): synapse_hud/host (host.py every shown dock its own pywebview/WebView2 window with the ARC-0011 flags in the proven order, field focus only with the foreground, stacking, edit mode written back to the dock's placement and sizing, the trusted ask surface hud.ask in the sealed store.surfaces; place.py; win32.py; patch.py), started hidden with the tool server; core Answers and the answer tool hand the owner's grant to the asking agent once; the edit capability. Proven in a Windows VM (docs/evidence/window-host.md)."
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0010-host (on feat/imp-0009-drawing with main and feat/imp-0012-service merged): synapse_hud/host (host.py every shown dock its own pywebview/WebView2 window with the ARC-0011 flags in the proven order, field focus only with the foreground, stacking, edit mode written back to the dock's placement and sizing, the trusted ask surface hud.ask in the sealed store.surfaces; place.py; win32.py; patch.py), started hidden with the tool server; core Answers and the answer tool hand the product owner's grant to the asking agent once; the edit capability. Proven in a Windows VM (docs/evidence/window-host.md)."
         }
       ],
       "evidence": [
@@ -782,11 +782,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -860,11 +860,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -939,15 +939,15 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
-          "summary": "Implemented 15 November 2026 on branch feat/imp-0013-bridge (on feat/imp-0012-service with feat/imp-0010-host merged): bridge/ (@utcp/mcp-bridge 1.1.0 pinned in package.json and package-lock.json, installed in the repo only; start.mjs hands the token over by variable name and sends the agent's identity; hud.utcp.json), the project .mcp.json, scripts/hud_bridge.py (both files made from the records; the user-level Claude Code and Codex entries printed, written only with --write and the owner's yes), kind.provider extended and the T3 Code, herdr, Claude Code and Codex provider records as data, synapse_hud/service/providers.py (identity, answer-back once, held until the turn ends where the host does not queue, hidden adapters for t3 and herdr) and the server's X-Synapse-Identity handling."
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0013-bridge (on feat/imp-0012-service with feat/imp-0010-host merged): bridge/ (@utcp/mcp-bridge 1.1.0 pinned in package.json and package-lock.json, installed in the repo only; start.mjs hands the token over by variable name and sends the agent's identity; hud.utcp.json), the project .mcp.json, scripts/hud_bridge.py (both files made from the records; the user-level Claude Code and Codex entries printed, written only with --write and the product owner's yes), kind.provider extended and the T3 Code, herdr, Claude Code and Codex provider records as data, synapse_hud/service/providers.py (identity, answer-back once, held until the turn ends where the host does not queue, hidden adapters for t3 and herdr) and the server's X-Synapse-Identity handling."
         }
       ],
       "evidence": [
@@ -962,7 +962,7 @@
       "id": "IMP-0014",
       "revision": 2,
       "kind": "task",
-      "title": "Final proof on the owner's PC",
+      "title": "Final proof on the product owner's PC",
       "description": "With his yes, start the HUD hidden on his PC, take him through every user check, and mark REQ-0002 to REQ-0016 implemented with evidence.",
       "status": "accepted",
       "origin_ids": [
@@ -1024,11 +1024,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
@@ -1086,11 +1086,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -1152,11 +1152,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -1212,11 +1212,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -1272,11 +1272,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
@@ -1352,11 +1352,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
@@ -1402,11 +1402,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -1462,11 +1462,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -1522,11 +1522,11 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
@@ -1583,21 +1583,21 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         },
         {
           "revision": 3,
-          "summary": "Verified 15 November 2026 by tests/test_bridge.py with test doubles of the t3 and herdr commands (IMP-0013); the real host commands on the owner's PC are left to the final proof (IMP-0014)."
+          "summary": "Verified 15 November 2026 by tests/test_bridge.py with test doubles of the t3 and herdr commands (IMP-0013); the real host commands on the product owner's PC are left to the final proof (IMP-0014)."
         }
       ],
       "evidence": [
         {
           "path": "docs/evidence/bridge-providers.md",
-          "check": "unittest tests.test_bridge -f: test_t3_answer_reaches_the_asking_thread_once and test_herdr_answer_waits_for_the_turn_to_end_and_reaches_its_pane_once passed through the real bridge: the agent is identified by its thread or pane and repo, the owner's answer reaches the test thread and the test pane exactly once (herdr only after the turn ended; a hung t3 send is ended and not sent again once it is found in the thread); each failed with its behaviour patched out.",
+          "check": "unittest tests.test_bridge -f: test_t3_answer_reaches_the_asking_thread_once and test_herdr_answer_waits_for_the_turn_to_end_and_reaches_its_pane_once passed through the real bridge: the agent is identified by its thread or pane and repo, the product owner's answer reaches the test thread and the test pane exactly once (herdr only after the turn ended; a hung t3 send is ended and not sent again once it is found in the thread); each failed with its behaviour patched out.",
           "result": "pass"
         }
       ]
@@ -1607,7 +1607,7 @@
       "revision": 2,
       "kind": "user_check",
       "title": "The HUD appears from records, hidden and never taking focus",
-      "description": "the owner's check, on his PC.",
+      "description": "the product owner's check, on his PC.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1656,16 +1656,16 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
       "steps": [
-        "the owner says yes to starting the HUD on his PC; the agent starts it hidden.",
+        "the product owner says yes to starting the HUD on his PC; the agent starts it hidden.",
         "He sees the control dock, the Notifications dock and a program dock in the approved look, beside the running Synapse_Overlay.",
         "He keeps typing in another window while the docks appear; his typing is never interrupted.",
         "He right-clicks a button and sees its menu.",
@@ -1677,7 +1677,7 @@
       "revision": 2,
       "kind": "user_check",
       "title": "Move a button by changing data",
-      "description": "the owner's check, on his PC.",
+      "description": "the product owner's check, on his PC.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1720,17 +1720,17 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
       "steps": [
         "The agent changes the T3 Code button's parent ID to the control dock through a tool.",
-        "the owner sees the button move into the control dock.",
+        "the product owner sees the button move into the control dock.",
         "He clicks it and T3 Code starts or comes to the front as before.",
         "It now shows and hides with the control dock.",
         "The agent asks for a move that would put a dock inside its own button; it is refused with a plain message and nothing changes on screen."
@@ -1741,7 +1741,7 @@
       "revision": 2,
       "kind": "user_check",
       "title": "Switch through all 21 themes",
-      "description": "the owner's check, on his PC.",
+      "description": "the product owner's check, on his PC.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1778,16 +1778,16 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
       "steps": [
-        "the owner opens Theme on the control dock.",
+        "the product owner opens Theme on the control dock.",
         "He picks each of the 21 themes in turn.",
         "Every dock redraws in each theme with nothing cut off or unreadable."
       ]
@@ -1797,7 +1797,7 @@
       "revision": 2,
       "kind": "user_check",
       "title": "Approve a permission ask",
-      "description": "the owner's check, on his PC.",
+      "description": "the product owner's check, on his PC.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1834,18 +1834,18 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
       "steps": [
         "An agent asks for an action whose permission is set to ask.",
         "The ask window appears above everything, naming the agent and the action.",
-        "the owner clicks Approve; the action happens once.",
+        "the product owner clicks Approve; the action happens once.",
         "The agent tries the same grant again; it is refused."
       ]
     },
@@ -1854,7 +1854,7 @@
       "revision": 2,
       "kind": "user_check",
       "title": "An agent uses the HUD through the MCP bridge",
-      "description": "the owner's check, on his PC.",
+      "description": "the product owner's check, on his PC.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1903,16 +1903,16 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
       "steps": [
-        "the owner watches a Claude Code agent connected through the MCP bridge.",
+        "the product owner watches a Claude Code agent connected through the MCP bridge.",
         "It describes a dock and gets where it is, what it holds, its inputs and outputs and what it may do.",
         "It finds a button, acts on it, creates a button, moves it and deletes it; each change shows on screen.",
         "It shows the generated matrix."
@@ -1923,7 +1923,7 @@
       "revision": 2,
       "kind": "user_check",
       "title": "An asset sheet with layers and a comment",
-      "description": "the owner's check, on his PC.",
+      "description": "the product owner's check, on his PC.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1960,18 +1960,18 @@
       "history": [
         {
           "revision": 1,
-          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+          "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the product owner's read-back."
         },
         {
           "revision": 2,
-          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+          "summary": "Accepted by the product owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
       "steps": [
         "The agent renders the control dock in three states across all 21 themes as one asset sheet, with IDs and bounds on.",
         "It saves the render with a label and a comment pinned to one button.",
-        "the owner sees the sheet, the label and the comment."
+        "the product owner sees the sheet, the label and the comment."
       ]
     }
   ]

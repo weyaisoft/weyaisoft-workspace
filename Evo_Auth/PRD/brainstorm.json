@@ -4305,7 +4305,7 @@
       "revision": 1,
       "kind": "idea",
       "title": "The owner's rejection of the first admin page mockup",
-      "description": "On 12 November 2026 the owner rejected the first mockup of the admin page (REQ-0091) in these words: \"you couldnt make those mocks anymore basic as shit could you. fucking hell a 2 year old could do better\", and then \"utter garbage\". The cause was the lead's brief to the designer, which asked for a plain, undecorated page. What the owner wants from a mockup is the opposite: a finished screen at the standard of a good commercial product.",
+      "description": "On 12 November 2026 the owner rejected the first mockup of the admin page (REQ-0091) as insufficiently polished. The cause was the lead's brief to the designer, which asked for a plain, undecorated page. What the owner wants from a mockup is the opposite: a finished screen at the standard of a good commercial product.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5125,7 +5125,7 @@
       "revision": 1,
       "kind": "idea",
       "title": "Phase 2, the standalone server, opened as the next piece of the build spec (13 November 2026)",
-      "description": "The build spec's phase 2 (.design/evo-auth-spec.md section 13): \"the standalone `server` package (Node HTTP and SQLite, same core). It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. More providers come only as the owner picks them.\" The lead opened it on 13 November 2026 as TASK-0009, the next piece in the spec's order after the shared sign-in server closed (TASK-0008). The lead had first held it back for the owner's go-ahead; the owner's words that day: \"is there a fucking reason you have stopped klnowing what needs done next?\" The design went to the spec's author, who answered in review 13 (BRN-0095); the lead's further rulings are BRN-0096.",
+      "description": "The build spec's phase 2 (.design/evo-auth-spec.md section 13): \"the standalone `server` package (Node HTTP and SQLite, same core). It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. More providers come only as the owner picks them.\" The lead opened it on 13 November 2026 as TASK-0009, the next piece in the spec's order after the shared sign-in server closed (TASK-0008). The lead had first held it back for the owner's go-ahead; the owner directed the lead to continue the approved implementation plan without waiting for redundant approval The design went to the spec's author, who answered in review 13 (BRN-0095); the lead's further rulings are BRN-0096.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
