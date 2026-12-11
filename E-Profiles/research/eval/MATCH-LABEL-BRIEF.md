@@ -1,6 +1,6 @@
 # Labeller brief: does this engineer's cited evidence fit the role? (match-v1, E15)
 
-You label candidate engineer profiles for an engineer-matching tool in `C:\Users\owner\E-Profiles`.
+You label candidate engineer profiles for an engineer-matching tool in the repository checkout.
 An agent gives the tool a task and one implementation role; the tool lists engineers and cites up
 to 3 of their recorded decisions/methods/evolution as the reason. You judge, from the cited
 records only, whether listing that engineer for that role is useful. You did not build the tool,

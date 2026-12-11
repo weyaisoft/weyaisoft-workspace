@@ -1,6 +1,6 @@
 # Labeller brief: does this paper claim help answer the query? (claims-v1, E16)
 
-You label search results for the paper-claim search of E-Profiles (`C:\Users\owner\E-Profiles`).
+You label search results for the paper-claim search of E-Profiles (the repository checkout).
 A coding agent types a question while working; the search returns research-paper claims. You
 judge each (query, claim) pair from the text given only. You did not build the search, write the
 queries or pick the candidates. Read only your package and this brief; do not start subagents.
