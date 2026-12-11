@@ -1,0 +1,86 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pile.add.author",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886083959
+ },
+ "text": {
+  "title_key": "blank.pile.add.author.title",
+  "intent": "The new book's author.",
+  "description": "A text field for the new book's author; Enter keeps it for the book being added."
+ },
+ "home": {
+  "capsule": "blank.pile.add.names",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "value": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "radius": 4,
+     "padding": [
+      8,
+      12,
+      8,
+      12
+     ],
+     "font_size": 15
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "text"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.new-author"
+   }
+  }
+ ]
+}

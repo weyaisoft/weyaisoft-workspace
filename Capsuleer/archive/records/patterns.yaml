@@ -1,0 +1,662 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Add recurring patterns with id, name, context, approach, and examples.
+version: 1
+patterns:
+  - id: dashboard_copy_needs_editorial_review
+    name: Review UI wording with unslop and humanizer
+    context: Writing labels, headings and help text for a project dashboard.
+    approach: Use both skills on the visible copy, not just the PR description. Remove taglines and sentences that repeat the controls. Keep instructions, data definitions and warnings. A phrase scanner returning no matches is not an editorial review.
+    examples:
+      - owner rejected the dashboard's opening tagline on 2026-10-30. The phrase scanner reported zero matches, but humanizer identified staging, forced rhythm and descriptions of the page instead of useful information.
+  - id: chart_drilldown_matches_aggregation
+    name: Filter chart drill-down by the field used to count it
+    context: Opening source records from a chart grouped by date or status.
+    approach: Use an exact field filter, not full-text search. Test a record whose prose mentions another category or date so the opened list reconciles with the chart count.
+    examples:
+      - The dashboard counted 32 verified entries recorded on 2026-10-28, but text search also found an entry that merely mentioned that date. An explicit recorded-date filter made the bar and opened list agree (2026-10-30).
+  - id: explicit_context_for_multiple_browser_tabs
+    name: Use an explicit browser context for multi-tab tests
+    context: Checking dashboard theme preferences across tabs with Playwright.
+    approach: Create a browser context with browser.newContext(), then open its pages. The convenience browser.newPage() owns a single-page context and refuses another tab.
+    examples:
+      - The dashboard theme-persistence check failed on context.newPage() after starting with browser.newPage(); an explicit context passed reload and second-tab checks (2026-10-30).
+  - id: refresh_replaces_focus_target
+    name: Return focus by stable identity after a live refresh
+    context: A read-only page replaces its background DOM while a source document is open in a dialog.
+    approach: Keep the original opener across nested document navigation. When closing, resolve its stable document path in the refreshed DOM if the original element has been removed.
+    examples:
+      - The dashboard browser check failed after a source edit refreshed the page behind the reader (2026-10-30). docs/dashboard/dashboard.browser.test.mjs --reader-focus covers nested document links, automatic refresh, Escape and focus return.
+  - id: traceability_boundary_checks
+    name: Validate retained evidence and the complete dependency chain
+    context: Implementing the repository traceability validator.
+    approach: Require evidence to be explicitly mapped, and confirm that an implementation's linked architecture supports its requirements. Existing paths and individually valid IDs are insufficient.
+    examples:
+      - Reject verified evidence that exists only in ignored scratch storage.
+      - Reject an implementation whose architecture supports an unrelated requirement.
+  - id: review_metadata_is_not_automatic_approval
+    name: Keep impact analysis separate from recording review completion
+    context: Updating upstream planning items and file review hashes.
+    approach: Allow impact analysis with stale content hashes, but keep final validation strict. Hash refresh must preserve ID annotations and never advance reviewed revisions.
+    examples:
+      - Report changed upstream files as unreviewed while showing their downstream impact.
+  - id: bare_python_hangs
+    name: Call the validation venv's Python by its full path
+    context: Agents running checks or snippets on this PC.
+    approach: Use temp/traceability-venv/Scripts/python.exe by full path for every command. The system Python lacks PyYAML and jsonschema, and an empty `python3 -` heredoc sits at an interactive prompt until the call times out.
+    examples:
+      - Two developer test runs took 172-192s instead of about 60s after a stray `python3 -` hung (2026-10-26).
+      - A lead test run's relative venv path failed inside a fixture checkout, which has no temp/ venv.
+      - Developer test runs that wrote files by piping a script into a bare `python -` stalled for about two minutes in 3 of 6 runs, and in 5 of 6 under a "one edit per file" efficiency header. After the developer skill said to write files with the edit tools, 0 of 6 stalled (decision efficiency_rules, 2026-10-26).
+  - id: trace_map_rewrap_churn
+    name: Write PRD/traceability.yaml in one format, or edit it in place
+    context: Scripts or agents rewriting the whole file map.
+    approach: Dump with update_trace_hashes.py's settings (yaml.safe_dump, sort_keys=False, width=100), as scripts/map_new_files.py does, or add entries with the Edit tool. A different width re-wraps every entry and buries the real change in the diff.
+    examples:
+      - A helper writing at width 110 against the hash script's 100 re-wrapped the map on every run.
+      - map_new_files.py re-sorted every entry, and main's map is unsorted after entry-by-entry merges, so adding two files moved about 3,500 lines (2026-10-27). It now inserts new entries in place; a one-off sort would have conflicted with every open seat branch.
+  - id: trace_header_matches_map_entry
+    name: New items in a PRD document go in its trace header and its map entry together
+    context: Adding planning items or raising a PRD document's revision.
+    approach: When a document gains items, add their IDs to its `# trace:` header and to its entry in PRD/traceability.yaml, and move the entry's DOC reference to the new revision once checked. map_new_files.py only maps new files, so this is by hand.
+    examples:
+      - The validator failed with "inline IDs differ from artifact mapping" after 0004 items were added to the header only.
+      - Without the records skill, a lead added items but left them out of both the header and the map; the validator didn't notice.
+  - id: ids_clash_across_branches
+    name: Allocate planning IDs against every open branch, not just the checkout
+    context: Several feature branches each adding planning items before any merges.
+    approach: Before taking the next number, look at origin/main and the other branches (git grep across refs). An ID free in your checkout can already be taken on a branch that merges first.
+    examples:
+      - Without the records skill a lead took BRN/REQ-0002, already used on feat/dev-team-workflows; with it, the lead chose 0005.
+  - id: reproducible_skill_fixtures
+    name: Keep skill test fixtures in the repository, not in local branches
+    context: Skill test cases that run against prepared git histories.
+    approach: Store fixture branches in templates/fixtures/skill-evals.bundle, which keeps their commit IDs, and say in each case.yaml how to load it. Local-only branches can't be rerun on another checkout.
+    examples:
+      - Codex review on PR 4 found the role-skill cases unrunnable on a fresh clone; the bundle fixed it.
+  - id: clean_skill_baselines
+    name: Keep the skill out of the baseline run
+    context: Running a skill's test cases with and without it.
+    approach: Cut fixtures from a commit before the skill existed, and tell baseline agents not to load capsuleer-* skills. Skills in the agent's working folder or a shared repo can otherwise leak into the baseline.
+    examples:
+      - A baseline lead loaded InterChat's tickets skill on its own; a with-skill run read other branches' planning IDs through shared refs.
+  - id: git_paths_need_z
+    name: Read git file lists NUL-separated, and expect binary files
+    context: Scripts that walk the repository's files.
+    approach: Use `git ls-files -z` and split on NUL; plain output quotes names with non-ASCII characters. Read files as text only after catching UnicodeDecodeError, and report binaries rather than stopping.
+    examples:
+      - map_new_files.py skipped café.py and crashed on a PNG until fixed after Codex review on PR 6.
+  - id: define_result_fields
+    name: Say exactly what each result field means
+    context: Seat answers with both an outcome and a verdict.
+    approach: Define outcome as "did the stage get done" and verdict as "pass or fail". Undefined, agents put the verdict in outcome or invent values.
+    examples:
+      - QA test runs wrote outcome 'fail' and 'pass' until the skills defined it; reruns then wrote 'done'.
+  - id: passing_remark_is_not_approval
+    name: Don't build on a plan the person hasn't seen and confirmed
+    context: Setting up teams, seats or anything that is owner's choice.
+    approach: Ask the specific questions (role, engine, model, effort per member) and wait for a yes to the whole plan. A passing remark like "you're the lead, right?" isn't approval.
+    examples:
+      - The capsuleer team was created with all-GPT seats at medium effort that owner hadn't chosen (2026-10-26); the InterChat team-setup skill now asks member by member.
+  - id: fallback_matches_task
+    name: Pick a model, or a fallback, for the task in hand
+    context: Choosing models for seats, helper agents and fallbacks.
+    approach: Judge a model by how well it does this kind of task, and weigh availability; a local model counts for a lot on tasks it handles well. Don't copy an old fallback without checking it suits the task, and don't rule a model out on overall rank (decision model_per_task).
+    examples:
+      - An Opus 5.5 high seat was first given GPT-6.1 Sol medium as fallback, dropping both model and effort for top-tier work; corrected to GPT-6 Astra high, a model owner never authorised; it came from App_Shell's copied agents.json and was removed (decision no_gpt6_astra).
+      - The local Qwen 3.8 27B was then ruled out as a fallback on overall rank; owner pointed out it is free and passes most well-specified coding tasks, so it suits those tasks (2026-10-26).
+  - id: pipe_hides_exit_code
+    name: Don't chain on a command whose output goes through a pipe
+    context: Shell one-liners that validate, then commit and push with &&.
+    approach: A pipeline's exit status is its last command's, so `validator | tr ... && git commit` commits even when the validator fails. Run the gate on its own (or with `set -o pipefail`) and chain on that.
+    examples:
+      - After gh pr merge was refused (branch not up to date), a command chained with ; still deleted the PR's remote branch, which closed the PR (2026-10-27). Check the merge's state before deleting its branch.
+      - An invalid memory.yaml (an unquoted value with a colon followed by a space) was committed and pushed to PR 6 because the validator's output went through tr (2026-10-26); fixed in the next commit.
+      - Again on docs/first-app - the validator piped through tail failed on ARC-0008's origins and the commit ran anyway (2026-10-26); caught on reading the output, fixed in the next commit before any push.
+  - id: unchecked_derived_fact
+    name: Check derived facts against their source before stating them
+    context: Summaries, read-backs and reports that state dates, ages, counts or versions.
+    approach: Before sending, list the concrete facts and match each to where it was seen in this session; recalculate ages and differences from those sources. Values on a neighbouring page or from memory are the usual source of a confident wrong fact.
+    examples:
+      - The Fork's low-latency guide (Updated 2026-10-26, commit 40ac463 the same day) was described to owner as "a week old"; the date was probably taken from the sibling App Hosting page (Updated 2026-10-20) (2026-10-26).
+      - 2026-10-28 - InterChat wrote the Claude reset as "Thursday 30 October" and the lead copied it into decision team_balance; 30 October 2026 is a Friday. Codex caught it on PR 116; the account's own resetsAt settled it. Check a weekday against its date before passing it on.
+      - 2026-10-29 - ticket 866 said a tool "keeps adding" repeated review-note text, from two counts (7 then 116). Counting every commit showed all the repeats came from three lead commits on 27 October, and none had been added since, so the seat's first attempt hunted a tool that didn't exist. Count every point in the history before claiming a trend.
+  - id: inherited_config_is_not_choice
+    name: A model in a copied config isn't one owner chose
+    context: Picking models for seats, roles, helper agents or fallbacks from agents.json or another repo's settings.
+    approach: Use only models owner has named for this kind of work. A model listed in a file copied from another project, or a tool's starter, is not authorisation; ask before using one he hasn't named.
+    examples:
+      - GPT-6 Astra came in with App_Shell's agents.json and was set as both Opus seats' fallback; owner had never mentioned it and forbade it (decision no_gpt6_astra, 2026-10-26).
+  - id: lines_from_the_file
+    name: Take a finding's line numbers from the file, not the diff
+    context: Review, QA and sign-off findings that cite file lines.
+    approach: Get line numbers from a fresh `grep -n` or numbered read of the file in the checkout. Line numbers in `git show` output count lines of the diff, not of the file, and a rule against re-reading files pushes agents to cite from the diff.
+    examples:
+      - Under an efficiency header saying "don't re-read a file you have just read", a reviewer cited lines 52-54 of a 42-line file for an inverted filter on line 28 in 2 of 3 runs; without it, 3 of 3 cited the right lines (2026-10-26).
+  - id: ci_is_linux_python_311
+    name: Check platform-sensitive code on CI's Linux and Python before pushing
+    context: Code or tests that handle Windows paths, drive letters, processes or shell behaviour. Local checks run on Windows with Python 3.14; the Traceability check runs on Ubuntu with Python 3.11.
+    approach: Run the affected tests under WSL (Ubuntu-24.04) with CI's Python as well, using a standalone build in WSL's /tmp. Windows paths in tests must survive as strings on Linux; build Windows forms with PureWindowsPath(str(path)), never from a Path object.
+    examples:
+      - housekeeping's process test passed on Windows but failed in CI twice (2026-10-26). First, resolving D:/Projects/Capsuleer on Linux made it a relative POSIX path. Then PureWindowsPath(PosixPath(...)) on Python 3.11 gave D:Projects\Capsuleer; 3.12 was fine. Both reproduced under WSL before fixing.
+      - Width-sensitive UI too - the Ubuntu runner draws with DejaVu Sans, wider than Windows' fonts. CAS's 320 px header fitted on Windows but overflowed on GitHub after 2123 (PRs 307-309) and again after 2159 (16 px gaps, 326.5 px in a 312 px bar; PR 317). Reproduce on Windows by forcing DejaVu Sans 2.37 in a disposable app copy (temp/ci-font-probe.mjs) before changing anything, and judge any width fix against it (2026-11-01 and 2026-11-02).
+  - id: review_rounds_converge
+    name: Fix a review round's real defects once, then stop asking for more
+    context: Codex reviews on pull requests, with Auto-fix on.
+    approach: Each re-review of a hardened script finds a narrower edge case (Git settings, attributes, file types). Fix what a round finds that affects how the project actually works, answer the rest in the thread, and don't request another review just because a fix landed. Then merge (decision push_and_merge_without_asking); Codex's non-P1 findings go to github-review (decision codex_findings_to_backlog).
+    examples:
+      - PRs 10 and 11 (housekeeping, Git hooks) went through about ten Codex rounds in one evening, each finding a smaller case (diff.noprefix, textconv, -diff attributes, showUntrackedFiles); owner called it building a pyramid for a simple skill and some hooks (2026-10-26).
+      - The other side of it - check a finding's concrete case before calling it non-blocking. On ticket 1 (2026-10-27) the lead judged a review note harmless (defaults dropped from data shaped like a list type); QA reproduced it as a real wrong refusal and the ticket needed a second round.
+  - id: escapes_in_generated_code
+    name: Write regexes and escapes with the edit tools, not through a script's string literals
+    context: Patching code with a Python or shell heredoc that writes JavaScript or Python source.
+    approach: Each layer of quoting can turn an escape into a control character - \b in a Python string becomes a backspace, \v a vertical tab - and the result still parses, so nothing fails until the logic is wrong. Put regexes and backslashes in with the Edit tool, or in raw strings, and test the pattern on real and placeholder text before relying on it.
+    examples:
+      - The placeholder check in capsuleer-schemas/validate.mjs came out with backspaces instead of \b, so "lorem ipsum" passed; a test of known placeholders caught it (2026-10-26). The same day a \v in a test fixture path became a vertical tab.
+  - id: owner_repo_not_owner
+    name: Once another repo's owner has a problem, don't hand it to owner as well
+    context: A blocker that belongs to another repo or service (InterChat's host or GPU board, the Fork, TradeSniper).
+    approach: Message that repo's lead and leave it with them. Tell owner only that it's with them and what happens next; never add "or you could do it yourself" or ask him to act, unless the owner has answered that the step is genuinely his.
+    examples:
+      - After a reboot InterChat's GPU board showed stale memory and refused the experiment's booking; the lead asked InterChat in the Lobby (25) and then also suggested owner restart the GPU watcher himself (2026-10-27). owner had already made asking the owning repo first a rule.
+  - id: agent_tool_io
+    name: An agent's tool server reads and writes text as UTF-8 and never leaves a half-written file
+    context: Tool servers that agents call over pipes (MCP over stdio, JSON lines) and that save the agent's work to files.
+    approach: Set the pipe encoding to UTF-8 explicitly - on Windows a pipe defaults to the locale code page, so curly quotes and dashes arrive as surrogates. Save by writing a temporary file and swapping it in, so a failed save leaves the old file. Log with errors replaced rather than crashing on odd text. Test a call carrying curly quotes, dashes, accents and an emoji before a long run.
+    examples:
+      - In the one-capsule experiment (2026-10-27) Sol sent a title with a closing curly quote; the MCP server decoded it as cp1252, saving the text table failed after truncating it, logging crashed the server, and every save after that failed, which spoiled 90 minutes of the run.
+  - id: stale_memory_lock
+    name: An agent's memory must not lock it out of trying again
+    context: Agents that carry notes across context resets (memory files, handoffs).
+    approach: A note about a failure records when it happened and what to re-check, not a standing order to stop. On each reset the agent re-checks a recorded failure cheaply before obeying it, and the runner's keep-going prompt says what changed since. Watch for a run whose sessions all end quickly with no writes.
+    examples:
+      - In the one-capsule experiment (2026-10-27) Sol wrote "resume only after evidence of recovery" into its memory after a tool fault and obeyed it for about 250 restarts, building nothing, while every keep-going prompt went unheeded.
+  - id: product_work_goes_to_the_team
+    name: (Retired 2026-11-07) Product work went to the InterChat team as tickets, not to private sub-agents
+    context: Delivering accepted planning items (code, schemas, the app). Decision dev_team_roles makes Capsuleer a dev team with developer, reviewer and QA seats.
+    approach: Retired - since 2026-11-07 the session builds every change and reviews it with internal sub-agents (decision solo_build_internal_review). Until then - open a ticket per reviewable change on Capsuleer's board and let the seats implement, review and QA it, with the lead signing off. Keep sub-agents for the lead's own research, planning and records work. Before opening tickets, keep the main checkout on main, since seats' checkouts are made from its HEAD.
+    examples:
+      - On 2026-10-27 the lead started schema revision step 1 as a private Opus sub-agent, out of habit from a session of research sub-agents; owner asked why the team and tickets weren't being used. The sub-agent was stopped and the step became tickets 1 and 3.
+  - id: seat_base_drift
+    name: Keep the seats' base current - fast-forward local main after every GitHub merge
+    context: InterChat seats work in checkouts cut from the main checkout, and the supervisor merges local main into a seat's branch before each attempt. Pull requests merge on GitHub, so local main falls behind unless the lead updates it.
+    approach: Since InterChat ticket 982 went live (2026-10-27 11:37 GMT, Lobby 38), the supervisor merges origin/main into every implement attempt and retry whenever local main is behind, naming it in an InterChat-Main trailer, so the lead no longer needs to fast-forward main for the seats. Still fast-forward local main after a merge so the lead's own checkout is current. If a seat's branch drifts anyway, the lead merges main into the seat's worktree and leaves the merge staged but uncommitted, so the seat's turn commits it - seats can't create Git's ORIG_HEAD.lock and so can't merge themselves, and a stage with nothing to commit fails.
+    examples:
+      - On 2026-10-27 the branches of tickets 30 and 36 fell behind origin/main, and the lead merged main into each seat worktree by hand (8465bd1, 9d60d43). InterChat ticket 982 (3dacbc5) fixed it at the source.
+      - Ticket 103 round 5 failed QA only because main moved during the stage (the Clef records raised the brainstorm's revision, so the branch read as "revision decreased"); a whole implement-review-QA round went on a merge. QA reported it correctly as drift, not a defect.
+      - Ticket 188's QA ran on a base from before ticket 179, so its differential didn't cover resolve; the disagreement (capc still requiring a trace's exact revision) showed only when the lead merged main at sign-off. Merging main and rerunning the cross-checker tests at sign-off is what catches this.
+  - id: cross_role_duplicate_checks
+    name: Look for duplicate work across roles, not just within one
+    context: Each role skill has its own efficiency rules, which stop a role repeating itself but can't see the same check run by another role on the same commit.
+    approach: When a role gains a capability (a shell, checks), revisit what the other roles do with it. Give each check one owner per commit - QA owns the full gates, the reviewer runs only commands about its findings, the lead runs only what stages reported as not run or what changed after QA - and A/B the change on the role test cases before adopting it.
+    examples:
+      - On 2026-10-27 owner noticed the lead rerunning review's and QA's gates at sign-off, a rule written when Claude seats had no shell. The same look found the reviewer duplicating QA's gates; dropping them kept 3 of 3 flaw catches and cut a review from 8.99p to 7.47p and 85 s to 78 s (changelog reviewer_targeted_checks).
+  - id: one_place_for_a_capsules_op
+    name: Work out a capsule's effective op in one helper, never per check
+    context: A capsule's op can come from its own optional logic field or from its type's logic.op. validate.mjs reads it in many checks.
+    approach: Resolve the effective op (and anything derived from it, such as effect budgets) through one shared helper, and give every check that recognises a program, script or call that helper. When adding a check that reads an op, add a regression with the logic field omitted.
+    examples:
+      - Ticket 51 (Codex on PR 31) found the graph limits skipped programs without a logic field; ticket 56's review found a called script without one crashed effect counting. Both read op(c) directly while other checks fell back to the type.
+      - Ticket 56 (cap-dev) - op parameter documentation was collected as text-key references; documentation fields need excluding from key collection.
+      - Ticket 81's review found a plain data field named lookup_key in a typed state default refused as a missing text key - text keys were picked up by a field name ending in _key. Identify text keys by their declared meaning in the schema, never by name.
+  - id: silent_team_is_not_a_working_team
+    name: Confirm offered stages get claimed; silence isn't progress
+    context: InterChat mails the lead only when a stage ends. A seat that never claims, or a supervisor that stops assigning, produces no mail at all.
+    approach: While any stage is offered, keep a watcher on its ticket that wakes the lead when it moves or sits unclaimed for 5 minutes, and read workers status for seats idle beside open tasks. Report a stall to InterChat with the timings at once.
+    examples:
+      - On 2026-10-27 owner noticed nothing was running. Three stages (tasks 93, 95, 97) sat unclaimed with all four seats idle; InterChat found a supervisor limit of three seat turns at once, shared by every team, held by its own seats since about 15:40, and lifted it (Lobby 48). The lead had read the steady mail as progress. It also wrongly blamed cap-dev-2 - it had no stage because cap-dev was free each time one came up.
+  - id: parallel_tickets_collide_on_shared_files
+    name: Land each signed-off ticket before the next one in the same files
+    context: Several tickets built at once on the schema set all touch PRD/traceability.yaml, the generated capability matrix and capsuleer-schemas/README.md, and some the same validate.mjs.
+    approach: Keep one ticket at a time on validate.mjs and give the other developer work in other files. Merge a signed-off ticket before the next one in the same files lands, then bring the next up to date. Merge the trace map entry by entry, never line by line, and regenerate generated files rather than merging them. Byte-exact files (vendored crates, canonical fixtures) need -text or eol=lf in .gitattributes, since Windows checkouts convert line endings.
+    examples:
+      - 2026-10-29 - the lead opened two tickets before the work they build on had merged (684 before 643, 707 before 689); each seat started from a main without it and failed with no change. A dependent ticket opens only after `git log origin/main` shows its dependency's merge commit, never on the strength of a sign-off or a script step that ran before the merge.
+      - On 2026-10-27 tickets 94 and 117 had to come back as integration tickets (110, 135) after main moved under them; textual merges of the trace map left duplicate entries (cap-dev's lesson on ticket 103, and the lead's on PR 50); a canonical image fixture failed on a CRLF checkout (ticket 117 review).
+      - Tickets 103 and 158 both changed the one-line app image fixtures, so git couldn't merge them; the lead merged them field by field from the three index stages and re-derived the schema digest, which changed as designed because 103's schemas are reachable from the images.
+      - Ticket 188 changed the trace schema that ticket 181's generated types and test are built from. The drift check failed at integration, as designed, and the types were regenerated and one test expectation updated in the merge.
+      - 2026-10-28 - a clean textual merge isn't a passing merge. Ticket 326's new test passed on its own branch, but GitHub runs CI on the PR merged with main, where ticket 332's new access rule refused the test's trace. The round that brings main in must run the full cargo test on the merged branch, not only resolve the map; the lead now asks for that in every merge-round note.
+  - id: references_by_name_not_position
+    name: Refer to catalogue entries by name, never by position
+    context: Formats that point into the catalogue (the app image, sources, maps) and a catalogue that keeps growing.
+    approach: Name the entry (an op's name, a setting's id, a renderer's id). A position in a list shifts whenever an entry is added, and a list of every schema breaks whenever one is added.
+    examples:
+      - Ticket 117's app image pointed at /ops/31; ticket 110's new ops shifted every op, breaking every example image (ticket 135 fixed it). Each image also lists every schema it was built against, so the renderer contracts' two new schemas broke them again until added by hand.
+  - id: lobby_replies_name_the_team
+    name: Name the team in every Lobby post, replies included
+    context: Posting in InterChat's Lobby.
+    approach: Start every Lobby post with @team, including a reply. A reply goes to the sender of the message it answers, so replying to your own post sends it to yourself.
+    examples:
+      - On 2026-10-27 the lead's question about closing superseded tickets (Lobby 70) was a reply to its own post 69, so it went to its own mailbox and sat unanswered.
+  - id: github_pr_head_is_the_contract
+    name: Under github_pr, the PR head and Codex's state for that head decide sign-off and merge
+    context: Signing off and merging tickets through InterChat's github_pr mode.
+    approach: InterChat accepts a passing sign-off and runs Merge only when the PR head is the signed-off implement commit, or a clean GitHub update-branch merge of it (#1240), and Codex's review-state block names that head. After updating a branch, request a fresh Codex review. Read the PR comments when sign-off is refused; the refusal code alone doesn't say which condition failed.
+    examples:
+      - 2026-10-27 - the lead's GitHub update-branch on PR 74 (ticket 250) put a merge commit above the implement commit, which blocked sign-off and then the developer's next push (non-fast-forward). InterChat #1240 now accepts and folds in such clean updates.
+      - 2026-10-28 - ticket 258's sign-off was refused ten times because Codex answered a re-request with a receipt, not a state block, and the bus then read only state blocks (#1243). An Override line naming the receipt got it through; InterChat #1245 now reads clean receipts.
+
+      - 2026-10-28 - ticket 298's sign-off (PR 81, head a9819d0) was refused three times between 01:50 and 01:53, just after its check finished, and passed at 01:53:48 with an Override line. InterChat (Lobby 99) confirmed the receipt was read as clean; the bus's view was most likely behind on the check or the review state. InterChat #1278 makes the refusal name the failing condition; until then, wait a minute after the check turns green before signing off.
+      - 2026-10-28 - ticket 423's sign-off (PR 99) was refused ten times as "review state unknown". Codex had posted a clean receipt for 4c5b478, but marking the draft ready started a second run on the same commit, and its state block stayed at "running". An Override line naming the receipt got it through.
+      - 2026-10-28 - after a GitHub update-branch, the new merge head (PR 94, 989b45b) has no Codex state until someone comments "@codex review"; ticket merge refuses until it does.
+      - 2026-10-29 - the lead's sign-offs on tickets 581 and 643 missed Codex inline comments on the PRs that the state blocks didn't show. The lead skill's sign-off step 4 now reads every inline comment.
+  - id: close_the_leak_class
+    name: When review finds an information leak, close every field and every acceptance path at once
+    context: Security and confidentiality fixes reviewed round by round, such as secret handles in traces.
+    approach: A reviewer who finds one leak will find the next field or path that leaks the same thing. Before fixing, list every field that can carry the protected information and every branch through which a record is accepted (current, older-trace fallbacks, unknown provenance), apply one rule in one helper on all of them before any relaxation, fail closed when provenance is unknown, and test the field-by-path matrix. Put that instruction in the ticket as soon as a second round finds the same kind of leak.
+    examples:
+      - 2026-10-28 - ticket 282 (secret type) failed review four times on one leak - the chosen secret's identity - through the handle, then source.capsule, then an older-trace path that skipped the new rule. The lead's round-4 and round-5 additions asked for the field class and then the path class.
+      - 2026-10-28 - ticket 379 (runtime stage one) took rounds 3 to 6 to close host-input validation - per value kind, then per file, until the lead asked for one boundary every public entry point goes through. For inputs, close the class at the boundary - list every entry point and route each through one check - not file by file.
+  - id: seats_see_only_the_ticket
+    name: Anything a seat needs goes in the ticket, and report-only notes say so
+    context: Seats read the ticket text and nothing else - not InterChat mail, not another stage's message thread.
+    approach: Put every number, table and instruction a stage needs into the ticket with ticket amend before the stage starts. When a note is for the record only, label it "report only, not a requirement", or a later stage will treat it as one.
+    examples:
+      - 2026-10-28 - on ticket 426 the developer couldn't see QA's wasm timings in mail, so the lead amended the ticket with QA's full table.
+      - 2026-10-28 - on ticket 353 the lead's report-only note was read by QA as a requirement; a lead decision in the ticket cleared it.
+  - id: restarts_cut_long_turns
+    name: Size implement turns so a restart's 5-minute warning can wrap them up
+    context: InterChat's worker supervisor restarts with a 5-minute warning and doesn't wait for running seat turns (owner's decision, 2026-10-28).
+    approach: Keep tickets small enough that an implement turn rarely runs long. On each warning, amend every ticket with a running turn telling its seat to save its work now; since InterChat #1314 a cut turn's unfinished edits carry into its retry, so offer the cut stage again with a note to continue from the snapshot. Ask for "what you kept" in the result.
+    examples:
+      - 2026-10-28 - restarts at 06:18, 06:58 and 07:44 and a PC restart at 06:40 cut ticket 379 (runtime stage one) twice and ticket 395 twice; before #1314 the cut attempts' snapshots came back empty. After it, ticket 379's round 2 kept the cut attempt's code.
+
+  - id: one_provider_down_not_whole_team
+    name: A provider outage pauses its seats; it doesn't move the whole team to the other provider
+    context: The team is deliberately mixed (decisions dev_team_roles, review_on_sol) so review comes from a different model family than most implementation, and so one account's limit can't stop everything.
+    approach: When one provider is down or limited, let its seats wait or fall back one at a time, and keep at least one seat on each provider. Never ask InterChat to move every seat onto the remaining provider; check the live seat list first and count models.
+    examples:
+      - 2026-10-28 - during a Codex outage cap-review and cap-qa were moved to Claude, so three seats, then four once the lead asked for cap-dev too, shared one Claude account. It hit its usage limit and recovered at 14:55, 15:43, 15:44, 15:46 and 15:50 GMT, and owner stopped the team. InterChat restored the mix in revision 397.
+  - id: seat_brief_tracks_its_host
+    name: Update a seat's brief when its host or tools change
+    context: A seat's brief (its InterChat charter) is read on every turn, by its primary model and its fallback alike. A line that was true for one host or engine becomes an order to fail on another.
+    approach: When a seat moves host, gains a shell or changes engine, read its live charter (chat.py settings get --kind workers) and ask InterChat to drop lines that no longer hold. Until it changes, a ticket_amend telling the seat what it may now do unblocks the ticket. Keep host-specific limits in the role skill, where they can say which host they apply to.
+    examples:
+      - 2026-10-28 - cap-dev-2 kept "You can't run commands; list the checks as not run" after moving to linux-host with a sandboxed shell. On both Claude and its GPT-6.1 Sol fallback it refused to use the shell to read files, and four implement attempts on tickets 517 and 526 failed with no change (tasks 527, 540, 543, 544).
+  - id: geometry_assertions_prove_relationships
+    name: Test the complete spatial relationship, not one coordinate
+    context: Real-browser assertions intended to prove a floating bar overlays a page without moving it.
+    approach: Compare the page's full rectangle with its no-bar baseline and require positive bar/page intersection on both axes. Check the assertion against a deliberately displaced bar; matching x and width alone cannot prove an overlay.
+    examples:
+      - 2026-10-29 - ticket 693 round 1 passed its float tests with the bar entirely below the page. Review's displaced-bar probe exposed the missing vertical assertion. Round 2 compared full rectangles and overlap on both axes, and independent review and QA confirmed the same probe now fails (PR 134, 9528638).
+      - 2026-10-30 - dashboard tooltip checks proved only that popups stayed inside the viewport. They missed the gap and alignment to the icon or bar, and CSS scaling displaced a help popup. Test the full trigger-to-popup geometry under scaling and scrolling; check the test against the original code.
+  - id: schema_changes_include_generated_bindings
+    name: Include generated bindings in schema-change scope
+    context: A ticket changes a schema listed in capsuleer-schemas/schemas/index.json.
+    approach: Follow the schema's generated outputs before setting the ticket's allowed files. Include crates/capsule-types/src/generated.rs and crates/capsule-types/ts/capsuleer-types.ts when the generated shape changes, regenerate with node crates/capsule-types/generate.mjs, then run its --check and the affected type tests before the wider gates. Do not hand-edit the outputs.
+    examples:
+      - 2026-10-29 - ticket 689 added the app-image theme field but omitted the generated bindings from scope. The developer saved unfinished work as 6a5c590 and reported the bindings rejecting the new field. After checking generate.mjs and its README, the lead added its two outputs to scope and retried from that saved work as task 700.
+  - id: live_duty_before_standby
+    name: Check current duty before repeating an old standby acknowledgement
+    context: A relief lead receives new lead work or provider-limit notices after an earlier standby instruction.
+    approach: Check live duty, the predecessor's local transcript and current claims before deciding whether standby still applies. Follow the current duty or explicit user instruction, preserve healthy claims and keep authorised work moving. Missing pairing metadata goes to InterChat's owner; it is not a reason to keep answering fresh lead work with an unchecked standby reply.
+    examples:
+      - 2026-10-29 - cap-lead-gpt repeatedly left lead offers unclaimed under an old standby instruction without checking the current duty state. owner corrected it. The lead resumed, read the predecessor transcript locally, checked the live queue and took QA and sign-off work; team duty showed no configured pairs (memory task lead_duty_pairing).
+  - id: verify_named_test_execution
+    name: A runner's success count is not proof that the named test executed
+    context: The failure-log release gate certifies a logged failure's named regression.
+    approach: Resolve the declaration and runner report to the same unique test in the same file, and verify its individual passing result. Include positive nested-name cases as well as skipped, absent and ambiguous targets. Reject unsupported execution semantics rather than certifying an unexecuted body; plain unittest.TestCase does not await coroutine methods.
+    examples:
+      - 2026-10-29 - ticket 749 round 1 accepted a skipped Vitest target while another test passed. Round 2 then rejected a uniquely passed nested target because discovery used its leaf title while execution compared its full suite title (8a6e18d, reproduced by lead QA).
+      - 2026-10-29 - on round 3 (0be3d9), the lead reproduced --release printing PASS for a plain TestCase coroutine containing unconditional self.fail() on Python 3.14.6. Sign-off failed, and the ticket was escalated to a Sol/Opus developer to reject unsupported coroutine declarations and unawaited-coroutine results.
+  - id: check_only_ticket_writes_a_file
+    name: A ticket that only checks things still writes its findings to a tracked file
+    context: Audit, verification and probe tickets, where a correct outcome may change no product file.
+    approach: Name a tracked file the seat writes its findings to whatever the verdict, and tell it to commit as soon as the first finding is written. The bus fails a turn that changes no files, and that failure loses the seat's findings. When a seat stops on a finding, check the ticket's own rule before treating the finding as an app bug.
+    examples:
+      - 2026-10-29 - ticket 740's first attempt correctly changed no status and ended "changed no files", losing its clause tables. The retry wrote PRD/research/imp-0013-audit.md and passed.
+      - 2026-10-29 - ticket 793's first attempt stopped on "Shift+Tab skips the dock". The lead's rule (reverse walk equals forward order) was wrong for a bar that opens on focus. The rule was corrected and the seat told to commit as it goes.
+  - id: time_targets_on_a_quiet_host
+    name: Judge a timing target on a quiet or exclusively booked host, never a busy one
+    context: QA or sign-off checks a time budget (a per-call target, the differential's 50 s) while seats build and test on the same PC.
+    approach: Time it on its own, best of two (decision differential_budget_isolated). Book linux-host exclusively, or wait for this PC to go quiet, and record the host and its load beside each run. A pass on a slower quiet host also settles a faster one. A miss measured under load is an observation, not a failure.
+    examples:
+      - 2026-10-29 - the lead failed ticket 990's QA on two busy-host runs (CPU 49-68 percent, slowest calls 5.09 s and 5.04 s against 5 s) and asked for a redesign. owner pointed out the test wasn't fair. On an exclusively booked linux-host, lower spec than the lead's PC, the slowest call took 4.02 s and 4.04 s, and the fail was withdrawn.
+  - id: suites_after_merge_need_watching
+    name: "Superseded - there is no post-merge run to watch"
+    context: Since PR 204, pull-request checks run only the quick gates. The Python suite, cargo test and the app suites run on GitHub only after a push to main, so a failing test can merge.
+    approach: "Superseded by decision no_github_push_run (owner, 2026-11-09): GitHub runs only the pull-request gates and nothing runs a whole suite after a merge. Gate each change locally with scripts/ci.py --event pr and the validator; never treat a whole-suite result as a red main."
+    examples:
+      - 2026-10-30 - PR 218 (the dashboard) merged at 20:07 GMT with a test whose fake lstat lacked st_mode, which Python 3.11 and 3.12 read. Every push to main failed for about 90 minutes, through fifteen merges, until the lead spotted it while updating the records. Reproduced on Python 3.12 and fixed in PR 224 (3c727ff).
+  - id: github_cannot_run_the_trace_map_driver
+    name: GitHub can't run the trace-map merge driver, so a file-map clash blocks the PR there
+    context: PRD/traceability.yaml merges through scripts/merge_trace_map.py (.gitattributes merge=tracemap). A local merge resolves entry by entry, but GitHub uses a plain merge, so the PR shows as conflicting, and its mergeability can stay stale for minutes after main moves.
+    approach: Test with `git merge-tree --write-tree origin/main HEAD` both with the driver and with `-c merge.tracemap.driver=false`. If only the driver resolves it, merge origin/main into the branch locally (driver registered) and push. Where both sides changed the same file entry, the driver leaves its reviewed_sha256 null - review the entry, then run update_trace_hashes.py before committing.
+    examples:
+      - 2026-10-30 - ticket 1268's PR showed dirty on GitHub while it merged cleanly here; the lead merged main in with the driver and pushed (bfe2ab7).
+      - 2026-10-30 - 1271's seat merged main with the driver but didn't refresh the three null hashes, so QA failed on traceability (task 1483).
+      - 2026-10-31 - app/README.md alone sent 1741 (round 6), 1786 (rounds 2 and 3) and 1693 (round 6) round again, even though every README merge was clean. update_trace_hashes.py also re-wraps unrelated entries, so seats had to set the one hash by hand. Tickets 1850 (in-place hash refresh) and 1866 (keep a valid hash after a clean merge) fix the cause.
+  - id: overlapping_merge_discards_checks
+    name: Merging a ticket throws away running checks on tickets that touch the same files
+    context: InterChat releases a review or QA with "main changed during the check" when an overlapping merge lands before the check closes, even after the seat has written its verdict.
+    approach: Before merging, see which other tickets have a check running on overlapping files, and hold the merge until those checks finish. InterChat 2568 keeps finished verdicts once it is deployed. Until then, copy any finding from a discarded fail into the ticket with ticket_amend.
+    examples:
+      - 2026-10-30 - 1278's review (task 1463) found a real defect and was discarded; the lead carried the finding forward by amendment, and the next review failed on it.
+      - 2026-10-30 - the lead merged 1276 while 1268's and 1271's QA were running; both passed and were discarded, costing a merge round each.
+  - id: after_does_not_wait_for_merge
+    name: A ticket's `after` doesn't hold its stages until the other ticket merges
+    context: On 2026-10-31 1546 (after 1527) and 1548 (after 1546) both started their spec stages straight away; 1548's spec seat stopped because neither prerequisite was on main.
+    approach: Open a ticket whose work needs another ticket's code only once that ticket has merged, or say in its body not to start and retry it when the prerequisite lands. Use `after` only for ordering, not as a merge gate.
+    examples:
+      - 2026-10-31 - 1548's spec failed with "1519 and 1546 aren't on this base"; the lead held the ticket by amendment.
+  - id: app_tests_run_reacts_development_build
+    name: The app's browser tests run React's development build, so StrictMode re-runs effects
+    context: Vitest sets NODE_ENV=test, so the Vite build inside the browser tests bundles React's development build, and main.tsx wraps the app in StrictMode. A new component's effects run, tear down and run again, sometimes a moment later, after the test has already pressed a key.
+    approach: An effect that moves focus or changes what a person sees must do it once per real change (compare against a ref), never on every run. When a browser test fails one run in several, instrument the effect's runs before calling it flaky.
+    examples:
+      - 2026-10-31 - the menu's focus effect re-ran with the same opening and undid End and Space presses; fixed in PR 237.
+  - id: build_steps_need_ci_support
+    name: A new build step in the app's scripts needs the same toolchain in CI and on the seats
+    context: 1519 made the app's prebuild, pretest and predev scripts compile the runtime for wasm32-unknown-unknown. The post-merge app steps run on a runner without that target, and the Linux seats lack it too.
+    approach: When a ticket adds a toolchain or target to a build or test path, put the CI install step and the README line in the same ticket, and say which seats can run it.
+    examples:
+      - 2026-10-31 - 1519's review round 2 caught it before merge; the lead widened the ticket to .github/workflows/traceability.yml.
+      - 2026-10-31 - seats couldn't build the store without SPACETIMEDB_NIX_BUILD_GIT_COMMIT; PR 240 pinned it in fork/.cargo/config.toml.
+  - id: lead_commit_on_seat_branch_blocks_the_bus
+    name: A commit the lead pushes to a seat branch stops the bus from integrating that ticket
+    context: InterChat only accepts its own main-merge commits on a seat branch (a two-parent commit with an InterChat-Main trailer whose tree equals a clean merge). Anything else counts as unreported work, and the next review or QA can't prepare its checkout. ticket_repoint refuses once the round has a passing check, and ticket_rework needs a sign-off.
+    approach: When owner wants a doc-only conflict fixed directly, fix it on the PR branch, merge the PR on GitHub once its check is green, and cancel the ticket with the evidence. Don't leave the ticket to run more stages on that branch, and never force-push it. The capsuleer-team-ops skill has the steps.
+    examples:
+      - 2026-10-31 - the lead set 1693's README hash on its branch (6b184fc). The bus's own merge (93a9de7) was rejected as non-fast-forward, and after joining the two (f0120e41) QA failed twice with "unreported work". PR 270 was merged on GitHub as 99933313 and the ticket cancelled (InterChat #7414).
+  - id: restart_notice_outlives_the_reboot
+    name: A PC-restart notice stays live after the reboot and keeps stopping seat turns
+    context: pc_restart asks every running seat turn to save and stop, and that keeps happening until someone cancels the notice. Rebooting doesn't clear it.
+    approach: As soon as the PC is back, cancel the notice (pc_restart with cancel), then check services and task_list for stages cut by the restart.
+    examples:
+      - 2026-10-31 - the lead's 20:14 notice was still live after owner's reboot. The supervisor's ticks failed until InterChat cancelled it at 20:33, and 1830, 1850 and 1866 were cut mid-turn.
+  - id: full_windows_suite_times_out_slow_tests
+    name: A slow test can pass alone and time out in the full Windows app suite
+    context: vitest's default timeout is 5 s. On the lead's PC, a full npm test pushes a test that takes about 1.4 s alone past it, especially when another suite or a dev server runs alongside.
+    approach: Rerun the failing file alone before calling it a regression; if it passes alone, it's load. Make the test faster (ticket 1830 copied a 2.8 MB image once per value) rather than raising the timeout. Run one full suite at a time in the merge worktree.
+    examples:
+      - 2026-10-31 - stored-values 'every own value in the emitted cas image' timed out in three of the lead's Windows runs (1741, and 1786 twice) and passed alone both times it was rerun on its own. 1830 took it from 2,079 ms to 56 ms.
+  - id: amendments_strip_code_blocks
+    name: Ticket amendments drop fenced code blocks
+    context: InterChat strips a fenced block from ticket_amend text, so a seat sees the text up to the opening fence and nothing after it.
+    approach: Give a patch as a path to a file in the repo, or as indented lines, never inside triple backticks.
+    examples:
+      - 2026-10-31 - the lead's DeepSeek patch for 1741 round 3 reached the seat as an empty "```diff". cap-dev-2 wrote its own fix and said so.
+  - id: switch_the_bus_before_github
+    name: Change InterChat's gate before GitHub's, never the other way round
+    context: ticket merge asks GitHub for the PR's required checks. With main's required check removed and InterChat still requiring checks, `ticket merge 1884` merged PR 284 on GitHub and then failed with "required checks have not been reported", leaving the ticket unrecorded (2026-11-01).
+    approach: Change InterChat's rules first and confirm the revision, then change branch protection. If a merge half-happens, ask InterChat to reconcile the ticket against the merge commit; don't retry ticket merge.
+    examples:
+      - 1884, PR 284 merged as 0f1301df at 02:09 GMT on 2026-11-01; InterChat's PR follower recorded it.
+  - id: fault_injection_must_hit_the_windows_path
+    name: Inject a test's failure where Windows actually goes, and write byte-compared fixtures as bytes
+    context: Ticket 1882's tests passed on the Linux seats but failed on Windows. They patched shutil.copyfile, which Python 3.12+ on Windows bypasses (shutil.copy2 calls _winapi.CopyFile2), and they wrote fixtures with write_text, which writes CRLF on Windows and broke byte comparisons.
+    approach: Route the operation through one function of the script's own and patch that. Write fixtures that are compared as bytes with write_bytes. The lead runs the test file on Windows at sign-off, since no seat has Windows Python.
+    examples:
+      - 1882 rounds 2-4 (2026-10-31 to 2026-11-01).
+  - id: background_vite_outlives_its_task
+    name: Stopping a background npx vite leaves Vite and esbuild running on Windows
+    context: TaskStop on a background `npx vite` ends the shell, but node vite.js and esbuild.exe keep running and hold the port. On 2026-11-01 three were found from earlier checks, and one held 5173 so 1884's tests failed.
+    approach: Start Vite with Start-Process -WindowStyle Hidden -PassThru, keep its PID, and stop its process tree afterwards. Or use scripts/cas.py, which records and stops what it started. Check the port is free after every live check.
+    examples:
+      - 2026-11-01 00:40 GMT, node 22960, 11376 and 51396 and their esbuild children stopped by the lead.
+  - id: merge_driver_runs_a_stale_checkout
+    name: Point the trace-map merge driver at a checkout that stays on main
+    context: The clone-wide merge driver ran D:/Projects/Capsuleer/scripts/merge_trace_map.py, but that checkout belongs to another lead and sat on an old branch from before ticket 1866. Every merge, the bus's integrations included, ran the old driver and nulled README hashes (1981's round 2 review failed on it).
+    approach: Give the driver the absolute path of a checkout that is always on main (D:/Projects/Capsuleer-merge). After any driver change lands, check the configured path still runs the current script.
+    examples:
+      - 2026-11-01 05:2x GMT, repointed by the lead; 1981 round 3 then merged cleanly.
+  - id: spec_writer_takes_implement
+    name: Keep a seat-restricted ticket's spec writer off its implement stage
+    context: Tickets limited to cap-dev-2 and cap-qa got their spec from cap-dev-2, a reviewer as well, which then claimed implement too (2019, 2029). Decision spec_stage_seats says the spec writer doesn't implement.
+    approach: Limit implement to seats that won't take the spec (for example cap-qa only, or the other model's seat), so the spec stage goes to someone else. If a writer has already claimed implement, amend the ticket's seats rather than stopping it repeatedly.
+    examples:
+      - 2029 implement amended to cap-qa only at 07:37; 2058 and 2064 opened with seat lists the spec writer couldn't use.
+  - id: targets_come_from_what_is_drawn
+    name: Build pick-lists from what's drawn, and check them live on the real image
+    context: 2019's Place-in list offered hosts of every loaded capsule. The CAS image also carries undrawn example capsules, so a move there made the note vanish for good, and the app root offered moves its locked target always refused. Fixture tests passed; only a live run on the real store and image showed it.
+    approach: Derive targets from capsules drawn under the current root, and honour the target setting's own lock before offering an action. At sign-off, run the feature live on the real image, not only its fixtures.
+    examples:
+      - 2019 sign-off round 2 failed live at 08:4x GMT; round 3 fixed both and passed live.
+  - id: seat_carries_a_false_belief
+    name: A seat's memo can turn one failed command into "can't do this here"
+    context: cap-dev-2 ran npm ci with a wrong cache path once, wrote "no npm cache on this seat" into its carried memo, and stopped running tests in later reviews (tasks 2049, 2051).
+    approach: Role skills name the exact setup commands and ask a seat to retry, never to carry a failure forward (lead PR 295). When a seat reports it can't run something, check its log before believing it.
+    examples:
+      - InterChat Lobby 7520 and 7521, 2026-11-01.
+  - id: focus_checked_before_restore
+    name: A test checks focus straight after waiting for a redraw, before focus is restored
+    context: After a live update moves or redraws a capsule, useKeepFocus puts the keyboard back a moment after the redraw. Unit tests that await the redrawn order and then assert document.activeElement at once pass alone but fail under parallel load, on GitHub's runners as well as Windows.
+    approach: After a live update, wait for focus with waitFor, as for any other redraw. Fix the class, not the case - search the tests for focus assertions that follow a live publish.
+    examples:
+      - 2026-11-01 - swap.test.tsx failed main's post-merge check on 65b9ab69 (lead PR 302); reorder.test.tsx failed on b9ebf3e4, and float-move's redraw helper had the same shape (lead PR 304).
+  - id: load_runs_on_windows
+    name: How to run the app suite under load on Windows without breaking the PC or the run
+    context: Ticket 2003's sign-off repeats the full suite while one node burner per logical CPU keeps the PC busy.
+    approach: |-
+      - Run the script at BelowNormal, setting its own priority first so burners, the suite and Chrome inherit it; at normal priority 32 burners starved InterChat's supervisor for over five minutes.
+      - Start node directly (node node_modules/vitest/vitest.mjs) with Start-Process and redirected output, and read ExitCode. Running npx.cmd through cmd's start keeps a cmd /K open forever and hides the exit code.
+      - Give each burner its own deadline so a hung script can't leave them running.
+      - vitest --bail 1 doesn't stop later project groups, so a failed unit file still runs every browser file.
+      - Point the script at its own checkout, and check the RUN line in the log before trusting it.
+    examples:
+      - 2026-11-01 - the script hung after run 1 (npx under cmd /K), then ran run 2 after a failed run 1 (exit code hidden), then once ran in the QA checkout instead of 2003's (a failed path substitution) - each fixed in temp/so2003-loaded.ps1.
+      - 2026-11-01 - owner - "so ignoring repo rules to fail fasty fix first aye": a loaded run that had failed was left running. The script now stops the suite at the first failed test (a log watch and taskkill /T), since --bail doesn't stop later project groups.
+      - 2026-11-01 23:13 GMT - a loaded run is the only check on the PC while it runs. 2188's run 2 failed floating-browser D6 at 240 s after the lead started another ticket's tests beside it; the run was discarded.
+      - 2026-11-02 - owner asked why the sign-offs were taking so long again: three loaded runs (about 30 min each) held 2188's sign-off and two other sign-offs queued behind them. Sign off on the ticket's own gates; long extra runs go after the merge and never gate other sign-offs.
+  - id: fix_round_checker_independence
+    name: A targeted fix-round check is independent of the round's original implementer
+    context: After a failed check, the inline fixer changes a few lines and a targeted re-check covers only that diff. The seat that implemented the round can be offered that re-check.
+    approach: Before moving a check, read its Round kind and whose commit it checks. A targeted re-check of the fixer's diff is independent of the round's implementer. InterChat #3556 now refuses a seat whose own commits are under check, so leave it to the bus.
+    examples:
+      - 2026-11-01 - the lead stopped cap-qa's re-check of 2104 (task 2136) as a conflict, then restored it. The stop hung the seat for about 55 minutes (InterChat #3724).
+  - id: spec_seats_set_at_claim
+    name: Restrict a ticket's implement seats as soon as its spec is claimed
+    context: Decision spec_stage_seats - a ticket's spec writer doesn't implement it. The bus offers implement to any developer seat unless the ticket lists seats.
+    approach: When a spec stage is claimed, amend the ticket at once with seats that leave out the spec writer. If the writer has already claimed implement, steer it to release without changes, then ticket_retry the stage.
+    examples:
+      - 2026-11-02 01:11 GMT - cap-dev wrote 2224's spec (task 2225) and claimed its implement (task 2227) while the lead was writing the manual. The lead amended the seats, cap-dev released with no files changed and the stage was offered again (task 2228).
+  - id: lf_for_byte_compared_and_imported_scripts
+    name: Pin LF for files a test compares byte for byte or imports as a module
+    context: Seats run on Linux; owner's checkouts use core.autocrlf=true, so text files arrive with CRLF on Windows.
+    approach: When a ticket adds a generated file that a test compares byte for byte, or makes an app test import a script with a `#!` line, add an eol=lf line for it to .gitattributes, with a comment saying why. Check new tickets' sign-offs on a Windows checkout.
+    examples:
+      - 2026-11-03 - 2559's capsuleer-schemas/tzdata/zones.json failed its byte-exact test on Windows; fixed in round 2.
+      - 2026-11-03 - 2580's layouts.test.tsx couldn't load validate.mjs on Windows ("Invalid or unexpected token" after the hashbang); fixed in round 2.
+  - id: own_build_folder_per_checkout
+    name: Never share a Cargo build folder between checkouts at different commits
+    context: CARGO_TARGET_DIR lets checkouts share builds, but a binary built from another commit's sources answers for the wrong code.
+    approach: Give every checkout, experiment harness and worktree its own target folder, and build the WebAssembly runtime inside the worktree whose app tests use it.
+    examples:
+      - 2026-11-03 - ticket 2555 chased a matrix.rs failure that came from the lead's 2484 harness sharing Capsuleer-merge/target with merges of newer commits; cancelled.
+      - 2026-11-03 - the lead's first full app run for PR 366 failed four files because the runtime module had been built into another checkout's folder.
+  - id: catalogue_changes_test_every_consumer
+    name: A catalogue, example or image-shape change runs every crate's tests and the app's type check
+    context: The runtime's tests load the same example corpus as the compiler, and the app type-checks the demo image.
+    approach: A ticket that changes the catalogue, an example or what the image may hold runs the workspace `cargo test --offline` and, when an image or generated type changes, `cd app && npx tsc -b`, not only the compiler crate.
+    examples:
+      - 2026-11-03 - 2529 moved the pop-out machine to menu events; the runtime's machine tests still sent the old gestures and main failed until lead PR 371.
+      - 2026-11-03 - 2536 put a renderer-less layout capsule in the demo image; tsc refused it and main's app build failed until lead PR 366.
+  - id: scope_guard_pins_only_its_target
+    name: A test that freezes a file to fence one ticket hashes only what that ticket guards
+    context: Ticket 1725's guard froze all of capsule.schema.json except one description, so every later capsule field broke it.
+    approach: Hash the guarded subtree only, and drop or narrow the guard when its ticket merges.
+    examples:
+      - 2026-11-05 - 2229's guard (no CAS capsule has a status port) in status-ports.test.mjs broke main when 2682's Gallery gave its compact capsule one; lead PR 400 dropped it, and 2685's Rust port of it failed sign-off until round 2 dropped it too.
+      - 2026-11-03 - 2536's layout field failed main through 1725's guard; lead PR 363 narrowed it to properties.machine (2229 had already had to re-pin it).
+  - id: restored_build_newer_than_checkout
+    name: A restored build cache can be newer than the checkout and hide source changes
+    context: CI restores the Cargo target from an earlier run; files restored after checkout look newer than the sources, so Cargo reuses stale crates.
+    approach: After restoring the cache, touch every tracked file so the workspace crates rebuild from this commit; dependencies stay cached.
+    examples:
+      - 2026-11-03 - main's runs for 2507 and 2417 failed to compile renderer_props_checkers.rs against a Session built from older sources; lead PR 359 added the touch step.
+  - id: experiment_arms_measured_alike
+    name: Measure every arm of a model experiment the same way, each from a fresh session
+    context: Engines report usage in different shapes (cached input inside or beside the total; wall time or model time).
+    approach: Read every arm's raw engine log with one script (temp/exp2484/measure.py - wall time from runner start to exit, input as new plus cache-written plus cache-read, output with reasoning shown), start every arm as a fresh replay from the same commit, and run every arm's quality checks with its own build folder.
+    examples:
+      - 2026-11-03 - owner caught the 2484 experiment's first table mixing measures; the Opus reference had run in a resumed session. Re-run and re-measured the same morning.
+  - id: probe_the_brief_on_main
+    name: Check a ticket's scope against main before opening it, and put every decision in the ticket
+    context: A brief written from memory sends a seat into an hour of work that stops on what a two-minute check on main would have shown, and the seat is right to stop.
+    approach: Before ticket_add, git grep every caller, importer and reader of what the ticket changes or removes and name each in Scope or Out of scope; run the change's key command once on main and read what it touches (pinned versions, generated files, other suites); write each decision the work needs (republish or not, what a check compares against, which side wins) into the ticket. Answer a brief stop in the turn it arrives, with decisions, then retry. capsuleer-lead's "Probe the change on main before opening" holds the steps.
+    examples:
+      - 2026-11-05 - 2685 (validate.mjs callers onto capc) stopped three times on its brief, about 2 h 16 min of seat time - callers missing from the list (1 min), capc's refusal reasons differing from validate.mjs's for 191 of 441 examples though the differential reported 0 disagreements (1 h 33 min), and 7 examples with a second defect (42 min). The fourth attempt passed.
+      - 2026-11-05 - 2697 (store catalogue step) stopped once (31 min) - the catalogue version was pinned in examples, suites, the runtime and the store module, and the module predated catalogue revisions.
+      - 2026-11-05 - 2707 (the Map page) stopped after 3 min - a capsule gets its renderer only from its type (emit.rs), so a new renderer needs a new core type too; the brief allowed only the renderer entry. 2697 stopped again (a v2 catalogue needs its 1->2 migration in every world) - a decision the lead could have made before opening.
+  - id: windows_checks_miss_linux_ci
+    name: The lead's Windows checks can't see a fault that only Linux CI hits
+    context: Pre-checks and seats' sandboxes differ from GitHub's runner (ubuntu-latest), which runs the script tests before any Rust toolchain is installed. Platform constants (CREATE_NO_WINDOW is 0 off Windows) and tools on PATH differ.
+    approach: When a change starts a new child process or tool from scripts/, make every test that reaches it hermetic (patch each module's copy of a platform flag, mock the tool), and run the touched script tests once under a Linux simulation before publishing - remove subprocess.CREATE_NO_WINDOW after import, set each module's HIDDEN to 0, and run with cargo off PATH.
+    examples:
+      - 2026-11-05 - 2737 round 1 added a runtime build to cas.py. Its tests passed on Windows, but test_cas patched only cas.HIDDEN (the build goes through dev_store.HIDDEN) and the refresh tests ran a real cargo build; review r1 (cap-w46) caught both before main went red. The simulation reproduced 2 failures and 2 errors, and passed 80 of 80 after the fix.
+  - id: live_run_before_signoff
+    name: Run the change on a copy of owner's store before sign-off
+    context: Unit tests model a store; an old real store holds history no fixture thought of.
+    approach: For any change to how CAS starts against an existing store, run scripts/cas.py on a fresh copy of owner's store (never the store itself) and look at the result in a browser at 1440 and 320 px before the sign-off.
+    examples:
+      - 2026-11-05 - 2737's live run found two gaps its tests missed - the world's catalogue text lacked the new core types' words (TXT_MISSING_KEY), and cas.py served a runtime built before the core step (R_CATALOGUE). Both were fixed in the ticket before review.
+      - 2026-11-05 - 2697's live run found that core types an old store lacks refused the CAS set (unknown type app_map), which led to 2737.
+  - id: hosted_steer_restarts_the_turn
+    name: A steer to a hosted seat restarts its turn
+    context: seat_steer reaches a running linux-host seat by stopping its turn and starting it again in the same conversation. Work the bus has kept (refs/interchat/unfinished/SEAT/...) carries on; anything else is lost.
+    approach: Don't steer a running seat to pass on news. Write it into the brief before the ticket opens, or ticket_amend without urgent so the next stage carries it. Steer only a turn that must change course now.
+    examples:
+      - 2026-11-06 07:53 GMT - the lead steered cap-w55 (2759), cap-w56 (2763) and cap-w57 (2755 merge round) that PR 417 had landed. cap-w55 and cap-w56 had nothing kept and lost about 40 minutes each ("hosted turn process vanished", no commit); fresh seats cap-w58 and cap-w59 restarted both. cap-w57 had kept work and carried on.
+  - id: generated_files_merge_by_line
+    name: A committed generated file must merge line by line
+    context: Two tickets that each rebuild one generated file conflict on every merge when the file is one long line, and the bus can't accept a lead's rebuilt merge at sign-off, so each clash cost a merge round or a GitHub merge outside the bus.
+    approach: Write committed generated files so that independent changes land on different lines (capc emit's image_file writes the images' first three object levels one entry per line), and check a real past clash merges cleanly with git merge-file before relying on it.
+    examples:
+      - 2026-11-06 - 2748 (merged on GitHub, ticket cancelled) and 2755 (merge round) both clashed on app/cas-image.json. PR 417 (8ac9998c) wrote both images one entry per line; replaying the 2745/2748 clash merged byte for byte, and 2763 then merged onto 2755 with only trace hashes to set.
+  - id: sub_agents_leave_background_shells
+    name: Sub-agents leave background shells and watcher loops behind
+    context: Sub-agents start long tests with run_in_background and then poll the log with `until grep ...; do sleep 20; done` loops, sometimes two at once. The loops and finished shells stay listed in owner's Agents & Background panel; finished sub-agent shells also stay marked running there (the roadshow-progress panel doesn't settle them), and TaskStop on them says "No task found".
+    approach: Every sub-agent brief says to run commands in the foreground, start no background shells or watcher loops, and stop (TaskStop) any it started before it reports (skill capsuleer-review). Clearing rows the panel still shows takes its Stop all control or a session restart.
+    examples:
+      - 2026-11-07 ~21:20 GMT - the command line's worker had a whole-browser-suite run and two watcher loops on temp/browser.log; the review agent's finished vitest shell still showed as running after 1 h 11 min.
+
+  - id: core_step_needs_a_live_refresh
+    name: A core catalogue step must be live-run against a copy of a real store
+    context: Unit and store tests start from fresh stores. A new core rule (goal 1.1's frame_pairs) can refuse what an existing store already holds, so the refresh can't adopt the new core and CAS refresh stops for every existing store.
+    approach: For any change to capsuleer-schemas/catalogue/core.json or the setting catalogue, run scripts/cas.py against a fresh copy of D:/Projects/Capsuleer-merge/temp/cas and read the refresh lines before review; add a store test that adopts the step over the old shipped state.
+    examples:
+      - 2026-11-07 - feat/contrast-pairs 40e0aef3 passed every test and ci.py, but the live refresh printed "couldn't adopt the shipped core version 6 over the store's 1 (HTTP 530) ... T_CONTRAST theme dark loss on surface_2 4.33:1".
+  - id: ci_py_skips_app_checks
+    name: scripts/ci.py runs no app type check or app unit tests, so app breakage reaches main
+    context: ci.py's 12 steps cover the records, capc, the generated files and the images. A type error in an app test file (2026-11-07, goal 6 branch) and two test-scheduling violations (command-line.test.tsx and shown.test.tsx waiting on real time in the unit project; a shortened poll timeout in command-browser) passed it and reached main.
+    approach: The build skill lists npx tsc -b and test-scheduling.test.mjs for app changes; run both before landing. Whether to add them to ci.py is a gate change, so it is logged rather than made.
+    examples:
+      - 2026-11-08 - test-scheduling failed on main 4ce03b50 (fixed on fix/test-scheduling).
+
+  - id: open_for_write_truncates_first
+    name: open(p, 'w').write(open(p).read() + x) empties the file before reading it
+    context: Python evaluates open(p, 'w') - which truncates - before the inner read, so the file ends up holding only the appended text. Twice on 2026-11-08 this cut changelog.yaml to one entry; the validator caught it ("inline IDs differ from artifact mapping") both times.
+    approach: Read into a variable first, then write; or append with the shell (cat >> file). If the validator says a records file's inline IDs differ, check the file's length against main before anything else.
+    examples:
+      - 2026-11-08 - records/goal-branches and fix/test-scheduling changelog edits.
+  - id: shared_layout_needs_the_whole_browser_suite
+    name: A change to shared layout lands only after the whole browser project passes
+    context: PR 447 (try-a-theme, hidden announce regions beside the capsules) and PR 449 (placement containment in App.tsx) landed after their scoped browser tests, and each broke a browser test elsewhere on main (hide-restore's note shifted 1 px; forms-browser's bar alert clipped). Found only when a later branch ran the whole browser project. Separately, a builder was told a test "passes on main" without checking, which cost a round.
+    approach: When a change touches App.tsx, frame.tsx, style.css, renderers, setting-field or anything drawn on every page, run the whole browser project (sharded if needed) before landing, as skill capsuleer-build says for shared ground. Never tell an agent something holds on main without running it there first.
+    examples:
+      - 2026-11-08 - bisected on main - a128b32f passes, 19360c4d (PR 447) fails hide-restore; 19360c4d passes forms-browser, 5da3ae84 (PR 449) fails it. Fixed on fix/main-browser-tests.
+  - id: quote_yaml_prose_with_colons
+    name: "A records value that is prose holding a colon and a space goes in double quotes"
+    context: "Records entries written as plain YAML scalars break when the prose holds a colon followed by a space (each: true, a time, a label). The validator then fails on the whole file, and a sub-agent sharing the worktree can't run it."
+    approach: "Write any prose value that may hold a colon and a space in double quotes, escaping inner double quotes; after writing, load the file with yaml.safe_load before anything else, and run that check on its own, never chained into a commit."
+    examples:
+      - "2026-10-26 - an unquoted memory.yaml value reached PR 6 (pattern pipe_hides_exit_code)."
+      - "2026-11-08 - decision use_each_batch_approval (A use op with each: true ...) broke decisions.yaml; the use-each builder found it when the validator failed, and ran its checks in a clean checkout. Writing this lesson then broke patterns.yaml the same way, and a chained commit took it; fixed in the next commit before any push."
+  - id: check_mains_push_run_after_merging
+    name: "Superseded - a core catalogue change needs the next setting-catalogue version"
+    context: "The PR gate (scripts/ci.py --event pr) skips the script suite, cargo test and the app's tests; main's push run runs them all. From PR 460 on (2026-11-08) every push run failed at test_git_hooks's isolation test, and that failure, under -f, hid a second one: PR 464 changed core.json without raising its version. Nobody looked at main's runs for 30 merges."
+    approach: "There is no post-merge run to read (decision no_github_push_run). Before landing a change to capsuleer-schemas/catalogue/core.json, run python -m unittest discover -s scripts/tests -p test_setting_catalogue_versions.py: a core change needs the next version."
+    examples:
+      - "2026-11-08 - fixed on fix/hooks-test-isolation: test_records_drift's Repo cleared no git variables; core moved to version 7 for use's batch_approval."
+      - "2026-11-08 - once the regression step passed, the app tests ran on main for the first time since 2026-11-06, and a browser test written in between (try-theme-browser) failed there on its first CI run (pattern intercept_file_choosers_early)."
+  - id: intercept_file_choosers_early
+    name: "A browser test intercepts file choosers from page open, not from the wait"
+    context: "Playwright turns file chooser interception on when the first filechooser listener is added, with a round trip of its own. Promise.all([page.waitForEvent('filechooser'), press('Enter')]) races that round trip: on a slow machine the picker opens first, as the headless browser's own, and no event ever comes. Fast local runs pass, so the race shows in a loaded CI run, or locally once the page is slowed."
+    approach: "Add page.on('filechooser', () => {}) right after creating the page (or start the wait before the steps that lead to the key), then wait for the event as usual. To reproduce such a race, slow the page's CPU with a CDP session (Emulation.setCPUThrottlingRate, rate 20)."
+    examples:
+      - "2026-11-08 - keyboard-pass-browser.test.mjs already started its wait early; try-theme-browser.test.mjs didn't and failed on main's push run at 375 px; fixed on fix/try-theme-ci."
+  - id: mutate_every_taint_rule
+    name: "Prove each taint mark with a planted fault, and treat a survivor as dead or untested code"
+    context: "Run trace's session taint (2026-11-08) had 16 marks and reads. Tests passed, but a mutation run (remove one line, run its tests) showed 5 survived - two were redundant with a broader mark, one overlapped another read, and two had no test that reached them."
+    approach: "After any change to the taint rules in capsule-runtime, run a mutation script (one fault per run, files restored in finally, baseline first, stop if the baseline fails) in the background. For each survivor decide - remove it as redundant, add a test that fails without it, or record it on PRD/triage.md as untested."
+    examples:
+      - "2026-11-08 - temp/rt31.py in D:/Projects/Capsuleer-trace; survivors unwritten, previous peek, delayed mark, machine peek, machine touch (task goal9_run_trace)."
+  - id: refresh_hashes_before_push
+    name: "Pushing a branch with changed mapped files needs fresh trace hashes"
+    context: "The pre-push hook runs the traceability validator, so pushing a work-in-progress commit fails with 'content changed since its recorded review' for every mapped file edited since the last hash update."
+    approach: "After reviewing the change, run PY -B scripts/update_trace_hashes.py, commit, then push. Never use --no-verify."
+    examples:
+      - "2026-11-08 - feat/run-trace's push failed on PRD/triage.md until the hashes were refreshed (d01a6f6e)."
+  - id: write_python_scripts_with_the_write_tool
+    name: "A Python script holding backslash escapes goes through the Write tool, not a shell heredoc"
+    context: "Shell heredocs turned backslash-n inside Python string literals into real line breaks (SyntaxError, unterminated string literal), and a long heredoc holding quotes failed to parse at all."
+    approach: "Write such scripts to temp/ with the Write tool, then run the file."
+    examples:
+      - "2026-11-08 - temp/rt31.py, the run-trace mutation runner, failed this way on its first run; the handover script failed in bash before running and was rewritten with the Write tool."
+      - "2026-11-08 - temp/rt32.py and rt34.py, later mutation runners, broke the same way when written through a heredoc."
+  - id: capc_changes_test_every_crate_that_compiles
+    name: "A capc refusal change runs the tests of every crate that compiles fixtures through capc"
+    context: "Goal 12b (PR 494) added L_RETRIGGER and ran capsule-compiler's tests only. capsule-runtime's chain and script tests compile their fixtures through capc (compiler_support::emit) and loop on purpose, so about 28 failed on main until PR 497."
+    approach: "When capc gains or tightens a refusal, run cargo test --offline --workspace once before merging, not just capsule-compiler; fixtures that break the new rule on purpose load through a helper that says so (emit_looping)."
+    examples:
+      - "2026-11-09 - PR 494 broke capsule-runtime tests/chains.rs and tests/scripts.rs; PR 497 fixed them."
+  - id: keep_tool_output_small
+    name: "Keep tool output small so a long session doesn't run out of context"
+    context: "A session building goal 9 (2026-11-08) filled its context and had to hand over through the records. Whole-file reads, long logs and cargo output use up context fast."
+    approach: "Search (Grep, grep -n) instead of reading whole files; read only the lines you need (offset and limit, sed -n); show only the end of long logs (tail, or grep for FAILED and the result line); let sub-agents do bulk reading and send back conclusions."
+    examples:
+      - "2026-11-08 - handover of tasks goal9_run_trace, goal9_run_replay and stale_task_hook."
+  - id: worktree_app_tests_need_their_own_install
+    name: "A worktree runs the app tests from its own npm ci, not a link to the main checkout's node_modules"
+    context: "feat/run-replay's worktree had no app/node_modules; a junction to the main checkout's made 30-odd app test files fail with 'Failed to resolve import spacetimedb', because that install predates the SpacetimeDB client (added 2026-10-31)."
+    approach: "Run npm ci --no-audit --no-fund in the worktree's app/ before vitest or screen-check. If you link instead, remove a junction with cmd's rmdir, never rm -rf, which empties the target."
+    examples:
+      - "2026-11-08 - feat/run-replay's wide check failed this way, then passed after npm ci in the worktree."
+      - "2026-11-09 - feat/failure-log - npm ci --offline needs the app's own cache, run from app/ - npm ci --offline --cache vendor/npm (app/vendor/npm); the repository root's vendor/npm is not it and lacks packages (yallist)."
+  - id: pr_gate_skips_the_python_suite
+    name: "Superseded - the pull-request gate now runs the scripts tests a change touches"
+    context: "scripts/ci.py --event pr runs the workflow's pull-request steps, and the scripts unittest suite is push-only. Twice on 2026-11-09 a merge passed both local gates and turned main red - PR 486 left a task's blockers empty (test_docs_dashboard refuses a non-list), and PR 487 added a workflow step that test_ci_paths' step rules refused."
+    approach: "Superseded: scripts/ci.py --event pr runs the scripts tests that read a changed path (decision delivery_audit_each_goal), records shape included. Don't run the whole scripts suite on top; on 2026-11-09 this entry made a session do so for 6.5 minutes."
+    examples:
+      - "2026-11-09 - main red at f9db56d3 (blockers) and ee6e6d49 (test_ci_paths); fixed by PR 487 and fix/ci-paths-step-test."
+  - id: heredoc_stdin_not_dev_null
+    name: "Give python - its script on the heredoc alone; a < /dev/null after it replaces the script"
+    context: "2026-11-09 - python - <<'EOF' ... EOF < /dev/null ran Python's interactive prompt instead of the script, because the later redirect replaced the heredoc as standard input; with no console the prompt raised WinError 123 in a loop until the task was stopped."
+    approach: "Use < /dev/null only with python -c. With python -, the heredoc is the input; never add another redirect. For longer edits, write the script to temp/ and run the file."
+    examples:
+      - "2026-11-09 - goal 13e's memory.yaml edit hung as a background task this way and was stopped; the file was untouched."
+  - id: placeholder_hash_must_be_a_string
+    name: "A placeholder reviewed_sha256 needs a letter in it; 64 zeros reads as the number 0"
+    context: "2026-11-09 - new PRD/traceability.yaml entries given reviewed_sha256 '0' or 64 zeros failed schema validation (YAML reads an all-digit value as a number), and update_trace_hashes.py only refreshes entries that pass."
+    approach: "Give a new entry a 64-letter placeholder such as 64 a's, then run scripts/update_trace_hashes.py. A test file's references must include every origin_ids entry of each item it cites (the validator's 'missing origin annotation'), and the file's trace comment the same ids."
+    examples:
+      - "2026-11-09 - feat/cas-script-tests mapped crates/capsule-runtime/tests/cas_script_tests.rs with REQ-0041, TST-0026 and their 28 brainstorm origins."
+  - id: impact_misses_listing_tests
+    name: "Tests that list frame capsules or check a schema table aren't found by related-test runs"
+    context: "2026-11-10 - twice in goals 15 and 16 a related-test run passed and a wider run failed: shown.test.tsx and gallery.test.tsx count the frame's protected and status-drawing capsules, and renderer_props checks renderer-contracts.json's limits, yet none imports the changed file, so vitest --findRelatedTests and a narrow cargo selection skip them."
+    approach: "When a change adds or changes a packages/cas/frame capsule, grep app/ for tests naming a sibling capsule id (the same page or showcase) and run them in their own vitest project; when it changes a file under capsuleer-schemas/schemas, run the whole capsule-compiler test suite."
+    examples:
+      - "2026-11-10 - goal 16's Types capsule broke shown.test.tsx (caught by review) and its view purpose broke renderer_props (caught on goal 17's branch); goal 15's signals showcase broke gallery.test.tsx (caught by the PR gate)."
+  - id: restart_the_store_in_live_checks
+    name: "A live check that deletes capsules restarts the store copy and saves again"
+    context: "2026-11-10 - goal 24c's live check passed in round 1, but after the store copy restarted, every change set that put a capsule crashed it: a full check that deleted capsules had saved a checked state that couldn't be restored. Nothing before the restart showed it, because the running module kept its own memory."
+    approach: "After a live check's change sets (deletes and value changes above all), stop and start the store copy with scripts/cas.py and save or check one more change set; a crash or HTTP 500/530 is a blocking bug, found by a native test that persists the checked state and clones the MemoryStore (a clone has no module memory)."
+    examples:
+      - "2026-11-10 - goal 24c - tests/rollback.rs a_store_restarted_after_a_full_check_deleted_capsules_takes_the_next_change reproduces it; resolve.rs's full check now counts deleted capsules as changed."
+      - "2026-11-10 - goal 16's Types capsule broke shown.test.tsx (caught by review) and its view purpose broke renderer_props (caught on goal 17's branch); goal 15's signals showcase broke gallery.test.tsx (caught by the PR gate)."
+  - id: gate_ends_at_its_last_line
+    name: A gate has passed only at its own end line
+    context: Running scripts/ci.py --event pr in the background with its output in a log, and deciding when it has passed.
+    approach: "Read the log, not the shell's exit, and count the gate as passed only at its last line, `ci: gate passed`. The workflow steps' total comes halfway, before the impacted tests (cargo test, vitest related), which take most of the time. A step that prints nothing for a long time is still running; each step prints `run <name>` as it starts, so the log names it. Never stop a gate that hasn't printed its end line."
+    examples:
+      - "2026-11-10: goal 23a's and 23b's gates printed \"total ... 14 steps passed\" and were taken as passed. 23a's was then stopped during cargo test, and 23b's was killed by the 30-minute background limit during vitest related, so both merged (PRs #535, #536) without their impacted tests finishing. scripts/ci.py now ends with `ci: gate passed` or `ci: gate failed`, and both runners print `run <name>` as each step starts."
+  - id: run_store_tests_from_their_crate
+    name: Run the store crate's cargo commands from fork/capsule-store
+    context: "cargo reads the .cargo/config.toml nearest the directory it runs in, not the one beside --manifest-path. The repository root vendors crates from vendor/crates; the store crate builds from fork/.cargo's fork/vendor. Run from the root with --manifest-path fork/capsule-store/Cargo.toml, cargo fails with no matching package named `anyhow`."
+    approach: "Start every cargo command for fork/capsule-store (tests, builds, listings) with that directory as its working directory, as scripts/impacted_tests.py does. A tool that runs a test named in a record runs it from the test's own crate directory."
+    examples:
+      - "2026-11-11 - goal 27a-2: once every failures.yaml entry was closed, failure_log.py --release reached FAIL-0006's store test and failed to resolve it from the root; it now runs each Rust test from its crate. The round 1 reviewer hit the same error running the brief's store command from the root."
+  - id: rebuild_runtime_before_app_tests
+    name: Rebuild the worktree's runtime module before running app tests with npx vitest
+    context: "The app's tests read the runtime from the worktree's own target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm. npm test builds it first (pretest); npx vitest run and vitest related don't, and CARGO_TARGET_DIR pointed elsewhere doesn't update it. After merging main, or in a fresh worktree, the module is stale or missing."
+    approach: "Run cargo build -q --offline -p capsule-runtime-wasm --target wasm32-unknown-unknown --release in the worktree, without CARGO_TARGET_DIR, before app tests run through npx vitest; the gate does this itself (build the runtime module)."
+    examples:
+      - "2026-11-11 - goal 27b: gallery-browser.test.mjs failed (no status or badge drawn) after main was merged into the branch, and a bisect worktree with no module failed it on every commit; with the module rebuilt it passed, 8 of 8."

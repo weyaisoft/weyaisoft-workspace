@@ -1,0 +1,131 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.help.actions",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.help.can_do",
+    "intent": "List what can be done with the capsule.",
+    "description": "Each action in the capsule's capabilities by its catalogue words, with how many of its settings the action can change. Shown while it has any."
+  },
+  "home": {
+    "capsule": "cas.help",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "label_keys": {
+        "label": "cas.help.actions.label",
+        "settings": "cas.help.actions.settings",
+        "help": "cas.help.actions.help"
+      },
+      "plain": true
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 64,
+        "item": {
+          "kind": "object",
+          "fields": {
+            "label": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "settings": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "help": {
+              "kind": "text",
+              "max_bytes": 1024,
+              "format": "plain"
+            }
+          },
+          "required": [
+            "label",
+            "settings",
+            "help"
+          ]
+        }
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "context",
+        "ref": "actions"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "has_actions"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 7,
+    "content.table.columns": [
+      "label",
+      "settings",
+      "help"
+    ],
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "title": {
+        "base": {
+          "font_weight": 600
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

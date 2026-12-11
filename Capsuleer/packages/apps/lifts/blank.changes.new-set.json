@@ -1,0 +1,104 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.new-set",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903863440
+ },
+ "text": {
+  "title_key": "blank.changes.new-set.title",
+  "intent": "The set to log: the chosen lift, weight and reps, today.",
+  "description": "The set to log: the chosen lift, weight and reps, today. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "weight",
+     "reps"
+    ]
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "id",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.next-set-id"
+   }
+  },
+  {
+   "port": "lift",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.chosen-lift"
+   }
+  },
+  {
+   "port": "reps",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.reps"
+   }
+  },
+  {
+   "port": "weight",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.weight"
+   }
+  }
+ ]
+}

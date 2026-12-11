@@ -1,0 +1,75 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.is-progress-lift.chosen",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901710028
+ },
+ "text": {
+  "title_key": "blank.is-progress-lift.chosen.title",
+  "intent": "Whether it is the lift chosen.",
+  "description": "Whether it is the lift chosen. Worked out by is progress lift."
+ },
+ "home": {
+  "capsule": "blank.is-progress-lift",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "eq"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "b",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.progress-lift"
+   }
+  }
+ ]
+}

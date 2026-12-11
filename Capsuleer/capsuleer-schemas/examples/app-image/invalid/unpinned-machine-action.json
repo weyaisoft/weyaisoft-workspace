@@ -1,0 +1,7 @@
+{
+  "base": "machines.json",
+  "about": "A state's entry action without the revision it was resolved at.",
+  "changes": [{ "path": "/machines/casmachines.drag/states/placed/entry/0/revision", "remove": true }],
+  "expect": "entry[0]: missing \"revision\"",
+  "fix": [{ "path": "/machines/casmachines.drag/states/placed/entry/0/revision", "value": 1 }]
+}

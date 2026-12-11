@@ -1,0 +1,194 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.screenshot",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.screenshot.title",
+    "intent": "Take a picture of the running world as CAS draws it now.",
+    "description": "Takes a screenshot of the running world at a window size and returns the picture (image) and what was taken (result); read the picture to see what was built. Optional inputs: size, the window's WIDTHxHEIGHT in px from 320x240 to 3840x2160 (absent: 1440x900); name, a short name for the files (1 to 40 letters, digits, - or _)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "size",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 9,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 40,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "result",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 16777216,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      }
+    },
+    {
+      "name": "image",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 16777216,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.screenshot.start",
+      "exit": "next",
+      "to": "agent.claude.tools.screenshot.do"
+    },
+    {
+      "from": "agent.claude.tools.screenshot.do",
+      "exit": "next",
+      "to": "agent.claude.tools.screenshot.result"
+    },
+    {
+      "from": "agent.claude.tools.screenshot.result",
+      "exit": "next",
+      "to": "agent.claude.tools.screenshot.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.screenshot",
+        "port": "size"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.screenshot.do",
+        "port": "size"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.screenshot",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.screenshot.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.screenshot.result",
+        "port": "result"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.screenshot.end",
+        "port": "result"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.screenshot.result",
+        "port": "image"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.screenshot.end",
+        "port": "image"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

@@ -1,0 +1,96 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-changes.picked",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894892253
+ },
+ "text": {
+  "title_key": "blank.recipe-changes.picked.title",
+  "intent": "Find the recipe picked in the list.",
+  "description": "The recipe whose row was chosen."
+ },
+ "home": {
+  "capsule": "blank.recipe-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_find",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "serves": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "minutes": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "last": {
+       "kind": "date"
+      },
+      "times": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "tag": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "serves",
+      "minutes",
+      "last",
+      "times",
+      "tag"
+     ]
+    },
+    "max_items": 60
+   },
+   "key": "key"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.recipes"
+   }
+  }
+ ]
+}

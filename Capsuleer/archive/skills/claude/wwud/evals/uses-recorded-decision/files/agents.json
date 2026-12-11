@@ -1,0 +1,7 @@
+{
+  "project": "Capsuleer",
+  "platforms": {
+    "codex": {"models": {"sol": {"id": "gpt-6.1-sol"}, "astra": {"id": "gpt-6-astra"}}},
+    "claude": {"models": {"opus": {"id": "claude-opus-5-5"}, "sonnet": {"id": "claude-sonnet-5-5"}}}
+  }
+}

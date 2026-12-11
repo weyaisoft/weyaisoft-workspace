@@ -1,0 +1,31 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.setting_stale",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Refuse a width edit built from a revision that was never stored.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [],
+  "delete": [],
+  "text": {},
+  "set": [
+    {
+      "value": {
+        "schema": "capsuleer/setting-value@1",
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "personal",
+        "person": "owner",
+        "value": 950,
+        "revision": 3,
+        "changed_ms": 1793010000000,
+        "changed_by": "builder"
+      },
+      "replaces_revision": 2
+    }
+  ],
+  "reset": []
+}

@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board-step.better",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901199004
+ },
+ "text": {
+  "title_key": "blank.board-step.better.title",
+  "intent": "Whether this set beats the best so far.",
+  "description": "Whether this set beats the best so far. Worked out by board step."
+ },
+ "home": {
+  "capsule": "blank.board-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "gt"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.no-text-short",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886955207
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.no-text-short.title",
+  "intent": "The fixed empty stars.",
+  "description": "A constant: empty stars, used by the shelf's changes."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "plain"
+   },
+   "value": ""
+  }
+ }
+}

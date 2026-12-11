@@ -1,0 +1,155 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.streaks.chart",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899560372
+ },
+ "text": {
+  "title_key": "blank.progress.streaks.chart.title",
+  "intent": "Bars of each habit’s current and best streak.",
+  "description": "Two bars per habit, side by side: its current streak and its best streak, in days."
+ },
+ "home": {
+  "capsule": "blank.progress.streaks",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "content.chart.height": 260,
+  "content.chart.legend": true,
+  "design.parts": {
+   "series": {
+    "base": {
+     "radius": 6
+    }
+   },
+   "axis": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "legend": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "bar",
+   "x": "name",
+   "y": [
+    "streak",
+    "best"
+   ],
+   "label_keys": {
+    "streak": "blank.progress.streaks.chart.label.streak",
+    "best": "blank.progress.streaks.chart.label.best"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "done": {
+       "kind": "bool"
+      },
+      "streak": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "best": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "total": {
+       "kind": "int",
+       "min": 0,
+       "max": {
+        "limit": "data.list_items"
+       },
+       "unit": "count"
+      },
+      "started": {
+       "kind": "date"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "done",
+      "streak",
+      "best",
+      "total",
+      "started"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/rows"
+   }
+  }
+ ]
+}

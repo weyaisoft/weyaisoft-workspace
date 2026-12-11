@@ -1,0 +1,88 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.alerts_raise",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.alerts_raise.title",
+    "help_key": "cas.tests.showcase.alerts_raise.help",
+    "intent": "Check an Alerts button raises its alert.",
+    "description": "Urgent pressed takes the notify effect, stubbed here, and ends."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.alerts.raise",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.alerts.raise.urgent_pressed",
+        "payload": {
+          "capsule": "cas.pages.showcase.alerts.urgent"
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.showcase.alerts.raise.tell_urgent",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.alerts.raise.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.showcase.alerts.raise.tell_quiet",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.showcase.alerts.raise.tell_normal",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.showcase.alerts.raise.tell_urgent",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.journal.hint",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708544402
+ },
+ "text": {
+  "title_key": "blank.journal.hint.title",
+  "intent": "Say how to save a note.",
+  "description": "A line under the note field saying Enter saves the note and where it goes."
+ },
+ "home": {
+  "capsule": "blank.journal.new",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 400,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.map",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.map.title",
+    "help_key": "cas.pages.map.help",
+    "intent": "Show every capsule the workspace is made of, and find one by name or id.",
+    "description": "The Map page holds the app map: every compiled capsule in the image as a tree by its home, with search. Its id sorts after Home, so Home stays the first page."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793854800000
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "work": "configurable values, schemas and record contracts",
+  "files": [
+    "*.schema.json",
+    "*.schema.yaml",
+    "*.schema.yml",
+    "schemas/",
+    "*-schemas/",
+    "catalogue/",
+    "catalog/"
+  ],
+  "commands": [],
+  "tools": [],
+  "brief": [
+    "schema",
+    "schemas",
+    "schema driven",
+    "schema-driven",
+    "configurable",
+    "settings schema",
+    "revision",
+    "contract",
+    "catalogue release"
+  ],
+  "prompt": [
+    "schema",
+    "schemas",
+    "schema driven",
+    "schema-driven",
+    "configurable",
+    "hardcoded",
+    "hard coded",
+    "hard-coded",
+    "hardcoding"
+  ]
+}

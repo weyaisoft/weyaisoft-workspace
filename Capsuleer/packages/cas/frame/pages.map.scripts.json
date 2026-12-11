@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.map.scripts",
+  "type": { "id": "script_text", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.map.scripts.title",
+    "help_key": "cas.pages.map.scripts.help",
+    "intent": "Read and edit any script as text, and save it as the script's own capsules.",
+    "description": "The Map page's script text: choose any script in the store and it is shown as text, a line for each capsule in its steps host with its op, settings, bindings and ports, then its flow and wires. Edit the text and Save, and it is read back into those capsules and saved as one change set the compiler checks first; a refusal names the line it is about. The capsules stay the source: the text is drawn from them each time they change. It sits after What drives what, folded."
+  },
+  "home": { "capsule": "cas.pages.map", "host": "main" },
+  "values": { "behaviour.foldable": true, "behaviour.folded_default": true, "behaviour.pop_out": false, "lifecycle.protected": true, "placement.order": 3 },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "claude" }, "created_ms": 1795219200000 }
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "statusline.badge-part",
+  "made_by": {
+    "kind": "package",
+    "id": "statusline"
+  },
+  "intent": "Make the status panel a script with no effect budget.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "types": [
+    {
+      "replaces_version": 1,
+      "type": {
+        "schema": "capsuleer/capsule-type@1",
+        "id": "statusline.panel",
+        "version": 2,
+        "label_key": "type.panel",
+        "purpose": "A panel whose own program publishes its status text.",
+        "renderer": "frame",
+        "forms": [
+          "full",
+          "compact"
+        ],
+        "policy": {
+          "*": "on"
+        },
+        "parts": [
+          {
+            "name": "frame",
+            "label_key": "part.frame"
+          },
+          {
+            "name": "status_line",
+            "label_key": "part.status_line"
+          },
+          {
+            "name": "badge",
+            "label_key": "part.frame"
+          }
+        ],
+        "hosts": [
+          {
+            "name": "children",
+            "label_key": "host.children",
+            "accepts": [
+              "*"
+            ],
+            "max_children": 32
+          }
+        ],
+        "logic": {
+          "op": "script"
+        }
+      }
+    }
+  ],
+  "put": [
+    {
+      "replaces_revision": 1,
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "statusline.panel.main",
+        "type": {
+          "id": "statusline.panel",
+          "version": 2
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "statusline"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "statusline"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "type.panel",
+          "intent": "Publish this panel's status from its own text rule.",
+          "description": "A panel with a declared status output wired from a constant text rule inside it."
+        },
+        "ports": [
+          {
+            "name": "status",
+            "direction": "out",
+            "value_type": {
+              "kind": "text",
+              "max_bytes": 128,
+              "format": "plain"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "capsule": "statusline.panel.main.message",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "statusline.panel.main",
+              "port": "status"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

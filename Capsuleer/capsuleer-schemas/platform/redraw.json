@@ -1,0 +1,52 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.redraw",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.history.redraw.banner.title",
+    "help_key": "cas.history.redraw.help",
+    "intent": "Say a past revision is shown.",
+    "description": "Over the app while History shows how it looked right after a revision: which revision, and Back to now."
+  },
+  "ports": [
+    {
+      "name": "revision",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "back",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "redraw",
+    "appearance.show_title": false,
+    "layout.child_gap": 8
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

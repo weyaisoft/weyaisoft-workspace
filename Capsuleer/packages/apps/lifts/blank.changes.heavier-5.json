@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.heavier-5",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904111905
+ },
+ "text": {
+  "title_key": "blank.changes.heavier-5.title",
+  "intent": "The weight 5 kg heavier, up to 500 kg.",
+  "description": "The weight 5 kg heavier, up to 500 kg. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "add"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  }
+ ]
+}

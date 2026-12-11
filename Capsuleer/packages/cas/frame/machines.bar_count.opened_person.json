@@ -1,0 +1,52 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.machines.bar_count.opened_person",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.machines.bar_count.opened_person.title",
+    "help_key": "cas.machines.bar_count.opened_person.help",
+    "intent": "Keep how often the bar has been opened by you.",
+    "description": "A shared count whose lifetime is person, so it lasts exactly as long as that lifetime says."
+  },
+  "home": {
+    "capsule": "cas.machines.bar_count",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "count"
+      },
+      "value": "0",
+      "audience": "shared",
+      "lifetime": "person"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "count"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

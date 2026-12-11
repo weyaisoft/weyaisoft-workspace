@@ -1,0 +1,131 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.about.facts",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.about.facts.title",
+    "intent": "List the build the app was made against.",
+    "description": "The core and setting catalogue versions, the first twelve characters of the schema index and the capsule count."
+  },
+  "home": {
+    "capsule": "cas.about",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.about.facts.body"
+    }
+  },
+  "ports": [
+    {
+      "name": "core",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000000,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "setting_catalogue",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000000,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "schema_index",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "capsules",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000000,
+        "unit": "count"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "core",
+      "source": {
+        "kind": "context",
+        "ref": "core"
+      }
+    },
+    {
+      "port": "setting_catalogue",
+      "source": {
+        "kind": "context",
+        "ref": "setting_catalogue"
+      }
+    },
+    {
+      "port": "schema_index",
+      "source": {
+        "kind": "context",
+        "ref": "schema_index"
+      }
+    },
+    {
+      "port": "capsules",
+      "source": {
+        "kind": "context",
+        "ref": "capsules"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 3,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "body": {
+        "base": {
+          "font_weight": 400,
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

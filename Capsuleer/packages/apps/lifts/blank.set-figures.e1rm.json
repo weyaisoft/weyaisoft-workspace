@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures.e1rm",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901079575
+ },
+ "text": {
+  "title_key": "blank.set-figures.e1rm.title",
+  "intent": "The estimated one-rep max, to the nearest kg.",
+  "description": "The estimated one-rep max, to the nearest kg. Worked out by set figures."
+ },
+ "home": {
+  "capsule": "blank.set-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "round",
+   "quantum": "1",
+   "mode": "half_even"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

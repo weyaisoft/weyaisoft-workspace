@@ -1,0 +1,65 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.variable-as-of-zone",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for a variable's as_of naming a zone the pinned tzdata release doesn't have.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "sales.closed",
+        "type": {
+          "id": "variable",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "sales"
+        },
+        "text": {
+          "title_key": "capsule.sales.closed.title",
+          "intent": "Hold the days the shop is closed.",
+          "description": "A shared list of dates on which the shop doesn't open."
+        },
+        "logic": {
+          "op": {
+            "name": "variable",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "date"
+              },
+              "max_items": 50
+            },
+            "audience": "shared",
+            "lifetime": "session",
+            "value": [
+              "2026-12-25",
+              "2026-12-26"
+            ],
+            "as_of": {
+              "date": "2026-11-15",
+              "zone": "Mars/Olympus"
+            }
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "sales"
+          },
+          "created_ms": 1794528000000
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.home.text",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.home.text.title",
+    "help_key": "cas.pages.home.text.help",
+    "intent": "Explain the purpose of Home.",
+    "description": "This base-locale text introduces the workspace without trading content."
+  },
+  "home": {
+    "capsule": "cas.pages.home",
+    "host": "main"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  },
+  "values": {
+    "placement.shown": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "schema":"capsuleer/capsule@1", "id":"nearest.type", "type":{"id":"panl","version":1}, "revision":1,
+  "owner":{"kind":"system","id":"capsuleer"},
+  "origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000},
+  "text":{"title_key":"capsule.lifetimes.panel.title","intent":"Refuse a misspelt type with a catalogue hint.","description":"A capsule names a misspelt installed panel type."}
+}

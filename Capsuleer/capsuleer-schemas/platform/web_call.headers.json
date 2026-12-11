@@ -1,0 +1,83 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.web_call.headers",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.call.headers.title",
+    "intent": "Say which headers it sends.",
+    "description": "Each header the call sends, name and value, one a line; a secret's header is named on its own line, never its value."
+  },
+  "home": {
+    "capsule": "cas.web_call",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.dialog.line"
+    }
+  },
+  "ports": [
+    {
+      "name": "line",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "line",
+      "source": {
+        "kind": "context",
+        "ref": "headers"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 2,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "body": {
+        "base": {
+          "font_weight": 400,
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795910400000
+  }
+}

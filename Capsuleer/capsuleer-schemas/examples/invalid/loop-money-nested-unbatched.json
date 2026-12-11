@@ -1,0 +1,309 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batchnested",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchnested.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchnested"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchnested"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchnested.script.title",
+        "intent": "Refused: pays in a loop inside a loop, asking once per pass.",
+        "description": "A money-moving effect in a nested loop where neither loop sets batch_approval."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 20
+        }
+      },
+      "flow": [
+        {
+          "from": "batchnested.script.go",
+          "exit": "next",
+          "to": "batchnested.script.outer"
+        },
+        {
+          "from": "batchnested.script.outer",
+          "exit": "body",
+          "to": "batchnested.script.inner"
+        },
+        {
+          "from": "batchnested.script.outer",
+          "exit": "done",
+          "to": "batchnested.script.tell"
+        },
+        {
+          "from": "batchnested.script.inner",
+          "exit": "body",
+          "to": "batchnested.script.pay"
+        },
+        {
+          "from": "batchnested.script.inner",
+          "exit": "done",
+          "to": "batchnested.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchnested.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchnested"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchnested"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchnested.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchnested.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchnested.script.outer",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchnested"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchnested"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchnested.script.outer.title",
+        "intent": "Repeats the inner loop.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3
+        }
+      },
+      "home": {
+        "capsule": "batchnested.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchnested.script.inner",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchnested"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchnested"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchnested.script.inner.title",
+        "intent": "Pays once per pass of the inner loop.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3
+        }
+      },
+      "home": {
+        "capsule": "batchnested.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchnested.script.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchnested"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchnested"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchnested.script.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchnested.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchnested.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchnested"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchnested"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchnested.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batchnested.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.batchnested.script.title": "script",
+    "capsule.batchnested.script.go.title": "script go",
+    "capsule.batchnested.script.outer.title": "script outer",
+    "capsule.batchnested.script.inner.title": "script inner",
+    "capsule.batchnested.script.pay.title": "script pay",
+    "capsule.batchnested.script.tell.title": "script tell"
+  }
+}

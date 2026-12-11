@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.thirsty-plants",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707134163
+ },
+ "text": {
+  "title_key": "blank.thirsty-plants.title",
+  "intent": "Count the plants that need water today.",
+  "description": "How many plants are on today's watering list: 3 until the round is marked done, then 0."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   },
+   "value": 3,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ]
+}

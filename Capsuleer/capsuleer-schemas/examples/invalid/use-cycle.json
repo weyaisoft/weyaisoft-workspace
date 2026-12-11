@@ -1,0 +1,78 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "uc",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "uc.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "uc"
+   },
+   "text": {
+    "title_key": "capsule.uc.p.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "uc"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "uc.p.self",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "uc"
+   },
+   "text": {
+    "title_key": "capsule.uc.p.self.title",
+    "intent": "Test fixture: a use capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs uc.p at revision 1 by reference."
+   },
+   "home": {
+    "capsule": "uc.p",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "uc.p",
+     "revision": 1
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "uc"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

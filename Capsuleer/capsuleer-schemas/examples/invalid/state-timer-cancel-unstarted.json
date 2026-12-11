@@ -1,0 +1,153 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "lifetimes.timer_cancel_unstarted",
+  "made_by": {
+    "kind": "package",
+    "id": "lifetimes"
+  },
+  "intent": "Refuse an invalid state or time contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "lifetimes.run.timer_start",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "lifetimes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.lifetimes.run.timer_start.title",
+          "intent": "Declares state and time for run.timer_start.",
+          "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "input",
+            "value_type": {
+              "kind": "signal"
+            }
+          }
+        },
+        "home": {
+          "capsule": "lifetimes.run",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "lifetimes.run",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "lifetimes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.lifetimes.run.title",
+          "intent": "Declares state and time for run.",
+          "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "state_fields": {
+          "private_flag": {
+            "value_type": {
+              "kind": "bool"
+            },
+            "default": true,
+            "lifetime": "person",
+            "audience": "local"
+          }
+        },
+        "flow": [
+          {
+            "from": "lifetimes.run.start",
+            "exit": "next",
+            "to": "lifetimes.run.wait"
+          },
+          {
+            "from": "lifetimes.run.wait",
+            "exit": "next",
+            "to": "lifetimes.run.debounce"
+          },
+          {
+            "from": "lifetimes.run.debounce",
+            "exit": "next",
+            "to": "lifetimes.run.throttle"
+          },
+          {
+            "from": "lifetimes.run.throttle",
+            "exit": "next",
+            "to": "lifetimes.run.trailing"
+          },
+          {
+            "from": "lifetimes.run.trailing",
+            "exit": "next",
+            "to": "lifetimes.run.state_set"
+          },
+          {
+            "from": "lifetimes.run.state_set",
+            "exit": "next",
+            "to": "lifetimes.run.set"
+          },
+          {
+            "from": "lifetimes.run.set",
+            "exit": "next",
+            "to": "lifetimes.run.cancel"
+          },
+          {
+            "from": "lifetimes.run.cancel",
+            "exit": "next",
+            "to": "lifetimes.run.end"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "capsule": "lifetimes.run.timer_start",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "lifetimes.run.timer",
+              "port": "start"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

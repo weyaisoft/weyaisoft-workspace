@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-last-change",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901916729
+ },
+ "text": {
+  "title_key": "blank.changes.set-last-change.title-2",
+  "intent": "Sets blank.last-change to the out of blank.changes.now.",
+  "description": "A step of blank.changes. Sets blank.last-change to the out of blank.changes.now."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.last-change"
+  }
+ }
+}

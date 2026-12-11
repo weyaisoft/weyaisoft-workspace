@@ -1,0 +1,309 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-board",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898488417
+ },
+ "text": {
+  "title_key": "blank.week-board.title",
+  "intent": "Every habit’s week, and the week’s totals, for the This week page.",
+  "description": "Works out each habit’s Monday to Sunday from the Habits variable, the ticks so far this week out of the days that could have been ticked, and how many habits have missed no day, again whenever a habit is ticked or the day changes."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.week-board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board.done-each",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board.possible-each",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.done-each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board.done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.possible-each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board.possible",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board.total",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board.on-track",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board",
+    "port": "rows"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board",
+    "port": "possible"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.total",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board",
+    "port": "total"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-board.on-track",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-board",
+    "port": "on_track"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "mon": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "tue": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "wed": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "thu": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "fri": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "sat": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "sun": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "done": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "possible": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun",
+      "done",
+      "possible"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  },
+  {
+   "name": "done",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "possible",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "total",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  },
+  {
+   "name": "on_track",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  }
+ ]
+}

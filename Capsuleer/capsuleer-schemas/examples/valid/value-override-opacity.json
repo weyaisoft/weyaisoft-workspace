@@ -1,0 +1,11 @@
+{
+ "schema": "capsuleer/setting-value@1",
+ "capsule": "header",
+ "setting": "appearance.opacity",
+ "scope": "override",
+ "enabled": true,
+ "value": 90,
+ "revision": 3,
+ "changed_ms": 1793010000000,
+ "changed_by": "owner"
+}

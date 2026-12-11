@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.back.step",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896334395
+ },
+ "text": {
+  "title_key": "blank.back.step.title",
+  "intent": "The run after this day.",
+  "description": "The run after this day. Worked out with record_make from new-expect into expect, new-run into run, goes-on into open."
+ },
+ "home": {
+  "capsule": "blank.back",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "expect": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "open": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "expect",
+     "run",
+     "open"
+    ]
+   }
+  }
+ }
+}

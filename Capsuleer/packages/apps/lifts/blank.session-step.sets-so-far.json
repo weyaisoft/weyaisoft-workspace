@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.session-step.sets-so-far",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901529284
+ },
+ "text": {
+  "title_key": "blank.session-step.sets-so-far.title",
+  "intent": "The sets of the session so far.",
+  "description": "The sets of the session so far. Worked out by session step."
+ },
+ "home": {
+  "capsule": "blank.session-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "sets": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "lifts": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "last_lift": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    },
+    "required": [
+     "day",
+     "sets",
+     "volume",
+     "lifts",
+     "last_lift"
+    ]
+   },
+   "field": "sets"
+  }
+ }
+}

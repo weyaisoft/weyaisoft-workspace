@@ -1,0 +1,163 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "unit",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unit.prog",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unit"
+   },
+   "text": {
+    "title_key": "capsule.unit.prog.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "unit.age",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "unit.gate",
+      "port": "a"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unit"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unit.age",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unit"
+   },
+   "text": {
+    "title_key": "capsule.unit.age.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It holds the fixed value \"60000\"."
+   },
+   "home": {
+    "capsule": "unit.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "ms"
+     },
+     "value": "60000"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "ms"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unit"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "unit.gate",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "unit"
+   },
+   "text": {
+    "title_key": "capsule.unit.gate.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It compares its inputs (ge) and gives true or false."
+   },
+   "home": {
+    "capsule": "unit.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "unit"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

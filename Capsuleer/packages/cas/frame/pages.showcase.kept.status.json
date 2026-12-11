@@ -1,0 +1,77 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.kept.status",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.kept.status.title",
+    "help_key": "cas.pages.showcase.kept.status.help",
+    "intent": "Put the counts into the status line.",
+    "description": "Formats the four counts into the program's status line."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.kept",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "format",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "session": {
+            "kind": "decimal",
+            "unit": "count"
+          },
+          "device": {
+            "kind": "decimal",
+            "unit": "count"
+          },
+          "person": {
+            "kind": "decimal",
+            "unit": "count"
+          },
+          "world": {
+            "kind": "decimal",
+            "unit": "count"
+          }
+        },
+        "required": [
+          "session",
+          "device",
+          "person",
+          "world"
+        ]
+      },
+      "text_key": "cas.pages.showcase.kept.line"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

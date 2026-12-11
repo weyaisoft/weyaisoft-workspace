@@ -1,0 +1,75 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "kc",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "kc.keys",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "kc"
+   },
+   "text": {
+    "title_key": "capsule.kc.keys.title",
+    "intent": "Test fixture: a keymap capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a keymap capsule named keys."
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "ctrl"
+         ],
+         "key": "k"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "help"
+       },
+       "scope": "focused"
+      },
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "ctrl"
+         ],
+         "key": "k"
+        }
+       },
+       "target": {
+        "kind": "action",
+        "action": "fold"
+       },
+       "scope": "focused"
+      }
+     ]
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "kc"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

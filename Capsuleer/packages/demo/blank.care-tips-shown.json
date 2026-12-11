@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.care-tips-shown",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708182970
+ },
+ "text": {
+  "title_key": "blank.care-tips-shown.title",
+  "intent": "Say whether the care tips are on screen.",
+  "description": "Off until the Show care tips switch turns it on; the tips panel's shown port reads it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "bool"
+   },
+   "value": false,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

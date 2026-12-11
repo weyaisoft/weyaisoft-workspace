@@ -1,0 +1,187 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.past-sessions-next",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911887884
+ },
+ "text": {
+  "title_key": "blank.changes.past-sessions-next.title",
+  "intent": "The past sessions after Log set.",
+  "description": "The past sessions with the open day put on when a new day starts, else as they are."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "else",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.past-sessions"
+   }
+  }
+ ]
+}

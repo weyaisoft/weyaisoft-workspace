@@ -1,0 +1,93 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.habit-found",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896914485
+ },
+ "text": {
+  "title_key": "blank.changes.habit-found.title",
+  "intent": "The habit whose box was ticked, found by its number.",
+  "description": "The habit whose box was ticked, found by its number. Worked out with records_find from blank.changes.on-blank-today-table#key into key, reading blank.habit-list."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_find",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   },
+   "key": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.habit-list"
+   }
+  }
+ ]
+}

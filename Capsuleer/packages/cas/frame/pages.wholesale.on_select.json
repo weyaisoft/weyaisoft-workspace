@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.on_select",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.on_select.title",
+    "help_key": "cas.pages.wholesale.on_select.help",
+    "intent": "Name the order last selected in the orders table.",
+    "description": "Starts when a row of a table is selected and sets the order in focus to the row's key, its order number, so the summary names it."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.on_select.start",
+        "port": "key"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.on_select.focus",
+        "port": "value"
+      }
+    }
+  ],
+  "flow": [
+    {
+      "from": "cas.pages.wholesale.on_select.start",
+      "exit": "next",
+      "to": "cas.pages.wholesale.on_select.focus"
+    },
+    {
+      "from": "cas.pages.wholesale.on_select.focus",
+      "exit": "next",
+      "to": "cas.pages.wholesale.on_select.end"
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

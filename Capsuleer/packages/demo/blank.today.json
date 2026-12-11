@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794706743470
+ },
+ "text": {
+  "title_key": "blank.today.title",
+  "intent": "Show what the plants need today at a glance.",
+  "description": "The first page: which plants are thirsty, a button to mark the watering round done, and how soil moisture has moved over the last fortnight."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}

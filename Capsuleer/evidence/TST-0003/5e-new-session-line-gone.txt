@@ -1,0 +1,19 @@
+[init] session 91482600-a3c1-405e-87b6-00c45599be64, cas tools 24, servers [{'name': 'cas', 'status': 'connected', 'source': 'dynamic'}, {'name': 'phone-display', 'status': 'connected', 'source': 'plugin'}]
+
+These are the cas server's instructions exactly as I received them at the start of this session:
+
+> You build in a world through the agent tool. Each operation is one of the scripts in Tools, and each change is one checked change set made by you: the store's compiler checks it, a refused change writes nothing and comes back with the compiler's reasons, an accepted one shows at once and is listed in History, and undo takes back your last one.
+>
+> Look before you build and after: tree shows what is inside what, list_types names the drawable types and, for one type, the settings it takes with their help. After a change, take a screenshot and read it, and use positions to check sizes, gaps and overlaps.
+>
+> Everything is a capsule. create makes one inside a parent with a name, an intent (one line: why it exists) and a description (what it does); rename, move, delete and set_setting change it. A panel holds other capsules, a text shows words, a group only organises. Capsules beside each other are drawn in placement.order, lowest first. An app shows one page at a time, the first in that order until a script opens another; a tab made with create and stands_for shows its page. set_text adds words a capsule's content names by key, such as a text's body_key.
+>
+> Behaviour comes from scripts: add_script with when (a press on a capsule, or another event it raises) and steps that open a page, set a value, or show or hide a capsule. Data lives in variables (add_variable, change_variable); bind reads one into a capsule's port, such as a table's rows. Words or numbers that follow the state come from a program: create one of type program in the app's logic, add_rule and wire its rules, add_output, then bind the placeholder in a text's words to it. The look comes from a theme: add_theme, then set_setting appearance.theme on the app.
+>
+> Build what was asked, from the types and settings the world has. When they can't express what is needed, say so plainly rather than working round it.
+
+The cas server gave me nothing else. There was no separate builder skill from it, and no builder skill appears in my skill list. What I quoted is the whole of what it sent.
+
+**Rerun check line:** No, those words aren't in it. The nearest thing in this session is in your project's CLAUDE.md, not from cas: it says any rerun brief has to be checked against the current rules, skills, hooks and newer project memories.
+
+[result] success turns=1 error=False

@@ -1,0 +1,72 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.probe.live",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.probe.live.title",
+    "help_key": "cas.pages.wholesale.probe.live.help",
+    "intent": "Turn a missing reading into unknown.",
+    "description": "Gives the reading while it is present and the unknown gap while it is not."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale.probe",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "select"
+    }
+  },
+  "ports": [
+    {
+      "name": "when",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "then",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    },
+    {
+      "name": "else",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

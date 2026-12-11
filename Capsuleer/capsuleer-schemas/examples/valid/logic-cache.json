@@ -1,0 +1,245 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "feed",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.title",
+    "intent": "Flags a room whose humidity has stayed at or above a limit, riding out short sensor gaps.",
+    "description": "A program that caches the room's live humidity reading for up to five seconds, so a brief gap in the sensor feed keeps the last known reading instead of stopping the check, then compares it with a fixed limit."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "verdict": {
+    "capsule": "feed.watch.above",
+    "port": "out"
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "feed.watch.humidity",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "feed.watch.above",
+      "port": "a"
+     }
+    },
+    {
+     "from": {
+      "capsule": "feed.watch.limit",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "feed.watch.above",
+      "port": "b"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch.humidity",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.humidity.title",
+    "intent": "Keeps the humidity reading usable through feed gaps of up to five seconds.",
+    "description": "Passes the live reading through and remembers it; while the feed is missing it gives the last known reading until that is five seconds old, then gives unknown."
+   },
+   "home": {
+    "capsule": "feed.watch",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "cache",
+     "max_age_ms": 5000
+    }
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "value",
+     "source": {
+      "kind": "table_field",
+      "ref": "readings.humidity"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch.limit",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.limit.title",
+    "intent": "The humidity limit the watched room is checked against.",
+    "description": "Holds the fixed limit of 60 percent that the cached reading is compared with."
+   },
+   "home": {
+    "capsule": "feed.watch",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     },
+     "value": "60"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "feed.watch.above",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "feed"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "feed"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.feed.watch.above.title",
+    "intent": "Decides whether the cached reading is at or above the limit.",
+    "description": "Compares the cached reading with the limit and gives true when it is at least the limit."
+   },
+   "home": {
+    "capsule": "feed.watch",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.feed.watch.title": "Humidity watch",
+  "capsule.feed.watch.humidity.title": "Cached humidity",
+  "capsule.feed.watch.limit.title": "Humidity limit",
+  "capsule.feed.watch.above.title": "At or above limit"
+ }
+}

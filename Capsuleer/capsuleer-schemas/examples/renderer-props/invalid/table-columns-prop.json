@@ -1,0 +1,6 @@
+{
+  "about": "Table columns are the setting content.table.columns, not a prop.",
+  "renderer": "table",
+  "props": { "columns": ["room", "temperature"] },
+  "expect": "table: unknown prop columns"
+}

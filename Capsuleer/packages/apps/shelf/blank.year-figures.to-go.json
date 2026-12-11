@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year-figures.to-go",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887979802
+ },
+ "text": {
+  "title_key": "blank.year-figures.to-go.title",
+  "intent": "Books still to go for the goal.",
+  "description": "The books short of the goal, never below nought."
+ },
+ "home": {
+  "capsule": "blank.year-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "max"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  }
+ ]
+}

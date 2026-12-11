@@ -1,0 +1,87 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.chat.log",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.chat.log.title",
+    "intent": "Show each tool the agent ran and what came of it.",
+    "description": "The agent's log: each tool it ran in this conversation, oldest first, with the change it made or why it was refused."
+  },
+  "home": {
+    "capsule": "agent.claude.chat",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 3,
+    "content.table.columns": [
+      "tool",
+      "outcome"
+    ],
+    "content.table.page_size": 50
+  },
+  "content": {
+    "props": {
+      "label_keys": {
+        "tool": "agent.claude.chat.log.label.tool",
+        "outcome": "agent.claude.chat.log.label.outcome"
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "tool": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "outcome": {
+              "kind": "text",
+              "max_bytes": {
+                "limit": "data.text_bytes"
+              },
+              "format": "plain"
+            }
+          },
+          "required": [
+            "tool",
+            "outcome"
+          ]
+        },
+        "max_items": {
+          "limit": "data.list_items"
+        }
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "agent.claude.loop.log"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

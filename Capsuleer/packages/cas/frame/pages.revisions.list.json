@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.revisions.list",
+  "type": { "id": "history", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.revisions.list.title",
+    "help_key": "cas.pages.revisions.list.help",
+    "intent": "List the store's saved change sets, newest first, with who made each.",
+    "description": "The store's content history: one row for each saved change set, newest first, with its revision, the time it was saved, its maker, its intent and how many entries of each kind it held. It never shows a change set's values."
+  },
+  "home": { "capsule": "cas.pages.revisions", "host": "main" },
+  "values": { "behaviour.foldable": false, "behaviour.pop_out": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793950000000 }
+}

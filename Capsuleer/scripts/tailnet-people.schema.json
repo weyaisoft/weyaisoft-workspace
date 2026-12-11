@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:tailnet-people:1",
+  "title": "Capsuleer tailnet people",
+  "description": "REQ-0016: who each machine or Tailscale user is when scripts/cas.py --serve-tailnet serves a world to its owner's Tailscale network (--people FILE). app/tailnet-gate.mjs asks Tailscale who each request comes from (tailscale whois: the machine and the signed-in login) and names the person from this file: a machine entry first, then a login entry; with neither, the machine's own Tailscale user is the owner (the profile cas.py was started with), and anyone else is refused. Each change a person makes is recorded as made by their profile, which History shows. Names are matched without regard to case.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "people"],
+  "properties": {
+    "schema": { "const": "capsuleer/tailnet-people@1" },
+    "people": {
+      "type": "array",
+      "description": "One entry per machine or login; a machine or login is named at most once.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile"],
+        "oneOf": [{ "required": ["machine"] }, { "required": ["login"] }],
+        "properties": {
+          "profile": {
+            "description": "The person's profile id, which the store records as each change's maker: a Token, as dev_store.py's --profile.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "machine": {
+            "description": "A machine's Tailscale name (its ComputedName, as tailscale status lists it): whoever uses that machine is this person, whatever login it is signed in with, such as a machine the owner lends. It is pinned to the machine Tailscale has by that name when the gate starts (its stable id), so renaming it later doesn't change who it is; a name the tailnet doesn't have stops the gate starting.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "login": {
+            "description": "A Tailscale login name (UserProfile.LoginName, as tailscale whois shows it): every machine signed in with it is this person.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    { "schema": "capsuleer/tailnet-people@1", "people": [] },
+    { "schema": "capsuleer/tailnet-people@1", "people": [
+      { "profile": "sam", "login": "sam@example.com" },
+      { "profile": "guest", "machine": "spare-laptop" }
+    ] }
+  ]
+}

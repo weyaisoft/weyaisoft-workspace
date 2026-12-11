@@ -1,0 +1,1118 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.ingredients",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892749313
+ },
+ "text": {
+  "title_key": "blank.ingredients.title",
+  "intent": "What goes into each recipe, as written.",
+  "description": "One row per ingredient of a recipe: the item, how much for the recipe's own servings, its unit, whether it is weighed, and its aisle."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "recipe": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "item": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "per": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "fine": {
+       "kind": "bool"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "recipe",
+      "item",
+      "name",
+      "qty",
+      "unit",
+      "per",
+      "fine",
+      "shelf",
+      "aisle"
+     ]
+    },
+    "max_items": 400
+   },
+   "value": [
+    {
+     "id": 1,
+     "recipe": "dal",
+     "item": "lentils",
+     "name": "Red lentils",
+     "qty": "300",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 2,
+     "recipe": "dal",
+     "item": "onion",
+     "name": "Onions",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 3,
+     "recipe": "dal",
+     "item": "garlic",
+     "name": "Garlic (cloves)",
+     "qty": "3",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 4,
+     "recipe": "dal",
+     "item": "ginger",
+     "name": "Fresh ginger",
+     "qty": "20",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 5,
+     "recipe": "dal",
+     "item": "tomatoes",
+     "name": "Chopped tomatoes (400 g tins)",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 6,
+     "recipe": "dal",
+     "item": "coconut",
+     "name": "Coconut milk",
+     "qty": "400",
+     "unit": "ml",
+     "per": "4",
+     "fine": true,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 7,
+     "recipe": "dal",
+     "item": "spinach",
+     "name": "Baby spinach",
+     "qty": "100",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 8,
+     "recipe": "dal",
+     "item": "coriander",
+     "name": "Coriander (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 7,
+     "aisle": "Herbs"
+    },
+    {
+     "id": 9,
+     "recipe": "dal",
+     "item": "basmati",
+     "name": "Basmati rice",
+     "qty": "300",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 10,
+     "recipe": "pasta",
+     "item": "spaghetti",
+     "name": "Spaghetti",
+     "qty": "200",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 11,
+     "recipe": "pasta",
+     "item": "tomatoes",
+     "name": "Chopped tomatoes (400 g tins)",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 12,
+     "recipe": "pasta",
+     "item": "garlic",
+     "name": "Garlic (cloves)",
+     "qty": "2",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 13,
+     "recipe": "pasta",
+     "item": "olives",
+     "name": "Black olives",
+     "qty": "60",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 14,
+     "recipe": "pasta",
+     "item": "capers",
+     "name": "Capers",
+     "qty": "15",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 15,
+     "recipe": "pasta",
+     "item": "anchovy",
+     "name": "Anchovy fillets",
+     "qty": "4",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 2,
+     "aisle": "Meat & fish"
+    },
+    {
+     "id": 16,
+     "recipe": "pasta",
+     "item": "chilli",
+     "name": "Red chillies",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 17,
+     "recipe": "pasta",
+     "item": "parsley",
+     "name": "Flat-leaf parsley (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 7,
+     "aisle": "Herbs"
+    },
+    {
+     "id": 18,
+     "recipe": "tacos",
+     "item": "cod",
+     "name": "Cod fillets",
+     "qty": "500",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 2,
+     "aisle": "Meat & fish"
+    },
+    {
+     "id": 19,
+     "recipe": "tacos",
+     "item": "tortilla",
+     "name": "Corn tortillas",
+     "qty": "8",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 4,
+     "aisle": "Bakery"
+    },
+    {
+     "id": 20,
+     "recipe": "tacos",
+     "item": "red-cabbage",
+     "name": "Red cabbage",
+     "qty": "250",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 21,
+     "recipe": "tacos",
+     "item": "lime",
+     "name": "Limes",
+     "qty": "2",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 22,
+     "recipe": "tacos",
+     "item": "soured-cream",
+     "name": "Soured cream",
+     "qty": "150",
+     "unit": "ml",
+     "per": "4",
+     "fine": true,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 23,
+     "recipe": "tacos",
+     "item": "coriander",
+     "name": "Coriander (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 7,
+     "aisle": "Herbs"
+    },
+    {
+     "id": 24,
+     "recipe": "tacos",
+     "item": "chilli",
+     "name": "Red chillies",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 25,
+     "recipe": "curry",
+     "item": "chickpeas",
+     "name": "Chickpeas (400 g tins)",
+     "qty": "2",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 26,
+     "recipe": "curry",
+     "item": "tomatoes",
+     "name": "Chopped tomatoes (400 g tins)",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 27,
+     "recipe": "curry",
+     "item": "coconut",
+     "name": "Coconut milk",
+     "qty": "400",
+     "unit": "ml",
+     "per": "4",
+     "fine": true,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 28,
+     "recipe": "curry",
+     "item": "spinach",
+     "name": "Baby spinach",
+     "qty": "200",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 29,
+     "recipe": "curry",
+     "item": "onion",
+     "name": "Onions",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 30,
+     "recipe": "curry",
+     "item": "garlic",
+     "name": "Garlic (cloves)",
+     "qty": "3",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 31,
+     "recipe": "curry",
+     "item": "ginger",
+     "name": "Fresh ginger",
+     "qty": "20",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 32,
+     "recipe": "curry",
+     "item": "basmati",
+     "name": "Basmati rice",
+     "qty": "300",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 33,
+     "recipe": "curry",
+     "item": "coriander",
+     "name": "Coriander (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 7,
+     "aisle": "Herbs"
+    },
+    {
+     "id": 34,
+     "recipe": "risotto",
+     "item": "arborio",
+     "name": "Arborio rice",
+     "qty": "320",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 35,
+     "recipe": "risotto",
+     "item": "mushroom",
+     "name": "Chestnut mushrooms",
+     "qty": "400",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 36,
+     "recipe": "risotto",
+     "item": "onion",
+     "name": "Onions",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 37,
+     "recipe": "risotto",
+     "item": "garlic",
+     "name": "Garlic (cloves)",
+     "qty": "2",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 38,
+     "recipe": "risotto",
+     "item": "stock",
+     "name": "Vegetable stock cubes",
+     "qty": "2",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 39,
+     "recipe": "risotto",
+     "item": "wine",
+     "name": "Dry white wine",
+     "qty": "150",
+     "unit": "ml",
+     "per": "4",
+     "fine": true,
+     "shelf": 8,
+     "aisle": "Drinks"
+    },
+    {
+     "id": 40,
+     "recipe": "risotto",
+     "item": "parmesan",
+     "name": "Parmesan",
+     "qty": "60",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 41,
+     "recipe": "risotto",
+     "item": "butter",
+     "name": "Butter",
+     "qty": "40",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 42,
+     "recipe": "risotto",
+     "item": "parsley",
+     "name": "Flat-leaf parsley (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 7,
+     "aisle": "Herbs"
+    },
+    {
+     "id": 43,
+     "recipe": "roast",
+     "item": "chicken",
+     "name": "Whole chicken, 1.8 kg",
+     "qty": "1",
+     "unit": "",
+     "per": "6",
+     "fine": false,
+     "shelf": 2,
+     "aisle": "Meat & fish"
+    },
+    {
+     "id": 44,
+     "recipe": "roast",
+     "item": "lemon",
+     "name": "Lemons",
+     "qty": "2",
+     "unit": "",
+     "per": "6",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 45,
+     "recipe": "roast",
+     "item": "garlic",
+     "name": "Garlic (cloves)",
+     "qty": "6",
+     "unit": "",
+     "per": "6",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 46,
+     "recipe": "roast",
+     "item": "thyme",
+     "name": "Thyme (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "6",
+     "fine": false,
+     "shelf": 7,
+     "aisle": "Herbs"
+    },
+    {
+     "id": 47,
+     "recipe": "roast",
+     "item": "potato",
+     "name": "Potatoes",
+     "qty": "1200",
+     "unit": "g",
+     "per": "6",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 48,
+     "recipe": "roast",
+     "item": "carrot",
+     "name": "Carrots",
+     "qty": "600",
+     "unit": "g",
+     "per": "6",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 49,
+     "recipe": "roast",
+     "item": "butter",
+     "name": "Butter",
+     "qty": "30",
+     "unit": "g",
+     "per": "6",
+     "fine": true,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 50,
+     "recipe": "shakshuka",
+     "item": "eggs",
+     "name": "Eggs",
+     "qty": "4",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 51,
+     "recipe": "shakshuka",
+     "item": "tomatoes",
+     "name": "Chopped tomatoes (400 g tins)",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 52,
+     "recipe": "shakshuka",
+     "item": "red-pepper",
+     "name": "Red peppers",
+     "qty": "2",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 53,
+     "recipe": "shakshuka",
+     "item": "onion",
+     "name": "Onions",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 54,
+     "recipe": "shakshuka",
+     "item": "garlic",
+     "name": "Garlic (cloves)",
+     "qty": "2",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 55,
+     "recipe": "shakshuka",
+     "item": "feta",
+     "name": "Feta",
+     "qty": "100",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 56,
+     "recipe": "shakshuka",
+     "item": "sourdough",
+     "name": "Sourdough loaf",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 4,
+     "aisle": "Bakery"
+    },
+    {
+     "id": 57,
+     "recipe": "shakshuka",
+     "item": "coriander",
+     "name": "Coriander (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 7,
+     "aisle": "Herbs"
+    },
+    {
+     "id": 58,
+     "recipe": "stirfry",
+     "item": "beef",
+     "name": "Beef rump steak",
+     "qty": "300",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 2,
+     "aisle": "Meat & fish"
+    },
+    {
+     "id": 59,
+     "recipe": "stirfry",
+     "item": "noodles",
+     "name": "Egg noodles",
+     "qty": "250",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 60,
+     "recipe": "stirfry",
+     "item": "pak-choi",
+     "name": "Pak choi",
+     "qty": "2",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 61,
+     "recipe": "stirfry",
+     "item": "spring-onion",
+     "name": "Spring onions (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 62,
+     "recipe": "stirfry",
+     "item": "ginger",
+     "name": "Fresh ginger",
+     "qty": "20",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 63,
+     "recipe": "stirfry",
+     "item": "garlic",
+     "name": "Garlic (cloves)",
+     "qty": "2",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 64,
+     "recipe": "stirfry",
+     "item": "chilli",
+     "name": "Red chillies",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 65,
+     "recipe": "stirfry",
+     "item": "lime",
+     "name": "Limes",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 66,
+     "recipe": "soup",
+     "item": "leek",
+     "name": "Leeks",
+     "qty": "3",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 67,
+     "recipe": "soup",
+     "item": "potato",
+     "name": "Potatoes",
+     "qty": "600",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 68,
+     "recipe": "soup",
+     "item": "onion",
+     "name": "Onions",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 69,
+     "recipe": "soup",
+     "item": "stock",
+     "name": "Vegetable stock cubes",
+     "qty": "2",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 6,
+     "aisle": "Dry goods"
+    },
+    {
+     "id": 70,
+     "recipe": "soup",
+     "item": "butter",
+     "name": "Butter",
+     "qty": "30",
+     "unit": "g",
+     "per": "4",
+     "fine": true,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 71,
+     "recipe": "soup",
+     "item": "cream",
+     "name": "Double cream",
+     "qty": "100",
+     "unit": "ml",
+     "per": "4",
+     "fine": true,
+     "shelf": 3,
+     "aisle": "Dairy & eggs"
+    },
+    {
+     "id": 72,
+     "recipe": "soup",
+     "item": "sourdough",
+     "name": "Sourdough loaf",
+     "qty": "1",
+     "unit": "",
+     "per": "4",
+     "fine": false,
+     "shelf": 4,
+     "aisle": "Bakery"
+    },
+    {
+     "id": 73,
+     "recipe": "salmon",
+     "item": "salmon",
+     "name": "Salmon fillets",
+     "qty": "2",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 2,
+     "aisle": "Meat & fish"
+    },
+    {
+     "id": 74,
+     "recipe": "salmon",
+     "item": "broccoli",
+     "name": "Broccoli (head)",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 75,
+     "recipe": "salmon",
+     "item": "sweet-potato",
+     "name": "Sweet potatoes",
+     "qty": "2",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 76,
+     "recipe": "salmon",
+     "item": "miso",
+     "name": "White miso paste",
+     "qty": "40",
+     "unit": "g",
+     "per": "2",
+     "fine": true,
+     "shelf": 5,
+     "aisle": "Tins & jars"
+    },
+    {
+     "id": 77,
+     "recipe": "salmon",
+     "item": "spring-onion",
+     "name": "Spring onions (bunch)",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    },
+    {
+     "id": 78,
+     "recipe": "salmon",
+     "item": "lime",
+     "name": "Limes",
+     "qty": "1",
+     "unit": "",
+     "per": "2",
+     "fine": false,
+     "shelf": 1,
+     "aisle": "Fruit & veg"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "recipe": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "item": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "per": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "fine": {
+       "kind": "bool"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "recipe",
+      "item",
+      "name",
+      "qty",
+      "unit",
+      "per",
+      "fine",
+      "shelf",
+      "aisle"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ]
+}

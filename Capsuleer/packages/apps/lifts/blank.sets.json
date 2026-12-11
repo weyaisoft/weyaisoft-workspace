@@ -1,0 +1,157 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.sets",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900987925
+ },
+ "text": {
+  "title_key": "blank.sets.title-2",
+  "intent": "Every set logged: the lift, the weight, the reps and the day.",
+  "description": "The training log, oldest first: each set's id, the day it was lifted, the lift (squat, bench, deadlift, press or row), the weight in kg and the reps. Everything else is worked out from these. Kept for the person."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "day": {
+       "kind": "date"
+      },
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "id",
+      "day",
+      "lift",
+      "weight",
+      "reps"
+     ]
+    },
+    "max_items": 1024
+   },
+   "value": [
+    {
+     "id": 217,
+     "day": "2026-11-17",
+     "lift": "squat",
+     "weight": "120",
+     "reps": "5"
+    },
+    {
+     "id": 218,
+     "day": "2026-11-17",
+     "lift": "squat",
+     "weight": "120",
+     "reps": "5"
+    },
+    {
+     "id": 219,
+     "day": "2026-11-17",
+     "lift": "squat",
+     "weight": "120",
+     "reps": "5"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "day": {
+       "kind": "date"
+      },
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "id",
+      "day",
+      "lift",
+      "weight",
+      "reps"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ]
+}

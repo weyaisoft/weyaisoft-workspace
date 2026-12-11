@@ -1,0 +1,99 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year.togo",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888205025
+ },
+ "text": {
+  "title_key": "blank.year.togo.title",
+  "intent": "How many more books meet the goal.",
+  "description": "A figure card: how many more books meet the goal."
+ },
+ "home": {
+  "capsule": "blank.year.figures",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      24,
+      20,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "to_go",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "to_go",
+   "source": {
+    "kind": "output",
+    "ref": "blank.year-figures/to_go"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.year.togo.body"
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.header",
+  "type": {
+    "id": "bar",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.header.title",
+    "help_key": "cas.header.help",
+    "intent": "Brand, title and page tabs for CAS.",
+    "description": "The top bar holds the app title and one tab for each page."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "content": {
+    "props": {
+      "about": true
+    }
+  },
+  "values": {
+    "layout.edge": "top",
+    "layout.thickness": 72,
+    "behaviour.closed": "strip",
+    "layout.child_gap": 8,
+    "placement.shown": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.signals.waiting",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.signals.waiting.title",
+    "help_key": "cas.tests.showcase.signals.waiting.help",
+    "intent": "Check the signals program shows the waiting line before any flip.",
+    "description": "No stored signals give the waiting line."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.signals",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.showcase.signals.field",
+        "port": "record",
+        "value": {}
+      },
+      {
+        "capsule": "cas.pages.showcase.signals.line",
+        "port": "args",
+        "value": {}
+      },
+      {
+        "capsule": "cas.pages.showcase.signals.waiting",
+        "port": "args",
+        "value": {}
+      }
+    ],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "No signal has flipped yet"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794268800000
+  }
+}

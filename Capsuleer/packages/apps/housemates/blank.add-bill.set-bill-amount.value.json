@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.set-bill-amount.value",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886423409
+ },
+ "text": {
+  "title_key": "blank.add-bill.set-bill-amount.value.title",
+  "intent": "The fixed value the set Bill amount step takes.",
+  "description": "A constant wired into blank.add-bill.set-bill-amount's value port: \"0\"."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   },
+   "value": "0"
+  }
+ },
+ "ports": [
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

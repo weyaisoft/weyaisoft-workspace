@@ -1,0 +1,53 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.settings.limits.program_size.max-nodes",
+  "type": {
+    "id": "setting_field",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "setting.logic.max_nodes.label",
+    "help_key": "setting.logic.max_nodes.help",
+    "intent": "Show and change this world's logic.max_nodes limit.",
+    "description": "This world's value of logic.max_nodes on platform.settings, with its range, evidence and who set it."
+  },
+  "home": {
+    "capsule": "cas.pages.settings.limits.program_size",
+    "host": "children"
+  },
+  "family": {
+    "of": "cas.pages.settings.limits.program_size",
+    "binding": {
+      "kind": "setting",
+      "key": "platform.settings/logic.max_nodes"
+    }
+  },
+  "values": {
+    "placement.order": 0,
+    "placement.display": "full",
+    "behaviour.foldable": false,
+    "appearance.show_title": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795392000000
+  }
+}

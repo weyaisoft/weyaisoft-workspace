@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.picked-line",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904022982
+ },
+ "text": {
+  "title_key": "blank.changes.picked-line.title",
+  "intent": "The picked lift's line, or an empty bar for five.",
+  "description": "The picked lift's line, or an empty bar for five. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "lift",
+      "weight",
+      "reps"
+     ]
+    }
+   }
+  }
+ }
+}

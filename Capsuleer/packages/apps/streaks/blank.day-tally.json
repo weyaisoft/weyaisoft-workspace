@@ -1,0 +1,429 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-tally",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898784073
+ },
+ "text": {
+  "title_key": "blank.day-tally.title",
+  "intent": "One habit’s part in a day’s count: kept that day, and done that day.",
+  "description": "Run by a reduce over every habit for one day: a habit started by that day adds one to the habits kept, and one ticked that day adds one to the habits done."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "started": {
+      "kind": "date"
+     },
+     "days": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "min_items": 0,
+      "max_items": 400
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "started",
+     "days"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "done",
+     "active"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "done",
+     "active"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.day-tally",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.day-tally.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.day-tally.done",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.day-tally.active",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.day-tally.days",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.day-tally.started",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.day-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.day-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.day-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.started-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.started-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.started-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.kept",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.day-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.kept",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.ticked",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.ticked",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.active-plus",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.active-plus",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.done-plus",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.done-plus",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.new-active",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.active-plus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.new-active",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.new-active",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.new-done",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.done-plus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.new-done",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.ticked",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.new-done",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.new-active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.step",
+    "port": "active"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.step",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.new-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally.step",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-tally.step",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-tally",
+    "port": "out"
+   }
+  }
+ ]
+}

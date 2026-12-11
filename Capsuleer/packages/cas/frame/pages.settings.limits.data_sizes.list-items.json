@@ -1,0 +1,53 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.settings.limits.data_sizes.list-items",
+  "type": {
+    "id": "setting_field",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "setting.data.list_items.label",
+    "help_key": "setting.data.list_items.help",
+    "intent": "Show and change this world's data.list_items limit.",
+    "description": "This world's value of data.list_items on platform.settings, with its range, evidence and who set it."
+  },
+  "home": {
+    "capsule": "cas.pages.settings.limits.data_sizes",
+    "host": "children"
+  },
+  "family": {
+    "of": "cas.pages.settings.limits.data_sizes",
+    "binding": {
+      "kind": "setting",
+      "key": "platform.settings/data.list_items"
+    }
+  },
+  "values": {
+    "placement.order": 0,
+    "placement.display": "full",
+    "behaviour.foldable": false,
+    "appearance.show_title": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795392000000
+  }
+}

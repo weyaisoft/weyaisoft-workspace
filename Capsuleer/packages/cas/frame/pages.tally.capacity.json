@@ -1,0 +1,68 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.capacity",
+  "type": {
+    "id": "control",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.capacity.title",
+    "help_key": "cas.pages.tally.capacity.help",
+    "intent": "Set the room's capacity.",
+    "description": "A value field that reads and sets the capacity."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.desk",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "value"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.tally.tonight.capacity"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 4,
+    "placement.display": "inline"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

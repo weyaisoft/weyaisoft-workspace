@@ -1,0 +1,101 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.today-sets",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902008557
+ },
+ "text": {
+  "title_key": "blank.training.today-sets.title",
+  "intent": "How many sets were lifted today.",
+  "description": "How many sets were lifted today. Worked out by training."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "day": {
+       "kind": "date"
+      },
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "set": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "day",
+      "lift",
+      "name",
+      "weight",
+      "reps",
+      "e1rm",
+      "volume",
+      "set"
+     ]
+    },
+    "max_items": 1024
+   },
+   "fn": "length"
+  }
+ }
+}

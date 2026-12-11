@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/migration@1",
+ "layer": "setting-catalogue",
+ "from_version": 15,
+ "to_version": 16,
+ "steps": [
+  {
+   "op": "map_value",
+   "setting": "logic.step_budget",
+   "map": [
+    {
+     "from": 1000000,
+     "to": 198568
+    },
+    {
+     "from": 200000,
+     "to": 198568
+    }
+   ]
+  },
+  {
+   "op": "map_value",
+   "setting": "logic.chain_steps",
+   "map": [
+    {
+     "from": 10000000,
+     "to": 198568
+    }
+   ]
+  },
+  {
+   "op": "map_value",
+   "setting": "logic.time_budget_ms",
+   "map": [
+    {
+     "from": 60000,
+     "to": 10000
+    },
+    {
+     "from": 30000,
+     "to": 10000
+    },
+    {
+     "from": 20000,
+     "to": 10000
+    }
+   ]
+  },
+  {
+   "op": "map_value",
+   "setting": "logic.memory_bytes",
+   "map": [
+    {
+     "from": 268435456,
+     "to": 79906987
+    }
+   ]
+  },
+  {
+   "op": "map_value",
+   "setting": "logic.queue_length",
+   "map": [
+    {
+     "from": 4096,
+     "to": 2940
+    }
+   ]
+  }
+ ]
+}

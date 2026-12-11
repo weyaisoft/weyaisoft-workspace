@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.folder.actions.choose",
+  "type": {
+    "id": "control",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.folder.actions.choose.title",
+    "help_key": "cas.pages.spending.folder.actions.choose.help",
+    "intent": "Grant a folder.",
+    "description": "A button whose press asks you to pick a folder; only the folder you pick is granted, and only to this page while it is open."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.folder.actions",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "button"
+    }
+  },
+  "values": {
+    "placement.order": 1,
+    "placement.display": "inline",
+    "design.parts": {
+      "label": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "text_colour": {
+            "token": "text"
+          },
+          "font_weight": 600,
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            16,
+            6,
+            16
+          ]
+        },
+        "hover": {
+          "shadow": "glow"
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

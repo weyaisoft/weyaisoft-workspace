@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900521039
+ },
+ "text": {
+  "title_key": "blank.train.title",
+  "intent": "Log today's sets and rest between them.",
+  "description": "The page you train from: pick a lift, set the weight and reps, log the set and rest while the timer counts down. Today's sets are listed under it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "layout.padding": 32
+ }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "observability.refuse_flow_foreign_step",
+  "made_by": {
+    "kind": "package",
+    "id": "observability"
+  },
+  "intent": "Refuse a capsule whose flow leads to another script's step.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "observability.branch_script",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "observability"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.observability.branch_script.title",
+          "intent": "Declares a checked script observability example.",
+          "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "ports": [
+          {
+            "name": "when",
+            "direction": "in",
+            "value_type": {
+              "kind": "bool"
+            },
+            "required": true,
+            "secret": true
+          }
+        ],
+        "flow": [
+          {
+            "from": "observability.branch_script.start",
+            "exit": "next",
+            "to": "observability.branch_script.branch"
+          },
+          {
+            "from": "observability.branch_script.branch",
+            "exit": "then",
+            "to": "observability.branch_script.yes"
+          },
+          {
+            "from": "observability.branch_script.branch",
+            "exit": "else",
+            "to": "observability.script.log"
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

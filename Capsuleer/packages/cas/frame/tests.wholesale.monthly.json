@@ -1,0 +1,118 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.wholesale.monthly",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.wholesale.monthly.title",
+    "help_key": "cas.tests.wholesale.monthly.help",
+    "intent": "Check the monthly program's months output is the year of revenue by channel the chart draws.",
+    "description": "The months output is the 12 monthly records, from 2025-11-01 to 2026-10-01, with wholesale, online and café revenue in pounds."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.wholesale.monthly",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "months": [
+          {
+            "month": "2025-11-01",
+            "wholesale": "21480",
+            "online": "6120",
+            "cafe": "9340"
+          },
+          {
+            "month": "2025-12-01",
+            "wholesale": "26950",
+            "online": "11840",
+            "cafe": "10620"
+          },
+          {
+            "month": "2026-01-01",
+            "wholesale": "19820",
+            "online": "5310",
+            "cafe": "7980"
+          },
+          {
+            "month": "2026-02-01",
+            "wholesale": "20410",
+            "online": "5480",
+            "cafe": "8210"
+          },
+          {
+            "month": "2026-03-01",
+            "wholesale": "23160",
+            "online": "6020",
+            "cafe": "9450"
+          },
+          {
+            "month": "2026-04-01",
+            "wholesale": "24880",
+            "online": "5760",
+            "cafe": "10930"
+          },
+          {
+            "month": "2026-05-01",
+            "wholesale": "26240",
+            "online": "5930",
+            "cafe": "12280"
+          },
+          {
+            "month": "2026-06-01",
+            "wholesale": "27510",
+            "online": "5490",
+            "cafe": "13460"
+          },
+          {
+            "month": "2026-07-01",
+            "wholesale": "26890",
+            "online": "5120",
+            "cafe": "14120"
+          },
+          {
+            "month": "2026-08-01",
+            "wholesale": "25730",
+            "online": "5380",
+            "cafe": "13640"
+          },
+          {
+            "month": "2026-09-01",
+            "wholesale": "28320",
+            "online": "6450",
+            "cafe": "11870"
+          },
+          {
+            "month": "2026-10-01",
+            "wholesale": "30940",
+            "online": "7260",
+            "cafe": "11220"
+          }
+        ]
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

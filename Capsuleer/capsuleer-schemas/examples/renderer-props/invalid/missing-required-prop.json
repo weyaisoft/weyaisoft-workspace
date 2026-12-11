@@ -1,0 +1,7 @@
+{
+  "about": "The required key input is missing.",
+  "table": "synthetic-contracts.json",
+  "renderer": "sample_label",
+  "props": { "size": 12 },
+  "expect": "sample_label: missing required prop key"
+}

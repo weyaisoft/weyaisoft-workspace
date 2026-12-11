@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.trace",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.trace.title",
+    "help_key": "cas.tests.showcase.trace.help",
+    "intent": "Check Order more fails with refused after its note.",
+    "description": "Order more pressed: the note goes on, the branch takes else with no stock, and the run fails with refused."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.trace.run",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.trace.run.pressed",
+        "payload": {
+          "capsule": "cas.pages.showcase.trace.order"
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.showcase.trace.run.note",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.trace.run.enough",
+          "exit": "else"
+        },
+        {
+          "capsule": "cas.pages.showcase.trace.run.refuse",
+          "exit": null,
+          "error_code": "refused"
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

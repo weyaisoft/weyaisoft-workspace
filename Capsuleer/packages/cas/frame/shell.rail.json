@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.rail",
+  "type": {
+    "id": "bar",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.rail.title",
+    "help_key": "cas.rail.help",
+    "intent": "Keep the tools every app shares within reach on the right.",
+    "description": "A thin tool rail on the right: Requests first, then notes, activity and reference, each drawn as its icon."
+  },
+  "home": {
+    "capsule": "cas.shell",
+    "host": "contents"
+  },
+  "values": {
+    "layout.edge": "right",
+    "layout.edge_order": 1,
+    "layout.thickness": 52,
+    "layout.min_thickness": 52,
+    "layout.resizable": false,
+    "layout.child_gap": 4,
+    "appearance.show_title": false,
+    "behaviour.foldable": false,
+    "placement.phone": "hide"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

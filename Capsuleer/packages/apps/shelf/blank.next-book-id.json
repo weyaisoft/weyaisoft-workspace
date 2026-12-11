@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.next-book-id",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886731874
+ },
+ "text": {
+  "title_key": "blank.next-book-id.title",
+  "intent": "The id the next book added will take.",
+  "description": "A counter: each book added to the pile takes this id, and it goes up by one."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   },
+   "value": 40,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ ]
+}

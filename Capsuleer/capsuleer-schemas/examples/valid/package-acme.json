@@ -1,0 +1,167 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "acme",
+ "version": "1.0.0",
+ "publisher": "Acme Ltd",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1,
+   "capsule-type": 1
+  },
+  "renderers": [
+   "chart"
+  ]
+ },
+ "settings": [
+  {
+   "id": "content.acme.zoom",
+   "group": "content",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 20
+   },
+   "default": 5,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "acme.zoom",
+   "since": 1
+  }
+ ],
+ "units": [
+  {
+   "id": "acme-lux",
+   "dimension": "illuminance",
+   "scale": "1"
+  },
+  {
+   "id": "acme-kilolux",
+   "dimension": "illuminance",
+   "scale": "1000"
+  }
+ ],
+ "types": [
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "acme.heatmap",
+   "version": 1,
+   "label_key": "acme.heatmap",
+   "purpose": "A heatmap of light levels across rooms.",
+   "renderer": "chart",
+   "forms": [
+    "full",
+    "icon"
+   ],
+   "defaults": {
+    "content.acme.zoom": 8
+   },
+   "policy": {
+    "*": "on",
+    "group:logic": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame"
+    },
+    {
+     "name": "chart",
+     "label_key": "part.chart"
+    }
+   ]
+  }
+ ],
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "acme.heatmap.main",
+   "type": {
+    "id": "acme.heatmap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "acme"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "acme"
+    },
+    "package": "acme@1.0.0",
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "acme.heatmap.title",
+    "intent": "The main acme.heatmap, shown as an example of the capsule schema.",
+    "description": "An example acme.heatmap capsule named main. A acme.heatmap capsule."
+   },
+   "values": {
+    "content.acme.zoom": 12,
+    "design.parts": {
+     "chart": {
+      "base": {
+       "background": {
+        "token": "surface"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "acme.kilolux",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "acme"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "acme"
+    },
+    "package": "acme@1.0.0",
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.acme.kilolux.title",
+    "intent": "Turns a light reading in lux into kilolux, the scale the heatmap shows.",
+    "description": "A convert rule: takes a light level in acme-lux on its value input and gives the same level in acme-kilolux, a unit of the same dimension, on its out output."
+   },
+   "logic": {
+    "op": {
+     "name": "convert",
+     "unit": "acme-kilolux"
+    }
+   },
+   "bindings": [{ "port": "value", "source": { "kind": "context", "ref": "light.lux" } }],
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "acme-lux"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "acme-kilolux"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.tally.group",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.tally.group.title",
+    "help_key": "cas.tests.tally.group.help",
+    "intent": "Check a group's size adds the whole group to the count.",
+    "description": "With 47 checked in, a group of 4 sent from the Group field sets the count to 51."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.tally.tally_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.tally.tally_script.plus_one",
+        "port": "a",
+        "value": "47"
+      },
+      {
+        "capsule": "cas.pages.tally.tally_script.minus_one",
+        "port": "a",
+        "value": "47"
+      },
+      {
+        "capsule": "cas.pages.tally.tally_script.plus_group",
+        "port": "a",
+        "value": "47"
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.tally.tally_script.grouped",
+        "payload": {
+          "capsule": "cas.pages.tally.add.group",
+          "value": "4"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.tally.tonight.count": "51"
+      },
+      "exits": [
+        {
+          "capsule": "cas.pages.tally.tally_script.grouped",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tally.tally_script.set_group",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tally.tally_script.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

@@ -1,0 +1,95 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.goal-figure",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886795120
+ },
+ "text": {
+  "title_key": "blank.week.goal-figure.title",
+  "intent": "The figure for days at goal.",
+  "description": "The card's figure for days at goal, large."
+ },
+ "home": {
+  "capsule": "blank.week.goal",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 34,
+     "font_weight": 300,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "gain"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "met",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  },
+  {
+   "name": "logged",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "met",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-stats/goal_days"
+   }
+  },
+  {
+   "port": "logged",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-stats/days_logged"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.week.goal-figure.body"
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.of-the-open-recipe.is-chosen",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894333951
+ },
+ "text": {
+  "title_key": "blank.of-the-open-recipe.is-chosen.title",
+  "intent": "Compare with the open recipe.",
+  "description": "True when it is the recipe chosen on the Recipes page."
+ },
+ "home": {
+  "capsule": "blank.of-the-open-recipe",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "eq"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "b",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.chosen-recipe"
+   }
+  }
+ ]
+}

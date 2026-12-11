@@ -1,0 +1,196 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.waiting",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896493524
+ },
+ "text": {
+  "title_key": "blank.waiting.title",
+  "intent": "Whether a habit has a streak going that today still needs.",
+  "description": "Run once per habit’s figures: true when the habit has a streak of at least one day and is not yet ticked today, so the streak ends at midnight unless it is done."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "done": {
+      "kind": "bool"
+     },
+     "streak": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "total": {
+      "kind": "int",
+      "min": 0,
+      "max": {
+       "limit": "data.list_items"
+      },
+      "unit": "count"
+     },
+     "started": {
+      "kind": "date"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "done",
+     "streak",
+     "best",
+     "total",
+     "started"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.waiting",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.waiting.done",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.waiting.streak",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting.streak",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.waiting.going",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.waiting.going",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.waiting.open",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.waiting.at-risk",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting.open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.waiting.at-risk",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting.going",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.waiting.at-risk",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.waiting.at-risk",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.waiting",
+    "port": "out"
+   }
+  }
+ ]
+}

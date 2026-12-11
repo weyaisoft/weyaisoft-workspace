@@ -1,0 +1,1653 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "jobs",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.items",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.items.title",
+        "intent": "Keep the profile's jobs.",
+        "description": "A list of errand records, kept per profile in the store; scripts add, change and remove them by id."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "value": [],
+          "lifetime": "person",
+          "audience": "shared"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.title",
+        "intent": "Add, change and remove jobs.",
+        "description": "Adds an errand under the next id its own state counts, renames one by its id as text (a table key) and removes one the same way."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0
+        }
+      },
+      "state_fields": {
+        "next": {
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "default": 1,
+          "lifetime": "person",
+          "audience": "local"
+        },
+        "last": {
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "default": 1,
+          "lifetime": "session",
+          "audience": "local"
+        }
+      },
+      "ports": [
+        {
+          "name": "task",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "format": "plain",
+            "max_bytes": 256
+          }
+        },
+        {
+          "name": "id",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 256,
+            "format": "plain"
+          }
+        }
+      ],
+      "flow": [
+        {
+          "from": "jobs.list.add",
+          "exit": "next",
+          "to": "jobs.list.put"
+        },
+        {
+          "from": "jobs.list.put",
+          "exit": "next",
+          "to": "jobs.list.remember"
+        },
+        {
+          "from": "jobs.list.remember",
+          "exit": "next",
+          "to": "jobs.list.count"
+        },
+        {
+          "from": "jobs.list.count",
+          "exit": "next",
+          "to": "jobs.list.end"
+        },
+        {
+          "from": "jobs.list.rename",
+          "exit": "next",
+          "to": "jobs.list.known"
+        },
+        {
+          "from": "jobs.list.known",
+          "exit": "then",
+          "to": "jobs.list.put_renamed"
+        },
+        {
+          "from": "jobs.list.known",
+          "exit": "else",
+          "to": "jobs.list.end"
+        },
+        {
+          "from": "jobs.list.put_renamed",
+          "exit": "next",
+          "to": "jobs.list.end"
+        },
+        {
+          "from": "jobs.list.drop",
+          "exit": "next",
+          "to": "jobs.list.put_dropped"
+        },
+        {
+          "from": "jobs.list.put_dropped",
+          "exit": "next",
+          "to": "jobs.list.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "jobs.list",
+            "port": "task"
+          },
+          "to": {
+            "capsule": "jobs.list.new",
+            "port": "task"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.open",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.new",
+            "port": "status"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.new",
+            "port": "id"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.new",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.added",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.added",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.put",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.plus",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.one",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.plus",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.plus",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.count",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.next_get",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.remember",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list",
+            "port": "id"
+          },
+          "to": {
+            "capsule": "jobs.list.found",
+            "port": "key"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.found",
+            "port": "found"
+          },
+          "to": {
+            "capsule": "jobs.list.known",
+            "port": "when"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.found",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.read",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.blank",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.read",
+            "port": "fallback"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.read",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.id_of",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.read",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.status_of",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.id_of",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.renamed",
+            "port": "id"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list",
+            "port": "task"
+          },
+          "to": {
+            "capsule": "jobs.list.renamed",
+            "port": "task"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.status_of",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.renamed",
+            "port": "status"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.renamed",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.replaced",
+            "port": "record"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.replaced",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.put_renamed",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list",
+            "port": "id"
+          },
+          "to": {
+            "capsule": "jobs.list.dropped",
+            "port": "key"
+          }
+        },
+        {
+          "from": {
+            "capsule": "jobs.list.dropped",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "jobs.list.put_dropped",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.add",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.add.title",
+        "intent": "Start on a call to add an errand.",
+        "description": "A call trigger: the script's task input names the new errand."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.rename",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.rename.title",
+        "intent": "Start on a call to rename an errand.",
+        "description": "A call trigger: the id input names the errand and task its new name."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.drop",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.drop.title",
+        "intent": "Start on a call to remove an errand.",
+        "description": "A call trigger: the id input names the errand to remove."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.next_get",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.next_get.title",
+        "intent": "Read the next id number.",
+        "description": "The script's own count of jobs added, from its state."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_get",
+          "capsule": "jobs.list",
+          "field": "next"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.one",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.one.title",
+        "intent": "Give the step between ids.",
+        "description": "One, added to the next id number."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          },
+          "value": 1
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.plus",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.plus.title",
+        "intent": "Count one more errand.",
+        "description": "The next id number plus one."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "add"
+        }
+      },
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "int",
+            "min": 1,
+            "max": 100000,
+            "unit": "count"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.open",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.open.title",
+        "intent": "Give the open status.",
+        "description": "A new errand starts open."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "open",
+              "done"
+            ]
+          },
+          "value": "open"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.new",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.new.title",
+        "intent": "Make the new errand.",
+        "description": "Its id, task and open status as one record."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.added",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.added.title",
+        "intent": "Add the errand.",
+        "description": "The jobs with the new one added at the end."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_put",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "jobs.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.put",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.put.title",
+        "intent": "Keep the jobs.",
+        "description": "Sets the jobs to the list with the new one."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "jobs.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.count",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.count.title",
+        "intent": "Count the errand.",
+        "description": "Writes the next id number to the script's own state."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_set",
+          "capsule": "jobs.list",
+          "field": "next"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.remember",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.remember.title",
+        "intent": "Remember the new errand's id.",
+        "description": "Writes the id added last to the script's own state for this session (1 before any)."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "state_set",
+          "capsule": "jobs.list",
+          "field": "last"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.found",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.found.title",
+        "intent": "Find the errand.",
+        "description": "Whether an errand has the id, and which."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_find",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "jobs.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.known",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.known.title",
+        "intent": "Rename only an errand that exists.",
+        "description": "Takes then when the id names an errand."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "branch"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.blank",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.blank.title",
+        "intent": "Give an empty errand.",
+        "description": "What the found errand reads as when there is none."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "value": {
+            "id": 1,
+            "task": "",
+            "status": "open"
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.read",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.read.title",
+        "intent": "Read the errand found.",
+        "description": "The found errand, else the empty one."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "optional_read",
+          "value_type": {
+            "kind": "optional",
+            "of": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.id_of",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.id_of.title",
+        "intent": "Read its id.",
+        "description": "A rename keeps the errand's id."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "field": "id"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.status_of",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.status_of.title",
+        "intent": "Read its status.",
+        "description": "A rename keeps the errand's status."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_get",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          },
+          "field": "status"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.renamed",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.renamed.title",
+        "intent": "Make the renamed errand.",
+        "description": "The same id and status with the new task."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "id": {
+                "kind": "int",
+                "min": 1,
+                "max": 100000,
+                "unit": "count"
+              },
+              "task": {
+                "kind": "text",
+                "format": "plain",
+                "max_bytes": 256
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "open",
+                  "done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.replaced",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.replaced.title",
+        "intent": "Rename the errand.",
+        "description": "The jobs with the one of that id replaced in place."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_put",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "id": {
+                  "kind": "int",
+                  "min": 1,
+                  "max": 100000,
+                  "unit": "count"
+                },
+                "task": {
+                  "kind": "text",
+                  "format": "plain",
+                  "max_bytes": 256
+                },
+                "status": {
+                  "kind": "choice",
+                  "values": [
+                    "open",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "task",
+                "status"
+              ]
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "jobs.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.put_renamed",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.put_renamed.title",
+        "intent": "Keep the renamed jobs.",
+        "description": "Sets the jobs to the list with the rename."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "jobs.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.dropped",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.dropped.title",
+        "intent": "Remove the errand.",
+        "description": "The jobs without the one of that id."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "records_remove",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "max_items": 100
+          },
+          "key": "id"
+        }
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "variable",
+            "ref": "jobs.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.put_dropped",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.put_dropped.title",
+        "intent": "Keep the jobs left.",
+        "description": "Sets the jobs to the list without it."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "jobs.items"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "jobs.list.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "jobs"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "jobs"
+        },
+        "created_ms": 1794960000000
+      },
+      "text": {
+        "title_key": "capsule.jobs.list.end.title",
+        "intent": "End the script.",
+        "description": "Returns once the jobs are kept."
+      },
+      "home": {
+        "capsule": "jobs.list",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.jobs.items.title": "items",
+    "capsule.jobs.list.title": "list",
+    "capsule.jobs.list.add.title": "list add",
+    "capsule.jobs.list.rename.title": "list rename",
+    "capsule.jobs.list.drop.title": "list drop",
+    "capsule.jobs.list.next_get.title": "list next get",
+    "capsule.jobs.list.one.title": "list one",
+    "capsule.jobs.list.plus.title": "list plus",
+    "capsule.jobs.list.open.title": "list open",
+    "capsule.jobs.list.new.title": "list new",
+    "capsule.jobs.list.added.title": "list added",
+    "capsule.jobs.list.put.title": "list put",
+    "capsule.jobs.list.count.title": "list count",
+    "capsule.jobs.list.remember.title": "list remember",
+    "capsule.jobs.list.found.title": "list found",
+    "capsule.jobs.list.known.title": "list known",
+    "capsule.jobs.list.blank.title": "list blank",
+    "capsule.jobs.list.read.title": "list read",
+    "capsule.jobs.list.id_of.title": "list id of",
+    "capsule.jobs.list.status_of.title": "list status of",
+    "capsule.jobs.list.renamed.title": "list renamed",
+    "capsule.jobs.list.replaced.title": "list replaced",
+    "capsule.jobs.list.put_renamed.title": "list put renamed",
+    "capsule.jobs.list.dropped.title": "list dropped",
+    "capsule.jobs.list.put_dropped.title": "list put dropped",
+    "capsule.jobs.list.end.title": "list end"
+  }
+}

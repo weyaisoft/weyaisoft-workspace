@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.quiet",
+  "type": { "id": "panel", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.quiet.title",
+    "help_key": "cas.pages.showcase.quiet.help",
+    "intent": "Show a capsule that hides without asking first.",
+    "description": "A panel whose own lifecycle.ask_before_remove is false, so its menu's Hide hides it at once with no question."
+  },
+  "home": { "capsule": "cas.pages.showcase", "host": "main" },
+  "values": { "placement.order": 13, "placement.display": "full", "behaviour.foldable": false, "behaviour.pop_out": false, "lifecycle.ask_before_remove": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1794441600000 }
+}

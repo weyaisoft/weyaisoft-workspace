@@ -1,0 +1,54 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.run-s0-go-period",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for s0 go period.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runrules.s0.go",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runrules"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runrules.s0.go.title",
+          "intent": "Exercises the declared run limits for s0.go.",
+          "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "clock",
+            "every_ms": 9
+          }
+        },
+        "home": {
+          "capsule": "runrules.s0",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -1,0 +1,11 @@
+{
+ "schema": "capsuleer/setting-value@1",
+ "capsule": "rooms.main",
+ "setting": "layout.weight",
+ "scope": "personal",
+ "person": "ann",
+ "value": "3",
+ "revision": 1,
+ "changed_ms": 1,
+ "changed_by": "weight-spec"
+}

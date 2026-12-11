@@ -1,0 +1,57 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.trigger_wrong_source",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse an event trigger listening to a capsule that doesn't raise its event.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.log.number",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.log.number.title",
+          "intent": "Start on input.number.",
+          "description": "The event trigger for input.number, which ends the run at once."
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "event",
+            "ref": "input.number",
+            "from": [
+              "tally.guest"
+            ]
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        },
+        "home": {
+          "capsule": "tally.log",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

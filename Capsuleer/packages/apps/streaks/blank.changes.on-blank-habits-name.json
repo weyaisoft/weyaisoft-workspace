@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.on-blank-habits-name",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900437609
+ },
+ "text": {
+  "title_key": "blank.changes.on-blank-habits-name.title",
+  "intent": "Starts blank.changes on input.text from Name.",
+  "description": "The trigger step of blank.changes: input.text from Name starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.text",
+   "from": [
+    "blank.habits.name"
+   ]
+  }
+ }
+}

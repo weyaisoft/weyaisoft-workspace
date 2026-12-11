@@ -1,0 +1,11 @@
+{
+ "schema": "capsuleer/setting-value@1",
+ "capsule": "rooms.main",
+ "setting": "text.name",
+ "scope": "personal",
+ "person": "owner",
+ "value": "Rooms — the big table with every single room",
+ "revision": 1,
+ "changed_ms": 1,
+ "changed_by": "x"
+}

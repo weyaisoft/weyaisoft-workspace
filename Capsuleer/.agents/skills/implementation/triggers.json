@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "work": "building or changing code, config or docs",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [
+    "implement",
+    "implementor",
+    "build it",
+    "build the",
+    "fix the",
+    "add a feature",
+    "the change",
+    "make the change",
+    "hand over the branch",
+    "implementation sub-agent",
+    "you are a developer",
+    "you are the developer",
+    "you are a front-end developer",
+    "developer sub-agent",
+    "developer agent",
+    "working one ticket",
+    "frontend developer"
+  ],
+  "prompt": [
+    "implement",
+    "build it",
+    "i didnt ask for that",
+    "why did you add",
+    "i didnt ask for",
+    "wrong location",
+    "partial version"
+  ]
+}

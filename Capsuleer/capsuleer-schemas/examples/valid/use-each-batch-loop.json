@@ -1,0 +1,388 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batcheachloop",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.helper",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.helper.title",
+        "intent": "Pays once per call.",
+        "description": "A helper script whose one step moves money."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "batcheachloop.helper.go",
+          "exit": "next",
+          "to": "batcheachloop.helper.pay"
+        }
+      ],
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 80,
+            "format": "plain"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.helper.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.helper.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batcheachloop.helper",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.helper.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.helper.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batcheachloop.helper",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.script.title",
+        "intent": "Pays once per listed item on every pass of a batched loop.",
+        "description": "A use with each of a script that can move money, inside a loop that sets batch_approval."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 7
+        }
+      },
+      "flow": [
+        {
+          "from": "batcheachloop.script.go",
+          "exit": "next",
+          "to": "batcheachloop.script.each"
+        },
+        {
+          "from": "batcheachloop.script.each",
+          "exit": "body",
+          "to": "batcheachloop.script.call"
+        },
+        {
+          "from": "batcheachloop.script.each",
+          "exit": "done",
+          "to": "batcheachloop.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batcheachloop.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.script.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.script.each.title",
+        "intent": "Calls the helper once per pass, under one approval of every pass.",
+        "description": "A repeat_until loop of at most three passes that sets batch_approval."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3,
+          "batch_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batcheachloop.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.script.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.script.call.title",
+        "intent": "Calls the paying helper once per item on this pass.",
+        "description": "A use step with each that runs the helper script; the loop around it holds the approval."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "batcheachloop.helper",
+          "revision": 1,
+          "each": true,
+          "max_items": 2
+        }
+      },
+      "home": {
+        "capsule": "batcheachloop.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "item",
+          "source": {
+            "kind": "context",
+            "ref": "notice.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheachloop.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheachloop"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheachloop"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheachloop.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batcheachloop.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.batcheachloop.helper.title": "helper",
+    "capsule.batcheachloop.helper.go.title": "helper go",
+    "capsule.batcheachloop.helper.pay.title": "helper pay",
+    "capsule.batcheachloop.script.title": "script",
+    "capsule.batcheachloop.script.go.title": "script go",
+    "capsule.batcheachloop.script.each.title": "script each",
+    "capsule.batcheachloop.script.call.title": "script call",
+    "capsule.batcheachloop.script.tell.title": "script tell"
+  }
+}

@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.done",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896735854
+ },
+ "text": {
+  "title_key": "blank.today.done.title",
+  "intent": "How many of today’s habits are done.",
+  "description": "A sunflower card with the count of habits ticked today out of all of them."
+ },
+ "home": {
+  "capsule": "blank.today.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "appearance.show_title": true,
+  "layout.child_gap": 4,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#ffd43b",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      20,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ }
+}

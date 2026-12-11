@@ -1,0 +1,111 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.record-payment.payments-now",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885464388
+ },
+ "text": {
+  "title_key": "blank.record-payment.payments-now.title",
+  "intent": "Put the payment in.",
+  "description": "Payments with this one added at the end."
+ },
+ "home": {
+  "capsule": "blank.record-payment",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_put",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "date": {
+       "kind": "date"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_priya": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_tom": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_sam": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_jess": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "id",
+      "date",
+      "from",
+      "to",
+      "amount",
+      "d_priya",
+      "d_tom",
+      "d_sam",
+      "d_jess"
+     ]
+    },
+    "max_items": 500
+   },
+   "key": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.payments"
+   }
+  }
+ ]
+}

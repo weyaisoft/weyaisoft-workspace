@@ -1,0 +1,28 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "collapse.order.text",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.title",
+  "intent": "Refuses a collapse order written as text.",
+  "description": "A collapse order of \"50\" is a string, not a whole number."
+ },
+ "values": {
+  "layout.collapse_order": "50"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

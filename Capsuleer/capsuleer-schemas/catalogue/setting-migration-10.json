@@ -1,0 +1,20 @@
+{
+ "schema": "capsuleer/migration@1",
+ "layer": "setting-catalogue",
+ "from_version": 9,
+ "to_version": 10,
+ "steps": [
+  {
+   "op": "insert_item",
+   "setting": "content.menu.items",
+   "list": "items",
+   "item": {
+    "kind": "layouts"
+   },
+   "after": {
+    "kind": "action",
+    "action": "move"
+   }
+  }
+ ]
+}

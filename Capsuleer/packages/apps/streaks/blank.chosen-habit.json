@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.chosen-habit",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896284248
+ },
+ "text": {
+  "title_key": "blank.chosen-habit.title",
+  "intent": "The number of the habit chosen on the Habits page, to remove it.",
+  "description": "Set when a habit’s row is pressed on the Habits page and emptied once it is removed; Remove habit removes the habit it names. Empty while none is chosen."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   },
+   "value": "",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  }
+ ]
+}

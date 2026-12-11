@@ -1,0 +1,33 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.app",
+ "type": {
+  "id": "app",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "blank.app.title",
+  "help_key": "blank.app.help",
+  "purpose_key": "blank.app.purpose",
+  "intent": "A habit tracker: tick off each day’s habits and keep the streaks going.",
+  "description": "Streaks keeps a few daily habits, the days each was done, and works out the current and best streak of each, this week at a glance and how often habits got done over the last month."
+ },
+ "values": {
+  "appearance.show_title": false,
+  "layout.place_contents": "start",
+  "appearance.theme": "streaks",
+  "layout.locked": true
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "cap-dev"
+  },
+  "created_ms": 1794614400000
+ }
+}

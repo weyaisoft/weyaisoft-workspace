@@ -1,0 +1,75 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.status_known",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.status_known.title",
+    "intent": "Gives the answer's HTTP status to the turn's reading, or none.",
+    "description": "The answer's HTTP status when the call gave it; none when the call took the other way."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "fallback"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "int",
+          "min": 100,
+          "max": 599,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "name": "otherwise",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "int",
+          "min": 100,
+          "max": 599,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "int",
+          "min": 100,
+          "max": 599,
+          "unit": "count"
+        }
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

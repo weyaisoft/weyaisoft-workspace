@@ -1,0 +1,37 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.skills.own",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.skills.own.title",
+    "intent": "What the agent's skills are and how to add one.",
+    "description": "Where the agent's skills are kept, how much one text entry holds, and how to add another skill."
+  },
+  "home": {
+    "capsule": "agent.claude.skills",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "body_key": "agent.claude.skills.own.body"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  },
+  "values": {
+    "placement.order": 1
+  }
+}

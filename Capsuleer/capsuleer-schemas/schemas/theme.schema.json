@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:theme:1",
+  "title": "Capsuleer theme",
+  "description": "A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size. A wallpaper, density or shape token is named for its kind: wallpaper draws behind the app and its pages from the theme's own colours (never a URL), density scales the pad token (compact 0.75, comfortable 1, spacious 1.5), and shape is the frame's shape for every capsule that sets no appearance.shape of its own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "label_key", "tokens"],
+  "properties": {
+    "schema": { "const": "capsuleer/theme@1" },
+    "id": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+    "version": { "type": "integer", "minimum": 1 },
+    "label_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+    "colour_scheme": { "enum": ["dark", "light"] },
+    "based_on": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token", "description": "A held theme, with no based_on of its own, that gives this theme each token it doesn't declare (all but wallpaper, density and shape), so a theme a person tries keeps working when a release adds a token to the shipped themes (FAIL-0015)." },
+    "tokens": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "colour" }, "value": { "type": "string", "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$" } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "px" }, "value": { "type": "integer", "minimum": 0 } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font" }, "value": { "enum": ["inter", "system", "serif", "mono"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shadow" }, "value": { "enum": ["none", "standard", "deep", "glow"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font_size" }, "value": { "type": "integer", "minimum": 8 } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "animation" }, "value": { "enum": ["none", "pulse", "glow", "shimmer", "fade_in", "slide_in"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "wallpaper" }, "value": { "enum": ["none", "dots", "grid", "wash", "ruled"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "density" }, "value": { "enum": ["compact", "comfortable", "spacious"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shape" }, "value": { "enum": ["rounded", "square", "squircle", "bevel", "notch", "scoop"] } } }
+        ]
+      }
+    }
+  }
+}

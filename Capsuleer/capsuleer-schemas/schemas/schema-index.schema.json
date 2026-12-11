@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:schema-index:1",
+  "title": "Capsuleer schema index",
+  "description": "The shape of schemas/index.json, the list of every installed schema file with its $id and purpose. The checkers add what a schema can't say: that each listed file exists, is listed once and has that $id, and that every installed schema is listed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schemas"],
+  "properties": {
+    "schema": { "const": "capsuleer/schema-index@1" },
+    "schemas": { "description": "Every installed schema file, this one included.", "type": "array", "items": { "$ref": "#/$defs/Entry" } }
+  },
+  "$defs": {
+    "Entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "$id", "purpose"],
+      "properties": {
+        "file": { "description": "The schema's file name in schemas/.", "type": "string", "minLength": 1 },
+        "$id": { "description": "The $id the file declares.", "type": "string", "minLength": 1 },
+        "purpose": {
+          "description": "One line saying what the schema describes; blank text, with no letter or digit, is refused.",
+          "type": "string",
+          "pattern": "^[^\\n\\r]*[A-Za-z0-9][^\\n\\r]*$"
+        }
+      }
+    }
+  }
+}

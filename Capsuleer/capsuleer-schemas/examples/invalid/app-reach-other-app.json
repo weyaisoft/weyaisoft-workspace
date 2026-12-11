@@ -1,0 +1,58 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "pair.reach_other_app",
+  "made_by": {
+    "kind": "package",
+    "id": "pair"
+  },
+  "intent": "Refuse a script in one app that starts on another app's button.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.kettle.on_boil.jotted",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.kettle.on_boil.jotted.title",
+          "intent": "Start on Jot one.",
+          "description": "A button trigger in Kettle's script on Jot's button."
+        },
+        "home": {
+          "capsule": "pair.kettle.on_boil",
+          "host": "steps"
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "button",
+            "ref": "pair.jot.add"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.pair.kettle.on_boil.jotted.title": "Jotted"
+    }
+  }
+}

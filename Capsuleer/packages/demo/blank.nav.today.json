@@ -1,0 +1,94 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav.today",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794706749708
+ },
+ "text": {
+  "title_key": "blank.nav.today.title",
+  "intent": "Open the Today page from the navigation.",
+  "description": "The navigation entry for Today; chosen while Today is on screen."
+ },
+ "home": {
+  "capsule": "blank.nav",
+  "host": "body"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.icon": "sun",
+  "design.parts": {
+   "tab": {
+    "base": {
+     "padding": [
+      4,
+      12,
+      4,
+      12
+     ]
+    }
+   },
+   "label": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     },
+     "padding": [
+      6,
+      0,
+      6,
+      15
+     ]
+    },
+    "hover": {
+     "text_colour": {
+      "token": "text"
+     }
+    },
+    "selected": {
+     "text_colour": {
+      "token": "accent"
+     },
+     "font_weight": 600,
+     "border_width": [
+      0,
+      0,
+      0,
+      3
+     ],
+     "border_style": "solid",
+     "border_colour": {
+      "token": "accent"
+     },
+     "padding": [
+      6,
+      0,
+      6,
+      12
+     ]
+    }
+   }
+  }
+ },
+ "family": {
+  "of": "blank.nav",
+  "binding": {
+   "kind": "record",
+   "key": "blank.today"
+  }
+ }
+}

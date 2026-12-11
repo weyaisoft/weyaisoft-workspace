@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.on-blank-train-skip",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903175123
+ },
+ "text": {
+  "title_key": "blank.changes.on-blank-train-skip.title",
+  "intent": "Starts blank.changes on a press on Skip rest.",
+  "description": "The trigger step of blank.changes: a press on Skip rest starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "button",
+   "ref": "blank.train.skip"
+  }
+ }
+}

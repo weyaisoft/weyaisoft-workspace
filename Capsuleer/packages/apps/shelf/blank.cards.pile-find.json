@@ -1,0 +1,130 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.cards.pile-find",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886337282
+ },
+ "text": {
+  "title_key": "blank.cards.pile-find.title",
+  "intent": "Finds the chosen book on the To read shelf.",
+  "description": "Looks up the chosen id on the To read shelf: found says whether it is there."
+ },
+ "home": {
+  "capsule": "blank.cards",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "records_find",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   },
+   "key": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.to-read"
+   }
+  },
+  {
+   "port": "key",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.chosen-on-the-pile"
+   }
+  }
+ ]
+}

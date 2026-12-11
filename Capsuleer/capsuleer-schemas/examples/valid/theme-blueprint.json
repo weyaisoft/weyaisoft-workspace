@@ -1,0 +1,81 @@
+{
+ "schema": "capsuleer/theme@1",
+ "id": "blueprint",
+ "version": 1,
+ "label_key": "theme.blueprint",
+ "colour_scheme": "dark",
+ "tokens": {
+  "surface": {
+   "kind": "colour",
+   "value": "#14171c"
+  },
+  "surface_2": {
+   "kind": "colour",
+   "value": "#1b1f26"
+  },
+  "text": {
+   "kind": "colour",
+   "value": "#e6e9ef"
+  },
+  "text_2": {
+   "kind": "colour",
+   "value": "#a3abb9"
+  },
+  "line_2": {
+   "kind": "colour",
+   "value": "#2a303a"
+  },
+  "accent": {
+   "kind": "colour",
+   "value": "#4f8cff"
+  },
+  "warning": {
+   "kind": "colour",
+   "value": "#f5b041"
+  },
+  "gain": {
+   "kind": "colour",
+   "value": "#2ecc71"
+  },
+  "loss": {
+   "kind": "colour",
+   "value": "#e85243"
+  },
+  "radius": {
+   "kind": "px",
+   "value": 10
+  },
+  "pad": {
+   "kind": "px",
+   "value": 12
+  },
+  "body_font": {
+   "kind": "font",
+   "value": "inter"
+  },
+  "title_size": {
+   "kind": "font_size",
+   "value": 15
+  },
+  "panel_shadow": {
+   "kind": "shadow",
+   "value": "standard"
+  },
+  "attention": {
+   "kind": "animation",
+   "value": "pulse"
+  },
+  "wallpaper": {
+   "kind": "wallpaper",
+   "value": "grid"
+  },
+  "density": {
+   "kind": "density",
+   "value": "compact"
+  },
+  "shape": {
+   "kind": "shape",
+   "value": "bevel"
+  }
+ }
+}

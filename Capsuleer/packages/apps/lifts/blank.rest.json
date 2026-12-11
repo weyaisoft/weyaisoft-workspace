@@ -1,0 +1,126 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.rest",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902584443
+ },
+ "text": {
+  "title_key": "blank.rest.title",
+  "intent": "Works out the rest left before the next set.",
+  "description": "Reads the clock every second: the time left until the rest ends, whether the rest is still going, and whether it is over."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.rest.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.rest.left",
+    "port": "from"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.rest.left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.rest.resting",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.rest.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.rest.resting",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.rest.resting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.rest.ready",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.rest.left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.rest",
+    "port": "left"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.rest.resting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.rest",
+    "port": "resting"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.rest.ready",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.rest",
+    "port": "ready"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "left",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "resting",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "ready",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

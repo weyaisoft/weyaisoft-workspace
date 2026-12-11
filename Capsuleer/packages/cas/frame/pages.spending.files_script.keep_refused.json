@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.files_script.keep_refused",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.files_script.keep_refused.title",
+    "help_key": "cas.pages.spending.files_script.keep_refused.help",
+    "intent": "Keep the rows that don't fit.",
+    "description": "Sets the refused rows to those that don't fit, with why."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.files_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "cas.pages.spending.refused"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

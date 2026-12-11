@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.files_script.save_here",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.files_script.save_here.title",
+    "help_key": "cas.pages.spending.files_script.save_here.help",
+    "intent": "Start on Save expenses to folder.",
+    "description": "The button trigger of Save expenses to folder."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.files_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "trigger",
+      "on": "button",
+      "ref": "cas.pages.spending.folder.actions.save"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

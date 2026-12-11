@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.log.day",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903760831
+ },
+ "text": {
+  "title_key": "blank.log.day.title",
+  "intent": "Chooses the day whose sets are listed.",
+  "description": "A date field: picking a day lists that day's sets under it."
+ },
+ "home": {
+  "capsule": "blank.log.daybox",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "value": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "radius": 0,
+     "font_size": 16,
+     "font_weight": 700
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "date"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.log-day"
+   }
+  }
+ ]
+}

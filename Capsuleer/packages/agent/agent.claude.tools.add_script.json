@@ -1,0 +1,188 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_script.title",
+    "intent": "Add a script: steps that run in order when something happens.",
+    "description": "Adds a script to the logic of the app holding attach_to (absent: when's capsule), as one checked change made by the agent. Inputs: name, its title; intent, one line of 10 to 160 characters; description, 20 to 1000 characters saying what it does; steps, its steps in order as a JSON array, each {do, capsule, value?, part?, from?} where do is open (show a page or focus a capsule), set (give a variable a value), show or hide; [] to add them later. Optional: when, what starts it, an object {from, event?}: a press on that capsule, or another catalogued event it raises (absent: it starts only when another script calls it); attach_to, a capsule of the app whose logic holds it."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "intent",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 640,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "description",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "steps",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "when",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "object",
+          "fields": {
+            "from": {
+              "kind": "ref",
+              "to": "capsule"
+            },
+            "event": {
+              "kind": "text",
+              "max_bytes": 128,
+              "format": "plain"
+            }
+          },
+          "required": [
+            "from"
+          ]
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "attach_to",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_script.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_script.do"
+    },
+    {
+      "from": "agent.claude.tools.add_script.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_script.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_script",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_script.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_script",
+        "port": "intent"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_script.do",
+        "port": "intent"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_script",
+        "port": "description"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_script.do",
+        "port": "description"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_script",
+        "port": "steps"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_script.do",
+        "port": "steps"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_script",
+        "port": "when"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_script.do",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_script",
+        "port": "attach_to"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_script.do",
+        "port": "attach_to"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

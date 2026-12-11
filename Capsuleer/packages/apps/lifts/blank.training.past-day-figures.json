@@ -1,0 +1,80 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.past-day-figures",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911431082
+ },
+ "text": {
+  "title_key": "blank.training.past-day-figures.title",
+  "intent": "Each set of the picked past day with its name, estimated one-rep max and volume.",
+  "description": "Works out each set of the picked past day as the log does: its lift name, estimated one-rep max, volume and label."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "map",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "day": {
+       "kind": "date"
+      },
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "id",
+      "day",
+      "lift",
+      "weight",
+      "reps"
+     ]
+    },
+    "max_items": 1024
+   },
+   "component": "blank.set-figures",
+   "revision": 1
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "revisions",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": { "schema_versions": {}, "renderers": [] },
+  "capsules": [{
+    "schema": "capsuleer/capsule@1",
+    "id": "revisions.control",
+    "type": { "id": "control", "version": 1 },
+    "revision": 2,
+    "owner": { "kind": "package", "id": "revisions" },
+    "origin": { "made_by": { "kind": "system", "id": "capsuleer" }, "created_ms": 1793059200000 },
+    "text": {
+      "title_key": "capsule.revisions.control.title",
+      "intent": "Provides an existing capsule for replacement revision checks.",
+      "description": "A control at revision two, so replacements can keep, lower or advance its stored revision."
+    }
+  }],
+  "text": { "capsule.revisions.control.title": "Revision checks" }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally.add.group",
+  "type": {
+    "id": "input",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.add.group.title",
+    "help_key": "cas.pages.tally.add.group.help",
+    "intent": "Check a group in.",
+    "description": "A number input whose Enter adds the group to the count."
+  },
+  "home": {
+    "capsule": "cas.pages.tally.add",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "number",
+      "whole": true,
+      "min": "1"
+    }
+  },
+  "values": {
+    "placement.order": 3,
+    "placement.display": "inline",
+    "design.parts": {
+      "value": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            5,
+            10,
+            5,
+            10
+          ]
+        }
+      },
+      "label": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

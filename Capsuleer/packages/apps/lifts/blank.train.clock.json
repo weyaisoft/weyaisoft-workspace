@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.clock",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903038875
+ },
+ "text": {
+  "title_key": "blank.train.clock.title",
+  "intent": "The rest left before the next set.",
+  "description": "The countdown in minutes and seconds, large enough to read from the bench."
+ },
+ "home": {
+  "capsule": "blank.train.rest",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_family": "inter",
+     "font_size": 72,
+     "font_weight": 800,
+     "letter_spacing": -3,
+     "text_colour": "#ffffff"
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "left",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "left",
+   "source": {
+    "kind": "output",
+    "ref": "blank.rest/left"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.train.clock.body"
+  }
+ }
+}

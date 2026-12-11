@@ -1,0 +1,214 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "pair.reach_loose_use",
+  "made_by": {
+    "kind": "package",
+    "id": "pair"
+  },
+  "intent": "Refuse a use, from one app, of a shared script that names another app's capsule, as a folder effect's folder would (BRN-0141).",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.share",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.share.title",
+          "intent": "Name Jot's page for whoever calls it.",
+          "description": "A shared script tied to Jot by a constant, used from Kettle."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        },
+        "flow": []
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.share.go",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.share.go.title",
+          "intent": "A step of the shared script.",
+          "description": "A shared script tied to Jot by a constant, used from Kettle."
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "call"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        },
+        "home": {
+          "capsule": "pair.share",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.share.jot",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.share.jot.title",
+          "intent": "A step of the shared script.",
+          "description": "A shared script tied to Jot by a constant, used from Kettle."
+        },
+        "logic": {
+          "op": {
+            "name": "const",
+            "value_type": {
+              "kind": "ref",
+              "to": "capsule"
+            },
+            "value": "pair.jot.home"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        },
+        "home": {
+          "capsule": "pair.share",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.share.end",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.share.end.title",
+          "intent": "A step of the shared script.",
+          "description": "A shared script tied to Jot by a constant, used from Kettle."
+        },
+        "logic": {
+          "op": {
+            "name": "return"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        },
+        "home": {
+          "capsule": "pair.share",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.kettle.on_boil.share",
+        "type": {
+          "id": "use",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.kettle.on_boil.share.title",
+          "intent": "Call the shared script from Kettle.",
+          "description": "A shared script tied to Jot by a constant, used from Kettle."
+        },
+        "logic": {
+          "op": {
+            "name": "use",
+            "component": "pair.share",
+            "revision": 1
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        },
+        "home": {
+          "capsule": "pair.kettle.on_boil",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.pair.share.title": "Share",
+      "capsule.pair.share.go.title": "Go",
+      "capsule.pair.share.jot.title": "Jot",
+      "capsule.pair.share.end.title": "End",
+      "capsule.pair.kettle.on_boil.share.title": "Share"
+    }
+  }
+}

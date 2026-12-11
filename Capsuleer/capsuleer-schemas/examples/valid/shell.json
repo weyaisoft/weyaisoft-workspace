@@ -1,0 +1,428 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "deck",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.shell",
+   "type": {
+    "id": "shell",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.shell.title",
+    "intent": "Give every app the same navigation and tool rail.",
+    "description": "The shell: a side bar with the app switcher, an Edit layout switch and Help, and a rail with the requests, drawn in whichever app is open."
+   },
+   "values": {
+    "layout.locked": true
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.shell.side",
+   "type": {
+    "id": "bar",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.shell.side.title",
+    "intent": "Hold what every app shows down its left side.",
+    "description": "A side bar in the shell: the app switcher first, each app's own page tabs in the middle, Edit layout and Help at its foot."
+   },
+   "home": {
+    "capsule": "deck.shell",
+    "host": "contents"
+   },
+   "values": {
+    "layout.edge": "left",
+    "layout.thickness": 248,
+    "appearance.show_title": false
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.shell.side.switch",
+   "type": {
+    "id": "launcher",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.shell.side.switch.title",
+    "intent": "Name the app that is open and switch to another.",
+    "description": "The launcher drawn compact: a button naming the open app, whose menu lists the store's apps."
+   },
+   "home": {
+    "capsule": "deck.shell.side",
+    "host": "body"
+   },
+   "values": {
+    "placement.display": "compact",
+    "placement.order": 1
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.shell.side.lock",
+   "type": {
+    "id": "setting_field",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.shell.side.lock.title"
+   },
+   "home": {
+    "capsule": "deck.shell.side",
+    "host": "body"
+   },
+   "family": {
+    "of": "deck.shell.side",
+    "binding": {
+     "kind": "setting",
+     "key": "deck.shell/layout.locked"
+    }
+   },
+   "content": {
+    "props": {
+     "inverted": true
+    }
+   },
+   "values": {
+    "placement.display": "control",
+    "placement.order": 90
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.shell.side.help",
+   "type": {
+    "id": "tab",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.shell.side.help.title"
+   },
+   "home": {
+    "capsule": "deck.shell.side",
+    "host": "body"
+   },
+   "family": {
+    "of": "deck.shell.side",
+    "binding": {
+     "kind": "record",
+     "key": "deck.one.guide"
+    }
+   },
+   "values": {
+    "placement.order": 91,
+    "appearance.icon": "help"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.shell.rail",
+   "type": {
+    "id": "bar",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.shell.rail.title",
+    "intent": "Keep the tools every app shares within reach.",
+    "description": "A thin bar on the right in the shell, its tools drawn as icons."
+   },
+   "home": {
+    "capsule": "deck.shell",
+    "host": "contents"
+   },
+   "values": {
+    "layout.edge": "right",
+    "layout.thickness": 52,
+    "appearance.show_title": false
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.shell.rail.asks",
+   "type": {
+    "id": "requests",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.shell.rail.asks.title",
+    "intent": "Show what waits for the person in the app that is open.",
+    "description": "File saves to approve and the app's notices, as an icon with how many wait that opens them in a panel."
+   },
+   "home": {
+    "capsule": "deck.shell.rail",
+    "host": "body"
+   },
+   "values": {
+    "placement.display": "icon",
+    "appearance.icon": "inbox"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.one.app",
+   "type": {
+    "id": "app",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.one.app.title",
+    "intent": "Read a short guide, in an app of its own.",
+    "description": "An app with one page; its page tab goes in the shell's side bar, where every app's page tabs go."
+   },
+   "values": {
+    "appearance.icon": "book"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.one.guide",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.one.guide.title",
+    "intent": "Explain the deck in a page of its own.",
+    "description": "The Guide app's one page, with a lead line under its title saying what it is for."
+   },
+   "home": {
+    "capsule": "deck.one.app",
+    "host": "contents"
+   },
+   "content": {
+    "props": {
+     "lead_key": "capsule.deck.one.guide.lead"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.one.app.guide",
+   "type": {
+    "id": "tab",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.one.app.guide.title"
+   },
+   "home": {
+    "capsule": "deck.one.app",
+    "host": "contents"
+   },
+   "family": {
+    "of": "deck.one.app",
+    "binding": {
+     "kind": "record",
+     "key": "deck.one.guide"
+    }
+   },
+   "values": {
+    "placement.target": "deck.shell.side/body",
+    "placement.order": 10,
+    "appearance.icon": "book"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.two.app",
+   "type": {
+    "id": "app",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.two.app.title",
+    "intent": "Keep figures, in an app of its own.",
+    "description": "A second app, drawn in the same shell: the side bar's Help opens the Guide app's page from here."
+   },
+   "values": {
+    "appearance.icon": "chart"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "deck.two.home",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "deck"
+   },
+   "text": {
+    "title_key": "capsule.deck.two.home.title",
+    "intent": "Show the figures on the Figures app's page.",
+    "description": "The Figures app's one page; the shell's side bar and rail are drawn beside it."
+   },
+   "home": {
+    "capsule": "deck.two.app",
+    "host": "contents"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "created_ms": 1795132800000
+   }
+  }
+ ],
+ "text": {
+  "capsule.deck.shell.title": "Deck shell",
+  "capsule.deck.shell.side.title": "Navigation",
+  "capsule.deck.shell.side.switch.title": "Switch app",
+  "capsule.deck.shell.side.lock.title": "Edit layout",
+  "capsule.deck.shell.side.help.title": "Help",
+  "capsule.deck.shell.rail.title": "Tools",
+  "capsule.deck.shell.rail.asks.title": "Requests",
+  "capsule.deck.one.app.title": "Guide",
+  "capsule.deck.one.guide.title": "How it works",
+  "capsule.deck.one.app.guide.title": "How it works",
+  "capsule.deck.two.app.title": "Figures",
+  "capsule.deck.two.home.title": "Figures",
+  "capsule.deck.one.guide.lead": "What each part of the deck is for."
+ }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.machine.run.next_button",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.machine.run.next_button.title",
+    "help_key": "cas.pages.showcase.machine.run.next_button.help",
+    "intent": "Name the Next step button.",
+    "description": "A constant naming cas.pages.showcase.machine.next."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.machine.run",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "value": "cas.pages.showcase.machine.next"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  }
+}

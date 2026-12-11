@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.awaiting",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.awaiting.title",
+    "help_key": "cas.pages.wholesale.awaiting.help",
+    "intent": "Count the orders waiting for payment.",
+    "description": "The number of this month's orders still waiting for the café's payment, which the summary names."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 999,
+        "unit": "count"
+      },
+      "value": 3,
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

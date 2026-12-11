@@ -1,0 +1,815 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "weather",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.title",
+    "intent": "Asks the weather service for today's forecast when called.",
+    "description": "Calls the weather service with its API key in a header once a person approves it, keeps the answer, and keeps why when it is refused or fails."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "flow": [
+    {
+     "from": "weather.ask.start",
+     "exit": "next",
+     "to": "weather.ask.call"
+    },
+    {
+     "from": "weather.ask.call",
+     "exit": "next",
+     "to": "weather.ask.keep"
+    },
+    {
+     "from": "weather.ask.keep",
+     "exit": "next",
+     "to": "weather.ask.end"
+    },
+    {
+     "from": "weather.ask.call",
+     "exit": "catch",
+     "to": "weather.ask.oops"
+    },
+    {
+     "from": "weather.ask.oops",
+     "exit": "next",
+     "to": "weather.ask.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "weather.ask.method",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "weather.ask.call",
+      "port": "method"
+     }
+    },
+    {
+     "from": {
+      "capsule": "weather.ask.address",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "weather.ask.call",
+      "port": "address"
+     }
+    },
+    {
+     "from": {
+      "capsule": "weather.ask.headers",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "weather.ask.call",
+      "port": "headers"
+     }
+    },
+    {
+     "from": {
+      "capsule": "weather.ask.body",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "weather.ask.call",
+      "port": "body"
+     }
+    },
+    {
+     "from": {
+      "capsule": "weather.ask.secret_header",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "weather.ask.call",
+      "port": "secret_header"
+     }
+    },
+    {
+     "from": {
+      "capsule": "weather.ask.key",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "weather.ask.call",
+      "port": "secret"
+     }
+    },
+    {
+     "from": {
+      "capsule": "weather.ask.call",
+      "port": "reply_body"
+     },
+     "to": {
+      "capsule": "weather.ask.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "weather.ask.call",
+      "port": "error_reason"
+     },
+     "to": {
+      "capsule": "weather.ask.oops",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.start.title",
+    "intent": "Starts the forecast call when another script calls it.",
+    "description": "The script's call trigger; it leads to the call."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.key",
+   "type": {
+    "id": "secret",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.key.title",
+    "intent": "Holds the handle on the weather service's API key.",
+    "description": "A secret capsule: the key stays in the operating system's key store under its handle, and only an outside call with a secret may consume it."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "secret",
+     "value_type": {
+      "kind": "secret",
+      "purpose": "web_credential"
+     },
+     "handle": "weather-service-api-key",
+     "users": [
+      {
+       "kind": "person",
+       "id": "owner"
+      }
+     ],
+     "effects": [
+      "call_web_with_secret"
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.call",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.call.title",
+    "intent": "Calls the weather service with the key in its header.",
+    "description": "An effect step taking call_web_with_secret; it waits for approval and gives the answer's status, headers and body."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "call_web_with_secret",
+     "moves_money": false,
+     "needs_approval": true,
+     "timeout_ms": 300000
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.method",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.method.title",
+    "intent": "Holds the call's fixed method.",
+    "description": "A constant wired into the call step's method port."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     },
+     "value": "get"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "get",
+       "post",
+       "put",
+       "patch",
+       "delete"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.address",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.address.title",
+    "intent": "Holds the call's fixed address.",
+    "description": "A constant wired into the call step's address port."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "https://weather.example/today"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.headers",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.headers.title",
+    "intent": "Holds the call's fixed headers.",
+    "description": "A constant wired into the call step's headers port."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     },
+     "value": [
+      {
+       "name": "accept",
+       "value": "text/plain"
+      }
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "name": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         },
+         "value": {
+          "kind": "text",
+          "max_bytes": {
+           "limit": "data.text_bytes"
+          },
+          "format": "plain"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       },
+       "max_items": {
+        "limit": "data.list_items"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.body",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.body.title",
+    "intent": "Holds the call's fixed body.",
+    "description": "A constant wired into the call step's body port."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "value": null
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.secret_header",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.secret_header.title",
+    "intent": "Holds the call's fixed secret_header.",
+    "description": "A constant wired into the call step's secret_header port."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "x-api-key"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.keep.title",
+    "intent": "Keeps the forecast the service gave.",
+    "description": "Sets the forecast variable to the answer's body."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "weather.forecast"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.oops",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.oops.title",
+    "intent": "Keeps why the call didn't happen.",
+    "description": "Sets the problem variable to the reason a refusal or failure gave."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "weather.problem"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.ask.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.ask.end.title",
+    "intent": "Ends the forecast call.",
+    "description": "The script's return step; it has no outputs."
+   },
+   "home": {
+    "capsule": "weather.ask",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.forecast",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.forecast.title",
+    "intent": "Holds today's forecast.",
+    "description": "The answer's body the last call gave."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "",
+     "lifetime": "session",
+     "audience": "shared"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "weather.problem",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "weather"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "weather"
+    },
+    "created_ms": 1795910400000
+   },
+   "text": {
+    "title_key": "capsule.weather.problem.title",
+    "intent": "Holds why the last call didn't happen.",
+    "description": "A refusal's or failure's reason."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "value": "",
+     "lifetime": "session",
+     "audience": "shared"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.weather.ask.title": "Ask",
+  "capsule.weather.ask.start.title": "Start",
+  "capsule.weather.ask.key.title": "Key",
+  "capsule.weather.ask.call.title": "Call",
+  "capsule.weather.ask.method.title": "Method",
+  "capsule.weather.ask.address.title": "Address",
+  "capsule.weather.ask.headers.title": "Headers",
+  "capsule.weather.ask.body.title": "Body",
+  "capsule.weather.ask.secret_header.title": "Secret header",
+  "capsule.weather.ask.keep.title": "Keep",
+  "capsule.weather.ask.oops.title": "Oops",
+  "capsule.weather.ask.end.title": "End",
+  "capsule.weather.forecast.title": "Forecast",
+  "capsule.weather.problem.title": "Problem"
+ }
+}

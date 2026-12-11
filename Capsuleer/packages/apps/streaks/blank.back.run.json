@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.back.run",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896300717
+ },
+ "text": {
+  "title_key": "blank.back.run.title",
+  "intent": "How many days the run has so far.",
+  "description": "How many days the run has so far. Worked out with record_get from accumulator into record."
+ },
+ "home": {
+  "capsule": "blank.back",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "expect": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "open": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "expect",
+     "run",
+     "open"
+    ]
+   },
+   "field": "run"
+  }
+ }
+}

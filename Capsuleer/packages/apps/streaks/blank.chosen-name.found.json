@@ -1,0 +1,100 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.chosen-name.found",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899603001
+ },
+ "text": {
+  "title_key": "blank.chosen-name.found.title",
+  "intent": "The chosen habit, if there is one.",
+  "description": "The chosen habit, if there is one. Worked out with records_find, reading blank.habit-list, blank.chosen-habit."
+ },
+ "home": {
+  "capsule": "blank.chosen-name",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "records_find",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   },
+   "key": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.habit-list"
+   }
+  },
+  {
+   "port": "key",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.chosen-habit"
+   }
+  }
+ ]
+}

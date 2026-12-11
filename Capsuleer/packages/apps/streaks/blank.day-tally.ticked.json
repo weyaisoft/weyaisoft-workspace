@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-tally.ticked",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898863379
+ },
+ "text": {
+  "title_key": "blank.day-tally.ticked.title",
+  "intent": "Whether the habit was done that day.",
+  "description": "Whether the habit was done that day. Worked out with list from days into items, day into value."
+ },
+ "home": {
+  "capsule": "blank.day-tally",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "contains",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "date"
+    },
+    "min_items": 0,
+    "max_items": 400
+   }
+  }
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face.log-newest-first",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884654213
+ },
+ "text": {
+  "title_key": "blank.face.log-newest-first.title",
+  "intent": "The log with the latest session first.",
+  "description": "Sessions sorted by number, latest first, for the Recent sessions table."
+ },
+ "home": {
+  "capsule": "blank.face",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "sort",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "timestamp"
+      },
+      "task": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "kind": {
+       "kind": "choice",
+       "values": [
+        "focus",
+        "short_break",
+        "long_break"
+       ]
+      },
+      "length": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "outcome": {
+       "kind": "choice",
+       "values": [
+        "completed",
+        "cut_short"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "started",
+      "task",
+      "kind",
+      "length",
+      "outcome"
+     ]
+    },
+    "max_items": 500
+   },
+   "order": "desc",
+   "by": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.sessions"
+   }
+  }
+ ]
+}

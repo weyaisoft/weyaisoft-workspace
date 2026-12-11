@@ -1,0 +1,100 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.not-bought",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893397205
+ },
+ "text": {
+  "title_key": "blank.not-bought.title",
+  "intent": "Whether an extra is still to buy.",
+  "description": "Run once per extra item: true when it is not yet ticked off."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "what": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "id",
+     "what",
+     "got"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.not-bought",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.not-bought.got",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-bought.got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-bought.not-yet",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-bought.not-yet",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-bought",
+    "port": "out"
+   }
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures.no-lift",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901038742
+ },
+ "text": {
+  "title_key": "blank.set-figures.no-lift.title",
+  "intent": "No lift, for a token not on the list.",
+  "description": "No lift, for a token not on the list. Worked out by set figures."
+ },
+ "home": {
+  "capsule": "blank.set-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "lift",
+     "name"
+    ]
+   },
+   "value": {
+    "lift": "",
+    "name": ""
+   }
+  }
+ }
+}

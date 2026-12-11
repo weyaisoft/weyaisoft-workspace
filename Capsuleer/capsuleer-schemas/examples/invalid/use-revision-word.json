@@ -1,0 +1,279 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "followbad",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "followbad.min_level",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 2,
+      "owner": {
+        "kind": "package",
+        "id": "followbad"
+      },
+      "text": {
+        "title_key": "capsule.followbad.min_level.title",
+        "intent": "The min level program, shown as an example of the capsule schema.",
+        "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict."
+      },
+      "logic": {
+        "op": {
+          "name": "program"
+        }
+      },
+      "ports": [
+        {
+          "name": "level",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "ok",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "followbad.min_level",
+            "port": "level"
+          },
+          "to": {
+            "capsule": "followbad.min_level.cmp",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "capsule": "followbad.min_level.floor",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "followbad.min_level.cmp",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "capsule": "followbad.min_level.cmp",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "followbad.min_level",
+            "port": "ok"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "followbad"
+        },
+        "created_ms": 1793059200000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "followbad.min_level.floor",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "followbad"
+      },
+      "text": {
+        "title_key": "capsule.followbad.min_level.floor.title",
+        "intent": "The floor rule, shown as an example of the capsule schema.",
+        "description": "An example rule capsule: it holds the fixed value \"40\". A logic capsule: runs one op from the logic engine on its ports."
+      },
+      "home": {
+        "capsule": "followbad.min_level",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          },
+          "value": "40"
+        }
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "followbad"
+        },
+        "created_ms": 1793059200000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "followbad.min_level.cmp",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "followbad"
+      },
+      "text": {
+        "title_key": "capsule.followbad.min_level.cmp.title",
+        "intent": "The cmp rule, shown as an example of the capsule schema.",
+        "description": "An example rule capsule: it compares its inputs (ge) and gives true or false. A logic capsule: runs one op from the logic engine on its ports."
+      },
+      "home": {
+        "capsule": "followbad.min_level",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "compare",
+          "cmp": "ge"
+        }
+      },
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "followbad"
+        },
+        "created_ms": 1793059200000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "followbad.check",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "followbad"
+      },
+      "text": {
+        "title_key": "capsule.followbad.check.title",
+        "intent": "The check program, shown as an example of the capsule schema.",
+        "description": "An example program capsule: it wires its rules and cells together into a program. A program: a wired set of logic and data capsules with a boolean verdict."
+      },
+      "logic": {
+        "op": {
+          "name": "program"
+        }
+      },
+      "verdict": {
+        "capsule": "followbad.check.minlevel",
+        "port": "ok"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "followbad"
+        },
+        "created_ms": 1793059200000
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "followbad.check.minlevel",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "followbad"
+      },
+      "text": {
+        "title_key": "capsule.followbad.check.minlevel.title",
+        "intent": "Runs the minimum level check, following its newest revision.",
+        "description": "A use capsule naming its revision newest, which is neither an exact revision nor latest, so it is refused."
+      },
+      "home": {
+        "capsule": "followbad.check",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "followbad.min_level",
+          "revision": "newest"
+        }
+      },
+      "bindings": [
+        {
+          "port": "level",
+          "source": {
+            "kind": "table_field",
+            "ref": "readings.humidity"
+          }
+        }
+      ],
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "followbad"
+        },
+        "created_ms": 1793059200000
+      }
+    }
+  ]
+}

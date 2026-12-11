@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book.cooked",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894871516
+ },
+ "text": {
+  "title_key": "blank.book.cooked.title",
+  "intent": "Notes that the open recipe was cooked today.",
+  "description": "A button: sets the recipe's last cooked day to today and counts one more time cooked."
+ },
+ "home": {
+  "capsule": "blank.book.method",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": {
+      "token": "accent"
+     },
+     "text_colour": {
+      "token": "surface_2"
+     },
+     "font_size": 14,
+     "font_weight": 600,
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      8,
+      16,
+      8,
+      16
+     ]
+    },
+    "hover": {
+     "opacity": 90
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

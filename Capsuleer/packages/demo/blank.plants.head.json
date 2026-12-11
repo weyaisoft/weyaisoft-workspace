@@ -1,0 +1,58 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plants.head",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708174945
+ },
+ "text": {
+  "title_key": "blank.plants.head.title",
+  "intent": "Name the Your plants page and say what it holds.",
+  "description": "The heading of the Your plants page with a line under it saying what the page is for."
+ },
+ "home": {
+  "capsule": "blank.plants",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 0,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 40,
+     "font_weight": 600,
+     "letter_spacing": -1
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 17,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.plants.head.body"
+  }
+ }
+}

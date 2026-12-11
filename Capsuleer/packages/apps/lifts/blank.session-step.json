@@ -1,0 +1,719 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.session-step",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901475215
+ },
+ "text": {
+  "title_key": "blank.session-step.title",
+  "intent": "Folds one set into the session of its day.",
+  "description": "Run once per set, oldest first, by the Training program's sessions: the newest session so far is first; a set on the same day adds to it (one more set, its volume, and its lift's name when the lift changes), a set on a new day starts a new session in front."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "set": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "name",
+     "weight",
+     "reps",
+     "e1rm",
+     "volume",
+     "set"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 512
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 512
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.session-step.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.newest",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.session-step.newest",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.current",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.newest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.current",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.session-step.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.session-day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.same-day",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.session-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.same-day",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.sets-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.sets-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.sets",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.sets",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.session-step.set-volume",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.volume-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.volume-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.volume",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.set-volume",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.volume",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.session-step.lift",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.last-lift",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.same-lift",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.last-lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.same-lift",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.session-step.name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.lifts-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.lifts-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.join-args",
+    "port": "lifts"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.join-args",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.join-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.joined",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.joined",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.lifts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.lifts-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.lifts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.same-lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.lifts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.updated",
+    "port": "last_lift"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.lifts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.updated",
+    "port": "lifts"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.updated",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.sets",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.updated",
+    "port": "sets"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.volume",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.updated",
+    "port": "volume"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.name-args",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.name-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.first-lift",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.fresh",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.fresh",
+    "port": "last_lift"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.first-lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.fresh",
+    "port": "lifts"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.fresh",
+    "port": "sets"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.set-volume",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.fresh",
+    "port": "volume"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.fresh",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.session",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.updated",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.session",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.same-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.session",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.older",
+    "port": "end"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.session-step.older",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.second",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.older",
+    "port": "start"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.session-step.behind",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.older",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.behind",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.same-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.behind",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.front",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.empty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.front",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.front",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.sessions",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.behind",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step.sessions",
+    "port": "other"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.session-step.sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.session-step",
+    "port": "out"
+   }
+  }
+ ]
+}

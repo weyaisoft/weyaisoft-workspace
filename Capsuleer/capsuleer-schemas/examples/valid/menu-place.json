@@ -1,0 +1,45 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "menus.place",
+ "type": {
+  "id": "menu",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.menus.place.title",
+  "intent": "The place menu, shown as an example of the capsule schema.",
+  "description": "An example menu capsule named place. A right-click menu as a capsule: opened at the pointer, anchored, or pinned on a page as a palette."
+ },
+ "values": {
+  "content.menu.items": {
+   "items": [
+    {
+     "kind": "setting",
+     "setting": "placement.moves",
+     "show": "picker"
+    },
+    {
+     "kind": "setting",
+     "setting": "placement.shown",
+     "show": "toggle"
+    },
+    {
+     "kind": "action",
+     "action": "move"
+    }
+   ]
+  }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

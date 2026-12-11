@@ -1,0 +1,7 @@
+{
+  "base": "machines.json",
+  "about": "A machine transition whose source map entry is gone.",
+  "changes": [{ "path": "/machines/casmachines.drag/transitions/0/source", "remove": true }],
+  "expect": "transitions[0]: missing \"source\"",
+  "fix": [{ "path": "/machines/casmachines.drag/transitions/0/source", "value": { "capsule": "casmachines.drag", "path": "/machine/transitions/1" } }]
+}

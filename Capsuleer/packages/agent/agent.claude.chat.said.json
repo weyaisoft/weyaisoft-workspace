@@ -1,0 +1,88 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.chat.said",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.chat.said.title",
+    "intent": "Show what the person and the agent said, oldest first.",
+    "description": "Each message of the conversation with the agent: who said it and the words, oldest first, newest at the bottom."
+  },
+  "home": {
+    "capsule": "agent.claude.chat",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 1,
+    "content.table.columns": [
+      "who",
+      "words"
+    ],
+    "content.table.page_size": 50
+  },
+  "content": {
+    "props": {
+      "plain": true,
+      "label_keys": {
+        "who": "agent.claude.chat.said.label.who",
+        "words": "agent.claude.chat.said.label.words"
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "who": {
+              "kind": "text",
+              "max_bytes": 255,
+              "format": "plain"
+            },
+            "words": {
+              "kind": "text",
+              "max_bytes": {
+                "limit": "data.text_bytes"
+              },
+              "format": "plain"
+            }
+          },
+          "required": [
+            "who",
+            "words"
+          ]
+        },
+        "max_items": {
+          "limit": "data.list_items"
+        }
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "variable",
+        "ref": "agent.claude.loop.chat"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

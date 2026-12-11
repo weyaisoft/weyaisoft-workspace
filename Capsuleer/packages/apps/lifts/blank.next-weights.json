@@ -1,0 +1,135 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.next-weights",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902521998
+ },
+ "text": {
+  "title_key": "blank.next-weights.title",
+  "intent": "Each lift's weight and reps for its next set.",
+  "description": "For each lift, the weight and reps of the last set logged, loaded into Next set when the lift is picked. Kept for the person."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "lift",
+      "weight",
+      "reps"
+     ]
+    },
+    "max_items": 8
+   },
+   "value": [
+    {
+     "lift": "squat",
+     "weight": "120",
+     "reps": "5"
+    },
+    {
+     "lift": "bench",
+     "weight": "80",
+     "reps": "7"
+    },
+    {
+     "lift": "deadlift",
+     "weight": "152.5",
+     "reps": "5"
+    },
+    {
+     "lift": "press",
+     "weight": "55",
+     "reps": "7"
+    },
+    {
+     "lift": "row",
+     "weight": "82.5",
+     "reps": "8"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "lift",
+      "weight",
+      "reps"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ ]
+}

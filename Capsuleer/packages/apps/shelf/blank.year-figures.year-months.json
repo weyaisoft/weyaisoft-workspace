@@ -1,0 +1,65 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year-figures.year-months",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887865569
+ },
+ "text": {
+  "title_key": "blank.year-figures.year-months.title",
+  "intent": "The months of this year.",
+  "description": "Pages by month kept to months on or after January."
+ },
+ "home": {
+  "capsule": "blank.year-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "filter",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   },
+   "component": "blank.month-this-year",
+   "revision": 1
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.pages-by-month"
+   }
+  }
+ ]
+}

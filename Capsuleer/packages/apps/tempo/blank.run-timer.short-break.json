@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.short-break",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881596999
+ },
+ "text": {
+  "title_key": "blank.run-timer.short-break.title",
+  "intent": "The short break phase.",
+  "description": "The short break phase. A fixed value."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "focus",
+     "short_break",
+     "long_break"
+    ]
+   },
+   "value": "short_break"
+  }
+ }
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.drop.script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.drop.script.title",
+    "help_key": "cas.pages.showcase.runs.drop.script.help",
+    "intent": "Run a three-second job (drop).",
+    "description": "Starts on Start a slow job (drop), waits three seconds, adds one to the finished count and says so. A press during a run follows on_retrigger drop."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0,
+      "on_retrigger": "drop"
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.showcase.runs.drop.script.pressed",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.drop.script.hold"
+    },
+    {
+      "from": "cas.pages.showcase.runs.drop.script.hold",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.drop.script.count"
+    },
+    {
+      "from": "cas.pages.showcase.runs.drop.script.count",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.drop.script.say"
+    },
+    {
+      "from": "cas.pages.showcase.runs.drop.script.say",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.drop.script.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.drop.script.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.drop.script.plus",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.drop.script.plus",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.drop.script.count",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.drop.script.message",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.drop.script.say",
+        "port": "value"
+      }
+    }
+  ],
+  "values": {
+    "logic.time_budget_ms": 10000,
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

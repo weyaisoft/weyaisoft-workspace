@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board.all-words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896614710
+ },
+ "text": {
+  "title_key": "blank.board.all-words.title",
+  "intent": "Words for every habit done today.",
+  "description": "Words for every habit done today. Worked out with format from words-args into args."
+ },
+ "home": {
+  "capsule": "blank.board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "left": {
+      "kind": "int",
+      "min": 0,
+      "max": {
+       "limit": "data.list_items"
+      },
+      "unit": "count"
+     },
+     "waiting": {
+      "kind": "int",
+      "min": 0,
+      "max": {
+       "limit": "data.list_items"
+      },
+      "unit": "count"
+     }
+    },
+    "required": [
+     "left",
+     "waiting"
+    ]
+   },
+   "text_key": "blank.board.msg.all"
+  }
+ }
+}

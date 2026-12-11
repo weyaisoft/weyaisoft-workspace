@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.sidebar.foot.lock",
+  "type": {
+    "id": "setting_field",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.sidebar.foot.lock.title",
+    "help_key": "cas.sidebar.foot.lock.help"
+  },
+  "home": {
+    "capsule": "cas.sidebar.foot",
+    "host": "members"
+  },
+  "family": {
+    "of": "cas.sidebar.foot",
+    "binding": {
+      "kind": "setting",
+      "key": "cas.shell/layout.locked"
+    }
+  },
+  "content": {
+    "props": {
+      "inverted": true
+    }
+  },
+  "values": {
+    "placement.display": "control",
+    "placement.order": 1,
+    "behaviour.foldable": false,
+    "appearance.icon": "pencil"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

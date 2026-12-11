@@ -1,0 +1,94 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year.goal.count",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888158239
+ },
+ "text": {
+  "title_key": "blank.year.goal.count.title",
+  "intent": "The books finished this year out of the goal.",
+  "description": "The count of books finished this year and the goal."
+ },
+ "home": {
+  "capsule": "blank.year.goal",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "books",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  },
+  {
+   "name": "goal",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "books",
+   "source": {
+    "kind": "output",
+    "ref": "blank.year-figures/books_year"
+   }
+  },
+  {
+   "port": "goal",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.yearly-goal"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.year.goal.count.body"
+  }
+ }
+}

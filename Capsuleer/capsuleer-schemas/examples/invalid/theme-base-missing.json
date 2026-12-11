@@ -1,0 +1,86 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "themes.base_missing",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Save a theme based on a theme the world does not hold.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [],
+  "delete": [],
+  "text": {},
+  "themes": [
+    {
+      "schema": "capsuleer/theme@1",
+      "id": "plain",
+      "version": 1,
+      "label_key": "theme.plain",
+      "colour_scheme": "dark",
+      "tokens": {
+        "surface": {
+          "kind": "colour",
+          "value": "#14171c"
+        },
+        "surface_2": {
+          "kind": "colour",
+          "value": "#1b1f26"
+        },
+        "text": {
+          "kind": "colour",
+          "value": "#e6e9ef"
+        },
+        "text_2": {
+          "kind": "colour",
+          "value": "#a3abb9"
+        },
+        "line_2": {
+          "kind": "colour",
+          "value": "#2a303a"
+        },
+        "accent": {
+          "kind": "colour",
+          "value": "#4f8cff"
+        },
+        "warning": {
+          "kind": "colour",
+          "value": "#f5b041"
+        },
+        "gain": {
+          "kind": "colour",
+          "value": "#2ecc71"
+        },
+        "loss": {
+          "kind": "colour",
+          "value": "#e85243"
+        },
+        "radius": {
+          "kind": "px",
+          "value": 10
+        },
+        "pad": {
+          "kind": "px",
+          "value": 12
+        },
+        "body_font": {
+          "kind": "font",
+          "value": "inter"
+        },
+        "title_size": {
+          "kind": "font_size",
+          "value": 15
+        },
+        "panel_shadow": {
+          "kind": "shadow",
+          "value": "standard"
+        },
+        "attention": {
+          "kind": "animation",
+          "value": "pulse"
+        }
+      },
+      "based_on": "nowhere"
+    }
+  ]
+}

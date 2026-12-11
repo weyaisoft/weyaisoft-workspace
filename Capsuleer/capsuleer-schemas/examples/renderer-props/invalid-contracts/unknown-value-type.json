@@ -1,0 +1,9 @@
+{
+  "about": "An input's value type must be a value type from value-types.schema.json.",
+  "contract": {
+    "version": 1,
+    "props": { "key": { "purpose": "The text key the body shows.", "value_type": { "kind": "string" }, "required": true } }
+  },
+  "expect": "props.key.value_type: matches none of oneOf",
+  "fix": [{ "path": "/props/key/value_type", "value": { "kind": "text", "max_bytes": 96, "format": "text_key" } }]
+}

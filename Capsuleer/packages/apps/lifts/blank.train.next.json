@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.next",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902846369
+ },
+ "text": {
+  "title_key": "blank.train.next.title",
+  "intent": "Sets up and logs the next set.",
+  "description": "The lift picked, its last and best sets, the weight on the bar with plate buttons, the reps, and Log set, which logs the set and starts the rest clock."
+ },
+ "home": {
+  "capsule": "blank.train.mid",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "layout.child_gap": 14,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ],
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:test:1",
+  "title": "Isolated component test declaration",
+  "description": "Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot. A signal carries no stored value: wherever a fixed input, trigger payload, expected output or stub output names a signal port, its value is the occurrence marker {\"signal\": true}.",
+  "$defs": {
+    "Timestamp": {
+      "description": "Whole milliseconds since 1970, within JavaScript's safe integer range.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "SignalOccurrence": {
+      "description": "One occurrence of a signal, in place of a stored value on a signal port.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signal"],
+      "properties": { "signal": { "const": true } }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target",
+    "mode",
+    "inputs",
+    "bindings",
+    "triggers",
+    "expect",
+    "effects"
+  ],
+  "properties": {
+    "files": {
+      "description": "Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content. A file is at most data.file_bytes long (REQ-0010): a JSON-schema length can't name a setting, so the test runner refuses a longer file, naming the setting.",
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "string" }
+    },
+    "bindings": {
+      "description": "Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["capsule", "port"],
+        "oneOf": [
+          { "required": ["value"], "not": { "required": ["signal"] } },
+          { "required": ["signal"], "not": { "required": ["value"] } }
+        ],
+        "properties": {
+          "capsule": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+          "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "value": {},
+          "signal": { "description": "A fixed signal occurrence; signals carry no stored value.", "const": true }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capsule",
+        "revision"
+      ],
+      "properties": {
+        "capsule": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "mode": {
+      "const": "isolated"
+    },
+    "recording": {
+      "description": "The recording this test replays: the run's start, optional per-step clock readings and the events that arrived. Times are whole ms since 1970, no event is before the start, and clock readings never go backwards.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "events"
+      ],
+      "properties": {
+        "at": { "$ref": "#/$defs/Timestamp" },
+        "clock": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Timestamp" }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event",
+              "at",
+              "payload"
+            ],
+            "properties": {
+              "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+              "at": { "$ref": "#/$defs/Timestamp" },
+              "payload": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                },
+                "additionalProperties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+      },
+      "additionalProperties": {}
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capsule",
+          "payload"
+        ],
+        "properties": {
+          "capsule": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+          },
+          "payload": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "additionalProperties": {}
+          },
+          "at": {
+            "description": "This trigger's run starts at this time instead of the recording's start, so a later trigger can wake a timer an earlier one started. It requires the recording and is not before its start; no trigger's run, with or without its own time, starts before the trigger before it.",
+            "$ref": "#/$defs/Timestamp"
+          }
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "outputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          },
+          "additionalProperties": {}
+        },
+        "writes": {
+          "description": "A script test's expected variable values: for each variable named, the value the last set step to run in any of the test's runs gave it. A variable no run sets fails as not set. Only a variable a set step in the target sets can be named.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+          },
+          "additionalProperties": {}
+        },
+        "exits": {
+          "description": "Each step's expected result. A run that stops with an error expects exit null with the error_code; a stubbed step's expected result is its stub's.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capsule",
+              "exit"
+            ],
+            "properties": {
+              "capsule": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              },
+              "exit": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error_code": {
+                "description": "The error the step stops with, beside exit null; omitted or null when it doesn't fail.",
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "error_code": {
+          "oneOf": [
+            {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "type": "boolean"
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "responses"
+      ],
+      "properties": {
+        "mode": {
+          "const": "stub"
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capsule",
+              "outputs",
+              "exit",
+              "error_code"
+            ],
+            "properties": {
+              "capsule": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              },
+              "at": { "$ref": "#/$defs/Timestamp" },
+              "outputs": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                },
+                "additionalProperties": {}
+              },
+              "exit": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error_code": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

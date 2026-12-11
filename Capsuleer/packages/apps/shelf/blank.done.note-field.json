@@ -1,0 +1,65 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.done.note-field",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886204972
+ },
+ "text": {
+  "title_key": "blank.done.note-field.title",
+  "intent": "Keeps a note with the chosen book.",
+  "description": "A text field: what is typed here, on Enter or Save note, becomes the chosen book's note."
+ },
+ "home": {
+  "capsule": "blank.done.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 7,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "value": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "radius": 4,
+     "padding": [
+      8,
+      12,
+      8,
+      12
+     ],
+     "font_size": 15
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "text",
+   "submit_key": "blank.done.note-field.submit"
+  }
+ }
+}

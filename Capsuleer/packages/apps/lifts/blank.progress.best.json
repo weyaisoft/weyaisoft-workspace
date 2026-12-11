@@ -1,0 +1,82 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.best",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903487584
+ },
+ "text": {
+  "title_key": "blank.progress.best.title",
+  "intent": "The chosen lift's best set.",
+  "description": "A small figure: the chosen lift's best set."
+ },
+ "home": {
+  "capsule": "blank.progress.figures",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 24,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "best",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "best",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/progress_best"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.progress.best.body"
+  }
+ }
+}

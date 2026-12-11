@@ -1,0 +1,372 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.payment-moves",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884050440
+ },
+ "text": {
+  "title_key": "blank.payment-moves.title",
+  "intent": "Add one payment's moves to the balances so far.",
+  "description": "Run by reduce once per payment: gives the balances record with each housemate's move from this payment added."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "date": {
+      "kind": "date"
+     },
+     "from": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "to": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "id",
+     "date",
+     "from",
+     "to",
+     "amount",
+     "d_priya",
+     "d_tom",
+     "d_sam",
+     "d_jess"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.priya-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.priya-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.priya-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.priya-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.priya-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.priya-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.tom-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.tom-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.tom-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.tom-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.tom-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.tom-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.sam-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.sam-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.sam-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.sam-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.sam-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.sam-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.jess-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.jess-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.jess-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.jess-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.jess-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.jess-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.jess-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.balances",
+    "port": "jess"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.priya-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.balances",
+    "port": "priya"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.sam-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.balances",
+    "port": "sam"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.tom-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves.balances",
+    "port": "tom"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.payment-moves.balances",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.payment-moves",
+    "port": "out"
+   }
+  }
+ ]
+}

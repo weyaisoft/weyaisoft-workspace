@@ -1,0 +1,97 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.log",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.log.title",
+    "intent": "Keep each tool the agent ran and what came of it, for the log to show.",
+    "description": "Keep each tool the agent ran and what came of it, for the log to show. The loop sets it at the end of each turn; it lasts while the app is open."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "tool": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "outcome": {
+              "kind": "text",
+              "max_bytes": {
+                "limit": "data.text_bytes"
+              },
+              "format": "plain"
+            }
+          },
+          "required": [
+            "tool",
+            "outcome"
+          ]
+        },
+        "max_items": {
+          "limit": "data.list_items"
+        }
+      },
+      "value": [],
+      "lifetime": "session",
+      "audience": "shared"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "tool": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "plain"
+            },
+            "outcome": {
+              "kind": "text",
+              "max_bytes": {
+                "limit": "data.text_bytes"
+              },
+              "format": "plain"
+            }
+          },
+          "required": [
+            "tool",
+            "outcome"
+          ]
+        },
+        "max_items": {
+          "limit": "data.list_items"
+        }
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

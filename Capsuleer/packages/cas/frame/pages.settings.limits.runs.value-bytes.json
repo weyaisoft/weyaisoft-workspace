@@ -1,0 +1,53 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.settings.limits.runs.value-bytes",
+  "type": {
+    "id": "setting_field",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "setting.logic.value_bytes.label",
+    "help_key": "setting.logic.value_bytes.help",
+    "intent": "Show and change this world's logic.value_bytes limit.",
+    "description": "This world's value of logic.value_bytes on platform.settings, with its range, evidence and who set it."
+  },
+  "home": {
+    "capsule": "cas.pages.settings.limits.runs",
+    "host": "children"
+  },
+  "family": {
+    "of": "cas.pages.settings.limits.runs",
+    "binding": {
+      "kind": "setting",
+      "key": "platform.settings/logic.value_bytes"
+    }
+  },
+  "values": {
+    "placement.order": 3,
+    "placement.display": "full",
+    "behaviour.foldable": false,
+    "appearance.show_title": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795392000000
+  }
+}

@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.leader.days",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896780949
+ },
+ "text": {
+  "title_key": "blank.today.leader.days.title",
+  "intent": "The longest streak going, in days.",
+  "description": "The longest streak going, in days. It shows: {days} days"
+ },
+ "home": {
+  "capsule": "blank.today.leader",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 46,
+     "font_weight": 800,
+     "text_colour": "#1d1442",
+     "letter_spacing": -2
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "days",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "days",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/leader_days"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.leader.days.body"
+  }
+ }
+}

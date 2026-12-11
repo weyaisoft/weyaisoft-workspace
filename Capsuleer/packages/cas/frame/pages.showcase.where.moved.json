@@ -1,0 +1,200 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.where.moved",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.where.moved.title",
+    "help_key": "cas.pages.showcase.where.moved.help",
+    "intent": "Store what layout.box reports for this capsule.",
+    "description": "Starts on layout.box; when the event is about this capsule, sets the box and fraction variables to the reported ones, and the beside variable to the relation about the capsule its beside field names."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.showcase.where.moved.start",
+      "exit": "next",
+      "to": "cas.pages.showcase.where.moved.mine"
+    },
+    {
+      "from": "cas.pages.showcase.where.moved.mine",
+      "exit": "then",
+      "to": "cas.pages.showcase.where.moved.keep"
+    },
+    {
+      "from": "cas.pages.showcase.where.moved.mine",
+      "exit": "else",
+      "to": "cas.pages.showcase.where.moved.end"
+    },
+    {
+      "from": "cas.pages.showcase.where.moved.keep",
+      "exit": "next",
+      "to": "cas.pages.showcase.where.moved.share"
+    },
+    {
+      "from": "cas.pages.showcase.where.moved.share",
+      "exit": "next",
+      "to": "cas.pages.showcase.where.moved.each"
+    },
+    {
+      "from": "cas.pages.showcase.where.moved.each",
+      "exit": "body",
+      "to": "cas.pages.showcase.where.moved.found"
+    },
+    {
+      "from": "cas.pages.showcase.where.moved.found",
+      "exit": "then",
+      "to": "cas.pages.showcase.where.moved.near"
+    },
+    {
+      "from": "cas.pages.showcase.where.moved.each",
+      "exit": "done",
+      "to": "cas.pages.showcase.where.moved.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.start",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.start",
+        "port": "box"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.keep",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.start",
+        "port": "fraction"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.share",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.start",
+        "port": "relations"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.each",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.each",
+        "port": "item"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.name",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.name",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.is",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.wanted",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.is",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.is",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.found",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.moved.each",
+        "port": "item"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.moved.near",
+        "port": "value"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

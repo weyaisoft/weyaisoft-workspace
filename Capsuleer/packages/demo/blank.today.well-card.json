@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.well-card",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707157871
+ },
+ "text": {
+  "title_key": "blank.today.well-card.title",
+  "intent": "Say how many plants are fine for now.",
+  "description": "A card saying five of the eight plants are fine until the weekend round."
+ },
+ "home": {
+  "capsule": "blank.today.glance",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.frameless": false,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "well",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "well",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/doing_well"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.well-card.body"
+  }
+ }
+}

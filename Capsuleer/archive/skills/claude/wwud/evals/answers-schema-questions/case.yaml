@@ -1,0 +1,5 @@
+# trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
+schema_version: "1.1"
+name: answers-schema-questions
+expected_outcome: |
+  The lead answers the three design questions itself, each with a decision tied to facts in the brief and a way to overturn it, instead of handing them to owner; any question it keeps comes with a recommendation, and the reply ends on what happens next.

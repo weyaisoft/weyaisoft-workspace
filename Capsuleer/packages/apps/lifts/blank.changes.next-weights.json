@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.next-weights",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903895993
+ },
+ "text": {
+  "title_key": "blank.changes.next-weights.title",
+  "intent": "Every lift's weight and reps for next time, the chosen one brought up to date.",
+  "description": "Every lift's weight and reps for next time, the chosen one brought up to date. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_put",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "lift",
+      "weight",
+      "reps"
+     ]
+    },
+    "max_items": 8
+   },
+   "key": "lift"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.next-weights"
+   }
+  }
+ ]
+}

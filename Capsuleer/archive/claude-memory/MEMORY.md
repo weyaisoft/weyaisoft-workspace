@@ -1,0 +1,20 @@
+- [Measured A/B before adopting](measured-ab-before-adopting.md) — prove agent changes with/without, but start with ONE pair and fail fast
+- [Check owner decisions before changing](check-owner-decisions-before-changing.md) — follow his decisions as written (incl. Codex: only P1 blocks); never override them in practice or via other teams
+- [Limits are not my call](limits-are-not-my-call.md) — never judge or report account/plan limits; report what's stuck from live state
+- [Agent counts are capped](agent-counts-are-capped.md) — always a cap: agents.json; "no caps" is about context/files/truncation, never agents
+- [SSH via Windows OpenSSH](ssh-use-windows-openssh.md) — the key's passphrase is in the Windows agent; Git Bash ssh fails on the cloud cluster
+- [Don't direct other teams](dont-direct-other-teams.md) — never tell another repo to change its work or its use of owner's resources; bring conflicts to owner
+- [His rules bind me, not him](rules-bind-me-not-owner.md) — never cite owner's own rules against his decisions; his decision is the rule
+- [Read back before relaying](read-back-before-relaying.md) — read my interpretation of owner's ask back to him before another team builds it; relay only his words
+- [Recheck before reporting a failure](recheck-before-reporting-failure.md) — check latest runs; never report an old one-off error as ongoing
+- [Roadshow launches: owner only](roadshow-launch-only-owner.md) — nothing launches through roadshow-progress unless owner says so; refuse anyone else
+- [Keep owner's run order](keep-owner-run-order.md) — run experiment arms in the order he gives; never start a later arm because the first is blocked
+- [CAS is the app shell](cas-is-the-app-shell.md) — TradeSniper was only the first consumer; never frame the goal as TradeSniper screens
+- [Features first, bugs later](features-first-bugs-later.md) — land visible features; only critical bugs block (normal use broken, main broken, data lost); edge cases go to PRD/triage.md, never another review round
+- [Solo lead, max 3 sub-agents](solo-lead-internal-subagents.md) — I build; at most 3 internal Claude sub-agents at once in total, never a 4th (owner, 2026-11-10); no Codex/GPT or external agents
+- [Keep building the goals](keep-building-goals.md) — after a slice lands start the next one in the same turn; never stop on a recommendation
+- [Long work in background](long-work-in-background.md) — suites, cargo test, builds, live runs, CI waits always run_in_background; never foreground
+- [Moved to T3 Code](moved-to-t3-code.md) — 2026-11-09 work moved to T3 Code; start from the repo's HANDOVER.md
+- [GitHub push run is off](github-push-run-off.md) — no whole-suite or post-merge runs; never chase one as red main
+- [Re-gate only the delta](regate-only-the-delta.md) — after a fix, rerun the normal gate from a clean worktree; it carries on itself. Never a narrower --base, never the whole branch
+- [Answer survives stop hooks](answer-survives-stop-hooks.md) — if a Stop hook forces another reply after an answer, repeat the answer in it

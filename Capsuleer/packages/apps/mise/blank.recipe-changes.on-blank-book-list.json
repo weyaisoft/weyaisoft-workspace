@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-changes.on-blank-book-list",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894881769
+ },
+ "text": {
+  "title_key": "blank.recipe-changes.on-blank-book-list.title",
+  "intent": "Starts blank.recipe-changes on table.row_selected from The book.",
+  "description": "The trigger step of blank.recipe-changes: table.row_selected from The book starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.recipe-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "table.row_selected",
+   "from": [
+    "blank.book.list"
+   ]
+  }
+ }
+}

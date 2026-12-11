@@ -1,0 +1,35 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.on_select.end",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.on_select.end.title",
+    "help_key": "cas.pages.wholesale.on_select.end.help",
+    "intent": "End the script once the order is in focus.",
+    "description": "Returns once the order in focus is set."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale.on_select",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "return"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

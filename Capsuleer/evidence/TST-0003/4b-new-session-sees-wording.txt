@@ -1,0 +1,19 @@
+[init] session 03e4961b-16c7-401e-a579-eb5f2f2cdf94, cas tools 24, servers [{'name': 'cas', 'status': 'connected', 'source': 'dynamic'}, {'name': 'phone-display', 'status': 'connected', 'source': 'plugin'}]
+
+[tool_use] ToolSearch {"query": "select:mcp__cas__delete", "max_results": 1}
+
+[tool_result] [{"type": "tool_reference", "tool_name": "mcp__cas__delete"}]
+
+At the start of this session I only had the tool's name, not its description. To read it I loaded its definition with the tool-search lookup. That doesn't call any cas tool, and nothing was changed.
+
+The description is, word for word:
+
+> Delete a capsule and everything inside it.
+>
+> Deletes a capsule and every capsule inside it, as one checked change made by the agent. Wording changed for the TST-0003 rerun check. Input: capsule, the capsule to delete.
+
+Its one input, `capsule` (required), has this description:
+
+> A capsule id, such as blank.first.
+
+[result] success turns=2 error=False

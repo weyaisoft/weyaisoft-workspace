@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-sums.done",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899057748
+ },
+ "text": {
+  "title_key": "blank.month-sums.done.title",
+  "intent": "Habits done this day.",
+  "description": "Habits done this day. Worked out with record_get from item into record."
+ },
+ "home": {
+  "capsule": "blank.month-sums",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "rate": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "percent"
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "rate",
+     "done",
+     "active"
+    ]
+   },
+   "field": "done"
+  }
+ }
+}

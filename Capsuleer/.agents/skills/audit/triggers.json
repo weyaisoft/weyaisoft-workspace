@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "work": "turning a repeated mistake into a fix",
+  "files": [
+    "CLAUDE.md",
+    "AGENTS.md"
+  ],
+  "commands": [],
+  "tools": [],
+  "brief": [],
+  "prompt": [
+    "how many memories",
+    "recording memories",
+    "same mistake",
+    "same mistakes",
+    "keep making",
+    "keeps making",
+    "add a rule",
+    "follow the rules",
+    "following the rules",
+    "audit the"
+  ]
+}

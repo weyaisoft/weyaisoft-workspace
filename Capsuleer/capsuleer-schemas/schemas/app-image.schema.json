@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:app-image:1",
+  "title": "Capsuleer app image",
+  "description": "The compiler's output for a world that passes, and the only thing the renderer and runtime read (ARC-0011). It is written as canonical JSON, so the same world always gives the same bytes: UTF-8; object keys sorted by UTF-16 code unit; no insignificant whitespace; strings escaped only where JSON requires it (quote, backslash, control characters), every other character written as itself; numbers in ECMAScript's shortest round-trip form (no plus sign, no leading zeros, no trailing fractional zeros, no exponent between 1e-6 and 1e21, -0 written as 0), and exact decimals stay strings as in the world; the file ends with one line feed. Order inside arrays is fixed by the rules on each array, and anything without a meaningful order is an object keyed by id, so key sorting orders it. Every compiled part carries its source (capsule, type, catalogue, package or text document, and a JSON Pointer to the field), so a part with no source in the world can't be expressed; a catalogue, type or package path names entries by name or id, never by position, so it survives the catalogue growing. A setting the setting catalogue defines resolves through the catalogue and core versions in built_against, which the runtime ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "format_version", "built_against", "theme", "capsules", "programs", "scripts", "machines", "text"],
+  "properties": {
+    "schema": { "const": "capsuleer/app-image@1" },
+    "format_version": { "description": "The image format. A reader refuses a format it doesn't know.", "const": 1 },
+    "theme": {
+      "description": "The app's theme, including its identity, version, colour scheme and tokens keyed by name with their kinds and values. Design values keep their token references or literals; the renderer applies the theme.",
+      "$ref": "urn:capsuleer:theme:1",
+      "required": ["colour_scheme"]
+    },
+    "themes": {
+      "description": "Every shipped theme keyed by its id, the default theme among them: the themes a person can pick with appearance.theme, which the renderer applies live. theme is appearance.theme's default. An image written before themes were a choice has only theme.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": { "$ref": "urn:capsuleer:theme:1", "required": ["colour_scheme"] }
+    },
+    "built_against": {
+      "description": "What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.",
+      "type": "object", "additionalProperties": false, "required": ["setting_catalogue", "core", "schema_index"],
+      "properties": {
+        "setting_catalogue": { "description": "The setting catalogue's version.", "type": "integer", "minimum": 1 },
+        "core": { "description": "The core catalogue's version (renderers, types, ops, events, effect actions).", "type": "integer", "minimum": 1 },
+        "schema_index": { "description": "The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema, of each schema a value the image carries is checked against by its value type's kind (the keymap schema for a keymap, the menu schema for a menu, the design schema for a style) - the values being the declared typed fields (setting values in declarations and layers by the setting's type, state-field defaults and op values by their value_type), each walked by its declared type, never by its shape - and of every schema those reach through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged, as does a new version of the keymap schema for an image that carries no keymap; a new major version of one it uses changes it.", "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "world_revision": { "description": "The world revision the image was built from, which a trace of a run names. Omitted means 0.", "type": "integer", "minimum": 0 },
+    "confidential_settings": { "description": "The settings whose values a trace records redacted, sorted. Omitted when there are none.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition/properties/id" } },
+    "settings": {
+      "description": "Package-defined settings keyed by setting id, each definition and its default layers carried once. Omitted when there are none. Capsule settings stay sparse: absent entries use this table, or the shipped catalogue for core settings.",
+      "type": "object",
+      "propertyNames": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition/properties/id" },
+      "additionalProperties": { "$ref": "#/$defs/PackageSetting" }
+    },
+    "capsules": {
+      "description": "Every capsule in the world, keyed by id, at the revision the image was built from, with family members expanded.",
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/CapsuleId" },
+      "additionalProperties": { "$ref": "#/$defs/Capsule" }
+    },
+    "programs": {
+      "description": "Every program capsule, keyed by id, as an evaluation order over its rules and wires.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/CapsuleId" },
+      "additionalProperties": { "$ref": "#/$defs/Program" }
+    },
+    "scripts": {
+      "description": "Every script capsule, keyed by id, as a flow graph of its steps.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/CapsuleId" },
+      "additionalProperties": { "$ref": "#/$defs/Script" }
+    },
+    "machines": {
+      "description": "Every state_machine capsule, keyed by id: its states with their entry and exit actions, its transitions, its owned capsules and wires.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/CapsuleId" },
+      "additionalProperties": { "$ref": "#/$defs/Machine" }
+    },
+    "text": {
+      "description": "The text table per locale: every entry from the world's text documents and packages that the image names. Catalogue text (types, settings, renderers) comes with the catalogue version in built_against.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/Locale" },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+        "additionalProperties": { "$ref": "#/$defs/TextEntry" }
+      }
+    },
+    "units": {
+      "description": "The package-defined units the image references, keyed by unit id: each unit a port, an op or a setting value of the image is typed in that a package adds, and no other. Core units resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image that references no package unit has no units table.",
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": { "$ref": "#/$defs/PackageUnit" }
+    },
+    "effects": {
+      "description": "The package-declared effect actions the image's effect steps take, keyed by action id, and no other. Core actions resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image whose effect steps take no package action has no effects table.",
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+      "additionalProperties": { "$ref": "#/$defs/PackageEffect" }
+    },
+    "zone_rules": {
+      "description": "The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.",
+      "type": "object", "additionalProperties": false, "required": ["tzdata", "zones"],
+      "properties": {
+        "tzdata": { "description": "The tzdata release the rules come from, such as 2026f.", "type": "string", "pattern": "^[0-9]{4}[a-z]$" },
+        "zones": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$", "maxLength": 64 },
+          "additionalProperties": { "$ref": "#/$defs/ZoneRule" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "CapsuleId": { "description": "A capsule id, or the id of a held copy: the capsule's id, then @, the component's id, @ and the revision held (decision use_revision_latest).", "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*(@[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*@[1-9][0-9]{0,15})?$" },
+    "HeldOf": { "description": "What a held copy stands for: the capsule as written, the program or script component it is held under, and the component revision an exact use still pins.", "type": "object", "additionalProperties": false, "required": ["capsule", "component", "revision"], "properties": { "capsule": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "component": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "revision": { "type": "integer", "minimum": 1 } } },
+    "Locale": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+    "Pointer": { "description": "A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.", "type": "string", "pattern": "^(/([^~/]|~[01])*)*$", "maxLength": 512 },
+    "NamedPointer": {
+      "description": "A JSON Pointer that steps into a list of named entries (ops, events, effects, renderers, types, settings, ports, payload fields) by the entry's name or id, never by its position: /ops/wait/ports/error_code, /settings/layout.width/default. The catalogue, types and packages gain entries without a new revision, so a position would point at a different entry after the next addition. A step of digits only is refused.",
+      "type": "string", "pattern": "^(/(?![0-9]+(?:/|$))([^~/]|~[01])*)*$", "maxLength": 512
+    },
+    "Source": {
+      "description": "The source map entry of a compiled part: the one document it came from and the field path inside it. A capsule is named by id at the revision the image pins, and its path may use positions within that revision. A type is named by id, the catalogue by part (settings or core) at the version in built_against, a package by name: their paths name entries rather than count them (NamedPointer). A text document is named by locale.",
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["capsule", "path"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "path": { "$ref": "#/$defs/Pointer" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "path"], "properties": { "type": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)?$" }, "path": { "$ref": "#/$defs/NamedPointer" } } },
+        { "type": "object", "additionalProperties": false, "required": ["catalogue", "path"], "properties": { "catalogue": { "enum": ["settings", "core"] }, "path": { "$ref": "#/$defs/NamedPointer" } } },
+        { "type": "object", "additionalProperties": false, "required": ["package", "path"], "properties": { "package": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "path": { "$ref": "#/$defs/NamedPointer" } } },
+        { "type": "object", "additionalProperties": false, "required": ["text", "path"], "properties": { "text": { "$ref": "#/$defs/Locale" }, "path": { "$ref": "#/$defs/Pointer" } } }
+      ]
+    },
+    "Pin": {
+      "description": "A reference resolved to the revision the image was built from. A bare id can't be expressed.",
+      "type": "object", "additionalProperties": false, "required": ["capsule", "revision"],
+      "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 } }
+    },
+    "PortPin": {
+      "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "port"],
+      "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+    },
+    "Capsule": {
+      "description": "One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.",
+      "type": "object", "additionalProperties": false,
+      "required": ["declaration", "execution", "text", "ports", "settings", "capabilities", "source"],
+      "properties": {
+        "declaration": { "description": "The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.", "$ref": "urn:capsuleer:capsule:1" },
+        "execution": { "$ref": "#/$defs/Execution" },
+        "renderer": { "description": "The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023). Absent for a capsule whose type has no renderer, such as a named layout, which is never drawn.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "home": {
+          "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "host"],
+          "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "host": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
+        },
+        "family": {
+          "description": "A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.",
+          "type": "object", "additionalProperties": false, "required": ["of", "binding", "provides"],
+          "properties": {
+            "of": { "$ref": "#/$defs/Pin" },
+            "binding": { "$ref": "urn:capsuleer:capsule:1#/properties/family/properties/binding" },
+            "provides": { "description": "Sorted.", "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/Pointer" } }
+          }
+        },
+        "text": { "description": "As in the capsule, with a family member's intent and description filled in.", "$ref": "urn:capsuleer:capsule:1#/properties/text" },
+        "ports": {
+          "description": "Every port, resolved from the op's signature, the type and the capsule's own declarations; sorted by direction (in before out), then name.",
+          "type": "array", "items": { "$ref": "#/$defs/Port" }
+        },
+        "pins": {
+          "description": "Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is a field whose declared meaning is a capsule, as ResidualReferences lists - never a string that merely equals a capsule id, such as prose. Every such reference has a pin, and every pin is such a reference.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Pointer" },
+          "additionalProperties": { "$ref": "#/$defs/Pin" }
+        },
+        "settings": {
+          "description": "Keyed by setting id. Lists every setting the type turns off, locks or hides, and every setting with a type default or an own value. Any other setting resolves plainly: policy on, the catalogue default, no type default or own value, and the stored layers its scopes allow.",
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/Setting" }
+        },
+        "held": { "description": "Present on a held copy (decision use_revision_latest): an earlier revision of a component that an exact use still pins, which runs beside today's capsule of the same id and is never drawn. Its id in this image is the held copy's; its declaration keeps the ids as written.", "$ref": "#/$defs/HeldOf" },
+        "offer": { "description": "Present on an exact use that runs a held revision: the component it pins and that component's revision now, which a change set moving the pin up would run.", "type": "object", "additionalProperties": false, "required": ["component", "revision"], "properties": { "component": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "revision": { "type": "integer", "minimum": 2 } } },
+        "capabilities": { "description": "The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
+        "confidential": {
+          "description": "What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.",
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "ports": { "description": "Its ports whose values a trace records redacted, sorted.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
+            "outcome": { "description": "The way this step goes is secret or derived from a secret: a trace records its exit and error code redacted, and the step at most once.", "const": true },
+            "reached": { "description": "This step is reached through a redacted outcome: a trace leaves it out, since its presence would show the way.", "const": true },
+            "handles": { "description": "For each secret port only one secret capsule can reach: that capsule, which a redacted record names as its handle.", "type": "array", "minItems": 1, "items": { "type": "object", "required": ["port", "capsule"], "additionalProperties": false, "properties": { "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "capsule": { "$ref": "#/$defs/CapsuleId" } } } }
+          }
+        },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "Execution": {
+      "description": "The effective operation and its execution limits, resolved from the capsule's own logic.op or its type's logic. Null for a capsule with no operation. The source names the authored op or the type's logic object, including inherited max_effects; the declaration is preserved unchanged.",
+      "oneOf": [
+        { "type": "null" },
+        { "type": "object", "additionalProperties": false, "required": ["op", "source"],
+          "properties": { "op": { "$ref": "urn:capsuleer:capsule:1#/$defs/Op" }, "source": { "$ref": "#/$defs/Source" } } }
+      ]
+    },
+    "ResidualReferences": {
+      "description": "Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references capc counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change (ref) or event (from, a list naming a capsule at each position). binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; capc's app_image tests check it against the compiler's deletion check.",
+      "const": {
+        "op_params": [
+          { "ops": ["use", "map", "filter", "count", "find_first", "reduce", "group"], "param": "component" },
+          { "ops": ["set"], "param": "variable" },
+          { "ops": ["effect"], "param": "compensate" },
+          { "ops": ["trigger"], "param": "ref", "when_on": ["button", "change"] },
+          { "ops": ["trigger"], "param": "from", "when_on": ["event"] },
+          { "ops": ["state_get", "state_set"], "param": "capsule" },
+          { "ops": ["timer_start", "timer_cancel"], "param": "timer" }
+        ],
+        "binding_kinds": ["variable"],
+        "typed": ["ref to capsule", "menu link", "keymap target capsule or menu", "keymap target set value, by its setting's value type"]
+      }
+    },
+    "DeclarationFields": {
+      "description": "How the image carries each field of the capsule schema. Every one is in the declaration as written; those that hold references or need compiling also have the compiled form named here. app-image.test.mjs fails when the capsule schema has a field this list doesn't name, so a new field gets a decision, and a compiled form where ARC-0011 needs one.",
+      "properties": {
+        "schema": { "description": "As declared." },
+        "id": { "description": "As declared; also the entry's key in capsules." },
+        "type": { "description": "As declared; renderer holds its type's catalogue renderer id." },
+        "revision": { "description": "As declared; every pin to this capsule names it." },
+        "owner": { "description": "As declared." },
+        "origin": { "description": "As declared." },
+        "family": { "description": "As declared; compiled to capsules.*.family, its family pinned and the fields it provides listed." },
+        "text": { "description": "As declared; compiled to capsules.*.text with a family member's intent and description filled in." },
+        "home": { "description": "As declared; compiled to capsules.*.home, pinned." },
+        "content": { "description": "As declared; its props follow the renderer contracts." },
+        "ports": { "description": "As declared; compiled to capsules.*.ports, resolved from the op, the type and the declaration, each with its source." },
+        "bindings": { "description": "As declared; a binding to a capsule (a variable) is pinned in capsules.*.pins." },
+        "state_fields": { "description": "As declared." },
+        "secret": { "description": "As declared; confidentiality remains attached to the capsule and its values." },
+        "trace": { "description": "As declared; the recorded run retains its snapshot target, access provenance and secret-use markers." },
+        "test": { "description": "As declared; fixed inputs, expected results and stub effect declarations remain isolated test data." },
+        "logic": { "description": "As declared; execution carries the effective op and inherited execution limits with their source. Capsule references inside the declaration are pinned in capsules.*.pins." },
+        "layout": { "description": "As declared; a named layout's entries name capsules and settings by id, applied as the person's own values, so they aren't pinned." },
+        "machine": { "description": "As declared; compiled to machines, with pinned actions, guards and state variable and sourced states and transitions." },
+        "wires": { "description": "As declared; compiled to the wires of programs, scripts or machines, pinned and sourced." },
+        "verdict": { "description": "As declared; compiled to programs.*.verdict, pinned." },
+        "finally": { "description": "As declared; compiled to scripts.*.finally, pinned." },
+        "flow": { "description": "As declared; compiled to scripts.*.edges, pinned and sourced, with catch codes." },
+        "values": { "description": "As declared; compiled to the own layer of capsules.*.settings; capsule references inside it are pinned in capsules.*.pins." }
+      }
+    },
+    "Port": {
+      "type": "object", "additionalProperties": false, "required": ["name", "direction", "value_type", "source"],
+      "properties": {
+        "secret": { "description": "Confidential port data is redacted in records and propagates through computation.", "type": "boolean" },
+        "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "direction": { "enum": ["in", "out"] },
+        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/PortType" },
+        "required": { "type": "boolean" },
+        "many": { "type": "boolean" },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "PackageSetting": {
+      "type": "object", "additionalProperties": false, "required": ["definition", "layers", "source"],
+      "properties": {
+        "definition": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" },
+        "layers": { "$ref": "#/$defs/Layers" },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "Setting": {
+      "description": "One setting for one capsule: the type's policy and, unless off, its six layers. Resolution goes catalogue_default, type_default, own, shared, personal, global_override; each later layer that holds a value replaces the one below.",
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["policy", "source"], "properties": { "policy": { "const": "off" }, "source": { "$ref": "#/$defs/Source" } } },
+        {
+          "type": "object", "additionalProperties": false, "required": ["policy", "layers", "source"],
+          "properties": { "policy": { "enum": ["on", "hidden"] }, "layers": { "$ref": "#/$defs/Layers" }, "source": { "$ref": "#/$defs/Source" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["policy", "layers", "source"],
+          "properties": { "policy": { "const": "locked" }, "layers": { "$ref": "#/$defs/LockedLayers" }, "source": { "$ref": "#/$defs/Source" } }
+        }
+      ]
+    },
+    "Layers": {
+      "description": "All six layers, always, for a setting that is on or hidden. A layer is closed only where the setting's scopes don't allow it.",
+      "type": "object", "additionalProperties": false,
+      "required": ["catalogue_default", "type_default", "own", "shared", "personal", "global_override"],
+      "properties": {
+        "catalogue_default": { "$ref": "#/$defs/Fixed" },
+        "type_default": { "oneOf": [{ "$ref": "#/$defs/Fixed" }, { "$ref": "#/$defs/Empty" }] },
+        "own": { "oneOf": [{ "$ref": "#/$defs/Fixed" }, { "$ref": "#/$defs/Empty" }] },
+        "shared": { "description": "The everyone-wide store: system, shared or locale, as the setting's scopes say.", "oneOf": [{ "$ref": "#/$defs/ClosedByScope" }, { "type": "object", "additionalProperties": false, "required": ["store", "source"], "properties": { "store": { "enum": ["system", "shared", "locale"] }, "source": { "$ref": "#/$defs/Source" } } }] },
+        "personal": { "oneOf": [{ "$ref": "#/$defs/ClosedByScope" }, { "type": "object", "additionalProperties": false, "required": ["store", "source"], "properties": { "store": { "const": "personal" }, "source": { "$ref": "#/$defs/Source" } } }] },
+        "global_override": { "type": "object", "additionalProperties": false, "required": ["store", "source"], "properties": { "store": { "const": "override" }, "source": { "$ref": "#/$defs/Source" } } }
+      }
+    },
+    "LockedLayers": {
+      "description": "All six layers of a setting the type locks: it resolves to the type default (or the catalogue default without one), so every layer above type_default is closed and nothing can override it.",
+      "type": "object", "additionalProperties": false,
+      "required": ["catalogue_default", "type_default", "own", "shared", "personal", "global_override"],
+      "properties": {
+        "catalogue_default": { "$ref": "#/$defs/Fixed" },
+        "type_default": { "oneOf": [{ "$ref": "#/$defs/Fixed" }, { "$ref": "#/$defs/Empty" }] },
+        "own": { "$ref": "#/$defs/ClosedByLock" },
+        "shared": { "$ref": "#/$defs/ClosedByLock" },
+        "personal": { "$ref": "#/$defs/ClosedByLock" },
+        "global_override": { "$ref": "#/$defs/ClosedByLock" }
+      }
+    },
+    "Fixed": { "description": "A value compiled into the image.", "type": "object", "additionalProperties": false, "required": ["value", "source"], "properties": { "value": {}, "source": { "$ref": "#/$defs/Source" } } },
+    "Empty": { "description": "Nothing at this layer.", "type": "object", "additionalProperties": false, "required": ["empty"], "properties": { "empty": { "const": true } } },
+    "ClosedByScope": { "description": "This layer can't hold a value: the setting's scopes don't allow it.", "type": "object", "additionalProperties": false, "required": ["closed", "source"], "properties": { "closed": { "const": "scope" }, "source": { "$ref": "#/$defs/Source" } } },
+    "ClosedByLock": { "description": "This layer can't hold a value: the type locks the setting.", "type": "object", "additionalProperties": false, "required": ["closed", "source"], "properties": { "closed": { "const": "locked" }, "source": { "$ref": "#/$defs/Source" } } },
+    "Program": {
+      "type": "object", "additionalProperties": false, "required": ["revision", "order", "wires", "source"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "order": {
+          "description": "The program's nodes in evaluation order: every node after the nodes that feed it, ties broken by capsule id.",
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } }
+        },
+        "wires": { "description": "Sorted by target capsule, then target port (each input has one writer).", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
+        "verdict": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "port", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "source": { "$ref": "#/$defs/Source" } } },
+        "access": { "$ref": "#/$defs/Access" },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "Wire": {
+      "type": "object", "additionalProperties": false, "required": ["from", "to", "source"],
+      "properties": { "from": { "$ref": "#/$defs/PortPin" }, "to": { "$ref": "#/$defs/PortPin" }, "source": { "$ref": "#/$defs/Source" } }
+    },
+    "Access": {
+      "description": "Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.",
+      "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/CapsuleId" }
+    },
+    "Script": {
+      "type": "object", "additionalProperties": false, "required": ["revision", "steps", "edges", "wires", "source"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "steps": {
+          "description": "Every step, sorted by capsule id. A step's op and bindings are in its capsule entry.",
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } }
+        },
+        "edges": {
+          "description": "The flow graph, sorted by source step, then exit, then target step, then codes.",
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["from", "exit", "to", "source"],
+            "properties": {
+              "from": { "$ref": "#/$defs/Pin" },
+              "exit": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "to": { "$ref": "#/$defs/Pin" },
+              "codes": { "description": "Only on a catch exit: the error codes it handles, sorted. Omitted means every error.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
+              "source": { "$ref": "#/$defs/Source" }
+            },
+            "anyOf": [{ "properties": { "exit": { "const": "catch" } } }, { "not": { "required": ["codes"] } }]
+          }
+        },
+        "wires": { "description": "Data wires between the script's steps and its interface, sorted by target capsule, then target port.", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
+        "finally": { "description": "The cleanup entry every path passes, when the script has one.", "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } },
+        "access": { "$ref": "#/$defs/Access" },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "Machine": {
+      "description": "A state machine as declared: on run start the initial state is entered with its ancestors and default descendants, outermost first, running their entry actions; on an event, each active region takes at most one transition, the highest priority eligible one from its simple state or else the nearest ancestor that has one, leaving the states inside the transition's domain (exit actions, deepest first) and entering its target (entry actions, outermost first), each list in order. A wake takes the after_ms transitions due by its recorded time the same way. A state_variable is set to the current state after every run that succeeds.",
+      "type": "object", "additionalProperties": false,
+      "required": ["revision", "initial", "max_steps_per_event", "states", "transitions", "nodes", "wires", "source"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "initial": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "max_steps_per_event": { "type": "integer", "minimum": 1 },
+        "states": {
+          "description": "Keyed by state name; at most 64, as the capsule schema allows.",
+          "type": "object", "minProperties": 1, "maxProperties": 64,
+          "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["entry", "exit", "source"],
+            "properties": {
+              "entry": { "description": "In run order.", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/Action" } },
+              "exit": { "description": "In run order.", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/Action" } },
+              "parent": { "description": "As declared: the state it sits in.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "initial": { "description": "As declared: a compound state's default child.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "parallel": { "description": "As declared: its children are regions, active at once.", "type": "boolean" },
+              "history": { "description": "As declared: a shallow or deep history state.", "enum": ["shallow", "deep"] },
+              "source": { "$ref": "#/$defs/Source" }
+            }
+          }
+        },
+        "transitions": {
+          "description": "Sorted by source state, event, priority (highest first), then target state; at most 256.",
+          "type": "array", "maxItems": 256,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["from", "to", "priority", "source"],
+            "properties": {
+              "from": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "to": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "event": { "description": "The catalogued event id; absent on a wait.", "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+              "after_ms": { "description": "A wait instead of an event: how long its source is active, on the recorded time, before a wake takes it.", "type": "integer", "minimum": 1, "maximum": 2147483647 },
+              "priority": { "type": "integer" },
+              "guard": { "description": "The owned boolean output port that must read true.", "$ref": "#/$defs/PortPin" },
+              "source": { "$ref": "#/$defs/Source" }
+            }
+          }
+        },
+        "nodes": {
+          "description": "Every capsule the machine owns (its actions, guards and the capsules feeding them), sorted by capsule id.",
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } }
+        },
+        "wires": { "description": "Sorted by target capsule, then target port.", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
+        "state_variable": { "description": "The owned text variable each successful run sets to the current state, pinned.", "$ref": "#/$defs/Action" },
+        "access": { "$ref": "#/$defs/Access" },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+    "Action": { "description": "An entry or exit action: an owned capsule, pinned, with where the machine names it.", "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } },
+    "TextEntry": { "type": "object", "additionalProperties": false, "required": ["text", "source"], "properties": { "text": { "type": "string", "minLength": 1 }, "source": { "$ref": "#/$defs/Source" } } },
+    "PackageUnit": {
+      "description": "A package unit's dimension and scale exactly as its package defines them, and the package unit it came from (/units/<id>). A convert op converts between units of one dimension by their scales.",
+      "type": "object", "additionalProperties": false, "required": ["dimension", "scale", "source"],
+      "properties": {
+        "dimension": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition/properties/dimension" },
+        "scale": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition/properties/scale" },
+        "source": { "$ref": "#/$defs/Source", "required": ["package"] }
+      }
+    },
+    "PackageEffect": {
+      "description": "A package effect action's fixed handler, whether it moves money and whether it needs approval, exactly as its package declares them, and the action it came from (/effects/<id>). The runtime hands an effect step taking it to the host with that handler and both flags, each raised by the step's own; a request handler action always needs approval, and one that moves money needs the owner's.",
+      "type": "object", "additionalProperties": false, "required": ["handler", "moves_money", "needs_approval", "source"],
+      "properties": {
+        "handler": { "$ref": "urn:capsuleer:core:1#/$defs/EffectAction/properties/handler" },
+        "moves_money": { "type": "boolean" },
+        "needs_approval": { "type": "boolean" },
+        "source": { "$ref": "#/$defs/Source", "required": ["package"] }
+      }
+    },
+    "ZoneRule": {
+      "description": "A zone's UTC offsets in seconds: initial until the first transition; each transition a UTC second (since 1970) and the offset from it on, ascending, listed through 2037 or a year past the zone's last dated rule; after the last transition, rule when the zone keeps changing (null when its offset stays put).",
+      "type": "object", "additionalProperties": false, "required": ["initial", "transitions", "rule"],
+      "properties": {
+        "initial": { "$ref": "#/$defs/ZoneOffset" },
+        "transitions": {
+          "description": "Each [instant, offset]. Both are within ZoneInstant's range here; the offset must also be a ZoneOffset, which the runtime checks when it loads the image, since a schema item can't be typed by its position.",
+          "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/ZoneInstant" }, "minItems": 2, "maxItems": 2 }
+        },
+        "rule": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ZoneYearlyRule" }] }
+      }
+    },
+    "ZoneYearlyRule": {
+      "description": "A zone's ongoing yearly changes: its standard offset and each change's month, day, local time of day in seconds read as wall (w), standard (s) or UTC (u) time, and the daylight saving it sets.",
+      "type": "object", "additionalProperties": false, "required": ["std", "rules"],
+      "properties": {
+        "std": { "$ref": "#/$defs/ZoneOffset" },
+        "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ZoneChange" } }
+      }
+    },
+    "ZoneChange": {
+      "type": "object", "additionalProperties": false, "required": ["month", "on", "at", "at_kind", "save"],
+      "properties": {
+        "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "on": {
+          "description": "The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.",
+          "oneOf": [{ "$ref": "#/$defs/ZoneDayOfMonth" }, { "$ref": "#/$defs/ZoneLastWeekday" }, { "$ref": "#/$defs/ZoneWeekdayOnOrAfter" }, { "$ref": "#/$defs/ZoneWeekdayOnOrBefore" }]
+        },
+        "at": { "description": "Seconds from the day's midnight, from a day before to two days after, so tzdata's 24:00 and 25:00 fit.", "type": "integer", "minimum": -86400, "maximum": 172800 },
+        "at_kind": { "enum": ["w", "s", "u"] },
+        "save": { "$ref": "#/$defs/ZoneOffset" }
+      }
+    },
+    "ZoneOffset": { "description": "An offset or saving in seconds, less than a day either way.", "type": "integer", "minimum": -86399, "maximum": 86399 },
+    "ZoneInstant": { "description": "A UTC second since 1970, within the years 0000 to 9999 that dates allow.", "type": "integer", "minimum": -62167219200, "maximum": 253402300799 },
+    "ZoneDayOfMonth": { "type": "object", "additionalProperties": false, "required": ["day"], "properties": { "day": { "type": "integer", "minimum": 1, "maximum": 31 } } },
+    "ZoneLastWeekday": { "type": "object", "additionalProperties": false, "required": ["last"], "properties": { "last": { "type": "integer", "minimum": 0, "maximum": 6 } } },
+    "ZoneWeekdayOnOrAfter": { "type": "object", "additionalProperties": false, "required": ["weekday", "on_or_after"], "properties": { "weekday": { "type": "integer", "minimum": 0, "maximum": 6 }, "on_or_after": { "type": "integer", "minimum": 1, "maximum": 31 } } },
+    "ZoneWeekdayOnOrBefore": { "type": "object", "additionalProperties": false, "required": ["weekday", "on_or_before"], "properties": { "weekday": { "type": "integer", "minimum": 0, "maximum": 6 }, "on_or_before": { "type": "integer", "minimum": 1, "maximum": 31 } } }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:text:1",
+  "title": "Capsuleer text table",
+  "description": "The words behind every text key, for one locale. Every key a capsule, type, setting, part or host names must have text in the base locale (en-GB), so no screen ever shows a raw key. Several documents may hold one locale's text; a key defined twice is refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "locale", "entries"],
+  "properties": {
+    "schema": { "const": "capsuleer/text@1" },
+    "locale": { "description": "A language tag such as en-GB.", "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+    "entries": { "$ref": "#/$defs/Entries" }
+  },
+  "$defs": {
+    "Entries": {
+      "type": "object", "minProperties": 1, "maxProperties": 20000,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 2000 }
+    }
+  }
+}

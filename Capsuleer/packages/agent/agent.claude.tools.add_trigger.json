@@ -1,0 +1,112 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_trigger",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_trigger.title",
+    "intent": "Start a script on a press on a capsule, or another event it raises.",
+    "description": "Gives a script another trigger, as one checked change made by the agent; each trigger runs the script's steps from the first; order gives a trigger steps of its own. Inputs: script, the script; from, the capsule the press or event comes from. Optional: event, a catalogued event that capsule raises (absent: a press, gesture.press)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "script",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "from",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "event",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 128,
+          "format": "plain"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_trigger.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_trigger.do"
+    },
+    {
+      "from": "agent.claude.tools.add_trigger.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_trigger.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_trigger",
+        "port": "script"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_trigger.do",
+        "port": "script"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_trigger",
+        "port": "from"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_trigger.do",
+        "port": "from"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_trigger",
+        "port": "event"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_trigger.do",
+        "port": "event"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

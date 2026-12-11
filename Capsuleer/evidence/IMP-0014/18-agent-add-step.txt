@@ -1,0 +1,24 @@
+The cas agent tool's own MCP server (node --experimental-strip-types --import ./scripts/agent-tool/hooks.ts
+scripts/agent-tool/server.ts, CAS_WORLD=cas), called over stdio with no model: initialize, then tools/call.
+The script held the running-order line the person drew on the canvas (revision 5: Already steeping's then exit
+leads to Say it is ready, in place of the line to End).
+
+== add_step {"script": "cas.pages.tea.brew_script", "step": {"do": "open", "capsule": "tea.pages.guide"}, "before": "cas.pages.tea.brew_script.set_ready_at"} (refused)
+The store refused this change; nothing was written.
+cas.tests.tea.busy: missing effect stub for cas.pages.tea.brew_script.open-guide (Provide a deterministic stub for every effect and emit in the target's entire call graph.)
+cas.tests.tea.ready: missing effect stub for cas.pages.tea.brew_script.open-guide (Provide a deterministic stub for every effect and emit in the target's entire call graph.)
+cas.tests.tea.steep: missing effect stub for cas.pages.tea.brew_script.open-guide (Provide a deterministic stub for every effect and emit in the target's entire call graph.)
+
+(CAS's own tests of this script stub every effect it takes; an open step is an effect, so the compiler asks for its
+stub. Nothing to do with the running order. A set step is not an effect:)
+
+== add_step {"script": "cas.pages.tea.brew_script", "step": {"do": "set", "capsule": "cas.pages.tea.pot.steeping", "value": true}, "before": "cas.pages.tea.brew_script.set_ready_at"}
+{
+ "revision": 6,
+ "intent": "Add a step to Tea: set Steeping",
+ "script": "cas.pages.tea.brew_script",
+ "step": "cas.pages.tea.brew_script.set-steeping"
+}
+
+Accepted: Start the timer's next now leads to the new step, which leads to Set ready at, and the then line the person
+drew is kept (17-agent-step-in-place.png); History lists revision 6 as claude (agent) (16-history.png).

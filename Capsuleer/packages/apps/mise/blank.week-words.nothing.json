@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-words.nothing",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896064281
+ },
+ "text": {
+  "title_key": "blank.week-words.nothing.title",
+  "intent": "The key of a day with nothing planned.",
+  "description": "The recipe key a day has when nothing is cooked."
+ },
+ "home": {
+  "capsule": "blank.week-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   },
+   "value": "none"
+  }
+ }
+}

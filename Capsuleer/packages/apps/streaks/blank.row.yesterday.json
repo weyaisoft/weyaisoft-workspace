@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.yesterday",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896424256
+ },
+ "text": {
+  "title_key": "blank.row.yesterday.title",
+  "intent": "Yesterday’s date.",
+  "description": "Yesterday’s date. Worked out with date_add from today.date into date, back-one into days, zone into zone."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "date_add"
+  }
+ },
+ "ports": [
+  {
+   "name": "date",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "days",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "zone",
+   "direction": "in",
+   "value_type": {
+    "kind": "zone"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ]
+}

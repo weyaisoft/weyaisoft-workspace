@@ -1,0 +1,58 @@
+{
+ "schema": "capsuleer/change-set@1",
+ "id": "deck.shell_reach_out",
+ "made_by": {
+  "kind": "package",
+  "id": "deck"
+ },
+ "intent": "Refuse a shell tab whose family is an app.",
+ "base_world_revision": 0,
+ "check_only": true,
+ "put": [
+  {
+   "capsule": {
+    "schema": "capsuleer/capsule@1",
+    "id": "deck.one.app.in_shell",
+    "type": {
+     "id": "tab",
+     "version": 1
+    },
+    "revision": 1,
+    "owner": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "text": {
+     "title_key": "capsule.deck.one.app.in_shell.title",
+     "intent": "List the Guide app's pages in every app.",
+     "description": "A tab in the shell's side bar whose family is the Guide app, so every app would draw a tab of one app's."
+    },
+    "home": {
+     "capsule": "deck.shell.side",
+     "host": "body"
+    },
+    "family": {
+     "of": "deck.one.app",
+     "binding": {
+      "kind": "record",
+      "key": "deck.one.guide"
+     }
+    },
+    "origin": {
+     "made_by": {
+      "kind": "package",
+      "id": "deck"
+     },
+     "created_ms": 1795132800000
+    }
+   },
+   "replaces_revision": null
+  }
+ ],
+ "delete": [],
+ "text": {
+  "en-GB": {
+   "capsule.deck.one.app.in_shell.title": "Guide pages"
+  }
+ }
+}

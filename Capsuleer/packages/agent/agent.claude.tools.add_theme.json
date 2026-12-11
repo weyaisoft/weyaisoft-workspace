@@ -1,0 +1,158 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_theme",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_theme.title",
+    "intent": "Add a theme of the agent's own, or change one it added.",
+    "description": "Adds a theme, or saves one the agent added at its next version, as one checked change made by the agent; then set_setting appearance.theme on the app to its id. The compiler checks contrast. Inputs: id, its id, lower case and not one CAS ships (light, dark, market, steeped); label, its name as people see it in Settings; tokens, token name to {\"kind\", \"value\"} as JSON text: every token the light theme has (surface, surface_2, text, text_2, line_2, accent, warning, gain, loss, radius, pad, body_font, title_size, panel_shadow, attention) unless based_on gives the rest. Optional: colour_scheme, light or dark; based_on, a held theme that gives each token it doesn't declare."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "id",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "label",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "colour_scheme",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "choice",
+          "values": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "based_on",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "theme"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "tokens",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_theme.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_theme.do"
+    },
+    {
+      "from": "agent.claude.tools.add_theme.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_theme.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_theme",
+        "port": "id"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_theme.do",
+        "port": "id"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_theme",
+        "port": "label"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_theme.do",
+        "port": "label"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_theme",
+        "port": "colour_scheme"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_theme.do",
+        "port": "colour_scheme"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_theme",
+        "port": "based_on"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_theme.do",
+        "port": "based_on"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_theme",
+        "port": "tokens"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_theme.do",
+        "port": "tokens"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

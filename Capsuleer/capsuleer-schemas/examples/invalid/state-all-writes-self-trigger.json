@@ -1,0 +1,143 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "lifetimes.all_writes_self_trigger",
+  "made_by": {
+    "kind": "package",
+    "id": "lifetimes"
+  },
+  "intent": "Refuse an invalid state or time contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "lifetimes.run.start",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "lifetimes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.lifetimes.run.start.title",
+          "intent": "Declares state and time for run.start.",
+          "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "event",
+            "ref": "state.changed",
+            "from": [
+              "lifetimes.run.session"
+            ]
+          }
+        },
+        "home": {
+          "capsule": "lifetimes.run",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "scriptchecks.review_4",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "scriptchecks"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.scriptchecks.review_4.title",
+          "intent": "Pins the isolated script inputs for lifetimes.run.",
+          "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+        },
+        "test": {
+          "target": {
+            "capsule": "lifetimes.run",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "inputs": {},
+          "bindings": [
+            {
+              "capsule": "lifetimes.run.emit",
+              "port": "when",
+              "value": false
+            },
+            {
+              "capsule": "lifetimes.run.emit",
+              "port": "value",
+              "value": false
+            },
+            {
+              "capsule": "lifetimes.run.set",
+              "port": "value",
+              "value": false
+            },
+            {
+              "capsule": "lifetimes.run.state_set",
+              "port": "value",
+              "value": false
+            }
+          ],
+          "triggers": [
+            {
+              "capsule": "lifetimes.run.start",
+              "payload": {
+                "capsule": "lifetimes.run.session",
+                "field": "value"
+              }
+            }
+          ],
+          "expect": {
+            "exits": [
+              {
+                "capsule": "lifetimes.run.end",
+                "exit": null
+              }
+            ]
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": [
+              {
+                "capsule": "lifetimes.run.emit",
+                "outputs": {},
+                "exit": null,
+                "error_code": null
+              }
+            ]
+          }
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

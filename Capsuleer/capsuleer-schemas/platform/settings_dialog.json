@@ -1,0 +1,57 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.settings_dialog",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.settings_dialog.title",
+    "help_key": "cas.settings_dialog.help",
+    "intent": "Edit a capsule's settings.",
+    "description": "The Settings dialog: the capsule's title and the setting fields bound to it. A capsule's menu opens it."
+  },
+  "ports": [
+    {
+      "name": "title",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "fields",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 64,
+        "item": {
+          "kind": "text",
+          "max_bytes": 128,
+          "format": "plain"
+        }
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "settings",
+    "layout.child_gap": 12
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

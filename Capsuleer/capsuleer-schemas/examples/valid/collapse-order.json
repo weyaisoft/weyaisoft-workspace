@@ -1,0 +1,28 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "collapse.order",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.title",
+  "intent": "Gives way to its icon late, when a one-row host runs out of room.",
+  "description": "An example panel capsule with the largest collapse order, 99: a host collapses the children with the lowest order first."
+ },
+ "values": {
+  "layout.collapse_order": 99
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

@@ -1,0 +1,3678 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-row",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794897548044
+ },
+ "text": {
+  "title_key": "blank.week-row.title",
+  "intent": "One habit’s week from Monday to Sunday: each day done, missed, today or still to come.",
+  "description": "Run once per habit by the Week board: finds this week’s Monday from today, then marks each day of the week as done (ticked), missed (a past day not ticked), today (not yet ticked), later (still to come) or not started (before the habit began), and counts the days done and the days that could have been."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "started": {
+      "kind": "date"
+     },
+     "days": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "min_items": 0,
+      "max_items": 400
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "started",
+     "days"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "mon": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "tue": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "wed": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "thu": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "fri": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "sat": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "sun": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "possible": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri",
+     "sat",
+     "sun",
+     "done",
+     "possible"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.week-row.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.week-row.days",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.week-row.number",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.week-row.name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.week-row.started",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.known-monday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.known-monday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.known-monday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.known-monday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.today-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.today-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.today-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.known-monday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.since-monday",
+    "port": "from"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.since-monday",
+    "port": "to"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.since-monday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.into-week",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.a-week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.into-week",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.started-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.started-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.started-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.into-week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-6-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.6-days-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-6-in",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-6",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-6",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-6",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.is-6-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-6",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.into-week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-5-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.5-days-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-5-in",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-6",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-5",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-5",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.is-5-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-5",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.into-week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-4-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.4-days-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-4-in",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-4",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-4",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-4",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.is-4-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-4",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.into-week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-3-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.3-days-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-3-in",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-4",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-3",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-3",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-3",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.is-3-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-3",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.into-week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-2-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.2-days-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-2-in",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-3",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-2",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-2",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-2",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.is-2-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-2",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.into-week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-1-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.1-days-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.is-1-in",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-2",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.is-1-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-offset",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-offset",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-date",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-date",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-date",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-done",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-later",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-later",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-before",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-before",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-open",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-open",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-open",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-early",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-not-started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-early",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-early",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-early",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-undone",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-undone",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-undone",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-undone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-mark",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-mark",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-mark",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-done-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-done-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-skipped",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-skipped",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-skipped",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-possible",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-possible",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-skipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-possible",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-possible-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.monday-possible-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-offset",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-offset",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-date",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-date",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-date",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-done",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-later",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-later",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-before",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-before",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-open",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-open",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-open",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-early",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-not-started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-early",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-early",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-early",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-undone",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-undone",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-undone",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-undone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-mark",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-mark",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-mark",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-done-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-done-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-skipped",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-skipped",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-skipped",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-possible",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-possible",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-skipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-possible",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-possible-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-possible-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.tuesday-possible-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-offset",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-offset",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-date",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-date",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-date",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-done",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-later",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-later",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-before",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-before",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-open",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-open",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-open",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-early",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-not-started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-early",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-early",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-early",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-undone",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-undone",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-undone",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-undone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-mark",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-mark",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-mark",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-done-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-done-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-skipped",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-skipped",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-skipped",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-possible",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-possible",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-skipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-possible",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-possible-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-possible-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.wednesday-possible-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-offset",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-offset",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-date",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-date",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-date",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-done",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-later",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-later",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-before",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-before",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-open",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-open",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-open",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-early",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-not-started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-early",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-early",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-early",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-undone",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-undone",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-undone",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-undone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-mark",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-mark",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-mark",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-done-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-done-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-skipped",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-skipped",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-skipped",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-possible",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-possible",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-skipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-possible",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-possible-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-possible-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.thursday-possible-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-offset",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-offset",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-date",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-date",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-date",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-done",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-later",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-later",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-before",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-before",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-open",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-open",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-open",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-early",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-not-started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-early",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-early",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-early",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-undone",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-undone",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-undone",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-undone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-mark",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-mark",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-mark",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-done-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-done-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-skipped",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-skipped",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-skipped",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-possible",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-possible",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-skipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-possible",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-possible-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-possible-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.friday-possible-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-offset",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-offset",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-date",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-date",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-date",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-done",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-later",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-later",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-before",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-before",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-open",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-open",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-open",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-early",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-not-started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-early",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-early",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-early",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-undone",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-undone",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-undone",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-undone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-mark",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-mark",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-mark",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-done-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-done-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-skipped",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-skipped",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-skipped",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-possible",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-possible",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-skipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-possible",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-possible-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-possible-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.saturday-possible-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-offset",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.place-to-1",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-offset",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-date",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-date",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-date",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-done",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-later",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-later",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-offset",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.utc",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-before",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.started-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-before",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-open",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-open",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-open",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-early",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-not-started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-early",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-early",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-early",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-undone",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-undone",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-undone",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-undone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-mark",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.mark-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-mark",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-mark",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-done-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-done-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-skipped",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-skipped",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-skipped",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-possible",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.count-zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-possible",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-skipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-possible",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-possible-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-possible-so-far",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-possible",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.sunday-possible-so-far",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.friday-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "fri"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.monday-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "mon"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-possible-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "possible"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.saturday-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "sat"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.sunday-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "sun"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.thursday-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "thu"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.tuesday-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "tue"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.wednesday-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row.week",
+    "port": "wed"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-row.week",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-row",
+    "port": "out"
+   }
+  }
+ ]
+}

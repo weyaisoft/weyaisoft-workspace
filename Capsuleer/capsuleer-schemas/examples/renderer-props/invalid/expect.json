@@ -1,0 +1,8 @@
+{
+ "chart-series-prop.json": "chart: unknown prop series",
+ "missing-required-prop.json": "sample_label: missing required prop key",
+ "setting-field-setting-prop.json": "setting_field: unknown prop setting",
+ "table-columns-prop.json": "table: unknown prop columns",
+ "value-out-of-range.json": "sample_label.tone: ",
+ "wrong-value-type.json": "sample_label.size: expected a whole number"
+}

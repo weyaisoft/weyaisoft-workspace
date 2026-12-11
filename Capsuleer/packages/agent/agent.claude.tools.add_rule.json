@@ -1,0 +1,264 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_rule",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_rule.title",
+    "intent": "Add a rule, one op of the logic engine, to a script or a program.",
+    "description": "Adds a rule to a script or program, as one checked change made by the agent; the compiler checks every port. Inputs: name, its title; intent, one line of 10 to 160 characters; description, 20 to 1000 characters saying what it works out; op, the op with its params as JSON text, such as {\"name\": \"clock\"}, math, compare, select, format or records_put. Optional: script, the script it goes in, or program in its place; ports, for an op whose ports take a type variable (select, math, compare, not), each port with its value type as a JSON array; bind, input ports bound to variables, such as {\"items\": \"blank.journal\"}; inputs, input ports wired from ports in the same script or program, each {capsule, port}."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "script",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "program",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "intent",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 640,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "description",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "op",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "ports",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 16384,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "bind",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "map",
+          "value": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "max_entries": 64
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "inputs",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "map",
+          "value": {
+            "kind": "object",
+            "fields": {
+              "capsule": {
+                "kind": "ref",
+                "to": "capsule"
+              },
+              "port": {
+                "kind": "text",
+                "max_bytes": 64,
+                "format": "token"
+              }
+            },
+            "required": [
+              "capsule",
+              "port"
+            ]
+          },
+          "max_entries": 64
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_rule.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_rule.do"
+    },
+    {
+      "from": "agent.claude.tools.add_rule.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_rule.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "script"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "script"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "program"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "program"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "intent"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "intent"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "description"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "description"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "op"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "op"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "ports"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "ports"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "bind"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "bind"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_rule",
+        "port": "inputs"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_rule.do",
+        "port": "inputs"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

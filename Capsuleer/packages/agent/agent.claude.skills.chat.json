@@ -1,0 +1,37 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.skills.chat",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.skills.chat.title",
+    "intent": "How the agent works when a person talks to it in this world's chat.",
+    "description": "Tells the agent it is talking to a person through the chat in the world it builds, and how it sees what it built."
+  },
+  "home": {
+    "capsule": "agent.claude.skills",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 2
+  },
+  "content": {
+    "props": {
+      "body_key": "agent.claude.skills.chat.body"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

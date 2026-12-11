@@ -1,0 +1,91 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.past-day",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911415418
+ },
+ "text": {
+  "title_key": "blank.training.past-day.title",
+  "intent": "The past training day picked on the Log page, or none.",
+  "description": "The past day found for the picked day, or a day with no sets."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "id": {
+          "kind": "int",
+          "min": 1,
+          "max": 100000,
+          "unit": "count"
+         },
+         "day": {
+          "kind": "date"
+         },
+         "lift": {
+          "kind": "text",
+          "max_bytes": 256,
+          "format": "plain"
+         },
+         "weight": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "0",
+          "max": "500"
+         },
+         "reps": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "1",
+          "max": "100"
+         }
+        },
+        "required": [
+         "id",
+         "day",
+         "lift",
+         "weight",
+         "reps"
+        ]
+       },
+       "max_items": 1024
+      }
+     },
+     "required": [
+      "day",
+      "sets"
+     ]
+    }
+   }
+  }
+ }
+}

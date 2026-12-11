@@ -1,0 +1,2522 @@
+{
+ "schema": "capsuleer/setting-catalogue@1",
+ "version": 8,
+ "settings": [
+  {
+   "id": "logic.wait_timeout_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 300000,
+    "unit": "ms"
+   },
+   "default": 10000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.wait_timeout_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.wait_timeout_ms.help"
+  },
+  {
+   "id": "logic.effect_timeout_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 300000,
+    "unit": "ms"
+   },
+   "default": 30000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.effect_timeout_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.effect_timeout_ms.help"
+  },
+  {
+   "id": "logic.call_timeout_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 300000,
+    "unit": "ms"
+   },
+   "default": 30000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.call_timeout_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.call_timeout_ms.help"
+  },
+  {
+   "id": "logic.queue_length",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 4096,
+    "unit": "count"
+   },
+   "default": 64,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.queue_length.label",
+   "since": 1,
+   "help_key": "setting.logic.queue_length.help"
+  },
+  {
+   "id": "logic.step_budget",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 1000000,
+    "unit": "count"
+   },
+   "default": 10000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.step_budget.label",
+   "since": 1,
+   "help_key": "setting.logic.step_budget.help"
+  },
+  {
+   "id": "logic.time_budget_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 60000,
+    "unit": "ms"
+   },
+   "default": 1000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.time_budget_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.time_budget_ms.help"
+  },
+  {
+   "id": "logic.memory_bytes",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 268435456,
+    "unit": "count"
+   },
+   "default": 16777216,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.memory_bytes.label",
+   "since": 1,
+   "help_key": "setting.logic.memory_bytes.help"
+  },
+  {
+   "id": "logic.value_bytes",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 16777216,
+    "unit": "count"
+   },
+   "default": 1048576,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.value_bytes.label",
+   "since": 1,
+   "help_key": "setting.logic.value_bytes.help"
+  },
+  {
+   "id": "logic.chain_steps",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 10000000,
+    "unit": "count"
+   },
+   "default": 100000,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.chain_steps.label",
+   "since": 1,
+   "help_key": "setting.logic.chain_steps.help"
+  },
+  {
+   "id": "logic.chain_length",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 1024,
+    "unit": "count"
+   },
+   "default": 64,
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.chain_length.label",
+   "since": 1,
+   "help_key": "setting.logic.chain_length.help"
+  },
+  {
+   "id": "logic.min_period_ms",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 60000,
+    "unit": "ms"
+   },
+   "default": 10,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.logic.min_period_ms.label",
+   "since": 1,
+   "help_key": "setting.logic.min_period_ms.help"
+  },
+  {
+   "id": "logic.queue_policy",
+   "group": "logic",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "drop_oldest",
+     "drop_newest",
+     "refuse"
+    ]
+   },
+   "default": "refuse",
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.logic.queue_policy.label",
+   "since": 1,
+   "help_key": "setting.logic.queue_policy.help"
+  },
+  {
+   "id": "text.name",
+   "group": "text",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 40,
+    "format": "plain"
+   },
+   "default": "",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.text.name.label",
+   "since": 1,
+   "help_key": "setting.text.name.help"
+  },
+  {
+   "id": "text.keywords",
+   "group": "text",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "text",
+     "max_bytes": 40,
+     "format": "plain"
+    },
+    "max_items": 16,
+    "unique": true
+   },
+   "default": [],
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.text.keywords.label",
+   "since": 1,
+   "help_key": "setting.text.keywords.help"
+  },
+  {
+   "id": "placement.target",
+   "group": "placement",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 200,
+    "format": "plain"
+   },
+   "default": "home",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.target.label",
+   "since": 1,
+   "help_key": "setting.placement.target.help"
+  },
+  {
+   "id": "placement.display",
+   "group": "placement",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "full",
+     "compact",
+     "icon",
+     "plain",
+     "inline",
+     "control",
+     "line",
+     "toolbar"
+    ]
+   },
+   "default": "full",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.display.label",
+   "since": 1,
+   "help_key": "setting.placement.display.help"
+  },
+  {
+   "id": "placement.order",
+   "group": "placement",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1023
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.order.label",
+   "since": 1,
+   "help_key": "setting.placement.order.help"
+  },
+  {
+   "id": "placement.shown",
+   "group": "placement",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.shown.label",
+   "since": 1,
+   "help_key": "setting.placement.shown.help"
+  },
+  {
+   "id": "placement.moves",
+   "group": "placement",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "nowhere",
+     "anywhere",
+     "only"
+    ]
+   },
+   "default": "anywhere",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.moves.label",
+   "since": 1,
+   "help_key": "setting.placement.moves.help"
+  },
+  {
+   "id": "placement.move_to",
+   "group": "placement",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "text",
+     "max_bytes": 200,
+     "format": "plain"
+    },
+    "max_items": 40,
+    "unique": true
+   },
+   "default": [],
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.move_to.label",
+   "since": 1,
+   "help_key": "setting.placement.move_to.help",
+   "depends_on": [
+    {
+     "setting": "placement.moves",
+     "equals": "only"
+    }
+   ]
+  },
+  {
+   "id": "placement.float_x",
+   "group": "placement",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 10000,
+    "unit": "px"
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.float_x.label",
+   "since": 1,
+   "help_key": "setting.placement.float_x.help"
+  },
+  {
+   "id": "placement.float_y",
+   "group": "placement",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 10000,
+    "unit": "px"
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.float_y.label",
+   "since": 1,
+   "help_key": "setting.placement.float_y.help"
+  },
+  {
+   "id": "placement.float_width",
+   "group": "placement",
+   "value_type": {
+    "kind": "int",
+    "min": 200,
+    "max": 2000,
+    "unit": "px"
+   },
+   "default": 380,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.float_width.label",
+   "since": 1,
+   "help_key": "setting.placement.float_width.help"
+  },
+  {
+   "id": "placement.float_layer",
+   "group": "placement",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 99
+   },
+   "default": 5,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.float_layer.label",
+   "since": 1,
+   "help_key": "setting.placement.float_layer.help"
+  },
+  {
+   "id": "placement.pop_out_width",
+   "group": "placement",
+   "value_type": {
+    "kind": "int",
+    "min": 200,
+    "max": 2000,
+    "unit": "px"
+   },
+   "default": 460,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.pop_out_width.label",
+   "since": 1,
+   "help_key": "setting.placement.pop_out_width.help"
+  },
+  {
+   "id": "placement.phone",
+   "group": "placement",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "keep",
+     "hide",
+     "bottom",
+     "top"
+    ]
+   },
+   "default": "keep",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.placement.phone.label",
+   "since": 1,
+   "help_key": "setting.placement.phone.help"
+  },
+  {
+   "id": "layout.width",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 40,
+    "max": 4000,
+    "unit": "px",
+    "special": [
+     {
+      "value": -1,
+      "means": "auto"
+     }
+    ]
+   },
+   "default": -1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.width.label",
+   "since": 1,
+   "help_key": "setting.layout.width.help",
+   "depends_on": [
+    {
+     "setting": "layout.resize_x",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "id": "layout.min_width",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 40,
+    "max": 4000,
+    "unit": "px"
+   },
+   "default": 40,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.min_width.label",
+   "since": 1,
+   "help_key": "setting.layout.min_width.help"
+  },
+  {
+   "id": "layout.max_width",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 40,
+    "max": 4000,
+    "unit": "px"
+   },
+   "default": 4000,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.max_width.label",
+   "since": 1,
+   "help_key": "setting.layout.max_width.help"
+  },
+  {
+   "id": "layout.height",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 40,
+    "max": 4000,
+    "unit": "px",
+    "special": [
+     {
+      "value": -1,
+      "means": "auto"
+     }
+    ]
+   },
+   "default": -1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.height.label",
+   "since": 1,
+   "help_key": "setting.layout.height.help",
+   "depends_on": [
+    {
+     "setting": "layout.resizable",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "id": "layout.min_height",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 40,
+    "max": 4000,
+    "unit": "px"
+   },
+   "default": 40,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.min_height.label",
+   "since": 1,
+   "help_key": "setting.layout.min_height.help"
+  },
+  {
+   "id": "layout.max_height",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 40,
+    "max": 4000,
+    "unit": "px"
+   },
+   "default": 4000,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.max_height.label",
+   "since": 1,
+   "help_key": "setting.layout.max_height.help"
+  },
+  {
+   "id": "layout.locked",
+   "group": "layout",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.layout.locked.label",
+   "since": 2,
+   "help_key": "setting.layout.locked.help"
+  },
+  {
+   "id": "layout.resizable",
+   "group": "layout",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.resizable.label",
+   "since": 1,
+   "help_key": "setting.layout.resizable.help"
+  },
+  {
+   "id": "layout.resize_x",
+   "group": "layout",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.resize_x.label",
+   "since": 1,
+   "help_key": "setting.layout.resize_x.help"
+  },
+  {
+   "id": "layout.padding",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 200,
+    "unit": "px",
+    "special": [
+     {
+      "value": -1,
+      "means": "from_place"
+     }
+    ]
+   },
+   "default": -1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.padding.label",
+   "since": 1,
+   "help_key": "setting.layout.padding.help"
+  },
+  {
+   "id": "layout.gap_before",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 200,
+    "unit": "px",
+    "special": [
+     {
+      "value": -1,
+      "means": "from_place"
+     }
+    ]
+   },
+   "default": -1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.gap_before.label",
+   "since": 1,
+   "help_key": "setting.layout.gap_before.help"
+  },
+  {
+   "id": "layout.gap_after",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 200,
+    "unit": "px",
+    "special": [
+     {
+      "value": -1,
+      "means": "from_place"
+     }
+    ]
+   },
+   "default": -1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.gap_after.label",
+   "since": 1,
+   "help_key": "setting.layout.gap_after.help"
+  },
+  {
+   "id": "layout.weight",
+   "group": "layout",
+   "value_type": { "kind": "int", "min": 0, "max": 100 },
+   "default": 1,
+   "scopes": [ "shared", "personal" ],
+   "label_key": "setting.layout.weight.label",
+   "since": 2,
+   "help_key": "setting.layout.weight.help"
+  },
+  {
+   "id": "layout.collapse_order",
+   "group": "layout",
+   "value_type": { "kind": "int", "min": 0, "max": 99 },
+   "default": 50,
+   "scopes": [ "shared", "personal" ],
+   "label_key": "setting.layout.collapse_order.label",
+   "since": 2,
+   "help_key": "setting.layout.collapse_order.help"
+  },
+  {
+   "id": "layout.child_gap",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 200,
+    "unit": "px"
+   },
+   "default": 16,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.child_gap.label",
+   "since": 1,
+   "help_key": "setting.layout.child_gap.help"
+  },
+  {
+   "id": "layout.columns",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 12
+   },
+   "default": 1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.columns.label",
+   "since": 1,
+   "help_key": "setting.layout.columns.help"
+  },
+  {
+   "id": "layout.edge",
+   "group": "layout",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "top",
+     "bottom",
+     "left",
+     "right"
+    ]
+   },
+   "default": "left",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.edge.label",
+   "since": 1,
+   "help_key": "setting.layout.edge.help"
+  },
+  {
+   "id": "layout.edge_order",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 9
+   },
+   "default": 1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.edge_order.label",
+   "since": 1,
+   "help_key": "setting.layout.edge_order.help"
+  },
+  {
+   "id": "layout.thickness",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 8,
+    "max": 1200,
+    "unit": "px"
+   },
+   "default": 280,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.thickness.label",
+   "since": 1,
+   "help_key": "setting.layout.thickness.help"
+  },
+  {
+   "id": "layout.min_thickness",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 8,
+    "max": 1200,
+    "unit": "px"
+   },
+   "default": 52,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.min_thickness.label",
+   "since": 1,
+   "help_key": "setting.layout.min_thickness.help"
+  },
+  {
+   "id": "layout.max_thickness",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 8,
+    "max": 1200,
+    "unit": "px"
+   },
+   "default": 1200,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.max_thickness.label",
+   "since": 1,
+   "help_key": "setting.layout.max_thickness.help"
+  },
+  {
+   "id": "layout.length",
+   "group": "layout",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "full",
+     "fit",
+     "fixed"
+    ]
+   },
+   "default": "full",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.length.label",
+   "since": 1,
+   "help_key": "setting.layout.length.help"
+  },
+  {
+   "id": "layout.length_px",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 40,
+    "max": 4000,
+    "unit": "px"
+   },
+   "default": 400,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.length_px.label",
+   "since": 1,
+   "help_key": "setting.layout.length_px.help",
+   "depends_on": [
+    {
+     "setting": "layout.length",
+     "equals": "fixed"
+    }
+   ]
+  },
+  {
+   "id": "layout.align",
+   "group": "layout",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "start",
+     "centre",
+     "end"
+    ]
+   },
+   "default": "start",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.align.label",
+   "since": 1,
+   "help_key": "setting.layout.align.help"
+  },
+  {
+   "id": "layout.layer",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 99
+   },
+   "default": 1,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.layer.label",
+   "since": 1,
+   "help_key": "setting.layout.layer.help"
+  },
+  {
+   "id": "layout.on_top",
+   "group": "layout",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.on_top.label",
+   "since": 1,
+   "help_key": "setting.layout.on_top.help"
+  },
+  {
+   "id": "layout.space_above",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 400,
+    "unit": "px"
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.space_above.label",
+   "since": 1,
+   "help_key": "setting.layout.space_above.help"
+  },
+  {
+   "id": "layout.space_below",
+   "group": "layout",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 400,
+    "unit": "px"
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.space_below.label",
+   "since": 1,
+   "help_key": "setting.layout.space_below.help"
+  },
+  {
+   "id": "behaviour.foldable",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.foldable.label",
+   "since": 1,
+   "help_key": "setting.behaviour.foldable.help"
+  },
+  {
+   "id": "behaviour.folded_default",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.folded_default.label",
+   "since": 1,
+   "help_key": "setting.behaviour.folded_default.help"
+  },
+  {
+   "id": "behaviour.drag_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.drag",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.drag_machine.label",
+   "since": 5,
+   "help_key": "setting.behaviour.drag_machine.help"
+  },
+  {
+   "id": "behaviour.layout_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.layout_switch",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.layout_machine.label",
+   "since": 5,
+   "help_key": "setting.behaviour.layout_machine.help"
+  },
+  {
+   "id": "behaviour.pop_out_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.pop_out",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.pop_out_machine.label",
+   "since": 1,
+   "help_key": "setting.behaviour.pop_out_machine.help"
+  },
+  {
+   "id": "behaviour.show_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.bar_show",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.show_machine.label",
+   "since": 1,
+   "help_key": "setting.behaviour.show_machine.help"
+  },
+  {
+   "id": "behaviour.pop_out",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.pop_out.label",
+   "since": 1,
+   "help_key": "setting.behaviour.pop_out.help"
+  },
+  {
+   "id": "behaviour.show",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "always",
+     "slide",
+     "hover"
+    ]
+   },
+   "default": "always",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.show.label",
+   "since": 1,
+   "help_key": "setting.behaviour.show.help"
+  },
+  {
+   "id": "behaviour.opens",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "selection",
+     "manual"
+    ]
+   },
+   "default": "manual",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.opens.label",
+   "since": 1,
+   "help_key": "setting.behaviour.opens.help"
+  },
+  {
+   "id": "behaviour.closed",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rail",
+     "strip",
+     "hidden"
+    ]
+   },
+   "default": "rail",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.closed.label",
+   "since": 1,
+   "help_key": "setting.behaviour.closed.help"
+  },
+  {
+   "id": "behaviour.push",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "push",
+     "float"
+    ]
+   },
+   "default": "push",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.push.label",
+   "since": 1,
+   "help_key": "setting.behaviour.push.help"
+  },
+  {
+   "id": "behaviour.expand",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "none",
+     "opposite",
+     "three_quarters",
+     "half"
+    ]
+   },
+   "default": "none",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.expand.label",
+   "since": 1,
+   "help_key": "setting.behaviour.expand.help"
+  },
+  {
+   "id": "behaviour.splittable",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.splittable.label",
+   "since": 1,
+   "help_key": "setting.behaviour.splittable.help"
+  },
+  {
+   "id": "behaviour.tabs",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.tabs.label",
+   "since": 1,
+   "help_key": "setting.behaviour.tabs.help"
+  },
+  {
+   "id": "behaviour.reveal_on_add",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.reveal_on_add.label",
+   "since": 1,
+   "help_key": "setting.behaviour.reveal_on_add.help"
+  },
+  {
+   "id": "behaviour.transition",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "none",
+     "fade",
+     "slide",
+     "roll",
+     "flip",
+     "zoom",
+     "dissolve",
+     "wipe",
+     "iris",
+     "blinds",
+     "cube",
+     "card_stack"
+    ]
+   },
+   "default": "fade",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.transition.label",
+   "since": 1,
+   "help_key": "setting.behaviour.transition.help"
+  },
+  {
+   "id": "behaviour.transition_ms",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 5000
+   },
+   "default": 200,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.transition_ms.label",
+   "since": 1,
+   "help_key": "setting.behaviour.transition_ms.help"
+  },
+  {
+   "id": "behaviour.transition_direction",
+   "group": "behaviour",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "forward",
+     "back",
+     "up",
+     "down"
+    ]
+   },
+   "default": "forward",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.behaviour.transition_direction.label",
+   "since": 1,
+   "help_key": "setting.behaviour.transition_direction.help"
+  },
+  {
+   "id": "behaviour.spatial",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.spatial.label",
+   "since": 6,
+   "help_key": "setting.behaviour.spatial.help"
+  },
+  {
+   "id": "behaviour.signal_changed",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_changed.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_changed.help"
+  },
+  {
+   "id": "behaviour.signal_moved",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_moved.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_moved.help"
+  },
+  {
+   "id": "behaviour.signal_visible",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_visible.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_visible.help"
+  },
+  {
+   "id": "behaviour.signal_focused",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_focused.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_focused.help"
+  },
+  {
+   "id": "behaviour.signal_status",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_status.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_status.help"
+  },
+  {
+   "id": "lifecycle.protected",
+   "group": "lifecycle",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.lifecycle.protected.label",
+   "since": 1,
+   "help_key": "setting.lifecycle.protected.help"
+  },
+  {
+   "id": "lifecycle.removable",
+   "group": "lifecycle",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.lifecycle.removable.label",
+   "since": 1,
+   "help_key": "setting.lifecycle.removable.help"
+  },
+  {
+   "id": "lifecycle.ask_before_remove",
+   "group": "lifecycle",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.lifecycle.ask_before_remove.label",
+   "since": 1,
+   "help_key": "setting.lifecycle.ask_before_remove.help"
+  },
+  {
+   "id": "lifecycle.restorable",
+   "group": "lifecycle",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.lifecycle.restorable.label",
+   "since": 1,
+   "help_key": "setting.lifecycle.restorable.help"
+  },
+  {
+   "id": "lifecycle.transient",
+   "group": "lifecycle",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.lifecycle.transient.label",
+   "since": 1,
+   "help_key": "setting.lifecycle.transient.help"
+  },
+  {
+   "id": "lifecycle.runs_hidden",
+   "group": "lifecycle",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.lifecycle.runs_hidden.label",
+   "since": 1,
+   "help_key": "setting.lifecycle.runs_hidden.help"
+  },
+  {
+   "id": "appearance.frameless",
+   "group": "appearance",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.frameless.label",
+   "since": 1,
+   "help_key": "setting.appearance.frameless.help"
+  },
+  {
+   "id": "appearance.shape",
+   "group": "appearance",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rounded",
+     "square",
+     "squircle",
+     "bevel",
+     "notch",
+     "scoop"
+    ]
+   },
+   "default": "rounded",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.shape.label",
+   "since": 1,
+   "help_key": "setting.appearance.shape.help"
+  },
+  {
+   "id": "appearance.opacity",
+   "group": "appearance",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "percent"
+   },
+   "default": 100,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.opacity.label",
+   "since": 1,
+   "help_key": "setting.appearance.opacity.help"
+  },
+  {
+   "id": "appearance.edge_colour",
+   "group": "appearance",
+   "value_type": {
+    "kind": "colour"
+   },
+   "default": {
+    "token": "line_2"
+   },
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.edge_colour.label",
+   "since": 1,
+   "help_key": "setting.appearance.edge_colour.help"
+  },
+  {
+   "id": "appearance.icon",
+   "group": "appearance",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   },
+   "default": "capsule",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.icon.label",
+   "since": 1,
+   "help_key": "setting.appearance.icon.help"
+  },
+  {
+   "id": "appearance.icon_animated",
+   "group": "appearance",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.icon_animated.label",
+   "since": 1,
+   "help_key": "setting.appearance.icon_animated.help"
+  },
+  {
+   "id": "appearance.show_title",
+   "group": "appearance",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.show_title.label",
+   "since": 1,
+   "help_key": "setting.appearance.show_title.help"
+  },
+  {
+   "id": "appearance.show_status_line",
+   "group": "appearance",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.show_status_line.label",
+   "since": 1,
+   "help_key": "setting.appearance.show_status_line.help"
+  },
+  {
+   "id": "appearance.theme",
+   "group": "appearance",
+   "value_type": {
+    "kind": "ref",
+    "to": "theme"
+   },
+   "default": "dark",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.theme.label",
+   "since": 2,
+   "help_key": "setting.appearance.theme.help"
+  },
+  {
+   "id": "appearance.theme_follow_device",
+   "group": "appearance",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.theme_follow_device.label",
+   "since": 8,
+   "help_key": "setting.appearance.theme_follow_device.help"
+  },
+  {
+   "id": "appearance.theme_rules",
+   "group": "appearance",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "theme": {
+       "kind": "ref",
+       "to": "theme"
+      },
+      "page": {
+       "kind": "ref",
+       "to": "capsule"
+      },
+      "from": {
+       "kind": "time_of_day"
+      },
+      "to": {
+       "kind": "time_of_day"
+      }
+     },
+     "required": [
+      "theme"
+     ]
+    },
+    "max_items": 32
+   },
+   "default": [],
+   "scopes": [
+    "shared"
+   ],
+   "label_key": "setting.appearance.theme_rules.label",
+   "since": 8,
+   "help_key": "setting.appearance.theme_rules.help"
+  },
+  {
+   "id": "appearance.debug_colour",
+   "group": "appearance",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "none",
+     "red",
+     "orange",
+     "amber",
+     "yellow",
+     "lime",
+     "green",
+     "emerald",
+     "teal",
+     "cyan",
+     "sky",
+     "blue",
+     "indigo",
+     "violet",
+     "purple",
+     "fuchsia",
+     "pink"
+    ]
+   },
+   "default": "none",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.appearance.debug_colour.label",
+   "since": 1,
+   "help_key": "setting.appearance.debug_colour.help"
+  },
+  {
+   "id": "design.parts",
+   "group": "design",
+   "value_type": {
+    "kind": "map",
+    "key": "part",
+    "value": {
+     "kind": "style"
+    },
+    "max_entries": 96
+   },
+   "default": {},
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.design.parts.label",
+   "since": 1,
+   "help_key": "setting.design.parts.help"
+  },
+  {
+   "id": "interaction.drag_with",
+   "group": "interaction",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "edge",
+     "header",
+     "grip"
+    ]
+   },
+   "default": "header",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.interaction.drag_with.label",
+   "since": 1,
+   "help_key": "setting.interaction.drag_with.help"
+  },
+  {
+   "id": "interaction.menu",
+   "group": "interaction",
+   "value_type": {
+    "kind": "ref",
+    "to": "capsule"
+   },
+   "default": "menus.default",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.interaction.menu.label",
+   "since": 1,
+   "help_key": "setting.interaction.menu.help"
+  },
+  {
+   "id": "interaction.keymap",
+   "group": "interaction",
+   "value_type": {
+    "kind": "ref",
+    "to": "capsule"
+   },
+   "default": "keymaps.default",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.interaction.keymap.label",
+   "help_key": "setting.interaction.keymap.help",
+   "since": 1
+  },
+  {
+   "id": "interaction.slash_command",
+   "group": "interaction",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 32,
+    "format": "plain"
+   },
+   "default": "",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.interaction.slash_command.label",
+   "since": 1,
+   "help_key": "setting.interaction.slash_command.help"
+  },
+  {
+   "id": "interaction.searchable",
+   "group": "interaction",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.interaction.searchable.label",
+   "since": 1,
+   "help_key": "setting.interaction.searchable.help"
+  },
+  {
+   "id": "interaction.long_press_ms",
+   "group": "interaction",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 200,
+    "max_ms": 2000
+   },
+   "default": 550,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.interaction.long_press_ms.label",
+   "since": 1,
+   "help_key": "setting.interaction.long_press_ms.help"
+  },
+  {
+   "id": "interaction.nudge_px",
+   "group": "interaction",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100,
+    "unit": "px"
+   },
+   "default": 10,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.interaction.nudge_px.label",
+   "since": 1,
+   "help_key": "setting.interaction.nudge_px.help"
+  },
+  {
+   "id": "attention.attachable",
+   "group": "attention",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.attachable.label",
+   "since": 1,
+   "help_key": "setting.attention.attachable.help"
+  },
+  {
+   "id": "attention.sounds",
+   "group": "attention",
+   "value_type": {
+    "kind": "map",
+    "value": {
+     "kind": "text",
+     "max_bytes": 64,
+     "format": "token"
+    },
+    "max_entries": 32
+   },
+   "default": {},
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.sounds.label",
+   "since": 1,
+   "help_key": "setting.attention.sounds.help"
+  },
+  {
+   "id": "attention.speak",
+   "group": "attention",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.speak.label",
+   "since": 1,
+   "help_key": "setting.attention.speak.help"
+  },
+  {
+   "id": "attention.repeat_s",
+   "group": "attention",
+   "value_type": {
+    "kind": "int",
+    "min": 5,
+    "max": 3600,
+    "unit": "count"
+   },
+   "default": 60,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.repeat_s.label",
+   "since": 1,
+   "help_key": "setting.attention.repeat_s.help"
+  },
+  {
+   "id": "attention.quiet_from_min",
+   "group": "attention",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1439,
+    "unit": "count"
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.quiet_from_min.label",
+   "since": 1,
+   "help_key": "setting.attention.quiet_from_min.help"
+  },
+  {
+   "id": "attention.quiet_to_min",
+   "group": "attention",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1439,
+    "unit": "count"
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.quiet_to_min.label",
+   "since": 1,
+   "help_key": "setting.attention.quiet_to_min.help"
+  },
+  {
+   "id": "attention.edge_highlight",
+   "group": "attention",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.edge_highlight.label",
+   "since": 1,
+   "help_key": "setting.attention.edge_highlight.help"
+  },
+  {
+   "id": "data.stale_after_s",
+   "group": "data",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 86400,
+    "unit": "count"
+   },
+   "default": 600,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.data.stale_after_s.label",
+   "since": 1,
+   "help_key": "setting.data.stale_after_s.help"
+  },
+  {
+   "id": "data.refresh_ms",
+   "group": "data",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 3600000
+   },
+   "default": 0,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.data.refresh_ms.label",
+   "since": 1,
+   "help_key": "setting.data.refresh_ms.help"
+  },
+  {
+   "id": "data.sample",
+   "group": "data",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.data.sample.label",
+   "since": 1,
+   "help_key": "setting.data.sample.help"
+  },
+  {
+   "id": "content.table.page_size",
+   "group": "content",
+   "value_type": {
+    "kind": "int",
+    "min": 10,
+    "max": 1000
+   },
+   "default": 25,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.table.page_size.label",
+   "since": 1,
+   "help_key": "setting.content.table.page_size.help"
+  },
+  {
+   "id": "content.table.columns",
+   "group": "content",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "text",
+     "max_bytes": 40,
+     "format": "token"
+    },
+    "max_items": 64,
+    "unique": true
+   },
+   "default": [],
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.table.columns.label",
+   "since": 1,
+   "help_key": "setting.content.table.columns.help"
+  },
+  {
+   "id": "content.table.sort",
+   "group": "content",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "column": {
+       "kind": "text",
+       "max_bytes": 40,
+       "format": "token"
+      },
+      "desc": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "column",
+      "desc"
+     ]
+    },
+    "max_items": 8
+   },
+   "default": [],
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.table.sort.label",
+   "since": 1,
+   "help_key": "setting.content.table.sort.help"
+  },
+  {
+   "id": "content.table.pinned_first",
+   "group": "content",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.table.pinned_first.label",
+   "since": 1,
+   "help_key": "setting.content.table.pinned_first.help"
+  },
+  {
+   "id": "content.chart.height",
+   "group": "content",
+   "value_type": {
+    "kind": "int",
+    "min": 160,
+    "max": 900,
+    "unit": "px"
+   },
+   "default": 300,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.chart.height.label",
+   "since": 1,
+   "help_key": "setting.content.chart.height.help"
+  },
+  {
+   "id": "content.chart.legend",
+   "group": "content",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.chart.legend.label",
+   "since": 1,
+   "help_key": "setting.content.chart.legend.help"
+  },
+  {
+   "id": "content.chart.crosshair",
+   "group": "content",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.chart.crosshair.label",
+   "since": 1,
+   "help_key": "setting.content.chart.crosshair.help"
+  },
+  {
+   "id": "content.chart.range",
+   "group": "content",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "h1",
+     "h6",
+     "h24",
+     "all",
+     "fit"
+    ]
+   },
+   "default": "h24",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.chart.range.label",
+   "since": 1,
+   "help_key": "setting.content.chart.range.help"
+  },
+  {
+   "id": "content.chart.max_lines",
+   "group": "content",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 50
+   },
+   "default": 10,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.chart.max_lines.label",
+   "since": 1,
+   "help_key": "setting.content.chart.max_lines.help"
+  },
+  {
+   "id": "content.menu.items",
+   "group": "content",
+   "value_type": {
+    "kind": "menu"
+   },
+   "default": {
+    "items": [
+     {
+      "kind": "action",
+      "action": "settings"
+     },
+     {
+      "kind": "action",
+      "action": "move"
+     },
+     {
+      "kind": "layouts"
+     },
+     {
+      "kind": "action",
+      "action": "fold"
+     },
+     {
+      "kind": "action",
+      "action": "rename"
+     },
+     {
+      "kind": "action",
+      "action": "help"
+     },
+     {
+      "kind": "separator"
+     },
+     {
+      "kind": "action",
+      "action": "hide"
+     }
+    ]
+   },
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.menu.items.label",
+   "since": 1,
+   "help_key": "setting.content.menu.items.help"
+  },
+  {
+   "id": "content.menu.opens",
+   "group": "content",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "pointer",
+     "anchored",
+     "pinned"
+    ]
+   },
+   "default": "pointer",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.menu.opens.label",
+   "since": 1,
+   "help_key": "setting.content.menu.opens.help"
+  },
+  {
+   "id": "content.keymap.bindings",
+   "group": "content",
+   "value_type": {
+    "kind": "keymap"
+   },
+   "default": {
+    "bindings": []
+   },
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.keymap.bindings.label",
+   "help_key": "setting.content.keymap.bindings.help",
+   "since": 1
+  },
+  {
+   "id": "content.keymap.show_hints",
+   "group": "content",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.content.keymap.show_hints.label",
+   "help_key": "setting.content.keymap.show_hints.help",
+   "since": 1
+  },
+  {
+   "id": "logic.bypassed",
+   "group": "logic",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": false,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.logic.bypassed.label",
+   "since": 1,
+   "help_key": "setting.logic.bypassed.help"
+  },
+  {
+   "id": "logic.max_nodes",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 5000,
+    "unit": "count"
+   },
+   "default": 500,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.logic.max_nodes.label",
+   "since": 1,
+   "help_key": "setting.logic.max_nodes.help"
+  },
+  {
+   "id": "logic.max_depth",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 16,
+    "unit": "count"
+   },
+   "default": 4,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.logic.max_depth.label",
+   "since": 1,
+   "help_key": "setting.logic.max_depth.help"
+  },
+  {
+   "id": "logic.max_fan_in",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 256,
+    "unit": "count"
+   },
+   "default": 32,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.logic.max_fan_in.label",
+   "since": 1,
+   "help_key": "setting.logic.max_fan_in.help"
+  },
+  {
+   "id": "logic.max_fan_out",
+   "group": "logic",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 256,
+    "unit": "count"
+   },
+   "default": 32,
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.logic.max_fan_out.label",
+   "since": 1,
+   "help_key": "setting.logic.max_fan_out.help"
+  },
+  {
+   "id": "settings.cog_visible",
+   "group": "settings",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.settings.cog_visible.label",
+   "since": 1,
+   "help_key": "setting.settings.cog_visible.help"
+  },
+  {
+   "id": "settings.summonable",
+   "group": "settings",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.settings.summonable.label",
+   "since": 1,
+   "help_key": "setting.settings.summonable.help"
+  },
+  {
+   "id": "access.visible_to",
+   "group": "access",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "everyone",
+     "signed_in",
+     "admins"
+    ]
+   },
+   "default": "signed_in",
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.access.visible_to.label",
+   "since": 1,
+   "help_key": "setting.access.visible_to.help"
+  },
+  {
+   "id": "access.edit_shared",
+   "group": "access",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "signed_in",
+     "admins",
+     "nobody"
+    ]
+   },
+   "default": "signed_in",
+   "scopes": [
+    "system",
+    "shared"
+   ],
+   "label_key": "setting.access.edit_shared.label",
+   "since": 1,
+   "help_key": "setting.access.edit_shared.help"
+  },
+  {
+   "id": "access.needs_consent",
+   "group": "access",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "none",
+     "sound"
+    ]
+   },
+   "default": "none",
+   "scopes": [
+    "system"
+   ],
+   "label_key": "setting.access.needs_consent.label",
+   "since": 1,
+   "help_key": "setting.access.needs_consent.help"
+  },
+  {
+   "id": "state.fold_kept",
+   "group": "state",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "database",
+     "device",
+     "none"
+    ]
+   },
+   "default": "database",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.state.fold_kept.label",
+   "since": 1,
+   "help_key": "setting.state.fold_kept.help"
+  },
+  {
+   "id": "state.show_empty",
+   "group": "state",
+   "value_type": {
+    "kind": "bool"
+   },
+   "default": true,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.state.show_empty.label",
+   "since": 1,
+   "help_key": "setting.state.show_empty.help"
+  },
+  {
+   "id": "state.loading_after_ms",
+   "group": "state",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 10000
+   },
+   "default": 300,
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.state.loading_after_ms.label",
+   "since": 1,
+   "help_key": "setting.state.loading_after_ms.help"
+  },
+  {
+   "id": "state.reduced_motion",
+   "group": "state",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "follow_device",
+     "on",
+     "off"
+    ]
+   },
+   "default": "follow_device",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.state.reduced_motion.label",
+   "since": 1,
+   "help_key": "setting.state.reduced_motion.help"
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-row.week",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898302286
+ },
+ "text": {
+  "title_key": "blank.week-row.week.title",
+  "intent": "The habit’s week, day by day.",
+  "description": "The habit’s week, day by day. Worked out with record_make from number into id, name into name, monday-mark into mon, tuesday-mark into tue, wednesday-mark into wed, thursday-mark into thu, friday-mark into fri, saturday-mark into sat, sunday-mark into sun, sunday-done-so-far into done, sunday-possible-so-far into possible."
+ },
+ "home": {
+  "capsule": "blank.week-row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "mon": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "tue": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "wed": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "thu": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "fri": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "sat": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "sun": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "possible": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri",
+     "sat",
+     "sun",
+     "done",
+     "possible"
+    ]
+   }
+  }
+ }
+}

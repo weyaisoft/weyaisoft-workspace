@@ -1,0 +1,53 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cells.humidity_rule",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "capsule.cells.humidity.title"
+  },
+  "home": {
+    "capsule": "monitor.damp",
+    "host": "nodes"
+  },
+  "family": {
+    "of": "cells",
+    "binding": {
+      "kind": "cell",
+      "key": "readings.humidity"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "percent"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "table_field",
+        "ref": "readings.humidity"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "system",
+      "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+  }
+}

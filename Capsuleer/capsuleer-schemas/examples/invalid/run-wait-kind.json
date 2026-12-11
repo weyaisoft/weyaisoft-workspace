@@ -1,0 +1,54 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.run-wait-kind",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for a wait that names an event and a duration.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runwait.toast.hold",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runwait"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runwait"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runwait.toast.hold.title",
+          "intent": "Wait six seconds.",
+          "description": "A wait for a duration. One of the members of runwait.toast."
+        },
+        "logic": {
+          "op": {
+            "name": "wait",
+            "duration_ms": 6000,
+            "event": "gesture.press"
+          }
+        },
+        "home": {
+          "capsule": "runwait.toast",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

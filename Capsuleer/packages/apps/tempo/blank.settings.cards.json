@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.cards",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884870777
+ },
+ "text": {
+  "title_key": "blank.settings.cards.title",
+  "intent": "Lay the two groups of settings side by side.",
+  "description": "Two cards: the lengths of sessions and the daily goal."
+ },
+ "home": {
+  "capsule": "blank.settings",
+  "host": "main"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 3,
+  "layout.columns": 2,
+  "layout.child_gap": 20,
+  "layout.gap_before": 16
+ }
+}

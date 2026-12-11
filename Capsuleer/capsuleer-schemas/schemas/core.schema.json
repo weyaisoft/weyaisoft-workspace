@@ -1,0 +1,718 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:core:1",
+  "title": "Capsuleer core: built-in renderers and capsule types",
+  "description": "What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "renderers",
+    "units",
+    "types",
+    "ops",
+    "events",
+    "effects",
+    "errors",
+    "log_levels",
+    "trigger_kinds"
+  ],
+  "properties": {
+    "frame_pairs": {
+      "description": "The colour pairs the CAS frame itself draws (app/src/style.css): a theme token drawn on another. Optional so a core from before the table (version 5 and older) still reads; every shipped core from version 6 lists them. capc refuses a theme in which any pair falls below its use's WCAG 2.2 contrast ratio, the same rule it applies to design.parts: text 4.5:1, non_text (borders, outlines, markers) 3:1.",
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "object", "additionalProperties": false, "required": ["foreground", "background", "use"], "properties": {
+        "foreground": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "background": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "use": { "enum": ["text", "non_text"] } } }
+    },
+    "icons": { "description": "The glyphs the app draws, which appearance.icon names (issue #659). capc refuses an appearance.icon outside the list with R_UNKNOWN_ICON. Optional so a core from before version 20 still reads; every core from version 20 lists them.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
+    "log_levels": { "description": "Closed catalogue of trace log levels.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
+    "trigger_kinds": {
+      "description": "The engine's closed trigger vocabulary; packages cannot add kinds.",
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["name", "purpose"], "properties": { "name": { "$ref": "#/$defs/TriggerKindName" }, "purpose": { "type": "string", "minLength": 1 } } }
+    },
+    "errors": {
+      "description": "Stable codes for declared failures, timeouts, approval expiry and run overruns. Raising and handling them during execution belongs to the runtime.",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "description"],
+        "properties": {
+          "id": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "schema": {
+      "const": "capsuleer/core@1"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "renderers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "forms",
+          "purpose"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "forms": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "full",
+                "compact",
+                "icon",
+                "plain",
+                "inline",
+                "control",
+                "line",
+                "toolbar"
+              ]
+            }
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "units": {
+      "description": "The units every app knows. Packages declare more in their own units.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition"
+      }
+    },
+    "types": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "$ref": "urn:capsuleer:capsule-type:1"
+      }
+    },
+    "ops": {
+      "description": "One signature per op the capsule schema allows (its OpName list), so a builder looks a port up instead of guessing it. A logic capsule's ports are exactly its op's.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/OpSignature"
+      }
+    },
+    "events": {
+      "description": "The events logic can listen to, each with its payload and who may raise it. They include the renderer's closed list of gestures (press, drag, long press, resize). Packages declare more in their own events.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/Event"
+      }
+    },
+    "effects": {
+      "description": "The effect actions a script's effect step can take, each run by one of the engine's fixed handlers. Packages declare more in their own effects, on the same handlers.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/EffectAction"
+      }
+    },
+    "actions": {
+      "description": "The actions a capsule can accept (REQ-0047, decision 6), each defined once here with its arguments, where each argument's allowed values come from and the change it makes. A compiled capsule's capabilities list the ids of the actions it accepts: those whose every argument has allowed values for it. The words are the text keys action.<id>.label and action.<id>.help.",
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/Action"
+      }
+    },
+    "capsules": {
+      "description": "Built-in capsules every app has, such as the default right-click menu.",
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "urn:capsuleer:capsule:1"
+      }
+    }
+  },
+  "$defs": {
+    "Action": {
+      "description": "An action a capsule can accept: its id, what it's for, its arguments and the change set it makes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "purpose",
+        "arguments",
+        "change"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "arguments": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/ActionArgument"
+          }
+        },
+        "change": {
+          "description": "The change set the action makes.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "needs": {
+          "description": "What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "settings_on": {
+              "type": "array",
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              }
+            },
+            "drawn": {
+              "const": true
+            },
+            "pressable": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "ActionArgument": {
+      "description": "One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition; capsule is another capsule, by its id or its shown title; title is a capsule's shown name, typed as its text.name. None is copied into a capsule. With words, the argument is introduced by one of them instead of its name (move's after, before, into and next_to), and the command's step keeps the word it was given.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "values"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+        },
+        "values": {
+          "enum": [
+            "settings_on",
+            "setting_value",
+            "capsule",
+            "title"
+          ]
+        },
+        "words": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          }
+        }
+      }
+    },
+    "TriggerKindName":{ "enum": ["call", "event", "button", "clock", "change", "timer"] },
+    "TypeVarName": {
+      "description": "A type variable: one capital letter, then letters or digits (T, From, To).",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]{0,15}$"
+    },
+    "ValueKind": {
+      "enum": [
+        "bool",
+        "int",
+        "decimal",
+        "text",
+        "choice",
+        "colour",
+        "length",
+        "duration",
+        "timestamp",
+        "ref",
+        "list",
+        "map",
+        "object",
+        "optional",
+        "union",
+        "interval",
+        "date",
+        "time_of_day",
+        "zone",
+        "signal",
+        "style",
+        "menu",
+        "keymap"
+      ]
+    },
+    "OpSignature": {
+      "description": "What one op is and what it takes: its parameters (in the capsule's logic.op), its type variables, its ports, the exits of a script step and whether it keeps state. Each type variable is bound to one value type per capsule, so ports sharing it must share a type.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "params",
+        "ports",
+        "stateful"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "urn:capsuleer:capsule:1#/$defs/OpName"
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "params": {
+          "description": "Its parameters by name, each with what it holds. Their shapes are in the capsule schema's Op.",
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "type_vars": {
+          "type": "object",
+          "maxProperties": 4,
+          "propertyNames": {
+            "$ref": "#/$defs/TypeVarName"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/TypeVar"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/PortSignature"
+          }
+        },
+        "ports_from": {
+          "description": "Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "source": {
+              "enum": [
+                "interface",
+                "component",
+                "script_outputs",
+                "event",
+                "action",
+                "record_fields",
+                "with_fields"
+              ]
+            },
+            "direction": {
+              "enum": [
+                "in",
+                "out"
+              ]
+            }
+          }
+        },
+        "step": {
+          "description": "A script step: only a step capsule runs it, inside a script.",
+          "type": "boolean"
+        },
+        "exits": {
+          "description": "The exits a script's flow can leave it by.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "next",
+              "then",
+              "else",
+              "body",
+              "done",
+              "catch",
+              "finally",
+              "default"
+            ]
+          }
+        },
+        "stateful": {
+          "description": "Keeps state from one evaluation to the next, so a wire loop may run through it.",
+          "type": "boolean"
+        },
+        "exits_from": {
+          "description": "Additional branch exits come from cases or ranges; default is always required.",
+          "enum": [
+            "branch_arms"
+          ]
+        }
+      }
+    },
+    "TypeVar": {
+      "description": "What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit. scale_when: while the parameter has one of the listed values, ports sharing the variable need one kind and their units follow the scale rule (V8): one side in none or ratio, the result in the other side's unit.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit": { "$ref": "urn:capsuleer:value-types:1#/$defs/Unit" },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ValueKind"
+          }
+        },
+        "kinds_when": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "param",
+            "values",
+            "kinds"
+          ],
+          "properties": {
+            "param": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+              }
+            },
+            "kinds": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/ValueKind"
+              }
+            }
+          }
+        },
+        "unit_param": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+        },
+        "scale_when": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "param",
+            "values"
+          ],
+          "properties": {
+            "param": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+              }
+            }
+          }
+        }
+      }
+    },
+    "PortSignature": {
+      "description": "One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, to one value or any of a list,, including nested paths such as value_type.with_best.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "direction",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+        },
+        "direction": {
+          "enum": [
+            "in",
+            "out"
+          ]
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType"
+            },
+            {
+              "$ref": "#/$defs/TypeVarName"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "list_of"
+              ],
+              "properties": {
+                "list_of": {
+                  "$ref": "#/$defs/TypeVarName"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from"
+              ],
+              "properties": {
+                "from": {
+                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).",
+                  "enum": [
+                    "value_type",
+                    "variable",
+                    "inner",
+                    "field",
+                    "case_value",
+                    "optional_case",
+                    "optional_inner",
+                    "list_result",
+                    "filtered_list",
+                    "groups",
+                    "result_type",
+                    "state_field",
+                    "list_item",
+                    "optional_item",
+                    "optional_map_value",
+                    "map_value",
+                    "map_keys",
+                    "interval_width"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "required": {
+          "description": "An input that must have a writer or binding.",
+          "type": "boolean"
+        },
+        "many": {
+          "description": "An input that accepts several wires.",
+          "type": "boolean"
+        },
+        "only_when": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 4,
+          "propertyNames": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "NamedValue": {
+      "description": "A named value an event carries. When used as an input (an emit payload), it is required and needs a wire or binding.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value_type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+        },
+        "value_type": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/ValueType"
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "EffectParameter": {
+      "description": "A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value_type"],
+      "properties": {
+        "name": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "value_type": { "$ref": "urn:capsuleer:value-types:1#/$defs/PortType" },
+        "purpose": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "Event": {
+      "description": "A declared event and its payload. raised_by is renderer, logic or engine. Emits raise only logic events. Packages supply only namespaced logic events; engine and renderer events belong to the core.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "purpose",
+        "raised_by",
+        "payload"
+      ],
+      "properties": {
+        "needs_approval": { "description": "Minimum approval requirement for an emit. Approval uses access.edit_shared and the normal effect approval path.", "type": "boolean" },
+        "id": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "raised_by": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "renderer",
+              "logic",
+              "engine"
+            ]
+          }
+        },
+        "payload": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/NamedValue"
+          }
+        },
+        "context": {
+          "description": "Values the renderer gives a state machine with this event, beside its payload, which the machine's inputs read as event.<name>. They aren't part of the payload, so recordings and triggers don't carry them.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/NamedValue"
+          }
+        }
+      }
+    },
+    "EffectAction": {
+      "description": "An action an effect step can take: the engine's fixed handler that runs it, its required parameters (the step's inputs), and whether it moves money or needs approval. A step can't lower either flag. Every request handler action needs approval, including package-declared actions regardless of their flags. An action that moves money needs approval, and only the app's owner approves it; other approvals follow access.edit_shared. An approval request lasts request_lifetime_ms (one hour when absent); a request nobody answers in time fails closed and the effect doesn't run.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "purpose",
+        "handler",
+        "ports",
+        "moves_money",
+        "needs_approval"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "handler": {
+          "description": "The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up, or (from core 37, REQ-0013) calls an outside web address once a person approves it, run outside the page by the local handler beside the store; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152), except agent_prompt and agent_reply, which the app runs for a script in an Agent group, the agent's own loop (from core 38, REQ-0014).",
+          "enum": [
+            "notice",
+            "navigate",
+            "request",
+            "signals",
+            "files",
+            "change"
+          ]
+        },
+        "ports": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/EffectParameter"
+          }
+        },
+        "answers": {
+          "description": "What the action gives back to its step (from core 37, REQ-0013): the step's outputs, which the host's completion of the effect gives once it has run; a live run waits at the step until then, and a failed completion fails the step with its error, which a catch exit can take. Absent, the action gives nothing back. A command can't request an action that answers.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/EffectParameter"
+          }
+        },
+        "moves_money": {
+          "type": "boolean"
+        },
+        "needs_approval": {
+          "type": "boolean"
+        },
+        "request_lifetime_ms": {
+          "description": "How long an approval request stays open; 3600000 (one hour) when absent.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "rate_limit": {
+          "description": "At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "per_ms"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "per_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 }
+          }
+        }
+      }
+    }
+  }
+}

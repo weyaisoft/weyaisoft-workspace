@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.new-button",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707211116
+ },
+ "text": {
+  "title_key": "blank.today.new-button.title",
+  "intent": "Put today's watering list back.",
+  "description": "A button that runs the new round script: the list and its count come back and this note hides."
+ },
+ "home": {
+  "capsule": "blank.today.done",
+  "host": "children"
+ },
+ "values": {
+  "placement.display": "inline",
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "text_colour": {
+      "token": "accent"
+     },
+     "font_weight": 600,
+     "font_size": 14,
+     "radius": 40,
+     "padding": [
+      9,
+      18,
+      9,
+      18
+     ]
+    },
+    "hover": {
+     "shadow": "standard"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

@@ -1,0 +1,189 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plan-changes",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896750032
+ },
+ "text": {
+  "title_key": "blank.plan-changes.title",
+  "intent": "Keep each day's choice of recipe.",
+  "description": "When a recipe is chosen for a day, that day's dinner becomes it; the shopping list and the week's line follow."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.plan-changes.on-blank-week-mon-dish",
+   "exit": "next",
+   "to": "blank.plan-changes.set-monday-dinner"
+  },
+  {
+   "from": "blank.plan-changes.set-sunday-dinner",
+   "exit": "next",
+   "to": "blank.plan-changes.set-plan-changed"
+  },
+  {
+   "from": "blank.plan-changes.on-blank-week-tue-dish",
+   "exit": "next",
+   "to": "blank.plan-changes.set-tuesday-dinner"
+  },
+  {
+   "from": "blank.plan-changes.on-blank-week-wed-dish",
+   "exit": "next",
+   "to": "blank.plan-changes.set-wednesday-dinner"
+  },
+  {
+   "from": "blank.plan-changes.on-blank-week-thu-dish",
+   "exit": "next",
+   "to": "blank.plan-changes.set-thursday-dinner"
+  },
+  {
+   "from": "blank.plan-changes.on-blank-week-fri-dish",
+   "exit": "next",
+   "to": "blank.plan-changes.set-friday-dinner"
+  },
+  {
+   "from": "blank.plan-changes.on-blank-week-sat-dish",
+   "exit": "next",
+   "to": "blank.plan-changes.set-saturday-dinner"
+  },
+  {
+   "from": "blank.plan-changes.on-blank-week-sun-dish",
+   "exit": "next",
+   "to": "blank.plan-changes.set-sunday-dinner"
+  },
+  {
+   "from": "blank.plan-changes.set-monday-dinner",
+   "exit": "next",
+   "to": "blank.plan-changes.set-plan-changed"
+  },
+  {
+   "from": "blank.plan-changes.set-tuesday-dinner",
+   "exit": "next",
+   "to": "blank.plan-changes.set-plan-changed"
+  },
+  {
+   "from": "blank.plan-changes.set-wednesday-dinner",
+   "exit": "next",
+   "to": "blank.plan-changes.set-plan-changed"
+  },
+  {
+   "from": "blank.plan-changes.set-thursday-dinner",
+   "exit": "next",
+   "to": "blank.plan-changes.set-plan-changed"
+  },
+  {
+   "from": "blank.plan-changes.set-friday-dinner",
+   "exit": "next",
+   "to": "blank.plan-changes.set-plan-changed"
+  },
+  {
+   "from": "blank.plan-changes.set-saturday-dinner",
+   "exit": "next",
+   "to": "blank.plan-changes.set-plan-changed"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.plan-changes.on-blank-week-mon-dish",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-monday-dinner",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plan-changes.on-blank-week-tue-dish",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-tuesday-dinner",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plan-changes.on-blank-week-wed-dish",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-wednesday-dinner",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plan-changes.on-blank-week-thu-dish",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-thursday-dinner",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plan-changes.on-blank-week-fri-dish",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-friday-dinner",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plan-changes.on-blank-week-sat-dish",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-saturday-dinner",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plan-changes.on-blank-week-sun-dish",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-sunday-dinner",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plan-changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plan-changes.set-plan-changed",
+    "port": "value"
+   }
+  }
+ ]
+}

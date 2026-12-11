@@ -1,0 +1,52 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.bar.bottom",
+  "type": {
+    "id": "bar",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.bar.bottom.title",
+    "help_key": "cas.bar.bottom.help",
+    "intent": "Hold the workspace status area.",
+    "description": "The bottom bar provides the status area for the capsule workspace."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "values": {
+    "behaviour.show_machine": "cas.machines.bar_count",
+    "placement.order": 6,
+    "layout.edge": "bottom",
+    "layout.edge_order": 3,
+    "layout.thickness": 40,
+    "behaviour.show": "slide",
+    "behaviour.closed": "strip",
+    "behaviour.push": "float",
+    "placement.phone": "top",
+    "placement.shown": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

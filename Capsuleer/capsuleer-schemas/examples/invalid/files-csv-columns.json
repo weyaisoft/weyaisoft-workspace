@@ -1,0 +1,851 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "columns",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.rows",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.rows.title",
+    "intent": "Keep the ledger's rows.",
+    "description": "The rows imported from a CSV file, kept for the person."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "person"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.refused",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.refused.title",
+    "intent": "Show the rows the last import left out.",
+    "description": "Each row of the last file that didn't fit, with why."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "row": {
+         "kind": "int",
+         "min": 1,
+         "max": 1048576,
+         "unit": "count"
+        },
+        "reason": {
+         "kind": "text",
+         "max_bytes": 200,
+         "format": "plain"
+        }
+       },
+       "required": [
+        "row",
+        "reason"
+       ]
+      },
+      "max_items": 1000
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "session"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.title",
+    "intent": "Import the ledger from a CSV file and save it to one.",
+    "description": "Asks the person to pick a CSV file, reads its rows into the ledger, and writes the ledger to a file they pick once they approve it."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 2,
+     "files": [
+      "open",
+      "save"
+     ]
+    }
+   },
+   "flow": [
+    {
+     "from": "columns.files.choose",
+     "exit": "next",
+     "to": "columns.files.open"
+    },
+    {
+     "from": "columns.files.open",
+     "exit": "next",
+     "to": "columns.files.end"
+    },
+    {
+     "from": "columns.files.opened",
+     "exit": "next",
+     "to": "columns.files.keep"
+    },
+    {
+     "from": "columns.files.keep",
+     "exit": "next",
+     "to": "columns.files.note"
+    },
+    {
+     "from": "columns.files.note",
+     "exit": "next",
+     "to": "columns.files.end"
+    },
+    {
+     "from": "columns.files.export",
+     "exit": "next",
+     "to": "columns.files.save"
+    },
+    {
+     "from": "columns.files.save",
+     "exit": "next",
+     "to": "columns.files.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "columns.files.me",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "columns.files.open",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "columns.files.csv",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "columns.files.open",
+      "port": "accept"
+     }
+    },
+    {
+     "from": {
+      "capsule": "columns.files.opened",
+      "port": "file"
+     },
+     "to": {
+      "capsule": "columns.files.read",
+      "port": "file"
+     }
+    },
+    {
+     "from": {
+      "capsule": "columns.files.read",
+      "port": "records"
+     },
+     "to": {
+      "capsule": "columns.files.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "columns.files.read",
+      "port": "refused"
+     },
+     "to": {
+      "capsule": "columns.files.note",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "columns.files.name",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "columns.files.write",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "columns.files.write",
+      "port": "file"
+     },
+     "to": {
+      "capsule": "columns.files.save",
+      "port": "file"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.choose",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.choose.title",
+    "intent": "Start on a call to pick a file.",
+    "description": "A call trigger that starts a pick of the CSV file to import."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.me",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.me.title",
+    "intent": "Name this script.",
+    "description": "The capsule file.opened names back."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "columns.files"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.csv",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.csv.title",
+    "intent": "Offer CSV files.",
+    "description": "The file types the picker offers."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "value": ".csv,text/csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.open",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.open.title",
+    "intent": "Ask the person to pick a CSV file.",
+    "description": "open_file: picking the file grants this one read."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "open_file",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.opened",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.opened.title",
+    "intent": "Start on the file the person picked.",
+    "description": "A file.opened trigger, carrying the handle of the file picked."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "file.opened",
+     "from": [
+      "columns.files"
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.read",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.read.title",
+    "intent": "Read the file's rows.",
+    "description": "The file's content parsed as CSV into ledger rows."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_read",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     }
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.keep.title",
+    "intent": "Keep the rows.",
+    "description": "Sets the ledger to the rows read."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "columns.rows"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.note",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.note.title",
+    "intent": "Keep the refused rows.",
+    "description": "Sets the refused rows."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "columns.refused"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.export",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.export.title",
+    "intent": "Start on a call to save the ledger.",
+    "description": "A call trigger that starts saving the ledger to a file."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.name",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.name.title",
+    "intent": "Name the file.",
+    "description": "The name offered for the saved file."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "value": "columns.csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.write",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.write.title",
+    "intent": "Write the ledger as CSV.",
+    "description": "The ledger's rows as CSV content."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_write",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "plain"
+        },
+        "date": {
+         "kind": "date"
+        },
+        "payee": {
+         "kind": "text",
+         "max_bytes": 120,
+         "format": "plain"
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "payee",
+        "amount"
+       ]
+      },
+      "max_items": 200
+     },
+     "csv": {
+      "columns": [
+       "date",
+       "payee",
+       "amount",
+       "balance"
+      ]
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "items",
+     "source": {
+      "kind": "variable",
+      "ref": "columns.rows"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.save",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.save.title",
+    "intent": "Save the ledger to a file the person picks.",
+    "description": "save_file: waits for the person's approval of a preview."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "save_file",
+     "moves_money": false,
+     "needs_approval": true
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "columns.files.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "columns"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "columns"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.columns.files.end.title",
+    "intent": "End the run.",
+    "description": "Returns once the run has done its part."
+   },
+   "home": {
+    "capsule": "columns.files",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.columns.rows.title": "rows",
+  "capsule.columns.refused.title": "refused",
+  "capsule.columns.files.title": "files",
+  "capsule.columns.files.choose.title": "files choose",
+  "capsule.columns.files.me.title": "files me",
+  "capsule.columns.files.csv.title": "files csv",
+  "capsule.columns.files.open.title": "files open",
+  "capsule.columns.files.opened.title": "files opened",
+  "capsule.columns.files.read.title": "files read",
+  "capsule.columns.files.keep.title": "files keep",
+  "capsule.columns.files.note.title": "files note",
+  "capsule.columns.files.export.title": "files export",
+  "capsule.columns.files.name.title": "files name",
+  "capsule.columns.files.write.title": "files write",
+  "capsule.columns.files.save.title": "files save",
+  "capsule.columns.files.end.title": "files end"
+ }
+}

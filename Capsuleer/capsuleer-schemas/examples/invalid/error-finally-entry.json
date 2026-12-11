@@ -1,0 +1,155 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.error-finally-entry",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for finally entry.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "errorcases.s",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "errorcases"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.errorcases.s.title",
+          "intent": "Declares the error-handling contract for s.",
+          "description": "A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 100
+          }
+        },
+        "finally": "errorcases.s.absent",
+        "flow": [
+          {
+            "from": "errorcases.s.go",
+            "exit": "next",
+            "to": "errorcases.s.work"
+          },
+          {
+            "from": "errorcases.s.work",
+            "exit": "next",
+            "to": "errorcases.s.call"
+          },
+          {
+            "from": "errorcases.s.call",
+            "exit": "next",
+            "to": "errorcases.s.wait"
+          },
+          {
+            "from": "errorcases.s.wait",
+            "exit": "next",
+            "to": "errorcases.s.branch"
+          },
+          {
+            "from": "errorcases.s.branch",
+            "exit": "then",
+            "to": "errorcases.s.fail"
+          },
+          {
+            "from": "errorcases.s.branch",
+            "exit": "else",
+            "to": "errorcases.s.success"
+          },
+          {
+            "from": "errorcases.s.fail",
+            "exit": "catch",
+            "to": "errorcases.s.recover",
+            "codes": [
+              "refused"
+            ]
+          },
+          {
+            "from": "errorcases.s.wait",
+            "exit": "catch",
+            "to": "errorcases.s.recover",
+            "codes": [
+              "timeout"
+            ]
+          },
+          {
+            "from": "errorcases.s.call",
+            "exit": "catch",
+            "to": "errorcases.s.recover",
+            "codes": [
+              "timeout"
+            ]
+          },
+          {
+            "from": "errorcases.s.work",
+            "exit": "catch",
+            "to": "errorcases.s.recover",
+            "codes": [
+              "approval_expired",
+              "not_approved"
+            ]
+          },
+          {
+            "from": "errorcases.s.go",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          },
+          {
+            "from": "errorcases.s.work",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          },
+          {
+            "from": "errorcases.s.call",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          },
+          {
+            "from": "errorcases.s.wait",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          },
+          {
+            "from": "errorcases.s.branch",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          },
+          {
+            "from": "errorcases.s.fail",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          },
+          {
+            "from": "errorcases.s.success",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          },
+          {
+            "from": "errorcases.s.recover",
+            "exit": "finally",
+            "to": "errorcases.s.cleanup"
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

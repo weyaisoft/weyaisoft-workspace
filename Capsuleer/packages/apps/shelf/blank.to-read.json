@@ -1,0 +1,310 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.to-read",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885920251
+ },
+ "text": {
+  "title_key": "blank.to-read.title",
+  "intent": "The books waiting to be read, newest added last.",
+  "description": "The To read shelf: each book's id, title, author, pages, page reached, progress, the day it came onto this shelf, its rating and a note. Kept for the person."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   },
+   "value": [
+    {
+     "id": 31,
+     "title": "Tomorrow, and Tomorrow, and Tomorrow",
+     "author": "Gabrielle Zevin",
+     "pages": "416",
+     "page": "0",
+     "progress": "",
+     "since": "2026-09-30",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": "Lent by Priya. Give it back by Christmas."
+    },
+    {
+     "id": 32,
+     "title": "The Remains of the Day",
+     "author": "Kazuo Ishiguro",
+     "pages": "258",
+     "page": "0",
+     "progress": "",
+     "since": "2026-10-04",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": ""
+    },
+    {
+     "id": 33,
+     "title": "A Gentleman in Moscow",
+     "author": "Amor Towles",
+     "pages": "462",
+     "page": "0",
+     "progress": "",
+     "since": "2026-10-11",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": ""
+    },
+    {
+     "id": 34,
+     "title": "Middlemarch",
+     "author": "George Eliot",
+     "pages": "880",
+     "page": "0",
+     "progress": "",
+     "since": "2026-10-19",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": "The winter project."
+    },
+    {
+     "id": 35,
+     "title": "The Dispossessed",
+     "author": "Ursula K. Le Guin",
+     "pages": "387",
+     "page": "0",
+     "progress": "",
+     "since": "2026-10-26",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": ""
+    },
+    {
+     "id": 36,
+     "title": "Small Things Like These",
+     "author": "Claire Keegan",
+     "pages": "116",
+     "page": "0",
+     "progress": "",
+     "since": "2026-11-02",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": ""
+    },
+    {
+     "id": 37,
+     "title": "Educated",
+     "author": "Tara Westover",
+     "pages": "352",
+     "page": "0",
+     "progress": "",
+     "since": "2026-11-08",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": ""
+    },
+    {
+     "id": 38,
+     "title": "The Left Hand of Darkness",
+     "author": "Ursula K. Le Guin",
+     "pages": "304",
+     "page": "0",
+     "progress": "",
+     "since": "2026-11-12",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": ""
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ]
+}

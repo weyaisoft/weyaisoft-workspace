@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.log",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900528980
+ },
+ "text": {
+  "title_key": "blank.log.title",
+  "intent": "Every session and every set logged.",
+  "description": "The training log: each session with its sets and volume, and the sets of the session chosen."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 4,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "layout.padding": 32
+ }
+}

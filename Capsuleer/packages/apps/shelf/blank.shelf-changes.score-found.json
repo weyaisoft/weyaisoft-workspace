@@ -1,0 +1,42 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.score-found",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887238880
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.score-found.title",
+  "intent": "The score for the rating chosen.",
+  "description": "Looks up the rating chosen in the star scores."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "map_get",
+   "value_type": {
+    "kind": "map",
+    "value": {
+     "kind": "decimal",
+     "unit": "none"
+    },
+    "max_entries": 8
+   }
+  }
+ }
+}

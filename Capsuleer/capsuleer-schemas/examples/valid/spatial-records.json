@@ -1,0 +1,439 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "spatial",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatial.p",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatial"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatial"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatial.p.title",
+        "intent": "Carries the spatial record for p.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "spatial.p.point",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "spatial.p.point_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "spatial.p.vector",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "spatial.p.vector_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "spatial.p.box",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "spatial.p.box_cache",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatial.p.point",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatial"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatial"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatial.p.point.title",
+        "intent": "Carries the spatial record for p.point.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          },
+          "value": {
+            "x": "120",
+            "y": "48.5"
+          }
+        }
+      },
+      "home": {
+        "capsule": "spatial.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatial.p.point_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatial"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatial"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatial.p.point_cache.title",
+        "intent": "Carries the spatial record for p.point_cache.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "spatial.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatial.p.vector",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatial"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatial"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatial.p.vector.title",
+        "intent": "Carries the spatial record for p.vector.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px_per_ms"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px_per_ms"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          },
+          "value": {
+            "x": "0.25",
+            "y": "-0.125"
+          }
+        }
+      },
+      "home": {
+        "capsule": "spatial.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatial.p.vector_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatial"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatial"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatial.p.vector_cache.title",
+        "intent": "Carries the spatial record for p.vector_cache.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "spatial.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px_per_ms"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px_per_ms"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatial.p.box",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatial"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatial"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatial.p.box.title",
+        "intent": "Carries the spatial record for p.box.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "width": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "height": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          },
+          "value": {
+            "x": "16",
+            "y": "64",
+            "width": "320",
+            "height": "180"
+          }
+        }
+      },
+      "home": {
+        "capsule": "spatial.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatial.p.box_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatial"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatial"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatial.p.box_cache.title",
+        "intent": "Carries the spatial record for p.box_cache.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "spatial.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "width": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "height": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.spatial.p.title": "p",
+    "capsule.spatial.p.point.title": "p point",
+    "capsule.spatial.p.point_cache.title": "p point cache",
+    "capsule.spatial.p.vector.title": "p vector",
+    "capsule.spatial.p.vector_cache.title": "p vector cache",
+    "capsule.spatial.p.box.title": "p box",
+    "capsule.spatial.p.box_cache.title": "p box cache"
+  }
+}

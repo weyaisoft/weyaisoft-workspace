@@ -1,0 +1,10 @@
+{
+ "schema": "capsuleer/setting-value@1",
+ "capsule": "*",
+ "setting": "logic.max_nodes",
+ "scope": "system",
+ "value": 800,
+ "revision": 1,
+ "changed_ms": 1793010000000,
+ "changed_by": "owner"
+}

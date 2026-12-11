@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.machines.bar_count.one",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.machines.bar_count.one.title",
+    "help_key": "cas.machines.bar_count.one.help",
+    "intent": "Supply the one each opening adds.",
+    "description": "A constant count of one."
+  },
+  "home": {
+    "capsule": "cas.machines.bar_count",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "count"
+      },
+      "value": "1"
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "count"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

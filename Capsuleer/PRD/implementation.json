@@ -1,0 +1,2019 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0004",
+  "revision": 171,
+  "document": "implementation_plan",
+  "status": "draft",
+  "title": "Implementation Plan",
+  "items": [
+    {
+      "id": "IMP-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Adopt the planning method",
+      "description": "Consolidate repository rules, bind the local setup and run validation without overwriting existing intent.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "REQ-0001",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        },
+        {
+          "id": "ARC-0001",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Check planning invariants",
+      "description": "Verify valid graphs and refuse stale reviews, missing coverage, rewritten history and unsupported completion claims.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "REQ-0001",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        },
+        {
+          "id": "IMP-0001",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0002",
+      "revision": 3,
+      "kind": "task",
+      "title": "Blank world start",
+      "description": "Add the blank start to cas.py and dev_store.py, a store baseline without examples/valid, and a package holding the app root and first capsule with its text. Prove with a screenshot of the blank world and one scoped test.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145",
+        "BRN-0146"
+      ],
+      "links": [
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's blank world start is on main; its record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "scripts/tests/test_dev_store.py",
+          "check": "PR 675 (merged 14 Nov): scripts/cas.py --blank starts a blank world in a store of its own, live at 1440x900 one centred capsule with the first capsule's words and nothing else; PR 693 seeds it as a logged change set so its first change can be undone. Rerun 17 Nov on main fc6c81d3: python -B -m unittest -f scripts.tests.test_dev_store -k blank_world, OK.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0003",
+      "revision": 3,
+      "kind": "task",
+      "title": "Agent tool: change operations",
+      "description": "MCP server with create, rename, move, set setting, delete and undo, each one checked change set made by the agent. Prove each against a running blank world with a scoped test and screenshots.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145",
+        "BRN-0146",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        },
+        {
+          "id": "IMP-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "The task it depends on gained evidence and the implemented status; nothing it relies on changed."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's change operations are on main; their record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "PR 677 (merged 14 Nov): the agent tool's change operations (create, rename, move, set_setting, delete, undo) as one checked change set each, driven over stdio on a live blank world through walkthrough steps 2 to 5 and 7 with History listing claude (agent); used since to build Fernhouse (PR 714). Rerun 17 Nov on main fc6c81d3: npm test -- --bail 1 convex/agent-tool.test.ts convex/agent-logic.test.ts src/agent-sight.test.ts, 3 files, 22 tests passed.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0004",
+      "revision": 3,
+      "kind": "task",
+      "title": "Agent tool: sight operations",
+      "description": "Screenshot, box map and tree operations; shots.mjs gains a step that saves the page's box map. Prove on the blank world.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145",
+        "BRN-0146",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        },
+        {
+          "id": "IMP-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "The task it depends on gained evidence and the implemented status; nothing it relies on changed."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's sight operations are on main; their record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/src/agent-sight.test.ts",
+          "check": "PR 682 (merged 14 Nov): screenshot, positions (CAS's own box map) and tree, checked live on a blank world (app 1 and app 2 centred across main at x 720, sizes set and read back). Rerun 17 Nov on main fc6c81d3 in the same 22-test run as IMP-0003.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0005",
+      "revision": 3,
+      "kind": "task",
+      "title": "Agent tool: logic operations",
+      "description": "Add and change logic through the tool: a trigger on a capsule's press that runs a script with an open_capsule step, and setting values from logic. Prove with 'clicking app 1 opens its page' on the blank world.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145",
+        "BRN-0146",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Built by this task."
+        },
+        {
+          "id": "IMP-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "The task it depends on gained evidence and the implemented status; nothing it relies on changed."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's logic operations are on main; their record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/convex/agent-logic.test.ts",
+          "check": "PR 685 (merged 14 Nov): add_script, add_trigger, add_step, set_value, change_logic and remove_logic; live on a blank world pressing app 1 or app 2 opened its own page under the same banner and tabs/nav, and undo took both scripts back. Rerun 17 Nov on main fc6c81d3 in the same 22-test run as IMP-0003.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0006",
+      "revision": 2,
+      "kind": "task",
+      "title": "Core 29: the agent tool's operations as change effects",
+      "description": "Add the change effect handler to core.schema.json and a core 29 catalogue release: one write effect on change for each change operation of the agent tool (create, rename, move, delete, set_setting, undo, set_text, add_theme, add_script, add_trigger, add_step, set_value, change_logic, remove_logic, add_variable, change_variable, bind, add_rule, wire, add_output), with its arguments as inputs, and list_types, tree, positions and screenshot as read effects raising types.listed, tree.read, positions.read and screenshot.taken; create raises capsule.created. The app shows a change effect as not runnable here. Prove with a tool script for each operation passing capc. First of four units for REQ-0007; the agent tool runs the scripts in the next.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "The change handler and its effects this design rests on."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "16 Nov, from the harness proof run; the second of four harness units follows it."
+        },
+        {
+          "revision": 2,
+          "summary": "Core 29 merged in PR 848"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "capsuleer-schemas/examples/valid/agent-tools.json",
+          "check": "cargo run --offline -p capsule-compiler --bin capc -- corpus",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0002",
+      "revision": 2,
+      "kind": "user_check",
+      "title": "The owner's walkthrough, done by an agent",
+      "description": "The owner watches an agent build his walkthrough from a blank world. Not yet run by the owner (17 Nov): every step was driven by agents over stdio during the builds (PRs 677, 682, 685), and Fernhouse was built the same way, but the owner has not watched an agent take his walkthrough from a blank world, so this check and the requirements it verifies (REQ-0002 to REQ-0005) stay accepted, not verified.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145",
+        "BRN-0146",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "REQ-0002",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Proves the goal."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Blank world."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Changes."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Sight."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Say plainly where the check stands."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Start CAS on a blank world and open it: one capsule in the middle says 'This is your first capsule. Tell your agent what you would like to do with it.'",
+        "Tell the agent to make it fill the screen and rename it Viewport: the capsule fills the window and is called Viewport.",
+        "Tell it to spawn app 1 and app 2 inside Viewport, side by side and centred both ways: both appear, centred.",
+        "Tell it to spawn banner and main, banner at the top like a website, and move app 1 and app 2 into main: the page looks like a website with a banner over a content area holding both apps.",
+        "Tell it to add tabs/nav inside banner: a tabs/nav capsule shows in the banner.",
+        "Tell it to make clicking app 1 or app 2 open a new Page that uses viewport, banner and tabs/nav, then click app 1: its page opens with the same banner and tabs/nav.",
+        "Tell it to undo its last change: that change disappears from the screen and History shows the undo.",
+        "Every step showed on screen as the agent made it, with no restart and no capsule files written by hand."
+      ]
+    },
+    {
+      "id": "TST-0003",
+      "revision": 3,
+      "kind": "user_check",
+      "title": "The agent's tools and skills, seen and changed",
+      "description": "The owner sees the agent's tools and skill as capsules, changes one, and sees the agent use the change.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "verifies",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "16 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "TST-0003 rerun after PR 861 passed live"
+        },
+        {
+          "revision": 3,
+          "summary": "Every step passed live on main 90e95f4e (evidence/TST-0003)"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/TST-0003/README.md",
+          "check": "Live user check on the Ubuntu PC on main 90e95f4e: all four steps passed (screenshots and agent sessions beside the report); a History refresh entry was not exercised",
+          "result": "pass"
+        }
+      ],
+      "steps": [
+        "Start CAS and open the Agent capsule for claude: its Skills group holds the builder skill as text, and its Tools group holds one script per operation, each saying what it does and the inputs it takes.",
+        "Change one tool's description in CAS: the agent's tool list in Claude Code shows the new wording.",
+        "Ask the agent to add a line to its own skill: the skill capsule shows the new line, and History lists the change as made by the agent.",
+        "Undo that change from History: the line is gone."
+      ]
+    },
+    {
+      "id": "IMP-0007",
+      "revision": 3,
+      "kind": "task",
+      "title": "The agent package: the agent's skill and tools as capsules in every world",
+      "description": "Add packages/agent: the Agent group capsule for the agent called claude, hidden on every page, holding a Skills group with the builder skill (a text capsule whose body is a text entry, written from the README's Agent tool section and scripts/agent-tool) and a Tools group with one script per agent tool operation (the 24 of capsuleer-schemas/examples/valid/agent-tools.json, each with an intent and a description saying what it does and what each input means). scripts/dev_store.py puts it into the CAS, blank and demo worlds as a seed set of its own after each world's contents, the Agent in the contents host of the world's app root, once per store (a store made before it takes it in at its next start), never refreshed so the agent's own changes stay; an export leaves the Agent out. A store test loads it into each world. Second of four units for REQ-0007; the agent tool runs these scripts and reads its tool list from them in the next.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "The Agent, Skills and Tools groups this design names."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Brief for the agent package unit, 16 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "The agent package is merged (PRs 856 and 873) and its test passes"
+        },
+        {
+          "revision": 3,
+          "summary": "Merged in PR 856; second skill added in PR 873"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/convex/agent-package.test.ts",
+          "check": "npm test -- --bail 1 convex/agent-package.test.ts (in app/, on main b347cbf5)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0008",
+      "revision": 3,
+      "kind": "task",
+      "title": "The agent tool run and described from the agent's capsules",
+      "description": "scripts/agent-tool offers and runs the tools of the world's own Agent: the MCP tool list (names, descriptions, input schemas) comes from the scripts of agent.claude's Tools group (each script's title, intent, description and interface in ports with their value types) and the server's instructions from its Skills group's text. A tool call reads the world's compiled image once, opens a runtime session over it (the runtime's wasm module loaded in Node through app/src/runtime.ts) and runs the tool script from its call trigger with the call's arguments; each change effect the run hands over is carried out by the change handler with the existing operation code of tools.ts, logic.ts and sight.ts, and result effects are answered with their catalogued result event so the run goes on to its return. Only scripts in the Tools group run, one call at a time (issues 849, 850). A tool script with no operation behind it, and an operation with no tool script, are left out with their reason. The server sends notifications/tools/list_changed when the world's tools change. Third of four units for REQ-0007.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "The change handler carrying out the Tools group's effects, and the Skills group as the server's instructions."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Brief for the agent tool from capsules unit, 16 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "The agent tool built from capsules is merged (PRs 858, 867 and 873) and its test passes"
+        },
+        {
+          "revision": 3,
+          "summary": "Merged in PR 858; tree returns own text in PR 867"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "npm test -- --bail 1 convex/agent-tool.test.ts (in app/, on main b347cbf5)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0009",
+      "revision": 5,
+      "kind": "task",
+      "title": "Map canvas settings: a box's position and a link's ends and relation (setting catalogue 14)",
+      "description": "Release setting catalogue 14 with placement.map_position, structure.link_from, structure.link_to and structure.link_relation, with the value types, defaults and scope ARC-0005 gives and en-GB labels and help that say what a map position and a link are, following capsuleer-schemas/README.md, Adding a setting catalogue release (releases/settings-13.json, setting-migration-14.json, the ledger). README's Structure group row names the link settings. Compiler tests (crates/capsule-compiler) prove: a text capsule whose structure.link_to names a capsule the world doesn't hold is refused with R_UNKNOWN_NAME; deleting a capsule a link names, without the link, is refused; a position past 10000 is refused; a link with both ends and a box with a position are accepted. A refusal ARC-0005 expects that doesn't happen is fixed in the compiler with a failure log entry. First unit of REQ-0008.\nDone when: cargo test --offline -p capsule-compiler passes with these tests, and the catalogue version test (scripts/tests/test_setting_catalogue_versions.py) passes.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0009's compiler tests pass"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0009's catalogue version check passes"
+        },
+        {
+          "revision": 5,
+          "summary": "Setting catalogue 14 released with the map position and link settings; its compiler tests and the catalogue version test pass"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "crates/capsule-compiler/tests/map_settings.rs",
+          "check": "cargo test --offline -p capsule-compiler --test map_settings: 4 passed (on feat/imp-0009-map-settings d7b3fe6d)",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/tests/test_setting_catalogue_versions.py",
+          "check": "python -B -m unittest -f scripts.tests.test_setting_catalogue_versions scripts.tests.test_dev_store_refresh.CatalogueStepTests: 39 tests OK (on feat/imp-0009-map-settings d7b3fe6d)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0010",
+      "revision": 5,
+      "kind": "task",
+      "title": "Agent operations made by a person as well as the agent; delete takes its links",
+      "description": "The operations in scripts/agent-tool/tools.ts and logic.ts take their maker from the caller, a person or the agent, instead of always the agent; the agent tool still passes its agent. delete also deletes, in the same change set, every link (a capsule whose structure.link_from or structure.link_to names a capsule it deletes), and its History intent counts them. The canvas can then run create, move, set_setting, delete, wire, bind, add_script, add_variable, add_rule and add_step as the person. Settles whether the app's production build can import these from scripts/agent-tool (ARC-0005 point 3) and moves the shared code under app/src if not.\nDone when: app/convex/agent-tool.test.ts, against a real store, shows an operation run with a person as maker listed in history as that person's and undone by that person's undo_change_set, and a delete of an idea with a link removing both in one revision; and npm run build in app/ passes with the canvas module importing the operations.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0009 only gained evidence and the implemented status; its settings are as planned"
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0010's store tests pass"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0010's build check passes"
+        },
+        {
+          "revision": 5,
+          "summary": "The operations take their maker from the caller and delete takes its links; its store tests and the app build pass"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "npm test -- convex/agent-tool.test.ts convex/agent-logic.test.ts src/agent-sight.test.ts src/no-english.test.ts src/no-id-keys.test.ts: 5 files, 25 tests passed, among them a person's operation listed in History as theirs and undone by their undo_change_set, and a delete of an idea with its links in one revision (on feat/imp-0010-person-operations 47429aff)",
+          "result": "pass"
+        },
+        {
+          "path": "app/src/map-operations.ts",
+          "check": "npm run build in app/ (tsc -b and vite build): passed; a vite build with map-operations.ts as its entry bundled scripts/agent-tool/tools.ts, logic.ts and sight.ts (on feat/imp-0010-person-operations 47429aff)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0011",
+      "revision": 5,
+      "kind": "task",
+      "title": "Running-order lines: the order operation (core 30) and its agent tool",
+      "description": "Core 30 adds the effect order on the change handler, with inputs script, from (a step and one of its exits) and to (a step). Its operation in scripts/agent-tool/logic.ts joins that exit to that step in the script's flow, replacing the line already leaving the exit, as one checked change set. packages/agent gains the order tool script. scripts/dev_store.py takes each addition to packages/agent into a store that already took the package in, as a seed set of its own name, once, so an existing world's agent gets the order tool and keeps its own changes to its other tools.\nDone when: an agent-tool test shows order joining a branch step's yes exit to another step and accepted by the compiler, and an order naming a step outside the script refused with its reason; and a dev_store test shows a store that took packages/agent in before getting the order tool once, with an edited description of another tool kept.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0011 done check, agent-tool part"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0011 done check, dev_store part"
+        },
+        {
+          "revision": 5,
+          "summary": "Done check holds: evidence from PR 887"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/convex/agent-logic.test.ts",
+          "check": "vitest run --bail 1 convex/agent-logic.test.ts convex/agent-tool.test.ts src/no-id-keys.test.ts (wasm built first): 3 files, 22 tests passed, among them 'an agent joins a branch step's then exit to another step, replaces that line, and is refused a step outside the script': the order tool joins a branch step's then exit to another step and the compiler in the store accepts it (max_effects raised to 3), a second order replaces the line, History lists agent.order, a step outside the script is refused with its reason in the agent's words and the catalogue's, nothing written (on feat/imp-0011-order-operation 8d2611f9)",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/tests/test_dev_store_refresh.py",
+          "check": "python -B -m unittest -f scripts.tests.test_dev_store_refresh.CasRefreshTests.test_imp_0011_a_store_that_took_the_agent_package_in_before_the_order_tool_gets_it_once_and_keeps_the_agents_edits (with test_req_0007 and test_2244_unchanged_world): 3 tests OK: a store that took packages/agent in before the order tool gets it once, as the set packages/agent/order, with the agent's edited description of the rename tool kept, and nothing on the next start even after the agent deleted part of the tool (on feat/imp-0011-order-operation 8d2611f9)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0012",
+      "revision": 5,
+      "kind": "task",
+      "title": "The canvas view: boxes at their positions, opened and arranged",
+      "description": "The app_map renderer (app/src/app-map.tsx) gains the Structure | Canvas switch beside the map's title. Canvas draws the zoomed capsule's children (mapZoom) as boxes at placement.map_position, or where the zoom diagram's layout puts them when they have none, with their ports, thin value wires, thick running-order lines and links as curves labelled with their relation. Open, or a double-click on a box, zooms into it, and the breadcrumb zooms out. Dragging a box saves its position with set_setting as the person. The toolbar's Undo undoes the person's last change and History opens the History page. No move handles or corner handles. Every word comes from the text catalogue.\nDone when: on a CAS run on the server host, dragging a box in an app's canvas and reloading leaves it where it was dropped; History lists the move as the person's; the toolbar's Undo puts it back; the agent's tree shows the box's placement.map_position; app/shots.mjs captures of the canvas match the approved mockup's first screen.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0009 only gained evidence and the implemented status; its settings are as planned"
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "IMP-0016 only gained evidence and the implemented status; its words are as planned"
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0016 must land before the canvas runs the operations for a person"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0012's done check run live"
+        },
+        {
+          "revision": 5,
+          "summary": "Done check holds live on the Ubuntu PC; evidence/IMP-0012"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/IMP-0012/README.md",
+          "check": "Live on the Ubuntu PC (cas.py from a copy of feat/imp-0012-canvas-view e0f1f102, app/shots.mjs at 1440x900): Tea's script dragged on the canvas to 660, 364 and drawn there after a fresh load; History revision 11 lists the move as owner; the toolbar's Undo of a later move of Bakery orders made revision 13 and a fresh load drew it back at 300, 420; the cas server's tree gives both positions; captures beside the mockup's first screen. vitest run --bail 1 src/map-canvas.test.tsx (8 passed), the map unit tests and no-english (124 passed after merging main), map-browser, map-zoom-browser, hide-restore-browser (6, 7, 5 passed). Found: app and page positions refused by core.json's placement lock (FAIL-0109, open); the store can't undo a capsule written before its log began",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0013",
+      "revision": 6,
+      "kind": "task",
+      "title": "Building on the canvas: create, select, move and delete",
+      "description": "New capsule (the toolbar, N, or a double-click on empty space) offers the types the viewed capsule's hosts accept and makes one at that point with its position, by the operation that type takes (create; add_script, add_variable; add_rule or add_step inside a script or program), its intent and description from text catalogue templates with its name, as app/src/layouts.tsx makes a saved layout's. A selected box shows its Open, Move, Delete bar and its side card (type, position, ports, intent and description, the last two editable through set_setting). Move puts it into a capsule the person picks (move); Delete removes it, what is inside it and its links (delete). A refused change shows the compiler's reason on the canvas and nothing changes.\nDone when: on a CAS run on the server host, a group created at a clicked point appears there, moves into another capsule and is deleted, each one History entry; a create the compiler refuses shows its reason and adds nothing. The names and descriptions an operation gives by itself to what it makes for a person (add_script's trigger and steps, add_step's step, the hidden shown variable: scripts/agent-tool/logic.ts) also come from text catalogue templates, so no box on the canvas carries a name that is English held in code (BRN-0124; found by IMP-0016). Done also when: a script and a step a person adds show catalogue-worded names on the canvas, and the agent's own names for the same operations are unchanged.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds IMP-0013's correction: a person's change shows at once and is held until the image of its revision (issue 897); later units hold wires and links the same way."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: the canvas (app/src/map-canvas.tsx) with selection, the Open bar and drag; IMP-0013 adds Move, Delete and the side card to that bar. A page or app it makes at a clicked point can't keep placement.map_position until FAIL-0109 (core.json's placement lock on app and page) is fixed"
+        },
+        {
+          "id": "IMP-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "A page made on the canvas must keep its position; IMP-0017 (core 31) lets a page and an app keep one."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0016 found that add_script and add_step name the capsules they make in English from code, which a person would see as box names"
+        },
+        {
+          "revision": 4,
+          "summary": "Creating pages on the canvas depends on apps and pages keeping a position"
+        },
+        {
+          "revision": 5,
+          "summary": "IMP-0013's done check, run live"
+        },
+        {
+          "revision": 6,
+          "summary": "Done check held live on the Ubuntu PC (evidence/IMP-0013); PR for feat/imp-0013-canvas-build"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/IMP-0013/README.md",
+          "check": "Live on the Ubuntu PC (cas.py from a copy of feat/imp-0013-canvas-build, app/shots.mjs at 1440x900, Tea's canvas): a group made by double-clicking empty space drawn at its point at once, still there after its image and a fresh load; selected, its Open, Move, Delete bar and side card, no handles; moved into Guide and deleted, each gone at once; Undo after the delete's image drew it back at once; History revisions 8 to 11 each one entry by owner; a create named TODO refused with TXT_PLACEHOLDER and nothing added; a person's script and step read Start, Open Guide, Open Guide: value, the agent's through the cas server start, open Guide, open Guide value, hide Tea. vitest run --bail 1 map-canvas, no-english, no-id-keys, convex/agent-tool (45 passed), convex/agent-logic (5 passed). Not run: the demo world, which has no Map page (issue 901)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0014",
+      "revision": 5,
+      "kind": "task",
+      "title": "Wiring on the canvas: value wires and running-order lines",
+      "description": "Dragging from an out port to an in port inside a script or program makes a value wire (wire); from a program's output to a drawn capsule's input, a binding (bind); from a step's exit to a step, a running-order line (order). The wire follows the pointer while dragging, as the mockup's second screen shows; letting go where it can't go changes nothing and says why, in the operation's or the compiler's words.\nDone when: on a CAS run on the server host, in a script's canvas, a rule's out wired to a step's in and a step's exit joined to another step both show and are listed in History, and a wire between ports of different value types is refused with the reason. Before a person wires by hand, the script operations that rebuild a script's order as one straight line (add_step, add_trigger, change_logic and remove_logic, through rejoin in scripts/agent-tool/logic.ts) keep the running-order lines order drew, and work on a script with a branch (issue 886, found by IMP-0011 from the code). Done also when: an agent-tool test shows a step added to a script holding a line drawn by order, with that line kept and the change accepted.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds IMP-0013's correction: a person's change shows at once and is held until the image of its revision (issue 897); later units hold wires and links the same way."
+        },
+        {
+          "id": "IMP-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0011 gained evidence and is implemented; what IMP-0014 builds on (the order operation) is as planned"
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: existing value wires, bindings and running-order lines are drawn from their ports and exits; IMP-0014 adds dragging them"
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0011 found that the other script operations would drop the lines order draws, and be refused on a script with a branch (issue 886)"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0014's done check, run live"
+        },
+        {
+          "revision": 5,
+          "summary": "Done check held live on the Ubuntu PC (evidence/IMP-0014); PR for feat/imp-0014-canvas-wiring"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/IMP-0014/README.md",
+          "check": "Live on the Ubuntu PC (cas.py from a copy of feat/imp-0014-canvas-wiring, app/shots.mjs at 1440x900 on the host, real port-to-port drags, Tea's brew script): Yes's out dragged to Set not steeping's value wired at once (the line followed the pointer), held after its image and a fresh load (revision 2); Already steeping's then exit dragged to Say it is ready joined by a thick line at once, held after its image and a reload (revision 3); Now's timestamp out to a bool value refused with L_WIRE_TYPE and nothing written; the toolbar's Undo took the line back (revision 4); History lists each as owner's; through the cas server over stdio, add_step on the script holding the person's line accepted (revision 6) with the line kept. vitest --bail 1: map-canvas (33 passed), agent-logic (6 passed, the issue 886 test refused by the store without the fix), agent-tool, agent-sight, no-english, no-id-keys (24 passed); failure_log tests (7 OK). Not run live: bind (unit test), the demo world (issue 901)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0015",
+      "revision": 4,
+      "kind": "task",
+      "title": "Links between capsules on the canvas: the plan of ideas",
+      "description": "Link (the toolbar, or dragging from a box's edge to another box) makes a link text capsule in the viewed capsule with structure.link_from, structure.link_to and structure.link_relation (create), drawn as a curve labelled with its relation. Selecting it shows its side card with From, To and Relation; Relation changes through set_setting, and Delete removes it. A link the agent makes shows the same way.\nDone when: on a CAS run on the server host, three idea text capsules in a group linked with depends on and part of show as labelled curves, a changed relation changes its label, and History lists each change; the agent's tree on that group gives the same ideas, positions and links; and a link the agent makes appears on the canvas.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds IMP-0013's correction: a person's change shows at once and is held until the image of its revision (issue 897); later units hold wires and links the same way."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: links are drawn as labelled curves between the boxes holding their ends, spread along a shared side; IMP-0015 adds making them and their side card"
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0015's done check run live on the Ubuntu PC (evidence/IMP-0015)"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0015's done check"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/IMP-0015/README.md",
+          "check": "Live on CAS's world on the Ubuntu PC through fleet-server, app/shots.mjs at 1440x900, names typed one key per press: three ideas in a Plans group linked with depends on and part of drawn as labelled curves (toolbar Link and edge drag); a changed relation changes its label; History lists each change; the agent's tree on the group gives the same ideas, positions and links; a link the agent made appears on the canvas; the Shown switch keeps Plans off Tea's page",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0004",
+      "revision": 3,
+      "kind": "user_check",
+      "title": "The 2D map: arranging an app, wiring a script, and a plan the agent reads",
+      "description": "The owner, on the running CAS, arranges an app's capsules on the canvas, wires inside a script, and builds a plan of linked ideas that the agent reads back and adds to, covering the approved mockup's three screens.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "verifies",
+          "reviewed_revision": 3,
+          "review_note": "Checks REQ-0008 revision 3 on the running CAS."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "User check for REQ-0008."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "Issue 901: the demo world now holds Map and History pages in Fernhouse's left bar; steps 1 to 3 say how to reach them there, and step 3's group is made inside a page, since one made beside the pages is drawn on every page."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Start CAS with the demo world (scripts/cas.py --world demo) and open Map from Fernhouse's left bar. Choose Canvas: the store's apps show as boxes. Open Fernhouse: its capsules show as boxes with their ports, value wires thin, and the breadcrumb reads Map, then Fernhouse.",
+        "Drag one box to a new place and reload the page: it is still where you dropped it. Press Undo in the canvas toolbar: the box goes back. Press History in the canvas toolbar (or open History from Fernhouse's left bar): it lists the move and the undo as yours.",
+        "Back on the canvas, open one of Fernhouse's pages, such as Today, and double-click empty space in it (a group made beside the pages would show on every page), choose Group and give it a name: a new box appears where you clicked. Select it: its Open, Move, Delete bar and side card show, with no move or corner handles. Move it into another capsule, then delete it: each shows on the canvas and in History.",
+        "Open a script in Fernhouse. Drag from a rule's out port to a step's in port of the same value type: a thin wire joins them. Drag from a step's exit to another step: a thick running-order line joins them. Try a wire between ports of different value types: it is refused with the reason, and nothing changes.",
+        "Make a group for a plan and open it. Make three text capsules in it as ideas. Drag from one idea's edge to another and choose depends on, then link a third with part of: labelled curves join them. Select a link: its side card shows From, To and Relation. Change its Relation: the label changes.",
+        "Ask the agent in Claude Code to read the plan: it names each idea, where its box is, and each link's From, To and Relation as the canvas shows them. Ask it to add an idea linked to one of them: the new box and its labelled curve appear on the canvas, and History lists the change as the agent's.",
+        "Delete an idea that has a link: the idea and its link go together, as one History entry. Undo it: both come back."
+      ]
+    },
+    {
+      "id": "IMP-0016",
+      "revision": 4,
+      "kind": "task",
+      "title": "A person's words from the text catalogue: History lines and refusal reasons of the operations the canvas runs",
+      "description": "The operations in scripts/agent-tool that the canvas runs as a person (create, move, delete, set_setting, wire, bind, add_script, add_variable, add_rule, add_step, undo) take the words of a change's History line and of their own refusal reasons from the caller. The app (app/src/map-operations.ts) gives them text-catalogue words in the person's locale, so nothing a person reads is English held in code (BRN-0124); the agent tool keeps giving its own words, and what the agent sees is unchanged. A compiler refusal is shown as the app already shows one. Done when: an agent-tool test against a real store shows a person's create, delete with links and set_setting listed in History with en-GB catalogue words, and an operation's own refusal carrying catalogue words; app/src/no-english.test.ts passes; and the agent tool's existing tests pass unchanged.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Keeps the canvas's words in the text catalogue."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Changes the operations IMP-0010 opened to a person."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Found by IMP-0010: a person's History messages and refusal reasons would otherwise be the operations' built-in English"
+        },
+        {
+          "revision": 2,
+          "summary": "IMP-0016's done check passes"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0016's done check passes"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0016's done check passes"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "npm test -- --bail 1 src/no-english.test.ts convex/agent-tool.test.ts convex/agent-logic.test.ts src/agent-sight.test.ts: 4 files, 24 tests passed, among them a person's create, set_setting and delete with a link listed in History in the text catalogue's en-GB words (Create Plan (Group) in New world; Set Map position of Plan to {\"x\":300,\"y\":40}; Delete Idea A and the link to it), operations' own refusals in catalogue words, a store refusal passed on in the app's words, and every cas.operation key the operations name in the shipped catalogue; the agent tool's existing tests unchanged (on feat/imp-0016-person-words 5f5a3e26)",
+          "result": "pass"
+        },
+        {
+          "path": "app/src/map-operations.ts",
+          "check": "src/no-id-keys.test.ts: 3 tests passed; npm run build in app/ (tsc -b and vite build): passed (on feat/imp-0016-person-words 5f5a3e26)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0017",
+      "revision": 3,
+      "kind": "task",
+      "title": "Apps and pages keep a map position (core 31)",
+      "description": "Core 31 turns placement.map_position on in the app and page type policies (capsuleer-schemas/catalogue/core.json), which lock the whole placement group today (a page turns only placement.order back on), so the store refuses a position on either with A_SETTING_POLICY from the canvas and from the agent's set_setting (FAIL-0109, found by IMP-0012 live). Released the way core 30 was (PR 887), with a valid example of an app and a page holding a position; every other placement setting stays locked for both types. Closes FAIL-0109 in packages/cas/failures.yaml. Done when: a compiler test accepts placement.map_position on an app and on a page and still refuses placement.order on an app; and on a CAS run on the server host a page dragged on an app's canvas stays where it was dropped after a reload, with History listing the move.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A box of any type stays where it is put."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "The canvas that shows the refusal."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "IMP-0012's live check found that apps and pages cannot keep a position, which ARC-0005 point 1 had wrong (it named only layout)"
+        },
+        {
+          "revision": 2,
+          "summary": "IMP-0017's done check run (PR 892)"
+        },
+        {
+          "revision": 3,
+          "summary": "Done check holds live on the Ubuntu PC; evidence/IMP-0017 (PR 892)"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/IMP-0017/README.md",
+          "check": "Compiler: map_settings 6 passed, the new test accepts placement.map_position on an app and a page and refuses placement.order on an app (fails on core 30 with FAIL-0109's refusal). Live on the Ubuntu PC (cas.py from a copy of fix/imp-0017-app-page-position, core 31; app/shots.mjs at 1440x900): Tea's Guide page dragged on the canvas, drawn at the dropped place after a fresh load; store history revision 2 person.set_setting by owner, Set Map position of Guide to {x 260, y 414}",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "TST-0005",
+      "revision": 4,
+      "kind": "user_check",
+      "title": "The six apps: each opened, used as its page says, and different from the others",
+      "description": "The owner opens each of the six apps and uses it as its page says, and they look and work differently from one another.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "verifies",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's own check of REQ-0009."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Six apps (BRN-0160)."
+        },
+        {
+          "revision": 4,
+          "summary": "Six apps (BRN-0160)."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Read the Apps section of README.md: six apps, each with a line saying what it is for and a link to its page.",
+        "Start one with scripts/cas.py --world <name> and open the address it prints: the app opens on its first page in a look of its own.",
+        "Follow its page's how-to from start to end: every step does what the page says, and its screenshots match what you see.",
+        "Reload the page: what you added or changed is still there.",
+        "Do the same for the other five: no two look alike or do the same job, and none is only sample text."
+      ]
+    },
+    {
+      "id": "IMP-0018",
+      "revision": 4,
+      "kind": "task",
+      "title": "Tempo, an app built by an agent: a focus timer",
+      "description": "Build Tempo, a focus timer: work and break sessions with a timer, a log of each session, and how much focus each day got, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/tempo/ and write docs/apps/tempo.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world tempo). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world tempo opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Tempo is built and merged."
+        },
+        {
+          "revision": 4,
+          "summary": "Built, proven live and merged (evidence)."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/apps/tempo.md",
+          "check": "PR 929 merged 17 Nov (a74b26e9). The builder followed the page's how-to live on a freshly seeded --world tempo on the Ubuntu PC (start, pause, finish early, a session to zero and its break, a long break, the log, the week, settings, a reload keeping a running break); the review fixes were proven live the same way (a session keeps its starting length; a 28-hour week totals). apps-world.test.ts passed for Tempo on head 9fb6351d, run by the orchestrator with the wasm rebuilt for main.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0019",
+      "revision": 4,
+      "kind": "task",
+      "title": "Housemates, an app built by an agent: a shared house's bills",
+      "description": "Build Housemates, a shared house's bills: who paid what, what each person owes or is owed, and settling up, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/housemates/ and write docs/apps/housemates.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world housemates). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world housemates opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Housemates is built and merged."
+        },
+        {
+          "revision": 4,
+          "summary": "Built, proven live and merged (evidence)."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/apps/housemates.md",
+          "check": "PR 928 merged 17 Nov (80addbaa). The builder followed the page's how-to live on a freshly seeded --world housemates (balances, adding a bill typed key by key, settling up, spending, a reload keeping all); the rounding fix proven live with a £42.50 and a £20.00 bill whose shares and Settle up add to the penny. apps-world.test.ts passed for Housemates on head 2df046f2, run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0020",
+      "revision": 4,
+      "kind": "task",
+      "title": "Shelf, an app built by an agent: a reading log",
+      "description": "Build Shelf, a reading log: books to read, reading and read, ratings and notes, and pages read each month, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/shelf/ and write docs/apps/shelf.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world shelf). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world shelf opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Shelf is built and merged."
+        },
+        {
+          "revision": 4,
+          "summary": "Built, proven live and merged (evidence)."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/apps/shelf.md",
+          "check": "PR 930 merged 17 Nov (0a32d983). The builder followed the page's how-to live on a freshly seeded --world shelf with its final light look (log a page, finish, rate, note, start, add a book, raise the goal, a reload keeping all). apps-world.test.ts passed for Shelf on head 97e4c9f8, run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0021",
+      "revision": 4,
+      "kind": "task",
+      "title": "Streaks, an app built by an agent: a habit tracker",
+      "description": "Build Streaks, a habit tracker: habits checked off each day, current and best streaks, and the week at a glance, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/streaks/ and write docs/apps/streaks.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world streaks). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world streaks opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Built, proven live and merged (evidence)."
+        },
+        {
+          "revision": 4,
+          "summary": "Streaks is built and merged."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/apps/streaks.md",
+          "check": "PR 945 merged 17 Nov (5e5bfe67). The builder followed the page's how-to live on a freshly seeded --world streaks (tick, week, progress, add and remove a habit, a reload keeping all), and after Codex's three findings were fixed (Board's step budget, the tick total past 1,024, a tick at 400 days) checked a world of 12 habits by 400 days live. apps-world.test.ts passed for Streaks on head 21c587cb, run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0022",
+      "revision": 4,
+      "kind": "task",
+      "title": "Mise, an app built by an agent: recipes and a week's meals",
+      "description": "Build Mise, recipes and a week's meals: a recipe scaled to the servings wanted, a week's plan, and the shopping list it adds up to, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/mise/ and write docs/apps/mise.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world mise). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world mise opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Built, proven live and merged (evidence)."
+        },
+        {
+          "revision": 4,
+          "summary": "Mise is built and merged."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/apps/mise.md",
+          "check": "PR 940 merged 17 Nov (8df6925b). The builder followed the page's how-to live on a freshly seeded --world mise (servings scaled, the week's plan, the shopping list worked out from it and ticked, a reload keeping all). apps-world.test.ts passed for Mise on head 21c587cb (main after PR 940), run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0023",
+      "revision": 4,
+      "kind": "task",
+      "title": "Lifts, an app built by an agent: a workout log",
+      "description": "Build Lifts, a workout log: sets, reps and weights, personal bests, progress over time, and a rest timer between sets, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/lifts/ and write docs/apps/lifts.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world lifts). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world lifts opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "implemented",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Built, proven live and merged (evidence)."
+        },
+        {
+          "revision": 4,
+          "summary": "Lifts is built and merged."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/apps/lifts.md",
+          "check": "PR 951 merged 17 Nov (f2b4e03a). The builder followed the page's how-to live on a freshly seeded --world lifts (log a set, a new best, rest clock, plates, remove the last set, Bests, Progress, Log by day, a reload keeping all); after the 1,024-set refusal was fixed (history kept by day, full at 1,024 days or 12,000 sets with a banner) it logged to 9,402 sets live with right figures on every page. apps-world.test.ts passed for Lifts on head 36679648, run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0024",
+      "revision": 3,
+      "kind": "task",
+      "title": "Desk, an app built by an agent: a small help desk",
+      "description": "Build Desk, a small help desk: requests that move from new to in progress to resolved, with priority, owner and replies, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/desk/ and write docs/apps/desk.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world desk). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world desk opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "retired",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner cut the apps to six (BRN-0160); this app is not built."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0025",
+      "revision": 3,
+      "kind": "task",
+      "title": "Voyage, an app built by an agent: a trip planner",
+      "description": "Build Voyage, a trip planner: the plan day by day, a packing list with what is packed, the budget against spending, and days to go, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/voyage/ and write docs/apps/voyage.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world voyage). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world voyage opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "retired",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner cut the apps to six (BRN-0160); this app is not built."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0026",
+      "revision": 3,
+      "kind": "task",
+      "title": "Recall, an app built by an agent: flashcards that come back when due",
+      "description": "Build Recall, flashcards that come back when due: decks, a review where Again, Good and Easy set when a card returns, and what is due next, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/recall/ and write docs/apps/recall.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world recall). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world recall opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "retired",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner cut the apps to six (BRN-0160); this app is not built."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0027",
+      "revision": 3,
+      "kind": "task",
+      "title": "Billable, an app built by an agent: time tracking for freelance work",
+      "description": "Build Billable, time tracking for freelance work: a timer per client and task, hours by week, and an invoice saved as a CSV file, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/billable/ and write docs/apps/billable.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world billable). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world billable opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
+      "status": "retired",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "ARC-0006 only had its port range cut to six apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "One of REQ-0009's ten apps."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner cut the apps to six (BRN-0160); this app is not built."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0006",
+      "revision": 5,
+      "kind": "user_check",
+      "title": "Platform settings: seeing, changing and being refused a limit",
+      "description": "The owner, on the running CAS, finds the platform's limits on Settings and the Map, changes one, is refused past a range and below what an app keeps, and has the agent change one, covering the mockup's three screens.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0161"
+      ],
+      "links": [
+        {
+          "id": "REQ-0010",
+          "relation": "verifies",
+          "reviewed_revision": 8,
+          "review_note": "REQ-0010 revision 8 changes only how the shape caps (5f) are decided and leaves the counts (5g) as they are; no step here reads those caps, so nothing here changes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "User check for REQ-0010, draft with it."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted with REQ-0010 when the owner approved PR 976 on 21 Nov"
+        },
+        {
+          "revision": 3,
+          "summary": "REQ-0010 step 5 (PR for the Platform limits section): the list limit's steps follow PR 982's measurements and the owner's choice of 22 Nov (range 1 to 249,999, default 2,499, measured)"
+        },
+        {
+          "revision": 4,
+          "summary": "Lifts' world has no Settings, Map or History, so the check walks CAS's own world; the kept data that refuses a lower list limit there is CAS's positions (up to 1,000), as PR 995's walk-through showed"
+        },
+        {
+          "revision": 5,
+          "summary": "Catalogue 16's measured ranges (REQ-0010 step 6): the steps' figures follow them"
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Start CAS (scripts/cas.py) and open Settings. A Platform limits section shows Runs, Program size and Data sizes. Each limit shows its value, its range and Platform default; Steps a run may take shows 19,856 in its range of 1 to 198,568 and says it is measured, with its figure, date and source, evidence/BRN-0161/budget-measurements.md; Items in a list or map shows 4,963 in its range of 1 to 49,641, measured from the same file.",
+        "Open Map and choose Canvas. Platform settings shows as one box beside the apps. Select it: its side card gives how many limits are measured, sourced and unproven. Press Open in Settings: the Platform limits section opens.",
+        "On Settings, set Steps a run may take to 20,000. It shows 20,000 and Set by this world. Open History: the change is listed as yours. Press Undo: it goes back to 19,856 and Platform default.",
+        "Type 50,000 into Items in a list or map. It is refused with its range, 1 to 49,641, and nothing changes.",
+        "Type 500 into Items in a list or map. It is refused, naming CAS, whose positions hold up to 1,000, and nothing changes.",
+        "Ask the agent in Claude Code to set the memory a run may hold to 300 MiB: it is refused with the range. Ask for 32 MiB: Settings shows 32 MiB, Set by this world, and History lists the change as the agent's. Undo it.",
+        "Ask the agent to set a variable's starting value larger than 16 KB, the case issue 964 records: it is accepted, as long as it is within Largest single value. Reload the page: every value you left set is still set."
+      ]
+    },
+    {
+      "id": "TST-0007",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 1: an outside call approved, and a secret that never shows",
+      "description": "An outside call waits for approval and its answer comes back; its secret shows nowhere.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0013",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks stage 1."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "In the blank world, a capsule calls a web address with a secret in its header: the call shows as waiting.",
+        "Approve it: its answer shows.",
+        "Refuse another: the script shows the refusal.",
+        "Read the tree, History and the trace: the secret's value is in none of them."
+      ]
+    },
+    {
+      "id": "TST-0008",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 2: an app built from the chat in CAS, with no Claude Code",
+      "description": "The agent inside CAS builds an app from the chat, with every step undoable.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0014",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Start scripts/cas.py --blank with no Claude Code session.",
+        "Type 'build me a reading log' in the chat and watch it built step by step.",
+        "Undo one step from History.",
+        "Tell the agent to change one of its own tools and see that change in History.",
+        "Ask it what it built: the answer matches the screen."
+      ]
+    },
+    {
+      "id": "TST-0009",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 3: a branch looked at, promoted, and another discarded",
+      "description": "An agent's branch is reviewed, promoted and discarded without touching the shared world until promoted.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0015",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks stage 3."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Ask the agent for a change: the shared world stays as it was while you look at the branch and its diff.",
+        "Press Promote: the shared world changes, listed in History.",
+        "Ask for another and press Discard: nothing in the shared world changes."
+      ]
+    },
+    {
+      "id": "TST-0010",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Stage 4: the same world open on two PCs",
+      "description": "One world served from the Ubuntu PC is used live from two machines.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "REQ-0016",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks stage 4."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        }
+      ],
+      "evidence": [],
+      "steps": [
+        "Open the world served from the Ubuntu PC on the Windows PC and on a second machine or browser.",
+        "Ask the agent for a change on one and watch it arrive live on the other.",
+        "Make a change on the second and see it on the first, with your name on it in History."
+      ]
+    }
+  ]
+}

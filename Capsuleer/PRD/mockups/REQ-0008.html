@@ -1,0 +1,567 @@
+<!doctype html>
+<!-- REQ-0008 mockup: the 2D map on CAS's Map page. Three states, switched with the Mockup row at the top right. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D map mockup</title>
+<style>
+  :root {
+    --page: #111316; --chrome: #181a1e; --panel: #1b1d22; --card: #20232a; --card-hi: #262a32;
+    --line: #2c3038; --line-soft: #252830; --fg: #e8eaee; --muted: #9aa1ad; --faint: #8b92a0;
+    --blue: #4f8ff7; --blue-fill: #2c6bd6; --blue-soft: rgba(79, 143, 247, .16); --green: #4cc38a;
+    --app: #6ea8ff; --group: #a4adbd; --program: #4fc7a4; --script: #e3a952; --text: #c39cf2;
+    --wire: #8b9bb0; --order: #e9ecf1; --depends: #e3a952; --partof: #b7a3e6;
+    --bg: var(--page); --bar: #20232a; --ok: #4cc38a; --no: #f07a70;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--page); color: var(--fg); font: 14px/1.4 Inter, "Segoe UI", system-ui, sans-serif; min-width: 1440px; }
+  svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  a { color: inherit; }
+
+  /* CAS frame */
+  .top { display: flex; align-items: center; height: 60px; padding: 0 24px; }
+  .top h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: .2px; }
+  .mock-switch { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .mock-switch .seg { display: flex; border: 1px dashed #4a5060; border-radius: 6px; padding: 2px; }
+  .mock-switch label { padding: 3px 10px; border-radius: 4px; cursor: pointer; color: var(--muted); }
+  .mock-switch label:hover { color: var(--fg); }
+  input[name=state] { position: absolute; opacity: 0; pointer-events: none; }
+  #s-a:checked ~ .top label[for=s-a], #s-b:checked ~ .top label[for=s-b], #s-c:checked ~ .top label[for=s-c] { background: #2d3240; color: var(--fg); }
+  input[name=state]:focus-visible ~ .top .seg { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .tabs { margin: 0 24px; height: 60px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--chrome); border: 1px solid var(--line-soft); }
+  .tab { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-weight: 600; font-size: 15px; border-radius: 8px; white-space: nowrap; }
+  .tab .i { color: var(--muted); }
+  .tab.pill { border: 1px solid var(--line); background: #1d2025; }
+  .tab.on { color: var(--blue); }
+  .tab.menu { padding-right: 16px; }
+
+  .body { display: flex; gap: 12px; margin: 12px 24px 0; height: 728px; }
+  .nav { width: 224px; flex: none; background: var(--chrome); border: 1px solid var(--line-soft); padding: 10px 0; }
+  .nav-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 10px; font-weight: 600; font-size: 15px; }
+  .nav-i { display: flex; align-items: center; justify-content: space-between; padding: 0 22px 0 26px; height: 48px; font-weight: 600; font-size: 15px; }
+  .nav-i .i { color: var(--muted); }
+  .nav-i.on { color: var(--blue); }
+
+  .main { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px; padding: 0 12px 12px; display: flex; flex-direction: column; }
+  .main-h { display: flex; align-items: center; height: 46px; gap: 14px; }
+  .main-h h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .views { display: flex; padding: 2px; background: #15171b; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; }
+  .views span { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 5px; color: var(--muted); }
+  .views span.on { background: var(--card-hi); color: var(--fg); }
+
+  .state { display: none; flex: 1; min-height: 0; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: #16181c; overflow: hidden; }
+  #s-a:checked ~ .body .state-a, #s-b:checked ~ .body .state-b, #s-c:checked ~ .body .state-c { display: flex; }
+
+  /* Canvas toolbar */
+  .bar { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .crumbs { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+  .crumbs span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: #1d2025; }
+  .crumbs span.here { border-color: var(--blue); color: #cfe0ff; }
+  .crumbs .sep { color: var(--faint); border: 0; background: none; padding: 0; }
+  .tool { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; color: var(--fg); background: #1d2025; white-space: nowrap; }
+  .tool .i { width: 14px; height: 14px; color: var(--muted); }
+  .tool.on { border-color: var(--blue); background: var(--blue-soft); }
+  .tool.on .i { color: var(--blue); }
+  .grow { flex: 1; }
+  .rule { width: 1px; height: 22px; background: var(--line); }
+  .undo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .undo b { color: var(--fg); font-weight: 500; }
+  .undo .link { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #5a6170; }
+
+  /* Canvas */
+  .canvas { position: relative; flex: 1; overflow: hidden;
+    background-color: #15171b;
+    background-image: radial-gradient(circle, #2a2e36 1px, transparent 1.2px);
+    background-size: 24px 24px; background-position: 12px 12px; }
+  .canvas svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .w-value { fill: none; stroke: var(--wire); stroke-width: 1.6; }
+  .w-order { fill: none; stroke: var(--order); stroke-width: 4.5; stroke-linecap: round; }
+  .w-drag { fill: none; stroke: var(--green); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  .w-depends { fill: none; stroke: var(--depends); stroke-width: 1.8; }
+  .w-partof { fill: none; stroke: var(--partof); stroke-width: 1.8; stroke-dasharray: 2 5; stroke-linecap: round; }
+  .w-sel { stroke: var(--blue); stroke-width: 2.6; stroke-dasharray: none; }
+
+  .box { position: absolute; width: 200px; background: var(--card); border: 1px solid #343944; border-radius: 9px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+  .box-h { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-bottom: 1px solid var(--line-soft); }
+  .box-h .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .box-h .kind { margin-left: auto; font-size: 11px; color: var(--faint); }
+  .ti { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; flex: none; }
+  .ti .i { width: 14px; height: 14px; }
+  .t-app { color: var(--app); background: rgba(110, 168, 255, .14); }
+  .t-group { color: var(--group); background: rgba(164, 173, 189, .14); }
+  .t-program { color: var(--program); background: rgba(79, 199, 164, .14); }
+  .t-script { color: var(--script); background: rgba(227, 169, 82, .14); }
+  .t-text { color: var(--text); background: rgba(195, 156, 242, .14); }
+  .box-b { padding: 7px 0 8px; }
+  .note { padding: 8px 12px 10px; font-size: 13px; color: var(--muted); }
+  .rows { display: grid; grid-template-columns: 1fr 1fr; }
+  .p { position: relative; display: flex; align-items: center; height: 24px; font-size: 12.5px; color: #c7ccd5; }
+  .p.in { padding-left: 14px; }
+  .p.out { justify-content: flex-end; padding-right: 14px; grid-column: 2; }
+  .p em { font-style: normal; color: var(--faint); margin-left: 5px; font-size: 11.5px; }
+  .p.out em { margin: 0 5px 0 0; order: -1; }
+  .dot { position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #16181c; border: 2px solid var(--wire); }
+  .p.in .dot { left: -6px; } .p.out .dot { right: -6px; }
+  .dot.on { background: var(--wire); }
+  .ex { position: absolute; top: 50%; width: 0; height: 0; margin-top: -6px; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid var(--order); }
+  .ex.l { left: -5px; } .ex.r { right: -10px; }
+  .box-h .ex { margin-top: -6px; }
+  .p.order { color: var(--fg); font-weight: 500; }
+
+  .box.sel { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(79, 143, 247, .25), 0 8px 22px rgba(0, 0, 0, .4); }
+  .box.end { border-color: var(--blue); }
+  .actions { position: absolute; display: flex; gap: 2px; padding: 3px; background: #262a33; border: 1px solid #3a404c; border-radius: 8px; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); font-size: 12.5px; }
+  .actions span { display: flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 5px; white-space: nowrap; }
+  .actions span:hover { background: #313643; }
+  .actions .i { width: 14px; height: 14px; color: var(--muted); }
+  .actions .del { color: #f3a39b; } .actions .del .i { color: #f07a70; }
+
+  .ghost { position: absolute; border: 1.5px dashed var(--blue); border-radius: 9px; background: rgba(79, 143, 247, .06); display: flex; align-items: center; justify-content: center; gap: 6px; color: #9ec0fb; font-size: 12.5px; }
+  .pop { position: absolute; width: 268px; background: #23262e; border: 1px solid #3a404c; border-radius: 10px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); padding: 10px 12px 12px; }
+  .pop h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  .pop h3 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+  .types span { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; }
+  .types span.on { border-color: var(--blue); background: var(--blue-soft); }
+  .types .ti { width: 18px; height: 18px; border-radius: 4px; }
+  .types .ti .i { width: 12px; height: 12px; }
+  .field { display: flex; align-items: center; height: 30px; padding: 0 9px; border: 1px solid var(--blue); border-radius: 6px; background: #16181c; font-size: 13px; }
+  .field .caret { width: 1px; height: 15px; background: var(--fg); margin-left: 1px; }
+  .pop-f { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .btn { padding: 4px 10px; border-radius: 6px; background: var(--blue-fill); color: #fff; font-size: 12.5px; font-weight: 600; }
+  .kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; color: var(--muted); }
+
+  .side { position: absolute; top: 14px; right: 14px; width: 252px; background: #1f2229; border: 1px solid #343944; border-radius: 10px; box-shadow: 0 10px 26px rgba(0, 0, 0, .45); padding: 12px; font-size: 13px; }
+  .side-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .side-h b { font-size: 14px; }
+  .side-h small { color: var(--muted); margin-left: auto; font-size: 12px; }
+  .kv { display: grid; grid-template-columns: 74px 1fr; gap: 6px 8px; align-items: center; margin: 0; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+  .ref { display: inline-flex; align-items: center; gap: 6px; padding: 2px 7px 2px 3px; border: 1px solid var(--line); border-radius: 6px; background: #1a1c21; }
+  .ref .ti { width: 18px; height: 18px; border-radius: 4px; } .ref .ti .i { width: 12px; height: 12px; }
+  .sel-field { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: #1a1c21; }
+  .sel-field .i { width: 12px; height: 12px; color: var(--muted); }
+  .side p { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .side-a { display: flex; gap: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 12.5px; }
+  .side-a span { display: flex; align-items: center; gap: 5px; }
+  .side-a .i { width: 14px; height: 14px; color: var(--muted); }
+  .side-a .del { color: #f3a39b; } .side-a .del .i { color: #f07a70; }
+
+  .legend { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 16px; align-items: center; padding: 6px 12px; background: #1f2229; border: 1px solid #343944; border-radius: 8px; font-size: 12px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 7px; }
+  .legend svg { width: 28px; height: 10px; }
+
+  .tip { position: absolute; padding: 4px 9px; border-radius: 6px; background: #0d2a1d; border: 1px solid #2f7a55; color: #bff0d6; font-size: 12.5px; white-space: nowrap; }
+  .cursor { position: absolute; width: 18px; height: 18px; }
+  .p.target .dot { border-color: var(--green); background: var(--green); box-shadow: 0 0 0 5px rgba(76, 195, 138, .22); }
+  .p.target { color: #bff0d6; }
+  .p.dim { opacity: .38; }
+
+  .idea { width: 210px; }
+  .idea .words { padding: 10px 12px 12px; font-size: 15px; line-height: 1.35; color: #eef0f3; }
+  .idea.root { width: 240px; }
+  .idea.root .words { font-size: 16px; font-weight: 600; }
+  .tag { position: absolute; top: -10px; right: 10px; padding: 0 7px; border-radius: 5px; background: var(--blue-fill); color: #fff; font-size: 11px; line-height: 18px; font-weight: 600; }
+  .chip { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: #1f2229; border: 1px solid; }
+  .chip .i { width: 12px; height: 12px; }
+  .chip.depends { color: #f0c98c; border-color: #6b5530; }
+  .chip.partof { color: #d6cbf3; border-color: #514870; }
+  .chip.sel { background: var(--blue-fill); border-color: var(--blue); color: #fff; box-shadow: 0 0 0 3px rgba(79, 143, 247, .3); }
+  .agent { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border-radius: 999px; border: 1px solid #3d4452; color: #c9d2e3; font-size: 12px; }
+
+  /* Mockup review bar (from templates/mockup.html) */
+  #review { position: fixed; right: 12px; bottom: 6px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 4px 8px; background: var(--bar);
+            border: 1px solid #3a404c; border-radius: 8px; font-size: 13px; z-index: 5; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+</head>
+<body data-requirement="REQ-0008">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="move" viewBox="0 0 16 16"><path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2"/></symbol>
+    <symbol id="down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+    <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="link" viewBox="0 0 16 16"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.2-1.2a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 0 1-4-4L5 7.5"/></symbol>
+    <symbol id="undo" viewBox="0 0 16 16"><path d="M4 6h6a3.5 3.5 0 0 1 0 7H6M4 6l3-3M4 6l3 3"/></symbol>
+    <symbol id="open" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5"/></symbol>
+    <symbol id="trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4"/></symbol>
+    <symbol id="app" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/></symbol>
+    <symbol id="group" viewBox="0 0 16 16"><path d="M2 4.5h4.5l1.2 1.5H14v6.5H2z"/></symbol>
+    <symbol id="program" viewBox="0 0 16 16"><path d="M6 13c1.5 0 1.6-1.2 1.8-3l.6-5c.2-1.6.6-2.5 2.1-2.5M5.5 7.5h5"/></symbol>
+    <symbol id="script" viewBox="0 0 16 16"><path d="M3 4h7M3 8h10M3 12h6M12 2.5l2 1.5-2 1.5"/></symbol>
+    <symbol id="text" viewBox="0 0 16 16"><path d="M3 4h10M8 4v9M6 13h4"/></symbol>
+    <symbol id="clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></symbol>
+    <symbol id="agent" viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></symbol>
+  </defs>
+</svg>
+
+<input type="radio" name="state" id="s-a" checked aria-label="App structure">
+<input type="radio" name="state" id="s-b" aria-label="Script logic">
+<input type="radio" name="state" id="s-c" aria-label="Project plan">
+
+<header class="top">
+  <h1>CAS</h1>
+  <div class="mock-switch">Mockup state
+    <div class="seg"><label for="s-a">App structure</label><label for="s-b">Script logic</label><label for="s-c">Project plan</label></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Pages">
+  <span class="tab menu">Capsuleer <svg class="i"><use href="#down"/></svg></span>
+  <span class="tab pill">CAS</span>
+  <span class="tab">Home</span>
+  <span class="tab">Settings</span>
+  <span class="tab">Help</span>
+  <span class="tab">Gallery</span>
+  <span class="tab on">Map</span>
+  <span class="tab">History</span>
+  <span class="tab">Wholesale</span>
+  <span class="tab">Door</span>
+  <span class="tab">Expenses</span>
+</nav>
+
+<div class="body">
+  <aside class="nav">
+    <div class="nav-h">Navigation <svg class="i"><use href="#down"/></svg></div>
+    <div class="nav-i">Home</div>
+    <div class="nav-i">Settings</div>
+    <div class="nav-i">Help</div>
+    <div class="nav-i">Gallery</div>
+    <div class="nav-i on">Map</div>
+    <div class="nav-i">History</div>
+    <div class="nav-i">Wholesale</div>
+    <div class="nav-i">Door</div>
+    <div class="nav-i">Expenses</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-h">
+      <h2>Map</h2>
+      <div class="views" aria-label="Map view"><span>Structure</span><span class="on">Canvas</span></div>
+    </div>
+
+    <!-- State a: an app's structure -->
+    <section class="state state-a" aria-label="App structure">
+      <div class="bar">
+        <div class="crumbs"><span>Map</span><span class="sep">›</span><span>CAS</span><span class="sep">›</span><span class="here">Wholesale</span></div>
+        <div class="grow"></div>
+        <span class="tool"><svg class="i"><use href="#plus"/></svg>New capsule</span>
+        <span class="tool"><svg class="i"><use href="#link"/></svg>Link</span>
+        <span class="rule"></span>
+        <span class="undo"><svg class="i"><use href="#undo"/></svg><span class="link">Undo</span><b>Moved Order total</b></span>
+        <span class="undo"><svg class="i"><use href="#clock"/></svg><span class="link">History</span>revision 14</span>
+      </div>
+      <div class="canvas" data-wires='[["value","pricelist.prices","ordertotal.prices"],["value","ordertotal.total","placeorder.amount"],["value","customers.chosen","placeorder.customer"]]'>
+        <svg class="wires"></svg>
+
+        <div class="box" style="left:40px;top:34px">
+          <div class="box-h"><span class="ti t-group"><svg class="i"><use href="#group"/></svg></span><span class="name">Order page</span><span class="kind">Group</span></div>
+          <div class="note">6 capsules inside</div>
+        </div>
+
+        <div class="box" style="left:40px;top:180px">
+          <div class="box-h"><span class="ti t-program"><svg class="i"><use href="#program"/></svg></span><span class="name">Price list</span><span class="kind">Program</span></div>
+          <div class="box-b rows"><div class="p out" data-p="pricelist.prices"><em>list</em>prices<i class="dot on"></i></div></div>
+        </div>
+
+        <div class="box" style="left:40px;top:300px">
+          <div class="box-h"><span class="ti t-program"><svg class="i"><use href="#program"/></svg></span><span class="name">Customers</span><span class="kind">Program</span></div>
+          <div class="box-b rows"><div class="p out" data-p="customers.chosen"><em>record</em>chosen<i class="dot on"></i></div></div>
+        </div>
+
+        <div class="box sel" style="left:330px;top:150px;width:210px">
+          <div class="box-h"><span class="ti t-program"><svg class="i"><use href="#program"/></svg></span><span class="name">Order total</span><span class="kind">Program</span></div>
+          <div class="box-b rows">
+            <div class="p in" data-p="ordertotal.prices"><i class="dot on"></i>prices<em>list</em></div>
+            <div class="p out" data-p="ordertotal.total"><em>money</em>total<i class="dot on"></i></div>
+            <div class="p in" data-p="ordertotal.discount"><i class="dot"></i>discount<em>%</em></div>
+          </div>
+        </div>
+        <div class="actions" style="left:330px;top:106px">
+          <span><svg class="i"><use href="#open"/></svg>Open</span>
+          <span><svg class="i"><use href="#move"/></svg>Move</span>
+          <span class="del"><svg class="i"><use href="#trash"/></svg>Delete</span>
+        </div>
+
+        <div class="box" style="left:630px;top:190px">
+          <div class="box-h"><span class="ti t-script"><svg class="i"><use href="#script"/></svg></span><span class="name">Place order</span><span class="kind">Script</span></div>
+          <div class="box-b rows">
+            <div class="p in" data-p="placeorder.amount"><i class="dot on"></i>amount<em>money</em></div>
+            <div class="p in" data-p="placeorder.customer" style="grid-column:1"><i class="dot on"></i>customer<em>record</em></div>
+          </div>
+        </div>
+
+        <div class="box" style="left:40px;top:430px">
+          <div class="box-h"><span class="ti t-group"><svg class="i"><use href="#group"/></svg></span><span class="name">Stock levels</span><span class="kind">Group</span></div>
+          <div class="note">3 capsules inside</div>
+        </div>
+
+        <div class="box" style="left:630px;top:400px">
+          <div class="box-h"><span class="ti t-script"><svg class="i"><use href="#script"/></svg></span><span class="name">Reorder alert</span><span class="kind">Script</span></div>
+          <div class="note">4 steps inside</div>
+        </div>
+
+        <div class="box" style="left:330px;top:440px;width:210px">
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="name">Welcome note</span><span class="kind">Text</span></div>
+          <div class="note">Trade prices apply once your account is approved.</div>
+        </div>
+
+        <div class="ghost" style="left:880px;top:300px;width:200px;height:64px"><svg class="i"><use href="#plus"/></svg>New capsule here</div>
+        <div class="pop" style="left:846px;top:376px">
+          <h3>New capsule in Wholesale <small>at 880, 300</small></h3>
+          <div class="types">
+            <span><span class="ti t-app"><svg class="i"><use href="#app"/></svg></span>App</span>
+            <span><span class="ti t-group"><svg class="i"><use href="#group"/></svg></span>Group</span>
+            <span class="on"><span class="ti t-program"><svg class="i"><use href="#program"/></svg></span>Program</span>
+            <span><span class="ti t-script"><svg class="i"><use href="#script"/></svg></span>Script</span>
+            <span><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span>Text</span>
+            <span style="color:var(--muted)">More <svg class="i" style="width:12px;height:12px"><use href="#down"/></svg></span>
+          </div>
+          <div class="field">Delivery charge<i class="caret"></i></div>
+          <div class="pop-f"><span>Double-click empty space, or <span class="kbd">N</span></span><span class="btn">Create</span></div>
+        </div>
+
+        <div class="side">
+          <div class="side-h"><span class="ti t-program"><svg class="i"><use href="#program"/></svg></span><b>Order total</b><small>Program</small></div>
+          <dl class="kv">
+            <dt>Position</dt><dd>330, 150</dd>
+            <dt>In</dt><dd>prices, discount</dd>
+            <dt>Out</dt><dd>total</dd>
+          </dl>
+          <p>The position is a setting on this capsule, so it stays where you put it and the agent reads the same place.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- State b: logic inside a script -->
+    <section class="state state-b" aria-label="Script logic">
+      <div class="bar">
+        <div class="crumbs"><span>Map</span><span class="sep">›</span><span>CAS</span><span class="sep">›</span><span>Wholesale</span><span class="sep">›</span><span class="here">Reorder alert</span></div>
+        <div class="grow"></div>
+        <span class="tool"><svg class="i"><use href="#plus"/></svg>New capsule</span>
+        <span class="tool"><svg class="i"><use href="#link"/></svg>Link</span>
+        <span class="rule"></span>
+        <span class="undo"><svg class="i"><use href="#undo"/></svg><span class="link">Undo</span><b>Wired item to item</b></span>
+        <span class="undo"><svg class="i"><use href="#clock"/></svg><span class="link">History</span>revision 17</span>
+      </div>
+      <div class="canvas" data-wires='[["order","trigger.next","check.run"],["order","check.yes","send.run"],["value","trigger.item","lookup.item"],["value","trigger.quantity","check.quantity"],["value","lookup.point","check.point"],["value","supplier.address","send.to"],["drag","trigger.quantity","@868,347"]]'>
+        <svg class="wires"></svg>
+
+        <div class="box" style="left:40px;top:60px;width:210px">
+          <div class="box-h"><span class="ti t-script"><svg class="i"><use href="#clock"/></svg></span><span class="name">When stock changes</span></div>
+          <div class="box-b rows">
+            <div class="p out order" data-p="trigger.next">then<i class="ex r"></i></div>
+            <div class="p out" data-p="trigger.item"><em>product</em>item<i class="dot on"></i></div>
+            <div class="p out" data-p="trigger.quantity"><em>number</em>quantity<i class="dot on"></i></div>
+          </div>
+        </div>
+
+        <div class="box" style="left:330px;top:250px;width:210px">
+          <div class="box-h"><span class="ti t-program"><svg class="i"><use href="#program"/></svg></span><span class="name">Look up reorder point</span></div>
+          <div class="box-b rows">
+            <div class="p in" data-p="lookup.item"><i class="dot on"></i>item<em>product</em></div>
+            <div class="p out" data-p="lookup.point"><em>number</em>point<i class="dot on"></i></div>
+          </div>
+        </div>
+
+        <div class="box" style="left:600px;top:60px;width:220px">
+          <div class="box-h"><span class="ti t-program"><svg class="i"><use href="#program"/></svg></span><span class="name">Below reorder point?</span></div>
+          <div class="box-b rows">
+            <div class="p in order" data-p="check.run"><i class="ex l"></i>run</div>
+            <div class="p out order" data-p="check.yes">yes<i class="ex r"></i></div>
+            <div class="p in" data-p="check.quantity"><i class="dot on"></i>quantity<em>number</em></div>
+            <div class="p out order" data-p="check.no">no<i class="ex r"></i></div>
+            <div class="p in" data-p="check.point"><i class="dot on"></i>point<em>number</em></div>
+          </div>
+        </div>
+
+        <div class="box" style="left:40px;top:420px;width:210px">
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="name">Supplier email</span></div>
+          <div class="box-b rows">
+            <div class="p out" data-p="supplier.address"><em>text</em>address<i class="dot on"></i></div>
+          </div>
+        </div>
+
+        <div class="box" style="left:880px;top:220px;width:210px">
+          <div class="box-h"><span class="ti t-script"><svg class="i"><use href="#script"/></svg></span><span class="name">Send reorder email</span></div>
+          <div class="box-b rows">
+            <div class="p in order" data-p="send.run"><i class="ex l"></i>run</div>
+            <div class="p out order" data-p="send.next">then<i class="ex r"></i></div>
+            <div class="p in dim" data-p="send.to" style="grid-column:1"><i class="dot on"></i>to<em>text</em></div>
+            <div class="p in dim" data-p="send.item" style="grid-column:1"><i class="dot"></i>item<em>product</em></div>
+            <div class="p in target" data-p="send.quantity" style="grid-column:1"><i class="dot"></i>quantity<em>number</em></div>
+          </div>
+        </div>
+
+        <svg class="cursor" style="left:866px;top:345px" viewBox="0 0 18 18"><path d="M2 1.5v13l3.6-3.4 2.4 5.2 2.2-1-2.4-5.1H13z" fill="#fff" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/></svg>
+        <div class="tip" style="left:880px;top:384px">Let go to wire quantity to quantity</div>
+
+        <div class="legend">
+          <span><svg viewBox="0 0 28 10"><path d="M1 5h26" stroke="#8b9bb0" stroke-width="1.6"/></svg>Value</span>
+          <span><svg viewBox="0 0 28 10"><path d="M2 5h24" stroke="#e9ecf1" stroke-width="4.5" stroke-linecap="round"/></svg>Running order</span>
+          <span><svg viewBox="0 0 28 10"><path d="M1 5h26" stroke="#4cc38a" stroke-width="1.8" stroke-dasharray="6 5"/></svg>Being wired</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- State c: a project plan -->
+    <section class="state state-c" aria-label="Project plan">
+      <div class="bar">
+        <div class="crumbs"><span>Map</span><span class="sep">›</span><span>CAS</span><span class="sep">›</span><span>Plans</span><span class="sep">›</span><span class="here">Bakery orders</span></div>
+        <div class="grow"></div>
+        <span class="tool"><svg class="i"><use href="#plus"/></svg>New capsule</span>
+        <span class="tool on"><svg class="i"><use href="#link"/></svg>Link</span>
+        <span class="rule"></span>
+        <span class="undo"><svg class="i"><use href="#undo"/></svg><span class="link">Undo</span><b>Added Reminder text</b><span class="agent"><svg class="i" style="width:12px;height:12px"><use href="#agent"/></svg>claude</span></span>
+        <span class="undo"><svg class="i"><use href="#clock"/></svg><span class="link">History</span>revision 23</span>
+      </div>
+      <div class="canvas" data-wires='[["partof","orderform:t","customers:b:0.2"],["partof","kitchen:t","customers:b:0.5"],["partof","pay:t","customers:b:0.8"],["depends","kitchen:l","orderform:r"],["depends sel","orderform:b","calendar:t"],["partof","slots:l","calendar:r"],["depends","reminder:b:0.3","slots:b:0.7"]]'
+           data-chips='["part of","part of","part of","depends on","depends on","part of","depends on"]'>
+        <svg class="wires"></svg>
+
+        <div class="box idea root" data-b="customers" style="left:345px;top:24px">
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="kind" style="margin-left:0">Idea</span></div>
+          <div class="words">Customers order cakes online</div>
+        </div>
+        <div class="box idea end" data-b="orderform" style="left:30px;top:200px">
+          <span class="tag">From</span>
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="kind" style="margin-left:0">Idea</span></div>
+          <div class="words">Order form: cake, size, message</div>
+        </div>
+        <div class="box idea" data-b="kitchen" style="left:360px;top:200px">
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="kind" style="margin-left:0">Idea</span></div>
+          <div class="words">Kitchen board of today's orders</div>
+        </div>
+        <div class="box idea" data-b="pay" style="left:640px;top:200px">
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="kind" style="margin-left:0">Idea</span></div>
+          <div class="words">Pay when collecting</div>
+        </div>
+        <div class="box idea end" data-b="calendar" style="left:30px;top:420px">
+          <span class="tag">To</span>
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="kind" style="margin-left:0">Idea</span></div>
+          <div class="words">Slot calendar</div>
+        </div>
+        <div class="box idea" data-b="slots" style="left:360px;top:420px">
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="kind" style="margin-left:0">Idea</span></div>
+          <div class="words">Pick-up slots by the hour</div>
+        </div>
+        <div class="box idea" data-b="reminder" style="left:640px;top:420px">
+          <div class="box-h"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span><span class="kind" style="margin-left:0">Idea</span></div>
+          <div class="words">Reminder text the day before</div>
+        </div>
+
+        <div class="side">
+          <div class="side-h"><span class="ti t-text"><svg class="i"><use href="#link"/></svg></span><b>depends on</b><small>Link, Text</small></div>
+          <dl class="kv">
+            <dt>From</dt><dd><span class="ref"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span>Order form</span></dd>
+            <dt>To</dt><dd><span class="ref"><span class="ti t-text"><svg class="i"><use href="#text"/></svg></span>Slot calendar</span></dd>
+            <dt>Relation</dt><dd><span class="sel-field">depends on<svg class="i"><use href="#down"/></svg></span></dd>
+          </dl>
+          <p>This link is a text capsule. From, To and Relation are its settings, so the agent reads the same plan.</p>
+          <div class="side-a"><span><svg class="i"><use href="#open"/></svg>Open</span><span class="del"><svg class="i"><use href="#trash"/></svg>Delete</span></div>
+        </div>
+
+        <div class="legend">
+          <span><svg viewBox="0 0 28 10"><path d="M1 5h26" stroke="#e3a952" stroke-width="1.8"/></svg>depends on</span>
+          <span><svg viewBox="0 0 28 10"><path d="M2 5h24" stroke="#b7a3e6" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/></svg>part of</span>
+          <span>Drag from a box's edge to link it</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+
+  // Draws each shown canvas's wires and links from the ports and boxes on screen.
+  const NS = 'http://www.w3.org/2000/svg';
+  function portAt(canvas, key, origin) {
+    if (key[0] === '@') { const [x, y] = key.slice(1).split(',').map(Number); return { x, y }; }
+    const port = canvas.querySelector(`[data-p="${key}"]`);
+    const mark = port.querySelector('.dot, .ex'), r = mark.getBoundingClientRect();
+    const out = port.classList.contains('out');
+    return { x: (out ? r.right : r.left) - origin.left + (mark.classList.contains('ex') && out ? -4 : 0), y: r.top + r.height / 2 - origin.top };
+  }
+  function edgeAt(canvas, key, origin) {
+    const [name, side, frac] = key.split(':'), r = canvas.querySelector(`[data-b="${name}"]`).getBoundingClientRect();
+    const f = frac ? Number(frac) : 0.5, x = r.left - origin.left, y = r.top - origin.top;
+    return { l: { x, y: y + r.height * f, dx: -1, dy: 0 }, r: { x: x + r.width, y: y + r.height * f, dx: 1, dy: 0 },
+             t: { x: x + r.width * f, y, dx: 0, dy: -1 }, b: { x: x + r.width * f, y: y + r.height, dx: 0, dy: 1 } }[side];
+  }
+  function draw(canvas) {
+    const svg = canvas.querySelector('svg.wires'), origin = canvas.getBoundingClientRect();
+    svg.replaceChildren(); canvas.querySelectorAll('.chip').forEach(chip => chip.remove());
+    const chips = JSON.parse(canvas.dataset.chips || '[]');
+    const defs = document.createElementNS(NS, 'defs');
+    defs.innerHTML = '<marker id="ah-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e3a952"/></marker>'
+      + '<marker id="ah-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b7a3e6"/></marker>'
+      + '<marker id="ah-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4f8ff7"/></marker>';
+    svg.append(defs);
+    JSON.parse(canvas.dataset.wires).forEach(([kind, from, to], index) => {
+      const path = document.createElementNS(NS, 'path');
+      let d;
+      if (kind.startsWith('depends') || kind.startsWith('partof')) {
+        const a = edgeAt(canvas, from, origin), b = edgeAt(canvas, to, origin);
+        const k = Math.max(40, Math.hypot(b.x - a.x, b.y - a.y) / 2.5);
+        const c1 = { x: a.x + a.dx * k, y: a.y + a.dy * k }, c2 = { x: b.x + b.dx * k, y: b.y + b.dy * k };
+        d = `M${a.x} ${a.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b.x} ${b.y}`;
+        const mid = { x: (a.x + 3 * c1.x + 3 * c2.x + b.x) / 8, y: (a.y + 3 * c1.y + 3 * c2.y + b.y) / 8 };
+        const sel = kind.includes('sel'), base = kind.split(' ')[0];
+        path.setAttribute('class', `w-${base}${sel ? ' w-sel' : ''}`);
+        path.setAttribute('marker-end', `url(#${sel ? 'ah-s' : base === 'depends' ? 'ah-d' : 'ah-p'})`);
+        const chip = document.createElement('span');
+        chip.className = `chip ${base}${sel ? ' sel' : ''}`;
+        chip.innerHTML = `<svg class="i"><use href="#link"/></svg>${chips[index]}`;
+        chip.style.left = `${mid.x}px`; chip.style.top = `${mid.y}px`;
+        canvas.append(chip);
+      } else {
+        const a = portAt(canvas, from, origin), b = portAt(canvas, to, origin);
+        const k = Math.max(50, Math.abs(b.x - a.x) / 2);
+        d = `M${a.x} ${a.y}C${a.x + k} ${a.y} ${b.x - k} ${b.y} ${b.x} ${b.y}`;
+        path.setAttribute('class', `w-${kind}`);
+      }
+      path.setAttribute('d', d);
+      svg.append(path);
+    });
+  }
+  function drawShown() { document.querySelectorAll('.state').forEach(state => { if (state.offsetParent) draw(state.querySelector('.canvas')); }); }
+  const pick = { '#app': 's-a', '#script': 's-b', '#plan': 's-c' }[location.hash];
+  if (pick) document.getElementById(pick).checked = true;
+  document.querySelectorAll('input[name=state]').forEach(input => input.addEventListener('change', drawShown));
+  addEventListener('resize', drawShown);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawShown);
+</script>
+</body>
+</html>

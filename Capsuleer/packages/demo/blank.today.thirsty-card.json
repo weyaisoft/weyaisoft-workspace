@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.thirsty-card",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707137415
+ },
+ "text": {
+  "title_key": "blank.today.thirsty-card.title",
+  "intent": "Say how many plants need water today.",
+  "description": "A card whose number is the Thirsty plants variable, so it drops to 0 when the round is marked done."
+ },
+ "home": {
+  "capsule": "blank.today.glance",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.frameless": false,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "thirsty",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "thirsty",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.thirsty-plants"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.thirsty-card.body"
+  }
+ }
+}

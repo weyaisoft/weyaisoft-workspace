@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-reps",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904200451
+ },
+ "text": {
+  "title_key": "blank.changes.set-reps.title",
+  "intent": "Sets blank.reps to the out of blank.changes.picked-reps.",
+  "description": "A step of blank.changes. Sets blank.reps to the out of blank.changes.picked-reps."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.reps"
+  }
+ }
+}

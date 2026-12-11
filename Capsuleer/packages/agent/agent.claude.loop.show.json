@@ -1,0 +1,35 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.show",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.show.title",
+    "intent": "Shows what was said.",
+    "description": "Sets the chat to what the person and the agent have said."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "agent.claude.loop.chat"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

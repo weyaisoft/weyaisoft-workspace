@@ -1,0 +1,112 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "tp",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": [
+      "logic_node"
+    ]
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "tp.check",
+      "type": {
+        "id": "tp.rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "tp"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "tp"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.tp.check.title",
+        "intent": "Checks a comparison type whose output name is not in the op signature.",
+        "description": "The capsule declares valid inputs, but its package-defined type adds result instead of the compare output out."
+      },
+      "logic": {
+        "op": {
+          "name": "compare",
+          "cmp": "ge"
+        }
+      },
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "comparison.a"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "comparison.b"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "type.tp.rule": "Package comparison",
+    "capsule.tp.check.title": "check"
+  },
+  "types": [
+    {
+      "schema": "capsuleer/capsule-type@1",
+      "id": "tp.rule",
+      "version": 1,
+      "label_key": "type.tp.rule",
+      "purpose": "Compares two supplied percentages.",
+      "renderer": "logic_node",
+      "forms": [
+        "control"
+      ],
+      "policy": {
+        "*": "on"
+      },
+      "parts": [],
+      "logic": {
+        "op": "compare"
+      },
+      "ports": [
+        {
+          "name": "result",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    }
+  ]
+}

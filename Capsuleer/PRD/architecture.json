@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0003",
+  "revision": 25,
+  "document": "architecture",
+  "status": "draft",
+  "title": "Architecture",
+  "items": [
+    {
+      "id": "ARC-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Versioned YAML graph and schema checks",
+      "description": "Use the documented YAML stages, file map and tracking schemas with deterministic validation and agent review.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "REQ-0001",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0002",
+      "revision": 1,
+      "kind": "component",
+      "title": "Blank world start",
+      "description": "A start option for scripts/cas.py and scripts/dev_store.py that opens a separate store whose world holds the core catalogue, settings, text and themes but not examples/valid or packages/cas/frame, plus one small package with an app root and the first capsule.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145",
+        "BRN-0146"
+      ],
+      "links": [
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes the blank world."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0003",
+      "revision": 1,
+      "kind": "component",
+      "title": "Agent tool",
+      "description": "A local MCP server in TypeScript that agents in T3 use. It reads the store's access key locally without printing it, builds complete capsules (type, owner and origin as the agent, text with intent and description, revision) and sends them as checked change sets through apply_change_set; undo through undo_change_set; screenshots and the box map through app/shots.mjs; the tree from the store's image.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Change operations."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Sight operations."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0004",
+      "revision": 1,
+      "kind": "component",
+      "title": "Agent harness tools and skills as capsules",
+      "description": "The agent is a group capsule holding a Skills group of text capsules and a Tools group of scripts, one per agent tool operation: each script's interface in ports are the tool's inputs, a call trigger starts it, one effect step on the engine's change handler (core 29) does the operation and a wait on its result event feeds the return. The change handler reads or changes the world's own declarations through the store's apply_change_set and undo_change_set, never a person's layer; the agent tool (ARC-0003) runs it and builds the tool list and instructions from these capsules; the app runs no change effect.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "16 Nov, from BRN-0152 revision 2 and the harness proof run."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0005",
+      "revision": 5,
+      "kind": "component",
+      "title": "The 2D map canvas, built from existing types, settings and agent operations",
+      "description": "How REQ-0008's canvas is built from what CAS has. Each point names the file it was read in.\n\n1. Where a box's position is kept. A capsule has exactly one home (capsuleer-schemas/schemas/capsule.schema.json: home is one capsule and host), and the canvas of a capsule shows the capsules whose home is that capsule, as the map's zoom does (app/src/app-map.tsx, mapZoom). So one position per capsule is enough; nothing is kept per viewer or per parent. No existing setting can carry it: placement.float_x and placement.float_y (capsuleer-schemas/catalogue/settings.json) are a floating capsule's place on its page, so reusing them would move it on screen whenever its box is dragged on the map. A new catalogue setting, placement.map_position: value type optional of an object with x and y, each a whole number of px from 0 to 10000 (the bounds placement.float_x has), default null, scope shared only, so the person and the agent see one position. It is saved as the capsule's own value (its declaration's values), as the agent's set_setting saves a setting (scripts/agent-tool/tools.ts, setSetting). A capsule with no position (null) is drawn where the zoom diagram's automatic layout puts it (app/src/app-map.tsx, Diagram), and nothing is saved until a person drags it or the agent sets it. Every core type but layout leaves the placement group on (capsuleer-schemas/catalogue/core.json type policies); a layout has no home, so it is never on a canvas.\n\n2. Links. A link is a text capsule (core type text) homed in the capsule being viewed, with three new catalogue settings: structure.link_from and structure.link_to, each optional of a ref to a capsule, default null, scope shared; and structure.link_relation, a choice of depends_on or part_of (the two the mockup shows), default depends_on, scope shared. A text capsule with both ends set is drawn as a curve between its two boxes, labelled with its relation, not as a box. The text type turns off only the logic group (core.json), so it takes these settings. The structure group is allowed for settings by capsuleer-schemas/schemas/setting-definition.schema.json and no setting uses it yet; capsuleer-schemas/README.md's group table gains the link settings in its Structure row. A missing end, read in the compiler's code and not yet run: a capsule's own value whose type is a ref to a capsule is checked by value_refs, and a name the world doesn't hold is refused with R_UNKNOWN_NAME (crates/capsule-compiler/src/resolve.rs, value_refs and need_matching); emitting the image would also refuse it with E_EMIT_PIN (crates/capsule-compiler/src/emit.rs, pin). Deleting a capsule a link names: R_DELETE_USED doesn't see setting values (resolve.rs capsule_references lists home, family, wires, flow, bindings and some op parameters, not values), but the dependency graph joins every capsule whose declaration holds the deleted id to it (resolve.rs, dependencies and references), so the link is checked again and refused with R_UNKNOWN_NAME. The first build unit proves both with compiler tests; if either is accepted, the fix is made in the compiler with a failure log entry (packages/cas/failures.yaml). A delete, the person's and the agent's alike, therefore also deletes every link that names a capsule it deletes, in the same change set.\n\n3. Gestures as checked change sets. Each gesture runs one of the agent tool's operations with the person as maker: dragging a box sets placement.map_position (set_setting); New capsule makes a capsule of a type a host of the viewed capsule accepts (create, with placement.map_position among its settings; a script by add_script, a variable by add_variable, a rule or step inside a script or program by add_rule or add_step); Move puts it into another capsule (move); Delete removes it, everything inside it and the links naming any of them (delete); a thin wire from an out port to an in port inside a script or program (wire, scripts/agent-tool/logic.ts), or from a program's output to a drawn capsule's port (bind); Link makes a link text capsule (create with the three link settings), and its side card changes the relation (set_setting). These operations already build one change set each and send it through the store's apply_change_set (tools.ts, send), where the compiler judges it. Three things are missing. (a) The maker is fixed as the agent (tools.ts send, logic.ts Draft.add); it becomes the caller's, person or agent, so a person's gesture is the same change, listed in History as theirs and undone by History's Undo (app/src/history.tsx and app/src/store.ts undoChangeSet; the store lets a person undo their own change, crates/capsule-store/src/lib.rs undo_change_set). (b) No operation draws a running-order line: logic.ts rebuilds a script's flow only as one line of next exits (rejoin), and the wire effect's ends are a capsule and a port (core.json effects, wire). A new operation, order, joins one step's exit to another step of the same script, replacing the line already leaving that exit; it is a core 30 effect on the change handler with a tool script in packages/agent, as the other agent operations are (core.json effects; memory topic harness-tool-effects). (c) packages/agent goes into a store once (scripts/dev_store.py, agent_taken), so an existing world never gets a tool added to it afterwards; dev_store takes in each addition to packages/agent as a seed set of its own name, once, which keeps the agent's own changes to its other tools. A wire the compiler can't hold is refused with its reason: wires belong only to a program, script or state machine (crates/capsule-compiler/src/logic.rs, L_WIRE_OWNER), so the wires between programs and scripts on an app's canvas are drawn from where they are declared, as the zoom draws them, and are not made there by hand. The canvas runs the operations by importing them from scripts/agent-tool, as app/src/agent-sight.test.ts imports tools.ts; whether the app's production build accepts that import is unverified, and if it doesn't, the shared code moves under app/src and the agent tool loads it through scripts/agent-tool/hooks.ts, as it loads app/src/runtime.ts. A capsule a person creates must say why it exists (capsuleer-schemas/README.md, What every capsule must say: intent 10 to 160 characters, description 20 to 1,000, no placeholders); its intent and description come from text catalogue templates with its name and where it was made, as a saved layout's do (app/src/layouts.tsx), and its side card edits them.\n\n4. The Map page. The canvas is a second view of the app_map renderer's zoom (app/src/app-map.tsx): the same zoom data (children, ports, wires, running order, stubs and the breadcrumb path, from mapZoom) drawn as boxes at their positions. A Structure | Canvas switch beside the map's title chooses the tree or the canvas; the renderer draws it as it draws its Layer choice, and nothing is saved. Open on a box, or a double-click on it, zooms into it, and the breadcrumb zooms back out, as the zoom's breadcrumbs do. The toolbar holds New capsule, Link, Undo (the person's own last change, through store.ts undoChangeSet) and History (opens the History page). A selected box shows its Open, Move, Delete bar and a side card with its type, position and ports, and for a link its From, To and Relation. No move handles and no corner handles (the owner's correction to the mockup). This keeps to BRN-0124 as the map does: the Map page and its parts are capsules (packages/cas/frame/pages.map*.json), the app_map renderer draws them, every word comes from the text catalogue, and every change is a checked change set; the script text editor on the same page (packages/cas/frame/pages.map.scripts.json, store.ts saveScript) follows the same pattern. No renderer, capsule type or page capsule is added.\n\n5. What the agent reads. tree gives each capsule's own settings (scripts/agent-tool/sight.ts, tree: settings from the declaration's values), so placement.map_position and the three link settings reach the agent with no change; list_types gives each setting's label and help from the catalogue (tools.ts, listTypes), which say what a map position and a link are. positions stays the page's drawn boxes (sight.ts, positions), not the canvas.\n\n6. Versions. Setting catalogue 14: capsuleer-schemas/catalogue/settings.json is at 13 and setting-ledger.json records 13, so the release adds releases/settings-13.json, setting-migration-14.json and the ledger entry (capsuleer-schemas/README.md, Adding a setting catalogue release). Core 30 for the order effect: core.json is at 29, which PR 848 took; memory topic core-version still names 29 as the next free number.\n\nNot included: live values on wires, the 3D view, resizing boxes and move handles. Settled in IMP-0010 (PR 882): the app's production build imports the operations from scripts/agent-tool as they are; the dev server needed that folder in app/vite.config.ts server.fs.allow, which is added (Vite's own file-access check then allows tools.ts, logic.ts and sight.ts and still refuses other files under scripts/). The code is not moved under app/src: one copy of the operations stays, and app/src's no-English check (BRN-0124) would refuse their built-in messages. Those messages are the agent's words; what a person reads from the same operations, a change's History line and an operation's own refusal reason, comes from the text catalogue (IMP-0016), before the canvas uses them. Corrected by IMP-0012's live check: the app and page type policies also lock the placement group (not only layout), so the store refused a position on either; IMP-0017 (core 31) turns placement.map_position on for both. Corrected by IMP-0013 (issue 897): the store gives out a change's image some seconds after it is saved, about 2.3 s on the demo world and about 9 s on CAS's world, because each job after a commit recompiles the whole world; so the canvas shows what a person did at once (a dropped position, a box made at its point, a box deleted or moved into another capsule gone, the Undo of one of these) and holds it until the image of that change's revision or newer is drawn, then draws what the world holds; a refusal puts it back with the reason.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Builds the canvas, its gestures, links and what the agent reads, as REQ-0008 revision 3 and its approved mockup say."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Build plan for REQ-0008, read from the code on main ac12a98b."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0010 settled the import question and found the operations' messages are English in code"
+        },
+        {
+          "revision": 4,
+          "summary": "ARC-0005 point 1 named only layout as locking placement"
+        },
+        {
+          "revision": 5,
+          "summary": "IMP-0013 built the canvas's held changes for issue 897's measured image delay"
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0006",
+      "revision": 3,
+      "kind": "component",
+      "title": "Apps as seed worlds an agent builds through the agent tool",
+      "description": "How REQ-0009's apps are made and opened, from what Fernhouse (packages/demo, PR 714) already does. 1. Building: an agent starts the blank world (scripts/cas.py --blank) on the server host and builds the app through the agent tool's operations (scripts/agent-tool), so every change is a checked change set it made, and looks at what it built with the tool's screenshot, positions and tree. 2. Keeping: scripts/cas.py --blank --export packages/apps/<name> writes what was built as a seed folder (capsules, text, theme) with ids under blank. 3. Opening: scripts/dev_store.py APPS lists each app's name and its own store and app ports (3700 to 3800 and 5700 to 5800, twenty apart); a name whose folder holds an export is a world (WORLDS, APP_ROOTS blank.app, WORLD_PORTS), so scripts/cas.py --world <name> seeds it into a store of its own (capsuleer-<name>, temp/cas-<name>) as one logged change set, as the demo is. 4. Proving: app/convex/apps-world.test.ts loads every folder in packages/apps as dev_store does (app/seed-world.ts, shared with the demo's test) and checks the store accepts it with pages, one navigation standing for them and a theme the seed brings. 5. Explaining: docs/apps/<name>.md holds what the app is for, how to use it and its screenshots (docs/apps/img/), and README.md's Apps section links each. 6. A gap the platform can't fill is fixed in the platform with a failure log entry (packages/cas/failures.yaml), on its own branch, before the app relies on it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The shared way the ten apps are built, kept, opened and checked, so ten builders can work at once without touching the same files."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Six apps (BRN-0160)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0007",
+      "revision": 7,
+      "kind": "data_model",
+      "title": "Platform settings: a world-level group capsule whose limit settings every reader takes",
+      "description": "How REQ-0010's Platform settings capsule is built from what CAS has. Survey row ids (D1, R3 and so on) are evidence/BRN-0161/limits-survey.md's; each point names the file it was read in.\n\n1. The capsule. platform.settings: core type group, version 1, no home (a world-level capsule, as packages/agent/agent.claude.json is), owner system capsuleer, values placement.shown false (kept off every page; the Map lists it, as it lists agent.claude) plus the world's value of each limit setting. Values are sparse: a limit with no value here resolves to its catalogue default. It ships as a new package folder, packages/platform (the capsule and its en-GB text), taken into existing stores once the way scripts/dev_store.py takes later additions to packages/agent (AGENT_ADDITIONS), and loaded with every new world.\nWhy group: the probes in evidence/BRN-0161/type-probe.md show the group, app and text types refuse the run budgets (A_SETTING_POLICY on an own value, A_VALUE_POLICY on a stored system value), because core.json's type policies say \"group:logic\": \"off\"; every type that takes them (program, script, state_machine, variable, rule, step, use, secret, layout) is executable or a person's saved layout. So the group type's policy in core.json names each limit setting \"on\" after \"group:logic\": \"off\", as the app type names placement.map_position \"on\" after \"group:placement\": \"locked\". A new compiler check, A_LIMIT_PLACE, refuses a limit setting's value on any group but platform.settings, a second platform.settings, and a stored system row for a limit setting (the \"*\" world rows included), so each limit has one place (BRN-0002).\n\n2. Setting definitions (capsuleer-schemas/schemas/setting-definition.schema.json, revision bumped with a history entry). A new optional field limit marks a platform limit: section (runs, program_size or data_sizes: where Settings shows it) and evidence, one of {kind: measured, ref (an evidence/ path), checked (date), note_key}, {kind: source, ref (URL or repository path), checked, note_key} or {kind: unproven, measure_key (how it will be measured)}. The note and measure keys are text keys in capsuleer-schemas/catalogue/text.en-GB.json, so the words are the catalogue's, not code's.\n\n3. The setting catalogue (capsuleer-schemas/catalogue/settings.json, the next catalogue version, 15 unless taken). The fifteen run budget settings keep their ids, value types, ranges and defaults and gain limit: logic.step_budget, time_budget_ms, memory_bytes, value_bytes, queue_length, chain_steps, chain_length, wait_timeout_ms, effect_timeout_ms, call_timeout_ms, min_period_ms, max_nodes, max_depth, max_fan_in and max_fan_out (survey 5a; logic.queue_policy and logic.bypassed are not limits and are left alone). Four new settings, scope system, each with today's number as default and range maximum and evidence unproven: data.list_items (lists and maps, D1 and D2; the exception: measured, so 1 to 249,999 with default 2,499 and evidence measured, ref evidence/BRN-0161/list-measurements.md, as REQ-0010 point 6 step 2 sets it), data.text_bytes (1 to 16,384, D4), data.file_bytes (1 to 1,048,576, D13) and data.folder_files (1 to 1,000, D15). The data group is allowed by the setting id pattern and holds data.stale_after_s, data.refresh_ms and data.sample today. Today's ranges are the first release's; a measurement or source changes a range in a later catalogue release, never in place. Catalogue 16 (REQ-0010 step 6) sets every limit's range and default from evidence/BRN-0161/budget-measurements.md under the owner's Rule B and marks each measured; setting-migration-16.json maps the shipped values over a new ceiling to it, and any other value outside its new range refuses the step with its range.\n\n4. Limits that copy one name it instead (survey 5c). In capsuleer-schemas/schemas/value-types.schema.json, max_items, max_entries and max_bytes take a whole number or {\"limit\": \"<setting id>\"}, and the literal maxima 1,024 and 16,384 are removed; the compiler (crates/capsule-compiler/src/types.rs, the list, map and text checks) refuses a declared number above the world's value of data.list_items or data.text_bytes, naming the setting. In capsule.schema.json the ceilings on max_iterations (R15, bounded by logic.step_budget), use each max_items (R16), wait duration_ms (R17, bounded by logic.wait_timeout_ms) and max_age_ms (R18, removed) go. In core.json the ports that copy a number name the setting: count and list length outputs, csv_read rows and refused rows (D14), folder.listed (D15), the file size ports (D13, D20 in test.schema.json), input.text's value (D16), the change effects' value and JSON inputs (D17: logic.value_bytes, so issue 964's change_variable takes a value as large as the store holds), record key inputs (D18: data.text_bytes, issue 604), layout.box relations (S21), and the error reason (D12). family max_members goes from capsule-type.schema.json and core.json (S6, nothing reads it: no reader in crates, app/src or scripts/agent-tool).\n\n5. How each part reads the values.\n- Compiler: limit() in crates/capsule-compiler/src/logic.rs takes the world layer from platform.settings's own values in place of the \"*\" system rows; programs' and scripts' own values still combine by the smaller value (the larger floor for logic.min_period_ms). Every capsule whose check reads a limit depends on platform.settings in the compiler's dependency graph (resolve.rs, dependencies), so changing a limit checks them again.\n- Image: emit (crates/capsule-compiler/src/emit.rs) resolves the limit settings with platform.settings as the world layer, and the image carries them as it carries every setting today.\n- Runtime (crates/capsule-runtime): logic.time_budget_ms counts a run's working time (the owner's ruling of 23 Nov 2026): script.rs takes out the recorded clock's advance while the run waits (a wait, debounce or throttle, an awaited event, an effect's completion), which the wait, effect and call timeouts bound; a program never waits, so its meter is unchanged. ByteBudget (lib.rs) already reads logic.value_bytes and logic.memory_bytes from the image; queue.rs's MAX_CHAIN_RUNS, MAX_CHAIN_STEPS and its 4,096 queue check read the catalogue ranges from the image; live.rs's MAX_EVENTS reads data.list_items and refuses an event past it with the setting named (R10, silent today); files.rs's MAX_BYTES reads data.file_bytes.\n- Store: app/convex/store.ts's MAX_FILE_BYTES reads data.file_bytes from the latest image; in app/convex/tables.ts setting_value, stored_person_state and stored_lasting name their value field in big, so a saved value larger than one Convex document is split into chunk rows as text is (T2, T3).\n- App: app/src/file-effects.tsx's MAX_FILE_BYTES and MAX_FOLDER_FILES (a cut past it is reported, not silent) and app/src/entries.ts's typed text read the image. The Settings page's new section is setting_field capsules in packages/cas/frame bound to platform.settings/<setting id>, as cas.pages.settings.layout-lock binds cas.app/layout.locked; the setting field draws the range and, for a limit, its section, its evidence and whether the world set it. The Map lists platform.settings as it lists agent.claude; its side card gives the counts by evidence kind and an Open in Settings link.\n- Agent tool: set_setting on platform.settings changes a limit; scripts/agent-tool/logic.ts's and app/src/map-canvas.tsx's silent .slice cuts of intent and description are replaced by the schema's refusal (D10); capsules.ts's 16 MiB read stays (D21, kept).\n- Kept fixed where they are, with their source written beside them (5d): value.rs MAX_SAFE and LIMIT (D7, D8), checkpoint.rs's 128 (S20, serde_json's limit), store.ts KEEPALIVE_BYTES (T8, the Fetch standard), the u32 history limit (T10), scripts/dev_store.py KNOBS and LOAD_BYTES (T1, T4, crates/capsule-store/README.md's 13 Nov measurements), tables.ts INLINE_BYTES and CHUNK (T3, Convex's 1 MiB document: docs.convex.dev/production/state/limits, checked 17 Nov), AUDIT_BATCH_CAPSULES (T5), capsules.ts MOST (D21).\n\n6. Moving today's values. Stores that hold \"*\" system rows for a limit setting get one change set made by the system, as crates/capsule-store/src/lib.rs's core adoption is, that moves each into platform.settings's values; from then A_LIMIT_PLACE refuses such rows.\n\n7. How a change is checked. A change from the Settings page or the agent is set_setting on platform.settings, sent as one change set through the store's apply_change_set, where the compiler judges it: a value outside the range is refused with the range (T_VALUE); the capsules that read the limit are checked again, so lowering data.list_items under a list some capsule declares, or a run budget under what a program declares, is refused naming that capsule; and the store's audit checks kept values against a lowered limit, refusing the change with the app named when kept data is larger. The first build unit proves both refusals with a compiler test and a store test before anything else is built on them. An accepted change is listed in History with its maker and undone by Undo; the next run reads the new image.\n\n8. Versions. The core change (group policy, ports naming settings, family max_members gone) takes the next free core version when it lands: 34 today, or the one after PR 673's. The setting catalogue takes its next version. value-types, capsule, capsule-type, setting-definition and test schemas bump their revisions with history entries, in the order the validator expects. Existing worlds' images are emitted again by the core adoption.\n\n9. The other survey rows. The document shapes (5f), sorted by what each cap protects (evidence/BRN-0161/caps-reasons.md, REQ-0010 step 7). Kept at today's value: group 1, one capsule in one Convex document (capsule.body, at most 1 MiB): D10, S1, S7, S8, S9, S13's 4,096 entries, S19 and D9's 2,000 characters; group 2, checking cost: S10's states, entry and exit actions, transitions and regions (logic.rs and machine.rs MAX_REGIONS) and R14; group 3, nesting: S10's depth 8 (logic.rs and machine.rs MAX_DEPTH) and S20's 64-level parse depth (lib.rs P_JSON_DEPTH); group 4, one store call loads a whole catalogue: S2, D9's 20,000 entries, S14, S15, S16 and S18. Removed (group 5, taste numbers): D3 (and record_with's copy), D5, D6, every D11 identifier length, every D19 renderer-contract prop cap (each size now names data.text_bytes or data.list_items, as every value's does), S11 (menu.schema.json's item counts, capc's MENU_DEPTH and A_MENU_DEPTH, app/src/menu.tsx's depth), S12 but its 4 modifiers (with app/src/keys.ts's three-key cut), S13's name length (with app/src/layouts.tsx's check) and S17 but opacity's 100 (with app/src/theme.ts's maxima). The counts (5g): D22, R20, T6, T7, T9, T11 stay as they are. Not changed (5h): U1 to U13, R11, R12, R13.\n\n10. Joins by direction (the ruling on point 4's gap, 22 Nov, PR 984). capc compared a wire's or binding's two port types for equality (same_type), so a port naming a limit whose world value differs from its old number refused every document joined to it, and the copies a store holds. A wire or binding now joins when every value the source can carry fits the target (types.rs fits): the same shape (kind, unit, format, choices, and item, value, field and case types in turn), and each bound of the source inside the target's (max_bytes, max_items and max_entries no larger, min_items no smaller, an int's min and max inside). A wider source into a narrower target is refused with today's codes (L_WIRE_TYPE, T_BINDING_TYPE). A named limit compares by its world value, as T_LIMIT reads it. A control's or input's value bound to a variable reads it and writes it back (app/src/interact.tsx), so both ways must hold there; the runtime's per-value port checks stay as they are. An int's max may name a limit as max_bytes, max_items and max_entries do ({\"limit\": \"<setting id>\"}), so a count of items can name data.list_items and a file's size data.file_bytes. 11. Moving the joined documents (issue 985, the orchestrator's ruling of option a). Core 36 names the limit on the output ports that still copied a number (point 4): the count and list length outputs, layout.box's relations and csv_read's refused rows data.list_items; the error reasons, csv_read's refused reason, table.row_selected's key and input.text's value data.text_bytes. Value-types' 200 on a run-time value's reason goes, and the runtime and the app hold a reason within data.text_bytes. An output is the source of its wires, so each document joined to one is widened from the compiler's own join check, not from a hand-kept list: capsule_compiler::widen_documents checks the world and, while it refuses, widen.rs reads every join the check reads (a wire, a binding, a declared port against its op's signature, ports sharing a type variable, a list op and the program it runs per item) in a copy of the world with the catalogue as written, raises the narrower side's type where it is written (a capsule's declared port, an op's value_type or result_type, a variable's value_type, a state field's type) to what the wider side carries, copying the bound as written so a named limit stays named, repeats until nothing moves, and checks again. A raise only moves a maximum up or a minimum down, so every kept value still fits, and a widened capsule keeps its revision, as an adoption keeps the core capsules' (an exact pin on a raised revision would be refused). The shipped worlds' documents were rewritten this way with capc widen --write. Each store's copies are widened by the same function inside adopt_shipped_core, in the one system revision that adopts core 36, which writes the widened rows with the new core and lists them (widened) in its outcome and log entry. A side the catalogue or a capsule type fixes is not widened, and such an adoption is refused as before, writing nothing. Catalogue steps widen as core adoptions do (the orchestrator's ruling of 23 Nov 2026, REQ-0010 step 6): a system setting catalogue step whose new defaults raise a limit-named output past the copies joined to it widens them with the same widen_documents (crates/capsule-store/src/lib.rs, catalogue_step_widening), in the step's one system revision, each widened capsule at its own revision and listed (widened) in its outcome and log entry. A side the catalogue or a capsule type fixes is not widened, and such a step is refused, writing nothing. The step's outcome also lists every held value its migration moved (migrated, REQ-0010 point 4), and capc's trial resolves the catalogue's limit-named signatures again after a catalogue step as it does after a platform.settings change (FAIL-0143).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0161"
+      ],
+      "links": [
+        {
+          "id": "REQ-0010",
+          "relation": "implements",
+          "reviewed_revision": 8,
+          "review_note": "REQ-0010 revision 8 sorts the shape rows (5f) by what each cap protects and leaves the counts (5g) as they are; point 9 now lists the kept groups and the removed caps to match (revision 7)."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Architecture for REQ-0010, from the survey, the code it names and the type probes of 17 Nov; draft with the requirement."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted with REQ-0010 when the owner approved PR 976 on 21 Nov"
+        },
+        {
+          "revision": 3,
+          "summary": "The list limit's range and default from PR 982's measurements and the owner's choice of 22 Nov"
+        },
+        {
+          "revision": 4,
+          "summary": "The orchestrator's ruling on PR 984's point 4 gap (option a): joins by direction, and an int max may name a limit"
+        },
+        {
+          "revision": 5,
+          "summary": "The orchestrator's ruling on issue 985 (option a): how the documents joined to core 36's named outputs move, in the shipped worlds and in each store, recorded as built in PR for issue 985"
+        },
+        {
+          "revision": 6,
+          "summary": "REQ-0010 step 6: catalogue 16's measured ranges, the time budget as working time (the owner, 23 Nov), and point 11's catalogue steps widening as core adoptions do (the orchestrator's ruling, 23 Nov)"
+        },
+        {
+          "revision": 7,
+          "summary": "REQ-0010 step 7: point 9's measured-first lists become the shape rows sorted by what each cap protects (kept groups 1 to 4, removed group 5), with the 6 count rows left as they are."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

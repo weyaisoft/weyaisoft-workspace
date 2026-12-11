@@ -1,0 +1,95 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "th",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "th.page",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "th"
+   },
+   "text": {
+    "title_key": "capsule.th.page.title",
+    "intent": "Example: a page capsule in the th example set.",
+    "description": "Part of the th example set in capsuleer-schemas: a page capsule."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "th.note",
+   "type": {
+    "id": "text",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "th"
+   },
+   "text": {
+    "title_key": "capsule.th.note.title",
+    "intent": "Example: a text capsule in the th example set.",
+    "description": "Part of the th example set in capsuleer-schemas: a text capsule."
+   },
+   "home": {
+    "capsule": "th.page",
+    "host": "main"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "th.inner",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "th"
+   },
+   "text": {
+    "title_key": "capsule.th.inner.title",
+    "intent": "Example: a panel capsule in the th example set.",
+    "description": "Part of the th example set in capsuleer-schemas: a panel capsule."
+   },
+   "home": {
+    "capsule": "th.note",
+    "host": "children"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

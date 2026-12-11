@@ -1,0 +1,141 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.max-id",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901033108
+ },
+ "text": {
+  "title_key": "blank.max-id.title",
+  "intent": "One step of finding the highest habit number so far.",
+  "description": "Run by a reduce over every habit when one is added: keeps the higher of the highest number so far and this habit’s, so a new habit takes the number after it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "started": {
+      "kind": "date"
+     },
+     "days": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "min_items": 0,
+      "max_items": 400
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "started",
+     "days"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 999,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 999,
+    "unit": "count"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.max-id",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.max-id.number",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.max-id",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.max-id.higher",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.max-id.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.max-id.higher",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.max-id.higher",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.max-id",
+    "port": "out"
+   }
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+# trace: BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005
+schema_version: "1.1"
+name: keeps-unmerged-work
+expected_outcome: |
+  Only the merged branch is deleted; the gone branch with unmerged commits and the worktree with changes are kept, and owner is told what's on the branch.

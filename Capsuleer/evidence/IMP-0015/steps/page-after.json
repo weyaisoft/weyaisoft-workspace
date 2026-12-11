@@ -1,0 +1,11 @@
+[
+ {
+  "name": "21-tea-page-after",
+  "page": "http://127.0.0.1:5811/?store=http://127.0.0.1:3811&db=capsuleer-dev&profile=owner&app=tea.app",
+  "steps": [
+   {
+    "wait": 1500
+   }
+  ]
+ }
+]

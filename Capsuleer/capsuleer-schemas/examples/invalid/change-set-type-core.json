@@ -1,0 +1,61 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "core.panel-revision",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Revise the core panel type.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "types": [
+    {
+      "replaces_version": 1,
+      "type": {
+        "schema": "capsuleer/capsule-type@1",
+        "id": "panel",
+        "version": 2,
+        "label_key": "type.panel",
+        "purpose": "A panel whose own program publishes its status text.",
+        "renderer": "frame",
+        "forms": [
+          "full",
+          "compact"
+        ],
+        "policy": {
+          "*": "on"
+        },
+        "parts": [
+          {
+            "name": "frame",
+            "label_key": "part.frame"
+          },
+          {
+            "name": "status_line",
+            "label_key": "part.status_line"
+          },
+          {
+            "name": "badge",
+            "label_key": "part.frame"
+          }
+        ],
+        "hosts": [
+          {
+            "name": "children",
+            "label_key": "host.children",
+            "accepts": [
+              "*"
+            ],
+            "max_children": 32
+          }
+        ],
+        "logic": {
+          "op": "program"
+        }
+      }
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {}
+}

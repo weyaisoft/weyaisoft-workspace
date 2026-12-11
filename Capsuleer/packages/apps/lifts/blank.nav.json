@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900518425
+ },
+ "text": {
+  "title_key": "blank.nav.title",
+  "intent": "The band along the top: the app's name and a tab for each page.",
+  "description": "A black top band holding the Lifts wordmark and the four page tabs: Train, Bests, Progress and Log."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "layout.edge": "top",
+  "layout.thickness": 60,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "bar": {
+    "base": {
+     "background": "#000000",
+     "radius": 0,
+     "padding": [
+      0,
+      32,
+      0,
+      32
+     ]
+    }
+   },
+   "bar_name": {
+    "base": {
+     "font_size": 24,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": "#ffffff",
+     "padding": [
+      0,
+      40,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "layout.child_gap": 0
+ }
+}

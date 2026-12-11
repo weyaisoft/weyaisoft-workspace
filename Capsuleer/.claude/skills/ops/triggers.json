@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "work": "stopping processes, GPU or long jobs, or changing settings on the owner's PCs",
+  "files": [],
+  "commands": [
+    "nvidia-smi",
+    "rocm-smi",
+    "llama-server",
+    "vllm serve",
+    "ollama serve",
+    "adb",
+    "xrandr"
+  ],
+  "tools": [],
+  "brief": [
+    "stop the server",
+    "restart the server",
+    "kill the process",
+    "restart the app",
+    "which gpu",
+    "on the gpu",
+    "both gpus",
+    "both cards",
+    "model server",
+    "embedding job",
+    "rented gpu",
+    "cloud gpu",
+    "gpu cluster",
+    "long job",
+    "long-running job"
+  ],
+  "prompt": [
+    "stop the server",
+    "restart the server",
+    "kill the process",
+    "which gpu",
+    "on the gpu",
+    "both gpus",
+    "both cards",
+    "model server",
+    "embedding job",
+    "rented gpu",
+    "cloud gpu",
+    "gpu cluster",
+    "long job"
+  ]
+}

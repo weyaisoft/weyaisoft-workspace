@@ -1,0 +1,67 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "lib.refuse_component_unraised",
+  "made_by": {
+    "kind": "package",
+    "id": "lib"
+  },
+  "intent": "Refuse a new floor inside a component an exact use pins, without the component moving up.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "lib.min_level.floor",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "lib"
+        },
+        "text": {
+          "title_key": "capsule.lib.min_level.floor.title",
+          "intent": "The floor rule, shown as an example of the capsule schema.",
+          "description": "An example rule capsule: it holds the fixed value \"40\". A logic capsule: runs one op from the logic engine on its ports."
+        },
+        "home": {
+          "capsule": "lib.min_level",
+          "host": "nodes"
+        },
+        "logic": {
+          "op": {
+            "name": "const",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "percent"
+            },
+            "value": "50"
+          }
+        },
+        "ports": [
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "percent"
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "lib"
+          },
+          "created_ms": 1793059200000
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.tally.undo_empty",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.tally.undo_empty.title",
+    "help_key": "cas.tests.tally.undo_empty.help",
+    "intent": "Check Undo one never takes the count below 0.",
+    "description": "With nobody checked in, pressing Undo one sets the count to 0, not -1."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.tally.tally_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.tally.tally_script.plus_one",
+        "port": "a",
+        "value": "0"
+      },
+      {
+        "capsule": "cas.pages.tally.tally_script.minus_one",
+        "port": "a",
+        "value": "0"
+      },
+      {
+        "capsule": "cas.pages.tally.tally_script.plus_group",
+        "port": "a",
+        "value": "0"
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.tally.tally_script.pressed_out",
+        "payload": {
+          "capsule": "cas.pages.tally.undo"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.tally.tonight.count": "0"
+      },
+      "exits": [
+        {
+          "capsule": "cas.pages.tally.tally_script.set_out",
+          "exit": "next"
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

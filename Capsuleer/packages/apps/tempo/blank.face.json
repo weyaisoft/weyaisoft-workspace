@@ -1,0 +1,1335 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880700392
+ },
+ "text": {
+  "title_key": "blank.face.title",
+  "intent": "Work out what the Timer page shows from the timer's state and the clock.",
+  "description": "Works out, every second while it reads the clock, the time left in the session, which of the clock's buttons and labels apply, today's focus time against the daily goal, the place in the round and what comes next. The Timer page's texts and buttons read its outputs."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.face.is-long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.break-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.break-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.phase-length",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.phase-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.until-end",
+    "port": "from"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.past-end",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.over",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.past-end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.over",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.over",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.not-over",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.phase-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.held",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-paused",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.held",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.held",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.left",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.until-end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.left",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.left",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-pause",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-pause",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-pause",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-start-break",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-start-break",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-start-break",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.not-focus",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-start-focus",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-start-focus",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-start-focus",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-ready",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.not-ready",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-ready",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-skip",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-skip",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-ready",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-skip",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-focus-label",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-focus-label",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-focus-label",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-short-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-short-label",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-short-label",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-short-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-short-label",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-long-label",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-long-label",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.show-long-label",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.face.empty-day",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.no-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.empty-day",
+    "port": "focus"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.no-sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.empty-day",
+    "port": "sessions"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-day",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.days-newest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-day",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.empty-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-or-empty",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-or-empty",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-or-empty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-date",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.face.latest-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-or-empty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-focus",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-or-empty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.latest-sessions",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.no-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.logged-today",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.logged-today",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.logged-today",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.no-sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.logged-sessions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.logged-sessions",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.latest-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.logged-sessions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.no-sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-session",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.one-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-session",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-start-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-session",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.logged-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.focus-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.logged-sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.sessions-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.pending-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.sessions-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.focus-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.goal-or-more",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.goal-or-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.to-go",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.focus-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.to-go",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.focus-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.goal-met",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.goal-met",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.goal-not-met",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.one-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.session-number",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.session-number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.long-break-due",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.round-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.long-break-due",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.long-break-due",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.short-break-due",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.next-is-long",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.long-break-due",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.next-is-long",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.next-is-long",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.next-is-short",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.short-break-due",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.next-is-short",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.next-is-short",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "left"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-ready",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "ready"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-pause",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "pause"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.is-paused",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "resume"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-start-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "start_break"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-start-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "start_focus"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-skip",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "skip"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-focus-label",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "focus_label"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-short-label",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "short_label"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-long-label",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "long_label"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.focus-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "today"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.sessions-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "today_sessions"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.to-go",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "to_go"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.goal-met",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "goal_met"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.goal-not-met",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "goal_open"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.session-number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "session_no"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.next-is-long",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "next_long"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.next-is-short",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "next_short"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.not-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "next_focus"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.recent-count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.recent",
+    "port": "end"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.log-newest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.recent",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.recent",
+    "port": "start"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.recent",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "recent"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.none-this-round",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.one-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-start-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.round-done",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.round-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "round_done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.no-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-session-time",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-start-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-session-time",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.pending-session-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.focus-today",
+    "port": "b"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "left",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "ready",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "pause",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "resume",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "start_break",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "start_focus",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "skip",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "focus_label",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "short_label",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "long_label",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "today",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "today_sessions",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "to_go",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "goal_met",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "goal_open",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "session_no",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "next_long",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "next_short",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "next_focus",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "recent",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "timestamp"
+      },
+      "task": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "kind": {
+       "kind": "choice",
+       "values": [
+        "focus",
+        "short_break",
+        "long_break"
+       ]
+      },
+      "length": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "outcome": {
+       "kind": "choice",
+       "values": [
+        "completed",
+        "cut_short"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "started",
+      "task",
+      "kind",
+      "length",
+      "outcome"
+     ]
+    },
+    "max_items": 500
+   }
+  },
+  {
+   "name": "round_done",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
+  }
+ ]
+}

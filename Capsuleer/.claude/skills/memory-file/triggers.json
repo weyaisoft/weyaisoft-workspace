@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "work": "writing to memory",
+  "files": [
+    "MEMORY.md",
+    "memory.json",
+    "decisions.json",
+    "memory/"
+  ],
+  "commands": [],
+  "tools": [],
+  "brief": [],
+  "prompt": []
+}

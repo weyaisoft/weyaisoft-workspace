@@ -1,0 +1,986 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.sessions",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881303190
+ },
+ "text": {
+  "title_key": "blank.sessions.title-2",
+  "intent": "Every focus session and break that has been run.",
+  "description": "The session log: each session's number, when it started, its task, its kind, how long it ran and whether it ran to the end. Seeded with the last fortnight."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "timestamp"
+      },
+      "task": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "kind": {
+       "kind": "choice",
+       "values": [
+        "focus",
+        "short_break",
+        "long_break"
+       ]
+      },
+      "length": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "outcome": {
+       "kind": "choice",
+       "values": [
+        "completed",
+        "cut_short"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "started",
+      "task",
+      "kind",
+      "length",
+      "outcome"
+     ]
+    },
+    "max_items": 500
+   },
+   "value": [
+    {
+     "id": 1,
+     "started": 1793697600000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 2,
+     "started": 1793699100000,
+     "task": "Quarterly report draft",
+     "kind": "short_break",
+     "length": 120000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 3,
+     "started": 1793699280000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 4,
+     "started": 1793702280000,
+     "task": "Quarterly report draft",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 5,
+     "started": 1793702820000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 6,
+     "started": 1793704320000,
+     "task": "Quarterly report draft",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 7,
+     "started": 1793704620000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 8,
+     "started": 1793706120000,
+     "task": "Quarterly report draft",
+     "kind": "long_break",
+     "length": 900000,
+     "outcome": "completed"
+    },
+    {
+     "id": 9,
+     "started": 1793707140000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 10,
+     "started": 1793708640000,
+     "task": "Quarterly report draft",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 11,
+     "started": 1793709060000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 12,
+     "started": 1793783700000,
+     "task": "Spanish vocabulary",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 13,
+     "started": 1793785200000,
+     "task": "Spanish vocabulary",
+     "kind": "short_break",
+     "length": 120000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 14,
+     "started": 1793785320000,
+     "task": "Spanish vocabulary",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 15,
+     "started": 1793786820000,
+     "task": "Spanish vocabulary",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 16,
+     "started": 1793787120000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 17,
+     "started": 1793788620000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 18,
+     "started": 1793788980000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 19,
+     "started": 1793791980000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "long_break",
+     "length": 900000,
+     "outcome": "completed"
+    },
+    {
+     "id": 20,
+     "started": 1793793000000,
+     "task": "Review pull requests",
+     "kind": "focus",
+     "length": 1260000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 21,
+     "started": 1793871000000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1260000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 22,
+     "started": 1793872260000,
+     "task": "Inbox zero",
+     "kind": "short_break",
+     "length": 120000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 23,
+     "started": 1793872440000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 24,
+     "started": 1793873940000,
+     "task": "Quarterly report draft",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 25,
+     "started": 1793874480000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 26,
+     "started": 1793877480000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 27,
+     "started": 1793881380000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 28,
+     "started": 1793955900000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 29,
+     "started": 1793958900000,
+     "task": "Inbox zero",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 30,
+     "started": 1793959260000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 31,
+     "started": 1793962260000,
+     "task": "Inbox zero",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 32,
+     "started": 1793962800000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 33,
+     "started": 1793964300000,
+     "task": "Inbox zero",
+     "kind": "short_break",
+     "length": 120000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 34,
+     "started": 1793968020000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 35,
+     "started": 1793969520000,
+     "task": "Inbox zero",
+     "kind": "long_break",
+     "length": 900000,
+     "outcome": "completed"
+    },
+    {
+     "id": 36,
+     "started": 1793970660000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 37,
+     "started": 1794046200000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 720000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 38,
+     "started": 1794046920000,
+     "task": "Inbox zero",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 39,
+     "started": 1794047460000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 40,
+     "started": 1794048960000,
+     "task": "Inbox zero",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 41,
+     "started": 1794049260000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 42,
+     "started": 1794132000000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 43,
+     "started": 1794133500000,
+     "task": "Inbox zero",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 44,
+     "started": 1794133860000,
+     "task": "Inbox zero",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 45,
+     "started": 1794215700000,
+     "task": "Quarterly report draft",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 46,
+     "started": 1794217200000,
+     "task": "Quarterly report draft",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 47,
+     "started": 1794217500000,
+     "task": "Review pull requests",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 48,
+     "started": 1794219000000,
+     "task": "Review pull requests",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 49,
+     "started": 1794219420000,
+     "task": "Review pull requests",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 50,
+     "started": 1794220920000,
+     "task": "Review pull requests",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 51,
+     "started": 1794221340000,
+     "task": "Review pull requests",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 52,
+     "started": 1794224340000,
+     "task": "Review pull requests",
+     "kind": "long_break",
+     "length": 900000,
+     "outcome": "completed"
+    },
+    {
+     "id": 53,
+     "started": 1794225240000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 54,
+     "started": 1794226740000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 55,
+     "started": 1794227280000,
+     "task": "Read: Deep Work, ch. 4",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 56,
+     "started": 1794302400000,
+     "task": "Write blog post on caching",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 57,
+     "started": 1794303900000,
+     "task": "Write blog post on caching",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 58,
+     "started": 1794304440000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 59,
+     "started": 1794305940000,
+     "task": "Plan next sprint",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 60,
+     "started": 1794306300000,
+     "task": "Quarterly report charts",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 61,
+     "started": 1794307800000,
+     "task": "Quarterly report charts",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 62,
+     "started": 1794308160000,
+     "task": "Spanish listening",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 63,
+     "started": 1794309660000,
+     "task": "Spanish listening",
+     "kind": "long_break",
+     "length": 720000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 64,
+     "started": 1794310380000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 1020000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 65,
+     "started": 1794311400000,
+     "task": "Plan next sprint",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 66,
+     "started": 1794311760000,
+     "task": "Quarterly report charts",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 67,
+     "started": 1794388500000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 68,
+     "started": 1794391500000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 69,
+     "started": 1794391920000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 70,
+     "started": 1794474900000,
+     "task": "Spanish listening",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 71,
+     "started": 1794477900000,
+     "task": "Spanish listening",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 72,
+     "started": 1794478320000,
+     "task": "Quarterly report charts",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 73,
+     "started": 1794479820000,
+     "task": "Quarterly report charts",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 74,
+     "started": 1794480120000,
+     "task": "Quarterly report charts",
+     "kind": "focus",
+     "length": 1260000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 75,
+     "started": 1794481380000,
+     "task": "Quarterly report charts",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 76,
+     "started": 1794481740000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 77,
+     "started": 1794483240000,
+     "task": "Fix flaky login test",
+     "kind": "long_break",
+     "length": 900000,
+     "outcome": "completed"
+    },
+    {
+     "id": 78,
+     "started": 1794484140000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 79,
+     "started": 1794485640000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 80,
+     "started": 1794485940000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 720000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 81,
+     "started": 1794562200000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 82,
+     "started": 1794563700000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 83,
+     "started": 1794564000000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 540000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 84,
+     "started": 1794564540000,
+     "task": "Plan next sprint",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 85,
+     "started": 1794564960000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 86,
+     "started": 1794566460000,
+     "task": "Plan next sprint",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 87,
+     "started": 1794566880000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 88,
+     "started": 1794651000000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 89,
+     "started": 1794652500000,
+     "task": "Plan next sprint",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 90,
+     "started": 1794652860000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 91,
+     "started": 1794738600000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 3000000,
+     "outcome": "completed"
+    },
+    {
+     "id": 92,
+     "started": 1794741600000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 93,
+     "started": 1794741900000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1260000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 94,
+     "started": 1794743160000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 95,
+     "started": 1794743520000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1260000,
+     "outcome": "cut_short"
+    },
+    {
+     "id": 96,
+     "started": 1794820800000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 97,
+     "started": 1794822300000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 98,
+     "started": 1794822660000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 99,
+     "started": 1794824160000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 100,
+     "started": 1794824460000,
+     "task": "Fix flaky login test",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 101,
+     "started": 1794825960000,
+     "task": "Fix flaky login test",
+     "kind": "short_break",
+     "length": 300000,
+     "outcome": "completed"
+    },
+    {
+     "id": 102,
+     "started": 1794829200000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    },
+    {
+     "id": 103,
+     "started": 1794830700000,
+     "task": "Plan next sprint",
+     "kind": "long_break",
+     "length": 900000,
+     "outcome": "completed"
+    },
+    {
+     "id": 104,
+     "started": 1794831600000,
+     "task": "Plan next sprint",
+     "kind": "focus",
+     "length": 1500000,
+     "outcome": "completed"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "timestamp"
+      },
+      "task": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "kind": {
+       "kind": "choice",
+       "values": [
+        "focus",
+        "short_break",
+        "long_break"
+       ]
+      },
+      "length": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "outcome": {
+       "kind": "choice",
+       "values": [
+        "completed",
+        "cut_short"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "started",
+      "task",
+      "kind",
+      "length",
+      "outcome"
+     ]
+    },
+    "max_items": 500
+   }
+  }
+ ]
+}

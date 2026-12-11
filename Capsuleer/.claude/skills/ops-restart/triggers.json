@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "work": "stopping or restarting something running",
+  "files": [],
+  "commands": [
+    "kill",
+    "pkill",
+    "killall",
+    "taskkill",
+    "stop-process",
+    "systemctl stop",
+    "systemctl restart",
+    "docker stop",
+    "docker kill",
+    "docker restart"
+  ],
+  "tools": [
+    "TaskStop",
+    "mcp__t3-code__task_cancel"
+  ],
+  "brief": [],
+  "prompt": []
+}

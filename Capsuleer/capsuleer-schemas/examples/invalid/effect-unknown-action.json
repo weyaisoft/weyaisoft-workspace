@@ -1,0 +1,127 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ea",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ea.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ea"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ea"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ea.s.title",
+    "intent": "Test fixture for one refused effect example in capsuleer-schemas.",
+    "description": "Part of a refused example: a script whose one effect step names an action that isn't in any catalogue."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "flow": [
+    {
+     "from": "ea.s.go",
+     "exit": "next",
+     "to": "ea.s.mail"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ea.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ea"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ea"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ea.s.go.title",
+    "intent": "Test fixture: the trigger that starts the refused script.",
+    "description": "Part of a refused example: it starts the script when another script calls it."
+   },
+   "home": {
+    "capsule": "ea.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ea.s.mail",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ea"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ea"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ea.s.mail.title",
+    "intent": "Test fixture: an effect step on an action nobody declares.",
+    "description": "Part of a refused example: it takes send_email, which no catalogue lists, so its handler, parameters and approval are unknown."
+   },
+   "home": {
+    "capsule": "ea.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "send_email",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.ea.s.title": "Send mail",
+  "capsule.ea.s.go.title": "Start",
+  "capsule.ea.s.mail.title": "Mail"
+ }
+}

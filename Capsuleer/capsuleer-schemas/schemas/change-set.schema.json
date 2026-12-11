@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:change-set:1",
+  "title": "Capsuleer change set",
+  "description": "Checks capsule puts, type, theme, setting catalogue and schema revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "id", "made_by", "intent", "base_world_revision", "check_only", "put", "delete", "text"],
+  "properties": {
+    "schema": { "const": "capsuleer/change-set@1" },
+    "id": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+    "made_by": { "$ref": "urn:capsuleer:capsule:1#/properties/origin/properties/made_by" },
+    "intent": { "type": "string", "minLength": 1 },
+    "base_world_revision": { "type": "integer", "minimum": 0 },
+    "check_only": { "description": "True asks the store for a dry run with the same refusals and no writes. The validator writes nothing even when false.", "type": "boolean" },
+    "put": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["capsule", "replaces_revision"],
+        "properties": {
+          "capsule": { "$ref": "urn:capsuleer:capsule:1" },
+          "replaces_revision": { "description": "Null for a new capsule; otherwise the current stored revision this put replaces.", "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "types": {
+      "description": "Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["type", "replaces_version"],
+        "properties": {
+          "type": { "$ref": "urn:capsuleer:capsule-type:1" },
+          "replaces_version": { "description": "Null for a new type, whose version is then 1; otherwise the held version, and the type's own version is exactly one more.", "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "themes": {
+      "description": "Themes to add, or to save at a newer version than the held one, each a whole theme document checked as a shipped theme is: the theme schema, the same token names and kinds as the world's default theme, and contrast in every theme. Applied before catalogues, so a catalogue step can offer a theme the same set brings. Each theme id may occur only once. The store refuses a theme with the id of one CAS ships unless it is exactly the shipped theme.",
+      "type": "array",
+      "items": { "$ref": "urn:capsuleer:theme:1" }
+    },
+    "catalogues": {
+      "description": "The setting catalogue's next version, as a delta: settings added and settings revised, with the migration for the step when the world doesn't already hold it. The core catalogue changes only with a release, and there is no new setting catalogue. Applied before set, reset and state; every stored and own value must still fit, unless the step's migration maps or retires it.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["catalogue", "replaces_version", "version", "add", "revise"],
+        "properties": {
+          "catalogue": { "description": "Which catalogue: only setting_catalogue can change by change set.", "enum": ["setting_catalogue", "core"] },
+          "replaces_version": { "description": "The held version. Null would mean a new catalogue, which doesn't exist.", "type": ["integer", "null"], "minimum": 1 },
+          "version": { "description": "Exactly replaces_version plus one.", "type": "integer", "minimum": 2 },
+          "add": { "description": "New settings, each since the new version; their ids join the ledger in this order.", "type": "array", "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
+          "revise": { "description": "Replacement definitions of existing settings, keeping each one's group, since and every scope a stored value uses.", "type": "array", "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
+          "migration": { "description": "The setting-catalogue migration from replaces_version to version; required unless the world already holds it, and refused if it does.", "$ref": "urn:capsuleer:migration:1" }
+        }
+      }
+    },
+    "schemas": {
+      "description": "Schemas the world moves to, each adopted by reference: a $id the installed toolchain already ships and schemas/index.json lists, never schema text. Applied before the puts, which are checked against the adopted version, as is every stored document and value of that schema. Each schema name may occur only once.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["adopt", "replaces"],
+        "properties": {
+          "adopt": { "description": "The $id to adopt: the same schema as replaces, at exactly the next version.", "type": "string", "pattern": "^urn:capsuleer:[a-z][a-z0-9-]*:[1-9][0-9]{0,14}$" },
+          "replaces": { "description": "The schema's held $id, which this adoption supersedes; null only for a schema the world holds no version of.", "type": ["string", "null"], "pattern": "^urn:capsuleer:[a-z][a-z0-9-]*:[1-9][0-9]{0,14}$" }
+        }
+      }
+    },
+    "delete": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "revision"],
+        "properties": {
+          "id": { "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "revision": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "set": {
+      "description": "Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["value", "replaces_revision"],
+        "properties": {
+          "value": { "$ref": "urn:capsuleer:setting-value:1" },
+          "replaces_revision": { "description": "Null when this capsule, setting and scope (and person or locale) has no stored value yet; otherwise the stored value's revision. The value's own revision is then 1, or exactly one more.", "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "reset": {
+      "description": "Stored setting values to remove, each named by its address and the revision it removes.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["capsule", "setting", "scope", "revision"],
+        "properties": {
+          "capsule": { "$ref": "urn:capsuleer:setting-value:1#/properties/capsule" },
+          "setting": { "$ref": "urn:capsuleer:setting-value:1#/properties/setting" },
+          "scope": { "$ref": "urn:capsuleer:setting-value:1#/properties/scope" },
+          "person": { "$ref": "urn:capsuleer:setting-value:1#/properties/person" },
+          "locale": { "$ref": "urn:capsuleer:setting-value:1#/properties/locale" },
+          "revision": { "description": "The stored value's revision; a different one is stale.", "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "state": {
+      "description": "Person-lifetime state to add or replace for one local profile. Each capsule, field and profile address may occur only once across state and state_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["capsule", "field", "profile", "value", "replaces_revision"],
+        "properties": {
+          "capsule": { "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "profile": { "description": "Token naming the local profile that owns this person-lifetime state.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "value": {},
+          "replaces_revision": { "description": "Null for a first write at this capsule, field and profile; otherwise the stored state revision it replaces.", "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "state_reset": {
+      "description": "Person-lifetime state to remove for one local profile, named by its capsule, field, profile and stored revision. Resetting removes the stored value so the declared default applies again.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["capsule", "field", "profile", "revision"],
+        "properties": {
+          "capsule": { "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "field": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "profile": { "description": "Token naming the local profile whose person-lifetime state is reset.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "revision": { "description": "The stored state revision to remove; a missing value or different revision is refused by the incremental session.", "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "lasting": {
+      "description": "Person- and world-lifetime variable values to add or replace, which the host gives the runtime when it opens a session. Each variable, instance and profile address may occur only once across lasting and lasting_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["variable", "value", "replaces_revision"],
+        "properties": {
+          "variable": { "description": "The variable capsule whose value this is.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "instance": { "description": "The machine instance whose local this is; left out for a script's local, a shared variable or a machine started without one.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "profile": { "description": "Token naming the local profile a person-lifetime value belongs to; left out for a world-lifetime value, which is everyone's.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "value": {},
+          "replaces_revision": { "description": "Null for a first write at this variable, instance and profile; otherwise the stored revision it replaces.", "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "lasting_reset": {
+      "description": "Person- and world-lifetime variable values to remove, named by variable, instance, profile and stored revision. Resetting removes the stored value so the variable's declared value applies again.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["variable", "revision"],
+        "properties": {
+          "variable": { "description": "The variable capsule whose value is reset.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "instance": { "description": "The machine instance whose local is reset, when the value has one.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "profile": { "description": "Token naming the local profile whose person-lifetime value is reset; left out for a world-lifetime value.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "revision": { "description": "The stored revision to remove; a missing value or different revision is refused by the incremental session.", "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "text": {
+      "description": "Text entries to add or replace, keyed by locale; applied before checking capsule text references.",
+      "type": "object",
+      "propertyNames": { "$ref": "urn:capsuleer:text:1#/properties/locale" },
+      "additionalProperties": { "$ref": "urn:capsuleer:text:1#/$defs/Entries" }
+    }
+  }
+}

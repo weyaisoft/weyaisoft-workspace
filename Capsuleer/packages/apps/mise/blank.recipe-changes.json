@@ -1,0 +1,264 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-changes",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894881769
+ },
+ "text": {
+  "title_key": "blank.recipe-changes.title",
+  "intent": "Every change made on the Recipes page.",
+  "description": "Choosing a recipe opens its card and sets Cooking for to the servings it is written for; Cooked it today dates the open recipe today and counts it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.recipe-changes.on-blank-book-list",
+   "exit": "next",
+   "to": "blank.recipe-changes.set-chosen-recipe"
+  },
+  {
+   "from": "blank.recipe-changes.set-chosen-recipe",
+   "exit": "next",
+   "to": "blank.recipe-changes.set-cooking-for"
+  },
+  {
+   "from": "blank.recipe-changes.set-recipes",
+   "exit": "next",
+   "to": "blank.recipe-changes.set-book-changed"
+  },
+  {
+   "from": "blank.recipe-changes.on-blank-book-cooked",
+   "exit": "next",
+   "to": "blank.recipe-changes.set-recipes"
+  },
+  {
+   "from": "blank.recipe-changes.set-cooking-for",
+   "exit": "next",
+   "to": "blank.recipe-changes.set-book-changed"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.on-blank-book-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.picked",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.no-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.picked-recipe",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.picked",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.picked-recipe",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.picked-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.picked-key",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.picked-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.picked-serves",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.no-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.open-recipe",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.open-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.open-recipe",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.open-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.times-before",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.times-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.times-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.times-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.cooked",
+    "port": "last"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.open-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.cooked",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.times-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.cooked",
+    "port": "times"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.cooked",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.book-now",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.picked-key",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.set-chosen-recipe",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.picked-serves",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.set-cooking-for",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.book-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.set-recipes",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-changes.set-book-changed",
+    "port": "value"
+   }
+  }
+ ]
+}

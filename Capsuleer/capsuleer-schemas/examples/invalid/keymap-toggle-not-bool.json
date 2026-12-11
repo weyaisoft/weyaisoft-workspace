@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "kt",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "kt.keys",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "kt"
+   },
+   "text": {
+    "title_key": "capsule.kt.keys.title",
+    "intent": "Test fixture: a keymap capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a keymap capsule named keys."
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "chord",
+        "chord": {
+         "modifiers": [
+          "alt"
+         ],
+         "key": "s"
+        }
+       },
+       "target": {
+        "kind": "setting",
+        "setting": "appearance.shape",
+        "do": "toggle"
+       },
+       "scope": "focused"
+      }
+     ]
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "kt"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

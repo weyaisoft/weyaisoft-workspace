@@ -1,0 +1,74 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.waiting.count",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896818144
+ },
+ "text": {
+  "title_key": "blank.today.waiting.count.title",
+  "intent": "Streaks that still need today.",
+  "description": "Streaks that still need today. It shows: {waiting}"
+ },
+ "home": {
+  "capsule": "blank.today.waiting",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 46,
+     "font_weight": 800,
+     "text_colour": "#1d1442",
+     "letter_spacing": -2
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "waiting",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "waiting",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/waiting"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.waiting.count.body"
+  }
+ }
+}

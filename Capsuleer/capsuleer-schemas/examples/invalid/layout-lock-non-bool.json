@@ -1,0 +1,11 @@
+{
+  "schema": "capsuleer/setting-value@1",
+  "capsule": "rooms.main",
+  "setting": "layout.locked",
+  "scope": "personal",
+  "person": "ann",
+  "value": "true",
+  "revision": 1,
+  "changed_ms": 1793588400000,
+  "changed_by": "ann"
+}

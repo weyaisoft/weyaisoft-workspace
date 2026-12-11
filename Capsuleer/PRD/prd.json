@@ -1,0 +1,711 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0002",
+  "revision": 37,
+  "document": "product_requirements",
+  "status": "draft",
+  "title": "Product Requirements",
+  "items": [
+    {
+      "id": "REQ-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Maintain project planning and records",
+      "description": "Keep permanent planning IDs, explicit upstream reviews, complete file coverage and truthful durable records.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "BRN-0001",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0002",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Goal 29: build an app live with an agent",
+      "description": "From a blank world, an agent builds the owner's walkthrough live in CAS through a tool, seeing what it built, with every step on screen as it happens. Comes before the agent harness and the 10 apps (BRN-0148).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Goal for the walkthrough."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Goal agreed 14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0003",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "A blank world with one capsule",
+      "description": "Starting CAS on a new, blank world shows one capsule in the middle of the screen saying 'This is your first capsule. Tell your agent what you would like to do with it.' and nothing else (BRN-0146). No example app or CAS frame capsule is in that world. Today's CAS world is untouched in its own store.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145",
+        "BRN-0146"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "First step of the walkthrough."
+        },
+        {
+          "id": "BRN-0146",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The blank world still starts with only the first capsule; the agent's chat is added beside it for stage 2."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0004",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "An agent changes the running world through a tool",
+      "description": "An agent can, in the running CAS: create a capsule of any drawable type inside any other; rename it; move it into another; set any of its settings (size, alignment, weight, style and design parts, shown or hidden, text and values); delete it; add or change logic, such as a press that opens a page; and undo its last change. Each change is one checked world change set marked as made by the agent, lands at once (BRN-0147), shows on screen without a restart and appears in History. A refused change returns the compiler's reason to the agent.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Every walkthrough step after the first."
+        },
+        {
+          "id": "BRN-0147",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Changes land straight away with undo."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0005",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The agent sees what it built",
+      "description": "An agent can get a screenshot of the running world at a given size, the positions of capsules (box, centre, corners, which capsule each is inside, left of, above, overlapping), and the tree of what is inside what. Positions come from CAS's own box map, not a guess.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The agent checks each step."
+        },
+        {
+          "id": "BRN-0122",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "BRN-0122: the agent can see its world."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0006",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Gaps are fixed in the platform",
+      "description": "Anything the walkthrough shows CAS can't do is fixed in CAS, its schemas or its compiler so any agent can do it; never by hand-written capsule files, a special case for the walkthrough, or host code drawing what a capsule should (BRN-0124).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0124",
+        "BRN-0145"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "How gaps found by the walkthrough are handled."
+        },
+        {
+          "id": "BRN-0124",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "No cheating: everything is a capsule. Revision 3 adds evidence that the remaining hand-written dialogs became platform dialog capsules; gaps are still fixed in the platform, so no change needed."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0007",
+      "revision": 3,
+      "kind": "goal",
+      "title": "The agent's tools and skills are capsules it can read and improve",
+      "description": "The agent called claude has an Agent capsule in the world holding its skills (text capsules) and its tools (one script per operation the agent tool offers). The tool list and instructions the agent sees come from those capsules, and the agent can change its own tools and skills through the same checked, undoable change sets as anything else. First part of the agent harness (BRN-0121).",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "BRN-0152",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Tools and skills stay capsules of existing types; the app now also runs them for the in-world agent."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Goal from the owner's request on 16 Nov to get the harness tools and skills sorted; read back and settled on wwud."
+        },
+        {
+          "revision": 2,
+          "summary": "Live check after PRs 867 and 873 passed"
+        },
+        {
+          "revision": 3,
+          "summary": "TST-0003 passed live (evidence/TST-0003) and the agent read and grew its own skills live on main b347cbf5 (evidence/REQ-0007)"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/REQ-0007/README.md",
+          "check": "Live check on the Ubuntu PC on main b347cbf5: the agent added a line to its builder skill, added a paragraph past one entry as a new skill, and a new session's instructions held both; History lists each change as the agent's (sessions, tree read, server instructions and screenshot beside the report)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "REQ-0008",
+      "revision": 3,
+      "kind": "requirement",
+      "title": "A 2D map on the Map page where capsules are laid out and built",
+      "description": "1. A new view on CAS's Map page shows the capsules inside one capsule (apps, groups, programs, scripts, text and the rest) as boxes on a flat canvas.\n2. A person drags boxes where they want them and they stay there; each box's position is kept as a setting on that capsule. No new capsule type is added (standing rule BRN-0151).\n3. A person builds on the canvas: creates a capsule inside the one being viewed; moves or deletes a box; drags a wire from one port to another (thin wires carry values in programs, thick lines carry running order in scripts); and links any two capsules with a link that says how they relate, such as depends on or part of. A link is itself a capsule of an existing type, with settings naming the two capsules it joins.\n4. Opening a box goes inside it; a breadcrumb goes back out.\n5. Every gesture is the same checked change the agent's tools make, so it is listed in History and can be undone; the agent reads the same positions and links.\n6. Not included: live values shown on wires, and the 3D view.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "BRN-0153",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
+        },
+        {
+          "id": "BRN-0154",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Read back to the owner on 16 Nov; awaits his answer. Draft with a mockup for him to approve or correct."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner approved the mockup with one correction, which is made"
+        },
+        {
+          "revision": 3,
+          "summary": "The owner accepted the read-back and mockup on 16 Nov (thats fine), with the move handles removed from the mockup"
+        }
+      ],
+      "evidence": [],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0008.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-16",
+          "note": "owner: thats fine except on the mocks the little anchor points that are shown are fucking annoying. The move handles on the tabs, navigation and Map panel, and the selected box's corner handles, were removed before this approval was recorded."
+        }
+      }
+    },
+    {
+      "id": "REQ-0009",
+      "revision": 3,
+      "kind": "requirement",
+      "title": "Six real apps, each built by an agent from capsules and opened as a world of its own",
+      "description": "Ten apps, each a real, useful app that looks finished and differs from the others in look and in what it does (BRN-0155). Each is built live by an agent through the agent tool from the blank world, entirely from capsules, as Fernhouse was, and exported into packages/apps/<name>/, so scripts/cas.py --world <name> opens it in a store of its own. Each has its own theme, pages a person moves between, data that stays when the page is reloaded, and logic that does the app's own work (scripts on presses, programs that work things out, timers or files where the app needs them); none is a thin shell over sample text. Each has a page, docs/apps/<name>.md, saying what it is for and how to use it, with screenshots at 1440 by 900 taken from a freshly seeded world. Where the platform cannot do what an app needs, the gap is fixed in the platform with a failure log entry (REQ-0006), not worked round in the app. Desktop only. The six, an agent-made choice of the orchestrator (17 Nov) made to cover different uses and features, cut from ten by the owner the same day (BRN-0160): Tempo (a focus timer with a session log), Housemates (a shared house's bills and who owes whom), Shelf (a reading log), Streaks (a habit tracker), Mise (recipes and a week's meals with a shopping list), Lifts (a workout log with personal bests and a rest timer).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "BRN-0155",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The owner's request for ten real, different apps with screenshots and instructions."
+        },
+        {
+          "id": "BRN-0156",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Built now, before the agent harness."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "A gap an app meets is fixed in the platform."
+        },
+        {
+          "id": "BRN-0160",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Six apps, not ten."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Turns the owner's request (BRN-0155) into a requirement the builds and his check can trace to."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner cut the apps to six (BRN-0160)."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner's cut."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0010",
+      "revision": 8,
+      "kind": "requirement",
+      "title": "One Platform settings capsule for the platform's limits and budgets",
+      "description": "1. What it is. One capsule, Platform settings, holds this world's value of every platform limit an app meets while it runs, saves and is used: how many steps, how long and how much memory a run may take, the largest single value, text and file, how many items a list or map holds, and the rest listed in point 5. It is a group capsule, the existing type the agent's own group (agent.claude) uses, so no new capsule type is added (standing rule BRN-0151). A group turns these settings off today: the compiler refuses them on a group with A_SETTING_POLICY (probe in evidence/BRN-0161/type-probe.md). So the group type's rules turn on just the limit settings, and the compiler accepts them on no group but Platform settings. There is one per world, at the world's top level beside the apps, and it is kept off every page, as the agent's group is.\n\n2. Where it shows. On CAS's Settings page, as a Platform limits section of setting fields grouped as Runs, Program size and Data sizes. Each shows its value, its range, whether this world set it or it is the platform's default, and its evidence: measured (with the figure and date), a named source, or unproven (no recorded reason yet, with how it will be measured). And on the Map, as one box beside the apps; selecting it shows how many limits are measured and unproven, and opens the Settings section.\n\n3. Who changes what.\n- The platform (a Capsuleer catalogue release) sets each limit's range and default, with their evidence. A range changes only with a measurement or a named source behind it.\n- A world: anyone who can change the world today, the person or the agent working with them, sets the world's value inside the range, on the Settings page or with the agent's set_setting. Each change is checked as point 4 says, listed in History and can be undone.\n- An app: its programs and scripts may set lower run budgets for themselves, as they do now, never higher than the world's value. An app-wide value isn't possible today (the compiler refuses it, same probe) and this work does not add one.\n- A person: no limit is personal. A person's own look settings stay theirs, unchanged.\n\n4. How code reads it, and what happens at a limit. The compiler, the runtime, the store, the app and the agent tool read every limit from the world's Platform settings; no copy of a limit's number stays in code. A value outside its range is refused with the range. Lowering a value below what an app already declares or keeps is refused, naming the app. A run, save or check that reaches a limit is refused with the limit's name and value. The limits that cut silently today (a folder listing past 1,000 files, a waiting run's events past 1,024, a failed run's reason past 200 bytes, a description cut to fit on the Map or by the agent) are refused or reported the same way instead.\n\n5. What happens to each group of limits in the 17 Nov survey of 87 limits (evidence/BRN-0161/limits-survey.md).\na. Run budgets (12): steps, time and memory a run may take; the largest single value; triggers waiting while a script runs; steps and runs in one chain of events; wait, effect and call timeouts; the shortest timer period; and a program's nodes, nested uses, and wires into and out of one node. Moved into the capsule. They are settings already: their world value moves from the hidden world-wide store rows into the capsule, and the code's copies of their ceilings go. Their ranges were set from measurement in step 6 (setting catalogue 16, Rule B; evidence/BRN-0161/budget-measurements.md). The time budget counts a run's working time: time a run spends waiting (a wait step, an awaited event or an effect's completion) doesn't count, a called script's own work does, and the wait, effect and call timeouts bound the waiting (the owner's ruling of 23 Nov).\nb. Collection, text and file sizes (5): items in a list or map (1,024 each), the largest text (16 KB), the largest file (1 MiB) and files listed from a folder (1,000). Moved into the capsule as new settings, each with today's number as its default and its ceiling, marked unproven. The list ceiling is then set from the measurements in step 2 of point 6, and the text, file and folder limits from those of step 6.\nc. Copies of those (13): rows a CSV import reads and lists as refused, text a person types, the agent's change inputs, record keys, a test's recorded files, a waiting run's events, loop passes, items a use-each runs over, a plain wait, a state machine's steps, layout relations, a failed run's reason, and the store keeping each saved value in one 1 MiB row. Their own numbers go; each follows the limit it copies, and the store splits a large saved value into parts as it already does large text. Issue 964 (the agent can't set a large starting value) and issue 604 (a record with a long key can't be found) are fixed by this.\nd. Kept fixed, with the source recorded (9): the largest safe whole number (JavaScript's), the decimal format's 9 places and 27 whole digits, a history read's 32-bit count, the 64 KB a save sent while the page closes may carry (the Fetch standard), the store backend's limits measured on 13 Nov, the store's chunk sizes (from Convex's 1 MiB document), its 4 MiB load batches and 4,096-capsule audit batches (measured), and the agent's 16 MiB read (above the 11.5 MB CAS image). They are not a world's choice, so they stay where they are.\ne. Removed (2): the per-type caps on family members, which nothing checks, and the one-day ceiling on how long a cached value may be kept, which bounds no resource.\nf. The shapes of the platform's own documents (24): fields in a record, choices, special values, a text entry's 2,000 characters, intent and description lengths, name lengths, renderer properties, children each host holds, nodes in a program, wires, ports, values on one capsule, a state machine's size, menu depth and size, key bindings, named layouts, the size of a type, an op, a catalogue and a package, theme and design ranges, a setting's conditions, a step's lists, how deep a document nests, and parallel runs. Sorted by what each cap protects, not measured (the owner, 23 Nov: \"no limits without proof they are needed. I did not say go out and find that proof\", and \"the logic to why the caps were added might be protecting something\"). Step 7's measurement run was stopped; its store figures count as proof on file. Kept at today's value, each with its group, reason and any proof in evidence/BRN-0161/caps-reasons.md: (1) one capsule must fit one database record, since a capsule's whole body is one Convex document of at most 1 MiB: intent and description lengths, children each host holds, wires and flow edges, ports and bindings, values and props on one capsule, a named layout's entries, a step's lists, and a text entry's 2,000 characters; (2) checking cost grows faster than size: a state machine's states, actions, transitions and regions, and parallel runs; (3) nesting depth: a state machine's 8 levels and a document's 64; (4) whole catalogues load in one store call of at most 20 s and 256 MiB: nodes in a program, a text document's entries, the size of a type, an op, a catalogue and a package, and a setting's conditions. Removed, as taste numbers that protect nothing: fields in a record, choices, special values, every name length, every renderer property cap, menu depth and size, the count of key bindings, chord steps, held keys and the long press ceiling, a named layout's name length, and the theme and design maxima (opacity's percentage stays). No limit replaces them. These stay in the schemas, not in the capsule.\ng. Counts in the app and the agent tool (6): the agent's screenshot sizes, how far back the agent can undo (1,000 changes), History's 100 newest, a save's 3 retries, the store's check of its 100 newest jobs, and the store reconnect's wait. Not changed by this work: they stay as they are.\nh. Not changed by this work (16): the look and layout ranges each capsule and person already set (13), the notify and approval rules each action declares (2), and a script's own count of actions, which has no platform number (1).\n\n6. Order of work.\n1) Issue 962 is fixed first, separately (under way): a list operation's per-item runs release their values.\n2) List work is measured after it: map, filter, reduce and use-each over 1,024, 4,096, 16,384 and 65,536 items, of Lifts' measured 74-byte set and of a 1 KB item, in the browser's runtime and natively, recording time and peak memory. The list limit's ceiling becomes the largest count whose steps stay inside logic.step_budget's ceiling, and its default the largest inside its default; both are recorded as its evidence. The owner chose this on 22 Nov over bounding by every run budget: the largest value and a run's memory are bounded by logic.value_bytes and logic.memory_bytes whatever the count, and the every-budget rule gave a default of 1,020, under the 1,024 Lifts declares. Measured on 21 Nov (evidence/BRN-0161/list-measurements.md, PR 982): ceiling 249,999, default 2,499.\n3) The limit settings' definitions carry their evidence; the group type turns them on; the new settings are added; the limits that copy one name it instead.\n4) The Platform settings capsule is in every world, with its values moved from the world-wide store rows, and every reader (compiler, runtime, store, app, agent tool) reads it; the copies and silent cuts go.\n5) The Settings page section and the Map box.\n6) The other run budgets and sizes (5a, 5b) are measured, and their ranges set from the measurements. Measured on 23 Nov (evidence/BRN-0161/budget-measurements.md, PR 1002); the owner chose Rule B, a person's wait: time 10 s at most and 1 s by default, memory 256 MiB and 16 MiB, on 23 Nov, and setting catalogue 16 carries those ranges, each limit marked measured. data.list_items moves with logic.step_budget under step 2's rule: default 4,963, ceiling 49,641.\n7) The document shapes (5f) are sorted by what each cap protects: a cap with proof on file or a named mechanism stays, with its reason written beside it, and a taste number goes (evidence/BRN-0161/caps-reasons.md); the counts (5g) stay as they are.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0161"
+      ],
+      "links": [
+        {
+          "id": "BRN-0161",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The owner's idea of one master settings place for the platform's limits, designed as a capsule from the 17 Nov limits survey (memory topic master-settings)."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Design for the owner's approval (BRN-0161, 17 Nov): what the capsule is, where it shows, who changes what, what happens to each group of limits in the survey, and the order of work, issue 962 first. Draft until he answers."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner approved PR 976 on 21 Nov"
+        },
+        {
+          "revision": 3,
+          "summary": "The owner approved the design, its defaults and the mockup on 21 Nov (PR 976: approved)"
+        },
+        {
+          "revision": 4,
+          "summary": "Point 6 step 2: map, filter, reduce and use each measured over 1,024 to 65,536 items; by the rule, data.list_items ceiling 16,335 and default 1,020 (logic.value_bytes binds), with the owner's choice against Lifts' set (2,499 and 249,999) set out"
+        },
+        {
+          "revision": 5,
+          "summary": "The owner chose the step budget for the list limit on 22 Nov (recommendation), after PR 982's measurements"
+        },
+        {
+          "revision": 6,
+          "summary": "Step 6's ranges are set: the owner chose Rule B and ruled that the time budget counts working time (23 Nov)"
+        },
+        {
+          "revision": 7,
+          "summary": "Review of PR 1006 (issue 1009): a call's callee works inside the run, so its work counts; only waits are left out."
+        },
+        {
+          "revision": 8,
+          "summary": "REQ-0010 step 7: the owner's rule is no limits without proof they are needed, and he did not ask for proof to be found (23 Nov 2026); the measuring of 5f and 5g was stopped, the 24 shape rows were sorted by what each cap protects (the orchestrator's grouping), and the 6 count rows stay as they are."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/BRN-0161/list-measurements.md",
+          "check": "cargo test --offline -p capsule-runtime --features measure --test list_measure (passing at 667b883f); the full table natively and in the browser's runtime on the Ubuntu PC, all 40 cases agreeing (measure.mjs PASS)",
+          "result": "pass"
+        }
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0010.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-21",
+          "note": "owner: approved (PR 976: the redrawn mockup on the Workbench shell, the design and its four defaults: a group capsule, anyone who can change the world changes it, look and layout ranges and notify and approval rules left out). The first draft was rejected for its duplicated navigation and redrawn before this approval."
+        }
+      }
+    },
+    {
+      "id": "REQ-0011",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Agents build a world of capsules while people watch or join in",
+      "description": "The final goal (BRN-0118, BRN-0121): an agent made of capsules lives inside the world and builds what a person asks for around it, live; it works on its own branch of the world, whose changes are reviewed as a diff and promoted into the shared world; people watch the world change live or take part from their own machine. Only the model call sits outside the world. Built in five stages (BRN-0162), REQ-0012 to REQ-0016.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        },
+        {
+          "id": "BRN-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The vision."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0012",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 0: main passes its tests",
+      "description": "The tests that fail on main today pass, fixed at their cause, so later stages build on a main without known failures: issues 1012, 1013, 1008, 1001, 996, 992, 980, 973, 971 and 970. A test that turns out to assert something no longer true is changed to what is true, saying why. No other work.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0013",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 1: outside calls and secrets",
+      "description": "1. An effect calls an outside address (method, address, headers, body) and hands its answer (status, headers, body as text) back to the script that raised it. 2. It waits as pending until a person approves it, as BRN-0135 says outside effects do; a refusal or failure comes back to the script as an error it can catch. 3. Secret capsules hold a handle; the value is stored encrypted by the operating system's own key store (DPAPI on Windows, the system keyring on Linux), never in the store or an image, and is unwrapped only by the call's handler at the moment of the call (BRN-0138). Each use is recorded with who used it and for what. 4. The value never appears in the tree, History, a trace, a log or an agent reply. 5. The agent tool can make such a call and a secret, through the same checked changes as the rest.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        },
+        {
+          "id": "BRN-0138",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Secrets as handles, encrypted at rest."
+        },
+        {
+          "id": "BRN-0135",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Outside effects wait for approval."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0014",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Stage 2: the agent harness inside CAS",
+      "description": "1. A chat capsule in the world where a person types to the agent and reads its replies; the agent's loop, memory and log are capsules of existing types (BRN-0151, BRN-0152), in the Agent group beside its Skills and Tools. 2. The model call is the only thing outside the world: it is a stage 1 outside call to the owner's CLIProxyAPI on his subscription, never a provider API key; the model is Opus 5.5 at high effort (owner, 23 Nov). 3. The agent acts by running its own tool scripts in the runtime, the same 26 the agent tool offers Claude Code today, so each action is a checked change listed in History and undoable. 4. The agent sees what it built with the same sight operations. 5. It can read and change its own skills and tools (REQ-0007), and a change to them reaches its next turn. 6. Nothing here needs Claude Code or the MCP server, which keep working as they do.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        },
+        {
+          "id": "BRN-0121",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The harness made of capsules."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "The model call is an outside call."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        },
+        {
+          "revision": 2,
+          "summary": "owner, 23 Nov: \"yes opus 5.5 on high\"."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0015",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 3: branches of the world",
+      "description": "1. An agent's work goes on a branch of the world of its own; the shared world is unchanged until a person promotes it. 2. A person sees the branch drawn as it would look and as a diff of what changed (capsules made, changed and deleted, settings and words). 3. Promote applies the branch to the shared world as checked changes listed in History, each still undoable; a branch whose base moved is checked again against the shared world, and a conflict is refused naming the capsules. 4. Discard drops the branch and leaves the shared world as it was. 5. A person can also work on a branch.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        },
+        {
+          "id": "BRN-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Worldlines reviewed as a diff and promoted."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0016",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Stage 4: people watch and join",
+      "description": "1. One world is served from the Ubuntu PC to other machines on the owner's Tailscale network, not the public internet. 2. Everyone with it open sees changes from anyone, a person or the agent, live, without reloading. 3. Each person is known by name, and each change records who made it; History shows it. 4. A person on another machine can make changes, talk to the agent and promote or discard branches. 5. Two changes to the same capsule at once: the second is checked against the first and refused with the reason if it no longer applies.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0111",
+        "BRN-0112",
+        "BRN-0113",
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0122",
+        "BRN-0124",
+        "BRN-0127",
+        "BRN-0128",
+        "BRN-0130",
+        "BRN-0133",
+        "BRN-0134",
+        "BRN-0135",
+        "BRN-0138",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0162"
+      ],
+      "links": [
+        {
+          "id": "BRN-0162",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+        },
+        {
+          "id": "BRN-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "People watch or join in."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Branches people promote."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's approved staged plan (BRN-0162, 23 Nov)."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

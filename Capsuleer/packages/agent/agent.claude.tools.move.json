@@ -1,0 +1,112 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.move",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.move.title",
+    "intent": "Move a capsule into another capsule.",
+    "description": "Moves a capsule so another capsule's host becomes its home, as one checked change made by the agent. Inputs: capsule, the capsule to move; into, the capsule it moves into. Optional: host, which host of that capsule holds it (absent: the first that accepts its type)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "into",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "host",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 64,
+          "format": "token"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.move.start",
+      "exit": "next",
+      "to": "agent.claude.tools.move.do"
+    },
+    {
+      "from": "agent.claude.tools.move.do",
+      "exit": "next",
+      "to": "agent.claude.tools.move.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.move",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.move.do",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.move",
+        "port": "into"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.move.do",
+        "port": "into"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.move",
+        "port": "host"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.move.do",
+        "port": "host"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}
