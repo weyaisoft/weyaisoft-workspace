@@ -76,10 +76,9 @@ hotkeys setting: "themes" default "Ctrl+Alt+T"
 - Settled: archive/PRD/prd.json REQ-0047 rev 9 ("Theme (as Ctrl+Alt+T: a switch per theme, the one in use on and only
   that one; turning another on switches to it and the old one goes off, turning the one in use off does nothing, and no
   mark or space is kept beside a name)").
-- the owner, 2026-11-12 18:10: "in the theme selector panel when i click a tick to activate a theme its doing fucking
-  stupid shit ... it leaves a gap where the tick was surely just togles that can toggle a theme on or off would be best
-  and only one toggle can show on at a time obviously but also check the fonts and sizes ... do not change font size".
-  (The skin never sets the text size: `style.py:279-281`.)
+- the owner, 2026-11-12 18:10 (paraphrased): clicking the tick to activate a theme left a gap where the tick was;
+  toggles that toggle a theme on or off, with only one on at a time, would be best; check the fonts and sizes, but do
+  not change the font size. (The skin never sets the text size: `style.py:279-281`.)
 - Overlay build thread (item 29239, 2026-11-16 00:15): agrees (one switch per skin, off on the active one does nothing, Ctrl+Alt+T shows everything first, skin_set acts at once). It adds that the owner also said on 2026-11-12: "High contrast is fine but do not change font size that should be a setting in the settings cog not in a theme option".
 
 ## 4. What the HUD does not have yet

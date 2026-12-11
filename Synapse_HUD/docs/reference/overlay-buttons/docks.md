@@ -196,8 +196,8 @@ docks file refused at start  -> Settings shows "Docks file not valid; using the 
 - the owner, 2026-11-12 11:16: "when a new dock is created it should be given an icon in the main dock so it can be
   opened and closed from there or a docks icon in the main dock that opens a sub menus where you can show/hide each
   dock that isnt the main dock."
-- the owner, 2026-11-12 22:21: "Why are most of the fucking control icons not opening their own fucking panel? instead
-  they change the one thats already open?"
+- the owner, 2026-11-12 22:21 (paraphrased): most control icons should open their own panel instead of changing the
+  one that is already open.
 - the owner, 2026-11-14 (code comment `control.py:166`): the bell's dock "its x closes it, its line here opens it".
 - Where sources differ: `control.py:15` and REQ-0047 name two new-dock lines (Empty, Most used); the code has three,
   with "Scripts dock" (`control.py:71-72`), and the Notifications dock line first. The code is the truth.

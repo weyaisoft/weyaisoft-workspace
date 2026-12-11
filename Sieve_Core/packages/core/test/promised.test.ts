@@ -1,5 +1,5 @@
-// No stopping on a promise (owner, 2026-11-24: "the stop hook is supposed to stop you exiting when you have already
-// said what is next"). Found live: the agent ended a turn with "Next: ... I'll check it next." and went idle; the
+// No stopping on a promise (owner, 2026-11-24: the stop hook should stop the turn ending once it has said what is
+// next). Found live: the agent ended a turn with "Next: ... I'll check it next." and went idle; the
 // on-stop check that lists outstanding work ran in the background, after the turn had ended, so it could only report.
 // Now a foreground Stop part sends the turn back when the reply says what the agent will do next by itself, or when
 // work it said it would do in this session is still outstanding: once per promise, never while the reply waits for

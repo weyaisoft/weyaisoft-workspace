@@ -213,10 +213,9 @@ an event "program" per start/fail/end to the overlay's own principal (store even
   instead launching another instead of bringing it to the front".
 - the owner, 2026-11-12 18:43: "having a right click menu for programs and stuff such as shut down or and other relevant
   stuff would be good?"
-- the owner, 2026-11-12 20:07: "once you right click theres no fucking way to slose the fucking right click menu without
-  clicking on one of the fucking options"; 20:43: "why the fuck didn you just make the right click maneu a seperate
-  fucking panel".
-- the owner, 2026-11-12 (code comment `foreground.py:121`): "why is chrome lit up its not even fucking open".
+- the owner, 2026-11-12 20:07 (paraphrased): once right-clicked, there is no way to close the right-click menu without
+  clicking one of its options; 20:43: the right-click menu should have been made a separate panel.
+- the owner, 2026-11-12 (code comment `foreground.py:121`, paraphrased): why is Chrome lit up when it is not even open.
 - Where sources differ: REQ-0048 says "out of edit mode a right-click does nothing"; the code opens the run menu out of
   edit mode (`panel.html:1307-1314`, the owner 2026-11-12). The code is the truth.
 - Overlay build thread (item 29239, 2026-11-16 00:15): mostly agrees. Where it differs from the code: (1) it gives the open tooltip as "<name>: Open: Running"; the code sets "<name>: open" (`synapse_overlay/host/panel.html:4166`). (2) It says dock_slot_start answers "already running" for an open program; the code refuses only while the overlay itself is running the program (`synapse_overlay/docks.py:636-647`, `docks.py:872-874`), so for a program the owner opened himself an agent's start launches a second copy. The code is the truth in both.

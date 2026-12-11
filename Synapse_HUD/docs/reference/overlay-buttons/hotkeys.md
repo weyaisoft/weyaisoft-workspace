@@ -162,8 +162,8 @@ a stored value no longer valid: back to the defaults on load, listed in Settings
 - Code: every step above carries its file:line.
 - Records: archive/PRD/prd.json REQ-0046 (the owner, TASK-0010, 2026-11-10: "hotkeys listed and set in the cog", and
   tooltips carry any hotkey); archive/PRD/architecture.json ARC-0033; archive/PRD/implementation.json TST-0028.
-- the owner, 2026-11-13 19:16: "why the fuck does ctrl + alt + backspace not hide the eye and bell anymore" (quoted in
-  hide-everything.md): the hide key is Ctrl+Alt+Backspace and hides the Notifications dock too.
+- the owner, 2026-11-13 19:16 (paraphrased, quoted in hide-everything.md): ctrl + alt + backspace should still hide the
+  eye and bell; the hide key is Ctrl+Alt+Backspace and hides the Notifications dock too.
 - Project memory for synapse-overlay: nothing recorded (see README.md).
 - Where records and code differ: the archive REQ-0046 names Windows' keys as Ctrl+Alt+Delete, Win+L, Alt+F4, Alt+Tab,
   Alt+Space; the code also refuses Alt+Shift+Tab, Ctrl+Alt+Tab, the Ctrl editing keys, Ctrl+Tab, Ctrl+Shift+Tab and

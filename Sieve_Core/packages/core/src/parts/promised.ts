@@ -1,6 +1,6 @@
 /**
- * No stopping on a promise (rule no_stop_on_promise; owner, 2026-11-24: "the stop hook is supposed to stop you exiting
- * when you have already said what is next"). Found live that day: the agent ended a turn with "Next: ... I'll check it
+ * No stopping on a promise (rule no_stop_on_promise; owner, 2026-11-24: the stop hook should stop the turn ending once
+ * it has said what is next). Found live that day: the agent ended a turn with "Next: ... I'll check it
  * next." and went idle. The on-stop check that lists outstanding work (stopcheck.ts) runs in the background, after the
  * turn has ended, so it could only report; and the commitment that sentence makes is filed by the reading pass, also in
  * the background, so nothing that could send the turn back knew of it.

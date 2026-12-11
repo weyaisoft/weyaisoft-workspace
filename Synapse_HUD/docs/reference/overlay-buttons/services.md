@@ -155,8 +155,8 @@ a row may also say status_tool, status_path, log_file, restart_tool, unload_tool
 - readOnly enabled: `synapse_overlay/settings.py:1049`; setting `schemas/overlay-settings.v1.schema.json:433`.
 - Agents: `synapse_overlay/agent_tools.py:323-329`.
 - Settled: archive/PRD/prd.json REQ-0036, REQ-0047 rev 9; changelog 2026-11-10 TASK-0008.
-- the owner, 2026-11-12 10:52: "since this repo doesnt "run" services you have just made the services button fucking
-  useless by your analogy".
+- the owner, 2026-11-12 10:52 (paraphrased): since this repo does not "run" services, the services button is useless
+  by that analogy.
 - Where sources differ: REQ-0047 says "Services (start, stop, restart, with state)"; the code offers Enable, Disable and
   Restart, Disable and Restart asked first. The code is the truth.
 - Overlay build thread (item 29239, 2026-11-16 00:15): agrees. Added from it, checked: an agent's service_request asks first for Enable too (`synapse_overlay/services_run.py:288-290`), unlike the owner's Enable, which acts at once; the ask times out after 600 s (`synapse_overlay/approvals.py:52`). It notes the Deny and expiry path was not traced on its side either.

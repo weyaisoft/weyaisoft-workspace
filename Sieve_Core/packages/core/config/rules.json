@@ -44,7 +44,7 @@
     {
       "id": "no_secrets",
       "what": "No secrets in code, commits, logs, replies or Sieve's files: systems.json says where a key is kept and how Sieve reads it, never the key itself. A secret-looking value written into a file is stopped (.env files, where keys are kept, and values marked as fake are allowed); one in a command is warned about; a command that prints a secret (a token's variable, printenv of a key, a .env file or ~/.codex/config.toml read whole to the output) is stopped, since the value would reach the agent and the transcript; a secret-looking value in the agent's reply (or a sub-agent's) is reported at the end of the turn. A full commit hash is not a secret, nor a token's variable passed in a header. `sieve check` fails on any value in Sieve's files that looks like one, naming where it is, never what it is.",
-      "source": "owner, 2026-11-21 (\"point to where keys are located such as the .env and the tools used to safely read them\"); CLAUDE.md hard rules (\"Never print `.env` values, tokens or `~/.codex/config.toml` whole\"); the reference's S11, S13, S25, L97 (2026-11-24)",
+      "source": "owner, 2026-11-21 (the owner asked that keys be pointed to by location, such as the .env, and by the tools used to read them safely); CLAUDE.md hard rules (\"Never print `.env` values, tokens or `~/.codex/config.toml` whole\"); the reference's S11, S13, S25, L97 (2026-11-24)",
       "moments": [
         "before_tool",
         "on_stop"
@@ -105,7 +105,7 @@
     {
       "id": "edit_with_tools",
       "what": "Files are edited with the Edit and Write tools, never through shell commands: on the way to the shell each pair of backslashes becomes one, so escapes in code come out corrupted, and line endings change. A script written to a file with Write may be run.",
-      "source": "owner, 2026-11-21 (\"need to do something about this backslash bollocks and also using the wrong tools in the wrong environment\"); checked the same day: 'two\\\\slashes' reached the shell as two\\slashes",
+      "source": "owner, 2026-11-21 (the owner raised the backslash corruption and the wrong tools being used for the job); checked the same day: 'two\\\\slashes' reached the shell as two\\slashes",
       "moments": [
         "before_tool"
       ],
@@ -147,7 +147,7 @@
     {
       "id": "reason_per_commit",
       "what": "Every commit names its reason: a git commit carrying the session's uncommitted changes is stopped while it (its command, its message file, or the agent's words before it in the same turn) names neither an approved item nor an open commitment; what it names that doesn't count (an item no open read-back approves, a commitment that isn't open) is said. What it names ties the changes that had none, in the change record and in SemAtlas's links, and the judge checks that the named reason fits the changes (settings records.check_reason): a reason that doesn't fit stops the commit. A fault found mid-work is filed as an open commitment first (sieve commitment add).",
-      "source": "owner, 2026-11-23 (read-back item 3, after most of a day's changes were found tied to nothing: \"there needs to be new rules and enforcement to prevent these failings\")",
+      "source": "owner, 2026-11-23 (read-back item 3, after most of a day's changes were found tied to nothing: the owner asked for new rules and enforcement to prevent those failings)",
       "moments": [
         "before_tool",
         "after_tool"
@@ -201,7 +201,7 @@
     {
       "id": "no_stop_on_promise",
       "what": "A turn doesn't end on a promise: at Stop (the foreground hook, which can send the turn back), a final reply that says what the agent will do next by itself (\"I'll check it next.\"), read by the judge (judge-next.md; the patterns only when no model may be called), is sent back to do it; so is a turn ending while work the agent said it would do in this session is still outstanding in Commitments & Tasks (with what it filed through `sieve commitment add`, which takes the session from CLAUDE_CODE_SESSION_ID), or while a fault it found in this session and recorded as a problem is still open (since the check first ran, faults_since; 2026-11-26: the agent listed two filed faults as \"still open\" and ended the turn). Never while the reply waits for the owner (a question or a read-back for them), nor while an answer waits for its read-back and the hold keeps the work back (#556). Once per promise and once per item: the agent then does the work, or says why it can't be done now, and that goes through.",
-      "source": "owner, 2026-11-24 (\"the stop hook is supposed to stop you exiting when you have already said what is next\"; the agent had ended a turn on \"I'll check it next.\" and gone idle, the outstanding-work check running only after the turn had ended)",
+      "source": "owner, 2026-11-24 (the stop hook should stop the turn ending once the reply has said what is next; the agent had ended a turn promising to check next and gone idle, the outstanding-work check running only after the turn had ended)",
       "moments": [
         "on_stop"
       ],
@@ -214,7 +214,7 @@
     {
       "id": "readback_same_reply",
       "what": "The read-back in the same reply: at Stop (the foreground hook), a final reply that waits for the owner and holds no read-back goes to the judge (judge-upfront.md), which names the sentence asking the owner to approve what still needs a read-back under their rule (deleting, publishing, rewriting history, overruling a decision, or a choice left open); a plain offer a yes would order clearly needs none. Such a reply is sent back once per sentence to write the read-back now, so the owner's first yes confirms it. With the read-back or its judge off, or no model to judge, nothing is sent back. Also (#557, no model needed): a final reply that no longer holds a read-back written since the owner's last message (buried by later text, often after another send-back) is sent back once to show it again, whole, last, so the owner finds it and their yes is read against it.",
-      "source": "owner, 2026-11-26, r-92ba77ca (\"the repeated confirmations ... absolutely rouining the flow\"; the audit, #553, found replies asking the owner to approve a publish or a merge outside Sieve's check with no read-back, so the yes cost a second round)",
+      "source": "owner, 2026-11-26, r-92ba77ca (the owner found the repeated confirmations breaking the flow; the audit, #553, found replies asking the owner to approve a publish or a merge outside Sieve's check with no read-back, so the yes cost a second round)",
       "moments": [
         "on_stop"
       ],
@@ -226,7 +226,7 @@
     {
       "id": "content_readback",
       "what": "Approving the writing isn't approving what it says: a change made for an approved item that approves writing a design, plan, proposal, spec, research or the like (content.writes_proposal) is unreviewed until a read-back naming what it wrote (the file, or its pull request) is confirmed after its last change, or the owner's clear order given after it, naming it, accepts its content as it stands (merge it, build it; judge-content-order.md, #554). At Stop (the foreground hook) a turn leaving such work unreviewed is sent back to put its content to the owner as its own read-back, once per version of the work; a reply that is that read-back (the read-back mark, naming the file) goes through. Before gh pr merge, a pull request carrying unreviewed work is stopped (content.ts, with merge_when_clean).",
-      "source": "owner, 2026-11-25, r-f4d1eec9 (\"i have no idea what the fucking design is as I have had 0 readback\"; the owner had confirmed a read-back item to write a design document covering some topics, and the agent decided the design's placement, core changes and experiments itself, then only summarised it)",
+      "source": "owner, 2026-11-25, r-f4d1eec9 (the owner had had no read-back of the design and could not tell what it said; the owner had confirmed a read-back item to write a design document covering some topics, and the agent decided the design's placement, core changes and experiments itself, then only summarised it)",
       "moments": [
         "before_tool",
         "on_stop"
@@ -239,7 +239,7 @@
     {
       "id": "no_false_attribution",
       "what": "The agent can't put words in the owner's mouth: at Stop (the foreground hook), the reply's sentences that say what the owner said, asked, wanted, decided or approved (attributed.claim) go to the judge (judge-attribution.md) with the owner's own messages of the session and, apart, the read-backs the owner confirmed (approval of their items, never the owner's words); a sentence the owner's own words don't support sends the turn back, once per sentence. With no model to judge, nothing is sent back.",
-      "source": "owner, 2026-11-25, r-b1eb37b6 (\"why you were able to say i said somehting when i clearly fucking didnt\"; the agent had told the owner a pull request stayed unmerged \"which you asked to stay unmerged until you've read it\", from its own read-back wording)",
+      "source": "owner, 2026-11-25, r-b1eb37b6 (the owner disputed being credited with a request they had not made; the agent had told the owner a pull request stayed unmerged at the owner's request, taking that request from its own read-back wording)",
       "moments": [
         "on_stop"
       ],
@@ -251,7 +251,7 @@
     {
       "id": "scoped_tests",
       "what": "Only the tests that cover a change are run; the whole suite only when the owner asks for it. A command that runs a test suite with no test file, path or name (npm, pnpm, yarn or bun test; vitest or jest; pytest; cargo test; go test ./...), at the start of a command or after cd, &&, ; or a pipe, is stopped before the tool, in Bash and PowerShell, unless the owner's latest message asked for a full run (rules.asks_full_tests, in the owner's own words; it holds for that turn). A file, a path, -t, -k, --grep or --filter, or any other argument that isn't an option, scopes it. Not caught: an option's value given apart from it (--reporter dot reads as a path), a runner started some other way, and a broad folder of tests.",
-      "source": "owner, 2026-11-25 (\"never run the full suite unless i ask for it\"; the agent had run the full suite, about 3 minutes, for a README change and a one-test fix, as a step in its own plan)",
+      "source": "owner, 2026-11-25 (the owner's rule that the full suite runs only when the owner asks; the agent had run the full suite, about 3 minutes, for a README change and a one-test fix, as a step in its own plan)",
       "moments": [
         "before_tool"
       ],

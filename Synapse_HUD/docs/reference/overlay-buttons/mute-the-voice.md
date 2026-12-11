@@ -54,10 +54,10 @@ voice-on: settings registry, boolean, default true ("Speak": "Off: nothing is re
 - Agents: `synapse_overlay/agent_tools.py:121-133`.
 - Settled: changelog/PR #83 (merged 2026-11-14, "Mute sits next to Hide everything and mutes or unmutes the voice
   only", overlay build thread item 29179).
-- the owner, 2026-11-14 03:52: "can u fucking mute the voice its fucking 4AM".
+- the owner, 2026-11-14 03:52 (paraphrased): mute the voice, it is late.
 - the owner, 2026-11-14 16:14: "i need a sound/mute icon next to the Hide all/showw all icon in the notification bar."
-- the owner, 2026-11-14 16:20: "the code is already there for the behaviour so im not sure why adding a fucking mute button
-  would suddenly change that behaviour."
+- the owner, 2026-11-14 16:20 (paraphrased): the code for the behaviour is already there, so adding a mute button
+  should not suddenly change that behaviour.
 - Overlay build thread item 29030 (2026-11-14): "The key shows muted after the voice was turned off from outside the
   bar" - agrees with the code: the key follows the voice-on setting, however it was set.
 - Overlay build thread (item 29239, 2026-11-16 00:15): agrees. Added from it, checked: while muted, new entries are marked skipped, not queued (`synapse_overlay/voice/speech.py:225-227`); dropped speech is not replayed on unmute. The owner's words it quoted were checked in the transcript (2026-11-14 16:14): "Add the sound/mute icon next to the hide all show all icon. the sound icon must mute and unmute the voice only channel."

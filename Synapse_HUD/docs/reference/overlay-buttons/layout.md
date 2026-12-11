@@ -115,8 +115,8 @@ runtime/frames/<layout id>.json   that layout's frames
   it would also load that l;ayout."
 - the owner, 2026-11-12 14:24: "lights shouldnt switch until the program is settled and it should be an option "use theme
   colours"".
-- the owner, 2026-11-12 22:21: "Save as new layout Save as new layout just thought you would say that twice ... and tyhe
-  absoluter fucking slop under Auto-switch layouts." (so: no sentence under Save, no help under the switch,
+- the owner, 2026-11-12 22:21 (paraphrased): the assistant said "Save as new layout" twice, and there was leftover
+  slop under Auto-switch layouts (so: no sentence under Save, no help under the switch,
   `control.py:194`, `control.py:201`).
 - Overlay build thread (item 29239, 2026-11-16 00:15): agrees (Use, Save, Auto-switch, own-layout themes, no agent tool). Its wording of the refusal for an id that is no longer an option was not checked and is left out.
 

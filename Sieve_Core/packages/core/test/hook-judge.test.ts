@@ -132,10 +132,10 @@ describe("the read-back with the judge", () => {
   });
 });
 
-// Found live, 2026-11-25: the agent proposed three things as a finished read-back; the owner asked "wwud" (what would
-// you do); the agent recommended all three without repeating the read-back; the owner's "yes to all 3" was judged
-// against that last reply alone, as an answer, and the read-back was asked for again ("OMFG this is getting fucking
-// annoying"). An unconfirmed read-back the owner has only asked questions about since is shown to the judge too.
+// Found live, 2026-11-25: the agent proposed three things as a finished read-back; the owner asked wwud (what would
+// you do); the agent recommended all three without repeating the read-back; the owner's yes to all three was judged
+// against that last reply alone, as an answer, and the read-back was asked for again, which the owner found
+// exasperating. An unconfirmed read-back the owner has only asked questions about since is shown to the judge too.
 describe("a yes after a question about a read-back given up front", () => {
   const UPFRONT = "Read-back:\n1. Publish 0.2.0.\n   Approving this will: publish three packages.\n2. Add the rule to CLAUDE.md.\n   Approving this will: change one line.\nConfirm which.";
   const RECOMMEND = "I'd do both: 1 first, so the packages go out now, then 2. Say yes to go ahead with both, or name the ones you want.";

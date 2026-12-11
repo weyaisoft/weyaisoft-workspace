@@ -24,8 +24,8 @@ switch on the Screens panel turns off; an x, where one shows, closes it until th
 Camera windows (REQ-0033): any listed camera opens in a window of its own, a dock made once per camera from the
 template template.camera_window (id hud.camera.<12 hex of its id's SHA-256>, so where the owner moves it is kept per
 camera), shown only while open (show.when opened), from its line on the Cameras panel (Open, Close) or an agent's
-camera_window. A window starts with its camera on (the owner, 2026-11-11: "if i launch a camera it needs to fucking come
-on"); Stop turns the camera off and keeps the window, Start turns it on again, Close (or its x) ends it. Windows live in
+camera_window. A window starts with its camera on (the owner, 2026-11-11: a camera he launches needs to come on at
+once); Stop turns the camera off and keeps the window, Start turns it on again, Close (or its x) ends it. Windows live in
 memory only and are not opened again after a restart. Its picture is the camera's stream on the tool server's loopback
 port (stream.py) under a key only this run knows.
 

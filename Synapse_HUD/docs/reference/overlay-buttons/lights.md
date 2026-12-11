@@ -64,7 +64,7 @@ lighting-follow, lighting-off, lighting-brightness: readOnly in Settings (only t
 - Agents: `synapse_overlay/agent_tools.py:112-119`; archive/decisions.json DEC-0009 (2026-11-11, "When owner asks for
   something with the lights, the agent does it").
 - Settled: archive/PRD/prd.json REQ-0038, REQ-0039, REQ-0047 rev 9 ("Lights (follow the theme, all off, brightness)").
-- the owner, 2026-11-11 09:39: "if i ask you to do something with the lights you fucking do it."
+- the owner, 2026-11-11 09:39 (paraphrased): if asked to do something with the lights, do it.
 - Overlay build thread (item 29239, 2026-11-16 00:15): agrees. It adds that the pc-lighting skill writes these rows straight into SQLite, which skips the change hook, so an open Lights menu can show old values; that is outside the overlay's code and was not checked here.
 
 ## 4. What the HUD does not have yet

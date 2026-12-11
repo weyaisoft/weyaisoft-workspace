@@ -112,7 +112,8 @@ What the overlay's Settings button and its window do, read from the overlay's ow
 (`Synapse_Overlay`, read only). Every step names its source as `file:line`; paths are under
 `synapse_overlay/` unless they start with `schemas/`, `archive/` or `PRD/`. The owner's own words are quoted with the
 overlay session transcript they come from (`1ab9d81a` is `C:\Users\owner\.claude\projects\D--Projects-Synapse-Overlay\
-1ab9d81a-f5c9-44c3-9b1c-6caa3559081a.jsonl`; times are UK, GMT in November).
+1ab9d81a-f5c9-44c3-9b1c-6caa3559081a.jsonl`; times are UK, GMT in November), unless marked (paraphrased): a few quotes
+were heated in the original and are given here as a neutral paraphrase that keeps the request or complaint.
 
 Sources not available: the overlay's project memory (`FLEET_MEMORY_PROJECT=synapse-overlay memory.py search` returned
 "Nothing found" for "settings window", "cog settings panel" and "slop settings"); the overlay's own build thread had
@@ -132,16 +133,17 @@ not written its Settings pseudocode when this was written (see the last section)
 - 11 Nov 08:27: "the settings cog is for changing settings its not supposed to be the control where everything is
   done thats not how a settings menu works is it?" (`1ab9d81a`): the controls moved to the control dock's own menus
   and their settings became readOnly in the cog (cog.py:22-26, REQ-0047).
-- 12 Nov 19:22: "in the settings cog theres some loose text under screens wtf is that doing there?" (`1ab9d81a`): a
-  group's note is drawn inside its card (cog.py:228-231, panel.html:2987-2991).
-- 12 Nov: "check all tesxt for fucking slop on all panels" and 14 Nov 10:04 "loads of slop in the settings cog in
-  every menu" (`1ab9d81a`; archive/changelog.json entry 78; commit d048d37 "Plain, short words in the settings cog").
+- 12 Nov 19:22 (paraphrased): there is loose text under Screens in the settings cog that should not be there
+  (`1ab9d81a`): a group's note is drawn inside its card (cog.py:228-231, panel.html:2987-2991).
+- 12 Nov (paraphrased): check all text on all panels for slop; and 14 Nov 10:04: there was a lot of slop in the
+  settings cog in every menu (`1ab9d81a`; archive/changelog.json entry 78; commit d048d37 "Plain, short words in the
+  settings cog").
 - 13 Nov: the settings window mocks REQ-0004 and REQ-0005 approved: "nothing looks hideous"; build it from schemas
   and templates so it follows the themes (PRD/prd.json REQ-0004, REQ-0005 mockup approval).
 - 13 Nov: each control dock button opens its own menu panel and "leaves Settings and the other menus open"
   (archive/changelog.json entry 83; cog.py:546 "Its own panel: the menus open stay (owner, 2026-11-12)").
-- 14 Nov 03:53 (to an agent that would not change settings): "yes you can fucking change the settings thats the
-  fucking whole poinr of this thing" (`1ab9d81a`). In the overlay this is about agents acting for him; the cog's own
+- 14 Nov 03:53 (to an agent that would not change settings, paraphrased): yes, agents can change the settings — that
+  is the whole point of this thing (`1ab9d81a`). In the overlay this is about agents acting for him; the cog's own
   values still change only through his clicks (cog.py:21).
 
 ### What the owner sees

@@ -190,7 +190,7 @@ picker, notes, Remove's first click: memory only (page and service)
   dock. there could be an auto populate based on windows most used applications? top 5-10 maybe?"
 - the owner, 2026-11-12 (code comment `menus.py:5`): "make sure it has a schema and it's the same across anything with a ⋯
   menu".
-- the owner, 2026-11-12 12:18: "why hasnt the x been moved into the ... like i fucking asked"; 12:41 (the toolbar shown
+- the owner, 2026-11-12 12:18 (paraphrased): the x had not been moved into the ... as he asked; 12:41 (the toolbar shown
   or hidden by Edit).
 - Where sources differ: REQ-0052 says "Every menu opens inside its part"; since TASK-0068 (2026-11-13) the code shows
   every ⋯ menu in the host's menu window, except one showing a text field. The code is the truth.

@@ -120,7 +120,7 @@ items: runtime overlay.db attention_items (seen kept, so it outlasts a restart);
   arrives? and also an auto hide that hides the bell after a notifiacation after n minutes and a setting to bring it
   back after nminutes if theres still a unseen notifiacation?"
 - the owner, 2026-11-13 10:43-11:03: "after clicking the bell and its notification and it clearing the bell persisted";
-  "as soon as i cliicked the bell it vanished no notificatiopn panel"; "will you fucking chack all states".
+  "as soon as i cliicked the bell it vanished no notificatiopn panel"; and a request to check all states.
 - Where sources differ: `attention.py:39-43` (docstring) says the bell's dock "is never closed: one owner closes is
   drawn again at once"; the code closes it through bell-dock (`attention.py:537-546`) and brings it back only while
   something needs him. The code is the truth.

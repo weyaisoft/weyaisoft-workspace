@@ -4,7 +4,7 @@
 
 For Synapse_HUD. I changed, restarted and ran nothing in Synapse_Overlay for this, and committed nothing. Three read-only sub-agents read the code. I then reopened 10 of their cited ranges and all 10 were correct. The rest of the file:line references are theirs and I have not checked them one by one. Paths are relative to the repo root.
 
-Where I give owner's words, they are verbatim from a code comment, an archived PRD record, project memory or a commit, with the date. "No quote found" means only a paraphrase exists.
+Where I give owner's words, they are verbatim from a code comment, an archived PRD record, project memory or a commit, with the date, unless marked (paraphrased): a few quotes were heated in the original and are given here as a neutral paraphrase that keeps the request or complaint. "No quote found" means only a paraphrase exists.
 
 ---
 
@@ -98,7 +98,7 @@ return {"status": "open"|"closed"}                                     cog.py:55
 - **Second click:** closes it, because the key is a toggle.
 - **Its ×:** `dismiss` sets `open = False` (`cog.py:700-707`).
 - **Other panels:** Settings, each menu and every other panel are separate. Opening one never closes or replaces another.
-  - owner, 2026-11-12: *"Why are most of the fucking control icons not opening their own fucking panel? instead they change the one thats already open?"* (`control.py:11-12`)
+  - owner, 2026-11-12 (paraphrased): most control icons should open their own panel instead of changing the one that is already open (`control.py:11-12`)
 - **Hotkey:** none.
   - Ctrl+Alt+T opens the Theme menu, not Settings (`host.py:1593-1604`).
   - The schema's text "Settings and themes / Opens this panel." (`schema:221`) is stale.
@@ -131,8 +131,8 @@ return {"status": "open"|"closed"}                                     cog.py:55
   - If the page cannot draw, the host error "the page could not draw the panel" treats the part as lost and shuts it. owner sees no panel and no message (`host.py:503-505`, `client.py:393-399`).
 - **Easy to get wrong:**
   - The cog part itself is never closed. If it is closed it is redrawn at once; if it is lost it is redrawn at the next tick (`cog.py:508-512`, `710-711`).
-  - owner, 2026-11-12: *"in the settings cog theres some loose text under screens wtf is that doing there?"* A group's note goes inside its card (`cog.py:229-230`).
-  - owner, 2026-11-12: *"i dont understand why you arent fucking conforming to the schemas we have fucking creatred for all this"* (`dock_keys.py:4-5`)
+  - owner, 2026-11-12 (paraphrased): there is loose text under Screens in the settings cog that should not be there. A group's note goes inside its card (`cog.py:229-230`).
+  - owner, 2026-11-12 (paraphrased): the schemas created for all of this should be conformed to (`dock_keys.py:4-5`)
 
 ---
 
@@ -226,7 +226,7 @@ redraw: registry.on_change → attention._changed → new label and icon   atten
 - **Setting:** `voice-on`, title "Speak", default true (schema line 476). It is the same switch as the cog's Speak toggle.
 - **Agent:** `voice_set(on, volume)` acts at once. `volume` is 10–150 in steps of 5. `on:false` also stops speech, with by "voice_set by <who>" (`agent_tools.py:122-133`). The key follows the change.
 - **Failure:** a refused set shows "Failed: Speak: …" in the tooltip.
-- **owner, 2026-11-14:** *"yes you can fucking change the settings thats the fucking whole point of this thing"* (the reason `voice_set` exists).
+- **owner, 2026-11-14 (paraphrased):** agents can change the settings — that is the whole point of this thing (the reason `voice_set` exists).
 - **owner's request for the key itself**, to me on 2026-11-14 in that session:
   > "the sound icon must mute and unmute the voice only channel"
   >
@@ -482,7 +482,7 @@ All six behave like Services for click, second click, ×, placement and failures
 **Note:** a theme never changes text size.
 
 **owner, 2026-11-12:**
-- *"in the theme selector panel when i click a tick to activate a theme its doing fucking stupid shit ... it leaves a gap where the tick was surely just togles that can toggle a theme on or off would be best and only one toggle can show on at a time obviously"*
+- (paraphrased) clicking the tick to activate a theme left a gap where the tick was; toggles that toggle a theme on or off, with only one on at a time, would be best
 - *"High contrast is fine but do not change font size that should be a setting in the settings cog not in a theme option"*
 
 ### Cameras (`control.py:270-343`)
@@ -505,7 +505,7 @@ All six behave like Services for click, second click, ×, placement and failures
 - `camera_window`: open and start ask first ("Open <name> in its own window? Its camera comes on."); stop and close act at once.
 - No tool sets `camera-pick`.
 
-**owner, 2026-11-11:** *"if i launch a camera it needs to fucking come on i shouldnt have to fucking go elsewhere to enable it. I FUCKING LAUNCHED IT"*
+**owner, 2026-11-11 (paraphrased):** if he launches a camera it needs to come on; he should not have to go elsewhere to enable it.
 
 ### Screens (`control.py:345-357`)
 
@@ -534,7 +534,7 @@ All six behave like Services for click, second click, ×, placement and failures
 
 - **Click:** `registry.set`. The lighting worker wakes up (`lights.py:209-216`) and writes `runtime/lighting/state.json`.
 - **Agents:** `lights_set` acts at once. The pc-lighting skill's `lights.py` writes the same rows directly in SQLite, which skips the change hook, so an open Lights menu may show old values.
-- **owner, 2026-11-11:** *"if i ask you to do something with the lights you fucking do it."*
+- **owner, 2026-11-11 (paraphrased):** if asked to do something with the lights, do it.
 
 ---
 
@@ -584,7 +584,7 @@ toggle_edit: STATE.edit = !edit                                       host.py:15
 - The control dock's saved frame keeps its place but not its size.
 - Frames are per layout.
 
-**owner, 2026-11-11** (relayed by the lead and confirmed by him at 19:35 GMT as *"yes theyre all fucking obvious"*): one window frame for every panel. Title bar: title, then padlock, ⋯, ×. Always draggable and resizable unless locked, with no edit mode needed. A size owner gives is kept. Reset refits to the content.
+**owner, 2026-11-11** (relayed by the lead and confirmed by him at 19:35 GMT): one window frame for every panel. Title bar: title, then padlock, ⋯, ×. Always draggable and resizable unless locked, with no edit mode needed. A size owner gives is kept. Reset refits to the content.
 
 **owner, 2026-11-12, on the strip:** *"why doesnt it have a tool bar like the others"*
 
@@ -606,7 +606,7 @@ toggle_edit: STATE.edit = !edit                                       host.py:15
   - A script never shows as open from the scan, only because the overlay started it.
 - **Start:** "started (pid N)".
 - **Exit:** code 0 gives "done" with a green border; any other code gives "failed" with "ended with exit code N". These states stay on the key until the next run.
-- **owner, 2026-11-12:** *"why is chrome lit up its not even fucking open and clicking stop on it does fuck all. closing a program leaves it lit up"*
+- **owner, 2026-11-12 (paraphrased):** Chrome was lit up even though it was not open, Stop on it did nothing, and closing a program left it lit up.
 
 **Left click**
 1. A program (not a script) that is open or running:
@@ -628,9 +628,9 @@ toggle_edit: STATE.edit = !edit                                       host.py:15
   - open program: **Bring to front, Close, Restart**;
   - open script: **Close, Restart**.
 - It closes on a press anywhere off it, on Escape, on a second right-click of the same key, or on entering edit mode.
-- owner, 2026-11-12:
-  - *"why the fuck didn you just make the right click maneu a seperate fucking panel"*
-  - *"theres no fucking way to close the fucking right click menu without clicking on one of the fucking options"*
+- owner, 2026-11-12 (paraphrased):
+  - the right-click menu should have been made a separate panel;
+  - there is no way to close the right-click menu without clicking one of its options.
 
 **Right click in edit mode**
 - It picks the slot, and the dock's ⋯ menu shows that slot's own menu instead. The entries, in order:

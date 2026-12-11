@@ -654,7 +654,7 @@ describe("what a read-back waits on and binds", () => {
   });
 });
 
-// Found live, 2026-11-26 (owner, read-back r-43b46971: "this has to fucking stop we cant keep going like this"): while a
+// Found live, 2026-11-26 (owner, read-back r-43b46971: the way things were going had to stop): while a
 // later answer waited for its read-back, the hold stopped every change, so merging work the owner had already confirmed
 // (the visual build's pull requests) waited too. The hold covers what the waiting answer is about; a call that names an
 // item of a read-back the owner confirmed and that still stands is that confirmed work, and goes ahead.
@@ -706,10 +706,10 @@ describe("the hold while an answer waits, against work already confirmed", () =>
   });
 });
 
-// Found live, 2026-11-26: "ah its that one leave it parked until after all the visual work is done" (after a read-back
-// to merge #524) and "this has to fucking stop we cant keep going like this" (after a read-back the owner wanted done)
-// each asked for yet another read-back. Putting something off approves and changes nothing; a complaint about being
-// asked again that changes nothing is a yes.
+// Found live, 2026-11-26: the owner put an item off until after all the visual work was done (after a read-back to
+// merge #524), and said the way things were going had to stop (after a read-back the owner wanted done), each asking
+// for yet another read-back. Putting something off approves and changes nothing; a complaint about being asked again
+// that changes nothing is a yes.
 describe("what the judge is told about putting off, and about complaints at being asked again", () => {
   const text = () => loadConfig(project, env).instructions("judge-readback");
   it("puts off without approving anything as aside, not answer", () => {

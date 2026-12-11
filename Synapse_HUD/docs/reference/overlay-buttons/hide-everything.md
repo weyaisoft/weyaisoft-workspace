@@ -95,7 +95,7 @@ a service restart: everything shows again (overlay issue #87)
 - the owner, 2026-11-12 17:12: "id like to move the hide everything control into its own single dock like the
   bell/notification icon"; 17:16: "id be tempted to stick it in the same dock as the bell"; 17:52: "swap the bell and
   eye round i want the bell on the right".
-- the owner, 2026-11-13 19:16: "why the fuck does ctrl + alt + backspace not hide the eye and bell anymore" (so the hotkey
+- the owner, 2026-11-13 19:16 (paraphrased): ctrl + alt + backspace should still hide the eye and bell (so the hotkey
   hides the dock too: `host.py:1507-1509`, `host.py:720`).
 - Overlay build thread, 2026-11-15 23:58-23:59 (items 29211, 29216): a service restart undoes Hide everything; the
   thread put it back with the overlay's hide tool after restarting. Agrees with the code (memory only).
