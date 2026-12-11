@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "fields.rooms-main-layout-width",
+ "type": {
+  "id": "setting_field",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.fields.rooms-main-layout-width.title"
+ },
+ "family": {
+  "of": "fields",
+  "binding": {
+   "kind": "setting",
+   "key": "rooms.main/layout.width"
+  }
+ },
+ "home": {
+  "capsule": "rooms",
+  "host": "main"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

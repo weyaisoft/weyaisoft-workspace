@@ -1,0 +1,124 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.loading",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906358032
+ },
+ "text": {
+  "title_key": "blank.train.loading.title",
+  "intent": "The plates to load on each side, largest first.",
+  "description": "One row per plate size that goes on: the plate and how many go on each side."
+ },
+ "home": {
+  "capsule": "blank.train.rest",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 7,
+  "behaviour.foldable": false,
+  "appearance.show_title": false,
+  "content.table.page_size": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#000000",
+     "padding": 0,
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#b9b9b3"
+    }
+   },
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 600,
+     "text_colour": "#b9b9b3",
+     "background": "#000000"
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 700,
+     "text_colour": "#ffffff",
+     "background": "#000000"
+    }
+   },
+   "row": {
+    "base": {
+     "background": "#000000"
+    }
+   }
+  },
+  "content.table.columns": [
+   "plate",
+   "count"
+  ]
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plate": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "count": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      }
+     },
+     "required": [
+      "plate",
+      "count"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.plates/plates"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "plain": true,
+   "label_keys": {
+    "plate": "blank.train.loading.label.plate",
+    "count": "blank.train.loading.label.count"
+   }
+  }
+ }
+}

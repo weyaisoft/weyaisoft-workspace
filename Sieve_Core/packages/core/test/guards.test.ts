@@ -66,13 +66,13 @@ describe("guards: force-push", () => {
       "git push origin +main",
       "git push origin '+HEAD:refs/heads/main'",
       "cd /d/Projects/repo && git push -uf origin feature",
-      "git -C \"D:\\Projects\\my repo\" push --force origin main",
+      "git -C \"my repo\" push --force origin main",
       "npm test; git push --mirror",
     ]) {
       expect(bash(command), command).toMatch(/guards_force_push/);
     }
-    expect(ps("Set-Location D:\\Projects\\repo; git push origin main -f")).toMatch(/guards_force_push/);
-    expect(ps("git -C D:\\Projects\\repo push --force-with-lease")).toMatch(/guards_force_push/);
+    expect(ps("Set-Location repo; git push origin main -f")).toMatch(/guards_force_push/);
+    expect(ps("git -C repo push --force-with-lease")).toMatch(/guards_force_push/);
   });
 
   it("lets ordinary pushes through, and a commit message that only mentions one", () => {
@@ -247,7 +247,7 @@ describe("guards: detached runs", () => {
     // Found replaying 252,025 real commands from every project's transcripts (2026-11-22): the call operator at the
     // start of a line, an escaped \&, background jobs the same command waits for, a Start-Process it waits on, and
     // Start-Process as a word grep looks for.
-    expect(ps("Set-Location D:\\Projects\\x\n& $py -m pytest -x")).toBeNull();
+    expect(ps("Set-Location x\n& $py -m pytest -x")).toBeNull();
     expect(ps("foreach ($p in 1,2) { Write-Output $p }\n& 'C:\\tools\\run.ps1' -n 3")).toBeNull();
     expect(bash("gh api repos/o/r/issues?state=all\\&per_page=1 -q '.[0].number'")).toBeNull();
     expect(bash("for j in 1 2 3 4; do ( npm test > /tmp/u$j.log 2>&1 ) & done; wait; grep -l FAIL /tmp/u*.log")).toBeNull();

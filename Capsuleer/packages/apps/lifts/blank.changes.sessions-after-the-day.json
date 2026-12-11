@@ -1,0 +1,127 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.sessions-after-the-day",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911741272
+ },
+ "text": {
+  "title_key": "blank.changes.sessions-after-the-day.title",
+  "intent": "The past sessions with the finished day put on.",
+  "description": "Puts the open day session onto the past sessions by its day, for when a new day starts."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "reduce",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 512
+   },
+   "component": "blank.put-session",
+   "revision": 1,
+   "result_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "initial",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.past-sessions"
+   }
+  }
+ ]
+}

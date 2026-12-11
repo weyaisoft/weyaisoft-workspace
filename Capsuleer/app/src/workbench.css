@@ -1,0 +1,398 @@
+/* trace: REQ-0030 */
+/* Issue #659, direction A "Workbench": one side bar on the left (app switcher, command line, the open app's pages, Edit
+   layout and Help), a quiet tool rail on the right, pages on the app's surface with a large title and a lead line, and
+   move handles hidden until Edit layout. It follows style.css and refines it; nothing here names a capsule id.
+   Every look value comes from the theme: text sizes are steps of title_size, spacing of pad (in the side bar, whose
+   width a capsule fixes, row insets follow title_size, the text they hold), corners of radius, shadows
+   are panel_shadow, and colours are the theme's colours (text on the accent is surface, which the frame's contrast pairs
+   keep readable). Literals are kept only for structure: layout mechanics, 1px hairlines, focus-ring widths, stroke
+   widths of line icons, z-order, pill and circle corners, the share of a colour mixed for a hover or selected tint, the
+   rail's 52 px thickness the Requests panel opens beside, wallpaper pattern cells, the scrim behind the app switcher,
+   and font weights and line heights (no theme token holds them; a capsule's design.parts can still set them). */
+
+/* The frame fills the window: the app root draws no title or padding of its own, the side bars run its full height.
+   A side bar fills its edge, which style.css keeps one window tall at most and no taller than the frame's main row, so
+   a top or bottom bar beside the shell keeps the frame one window tall rather than pushing it past the first screen
+   (issues 969 and 970). */
+[data-renderer="app"]:has(> .frame:not(.frame-undocked)) { padding: 0; }
+[data-renderer="app"] > .frame { min-height: 100dvh; margin-top: 0; }
+.edge-left > .bar-slot, .edge-right > .bar-slot { position: sticky; z-index: 30; top: 0; align-self: start; height: 100%; }
+/* A sticky edge (style.css) is a stacking context of its own, so the side bars' menus and panels stay over the page
+   only when the edge itself is raised. */
+.edge-left, .edge-right { z-index: 30; }
+/* The app's own layout.child_gap, when its settings hold one, wins over the look's spacing. */
+.frame-main { padding: calc(var(--theme-pad) * 2.25) calc(var(--theme-pad) * 3.25) calc(var(--theme-pad) * 3.25); gap: var(--child-gap-set, calc(var(--theme-pad) * 1.67)); }
+
+/* A page lies on the app's surface; its title is the screen's heading and its lead line says what it is for. */
+[data-renderer="page"] { padding: 0; border: 0; border-radius: 0; background: none; }
+[data-renderer="page"] > .capsule-heading { display: block; margin: 0 0 calc(var(--theme-pad) * 1.67); font-size: calc(var(--theme-title_size) * 1.75);
+  font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+[data-renderer="page"] > .capsule-heading > .capsule-lead { margin: calc(var(--theme-pad) * 0.5) 0 0; font-size: var(--theme-title_size); font-weight: 400;
+  letter-spacing: 0; color: var(--theme-text_2); line-height: 1.45; }
+[data-renderer="page"] > .host-main { margin-top: 0; gap: calc(var(--theme-pad) * 1.67); }
+
+/* Capsules on a page are cards: a heading row, then the body. */
+.host-main > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not([data-form="plain"], [data-frameless]) {
+  padding: calc(var(--theme-pad) * 1.5) calc(var(--theme-pad) * 1.67); }
+.host-main [data-capsule-id]:not([data-renderer="page"]) > .capsule-heading { font-size: var(--theme-title_size); font-weight: 650; }
+
+/* --- The side bar ------------------------------------------------------------------------------------------------ */
+[data-renderer="bar"][data-edge="left"][data-form="full"] { display: flex; flex-direction: column; height: 100%;
+  padding: calc(var(--theme-title_size) * 0.93) calc(var(--theme-title_size) * 0.8); border: 0; border-right: 1px solid var(--theme-line_2); border-radius: 0;
+  background: var(--theme-surface_2); box-shadow: none; }
+[data-edge="left"][data-form="full"] > .host-body { display: flex; flex-direction: column; flex: 1; gap: 2px; margin-top: 0; min-height: 0; }
+[data-edge="left"] [data-capsule-id]:not([data-edge]) { max-width: none; }
+/* The side bar's last capsule (its foot) sits at the bottom, under a rule. */
+[data-edge="left"][data-form="full"] > .host-body > [data-stack-anchor]:last-child > [data-stack-surface] > [data-capsule-id] {
+  margin-top: auto !important; padding-top: calc(var(--theme-title_size) * 0.67); border-top: 1px solid var(--theme-line_2); border-radius: 0 !important;
+  mask: none; clip-path: none; }
+
+/* On a phone the side bar moves to the bottom edge (placement.phone), where a bar's members sit in one row; a bar that holds
+   groups of tabs stacks them full width instead, so none runs off the screen. */
+@media (max-width: 699px) {
+  [data-edge="bottom"][data-form="full"]:has(> .host-body [data-renderer="group"]) { flex-direction: column; align-items: stretch; }
+  [data-edge="bottom"][data-form="full"]:has(> .host-body [data-renderer="group"]) > .host-body { grid-auto-flow: row; grid-auto-columns: auto; min-width: 0; }
+}
+
+/* Groups in a side bar: a small heading over their tabs; a plain group is only its tabs. */
+[data-edge="left"] [data-renderer="group"] { padding: 0; border: 0; border-radius: 0; background: none; }
+[data-edge="left"] [data-renderer="group"] > .capsule-heading { padding: calc(var(--theme-title_size) * 1.07) calc(var(--theme-title_size) * 0.67) calc(var(--theme-title_size) * 0.4);
+  font-size: calc(var(--theme-title_size) * 0.83); font-weight: 500; line-height: 1.2; color: var(--theme-text_2); }
+[data-edge="left"] [data-renderer="group"] > .capsule-host { gap: 2px; margin-top: 0; }
+
+/* Tabs in a side bar: an icon and a label on one row; the page shown is tinted with the accent. A tab is frameless, which
+   takes its own background away, so the tint goes on its heading. */
+[data-edge="left"] [data-renderer="tab"] { display: flex; align-items: center; min-height: calc(var(--theme-title_size) * 2.4); padding: 0; border: 0;
+  border-radius: calc(var(--theme-radius) * 0.8); cursor: pointer; }
+[data-edge="left"] [data-renderer="tab"] > .capsule-heading { display: flex; align-items: center; gap: calc(var(--theme-title_size) * 0.73); width: 100%;
+  padding: calc(var(--theme-title_size) * 0.4) calc(var(--theme-title_size) * 0.67); border-radius: calc(var(--theme-radius) * 0.8);
+  font-size: calc(var(--theme-title_size) * 0.97); font-weight: 400; line-height: 1.5; color: var(--theme-text); }
+[data-edge="left"] [data-renderer="tab"]:hover > .capsule-heading { background: color-mix(in srgb, var(--theme-text) 6%, transparent); }
+[data-edge="left"] [data-renderer="tab"][data-selected="true"] > .capsule-heading { background: color-mix(in srgb, var(--theme-accent) 22%, transparent); }
+[data-edge="left"] [data-renderer="tab"][data-selected="true"] > .capsule-heading { font-weight: 600; }
+[data-edge="left"] [data-renderer="tab"]:focus { outline-offset: -2px; outline-width: 2px; }
+/* A value filled into a line stays whole; a paragraph that is one value (style.css's text-value-whole) is prose and wraps. */
+.text-body .text-value:not(.text-value-whole) { white-space: nowrap; }
+.capsule-glyph, .setting-glyph { flex: none; width: calc(var(--theme-title_size) * 1.13); height: calc(var(--theme-title_size) * 1.13); fill: none;
+  stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+[data-edge="left"] [data-renderer="tab"] .capsule-count-badge { margin-left: auto; padding: 0; border: 0; background: none;
+  font-size: calc(var(--theme-title_size) * 0.83); font-weight: 500; color: var(--theme-text_2); }
+
+/* The command line in a side bar: a search field with a magnifier. */
+[data-edge="left"] [data-renderer="command"] { width: auto; max-width: none; margin: calc(var(--theme-title_size) * 0.4) 0 calc(var(--theme-title_size) * 0.67);
+  padding: 0; border: 0; background: none; }
+[data-edge="left"] .command-line { position: relative; }
+[data-edge="left"] .command-line > input { flex: 1 1 100%; height: calc(var(--theme-title_size) * 2.27);
+  padding: 0 calc(var(--theme-title_size) * 0.67) 0 calc(var(--theme-title_size) * 2.2); border: 1px solid var(--theme-line_2);
+  border-radius: calc(var(--theme-radius) * 0.8); background: var(--theme-surface); font-size: calc(var(--theme-title_size) * 0.93); }
+[data-edge="left"] .command-line > input::placeholder { color: var(--theme-text_2); opacity: 1; }
+[data-edge="left"] .command-line::before { content: ""; position: absolute; left: calc(var(--theme-title_size) * 0.73);
+  top: calc(var(--theme-title_size) * 0.63); width: var(--theme-title_size); height: var(--theme-title_size); background: var(--theme-text_2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.3 10.3 14 14'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
+
+/* The Edit layout switch at the foot. */
+.setting-control { flex-wrap: nowrap; gap: calc(var(--theme-title_size) * 0.73); width: 100%; min-height: calc(var(--theme-title_size) * 2.4);
+  padding: calc(var(--theme-title_size) * 0.4) calc(var(--theme-title_size) * 0.67); border-radius: calc(var(--theme-radius) * 0.8); }
+.setting-control > [data-part="label"] { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: calc(var(--theme-title_size) * 0.97); font-weight: 400; }
+.setting-control > .setting-value { margin-left: auto; }
+[data-edge="left"] [data-renderer="setting_field"][data-form="control"] { justify-self: stretch; padding: 0; border: 0; background: none; }
+/* The switch is sized from the text: its track is a little over a title tall, its thumb inset by an eighth of that. */
+.setting-control input[role="switch"] { --track: calc(var(--theme-title_size) * 1.13); appearance: none; position: relative; flex: none;
+  width: calc(var(--track) * 1.76); height: var(--track); margin: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-text) 22%, transparent); cursor: pointer; transition: background-color 150ms ease; }
+.setting-control input[role="switch"]::after { content: ""; position: absolute; top: calc(var(--track) * 0.12); left: calc(var(--track) * 0.12);
+  width: calc(var(--track) * 0.76); height: calc(var(--track) * 0.76); border-radius: 50%; background: var(--theme-text_2);
+  transition: transform 150ms ease, background-color 150ms ease; }
+.setting-control input[role="switch"]:checked { background: var(--theme-accent); }
+.setting-control input[role="switch"]:checked::after { transform: translateX(calc(var(--track) * 0.76)); background: var(--theme-surface); }
+.setting-control input[role="switch"]:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+
+/* --- The app switcher (the launcher drawn compact) ------------------------------------------------------------------ */
+[data-renderer="launcher"][data-form="compact"] { padding: 0; border: 0; background: none; }
+.switcher { position: relative; margin-bottom: calc(var(--theme-title_size) * 0.53); }
+.switcher-button { display: flex; align-items: center; gap: calc(var(--theme-title_size) * 0.67); width: 100%;
+  padding: calc(var(--theme-title_size) * 0.4) calc(var(--theme-title_size) * 0.53); border: 0; border-radius: calc(var(--theme-radius) * 0.9); background: none;
+  color: var(--theme-text); font: inherit; text-align: left; cursor: pointer; }
+.switcher-button:hover, .switcher-button[aria-expanded="true"] { background: color-mix(in srgb, var(--theme-text) 7%, transparent); }
+.switcher-button:focus-visible, .switcher-item:focus-visible, .switcher-all:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
+.launcher-mark.switcher-mark { flex: none; width: calc(var(--theme-title_size) * 2); height: calc(var(--theme-title_size) * 2); border-radius: calc(var(--theme-radius) * 0.9); }
+.launcher-mark.switcher-mark svg { width: calc(var(--theme-title_size) * 1.13); height: calc(var(--theme-title_size) * 1.13); stroke-width: 1.5; }
+.switcher-words { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.switcher-name { font-size: var(--theme-title_size); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.switcher-store, .switcher-purpose { font-size: calc(var(--theme-title_size) * 0.8); color: var(--theme-text_2); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+.switcher-chevrons, .switcher-check, .switcher-all svg { flex: none; width: var(--theme-title_size); height: var(--theme-title_size); fill: none;
+  stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.switcher-chevrons { color: var(--theme-text_2); }
+/* The menu floats over the page, which a scrim dims; it is 20 titles wide. */
+.switcher-menu { position: fixed; z-index: 60; width: calc(var(--theme-title_size) * 20); padding: calc(var(--theme-pad) * 0.67);
+  border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 1.2); background: var(--theme-surface_2);
+  box-shadow: var(--theme-panel_shadow), 0 0 0 100vmax rgb(0 0 0 / 0.38); }
+.switcher-heading { margin: calc(var(--theme-pad) * 0.33) calc(var(--theme-pad) * 0.83) calc(var(--theme-pad) * 0.67);
+  font-size: calc(var(--theme-title_size) * 0.87); color: var(--theme-text_2); }
+.switcher-item { display: flex; align-items: center; gap: var(--theme-pad); padding: calc(var(--theme-pad) * 0.67) calc(var(--theme-pad) * 0.83);
+  border-radius: calc(var(--theme-radius) * 0.9); color: var(--theme-text); text-decoration: none; }
+.switcher-item:hover { background: color-mix(in srgb, var(--theme-text) 7%, transparent); }
+.switcher-item[aria-current] { background: color-mix(in srgb, var(--theme-accent) 16%, transparent); }
+.switcher-check { color: var(--theme-accent); }
+.switcher-all { display: flex; align-items: center; gap: calc(var(--theme-pad) * 0.9); margin-top: calc(var(--theme-pad) * 0.5);
+  padding: var(--theme-pad) calc(var(--theme-pad) * 0.83) calc(var(--theme-pad) * 0.5); border-top: 1px solid var(--theme-line_2);
+  color: var(--theme-text); text-decoration: none; font-size: calc(var(--theme-title_size) * 0.97); }
+
+/* --- The tool rail ------------------------------------------------------------------------------------------------- */
+[data-renderer="bar"][data-edge="right"][data-form="full"] { height: 100%; padding: var(--theme-pad) calc(var(--theme-pad) * 0.5); border: 0;
+  border-left: 1px solid var(--theme-line_2); border-radius: 0; background: var(--theme-surface_2);
+  box-shadow: none; overflow: visible; }
+[data-edge="right"][data-form="full"] > .host-body { display: flex; flex-direction: column; align-items: center; gap: calc(var(--theme-pad) * 0.33); margin-top: 0; }
+[data-edge="right"] [data-form="icon"] { width: calc(var(--theme-title_size) * 2.67); height: calc(var(--theme-title_size) * 2.67); padding: 0; border: 0;
+  border-radius: calc(var(--theme-radius) * 0.9); background: none; color: var(--theme-text_2); }
+[data-edge="right"] [data-form="icon"]:hover { background: color-mix(in srgb, var(--theme-text) 7%, transparent); color: var(--theme-text); }
+[data-edge="right"] [data-form="icon"] .capsule-icon svg { width: calc(var(--theme-title_size) * 1.2); height: calc(var(--theme-title_size) * 1.2); }
+
+/* --- Requests: the rail's button, its panel from the right, and notes at the foot of the screen --------------------- */
+[data-renderer="requests"][data-form="icon"] { overflow: visible; }
+.requests-button { position: relative; display: grid; place-items: center; width: calc(var(--theme-title_size) * 2.67); height: calc(var(--theme-title_size) * 2.67);
+  padding: 0; border: 0; border-radius: calc(var(--theme-radius) * 0.9); background: none; color: inherit; cursor: pointer; }
+.requests-button[aria-expanded="true"] { background: color-mix(in srgb, var(--theme-accent) 18%, transparent); color: var(--theme-accent); }
+.requests-button svg { width: calc(var(--theme-title_size) * 1.2); height: calc(var(--theme-title_size) * 1.2); fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.requests-button .capsule-count-badge { position: absolute; top: 2px; right: 1px; display: grid; place-items: center; min-width: calc(var(--theme-title_size) * 1.13);
+  height: calc(var(--theme-title_size) * 1.13); padding: 0 calc(var(--theme-pad) * 0.33); border-radius: 999px; background: var(--theme-accent);
+  color: var(--theme-surface); font-size: calc(var(--theme-title_size) * 0.73); font-weight: 700; line-height: 1; }
+/* The panel opens from the right, beside the rail (its 52 px thickness); it is 27.5 titles wide, or the window. */
+.requests-panel { position: fixed; z-index: 40; top: 0; bottom: 0; right: 52px; display: flex; flex-direction: column;
+  width: min(calc(var(--theme-title_size) * 27.5), calc(100vw - 52px)); border-left: 1px solid var(--theme-line_2); background: var(--theme-surface_2);
+  color: var(--theme-text); box-shadow: var(--theme-panel_shadow); text-align: left; }
+.requests-head { display: flex; align-items: center; gap: calc(var(--theme-pad) * 0.83); min-height: calc(var(--theme-title_size) * 4.27);
+  padding: 0 calc(var(--theme-pad) * 1.67); border-bottom: 1px solid var(--theme-line_2); }
+.requests-title { margin: 0; font-size: calc(var(--theme-title_size) * 1.07); font-weight: 700; }
+.requests-count { font-size: calc(var(--theme-title_size) * 0.9); color: var(--theme-text_2); }
+.requests-close { display: grid; place-items: center; width: calc(var(--theme-title_size) * 1.87); height: calc(var(--theme-title_size) * 1.87); margin-left: auto;
+  padding: 0; border: 0; border-radius: calc(var(--theme-radius) * 0.7); background: none; color: var(--theme-text_2); cursor: pointer; }
+.requests-close:hover { background: color-mix(in srgb, var(--theme-text) 8%, transparent); color: var(--theme-text); }
+.requests-close svg { width: var(--theme-title_size); height: var(--theme-title_size); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.requests-body { display: grid; align-content: start; gap: calc(var(--theme-pad) * 1.33);
+  padding: calc(var(--theme-pad) * 1.33) calc(var(--theme-pad) * 1.33) calc(var(--theme-pad) * 2); overflow-y: auto; }
+.requests-none, .requests-about { margin: 0 calc(var(--theme-pad) * 0.33); font-size: calc(var(--theme-title_size) * 0.87); line-height: 1.5; color: var(--theme-text_2); }
+.requests-inline .requests-head { min-height: 0; padding: 0 0 calc(var(--theme-pad) * 0.83); }
+.requests-inline .requests-body { padding: var(--theme-pad) 0 0; }
+
+/* The app's notices: small notes at the foot of the screen, beside the rail (its 52 px thickness, and a gap). */
+.requests-toasts { position: fixed; z-index: 45; right: calc(52px + var(--theme-pad) * 2); bottom: calc(var(--theme-pad) * 2); display: grid;
+  gap: calc(var(--theme-pad) * 0.83); width: min(calc(var(--theme-title_size) * 22.7), calc(100vw - 100px)); }
+.requests-toasts .effect-notice { position: relative; display: flex; align-items: flex-start; gap: calc(var(--theme-pad) * 0.83); margin: 0;
+  padding: calc(var(--theme-pad) * 1.17) calc(var(--theme-pad) * 1.17) calc(var(--theme-pad) * 1.17) calc(var(--theme-pad) * 3.67);
+  border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); box-shadow: var(--theme-panel_shadow);
+  font-size: calc(var(--theme-title_size) * 0.93); font-weight: 600; line-height: 1.4; }
+.requests-toasts .effect-notice::before { content: ""; position: absolute; left: calc(var(--theme-pad) * 1.17); top: calc(var(--theme-pad) * 1.17);
+  width: calc(var(--theme-title_size) * 1.27); height: calc(var(--theme-title_size) * 1.27); background: var(--theme-gain);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M5.2 8.2l1.9 1.9 3.8-3.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+.requests-toasts .effect-notice-dismiss { color: var(--theme-text_2); font-size: calc(var(--theme-title_size) * 1.2); }
+
+/* --- Launcher tiles: each app's band in its own theme ----------------------------------------------------------------- */
+/* Tiles are at least 25 titles wide, so two sit side by side on a desktop page; a band is 13.6 titles tall. */
+[data-renderer="launcher"]:not([data-form="compact"]) { padding: 0; border: 0; background: none; }
+/* While its move grip shows (the layout unlocked), the tiles keep clear of it, as style.css keeps a capsule's content. */
+[data-renderer="launcher"]:not([data-form="compact"]):has(> [data-docked-grip]) { padding-right: 40px; }
+.launcher { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--theme-title_size) * 25.3)), 1fr)); gap: calc(var(--theme-pad) * 1.67); }
+.launcher-tile { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; min-height: 0; padding: 0;
+  overflow: hidden; border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 1.2); background: var(--theme-surface_2);
+  color: var(--theme-text); text-decoration: none; }
+.launcher-tile[aria-current="page"] { border-color: color-mix(in srgb, var(--theme-accent) 70%, var(--theme-line_2)); }
+a.launcher-tile:hover { border-color: var(--theme-accent); }
+.launcher-band { position: relative; grid-column: 1 / -1; display: flex; align-items: flex-end; gap: calc(var(--theme-pad) * 1.33);
+  height: calc(var(--theme-title_size) * 13.6); padding: 0 calc(var(--theme-pad) * 2) calc(var(--theme-pad) * 1.83);
+  background: var(--band-surface); color: var(--band-text); }
+/* Each band's wallpaper is drawn in that app's own colours; its pattern's cell is a structural size. */
+.launcher-band[data-wallpaper="none"], .launcher-band[data-wallpaper="dots"] {
+  background: radial-gradient(circle, color-mix(in srgb, var(--band-text) 16%, transparent) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    linear-gradient(180deg, color-mix(in srgb, var(--band-accent) 12%, var(--band-surface)), var(--band-surface)); }
+.launcher-band[data-wallpaper="grid"] { background: linear-gradient(var(--band-line) 1px, transparent 1px) 0 0 / 22px 22px,
+  linear-gradient(90deg, var(--band-line) 1px, transparent 1px) 0 0 / 22px 22px, var(--band-surface); }
+.launcher-band[data-wallpaper="wash"] { background: radial-gradient(ellipse at 75% 0%, color-mix(in srgb, var(--band-accent) 32%, transparent), transparent 60%),
+  linear-gradient(160deg, var(--band-raised), var(--band-surface)); }
+.launcher-band[data-wallpaper="ruled"] { background: linear-gradient(90deg, transparent 63px, color-mix(in srgb, var(--band-loss) 55%, transparent) 63px 64px, transparent 64px),
+  linear-gradient(transparent 27px, color-mix(in srgb, var(--band-line) 80%, transparent) 27px) 0 0 / 100% 28px, var(--band-raised); }
+.launcher-band .launcher-mark { width: calc(var(--theme-title_size) * 4); height: calc(var(--theme-title_size) * 4); border-radius: calc(var(--theme-radius) * 1.2); }
+.launcher-band .launcher-mark svg { width: calc(var(--theme-title_size) * 1.73); height: calc(var(--theme-title_size) * 1.73); stroke-width: 1.4; }
+.launcher-band .launcher-name { font-size: calc(var(--theme-title_size) * 2); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.launcher-here, .launcher-look { position: absolute; top: calc(var(--theme-pad) * 1.33); display: inline-flex; align-items: center;
+  gap: calc(var(--theme-pad) * 0.42); padding: calc(var(--theme-pad) * 0.25) calc(var(--theme-pad) * 0.75); border-radius: calc(var(--theme-radius) * 0.6);
+  font-size: calc(var(--theme-title_size) * 0.83); font-weight: 600; line-height: 1.3; }
+.launcher-here { left: calc(var(--theme-pad) * 1.5); background: var(--theme-accent); color: var(--theme-surface); }
+.launcher-here svg { width: calc(var(--theme-title_size) * 0.87); height: calc(var(--theme-title_size) * 0.87); fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+.launcher-look { right: calc(var(--theme-pad) * 1.5); background: var(--band-raised); color: var(--band-text); border: 1px solid var(--band-line); }
+.launcher-words { gap: calc(var(--theme-pad) * 0.5); padding: calc(var(--theme-pad) * 1.67) 0 calc(var(--theme-pad) * 1.83) calc(var(--theme-pad) * 2); }
+.launcher-purpose { color: var(--theme-text); font-size: var(--theme-title_size); line-height: 1.45; }
+.launcher-pages { font-size: calc(var(--theme-title_size) * 0.87); color: var(--theme-text_2); }
+.launcher-chevron { align-self: center; width: calc(var(--theme-title_size) * 1.07); height: calc(var(--theme-title_size) * 1.07);
+  margin: 0 calc(var(--theme-pad) * 1.83) 0 var(--theme-pad); fill: none; stroke: var(--theme-text_2); stroke-width: 1.6; stroke-linecap: round;
+  stroke-linejoin: round; }
+
+/* --- Editing the layout: handles and dashed outlines while it is unlocked ----------------------------------------- */
+[data-editing] .host-main [data-capsule-id]:not([data-form="plain"]):has(> [data-docked-grip]) {
+  outline: 1px dashed color-mix(in srgb, var(--theme-accent) 70%, transparent); outline-offset: 3px; }
+[data-editing] .host-main [data-capsule-id]:not([data-form="plain"]):has(> [data-docked-grip]):focus { outline: 2px solid var(--theme-accent); }
+/* The side bar and the rail (the left and right edges) keep their handles out of sight; capsules on a page or in a top
+   or bottom bar keep theirs. */
+:is([data-edge="left"], [data-edge="right"]) [data-docked-grip] { display: none; }
+/* With those grips hidden, the room style.css keeps beside them for the grip goes too, so nothing narrows in edit mode. */
+:is([data-edge="left"], [data-edge="right"]) [data-capsule-id][data-renderer]:has(> [data-docked-grip]):not([data-form="icon"]) { padding-right: 0; }
+[data-edge="left"] [data-capsule-id][data-renderer]:has(> [data-docked-grip]) > .capsule-heading { padding-right: calc(var(--theme-title_size) * 0.67); }
+/* A plain capsule holding others on a page (a row of panels) has no frame and no outline, so its handle, in the room
+   style.css keeps for it, sat beside its last panel's corner as that panel's second handle. It keeps its handle out of
+   sight, and that room, as the edges do; it still moves from its menu (PR 673 review). */
+.host-main [data-capsule-id][data-form="plain"]:has([data-capsule-id]) > [data-docked-grip] { display: none; }
+.host-main [data-capsule-id][data-form="plain"]:has([data-capsule-id]):has(> [data-docked-grip]) { padding-right: 0; }
+[data-editing] [data-docked-grip] { border-color: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-line_2)); color: var(--theme-accent); }
+
+/* A setting field drawn as a toolbar (the shell's "Editing the layout" capsule) is a bar at the foot of the screen while
+   its setting is on: its capsule's own box is the bar, so the keyboard lands on what it sees, and it takes no room in
+   the page. While the setting is off it draws nothing and is no Tab stop. */
+[data-renderer="setting_field"][data-form="toolbar"] { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--theme-pad) * 2);
+  transform: translateX(-50%); padding: 0; border: 0; background: none; }
+[data-renderer="setting_field"][data-form="toolbar"]:not(:has(.editing-bar)) { display: none; }
+.editing-bar { display: flex; align-items: center;
+  gap: calc(var(--theme-pad) * 1.17); padding: calc(var(--theme-pad) * 0.67) calc(var(--theme-pad) * 0.83) calc(var(--theme-pad) * 0.67) calc(var(--theme-pad) * 1.5);
+  border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 1.2); background: var(--theme-surface_2); color: var(--theme-text);
+  box-shadow: var(--theme-panel_shadow); white-space: nowrap; font-size: calc(var(--theme-title_size) * 0.93); }
+.editing-bar > svg, .editing-undo svg { width: calc(var(--theme-title_size) * 1.07); height: calc(var(--theme-title_size) * 1.07); fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.editing-hint { color: var(--theme-text_2); font-size: calc(var(--theme-title_size) * 0.9); }
+.editing-undo, .editing-done { display: inline-flex; align-items: center; gap: calc(var(--theme-pad) * 0.5); height: calc(var(--theme-title_size) * 2.13);
+  padding: 0 calc(var(--theme-pad) * 1.17); border-radius: calc(var(--theme-radius) * 0.8); font: inherit; font-weight: 600; cursor: pointer; }
+.editing-undo { border: 0; background: none; color: var(--theme-text); }
+.editing-undo:disabled { opacity: 0.5; cursor: default; }
+.editing-done { border: 0; background: var(--theme-accent); color: var(--theme-surface); }
+
+/* Tables: dense rows, a chip as a dot and a word, and a sort mark only on the sorted column (the others show theirs on
+   hover or focus). */
+.table-grid td { padding: calc(var(--theme-pad) * 0.5) var(--theme-pad); }
+.table-sort { padding: calc(var(--theme-pad) * 0.5) var(--theme-pad); }
+.table-sort-mark[data-sort="none"] { opacity: 0; }
+.table-sort:is(:hover, :focus-visible) .table-sort-mark[data-sort="none"] { opacity: 0.45; }
+.table-chip { display: inline-flex; align-items: center; gap: calc(var(--theme-pad) * 0.5); padding: 0 calc(var(--theme-pad) * 0.67); border: 0;
+  font-size: calc(var(--theme-title_size) * 0.8); font-weight: 600; line-height: 1.67; }
+.table-chip:not([data-tone="neutral"]) { color: color-mix(in srgb, var(--tone) 75%, var(--theme-text)); }
+.table-chip[data-tone="neutral"] { background: color-mix(in srgb, var(--theme-text) 8%, transparent); color: var(--theme-text_2); }
+.table-chip::before { content: ""; width: calc(var(--theme-title_size) * 0.33); height: calc(var(--theme-title_size) * 0.33); border-radius: 50%; background: currentColor; }
+.control-button:has(> .capsule-glyph) { display: inline-flex; align-items: center; gap: calc(var(--theme-pad) * 0.58); }
+
+/* --- Platform limits (REQ-0010 step 5) ---------------------------------------------------------------------------
+   Settings' Platform limits section: one card whose heading holds its title, its lead and the evidence tally, over two
+   columns of sections (src/renderers.tsx FrameRenderer marks each with data-limits), each a heading and its limit rows
+   (src/setting-field.tsx LimitRow). Evidence colours: measured is gain, from a source the accent, unproven the warning;
+   red (loss) marks a value at its ceiling. A row's grid tracks are structural (the value, track, ceiling and chip columns). */
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) { padding: 0 !important; overflow: hidden; }
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) > .capsule-heading { display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--theme-pad) * 1.17); align-items: center;
+  padding: calc(var(--theme-pad) * 1.17) calc(var(--theme-pad) * 1.67) var(--theme-pad); border-bottom: 1px solid var(--theme-line_2); }
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) > .capsule-heading > [data-part="title"] { grid-column: 1; grid-row: 1; }
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) > .capsule-heading > .capsule-lead { grid-column: 1; grid-row: 2; margin: 2px 0 0;
+  font-size: calc(var(--theme-title_size) * 0.83); font-weight: 400; color: var(--theme-text_2); line-height: 1.4; text-wrap: pretty; }
+.limit-tally { grid-column: 2; grid-row: 1 / 3; display: flex; gap: calc(var(--theme-pad) * 0.5); }
+.limit-tally > span { display: inline-flex; align-items: center; gap: calc(var(--theme-pad) * 0.5); padding: 3px calc(var(--theme-pad) * 0.75);
+  border: 1px solid var(--theme-line_2); border-radius: 999px; font-size: calc(var(--theme-title_size) * 0.83); font-weight: 400;
+  color: var(--theme-text_2); white-space: nowrap; }
+.limit-tally b { color: var(--theme-text); font-weight: 600; }
+.limit-tally i, .limit-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.limit-tally [data-tally="measured"] i, .limit-dot[data-evidence="measured"] { background: var(--theme-gain); }
+.limit-tally [data-tally="source"] i, .limit-dot[data-evidence="source"] { background: var(--theme-accent); }
+.limit-tally [data-tally="unproven"] i, .limit-dot[data-evidence="unproven"] { background: var(--theme-warning); }
+.limit-tally [data-tally="world"] i, .limit-dot[data-evidence="world"] { background: color-mix(in srgb, var(--theme-accent) 70%, var(--theme-text)); }
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) > .capsule-host { margin-top: 0; gap: 0; }
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) > .capsule-host > * + * { border-left: 1px solid var(--theme-line_2); }
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) > .capsule-host > * { padding: 4px 0 6px; }
+/* The second column and each section draw no card of their own. */
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) [data-renderer="frame"],
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) [data-renderer="setting_field"]:has(> .limit-row) {
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+[data-renderer="frame"]:has(> .capsule-heading [data-limits="panel"]) [data-renderer="frame"] > .capsule-host { margin-top: 0; gap: 0; }
+[data-renderer="frame"]:has(> .capsule-heading :is([data-limits="runs"], [data-limits="data_sizes"], [data-limits="program_size"])) > .capsule-heading {
+  display: flex; align-items: baseline; gap: calc(var(--theme-pad) * 0.67); padding: calc(var(--theme-pad) * 0.83) calc(var(--theme-pad) * 1.67) 4px;
+  font-size: calc(var(--theme-title_size) * 0.9); font-weight: 650; }
+[data-renderer="frame"]:has(> .capsule-heading :is([data-limits="runs"], [data-limits="data_sizes"], [data-limits="program_size"])) > .capsule-heading > .capsule-lead {
+  margin: 0; font-size: calc(var(--theme-title_size) * 0.8); font-weight: 400; color: var(--theme-text_2); }
+
+.limit-row { border-top: 1px solid var(--theme-line_2); }
+.host-children > [data-stack-anchor]:first-child > [data-stack-surface] > [data-renderer="setting_field"] > .limit-row { border-top-color: transparent; }
+.limit-line { display: grid; grid-template-columns: minmax(0, 1fr) 64px 56px 64px 100px; column-gap: calc(var(--theme-pad) * 0.75); align-items: center;
+  width: 100%; height: calc(var(--theme-title_size) * 2.27); padding: 0 calc(var(--theme-pad) * 1.67); border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer; }
+.limit-line:hover { background: color-mix(in srgb, var(--theme-text) 4%, transparent); }
+.limit-line:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: -2px; }
+.limit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--theme-title_size) * 0.87); font-weight: 600; }
+.limit-value { justify-self: end; white-space: nowrap; font-size: calc(var(--theme-title_size) * 0.9); font-weight: 600; font-variant-numeric: tabular-nums; }
+.limit-value em { margin-left: 3px; font-style: normal; font-weight: 500; font-size: calc(var(--theme-title_size) * 0.8); color: var(--theme-text_2); }
+[data-world] > .limit-line .limit-value { color: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-text)); }
+.limit-track { position: relative; height: 12px; }
+.limit-track i { position: absolute; display: block; }
+.limit-rail { left: 0; right: 0; top: 5px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--theme-text) 14%, transparent); }
+.limit-fill { left: 0; top: 5px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--theme-text) 38%, transparent); }
+.limit-cap { right: 0; top: 1px; width: 2px; height: 10px; border-radius: 1px; background: color-mix(in srgb, var(--theme-text) 38%, transparent); }
+[data-evidence="unproven"] .limit-cap { background: none; border-right: 2px dashed var(--theme-warning); }
+.limit-default { top: 2px; width: 1px; height: 8px; background: var(--theme-text_2); }
+.limit-knob { top: 1px; width: 10px; height: 10px; margin-left: -5px; border: 2px solid var(--theme-surface_2); border-radius: 50%; background: var(--theme-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-text) 38%, transparent); }
+[data-world] .limit-knob { background: var(--theme-accent); box-shadow: 0 0 0 1px var(--theme-accent); }
+[data-at] .limit-knob { background: color-mix(in srgb, var(--theme-loss) 45%, var(--theme-text)); box-shadow: 0 0 0 1px var(--theme-loss); }
+[data-at] .limit-fill { background: color-mix(in srgb, var(--theme-loss) 50%, var(--theme-surface_2)); }
+.limit-max { display: flex; align-items: center; gap: 3px; white-space: nowrap; font-size: calc(var(--theme-title_size) * 0.77); color: var(--theme-text_2);
+  font-variant-numeric: tabular-nums; }
+[data-at] .limit-max { font-weight: 600; color: color-mix(in srgb, var(--theme-loss) 45%, var(--theme-text)); }
+.limit-max svg, .limit-chip svg, .limit-refused svg, .limit-notice svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round; }
+.limit-max svg { width: 12px; height: 12px; color: var(--theme-loss); }
+.limit-chip { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 6px; border: 1px solid; border-radius: 999px;
+  font-size: calc(var(--theme-title_size) * 0.77); line-height: 18px; white-space: nowrap; }
+.limit-chip svg { width: 12px; height: 12px; }
+.limit-chip[data-evidence="unproven"], [data-evidence="unproven"] > .limit-line .limit-chip { color: color-mix(in srgb, var(--theme-warning) 70%, var(--theme-text));
+  border-color: color-mix(in srgb, var(--theme-warning) 40%, transparent); background: color-mix(in srgb, var(--theme-warning) 13%, transparent); }
+.limit-chip[data-evidence="measured"], [data-evidence="measured"] > .limit-line .limit-chip { color: color-mix(in srgb, var(--theme-gain) 65%, var(--theme-text));
+  border-color: color-mix(in srgb, var(--theme-gain) 40%, transparent); background: color-mix(in srgb, var(--theme-gain) 13%, transparent); }
+.limit-chip[data-evidence="source"], [data-evidence="source"] > .limit-line .limit-chip { color: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-text));
+  border-color: color-mix(in srgb, var(--theme-accent) 40%, transparent); background: color-mix(in srgb, var(--theme-accent) 13%, transparent); }
+
+.limit-row[data-open] { padding-bottom: calc(var(--theme-pad) * 0.83); background: color-mix(in srgb, var(--theme-accent) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--theme-accent); }
+.limit-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--theme-pad) * 0.75) calc(var(--theme-pad) * 1.5);
+  margin: 0 calc(var(--theme-pad) * 1.67); padding: calc(var(--theme-pad) * 0.83) var(--theme-pad) calc(var(--theme-pad) * 0.83) calc(var(--theme-pad) * 1.17);
+  border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 0.9); background: var(--theme-surface); }
+.limit-field { display: flex; align-items: center; gap: calc(var(--theme-pad) * 0.67); }
+.limit-field label, .limit-unit { flex: none; white-space: nowrap; font-size: calc(var(--theme-title_size) * 0.83); color: var(--theme-text_2); }
+.limit-field input { flex: 0 1 auto; min-width: 0; width: 132px; height: 30px; padding: 0 9px; border: 1px solid var(--theme-line_2); border-radius: 6px; background: var(--theme-surface_2);
+  color: var(--theme-text); font: inherit; font-size: calc(var(--theme-title_size) * 0.93); font-variant-numeric: tabular-nums; }
+.limit-field input[aria-invalid="true"] { border-color: var(--theme-loss); }
+.limit-field input:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
+.limit-range { display: flex; align-items: center; justify-content: flex-end; text-align: right; text-wrap: balance; font-size: calc(var(--theme-title_size) * 0.83); color: var(--theme-text_2);
+  font-variant-numeric: tabular-nums; }
+.limit-refused { grid-column: 1 / 3; display: flex; align-items: flex-start; gap: calc(var(--theme-pad) * 0.75); margin: 0;
+  padding: calc(var(--theme-pad) * 0.67) calc(var(--theme-pad) * 0.83); border: 1px solid color-mix(in srgb, var(--theme-loss) 45%, transparent);
+  border-radius: 7px; background: color-mix(in srgb, var(--theme-loss) 12%, transparent);
+  color: color-mix(in srgb, var(--theme-loss) 30%, var(--theme-text)); font-size: calc(var(--theme-title_size) * 0.87); }
+.limit-refused svg { width: 16px; height: 16px; margin-top: 1px; color: var(--theme-loss); }
+.limit-why h5, .limit-reach h5 { margin: 0 0 3px; font-size: calc(var(--theme-title_size) * 0.83); font-weight: 600; }
+.limit-why p, .limit-reach p { margin: 0; font-size: calc(var(--theme-title_size) * 0.83); line-height: 1.4; color: var(--theme-text_2); text-wrap: pretty; }
+.limit-why .limit-ref { margin-top: 4px; overflow-wrap: anywhere; }
+.limit-notice { position: fixed; z-index: 40; bottom: calc(var(--theme-pad) * 2.5); display: flex; align-items: center; gap: var(--theme-pad);
+  padding: calc(var(--theme-pad) * 0.67) var(--theme-pad) calc(var(--theme-pad) * 0.67) calc(var(--theme-pad) * 1.17);
+  border: 1px solid color-mix(in srgb, var(--theme-text) 18%, transparent); border-radius: calc(var(--theme-radius) * 0.9);
+  background: color-mix(in srgb, var(--theme-text) 7%, var(--theme-surface_2)); box-shadow: var(--theme-panel_shadow);
+  font-size: calc(var(--theme-title_size) * 0.87); white-space: nowrap; }
+.limit-notice svg { width: 16px; height: 16px; color: var(--theme-gain); }
+.limit-notice-more { color: var(--theme-text_2); }
+.limit-notice button { padding: 0; border: 0; background: none; color: var(--theme-text); font: inherit; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--theme-text_2); }
+.limit-notice button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+
+/* The Map's Platform settings box and card. */
+.map-canvas-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 12px 11px; }
+.map-canvas-limits-help { margin: 0 0 10px !important; }
+.map-canvas-limits dl { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 8px; }
+.map-canvas-limits dt { display: flex; align-items: center; gap: 7px; }
+.map-canvas-limits dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.map-canvas-limits-full { margin: 10px 0 0 !important; padding: 8px 10px; border: 1px solid var(--theme-line_2); border-radius: 7px;
+  background: var(--theme-surface); }
+.map-canvas-limits-full b { color: var(--theme-text); font-weight: 600; }

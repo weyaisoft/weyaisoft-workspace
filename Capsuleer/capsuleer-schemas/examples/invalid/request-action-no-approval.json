@@ -1,0 +1,15 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "rq",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": { "schema_versions": {}, "renderers": [] },
+  "effects": [{
+    "id": "rq.call",
+    "purpose": "Calls the outside service configured by the app owner.",
+    "handler": "request",
+    "ports": [],
+    "moves_money": false,
+    "needs_approval": false
+  }]
+}

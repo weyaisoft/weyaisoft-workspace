@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.sidebar",
+  "type": {
+    "id": "bar",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.sidebar.title",
+    "help_key": "cas.sidebar.help",
+    "intent": "Hold what every app shows down its left side.",
+    "description": "The side bar: the app switcher first, then the command line, the open app's own page tabs, and Edit layout and Help at its foot."
+  },
+  "home": {
+    "capsule": "cas.shell",
+    "host": "contents"
+  },
+  "values": {
+    "layout.edge": "left",
+    "layout.edge_order": 1,
+    "layout.thickness": 248,
+    "layout.min_thickness": 200,
+    "layout.max_thickness": 360,
+    "layout.child_gap": 2,
+    "appearance.show_title": false,
+    "behaviour.foldable": false,
+    "placement.phone": "bottom"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

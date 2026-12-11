@@ -1,0 +1,784 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.cards",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886330496
+ },
+ "text": {
+  "title_key": "blank.cards.title",
+  "intent": "Works out what each shelf's card shows.",
+  "description": "For each shelf (To read, Reading, Read) finds the chosen book and gives its title, author, pages, page reached, progress, date, stars and note to the card beside the shelf, and whether one is chosen."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.cards.blank-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-book",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-find",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-book",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-title",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-title",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "pile_title"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-author",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-author",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "pile_author"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-pages",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "pile_pages"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-since",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-since",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "pile_since"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-note",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-note",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "pile_note"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.cards.pile-none",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "pile_found"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.pile-none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "pile_none"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.blank-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-book",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-find",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-book",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-title",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-title",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_title"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-author",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-author",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_author"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-pages",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_pages"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-page",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-page",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_page"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-progress",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-progress",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_progress"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-since",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-since",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_since"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.now-note",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-note",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_note"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.cards.now-none",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_found"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.now-none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "now_none"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.blank-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-book",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-find",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-book",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-title",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-title",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_title"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-author",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-author",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_author"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-pages",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_pages"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-stars",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-stars",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_stars"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-since",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-since",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_since"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-note",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-note",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_note"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.cards.done-none",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_found"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_none"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards.done-rating",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.cards.done-rating",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.cards",
+    "port": "done_rating"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "pile_title",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "pile_author",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "pile_pages",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "pile_since",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "pile_note",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "pile_found",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "pile_none",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "now_title",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "now_author",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "now_pages",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "now_page",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "now_progress",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "now_since",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "now_note",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "now_found",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "now_none",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "done_title",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "done_author",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "done_pages",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "done_stars",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "done_since",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "done_note",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  },
+  {
+   "name": "done_found",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "done_none",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "done_rating",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  }
+ ]
+}

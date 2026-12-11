@@ -1,0 +1,163 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.spending-totals.by-category",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887328430
+ },
+ "text": {
+  "title_key": "blank.spending-totals.by-category.title",
+  "intent": "Total the bills by category.",
+  "description": "Runs Category moves once per bill."
+ },
+ "home": {
+  "capsule": "blank.spending-totals",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "reduce",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "date": {
+       "kind": "date"
+      },
+      "what": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "category": {
+       "kind": "choice",
+       "values": [
+        "rent",
+        "utilities",
+        "groceries",
+        "household",
+        "eating_out"
+       ]
+      },
+      "paid_by": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "split": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "share": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_priya": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_tom": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_sam": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_jess": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "id",
+      "date",
+      "what",
+      "category",
+      "paid_by",
+      "amount",
+      "split",
+      "share",
+      "d_priya",
+      "d_tom",
+      "d_sam",
+      "d_jess"
+     ]
+    },
+    "max_items": 500
+   },
+   "component": "blank.category-moves",
+   "revision": 1,
+   "result_type": {
+    "kind": "object",
+    "fields": {
+     "rent": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "utilities": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "groceries": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "household": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "eating_out": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.bills-2"
+   }
+  }
+ ]
+}

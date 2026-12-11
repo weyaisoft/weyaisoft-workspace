@@ -10,7 +10,7 @@ one at a time.
   (1280x800 at 150%, Windows' text size 110%). Removed afterwards with its folder on linux-host.
 - HUD: this branch at `3f9b5fc2`, packed with `git archive`, fresh database, started with `scripts/hud_service.py
   start` after the README's `g.sh run pip` (the base lacked newer packages).
-- Overlay: `D:\Projects\Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
+- Overlay: `Synapse_Overlay` at `885a329`, packed with `git archive` with no change to any file, its own
   `.venv` from its `requirements.txt`, started with its own `scripts/overlay_service.py start` once the HUD was stopped.
 - Pictures are QEMU screendumps. Every click and key was hardware input through QEMU's tablet and keyboard
   (`qclick.py`, `qtype.py`), which the HUD counts as the owner's own.

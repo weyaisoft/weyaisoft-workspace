@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates.label-25",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905870148
+ },
+ "text": {
+  "title_key": "blank.plates.label-25.title",
+  "intent": "The 25 kg plate's label.",
+  "description": "The 25 kg plate's label. Worked out by plates."
+ },
+ "home": {
+  "capsule": "blank.plates",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "plain"
+   },
+   "value": "25 kg"
+  }
+ }
+}

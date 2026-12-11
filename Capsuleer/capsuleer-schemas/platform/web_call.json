@@ -1,0 +1,199 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.web_call",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.call.dialog.title",
+    "intent": "Ask before an outside call is made.",
+    "description": "Over the app while an outside call waits for approval: what it calls, the headers and body it sends and the secret a header carries, by name; a field for the secret's value when it has none; Approve or Deny.",
+    "help_key": "cas.call.dialog.help"
+  },
+  "ports": [
+    {
+      "name": "question",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "call",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "headers",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "body",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_body",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "secret",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_secret",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 1024,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "show_value",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "keep",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "show_keep",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "replace",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "show_replace",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "problem",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_problem",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "next",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "approve",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "approve_session",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "deny",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "web_call",
+    "layout.child_gap": 12,
+    "layout.min_width": 720
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795910400000
+  }
+}

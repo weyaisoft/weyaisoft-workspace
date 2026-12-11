@@ -1,8 +1,8 @@
 # Synapse_HUD
 
-Initialized with Fleet 1.0.0, using JSON planning and working records.
+Synapse HUD provides an interaction surface for agents to route requests and collect user responses through an MCP bridge. Development uses Fleet 1.0.0 and structured JSON planning records.
 
-On GitHub this project is the `Synapse_HUD/` folder of the private monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace), cloned at `D:\Projects\weyaisoft-workspace`. Work is plain git and gh: that folder stays on `main` and each branch, named `hud/<what>`, has a worktree of its own; pull requests titled `Synapse_HUD: ...` against `main`, merged with a merge commit (the procedure is in the synapse-hud-rules skill).
+On GitHub this project is the `Synapse_HUD/` folder of the monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace). Work is plain git and gh: that folder stays on `main` and each branch, named `hud/<what>`, has a worktree of its own; pull requests titled `Synapse_HUD: ...` against `main`, merged with a merge commit (the procedure is in the synapse-hud-rules skill).
 
 Start with `PRD/README.md` and record the project intent before implementation.
 Run the Fleet skill with `--check` to inspect setup (`/fleet` in Claude, `$fleet` in Codex). Generated starter files are not product acceptance or sign-off.
@@ -19,7 +19,7 @@ only: `npm ci --prefix bridge` (exact versions in `bridge/package-lock.json`). `
 only (`SYNAPSE_HUD_TOKEN`, issued with `scripts/hud_tokens.py`), never written into a file. Both config files are made
 from the records by `scripts/hud_bridge.py write` (`check` compares them). `scripts/hud_bridge.py snippet` prints the
 user-level entries for Claude Code and Codex, and `install --claude --codex --write` adds them; that writes outside the
-repo, so it runs only with the owner's yes. The owner's answers go back to T3 threads and herdr panes as the provider records
+repo, so it runs only with explicit maintainer approval. Maintainer answers go back to T3 threads and herdr panes as the provider records
 in `data/seed/providers/` say, to the thread or pane the asking agent claimed when it asked (a later claim never
 moves it); the line names the asking agent, so one that lands in the wrong thread shows whose it is. A token issued
 with `scripts/hud_tokens.py issue NAME --answer-to provider.t3 <thread id>` (or `provider.herdr <pane id>`) sends its

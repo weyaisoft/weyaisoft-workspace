@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.panel",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903449774
+ },
+ "text": {
+  "title_key": "blank.progress.panel.title",
+  "intent": "The chosen lift's figures and its chart.",
+  "description": "The chosen lift's name, three figures (best set, how far the estimated one-rep max has moved, sessions trained) and its chart over time."
+ },
+ "home": {
+  "capsule": "blank.progress.cols",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "appearance.show_title": false,
+  "layout.child_gap": 16,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ],
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  },
+  "layout.width": -1,
+  "layout.weight": 7
+ }
+}

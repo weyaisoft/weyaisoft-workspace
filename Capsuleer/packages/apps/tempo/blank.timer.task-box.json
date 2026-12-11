@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.task-box",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880590698
+ },
+ "text": {
+  "title_key": "blank.timer.task-box.title",
+  "intent": "Name what the next session is for.",
+  "description": "A field for a few words about the work; Enter or Set keeps them for this session and the ones after it."
+ },
+ "home": {
+  "capsule": "blank.timer.clock",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 30,
+  "behaviour.foldable": false,
+  "appearance.frameless": true,
+  "layout.padding": 0,
+  "layout.gap_before": 18,
+  "layout.max_width": 460,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  },
+  "appearance.show_title": false
+ }
+}

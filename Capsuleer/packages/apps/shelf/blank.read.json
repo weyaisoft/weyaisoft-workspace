@@ -1,0 +1,453 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.read",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885926059
+ },
+ "text": {
+  "title_key": "blank.read.title",
+  "intent": "The books finished, with the day finished and the rating given.",
+  "description": "The Read shelf: each book's id, title, author, pages, page reached, progress, the day it came onto this shelf, its rating and a note. Kept for the person."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   },
+   "value": [
+    {
+     "id": 1,
+     "title": "Tom Lake",
+     "author": "Ann Patchett",
+     "pages": "309",
+     "page": "309",
+     "progress": "100%",
+     "since": "2025-11-26",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 2,
+     "title": "The Covenant of Water",
+     "author": "Abraham Verghese",
+     "pages": "724",
+     "page": "724",
+     "progress": "100%",
+     "since": "2025-12-21",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 3,
+     "title": "Klara and the Sun",
+     "author": "Kazuo Ishiguro",
+     "pages": "303",
+     "page": "303",
+     "progress": "100%",
+     "since": "2026-01-14",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 4,
+     "title": "Demon Copperhead",
+     "author": "Barbara Kingsolver",
+     "pages": "548",
+     "page": "548",
+     "progress": "100%",
+     "since": "2026-02-03",
+     "rating": "five",
+     "stars": "★★★★★",
+     "score": "5",
+     "note": "Best thing I read all winter."
+    },
+    {
+     "id": 5,
+     "title": "The Thursday Murder Club",
+     "author": "Richard Osman",
+     "pages": "382",
+     "page": "382",
+     "progress": "100%",
+     "since": "2026-02-21",
+     "rating": "three",
+     "stars": "★★★☆☆",
+     "score": "3",
+     "note": ""
+    },
+    {
+     "id": 6,
+     "title": "Sea of Tranquility",
+     "author": "Emily St. John Mandel",
+     "pages": "255",
+     "page": "255",
+     "progress": "100%",
+     "since": "2026-03-08",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 7,
+     "title": "Lessons in Chemistry",
+     "author": "Bonnie Garmus",
+     "pages": "386",
+     "page": "386",
+     "progress": "100%",
+     "since": "2026-03-29",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 8,
+     "title": "The Midnight Library",
+     "author": "Matt Haig",
+     "pages": "288",
+     "page": "288",
+     "progress": "100%",
+     "since": "2026-04-15",
+     "rating": "three",
+     "stars": "★★★☆☆",
+     "score": "3",
+     "note": ""
+    },
+    {
+     "id": 9,
+     "title": "Pachinko",
+     "author": "Min Jin Lee",
+     "pages": "490",
+     "page": "490",
+     "progress": "100%",
+     "since": "2026-05-10",
+     "rating": "five",
+     "stars": "★★★★★",
+     "score": "5",
+     "note": ""
+    },
+    {
+     "id": 10,
+     "title": "Stoner",
+     "author": "John Williams",
+     "pages": "288",
+     "page": "288",
+     "progress": "100%",
+     "since": "2026-05-27",
+     "rating": "five",
+     "stars": "★★★★★",
+     "score": "5",
+     "note": "Quietly devastating."
+    },
+    {
+     "id": 11,
+     "title": "Station Eleven",
+     "author": "Emily St. John Mandel",
+     "pages": "333",
+     "page": "333",
+     "progress": "100%",
+     "since": "2026-06-14",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 12,
+     "title": "The Seven Husbands of Evelyn Hugo",
+     "author": "Taylor Jenkins Reid",
+     "pages": "389",
+     "page": "389",
+     "progress": "100%",
+     "since": "2026-07-02",
+     "rating": "three",
+     "stars": "★★★☆☆",
+     "score": "3",
+     "note": ""
+    },
+    {
+     "id": 13,
+     "title": "Hamnet",
+     "author": "Maggie O'Farrell",
+     "pages": "372",
+     "page": "372",
+     "progress": "100%",
+     "since": "2026-07-23",
+     "rating": "five",
+     "stars": "★★★★★",
+     "score": "5",
+     "note": ""
+    },
+    {
+     "id": 14,
+     "title": "Project Hail Mary",
+     "author": "Andy Weir",
+     "pages": "476",
+     "page": "476",
+     "progress": "100%",
+     "since": "2026-08-11",
+     "rating": "five",
+     "stars": "★★★★★",
+     "score": "5",
+     "note": "Rocky!"
+    },
+    {
+     "id": 15,
+     "title": "The Bee Sting",
+     "author": "Paul Murray",
+     "pages": "645",
+     "page": "645",
+     "progress": "100%",
+     "since": "2026-09-06",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 16,
+     "title": "Normal People",
+     "author": "Sally Rooney",
+     "pages": "266",
+     "page": "266",
+     "progress": "100%",
+     "since": "2026-09-22",
+     "rating": "three",
+     "stars": "★★★☆☆",
+     "score": "3",
+     "note": ""
+    },
+    {
+     "id": 17,
+     "title": "Cloud Cuckoo Land",
+     "author": "Anthony Doerr",
+     "pages": "622",
+     "page": "622",
+     "progress": "100%",
+     "since": "2026-10-12",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 18,
+     "title": "Prophet Song",
+     "author": "Paul Lynch",
+     "pages": "309",
+     "page": "309",
+     "progress": "100%",
+     "since": "2026-10-30",
+     "rating": "four",
+     "stars": "★★★★☆",
+     "score": "4",
+     "note": ""
+    },
+    {
+     "id": 19,
+     "title": "Orbital",
+     "author": "Samantha Harvey",
+     "pages": "136",
+     "page": "136",
+     "progress": "100%",
+     "since": "2026-11-06",
+     "rating": "five",
+     "stars": "★★★★★",
+     "score": "5",
+     "note": "Read it in one sitting."
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ]
+}

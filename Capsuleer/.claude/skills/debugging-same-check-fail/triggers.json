@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "work": "a check failing again",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [],
+  "prompt": [],
+  "events": [
+    "same-check-fail",
+    "review-fails-again"
+  ]
+}

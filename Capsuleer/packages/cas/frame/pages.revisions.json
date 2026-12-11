@@ -1,0 +1,30 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.revisions",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.revisions.title",
+    "help_key": "cas.pages.revisions.help",
+    "intent": "Show every change saved to the store, newest first, and who made it.",
+    "description": "The History page holds the store's history: its saved change sets, newest first, each with its revision, time, maker and what it changed. Its id sorts after Home, so Home stays the first page."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793950000000
+  }
+}

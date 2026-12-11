@@ -4,7 +4,7 @@
 > the HUD was built. For what the HUD has today, read section 4 of each page in [overlay-buttons/](overlay-buttons/README.md),
 > which covers every feature here. This file stays as the first inventory.
 
-This is the feature inventory of Synapse_Overlay (`D:\Projects\Synapse_Overlay`), checked against Synapse_HUD's plan
+This is the feature inventory of Synapse_Overlay (`Synapse_Overlay`), checked against Synapse_HUD's plan
 (`PRD/brainstorm.json` BRN items and `PRD/prd.json` REQ items), so nothing is lost at cutover.
 
 Read on 2026-11-14 at Synapse_Overlay master `0c97d44`, which has 66 agent tools at manual 1.13.0. The earlier reference read
@@ -13,7 +13,7 @@ manual 1.11.0" was out of date. Commits since that read (`054e3f1`, `3b3c53c`): 
 Notifications dock still comes up while something needs the owner, and after a restart with it closed, the first such
 item still chimes.
 
-Evidence paths are relative to `D:\Projects\Synapse_Overlay`. Module evidence is the file's top docstring.
+Evidence paths are relative to `Synapse_Overlay`. Module evidence is the file's top docstring.
 "archive REQ-nnnn" means `archive/PRD/prd.json`; "io REQ/BRN" means the newer `PRD/prd.json` and `PRD/brainstorm.json`.
 
 Status key (Old status column):

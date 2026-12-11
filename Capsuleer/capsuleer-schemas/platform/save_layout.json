@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.save_layout",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.layouts.save",
+    "help_key": "cas.layouts.save.help",
+    "intent": "Keep the current layout under a name.",
+    "description": "The Save layout dialog: a name, Save and Cancel. Layouts in a capsule's menu opens it."
+  },
+  "ports": [
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 1024,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "error",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_error",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "save",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "cancel",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "save_layout",
+    "layout.child_gap": 12
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

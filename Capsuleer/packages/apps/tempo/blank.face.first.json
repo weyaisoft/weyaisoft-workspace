@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face.first",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880851508
+ },
+ "text": {
+  "title_key": "blank.face.first.title",
+  "intent": "The first place in a list.",
+  "description": "The first place in a list. A fixed value."
+ },
+ "home": {
+  "capsule": "blank.face",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 99999,
+    "unit": "count"
+   },
+   "value": 0
+  }
+ }
+}

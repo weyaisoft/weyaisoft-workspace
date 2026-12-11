@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.most-days-kept",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794912051847
+ },
+ "text": {
+  "title_key": "blank.training.most-days-kept.title",
+  "intent": "The most earlier training days the log can keep: 1,024.",
+  "description": "A list holds at most 1,024 items, so the past days, the past sessions and each lift points stop at 1,024 days."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   },
+   "value": 1024
+  }
+ }
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.db
+.cache/
+data/raw/
+data/clones/
+data/media/
+data/transcripts/
+dist/
+data/feedback/
+data/verify/
+data/papers-text/

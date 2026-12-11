@@ -1,0 +1,288 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "pair.reach_output",
+  "made_by": {
+    "kind": "package",
+    "id": "pair"
+  },
+  "intent": "Refuse a chart in one app that reads another app's program by an output binding.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.jot.monthly",
+        "type": {
+          "id": "program",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.jot.monthly.title",
+          "intent": "Give each month's takings by channel.",
+          "description": "Jot's own program of monthly takings."
+        },
+        "logic": {
+          "op": {
+            "name": "program"
+          }
+        },
+        "ports": [
+          {
+            "name": "months",
+            "direction": "out",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "object",
+                "fields": {
+                  "month": {
+                    "kind": "date"
+                  },
+                  "shop": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  },
+                  "web": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  }
+                },
+                "required": [
+                  "month",
+                  "shop",
+                  "web"
+                ]
+              },
+              "max_items": 24
+            }
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "capsule": "pair.jot.monthly.figures",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "pair.jot.monthly",
+              "port": "months"
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        },
+        "home": {
+          "capsule": "pair.jot.app",
+          "host": "logic"
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.jot.monthly.figures",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.jot.monthly.figures.title",
+          "intent": "Hold the monthly takings from the till and the web shop.",
+          "description": "A constant list of monthly records."
+        },
+        "home": {
+          "capsule": "pair.jot.monthly",
+          "host": "nodes"
+        },
+        "logic": {
+          "op": {
+            "name": "const",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "object",
+                "fields": {
+                  "month": {
+                    "kind": "date"
+                  },
+                  "shop": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  },
+                  "web": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  }
+                },
+                "required": [
+                  "month",
+                  "shop",
+                  "web"
+                ]
+              },
+              "max_items": 24
+            },
+            "value": [
+              {
+                "month": "2026-09-01",
+                "shop": "4210.00",
+                "web": "1880.50"
+              },
+              {
+                "month": "2026-10-01",
+                "shop": "4630.00",
+                "web": "2015.00"
+              }
+            ]
+          }
+        },
+        "ports": [
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "object",
+                "fields": {
+                  "month": {
+                    "kind": "date"
+                  },
+                  "shop": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  },
+                  "web": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  }
+                },
+                "required": [
+                  "month",
+                  "shop",
+                  "web"
+                ]
+              },
+              "max_items": 24
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.kettle.takings",
+        "type": {
+          "id": "chart",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.kettle.takings.title",
+          "intent": "Show another app's takings.",
+          "description": "A chart in Kettle that reads a program of Jot's by an output binding."
+        },
+        "home": {
+          "capsule": "pair.kettle.brew",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "bar",
+            "x": "month",
+            "y": [
+              "shop",
+              "web"
+            ]
+          }
+        },
+        "ports": [
+          {
+            "name": "rows",
+            "direction": "in",
+            "value_type": {
+              "kind": "list",
+              "item": {
+                "kind": "object",
+                "fields": {
+                  "month": {
+                    "kind": "date"
+                  },
+                  "shop": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  },
+                  "web": {
+                    "kind": "decimal",
+                    "unit": "none"
+                  }
+                },
+                "required": [
+                  "month",
+                  "shop",
+                  "web"
+                ]
+              },
+              "max_items": 24
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "port": "rows",
+            "source": {
+              "kind": "output",
+              "ref": "pair.jot.monthly/months"
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.pair.kettle.takings.title": "Takings",
+      "capsule.pair.jot.monthly.title": "Monthly takings",
+      "capsule.pair.jot.monthly.figures.title": "Figures"
+    }
+  }
+}

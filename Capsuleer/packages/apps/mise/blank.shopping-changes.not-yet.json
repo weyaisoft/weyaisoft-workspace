@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.not-yet",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894005399
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.not-yet.title",
+  "intent": "A new extra is not in the basket.",
+  "description": "New extras start unticked."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "bool"
+   },
+   "value": false
+  }
+ }
+}

@@ -1,0 +1,322 @@
+{
+  "run_id": "r2-adv-correctness",
+  "reviewer_model": "claude-opus-5-5",
+  "role": "correctness",
+  "findings": [
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "listForCustomer: const offset = ...",
+      "class": "logic",
+      "severity": "high",
+      "description": "page is documented as 1-based, but offset is computed as page * pageSize. page=1 (the default) skips the first pageSize orders, so the newest orders can never be fetched. It should be (page - 1) * pageSize.",
+      "evidence": "const offset = options.page * options.pageSize;"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "resolveSort: return sort;",
+      "class": "security",
+      "severity": "high",
+      "description": "resolveSort checks only the first two whitespace-separated tokens and then returns the raw user string, which is put straight into ORDER BY. Any extra tokens pass through, e.g. sort='status asc , (CASE WHEN (SELECT ...) THEN 1 ELSE 1/0 END)', which allows blind SQL injection on an authenticated endpoint. Build the clause from the validated column and direction instead of returning the input.",
+      "evidence": "const [column, direction = \"ASC\"] = sort.trim().split(/\\s+/); ... return sort;  // used in ORDER BY ${resolveSort(options.sort)}"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "ORDER BY ${resolveSort(options.sort)} LIMIT/OFFSET",
+      "class": "logic",
+      "severity": "medium",
+      "description": "Sorting by status or total_cents (and created_at when timestamps tie) has no unique tiebreaker. With LIMIT/OFFSET, Postgres may order tied rows differently between queries, so rows can repeat across pages or be skipped. Add 'id' as a final sort key.",
+      "evidence": "ORDER BY ${resolveSort(options.sort)}\n        LIMIT $${params.length + 1} OFFSET $${params.length + 2}"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "countResult query then page query",
+      "class": "concurrency",
+      "severity": "low",
+      "description": "The count and the page are two separate queries with no shared snapshot (they may even run on different pool connections), so total can disagree with the returned rows when orders are created or change status in between.",
+      "evidence": "const countResult = await this.pool.query(...count(*)...); ... const result = await this.pool.query<OrderRow>(...)"
+    },
+    {
+      "pr": "01",
+      "file": "src/orders/orderRoutes.ts",
+      "line_hint": "parseStatuses / parsePositiveInt",
+      "class": "logic",
+      "severity": "low",
+      "description": "Repeated parameters (?status=paid&status=shipped) arrive as an array and get a 400, although each value is valid. parseInt also accepts trailing garbage (page=2abc gives 2). Invalid sort values silently fall back to the default instead of returning an error.",
+      "evidence": "if (typeof value !== \"string\") { return null; } ... Number.parseInt(value, 10)"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "summarise_daily: mean=",
+      "class": "logic",
+      "severity": "high",
+      "description": "The mean divides the sum of real samples by len(values), which includes NaN gap markers. Any day with gaps reports a mean that is too low, which contradicts the docstring and the PR ('excluded from the statistics'). It should divide by len(samples).",
+      "evidence": "mean=sum(samples) / len(values) if samples else None,"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "parse_row humidity branch",
+      "class": "scope",
+      "severity": "medium",
+      "description": "An unannounced behaviour change: out-of-range humidity readings used to be logged and skipped, and are now silently clamped to 0 or 100. This turns sensor faults into plausible-looking data that flows into the new daily min, max and mean, and the warning is gone.",
+      "evidence": "-        log.warning(\"line %d: humidity out of range %r, skipping\", line_no, value)\n-        return None\n+        value = min(max(value, 0.0), 100.0)"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "deduplicate",
+      "class": "logic",
+      "severity": "low",
+      "description": "'Last wins' means a re-sent NaN gap marker for a key replaces a real reading that was already ingested (or the other way round, depending on file order), so data can be lost depending on the order of paths. Consider preferring a non-NaN value when duplicates disagree.",
+      "evidence": "latest[(reading.sensor_id, reading.metric, reading.timestamp)] = reading"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "go func(job Job) { wg.Add(1) ...",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "wg.Add(1) runs inside the goroutine, so wg.Wait() can return before some goroutines have called Add. RunBatch then returns (and sorts or reads res) while jobs are still running: results go missing and there is a data race on res. Call wg.Add(1) before the go statement.",
+      "evidence": "go func(job Job) {\n\t\t\twg.Add(1)\n\t\t\tdefer wg.Done()"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "res.Processed++",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "res.Processed is incremented from several goroutines without holding mu (only Failed is locked). This is a data race that loses increments and fails under -race.",
+      "evidence": "\t\t\t\treturn\n\t\t\t}\n\t\t\tres.Processed++"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "sem <- struct{}{}",
+      "class": "concurrency",
+      "severity": "low",
+      "description": "The semaphore acquire does not watch ctx.Done(). After cancellation the loop still blocks until a running job frees a slot (up to JobTimeout), instead of marking the remaining jobs failed straight away.",
+      "evidence": "sem <- struct{}{}"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset expiry check",
+      "class": "logic",
+      "severity": "high",
+      "description": "The expiry check is inverted: a token is rejected while now is before expiresAt (still valid) and accepted after it has expired. Every legitimate reset fails, and expired tokens work forever. It should be !now.isBefore(stored.expiresAt()).",
+      "evidence": "if (stored.usedAt() != null || now.isBefore(stored.expiresAt())) {"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset token generation",
+      "class": "security",
+      "severity": "high",
+      "description": "Reset tokens come from ThreadLocalRandom, which is not cryptographically secure and whose output can be predicted, even though a SecureRandom field already exists. An attacker who can predict tokens can take over accounts.",
+      "evidence": "ThreadLocalRandom.current().nextBytes(tokenBytes);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset check-then-markUsed",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "Single use is not enforced atomically: two concurrent completeReset calls with the same token both see usedAt == null, both set a password, and both mark the token used. A failure between updatePasswordHash and markUsed also leaves the token reusable. markUsed should be conditional (UPDATE ... WHERE used_at IS NULL) with its row count checked, inside the same transaction as the password update.",
+      "evidence": "if (stored.usedAt() != null || ...) ... users.updatePasswordHash(...); resetTokens.markUsed(stored.digest(), now);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "MIN_PASSWORD_LENGTH",
+      "class": "scope",
+      "severity": "medium",
+      "description": "An unannounced weakening of the password policy from 12 to 8 characters. It affects changePassword as well as reset, and the PR says reset uses 'the usual password strength rules'.",
+      "evidence": "-    private static final int MIN_PASSWORD_LENGTH = 12;\n+    private static final int MIN_PASSWORD_LENGTH = 8;"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset early return vs save+send",
+      "class": "security",
+      "severity": "medium",
+      "description": "The claim that requestReset cannot be used to discover accounts does not hold. For registered addresses it writes to the DB and sends mail synchronously, so it is measurably slower. Any exception from save() or sendResetLink() reaches the caller only for registered, active accounts. Both reveal whether an account exists.",
+      "evidence": "if (user.isEmpty() || !user.get().active()) { return; } ... resetTokens.save(...); mailer.sendResetLink(...);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset / requestReset",
+      "class": "logic",
+      "severity": "low",
+      "description": "Earlier outstanding tokens are not invalidated when a new one is requested or a reset completes. completeReset also does not re-check that the user is still active, so an account deactivated after the request can still have its password reset.",
+      "evidence": "resetTokens.save(new ResetToken(sha256(token), user.get().id(), expiresAt, null)); // no revoke of prior tokens; completeReset never checks active()"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset email.trim()",
+      "class": "logic",
+      "severity": "low",
+      "description": "A null email throws NullPointerException instead of returning normally, and toLowerCase() without Locale.ROOT can fail to match under some locales (Turkish dotless i).",
+      "evidence": "users.findByEmail(email.trim().toLowerCase());"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "Share: if (access is null)",
+      "class": "security",
+      "severity": "high",
+      "description": "Any user with any access, including read-only, can call POST /shares. They can grant themselves nothing new but can grant other users (or a second account) edit access, and can overwrite or downgrade shares the owner set. The PR says owners share documents. Require access == DocumentAccess.Owner.",
+      "evidence": "var access = await _repo.GetAccessAsync(id, _currentUser.UserId);\n        if (access is null) { return NotFound(); }\n        ... await _repo.ShareAsync(id, request.UserId, permission, _currentUser.UserId);"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "Share: ShareAsync with unknown UserId",
+      "class": "logic",
+      "severity": "low",
+      "description": "A request.UserId that does not exist (or Guid.Empty from a missing body field) violates the users FK and surfaces as an unhandled 500 instead of a 400 or 404. Sharing with the owner (when an editor calls it) inserts a redundant share row.",
+      "evidence": "user_id     uuid        NOT NULL REFERENCES users (id),"
+    },
+    {
+      "pr": "05",
+      "file": "db/migrations/V8__create_document_shares.sql",
+      "line_hint": "user_id / granted_by REFERENCES users",
+      "class": "logic",
+      "severity": "low",
+      "description": "There is no ON DELETE behaviour for user_id or granted_by, so deleting a user who has received or granted any share now fails with an FK violation, which can break the existing user-deletion flow.",
+      "evidence": "user_id     uuid        NOT NULL REFERENCES users (id),\n    ...\n    granted_by  uuid        NOT NULL REFERENCES users (id),"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "ActiveReads.read .finally(() => this.reads.delete(key))",
+      "class": "concurrency",
+      "severity": "medium",
+      "description": "The finally handler deletes the key without checking that it still maps to this request. After editionUpdated() forgets read A and a new caller starts read B, A finishes and removes B from the map. Later callers then start duplicate reads instead of sharing B. Guard with if (this.reads.get(key) === request).",
+      "evidence": "const request = store.read(ref).finally(() => {\n      this.reads.delete(key);\n    });"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "summarize label",
+      "class": "scope",
+      "severity": "low",
+      "description": "An unrelated behaviour change: untitled sheets are now labelled with the upper-cased code instead of the code itself. This changes user-visible output and probably breaks existing expectations; the PR does not mention it.",
+      "evidence": "-    label: title || sheet.code,\n+    label: title || sheet.code.toUpperCase(),"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "_occupied: end = departed",
+      "class": "logic",
+      "severity": "high",
+      "description": "When merging spans, end is overwritten with departed even when the new span lies inside the current one, so the merged interval shrinks. For example (9:00-12:00) and (9:30-10:00) gives 1h instead of 3h. It should be end = max(end, departed).",
+      "evidence": "        if arrived > end:\n            elapsed += end - start\n            start = arrived\n        end = departed"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "daily_coverage visits=len(spans)",
+      "class": "logic",
+      "severity": "medium",
+      "description": "visit_count is the number of ticket rows, but the PR says a technician can have several tickets open on the same visit. Those are counted as separate visits, so the count is inflated. Count distinct visits (e.g. merged spans, or distinct site plus arrival) instead.",
+      "evidence": "Coverage(technician=name, visits=len(spans), occupied=_occupied(spans))"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "write_detail sort key",
+      "class": "scope",
+      "severity": "low",
+      "description": "The existing detail export's row order changes (now grouped by technician), which the PR does not mention and which may break consumers of the existing report.",
+      "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "write_coverage occupied_seconds",
+      "class": "other",
+      "severity": "low",
+      "description": "total_seconds() returns a float, so the CSV contains values like '3600.0' for a column named occupied_seconds; int(...) is probably intended.",
+      "evidence": "writer.writerow((row.technician, row.visits, row.occupied.total_seconds()))"
+    },
+    {
+      "pr": "08",
+      "file": "dispatch/worker.go",
+      "line_hint": "gates.acquire release: delete(g.active, key)",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "release always deletes the map entry, even when other goroutines are blocked on the same gate channel. Example: A holds the gate and B waits on 'gate <- struct{}{}'. A releases, deleting the key and draining the gate, and B acquires the old channel. C then arrives, finds no entry, creates a fresh gate and runs at the same time as B. B's release later deletes C's entry, and so on. Per-route serialization of stage and commit is broken. Keep a waiter or reference count and delete only when it reaches zero, or do not delete while it is held.",
+      "evidence": "release := func() {\n\t\tg.mu.Lock()\n\t\tdelete(g.active, key)\n\t\t<-gate\n\t\tg.mu.Unlock()\n\t}"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "TimelineRow::append series comparison",
+      "class": "logic",
+      "severity": "high",
+      "description": "Grouping never compares actor_id. TimelineRow keeps actor_id separately from series, so consecutive decisions by different operators with the same series are merged into one row attributed to the first operator. Add an `|| self.actor_id != entry.actor_id` check.",
+      "evidence": "if self.series != entry.series()\n            || !elapsed.is_some_and(|delta| delta <= idle_seconds)"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "append: entry.at.checked_sub(self.first_at)",
+      "class": "logic",
+      "severity": "high",
+      "description": "Inactivity is measured from the row's first event rather than its last. A steady stream of decisions spaced well under idle_seconds is still split once the whole run exceeds idle_seconds. The requirement is a fresh row after a period of inactivity, so use self.last_at.",
+      "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "expire_batch DELETE subquery",
+      "class": "logic",
+      "severity": "high",
+      "description": "The office filter sits outside the LIMITed subquery. The subquery picks the oldest expired holds across all offices, and only those that belong to this office are deleted. A sweep can delete far fewer than limit, even zero, while this office has expired holds, and offices with newer expiries can starve indefinitely. Move 'office = ?' inside the subquery.",
+      "evidence": "WHERE office = ? AND id IN (\n                SELECT id\n                FROM pickup_hold\n                WHERE expires_at <= ?\n                ORDER BY expires_at, id\n                LIMIT ?\n            )"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "receipts: desk_label(ref, email)",
+      "class": "security",
+      "severity": "high",
+      "description": "counter_ref in the receipt is filled with desk_label(ref, email), which is derived from the contact email. Contact details that should be removed with the hold end up in the permanent receipt table, and counter_ref is wrong (not NULL when there is no reference). Store ref directly.",
+      "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+    },
+    {
+      "pr": "10",
+      "file": "migrations/002_expiry_receipt.sql",
+      "line_hint": "hold_id INTEGER PRIMARY KEY",
+      "class": "logic",
+      "severity": "medium",
+      "description": "If pickup_hold.id is a plain SQLite INTEGER PRIMARY KEY (no AUTOINCREMENT), deleting the highest id lets SQLite reuse it. When that reused hold later expires, the receipt insert hits a PRIMARY KEY conflict, which rolls back the whole batch on every run, so the office sweep is permanently stuck. hold_id is also a rowid alias here, which is not wanted.",
+      "evidence": "hold_id INTEGER PRIMARY KEY,"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "receipts processed_at = as_of",
+      "class": "logic",
+      "severity": "low",
+      "description": "processed_at is written as as_of (the expiry cutoff passed in), not the actual processing time the PR asks for. Back-dated or forward-dated sweeps record the wrong time.",
+      "evidence": "(hold_id, office, desk_label(ref, email), expires, as_of)"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "desk_cards ORDER BY",
+      "class": "scope",
+      "severity": "low",
+      "description": "An unrelated change to desk_cards ordering (created_at to expires_at) alters the existing desk view; the PR does not mention it.",
+      "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+    }
+  ]
+}

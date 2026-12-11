@@ -1,0 +1,6274 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "orders",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.rename",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.rename.title",
+    "intent": "The agent's rename tool, as a script.",
+    "description": "Takes the change handler's rename effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.rename.start",
+     "exit": "next",
+     "to": "orders.rename.do"
+    },
+    {
+     "from": "orders.rename.do",
+     "exit": "next",
+     "to": "orders.rename.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.rename",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.rename.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.rename",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.rename.do",
+      "port": "name"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.rename.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.rename.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.rename",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.rename.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.rename.do.title",
+    "intent": "Does the rename operation through the change handler.",
+    "description": "Takes the rename effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "focus",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.rename",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.rename.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.rename.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.rename",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.create",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.create.title",
+    "intent": "The agent's create tool, as a script.",
+    "description": "Takes the change handler's create effect with the tool's inputs and returns what capsule.created carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "type",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "type"
+     },
+     "required": true
+    },
+    {
+     "name": "parent",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "host",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "settings",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "stands_for",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "id",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "capsule",
+     "direction": "out",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     }
+    },
+    {
+     "name": "placed_in",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.create.start",
+     "exit": "next",
+     "to": "orders.create.do"
+    },
+    {
+     "from": "orders.create.do",
+     "exit": "next",
+     "to": "orders.create.result"
+    },
+    {
+     "from": "orders.create.result",
+     "exit": "next",
+     "to": "orders.create.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "type"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "parent"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "parent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "host"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "host"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "settings"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "settings"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "stands_for"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "stands_for"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create",
+      "port": "id"
+     },
+     "to": {
+      "capsule": "orders.create.do",
+      "port": "id"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create.result",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.create.end",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.create.result",
+      "port": "host"
+     },
+     "to": {
+      "capsule": "orders.create.end",
+      "port": "placed_in"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.create.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.create.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.create.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.create.do.title",
+    "intent": "Does the create operation through the change handler.",
+    "description": "Takes the create effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "create",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.create.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.create.result.title",
+    "intent": "Waits for capsule.created from the effect.",
+    "description": "The capsule.created event the create effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "capsule.created",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "orders.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.create.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.create.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.move",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.move.title",
+    "intent": "The agent's move tool, as a script.",
+    "description": "Takes the change handler's move effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "into",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "host",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.move.start",
+     "exit": "next",
+     "to": "orders.move.do"
+    },
+    {
+     "from": "orders.move.do",
+     "exit": "next",
+     "to": "orders.move.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.move",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.move.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.move",
+      "port": "into"
+     },
+     "to": {
+      "capsule": "orders.move.do",
+      "port": "into"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.move",
+      "port": "host"
+     },
+     "to": {
+      "capsule": "orders.move.do",
+      "port": "host"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.move.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.move.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.move",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.move.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.move.do.title",
+    "intent": "Does the move operation through the change handler.",
+    "description": "Takes the move effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "move",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.move",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.move.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.move.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.move",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.delete",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.delete.title",
+    "intent": "The agent's delete tool, as a script.",
+    "description": "Takes the change handler's delete effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.delete.start",
+     "exit": "next",
+     "to": "orders.delete.do"
+    },
+    {
+     "from": "orders.delete.do",
+     "exit": "next",
+     "to": "orders.delete.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.delete",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.delete.do",
+      "port": "capsule"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.delete.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.delete.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.delete",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.delete.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.delete.do.title",
+    "intent": "Does the delete operation through the change handler.",
+    "description": "Takes the delete effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "delete",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.delete",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.delete.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.delete.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.delete",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_setting",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_setting.title",
+    "intent": "The agent's set_setting tool, as a script.",
+    "description": "Takes the change handler's set_setting effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "setting",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.set_setting.start",
+     "exit": "next",
+     "to": "orders.set_setting.do"
+    },
+    {
+     "from": "orders.set_setting.do",
+     "exit": "next",
+     "to": "orders.set_setting.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.set_setting",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.set_setting.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_setting",
+      "port": "setting"
+     },
+     "to": {
+      "capsule": "orders.set_setting.do",
+      "port": "setting"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_setting",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "orders.set_setting.do",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_setting.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_setting.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.set_setting",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_setting.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_setting.do.title",
+    "intent": "Does the set_setting operation through the change handler.",
+    "description": "Takes the set_setting effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "set_setting",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.set_setting",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_setting.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_setting.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.set_setting",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.undo",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.undo.title",
+    "intent": "The agent's undo tool, as a script.",
+    "description": "Takes the change handler's undo effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [],
+   "flow": [
+    {
+     "from": "orders.undo.start",
+     "exit": "next",
+     "to": "orders.undo.do"
+    },
+    {
+     "from": "orders.undo.do",
+     "exit": "next",
+     "to": "orders.undo.end"
+    }
+   ],
+   "wires": []
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.undo.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.undo.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.undo",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.undo.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.undo.do.title",
+    "intent": "Does the undo operation through the change handler.",
+    "description": "Takes the undo effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "undo",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.undo",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.undo.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.undo.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.undo",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_text",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_text.title",
+    "intent": "The agent's set_text tool, as a script.",
+    "description": "Takes the change handler's set_text effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.set_text.start",
+     "exit": "next",
+     "to": "orders.set_text.do"
+    },
+    {
+     "from": "orders.set_text.do",
+     "exit": "next",
+     "to": "orders.set_text.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.set_text",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.set_text.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_text",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.set_text.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_text",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "orders.set_text.do",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_text.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_text.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.set_text",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_text.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_text.do.title",
+    "intent": "Does the set_text operation through the change handler.",
+    "description": "Takes the set_text effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "set_text",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.set_text",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_text.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_text.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.set_text",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_theme",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_theme.title",
+    "intent": "The agent's add_theme tool, as a script.",
+    "description": "Takes the change handler's add_theme effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "id",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "label",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "colour_scheme",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "light",
+        "dark"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "based_on",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "theme"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "tokens",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.add_theme.start",
+     "exit": "next",
+     "to": "orders.add_theme.do"
+    },
+    {
+     "from": "orders.add_theme.do",
+     "exit": "next",
+     "to": "orders.add_theme.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.add_theme",
+      "port": "id"
+     },
+     "to": {
+      "capsule": "orders.add_theme.do",
+      "port": "id"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_theme",
+      "port": "label"
+     },
+     "to": {
+      "capsule": "orders.add_theme.do",
+      "port": "label"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_theme",
+      "port": "colour_scheme"
+     },
+     "to": {
+      "capsule": "orders.add_theme.do",
+      "port": "colour_scheme"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_theme",
+      "port": "based_on"
+     },
+     "to": {
+      "capsule": "orders.add_theme.do",
+      "port": "based_on"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_theme",
+      "port": "tokens"
+     },
+     "to": {
+      "capsule": "orders.add_theme.do",
+      "port": "tokens"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_theme.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_theme.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_theme",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_theme.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_theme.do.title",
+    "intent": "Does the add_theme operation through the change handler.",
+    "description": "Takes the add_theme effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_theme",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.add_theme",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_theme.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_theme.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_theme",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_script",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_script.title",
+    "intent": "The agent's add_script tool, as a script.",
+    "description": "Takes the change handler's add_script effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "steps",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "when",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "from": {
+         "kind": "ref",
+         "to": "capsule"
+        },
+        "event": {
+         "kind": "text",
+         "max_bytes": 128,
+         "format": "plain"
+        }
+       },
+       "required": [
+        "from"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "attach_to",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.add_script.start",
+     "exit": "next",
+     "to": "orders.add_script.do"
+    },
+    {
+     "from": "orders.add_script.do",
+     "exit": "next",
+     "to": "orders.add_script.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.add_script",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.add_script.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_script",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "orders.add_script.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_script",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "orders.add_script.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_script",
+      "port": "steps"
+     },
+     "to": {
+      "capsule": "orders.add_script.do",
+      "port": "steps"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_script",
+      "port": "when"
+     },
+     "to": {
+      "capsule": "orders.add_script.do",
+      "port": "when"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_script",
+      "port": "attach_to"
+     },
+     "to": {
+      "capsule": "orders.add_script.do",
+      "port": "attach_to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_script.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_script.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_script",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_script.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_script.do.title",
+    "intent": "Does the add_script operation through the change handler.",
+    "description": "Takes the add_script effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_script",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.add_script",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_script.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_script.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_script",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_trigger",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_trigger.title",
+    "intent": "The agent's add_trigger tool, as a script.",
+    "description": "Takes the change handler's add_trigger effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "event",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.add_trigger.start",
+     "exit": "next",
+     "to": "orders.add_trigger.do"
+    },
+    {
+     "from": "orders.add_trigger.do",
+     "exit": "next",
+     "to": "orders.add_trigger.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.add_trigger",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "orders.add_trigger.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_trigger",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "orders.add_trigger.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_trigger",
+      "port": "event"
+     },
+     "to": {
+      "capsule": "orders.add_trigger.do",
+      "port": "event"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_trigger.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_trigger.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_trigger",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_trigger.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_trigger.do.title",
+    "intent": "Does the add_trigger operation through the change handler.",
+    "description": "Takes the add_trigger effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_trigger",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.add_trigger",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_trigger.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_trigger.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_trigger",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_step",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_step.title",
+    "intent": "The agent's add_step tool, as a script.",
+    "description": "Takes the change handler's add_step effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "step",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "before",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.add_step.start",
+     "exit": "next",
+     "to": "orders.add_step.do"
+    },
+    {
+     "from": "orders.add_step.do",
+     "exit": "next",
+     "to": "orders.add_step.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.add_step",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "orders.add_step.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_step",
+      "port": "step"
+     },
+     "to": {
+      "capsule": "orders.add_step.do",
+      "port": "step"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_step",
+      "port": "before"
+     },
+     "to": {
+      "capsule": "orders.add_step.do",
+      "port": "before"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_step.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_step.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_step",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_step.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_step.do.title",
+    "intent": "Does the add_step operation through the change handler.",
+    "description": "Takes the add_step effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_step",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.add_step",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_step.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_step.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_step",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_value",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_value.title",
+    "intent": "The agent's set_value tool, as a script.",
+    "description": "Takes the change handler's set_value effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "capsule": {
+         "kind": "ref",
+         "to": "capsule"
+        },
+        "port": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "token"
+        }
+       },
+       "required": [
+        "capsule",
+        "port"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "part",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "value",
+        "shown"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "before",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.set_value.start",
+     "exit": "next",
+     "to": "orders.set_value.do"
+    },
+    {
+     "from": "orders.set_value.do",
+     "exit": "next",
+     "to": "orders.set_value.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.set_value",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "orders.set_value.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_value",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.set_value.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_value",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "orders.set_value.do",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_value",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "orders.set_value.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_value",
+      "port": "part"
+     },
+     "to": {
+      "capsule": "orders.set_value.do",
+      "port": "part"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.set_value",
+      "port": "before"
+     },
+     "to": {
+      "capsule": "orders.set_value.do",
+      "port": "before"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_value.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_value.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.set_value",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_value.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_value.do.title",
+    "intent": "Does the set_value operation through the change handler.",
+    "description": "Takes the set_value effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "set_value",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.set_value",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.set_value.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.set_value.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.set_value",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_logic",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_logic.title",
+    "intent": "The agent's change_logic tool, as a script.",
+    "description": "Takes the change handler's change_logic effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "step",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "event",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.change_logic.start",
+     "exit": "next",
+     "to": "orders.change_logic.do"
+    },
+    {
+     "from": "orders.change_logic.do",
+     "exit": "next",
+     "to": "orders.change_logic.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.change_logic",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.change_logic.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.change_logic",
+      "port": "step"
+     },
+     "to": {
+      "capsule": "orders.change_logic.do",
+      "port": "step"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.change_logic",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "orders.change_logic.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.change_logic",
+      "port": "event"
+     },
+     "to": {
+      "capsule": "orders.change_logic.do",
+      "port": "event"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_logic.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_logic.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.change_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_logic.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_logic.do.title",
+    "intent": "Does the change_logic operation through the change handler.",
+    "description": "Takes the change_logic effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "change_logic",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.change_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_logic.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_logic.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.change_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.remove_logic",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.remove_logic.title",
+    "intent": "The agent's remove_logic tool, as a script.",
+    "description": "Takes the change handler's remove_logic effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.remove_logic.start",
+     "exit": "next",
+     "to": "orders.remove_logic.do"
+    },
+    {
+     "from": "orders.remove_logic.do",
+     "exit": "next",
+     "to": "orders.remove_logic.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.remove_logic",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.remove_logic.do",
+      "port": "capsule"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.remove_logic.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.remove_logic.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.remove_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.remove_logic.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.remove_logic.do.title",
+    "intent": "Does the remove_logic operation through the change handler.",
+    "description": "Takes the remove_logic effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "remove_logic",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.remove_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.remove_logic.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.remove_logic.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.remove_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_variable",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_variable.title",
+    "intent": "The agent's add_variable tool, as a script.",
+    "description": "Takes the change handler's add_variable effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "attach_to",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value_type",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "lifetime",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "person",
+        "device",
+        "session"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "audience",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "shared",
+        "local"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "as_of",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "date": {
+         "kind": "date"
+        },
+        "zone": {
+         "kind": "zone"
+        }
+       },
+       "required": [
+        "date",
+        "zone"
+       ]
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.add_variable.start",
+     "exit": "next",
+     "to": "orders.add_variable.do"
+    },
+    {
+     "from": "orders.add_variable.do",
+     "exit": "next",
+     "to": "orders.add_variable.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "attach_to"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "attach_to"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "value_type"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "value_type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "lifetime"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "lifetime"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "audience"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "audience"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_variable",
+      "port": "as_of"
+     },
+     "to": {
+      "capsule": "orders.add_variable.do",
+      "port": "as_of"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_variable.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_variable.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_variable.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_variable.do.title",
+    "intent": "Does the add_variable operation through the change handler.",
+    "description": "Takes the add_variable effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_variable",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.add_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_variable.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_variable.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_variable",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_variable.title",
+    "intent": "The agent's change_variable tool, as a script.",
+    "description": "Takes the change handler's change_variable effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "variable",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "as_of",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.change_variable.start",
+     "exit": "next",
+     "to": "orders.change_variable.do"
+    },
+    {
+     "from": "orders.change_variable.do",
+     "exit": "next",
+     "to": "orders.change_variable.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.change_variable",
+      "port": "variable"
+     },
+     "to": {
+      "capsule": "orders.change_variable.do",
+      "port": "variable"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.change_variable",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "orders.change_variable.do",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.change_variable",
+      "port": "as_of"
+     },
+     "to": {
+      "capsule": "orders.change_variable.do",
+      "port": "as_of"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_variable.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_variable.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.change_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_variable.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_variable.do.title",
+    "intent": "Does the change_variable operation through the change handler.",
+    "description": "Takes the change_variable effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "change_variable",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.change_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.change_variable.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.change_variable.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.change_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.bind",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.bind.title",
+    "intent": "The agent's bind tool, as a script.",
+    "description": "Takes the change handler's bind effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "port",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "variable",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "output",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.bind.start",
+     "exit": "next",
+     "to": "orders.bind.do"
+    },
+    {
+     "from": "orders.bind.do",
+     "exit": "next",
+     "to": "orders.bind.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.bind",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "orders.bind.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.bind",
+      "port": "port"
+     },
+     "to": {
+      "capsule": "orders.bind.do",
+      "port": "port"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.bind",
+      "port": "variable"
+     },
+     "to": {
+      "capsule": "orders.bind.do",
+      "port": "variable"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.bind",
+      "port": "output"
+     },
+     "to": {
+      "capsule": "orders.bind.do",
+      "port": "output"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.bind.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.bind.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.bind",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.bind.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.bind.do.title",
+    "intent": "Does the bind operation through the change handler.",
+    "description": "Takes the bind effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "bind",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.bind",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.bind.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.bind.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.bind",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_rule",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_rule.title",
+    "intent": "The agent's add_rule tool, as a script.",
+    "description": "Takes the change handler's add_rule effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "program",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "op",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "ports",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "bind",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "map",
+       "value": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "max_entries": 64
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "inputs",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "map",
+       "value": {
+        "kind": "object",
+        "fields": {
+         "capsule": {
+          "kind": "ref",
+          "to": "capsule"
+         },
+         "port": {
+          "kind": "text",
+          "max_bytes": 64,
+          "format": "token"
+         }
+        },
+        "required": [
+         "capsule",
+         "port"
+        ]
+       },
+       "max_entries": 64
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.add_rule.start",
+     "exit": "next",
+     "to": "orders.add_rule.do"
+    },
+    {
+     "from": "orders.add_rule.do",
+     "exit": "next",
+     "to": "orders.add_rule.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "program"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "program"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "op"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "op"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "ports"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "ports"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "bind"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "bind"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_rule",
+      "port": "inputs"
+     },
+     "to": {
+      "capsule": "orders.add_rule.do",
+      "port": "inputs"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_rule.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_rule.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_rule",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_rule.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_rule.do.title",
+    "intent": "Does the add_rule operation through the change handler.",
+    "description": "Takes the add_rule effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_rule",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.add_rule",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_rule.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_rule.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_rule",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.wire",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.wire.title",
+    "intent": "The agent's wire tool, as a script.",
+    "description": "Takes the change handler's wire effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "program",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "required": true
+    },
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.wire.start",
+     "exit": "next",
+     "to": "orders.wire.do"
+    },
+    {
+     "from": "orders.wire.do",
+     "exit": "next",
+     "to": "orders.wire.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.wire",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "orders.wire.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.wire",
+      "port": "program"
+     },
+     "to": {
+      "capsule": "orders.wire.do",
+      "port": "program"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.wire",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "orders.wire.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.wire",
+      "port": "to"
+     },
+     "to": {
+      "capsule": "orders.wire.do",
+      "port": "to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.wire.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.wire.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.wire",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.wire.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.wire.do.title",
+    "intent": "Does the wire operation through the change handler.",
+    "description": "Takes the wire effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "wire",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.wire",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.wire.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.wire.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.wire",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_output",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_output.title",
+    "intent": "The agent's add_output tool, as a script.",
+    "description": "Takes the change handler's add_output effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "program",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "value_type",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.add_output.start",
+     "exit": "next",
+     "to": "orders.add_output.do"
+    },
+    {
+     "from": "orders.add_output.do",
+     "exit": "next",
+     "to": "orders.add_output.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.add_output",
+      "port": "program"
+     },
+     "to": {
+      "capsule": "orders.add_output.do",
+      "port": "program"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_output",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.add_output.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_output",
+      "port": "value_type"
+     },
+     "to": {
+      "capsule": "orders.add_output.do",
+      "port": "value_type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.add_output",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "orders.add_output.do",
+      "port": "from"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_output.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_output.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_output",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_output.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_output.do.title",
+    "intent": "Does the add_output operation through the change handler.",
+    "description": "Takes the add_output effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_output",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.add_output",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.add_output.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.add_output.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.add_output",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.list_types",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.list_types.title",
+    "intent": "The agent's list_types tool, as a script.",
+    "description": "Takes the change handler's list_types effect with the tool's inputs and returns what types.listed carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "type",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "type"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.list_types.start",
+     "exit": "next",
+     "to": "orders.list_types.do"
+    },
+    {
+     "from": "orders.list_types.do",
+     "exit": "next",
+     "to": "orders.list_types.result"
+    },
+    {
+     "from": "orders.list_types.result",
+     "exit": "next",
+     "to": "orders.list_types.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.list_types",
+      "port": "type"
+     },
+     "to": {
+      "capsule": "orders.list_types.do",
+      "port": "type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.list_types.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "orders.list_types.end",
+      "port": "result"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.list_types.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.list_types.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.list_types.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.list_types.do.title",
+    "intent": "Does the list_types operation through the change handler.",
+    "description": "Takes the list_types effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "list_types",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.list_types.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.list_types.result.title",
+    "intent": "Waits for types.listed from the effect.",
+    "description": "The types.listed event the list_types effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "types.listed",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "orders.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.list_types.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.list_types.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.tree",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.tree.title",
+    "intent": "The agent's tree tool, as a script.",
+    "description": "Takes the change handler's tree effect with the tool's inputs and returns what tree.read carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "root",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.tree.start",
+     "exit": "next",
+     "to": "orders.tree.do"
+    },
+    {
+     "from": "orders.tree.do",
+     "exit": "next",
+     "to": "orders.tree.result"
+    },
+    {
+     "from": "orders.tree.result",
+     "exit": "next",
+     "to": "orders.tree.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.tree",
+      "port": "root"
+     },
+     "to": {
+      "capsule": "orders.tree.do",
+      "port": "root"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.tree.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "orders.tree.end",
+      "port": "result"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.tree.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.tree.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.tree.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.tree.do.title",
+    "intent": "Does the tree operation through the change handler.",
+    "description": "Takes the tree effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "tree",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.tree.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.tree.result.title",
+    "intent": "Waits for tree.read from the effect.",
+    "description": "The tree.read event the tree effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "tree.read",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "orders.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.tree.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.tree.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.positions",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.positions.title",
+    "intent": "The agent's positions tool, as a script.",
+    "description": "Takes the change handler's positions effect with the tool's inputs and returns what positions.read carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "size",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 9,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 40,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "capsules",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "max_items": 1000
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    },
+    {
+     "name": "image",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.positions.start",
+     "exit": "next",
+     "to": "orders.positions.do"
+    },
+    {
+     "from": "orders.positions.do",
+     "exit": "next",
+     "to": "orders.positions.result"
+    },
+    {
+     "from": "orders.positions.result",
+     "exit": "next",
+     "to": "orders.positions.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.positions",
+      "port": "size"
+     },
+     "to": {
+      "capsule": "orders.positions.do",
+      "port": "size"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.positions",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.positions.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.positions",
+      "port": "capsules"
+     },
+     "to": {
+      "capsule": "orders.positions.do",
+      "port": "capsules"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.positions.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "orders.positions.end",
+      "port": "result"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.positions.result",
+      "port": "image"
+     },
+     "to": {
+      "capsule": "orders.positions.end",
+      "port": "image"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.positions.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.positions.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.positions.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.positions.do.title",
+    "intent": "Does the positions operation through the change handler.",
+    "description": "Takes the positions effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "positions",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.positions.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.positions.result.title",
+    "intent": "Waits for positions.read from the effect.",
+    "description": "The positions.read event the positions effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "positions.read",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "orders.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.positions.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.positions.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.screenshot",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.screenshot.title",
+    "intent": "The agent's screenshot tool, as a script.",
+    "description": "Takes the change handler's screenshot effect with the tool's inputs and returns what screenshot.taken carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "size",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 9,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 40,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    },
+    {
+     "name": "image",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "orders.screenshot.start",
+     "exit": "next",
+     "to": "orders.screenshot.do"
+    },
+    {
+     "from": "orders.screenshot.do",
+     "exit": "next",
+     "to": "orders.screenshot.result"
+    },
+    {
+     "from": "orders.screenshot.result",
+     "exit": "next",
+     "to": "orders.screenshot.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "orders.screenshot",
+      "port": "size"
+     },
+     "to": {
+      "capsule": "orders.screenshot.do",
+      "port": "size"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.screenshot",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "orders.screenshot.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.screenshot.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "orders.screenshot.end",
+      "port": "result"
+     }
+    },
+    {
+     "from": {
+      "capsule": "orders.screenshot.result",
+      "port": "image"
+     },
+     "to": {
+      "capsule": "orders.screenshot.end",
+      "port": "image"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.screenshot.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.screenshot.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "orders.screenshot",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.screenshot.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.screenshot.do.title",
+    "intent": "Does the screenshot operation through the change handler.",
+    "description": "Takes the screenshot effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "screenshot",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "orders.screenshot",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.screenshot.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.screenshot.result.title",
+    "intent": "Waits for screenshot.taken from the effect.",
+    "description": "The screenshot.taken event the screenshot effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "screenshot.taken",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "orders.screenshot",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "orders.screenshot.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "orders"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "orders"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.orders.screenshot.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "orders.screenshot",
+    "host": "steps"
+   }
+  }
+ ],
+ "text": {
+  "capsule.orders.rename.title": "rename",
+  "capsule.orders.rename.start.title": "rename start",
+  "capsule.orders.rename.do.title": "rename do",
+  "capsule.orders.rename.end.title": "rename end",
+  "capsule.orders.create.title": "create",
+  "capsule.orders.create.start.title": "create start",
+  "capsule.orders.create.do.title": "create do",
+  "capsule.orders.create.result.title": "create result",
+  "capsule.orders.create.end.title": "create end",
+  "capsule.orders.move.title": "move",
+  "capsule.orders.move.start.title": "move start",
+  "capsule.orders.move.do.title": "move do",
+  "capsule.orders.move.end.title": "move end",
+  "capsule.orders.delete.title": "delete",
+  "capsule.orders.delete.start.title": "delete start",
+  "capsule.orders.delete.do.title": "delete do",
+  "capsule.orders.delete.end.title": "delete end",
+  "capsule.orders.set_setting.title": "set setting",
+  "capsule.orders.set_setting.start.title": "set setting start",
+  "capsule.orders.set_setting.do.title": "set setting do",
+  "capsule.orders.set_setting.end.title": "set setting end",
+  "capsule.orders.undo.title": "undo",
+  "capsule.orders.undo.start.title": "undo start",
+  "capsule.orders.undo.do.title": "undo do",
+  "capsule.orders.undo.end.title": "undo end",
+  "capsule.orders.set_text.title": "set text",
+  "capsule.orders.set_text.start.title": "set text start",
+  "capsule.orders.set_text.do.title": "set text do",
+  "capsule.orders.set_text.end.title": "set text end",
+  "capsule.orders.add_theme.title": "add theme",
+  "capsule.orders.add_theme.start.title": "add theme start",
+  "capsule.orders.add_theme.do.title": "add theme do",
+  "capsule.orders.add_theme.end.title": "add theme end",
+  "capsule.orders.add_script.title": "add script",
+  "capsule.orders.add_script.start.title": "add script start",
+  "capsule.orders.add_script.do.title": "add script do",
+  "capsule.orders.add_script.end.title": "add script end",
+  "capsule.orders.add_trigger.title": "add trigger",
+  "capsule.orders.add_trigger.start.title": "add trigger start",
+  "capsule.orders.add_trigger.do.title": "add trigger do",
+  "capsule.orders.add_trigger.end.title": "add trigger end",
+  "capsule.orders.add_step.title": "add step",
+  "capsule.orders.add_step.start.title": "add step start",
+  "capsule.orders.add_step.do.title": "add step do",
+  "capsule.orders.add_step.end.title": "add step end",
+  "capsule.orders.set_value.title": "set value",
+  "capsule.orders.set_value.start.title": "set value start",
+  "capsule.orders.set_value.do.title": "set value do",
+  "capsule.orders.set_value.end.title": "set value end",
+  "capsule.orders.change_logic.title": "change logic",
+  "capsule.orders.change_logic.start.title": "change logic start",
+  "capsule.orders.change_logic.do.title": "change logic do",
+  "capsule.orders.change_logic.end.title": "change logic end",
+  "capsule.orders.remove_logic.title": "remove logic",
+  "capsule.orders.remove_logic.start.title": "remove logic start",
+  "capsule.orders.remove_logic.do.title": "remove logic do",
+  "capsule.orders.remove_logic.end.title": "remove logic end",
+  "capsule.orders.add_variable.title": "add variable",
+  "capsule.orders.add_variable.start.title": "add variable start",
+  "capsule.orders.add_variable.do.title": "add variable do",
+  "capsule.orders.add_variable.end.title": "add variable end",
+  "capsule.orders.change_variable.title": "change variable",
+  "capsule.orders.change_variable.start.title": "change variable start",
+  "capsule.orders.change_variable.do.title": "change variable do",
+  "capsule.orders.change_variable.end.title": "change variable end",
+  "capsule.orders.bind.title": "bind",
+  "capsule.orders.bind.start.title": "bind start",
+  "capsule.orders.bind.do.title": "bind do",
+  "capsule.orders.bind.end.title": "bind end",
+  "capsule.orders.add_rule.title": "add rule",
+  "capsule.orders.add_rule.start.title": "add rule start",
+  "capsule.orders.add_rule.do.title": "add rule do",
+  "capsule.orders.add_rule.end.title": "add rule end",
+  "capsule.orders.wire.title": "wire",
+  "capsule.orders.wire.start.title": "wire start",
+  "capsule.orders.wire.do.title": "wire do",
+  "capsule.orders.wire.end.title": "wire end",
+  "capsule.orders.add_output.title": "add output",
+  "capsule.orders.add_output.start.title": "add output start",
+  "capsule.orders.add_output.do.title": "add output do",
+  "capsule.orders.add_output.end.title": "add output end",
+  "capsule.orders.list_types.title": "list types",
+  "capsule.orders.list_types.start.title": "list types start",
+  "capsule.orders.list_types.do.title": "list types do",
+  "capsule.orders.list_types.result.title": "list types result",
+  "capsule.orders.list_types.end.title": "list types end",
+  "capsule.orders.tree.title": "tree",
+  "capsule.orders.tree.start.title": "tree start",
+  "capsule.orders.tree.do.title": "tree do",
+  "capsule.orders.tree.result.title": "tree result",
+  "capsule.orders.tree.end.title": "tree end",
+  "capsule.orders.positions.title": "positions",
+  "capsule.orders.positions.start.title": "positions start",
+  "capsule.orders.positions.do.title": "positions do",
+  "capsule.orders.positions.result.title": "positions result",
+  "capsule.orders.positions.end.title": "positions end",
+  "capsule.orders.screenshot.title": "screenshot",
+  "capsule.orders.screenshot.start.title": "screenshot start",
+  "capsule.orders.screenshot.do.title": "screenshot do",
+  "capsule.orders.screenshot.result.title": "screenshot result",
+  "capsule.orders.screenshot.end.title": "screenshot end"
+ }
+}

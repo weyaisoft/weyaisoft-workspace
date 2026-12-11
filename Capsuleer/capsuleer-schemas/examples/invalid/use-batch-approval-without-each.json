@@ -1,0 +1,335 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batchplain",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchplain.helper",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchplain"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchplain"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchplain.helper.title",
+        "intent": "Pays once per call.",
+        "description": "A helper script whose one step moves money."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "batchplain.helper.go",
+          "exit": "next",
+          "to": "batchplain.helper.pay"
+        }
+      ],
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 80,
+            "format": "plain"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchplain.helper.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchplain"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchplain"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchplain.helper.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchplain.helper",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchplain.helper.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchplain"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchplain"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchplain.helper.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchplain.helper",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchplain.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchplain"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchplain"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchplain.script.title",
+        "intent": "Refused: asks a batch approval for a single call.",
+        "description": "A use without each that sets batch_approval, which only a use with each may set."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 2
+        }
+      },
+      "flow": [
+        {
+          "from": "batchplain.script.go",
+          "exit": "next",
+          "to": "batchplain.script.call"
+        },
+        {
+          "from": "batchplain.script.call",
+          "exit": "next",
+          "to": "batchplain.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchplain.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchplain"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchplain"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchplain.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchplain.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchplain.script.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchplain"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchplain"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchplain.script.call.title",
+        "intent": "Calls the paying helper once.",
+        "description": "A plain use step that sets batch_approval without each."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "batchplain.helper",
+          "revision": 1,
+          "batch_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchplain.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "item",
+          "source": {
+            "kind": "context",
+            "ref": "notice.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchplain.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchplain"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchplain"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchplain.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batchplain.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.batchplain.helper.title": "helper",
+    "capsule.batchplain.helper.go.title": "helper go",
+    "capsule.batchplain.helper.pay.title": "helper pay",
+    "capsule.batchplain.script.title": "script",
+    "capsule.batchplain.script.go.title": "script go",
+    "capsule.batchplain.script.call.title": "script call",
+    "capsule.batchplain.script.tell.title": "script tell"
+  }
+}

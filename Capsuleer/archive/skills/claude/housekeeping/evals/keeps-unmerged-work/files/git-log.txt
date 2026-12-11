@@ -1,0 +1,6 @@
+$ git log --oneline origin/main..feat/quick-spike
+9f3c2a1 spike: store capsule defaults in a Fork reducer
+71be0d4 spike: measure schema-change fan-out on 10k capsules
+$ git -C temp/runs/spike-wt status --short
+ M spike/fanout_bench.py
+?? spike/results-10k.csv

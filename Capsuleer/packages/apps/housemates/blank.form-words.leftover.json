@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.form-words.leftover",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898451084
+ },
+ "text": {
+  "title_key": "blank.form-words.leftover.title",
+  "intent": "The penny the even shares miss.",
+  "description": "The amount less what the even shares come to."
+ },
+ "home": {
+  "capsule": "blank.form-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "sub"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

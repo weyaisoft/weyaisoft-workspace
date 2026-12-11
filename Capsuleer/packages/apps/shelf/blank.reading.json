@@ -1,0 +1,245 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.reading",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885923083
+ },
+ "text": {
+  "title_key": "blank.reading.title",
+  "intent": "The books being read now, with the page reached.",
+  "description": "The Reading shelf: each book's id, title, author, pages, page reached, progress, the day it came onto this shelf, its rating and a note. Kept for the person."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   },
+   "value": [
+    {
+     "id": 21,
+     "title": "The Overstory",
+     "author": "Richard Powers",
+     "pages": "502",
+     "page": "318",
+     "progress": "63%",
+     "since": "2026-10-28",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": "Patricia Westerford's chapter is the one I keep thinking about."
+    },
+    {
+     "id": 22,
+     "title": "Piranesi",
+     "author": "Susanna Clarke",
+     "pages": "272",
+     "page": "140",
+     "progress": "51%",
+     "since": "2026-11-09",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": "Reading slowly on purpose. The House is a wonder."
+    },
+    {
+     "id": 23,
+     "title": "Braiding Sweetgrass",
+     "author": "Robin Wall Kimmerer",
+     "pages": "391",
+     "page": "52",
+     "progress": "13%",
+     "since": "2026-11-14",
+     "rating": "unrated",
+     "stars": "",
+     "score": "0",
+     "note": ""
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ]
+}

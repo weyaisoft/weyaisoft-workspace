@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plan-changes.now",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896796643
+ },
+ "text": {
+  "title_key": "blank.plan-changes.now.title",
+  "intent": "The time of the change.",
+  "description": "The current time, noted as when the plan last changed."
+ },
+ "home": {
+  "capsule": "blank.plan-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "clock"
+  }
+ }
+}

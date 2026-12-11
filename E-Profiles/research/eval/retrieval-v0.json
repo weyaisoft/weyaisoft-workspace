@@ -1,0 +1,16 @@
+{
+  "id": "retrieval-v0",
+  "note": "Small hand-labelled query set. 'relevant' = record ids a researcher judged should appear in the top 3 of a context pack. Labels written 2026-11-21 before buckets were added; not blind.",
+  "queries": [
+    {"q": "autonomous agent reviews and merges its own PR", "engineers": ["theo", "poteto"], "relevant": ["theo-dec-0009", "theo-meth-0005", "theo-dec-0008"]},
+    {"q": "how many models should review agent-written code", "engineers": ["theo", "poteto"], "relevant": ["theo-dec-0008", "poteto-meth-0003", "theo-meth-0004"]},
+    {"q": "should the agent ask me or just decide", "engineers": ["theo", "poteto"], "relevant": ["poteto-meth-0002", "theo-dec-0009"]},
+    {"q": "pin model versions or always use the latest", "engineers": ["theo", "poteto"], "relevant": ["theo-meth-0006", "poteto-dec-0003", "theo-dec-0004"]},
+    {"q": "coordinate many parallel coding agents", "engineers": ["theo", "poteto"], "relevant": ["poteto-dec-0004", "poteto-dec-0002", "poteto-dec-0001"]},
+    {"q": "server crashes when clients reconnect with a huge backlog", "engineers": ["theo", "poteto"], "relevant": ["theo-dec-0003", "theo-meth-0001"]},
+    {"q": "keep prompts and skill instructions short", "engineers": ["theo", "poteto"], "relevant": ["poteto-meth-0001"]},
+    {"q": "how to mark commits and comments written by AI", "engineers": ["theo", "poteto"], "relevant": ["theo-dec-0010"]},
+    {"q": "what should a project starter include by default", "engineers": ["theo", "poteto"], "relevant": ["theo-dec-0005", "theo-dec-0006", "theo-meth-0003"]},
+    {"q": "third-party API keeps throttling us", "engineers": ["theo", "poteto"], "relevant": ["theo-dec-0002", "theo-meth-0002"]}
+  ]
+}

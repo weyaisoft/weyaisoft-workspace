@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.lightest",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902963672
+ },
+ "text": {
+  "title_key": "blank.train.lightest.title",
+  "intent": "Takes 5 kg off the bar.",
+  "description": "Makes the next set's weight 5 kg lighter, down to nothing."
+ },
+ "home": {
+  "capsule": "blank.train.plates",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": "#e8e8e4",
+     "text_colour": "#000000",
+     "font_size": 15,
+     "font_weight": 700,
+     "radius": 0,
+     "padding": [
+      9,
+      0,
+      9,
+      0
+     ]
+    },
+    "hover": {
+     "background": "#d9d9d3"
+    }
+   }
+  },
+  "layout.place_contents": "fill"
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

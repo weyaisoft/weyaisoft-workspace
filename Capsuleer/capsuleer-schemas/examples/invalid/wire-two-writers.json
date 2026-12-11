@@ -1,0 +1,222 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "dbl",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.prog",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.prog.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "dbl.one",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "dbl.gate",
+      "port": "a"
+     }
+    },
+    {
+     "from": {
+      "capsule": "dbl.two",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "dbl.gate",
+      "port": "a"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "dbl"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.one",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.one.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It holds the fixed value \"1\"."
+   },
+   "home": {
+    "capsule": "dbl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     },
+     "value": "1"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "dbl"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.two",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.two.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It holds the fixed value \"2\"."
+   },
+   "home": {
+    "capsule": "dbl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     },
+     "value": "2"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "dbl"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dbl.gate",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dbl"
+   },
+   "text": {
+    "title_key": "capsule.dbl.gate.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It compares its inputs (ge) and gives true or false."
+   },
+   "home": {
+    "capsule": "dbl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "ge"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "dbl"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

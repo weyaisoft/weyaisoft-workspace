@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ct",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ct.check",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ct"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ct"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ct.check.title",
+    "intent": "Test fixture for one refused port-type example in capsuleer-schemas.",
+    "description": "Part of a refused example: a compare rule whose a input is a humidity in percent and whose b input is a duration, which can't be compared."
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "lt"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "percent"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "duration",
+      "min_ms": 0,
+      "max_ms": 60000
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ]
+  }
+ ],
+ "text": {
+  "capsule.ct.check.title": "Percent against time"
+ }
+}

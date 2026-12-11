@@ -1,0 +1,124 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.tree",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.tree.title",
+    "intent": "Read what is inside what in this world.",
+    "description": "Reads the store's image and returns (result) each capsule's id, type, name, intent, description, who made it (made_by: kind and id), host, own settings, own text (its text entries, key to words in en-GB; a child capsule's entries are listed under the child), draws (a text capsule that shows only its title or nothing, and why) and the capsules inside it. Optional input: root, the capsule to start from (absent: every capsule with no home)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "root",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "result",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 16777216,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.tree.start",
+      "exit": "next",
+      "to": "agent.claude.tools.tree.do"
+    },
+    {
+      "from": "agent.claude.tools.tree.do",
+      "exit": "next",
+      "to": "agent.claude.tools.tree.result"
+    },
+    {
+      "from": "agent.claude.tools.tree.result",
+      "exit": "next",
+      "to": "agent.claude.tools.tree.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.tree",
+        "port": "root"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.tree.do",
+        "port": "root"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.tree.result",
+        "port": "result"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.tree.end",
+        "port": "result"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

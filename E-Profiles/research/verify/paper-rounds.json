@@ -1,0 +1,127 @@
+{
+ "description": "Verification rounds for paper claims and paper/engineer links (same event logic as rounds.json; kept separate so engineer-record checks are unaffected). Verifiers are separate agents from the extractors (Claude Opus 5.5); Owner rule (2026-11-22): verification, review and grading are done by a different agent than the one that produced the work; the same model is fine. Cross-family or different-vendor re-checks are not required.",
+ "rounds": [
+  {
+   "kind": "results",
+   "file": "results-papers-ann.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 verifier, adversarial brief; same model as extractor."
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-judge.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 verifier, adversarial brief; same model as extractor."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-judge.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-ann.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-recheck-1.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check of 32 fixed records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-recheck-1.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-recheck-2.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check of 5 records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-recheck-2.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-2026.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 verifier; same model as extractor."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-2026.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-recheck-3.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of 13 records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-recheck-3.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-final.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 (separate agent) check of the 13 never-checked links and 6 fixed records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-final.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-final-recheck.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of the 7 fixed records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-final-recheck.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-final-recheck-2.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of 4 fixed links."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-final-recheck-2.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-final-recheck-3.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of 1 link."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-final-recheck-3.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-final-recheck-4.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check (separate agent) of 1 link."
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-artifacts.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 (separate agent) check of the 6 code-release links, including GitHub facts via the API."
+  }
+ ]
+}

@@ -1,0 +1,239 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.table",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898714986
+ },
+ "text": {
+  "title_key": "blank.week.table.title",
+  "intent": "One row per habit, a column per day of the week.",
+  "description": "Each habit’s row with a coloured mark for each day from Monday to Sunday and the days done so far this week."
+ },
+ "home": {
+  "capsule": "blank.week.grid",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "name",
+   "mon",
+   "tue",
+   "wed",
+   "thu",
+   "fri",
+   "sat",
+   "sun",
+   "done"
+  ],
+  "design.parts": {
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 600,
+     "text_colour": "#1d1442",
+     "padding": [
+      10,
+      6,
+      10,
+      6
+     ]
+    }
+   },
+   "chip": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700,
+     "padding": [
+      3,
+      10,
+      3,
+      10
+     ],
+     "border_width": 0
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "mon": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "tue": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "wed": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "thu": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "fri": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "sat": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "sun": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "done": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "possible": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun",
+      "done",
+      "possible"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-board/rows"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "key": "id",
+   "plain": true,
+   "label_keys": {
+    "name": "blank.week.table.label.name",
+    "mon": "blank.week.table.label.mon",
+    "tue": "blank.week.table.label.tue",
+    "wed": "blank.week.table.label.wed",
+    "thu": "blank.week.table.label.thu",
+    "fri": "blank.week.table.label.fri",
+    "sat": "blank.week.table.label.sat",
+    "sun": "blank.week.table.label.sun",
+    "done": "blank.week.table.label.done"
+   },
+   "tones": {
+    "done": "gain",
+    "missed": "loss",
+    "today": "warning",
+    "later": "neutral",
+    "not_started": "neutral"
+   }
+  }
+ }
+}

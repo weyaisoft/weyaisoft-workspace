@@ -1,0 +1,68 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.now.page",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886290224
+ },
+ "text": {
+  "title_key": "blank.now.page.title",
+  "intent": "Logs the page reached in the chosen book.",
+  "description": "A whole-number field: Save page records the page reached, which moves the progress and adds the pages read to this month."
+ },
+ "home": {
+  "capsule": "blank.now.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 6,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "value": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "radius": 4,
+     "padding": [
+      8,
+      12,
+      8,
+      12
+     ],
+     "font_size": 15
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "number",
+   "submit_key": "blank.now.page.submit",
+   "whole": true,
+   "min": "0",
+   "max": "5000"
+  }
+ }
+}

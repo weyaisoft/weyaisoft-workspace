@@ -1,0 +1,7 @@
+{
+  "base": "damp-and-loop.json",
+  "about": "A catalogue source that counts its way to an op's port. New ops shift every position, so it must name them.",
+  "changes": [{ "path": "/capsules/loopboth.script.each/ports/0/source", "value": { "catalogue": "core", "path": "/ops/32/ports/2" } }],
+  "expect": "ports[0].source: matches none of oneOf",
+  "fix": [{ "path": "/capsules/loopboth.script.each/ports/0/source", "value": { "catalogue": "core", "path": "/ops/loop/ports/until" } }]
+}

@@ -70,18 +70,14 @@ with the owner" still applies to the agent.
    owner's choice.
    **Next:** no new piece is planned; `docs/open-commitments.md` has the details. The standing job is to make sure
    everything Sieve does works, here and on agents, and to fix any fault found without asking first.
-3. **Reaching the other PC** (SSH, Tailscale, PowerShell quirks, GitHub limits): your global `~/.claude/CLAUDE.md`
-   on either PC says how. Don't ask the owner.
-4. **Questions for the session that set this project up** (on the Ubuntu PC, in T3): send them with
-   `t3_thread_send`, `environmentId` `7e3d21a5-5817-4e42-879c-2d4ee7946909`, `threadId`
-   `1436e8c5-6bac-4cc3-b2ee-2ca97a0906d0`. Questions about goals or permissions go to the owner instead.
+3. **Host configuration:** run `sieve setup` for the local environment. Keep generated `.sieve/config/systems.json` untracked; use local SSH configuration for remote hosts. Back up an existing inventory before updating a checkout that previously tracked it.
 
 ## Working in this repository
 
 - This is the `Sieve_Core/` project of the `weyaisoft-workspace` monorepo. Follow the monorepo's README: its shared
   folder takes no commits; work in a worktree, push a branch, open and merge a pull request.
 - Install, build and test from this folder: `npm install`, `npm run build`, and the tests that cover the change
-  (`npx vitest run <file> [-t <name>]`; `npm test`, the full suite, only when the owner asks). On the Ubuntu PC,
+  (`npx vitest run <file> [-t <name>]`; `npm test`, the full suite, only when the owner asks). On the designated Linux host,
   where npm isn't installed system-wide, run npm through corepack with caches in temp:
   `COREPACK_HOME=/tmp/claude-1000/corepack npm_config_cache=/tmp/claude-1000/npm-cache corepack npm@10.9.2 <command>`.
 - **This project's own hooks run `packages/core/launch.js`** (`.claude/settings.json`, written by
@@ -94,13 +90,9 @@ with the owner" still applies to the agent.
 - The core's rules, patterns, settings and instructions are files in `packages/core/config/`. Every pattern carries
   examples it must and must not match, and the tests run them all.
 
-## The reference repository
+## Reference implementation
 
-`<workspace>/memory-like-a-sieve` on the Ubuntu PC (tag `reference-2026-11-20`) holds the old system and its follow-up work.
-From Windows, read it over SSH, for example
-`ssh linux-host "git -C <workspace>/memory-like-a-sieve show reference-2026-11-20:stages/core-recheck.md"`.
-It is **reference only**: read it for lessons; never copy its code in bulk. Anything taken from it is rewritten to the
-new design, tested here, and its record says where it came from. Faults it found come across as test examples.
+The historical implementation is reference material only. Reimplement relevant lessons against the current design, test them, and record their provenance.
 
 ## Working with the owner
 

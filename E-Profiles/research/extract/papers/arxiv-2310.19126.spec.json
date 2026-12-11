@@ -1,0 +1,390 @@
+{
+  "paper_id": "arxiv-2310.19126",
+  "extracted_at": "2026-11-22",
+  "extractor": "claude-opus-5-5",
+  "evidence": [
+    {
+      "id": "arxiv-2310.19126-ev-0001",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Abstract",
+      "summary": "Upper bound: DiskANN with slow preprocessing provably answers ANN queries with constant approximation ratio in poly-logarithmic time on bounded doubling dimension data.",
+      "quote": "For DiskANN, we show that its “slow preprocessing” version provably supports approximate nearest neighbor search query with constant approximation ratio and poly-logarithmic query time, on data sets with bounded “intrinsic” dimension.",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0002",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 3 (after Theorem 3.4)",
+      "summary": "The proof does not extend to HNSW or NSG because they use alpha=1 pruning.",
+      "quote": "However, we cannot prove query performance guarantees similar to the ones above, as those algorithms use",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0003",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Introduction",
+      "summary": "Motivation cites the HNSW authors' own open question on high-dimensional Delaunay-approximation resilience.",
+      "quote": "However, their worst-case performance is not well understood, especially when the dimension is high.",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0004",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Abstract",
+      "summary": "Lower bound family: for DiskANN (fast preprocessing), HNSW and NSG, empirical query time for reasonable accuracy is linear in n.",
+      "quote": "For the other data structure variants studied, including DiskANN with “fast preprocessing”, HNSW and NSG, we present a family of instances on which the empirical query time required to achieve a “reasonable” accuracy is linear in instance size.",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0005",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 4.2, Figure 4 caption",
+      "summary": "The HNSW/NSG hard instance is 2-dimensional Euclidean, hence constant doubling dimension.",
+      "quote": "Our constructed hard instance for NSG and HNSW algorithms for data size",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0006",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 4.2, Figure 4 caption",
+      "summary": "The instance lives in 2D Euclidean space and has constant doubling dimension.",
+      "quote": "The instance lives in a two-dimensional Euclidean space, and therefore has a constant doubling dimension.",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0007",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 4.2, Figure 5 (n = 10^5 to 2*10^6, Recall@5 averaged over 10 seeds)",
+      "summary": "For most n, NSG and HNSW (authors' code; HNSW efConstruction=200, M=64, 1 thread) do not reach good Recall@5 unless the queue length is at least ~10% of n.",
+      "quote": "both NSG and HNSW algorithms cannot achieve good Recall@5 unless scanning at least",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0008",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 4.2 (implementations)",
+      "summary": "Experiments use the original authors' public implementations (hnswlib for HNSW), with randomised seeds per run.",
+      "quote": "We test our constructed instance using the authors’ code available at",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0009",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 4.3, Figure 6",
+      "summary": "On scaled variants of the hard instances, the average approximation ratio of DiskANN (fast), NSG and HNSW stays very high unless L >= 0.1n.",
+      "quote": "the average ratio is very high unless",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0010",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 4.1, Figure 3",
+      "summary": "On the DiskANN hard instance, greedy search is very fast after slow preprocessing (exact NN in 2 steps) and linear-time after fast preprocessing (R=70, L=125, alpha=2).",
+      "quote": "Overall, it can be seen that, on the hard instances proposed in this paper, the greedy search procedure for query answering is highly efficient after slow preprocessing, and slow (linear time) after fast preprocessing.",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0011",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Introduction (scope statement)",
+      "summary": "Authors state their results do not contradict the original empirical evaluations.",
+      "quote": "We emphasize that our results do not contradict the empirical evaluations given in the original papers, or in summary studies such as",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0012",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Introduction",
+      "summary": "Practical recommendation: validate answer quality on new data sets.",
+      "quote": "For example, they demonstrate the importance of validating the quality of answers reported by the algorithms when applying them to new data sets.",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0013",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 3 (slow preprocessing definition)",
+      "summary": "Slow preprocessing applies robust pruning to all vertices; a naive implementation takes O(n^3) time.",
+      "quote": "We refer to this procedure as  slow preprocessing , as it can be seen that a naive implementation of this method takes time",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0014",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Section 1 (experiments) and reference [18]",
+      "summary": "The authors' hard-instance datasets are released on GitHub (reference [18]).",
+      "quote": "Our hard instance examples are available on GitHub at [ 18 ] .",
+      "limitations": []
+    },
+    {
+      "id": "arxiv-2310.19126-ev-0015",
+      "url": "https://arxiv.org/abs/2310.19126v1",
+      "basis": "explicit",
+      "attribution": "Paper authors (Piotr Indyk, Haike Xu), arXiv v1",
+      "locator": "Reference [18]",
+      "summary": "URL of the hard-instance release.",
+      "quote": "https://github.com/xuhaike/Hard-Instances-for-Popular-Approximate-Nearest-Neighbor-Search-Implementations , 2023.",
+      "limitations": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "arxiv-2310.19126-claim-0001",
+      "claim": "DiskANN with 'slow preprocessing' (robust pruning applied to all vertices against all points, alpha>1) provably returns an ((alpha+1)/(alpha-1)+eps)-approximate nearest neighbour in O(log_alpha(Delta/((alpha-1)eps))) greedy steps, each costing O((4 alpha)^d log Delta), i.e. poly-logarithmic query time in the aspect ratio Delta for constant doubling dimension d; the approximation ratio and log Delta dependence are shown tight.",
+      "claim_type": "complexity",
+      "conditions": {
+        "datasets": [],
+        "metric": "approximation ratio; greedy steps; per-step time",
+        "baseline": "",
+        "hardware_software": "",
+        "scale": "asymptotic; bounded doubling dimension"
+      },
+      "assumptions": [
+        "Constant doubling dimension d",
+        "alpha > 1 (typically 2)",
+        "Slow preprocessing, naive cost O(n^3)",
+        "Bound depends on aspect ratio Delta, not n"
+      ],
+      "basis": "formal-proof",
+      "effectiveness": "theoretical",
+      "effectiveness_note": "Proof plus a small confirming experiment (exact NN in 2 steps on the hard instance); the practical cost of slow preprocessing makes it unused in practice.",
+      "replication": "code-available",
+      "versions": [
+        "v1"
+      ],
+      "version_changes": null,
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0001",
+        "arxiv-2310.19126-ev-0010",
+        "arxiv-2310.19126-ev-0013"
+      ],
+      "limitations": [
+        "Preprocessing cubic in n for a naive implementation"
+      ],
+      "questions": []
+    },
+    {
+      "id": "arxiv-2310.19126-claim-0002",
+      "claim": "The authors' proof technique does not give an analogous query-time guarantee for HNSW or NSG, because those algorithms' neighbour selection corresponds to alpha=1 (the authors say they 'cannot prove' such guarantees; this is not an impossibility result).",
+      "claim_type": "correctness",
+      "conditions": {
+        "datasets": [],
+        "metric": "",
+        "baseline": "",
+        "hardware_software": "",
+        "scale": ""
+      },
+      "assumptions": [],
+      "basis": "author-assertion",
+      "effectiveness": "theoretical",
+      "effectiveness_note": "A statement about the proof's reach, not an impossibility proof; the lower-bound experiments (claim-0003) give empirical support.",
+      "replication": "unknown",
+      "versions": [
+        "v1"
+      ],
+      "version_changes": null,
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0002",
+        "arxiv-2310.19126-ev-0003"
+      ],
+      "limitations": [],
+      "questions": []
+    },
+    {
+      "id": "arxiv-2310.19126-claim-0003",
+      "claim": "There are simple 2D Euclidean point sets (constant doubling dimension), n from 10^5 to 2*10^6, on which the HNSW authors' public implementation (hnswlib, cited as [29]) (efConstruction=200, M=64, single thread, random seeds) and NSG cannot achieve good Recall@5 for most n unless the search queue length L is at least about 10% of n, i.e. empirical query time for reasonable accuracy grows linearly in n.",
+      "claim_type": "negative-result",
+      "conditions": {
+        "datasets": [
+          "constructed 2D hard instance (Figure 4)"
+        ],
+        "metric": "Recall@5 vs L as % of n, averaged over 10 runs",
+        "baseline": "",
+        "hardware_software": "hnswlib (HNSW authors' public code, [29]), NSG authors' code ([16]); HNSW efConstruction=200, M=64, num_threads=1",
+        "scale": "n = 10^5 to 2*10^6"
+      },
+      "assumptions": [
+        "Adversarially constructed instance with a single query",
+        "Random seeds varied per run (hard-wired seeds overridden)"
+      ],
+      "basis": "demonstrated-experiment",
+      "effectiveness": "observed",
+      "effectiveness_note": "Empirical lower bound on constructed instances, not a proof; hard instances are published on GitHub. Says nothing about average-case behaviour on real data.",
+      "replication": "code-available",
+      "versions": [
+        "v1"
+      ],
+      "version_changes": null,
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0004",
+        "arxiv-2310.19126-ev-0005",
+        "arxiv-2310.19126-ev-0006",
+        "arxiv-2310.19126-ev-0007",
+        "arxiv-2310.19126-ev-0008"
+      ],
+      "limitations": [
+        "Constructed adversarial data",
+        "Single hard query per instance"
+      ],
+      "questions": [],
+      "open_questions": [
+        "Do any real datasets contain substructures like these instances?"
+      ]
+    },
+    {
+      "id": "arxiv-2310.19126-claim-0004",
+      "claim": "On scaled variants of the hard instances, the average approximation ratio returned by DiskANN (fast preprocessing), NSG and HNSW remains very high unless L >= 0.1n; DiskANN with fast preprocessing (R=70, L=125, alpha=2) can take at least 0.1n steps before reaching any of the 5 nearest neighbours.",
+      "claim_type": "negative-result",
+      "conditions": {
+        "datasets": [
+          "constructed 2D hard instances (Figures 2 and 4), scaled"
+        ],
+        "metric": "average approximation ratio; Recall@5",
+        "baseline": "DiskANN slow preprocessing (exact NN in 2 steps)",
+        "hardware_software": "authors' public implementations",
+        "scale": "n = 10^5 to 2*10^6"
+      },
+      "assumptions": [
+        "Instances modified to amplify approximation ratio"
+      ],
+      "basis": "demonstrated-experiment",
+      "effectiveness": "observed",
+      "effectiveness_note": "Authors' experiments on constructed instances.",
+      "replication": "code-available",
+      "versions": [
+        "v1"
+      ],
+      "version_changes": null,
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0009",
+        "arxiv-2310.19126-ev-0010"
+      ],
+      "limitations": [
+        "Constructed adversarial data"
+      ],
+      "questions": []
+    },
+    {
+      "id": "arxiv-2310.19126-claim-0005",
+      "claim": "These worst-case results do not contradict the original papers' empirical evaluations; they show that answer quality should be validated when applying graph-based ANN indexes to new data sets.",
+      "claim_type": "evaluation-design",
+      "conditions": {
+        "datasets": [],
+        "metric": "",
+        "baseline": "",
+        "hardware_software": "",
+        "scale": ""
+      },
+      "assumptions": [],
+      "basis": "author-assertion",
+      "effectiveness": "unknown",
+      "effectiveness_note": "Recommendation; its practical value is not measured.",
+      "replication": "unknown",
+      "versions": [
+        "v1"
+      ],
+      "version_changes": null,
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0011",
+        "arxiv-2310.19126-ev-0012"
+      ],
+      "limitations": [],
+      "questions": []
+    }
+  ],
+  "links": [
+    {
+      "relation": "challenges",
+      "source": "arxiv-2310.19126-claim-0003",
+      "target": "arxiv-1603.09320-claim-0001",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0006",
+        "arxiv-2310.19126-ev-0007"
+      ],
+      "note": "HNSW's O(log N) search bound assumes exact per-layer Delaunay graphs. On constructed 2D instances (constant doubling dimension, n=10^5-2*10^6) the real hnswlib implementation (efConstruction=200, M=64) needs L of about 10% of n for good Recall@5, i.e. linear empirical query time. Worst case only; it does not test HNSW's average-case or random-data scaling."
+    },
+    {
+      "relation": "challenges",
+      "source": "arxiv-2310.19126-claim-0003",
+      "target": "arxiv-1603.09320-claim-0009",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0007",
+        "arxiv-2310.19126-ev-0011",
+        "arxiv-2310.19126-ev-0012"
+      ],
+      "note": "Challenges the generalisation that HNSW's robustness removes the need to choose an algorithm per dataset: simple low-dimensional adversarial data defeats it. The authors explicitly say they do not contradict the original benchmark results, and recommend validating answer quality on new data."
+    },
+    {
+      "relation": "informs",
+      "source": "arxiv-2310.19126-claim-0002",
+      "target": "arxiv-1603.09320-claim-0003",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0002",
+        "arxiv-2310.19126-ev-0003"
+      ],
+      "note": "The paper explicitly quotes the HNSW authors' open question on Delaunay-approximation resilience in high dimensions as motivation, but does not resolve high-dimensional behaviour: its guarantee is for DiskANN slow preprocessing (alpha>1) on bounded doubling dimension, it says its technique cannot give a guarantee for HNSW's alpha=1 selection, and its HNSW instances are 2D. Only the quotation is explicit; the connection to HNSW's high-dimensional scaling results is E-Profiles' reading."
+    },
+    {
+      "relation": "informs",
+      "source": "arxiv-2310.19126-claim-0003",
+      "target": "arxiv-1603.09320-claim-0006",
+      "basis": "inferred",
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0002",
+        "arxiv-2310.19126-ev-0007"
+      ],
+      "note": "This paper does not compare HNSW's diversity heuristic with simple closest-neighbour selection. It notes that HNSW uses a similar neighbour selection with alpha=1 and shows that hnswlib (which uses the heuristic) needs L of about 10% of n on its constructed 2D instance, whereas alpha>1 with slow preprocessing has a guarantee. Relevant to the limits of alpha=1 pruning, not to the heuristic-vs-simple comparison in the target claim."
+    },
+    {
+      "relation": "implements",
+      "source": "artifact:xuhaike/Hard-Instances-for-Popular-Approximate-Nearest-Neighbor-Search-Implementations",
+      "target": "arxiv-2310.19126",
+      "basis": "explicit",
+      "evidence_ids": [
+        "arxiv-2310.19126-ev-0014",
+        "arxiv-2310.19126-ev-0015"
+      ],
+      "artifact": {
+        "repo": "xuhaike/Hard-Instances-for-Popular-Approximate-Nearest-Neighbor-Search-Implementations",
+        "commit": "61ba0cdc64719e8d4399c2d178bbcd60c6271442",
+        "commit_date": "2023-11-02T01:50:02Z",
+        "path": null,
+        "attribution": "official release named in the paper (v1)",
+        "license": "none (no licence file at this commit; GitHub API reports no licence)",
+        "checked_at": "2026-11-22",
+        "archived": false
+      },
+      "note": "Data files (n=10^6, d=8) for the paper's hard instances for DiskANN, NSG and HNSW, in each implementation's binary format, with one query and ground truth (README); no code. Not renamed."
+    }
+  ]
+}

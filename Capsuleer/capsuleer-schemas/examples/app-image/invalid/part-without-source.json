@@ -1,0 +1,6 @@
+{
+  "base": "damp-and-loop.json",
+  "about": "A wire whose source map entry is gone: a part with no source in the world can't be expressed.",
+  "changes": [{ "path": "/programs/monitor.damp/wires/0/source", "remove": true }],
+  "expect": "wires[0]: missing \"source\""
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.runs.long_line",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.runs.long_line.title",
+    "help_key": "cas.tests.showcase.runs.long_line.help",
+    "intent": "Check cas.pages.showcase.runs.long.line.",
+    "description": "A test of cas.pages.showcase.runs.long.line's outputs as it starts."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.runs.long.line",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "No long job has run yet."
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794700800000,
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

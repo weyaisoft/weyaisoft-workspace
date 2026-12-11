@@ -1,0 +1,165 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plants.list",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708178459
+ },
+ "text": {
+  "title_key": "blank.plants.list.title",
+  "intent": "List every plant in the collection.",
+  "description": "A table of all eight plants: plant, room, light, days between waterings, last watered and state, sortable by any column."
+ },
+ "home": {
+  "capsule": "blank.plants",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "plant",
+   "room",
+   "light",
+   "every",
+   "watered",
+   "state"
+  ],
+  "content.table.page_size": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      22,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 13,
+     "font_weight": 500
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "label_keys": {
+    "plant": "blank.plants.list.label.plant",
+    "room": "blank.plants.list.label.room",
+    "light": "blank.plants.list.label.light",
+    "every": "blank.plants.list.label.every",
+    "watered": "blank.plants.list.label.watered",
+    "state": "blank.plants.list.label.state"
+   },
+   "key": "plant",
+   "tones": {
+    "healthy": "accent",
+    "thirsty": "loss",
+    "due_today": "warning"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "light": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "every": {
+       "kind": "int",
+       "min": 1,
+       "max": 60,
+       "unit": "count"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "healthy",
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "light",
+      "every",
+      "watered",
+      "state"
+     ]
+    },
+    "max_items": 50
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.collection"
+   }
+  }
+ ]
+}

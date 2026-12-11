@@ -59,7 +59,7 @@ describe("the folder a command runs in", () => {
 
   it("reads Git Bash's /d/... paths as drive paths on Windows", () => {
     const dir = commandDir("cd /d/Projects/x && git commit", resolve("/w"));
-    expect(dir).toBe(process.platform === "win32" ? resolve("D:/Projects/x") : resolve("/d/Projects/x"));
+    expect(dir).toBe(process.platform === "win32" ? resolve("x") : resolve("/d/Projects/x"));
   });
 });
 

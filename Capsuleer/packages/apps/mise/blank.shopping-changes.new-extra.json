@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.new-extra",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894009920
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.new-extra.title",
+  "intent": "The typed item as an extra.",
+  "description": "The new extra: its number, what was typed, not yet got."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "what": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "id",
+     "what",
+     "got"
+    ]
+   }
+  }
+ }
+}

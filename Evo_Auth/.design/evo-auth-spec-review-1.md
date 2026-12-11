@@ -173,7 +173,7 @@ If any of them fails, ship a library with prefixed tables. Record the spike resu
 - **Distribution.** The packages are publish-ready from day one (`exports`, `files`, built `dist`). Moving from a git tag to npm changes only how they are installed.
 
 **Remove from the spec:**
-- Section 14's references to `D:\Projects\Evo_Bench`, the owner's development method and Claude-only agents. Those are working rules for the EVO_AUTH repository's own `AGENTS.md`, not product requirements.
+- Section 14's references to `Evo_Bench`, the owner's development method and Claude-only agents. Those are working rules for the EVO_AUTH repository's own `AGENTS.md`, not product requirements.
 - "the owner's projects" and "what Evo_Bench needs". Phase 1 becomes "GitHub sign-in on Convex and any Fetch-based framework". The TanStack Start and Convex app stays as the main example.
 
 **Add to acceptance:** core's full test suite passes on the in-memory adapter with no Convex import, and `evo-auth check` on a fresh clone reports every missing setting by name.

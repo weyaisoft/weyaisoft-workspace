@@ -98,7 +98,7 @@ are in the data files.
 
 ## the owner's store
 
-A read-only copy of `D:\Projects\Synapse_HUD\runtime\hud.db` (SQLite backup API, `mode=ro`, into the session scratch
+A read-only copy of `Synapse_HUD\runtime\hud.db` (SQLite backup API, `mode=ro`, into the session scratch
 folder, an empty scratch assets folder) loaded with the branch: `load_seed` updated 4, kept 1 (his own record with a
 shipped id), left 452 unchanged, removed none, `kept_whole` empty; `check()` empty. A second `load_seed` on the same
 copy and a third after reopening it refused nothing and changed nothing, the same as the first. The copy was deleted.

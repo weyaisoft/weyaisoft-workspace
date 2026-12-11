@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.new-end",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881690034
+ },
+ "text": {
+  "title_key": "blank.run-timer.new-end.title",
+  "intent": "When the session ends after this press; unchanged unless it runs.",
+  "description": "When the session ends after this press; unchanged unless it runs. Worked out with a select."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "else",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.ends-at"
+   }
+  }
+ ]
+}

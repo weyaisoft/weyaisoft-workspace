@@ -1,0 +1,44 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "theme.follow.rules",
+ "type": {
+  "id": "app",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.title",
+  "intent": "Follows the device and switches theme by page and time.",
+  "description": "Follow device is on; the light theme shows on the rooms page, and from 07:00 to 19:00 on other pages, and the dark one from 22:00 to 06:00."
+ },
+ "values": {
+  "appearance.theme_follow_device": true,
+  "appearance.theme_rules": [
+   {
+    "theme": "light",
+    "page": "rooms"
+   },
+   {
+    "theme": "light",
+    "from": 25200000,
+    "to": 68400000
+   },
+   {
+    "theme": "dark",
+    "from": 79200000,
+    "to": 21600000
+   }
+  ]
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1794268800000
+ }
+}

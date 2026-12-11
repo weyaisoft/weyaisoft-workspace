@@ -15,7 +15,7 @@ does, with source lines, is `docs/reference/overlay-buttons/stack-monitor.md`.
   same as HEAD as `git archive` writes them. Connect, Settings and `raw/hud-tabs-*.png` are from `ebbb660b`; the
   other HUD pictures are from the commit before it, which differs only in the lines of `hud.js` that bring the
   chosen tab into view from the left (`raw/hud-tabs-back.png` shows that working).
-- Overlay: `D:\Projects\Synapse_Overlay` at `885a329`, unpacked with `git archive` and no file changed, its own
+- Overlay: `Synapse_Overlay` at `885a329`, unpacked with `git archive` and no file changed, its own
   `.venv`, started with its own `scripts/overlay_service.py start`, as in `docs/evidence/dock-size/`.
 - One program ran at a time; the other was stopped.
 - The VM has no T3, so `tools/t3stand.py` stands in for T3's loopback API on port 3773: it writes

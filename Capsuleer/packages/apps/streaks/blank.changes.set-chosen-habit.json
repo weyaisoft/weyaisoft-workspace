@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-chosen-habit",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901205787
+ },
+ "text": {
+  "title_key": "blank.changes.set-chosen-habit.title",
+  "intent": "Sets blank.chosen-habit to the key of blank.changes.on-blank-habits-table.",
+  "description": "A step of blank.changes. Sets blank.chosen-habit to the key of blank.changes.on-blank-habits-table."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.chosen-habit"
+  }
+ }
+}

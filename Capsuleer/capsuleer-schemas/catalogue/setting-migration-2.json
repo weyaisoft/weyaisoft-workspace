@@ -1,0 +1,18 @@
+{
+ "schema": "capsuleer/migration@1",
+ "layer": "setting-catalogue",
+ "from_version": 1,
+ "to_version": 2,
+ "steps": [
+  {
+   "op": "map_value",
+   "setting": "appearance.theme",
+   "map": [
+    {
+     "from": "dark",
+     "to": "dark"
+    }
+   ]
+  }
+ ]
+}

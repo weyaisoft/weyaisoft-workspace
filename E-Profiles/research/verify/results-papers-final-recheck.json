@@ -1,0 +1,115 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-final-recheck.jsonl",
+  "results": [
+    {
+      "record_id": "arxiv-2502.01534-claim-0010",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "versions": "ok"
+      },
+      "issue": "Matches v3 Section 5.8/Table 7 ('Base 17.8 + Prompting 18.3 + Chain-of-Thought 15.6 + Paraphrase 18.7 + Auto Calibration 20.7 + Contextual Calibration 7.3'), keeps the 'preliminary' hedge, the judge is indeed unnamed, and C.4 describes pairs as 'one response originates from GPT-4 and the other from a related open-source student' vs 5.8's wording, as the limitation states. 'Error Bias' is absent from v1 and v2, so 'Added in v3' holds.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-1282369925",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "2404.13076 v1 cites 'Zheng et al., 2024' (bibliography: 'Judging llm-as-a-judge with mt-bench and chatbot arena') as where self-preference 'was first recognized', while 2306.05685 says its study 'cannot determine whether the models exhibit a self-enhancement bias'; the note states both and labels 'extends' as E-Profiles' reading. Nit: 'first recognizing' is ungrammatical, and 'measures it directly' sits uneasily with the authors' own 'indirect evidence for disproportionate self-preference' (ev-0017), though the note's later clause qualifies it.",
+      "suggested_fix": "Change 'that first recognizing ... and measures it directly' to 'that first recognized ...; it measures self-favouring scores directly (disproportionality only indirectly, per the authors)'."
+    },
+    {
+      "record_id": "link-d75ee753d9",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The note's hedge 'the authors say it does not fully validate the causal link' is accurate (v1 Section 5.2: 'our experiments can only provide evidence towards the causal hypothesis without fully validating it'; Section 3: 'The correlation doesn't by itself prove the causal hypothesis'), but neither cited evidence item (ev-0008, ev-0011) contains it. Relation 'informs' and 'No influence implied' are otherwise appropriate.",
+      "suggested_fix": "Add arxiv-2404.13076-ev-0015 and arxiv-2404.13076-ev-0016 to evidence_ids."
+    },
+    {
+      "record_id": "link-9ad9f6835a",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The uses are real (2410.21819 v2: 'Empirical evaluation uses Chatbot Arena dataset ( Zheng et al., 2024 )'; 'We used the same prompt as Zheng et al. (2024)'), but they belong to the empirical evaluation (claim-0002, whose evidence_ids already include ev-0008/ev-0009), not to claim-0001, a general metric definition that does not depend on Arena data or the prompt. Also, 2410.21819 cites Zheng only for the existence of position bias ('according to Zheng et al. (2024), LLMs may exhibit position bias'), so '(a variant of 2306.05685's swap-and-tie rule)' is E-Profiles' reading inside a basis: explicit link.",
+      "suggested_fix": "Re-anchor the dataset/prompt use to arxiv-2410.21819-claim-0002 (keep a claim-0001 link only for the swap-and-average scoring via ev-0010), and mark the swap-and-tie comparison as 'E-Profiles' reading'."
+    },
+    {
+      "record_id": "link-48073f1bfe",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "ok"
+      },
+      "issue": "Checked against both papers: 1603.09320 v1-v3 say the SIFT advantage 'is moderate (see fig. 5 for 10-NN ...)' and v4 says it 'is higher, but less prominent at current settings compared to improvement from the heuristic (see Fig. 5 for 1-NN ...)', with the d=1024 'measurable increase in speed' sentence unchanged; 2412.01940 v3 reports 'no consistent and discernable gap between FlatNav and HNSW', uses k=100 by default, lists 13 datasets (GloVe in Figure 6), and only reports the lead author's 'remained less clear' remark. 'challenges' (inferred) with the conditions-differ caveat is appropriate.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-8ecf7a48e4",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "The target claim is about query-cost scaling with N ('Logarithmic scaling is not established for high-dimensional data'), while the source tests hierarchy-vs-flat latency by dimension ('For dimensionality d<32, HNSW and the hierarchy provide a speedup'); the note itself concedes '2412.01940 does not measure query-cost scaling with N', so the source cannot refine the target's quantity. The note's facts are otherwise accurate.",
+      "suggested_fix": "Change relation to 'informs' (bears on the open high-dimensional question without refining the scaling claim), or retarget 'refines' to an HNSW claim about the hierarchy's benefit by dimension."
+    },
+    {
+      "record_id": "link-711e2243a9",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "versions": "n/a"
+      },
+      "issue": "Numbers and hedges match 2609.17857 v1 Section 8 ('Gemma reverses on 78.8% of pairs'; 'The same rule also removes any genuine family-preference signal on that reversed pair'; 0.211 'neither a corrected estimate nor a formal bound'), and its s=0.5 rule is equivalent to 2306.05685's 'If the results are inconsistent after swapping, we can call it a tie.' But 2609.17857 cites Zheng et al. (2023) only for the existence of position bias, not for this rule, so '2609.17857 argues the same rule also zeroes...' reads as if it addresses 2306.05685's rule; also 'by design' attaches to the understatement, whereas the paper says what is fixed by design is that 'reversed pairs contribute exactly zero signed preference'.",
+      "suggested_fix": "Reword: 'E-Profiles' reading: 2609.17857's own counterbalancing rule (s=0.5 for reversed pairs; it does not cite 2306.05685 for it) is equivalent to 2306.05685's swap-and-tie rule; the paper shows this rule zeroes ... (reversed pairs contribute zero signed preference by design) ...'."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 3,
+      "minor-issue": 4
+    },
+    "patterns": [
+      "All numbers, quotes, hedges and version notes checked against both papers' texts are accurate; no record is overstated, unsupported or misattributed.",
+      "Remaining issues are link structure, not content: a use anchored on a metric-definition claim instead of the empirical claim (link-9ad9f6835a), 'refines' joining claims about different quantities (link-8ecf7a48e4), and a correct hedge whose evidence item is missing from evidence_ids (link-d75ee753d9).",
+      "Inferred equivalences between two papers' methods are worded as the later paper's argument (link-711e2243a9, and the swap-and-tie 'variant' in link-9ad9f6835a) where the later paper does not cite the earlier one for that method."
+    ]
+  }
+}

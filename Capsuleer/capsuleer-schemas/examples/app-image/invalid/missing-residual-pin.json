@@ -1,0 +1,7 @@
+{
+  "base": "alerts-and-errors.json",
+  "about": "An effect step's compensate names another capsule, and no compiled form pins it, so it needs a pin; here the pin is gone.",
+  "changes": [{ "path": "/capsules/errorcases.s.work/pins", "remove": true }],
+  "expect": "errorcases.s.work: /declaration/logic/op/compensate names errorcases.s.undo but has no pin",
+  "fix": [{ "path": "/capsules/errorcases.s.work/pins", "value": { "/declaration/logic/op/compensate": { "capsule": "errorcases.s.undo", "revision": 1 } } }]
+}

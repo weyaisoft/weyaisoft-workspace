@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.start-back",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896440074
+ },
+ "text": {
+  "title_key": "blank.row.start-back.title",
+  "intent": "Where counting back starts: from today or yesterday, with no days yet.",
+  "description": "Where counting back starts: from today or yesterday, with no days yet. Worked out with record_make from count-from into expect, zero into run, unbroken into open."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "expect": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "open": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "expect",
+     "run",
+     "open"
+    ]
+   }
+  }
+ }
+}

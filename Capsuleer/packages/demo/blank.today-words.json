@@ -1,0 +1,389 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today-words",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713260591
+ },
+ "text": {
+  "title_key": "blank.today-words.title",
+  "intent": "Work out the words on Today that follow the time and the watering state.",
+  "description": "Reads the clock, the last round, the days between rounds and the thirsty count, and gives the greeting for the time of day, the date the next round is due and how many plants are doing well."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.today-words.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.today-words.five-today",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.five-o-clock",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.five-today",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.five-today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.today-words.noon-today",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.noon",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.noon-today",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.noon-today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.today-words.six-today",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.six-o-clock",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.six-today",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.six-today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.before-five",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.five-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.before-five",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.before-noon",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.noon-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.before-noon",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.before-six",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.six-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.before-six",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.before-six",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.afternoon",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.evening",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.before-noon",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.daytime",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.morning",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.daytime",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.daytime",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.before-five",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.greeting",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.evening",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.greeting",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.daytime",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.greeting",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.greeting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words",
+    "port": "greeting"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.last-round-day",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.last-round-day",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.today-words.next-round",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.next-round",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.next-round",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words",
+    "port": "next_round"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.plants",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words.doing-well",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.today-words.doing-well",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.today-words",
+    "port": "doing_well"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "greeting",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 40,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "next_round",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "doing_well",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ]
+}

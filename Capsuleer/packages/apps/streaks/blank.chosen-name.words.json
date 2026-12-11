@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.chosen-name.words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901782139
+ },
+ "text": {
+  "title_key": "blank.chosen-name.words.title",
+  "intent": "The chosen habit’s name, or that none is chosen.",
+  "description": "The chosen habit’s name, or that none is chosen. Worked out with select from found.found into when, name-words into then, none-words into else."
+ },
+ "home": {
+  "capsule": "blank.chosen-name",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ]
+}

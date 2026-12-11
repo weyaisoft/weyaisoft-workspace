@@ -1,0 +1,12 @@
+# Store figures from REQ-0010 step 7's stopped measurement run (23 Nov 2026), copied for the kept caps that cite them in caps-reasons.md. Nothing was rerun.
+# Source: the Linux benchmark host (linux-benchmark-host), /tmp/claude-1000/shapes-proof/store-pass1.json and store-pass2.json. The store module (capsule_store.wasm) in Node 26.13.0, a fresh instance a call, from a build with the caps raised.
+# median_s is the median of 3 runs (runs_s lists them), except where runs_s has one value: that call failed on its first run and the runner moved on. memory_mib is the module's linear memory after the call. The run's bound was 20 s and 256 MiB a store call.
+row,cap,cap_today,world,size,store_call,median_s,runs_s,memory_mib,result,source
+S7,wires,4096,S7.wires-16,65536,load_world_batch,,,,Node ran out of memory holding the store call,store-pass1.json
+S7,flow edges,4096,S7.flow-4,16384,emit_app_image,31.79,31.73;31.79;31.91,1559,passed; over 20 s and 256 MiB,store-pass1.json
+S7,flow edges,4096,S7.flow-16,65536,load_world_batch,245.61,245.61,1482,failed: Offset is outside the bounds of the DataView,store-pass2.json
+D9,entries in a text document,20000,D9.entries-16,320000,emit_app_image,23.41,23.32;23.41;23.42,1173,passed; over 20 s and 256 MiB,store-pass1.json
+S16,setting catalogue settings,4096,S16.catalogue_settings-16,65536,emit_app_image,23.48,23.40;23.48;23.50,778,passed; over 20 s and 256 MiB,store-pass2.json
+S16,core actions,512,S16.core_actions-16,8192,emit_app_image,24.14,24.14;24.14;24.20,200,passed; over 20 s,store-pass2.json
+S16,setting ledger entries,20000,S16.ledger-4,80000,emit_app_image,32.81,32.69;32.81;32.96,945,passed; over 20 s and 256 MiB,store-pass2.json
+S16,package capsules,4096,S16.pkg_capsules-16,65536,load_world_batch,36.45,36.45,2338,failed: Offset is outside the bounds of the DataView,store-pass2.json

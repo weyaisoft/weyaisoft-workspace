@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.choose-category",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886441100
+ },
+ "text": {
+  "title_key": "blank.choose-category.title",
+  "intent": "Keep the form's category choice.",
+  "description": "When a category is chosen in the Add a bill form, keeps it for the bill being added."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.choose-category.on-blank-bills-category",
+   "exit": "next",
+   "to": "blank.choose-category.set-bill-category"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.choose-category.on-blank-bills-category",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.choose-category.set-bill-category",
+    "port": "value"
+   }
+  }
+ ]
+}

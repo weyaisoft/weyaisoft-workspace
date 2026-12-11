@@ -1,0 +1,69 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.data-interval-best-high",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for interval best high.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "datatypes.p.interval",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "datatypes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.datatypes.p.interval.title",
+          "intent": "Carries the declared data type for p.interval.",
+          "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+        },
+        "logic": {
+          "op": {
+            "name": "const",
+            "value_type": {
+              "kind": "interval",
+              "of": {
+                "kind": "decimal",
+                "unit": "percent",
+                "min": "-100",
+                "max": "100"
+              },
+              "with_best": true
+            },
+            "value": {
+              "lo": "18.5",
+              "hi": "21",
+              "lo_inclusive": true,
+              "hi_inclusive": true,
+              "best": "22"
+            }
+          }
+        },
+        "home": {
+          "capsule": "datatypes.p",
+          "host": "nodes"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

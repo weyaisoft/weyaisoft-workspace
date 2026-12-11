@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures.thirty",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901047581
+ },
+ "text": {
+  "title_key": "blank.set-figures.thirty.title",
+  "intent": "The Epley formula's 30.",
+  "description": "The Epley formula's 30. Worked out by set figures."
+ },
+ "home": {
+  "capsule": "blank.set-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   },
+   "value": "30"
+  }
+ }
+}

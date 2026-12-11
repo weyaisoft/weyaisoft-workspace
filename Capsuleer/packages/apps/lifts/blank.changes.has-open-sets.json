@@ -1,0 +1,68 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.has-open-sets",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911838167
+ },
+ "text": {
+  "title_key": "blank.changes.has-open-sets.title",
+  "intent": "Whether the open log holds any set.",
+  "description": "True when the open log holds at least one set, so there is a day to fold."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "gt"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.prefs.rounds",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794716352837
+ },
+ "text": {
+  "title_key": "blank.prefs.rounds.title",
+  "intent": "Hold the setting for how often Fernhouse plans a watering round.",
+  "description": "A card beside While you are away with the Days between rounds control and its help line."
+ },
+ "home": {
+  "capsule": "blank.prefs.cards",
+  "host": "members"
+ },
+ "values": {
+  "behaviour.foldable": false,
+  "layout.child_gap": 28,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      22,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600
+    }
+   }
+  },
+  "placement.order": 2
+ }
+}

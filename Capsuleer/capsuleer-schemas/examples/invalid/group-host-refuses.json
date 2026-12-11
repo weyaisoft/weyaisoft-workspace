@@ -1,0 +1,100 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "gh",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "gh.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "gh"
+   },
+   "text": {
+    "title_key": "capsule.gh.p.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "gh"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "gh.p.box",
+   "type": {
+    "id": "group",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "gh"
+   },
+   "text": {
+    "title_key": "capsule.gh.p.box.title",
+    "intent": "Test fixture: a group capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a group capsule named box."
+   },
+   "home": {
+    "capsule": "gh.p",
+    "host": "nodes"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "gh"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "gh.p.box.grid",
+   "type": {
+    "id": "table",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "gh"
+   },
+   "text": {
+    "title_key": "capsule.gh.p.box.grid.title",
+    "intent": "Test fixture: a table capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a table capsule named grid."
+   },
+   "home": {
+    "capsule": "gh.p.box",
+    "host": "members"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "gh"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

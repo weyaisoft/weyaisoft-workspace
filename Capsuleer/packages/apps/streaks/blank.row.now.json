@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.now",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896392824
+ },
+ "text": {
+  "title_key": "blank.row.now.title",
+  "intent": "The time now, so the figures follow the day.",
+  "description": "The time now, so the figures follow the day. Worked out with clock."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "clock"
+  }
+ }
+}

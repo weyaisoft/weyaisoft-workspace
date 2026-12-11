@@ -1,0 +1,62 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.form-words.odd-words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898478898
+ },
+ "text": {
+  "title_key": "blank.form-words.odd-words.title",
+  "intent": "The split, with the leftover.",
+  "description": "Says the split when the shares miss a penny: which share takes it, so they add up to the amount."
+ },
+ "home": {
+  "capsule": "blank.form-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "ways": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "each": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "carried": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "ways",
+     "each",
+     "carried",
+     "amount"
+    ]
+   },
+   "text_key": "blank.form-words.odd"
+  }
+ }
+}

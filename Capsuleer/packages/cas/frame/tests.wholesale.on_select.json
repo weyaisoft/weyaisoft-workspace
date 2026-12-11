@@ -1,0 +1,68 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.wholesale.on_select",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.wholesale.on_select.title",
+    "help_key": "cas.tests.wholesale.on_select.help",
+    "intent": "Check selecting a row in the orders table sets the order in focus to that row's order number.",
+    "description": "Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.wholesale.on_select",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.wholesale.on_select.start",
+        "payload": {
+          "capsule": "cas.pages.wholesale.table",
+          "row": 1,
+          "key": "AR-1141"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.wholesale.selected": "AR-1141"
+      },
+      "exits": [
+        {
+          "capsule": "cas.pages.wholesale.on_select.start",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.wholesale.on_select.focus",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.wholesale.on_select.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

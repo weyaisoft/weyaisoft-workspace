@@ -1,0 +1,127 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-volume",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901291413
+ },
+ "text": {
+  "title_key": "blank.set-volume.title",
+  "intent": "A set's volume, for adding up.",
+  "description": "Run once per set by the Training program: gives the set's volume, weight times reps, so a list of them can be added up."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "set": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "name",
+     "weight",
+     "reps",
+     "e1rm",
+     "volume",
+     "set"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.set-volume",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.set-volume.volume",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-volume.volume",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-volume",
+    "port": "out"
+   }
+  }
+ ]
+}

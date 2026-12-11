@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-best-step.zero",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901794740
+ },
+ "text": {
+  "title_key": "blank.day-best-step.zero.title",
+  "intent": "The first place in a list.",
+  "description": "The first place in a list. Worked out by day best step."
+ },
+ "home": {
+  "capsule": "blank.day-best-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 99999,
+    "unit": "count"
+   },
+   "value": 0
+  }
+ }
+}

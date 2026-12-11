@@ -1,0 +1,28 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "pmx.bar",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.rooms.lost.title",
+  "intent": "Test fixture: a panel whose pop-out machine has the bar states instead of docked and floating.",
+  "description": "Part of a refused example in capsuleer-schemas: behaviour.pop_out_machine names casmachines.bar."
+ },
+ "values": {
+  "behaviour.pop_out_machine": "casmachines.bar"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

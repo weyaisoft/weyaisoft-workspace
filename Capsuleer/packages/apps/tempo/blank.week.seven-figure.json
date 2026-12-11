@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.seven-figure",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886715964
+ },
+ "text": {
+  "title_key": "blank.week.seven-figure.title",
+  "intent": "The figure for last 7 days.",
+  "description": "The card's figure for last 7 days, large."
+ },
+ "home": {
+  "capsule": "blank.week.seven",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 34,
+     "font_weight": 300,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "focus",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 604800000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "focus",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-stats/week_focus"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.week.seven-figure.body"
+  }
+ }
+}

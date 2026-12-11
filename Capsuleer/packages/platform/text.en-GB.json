@@ -1,0 +1,7 @@
+{
+  "schema": "capsuleer/text@1",
+  "locale": "en-GB",
+  "entries": {
+    "platform.settings.title": "Platform settings"
+  }
+}

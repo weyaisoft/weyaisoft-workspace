@@ -1,0 +1,62 @@
+{
+  "paper_id": "arxiv-2412.01940",
+  "title": "Down with the Hierarchy: The 'H' in HNSW Stands for \"Hubs\"",
+  "authors": "Blaise Munyampirwa, Vihan Lakshman, Benjamin Coleman",
+  "ids": {
+    "arxiv": "2412.01940",
+    "doi": "10.1007/978-3-032-21324-2_3",
+    "openalex": "W7140130680"
+  },
+  "versions": [
+    {
+      "date": "2024-12-02T20:04:06Z",
+      "size": "6320kb",
+      "version": "v1"
+    },
+    {
+      "date": "2025-02-02T19:25:13Z",
+      "size": "10297kb",
+      "version": "v2"
+    },
+    {
+      "date": "2025-07-03T13:32:02Z",
+      "size": "5564kb",
+      "version": "v3"
+    }
+  ],
+  "license": "http://creativecommons.org/licenses/by/4.0/",
+  "venue": "Lecture notes in computer science",
+  "published_version_date": "2026",
+  "source_status": "peer-reviewed",
+  "source_status_basis": [
+    "Crossref type book-chapter in Lecture Notes in Computer Science"
+  ],
+  "updates": [],
+  "texts": [
+    {
+      "version": "v1",
+      "from": "arxiv-html",
+      "content_hash": "sha256:829517f5fd01b9d51fe2723e6b0d1aff3dcefb589496a089ffa56d3eecac5deb",
+      "collected_at": "2026-11-22T11:47:20Z"
+    },
+    {
+      "version": "v2",
+      "from": "arxiv-html",
+      "content_hash": "sha256:8a699e983747a0510ce30d154ae95d441a40ea26d9ef2b626ad0f75cd79f795d",
+      "collected_at": "2026-11-22T11:47:35Z"
+    },
+    {
+      "version": "v3",
+      "from": "arxiv-html",
+      "content_hash": "sha256:15f2f6bd5b4ea811e49bfe42a24cf000b22410aca7cbcc2ad3e42640616ec6aa",
+      "collected_at": "2026-11-22T11:47:50Z"
+    }
+  ],
+  "built_from": [
+    "sha256:5cf97d2dea7f7e96334b23711810b7423f53c322418fc499013580a4ad1ec367",
+    "sha256:cdeeb14fd48b8dd50fbb3ce2bfe485de97f835df21e0c54e8eabd3ec89122c88",
+    "sha256:d86c81b1917811438067124a4897c7f771f0ae0250500a7ea29e3308b0a0afd8"
+  ],
+  "built_at": "2026-11-22T12:51:59Z",
+  "note": "Derived from collected envelopes by tools/papers.py build; do not hand-edit. source_status says nothing about whether the paper's claims hold."
+}

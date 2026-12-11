@@ -11,7 +11,7 @@ from a fresh database or runtime folder:
 
 1. HUD before: `main` at 2959cc43.
 2. HUD after: `feat/update-path` (the commit named in the results).
-3. Synapse_Overlay as it is (D:\Projects\Synapse_Overlay at its HEAD, packed with `git archive`), started as its
+3. Synapse_Overlay as it is (Synapse_Overlay at its HEAD, packed with `git archive`), started as its
    README says (`scripts/overlay_service.py start`), with its own requirements installed in the guest. Nothing that
    touches devices: the VM has no lights, phones, cameras or adb devices, and nothing is configured to reach any.
 

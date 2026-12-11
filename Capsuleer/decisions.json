@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "date": "2026-11-22",
+      "text": "data.list_items is set from logic.step_budget alone: ceiling 249,999 (the step budget's ceiling over map's 4 steps an item), default 2,499 (its default). Large items are left to logic.value_bytes and logic.memory_bytes.",
+      "why": "The owner's choice of 22 Nov (recommendation), after PR 982: the every-budget rule gave default 1,020, under Lifts' declared 1,024, and double-counted bytes the value budget already bounds",
+      "files": [
+        "evidence/BRN-0161/list-measurements.md",
+        "PRD/prd.json",
+        "PRD/architecture.json"
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "text": "agent-made choice, the owner's /wwtd: no close E-Profiles evidence; chosen because it is the only option under which existing stores still adopt the core",
+      "why": "PR 984's point 4 gap: ports naming a limit broke every document and stored copy joined to them under exact type equality. Ruling (a): wires and bindings join by direction (a source's bounds inside the target's), named limits compare by world value, and an int max may name a limit (ARC-0007 revision 4)",
+      "files": [
+        "crates/capsule-compiler/src/types.rs",
+        "crates/capsule-compiler/src/logic.rs",
+        "crates/capsule-compiler/src/limits.rs",
+        "capsuleer-schemas/catalogue/core.json"
+      ]
+    },
+    {
+      "date": "2026-11-23",
+      "text": "REQ-0010 step 6: every platform limit's range and default comes from evidence/BRN-0161/budget-measurements.md under the owner's Rule B, a person's wait: time 10 s at most and 1 s by default, memory 256 MiB and 16 MiB (23 Nov 2026), in setting catalogue 16, each marked measured; data.list_items moves with logic.step_budget under its own rule (default 4,963, ceiling 49,641). logic.time_budget_ms counts only a run's working time: waiting (a wait step, an awaited event or an effect's completion) doesn't count, a called script's own work does, and the wait, effect and call timeouts, whose ranges are kept, bound it. With it, the orchestrator's ruling of the same day (ARC-0007 point 11): a system setting catalogue step widens the store's copies joined to a raised limit as a core adoption does.",
+      "why": "These budgets protect the person in front of the page: a run, a queue being run out and an image being opened all happen in their browser while they wait. Rules A and C bound them by the store's call, measured for the store's own work; B's anchors are a published measure of waiting (Nielsen 1993) and keep today's 1 s for a run's time, and its memory anchors are the only measured memory limit for one call. Every limit needs evidence (BRN-0002, REQ-0010 point 3), the measured time anchor is working time, and an elapsed clock that includes waits bounds no resource. A store holding copies narrower than a raised default couldn't otherwise step to catalogue 16.",
+      "files": [
+        "evidence/BRN-0161/budget-measurements.md",
+        "capsuleer-schemas/catalogue/settings.json",
+        "capsuleer-schemas/catalogue/setting-migration-16.json",
+        "crates/capsule-runtime/src/script.rs",
+        "crates/capsule-store/src/lib.rs",
+        "PRD/prd.json",
+        "PRD/architecture.json"
+      ]
+    },
+    {
+      "date": "2026-11-23",
+      "text": "REQ-0010 step 7, the document shapes (point 5f): a cap stays only with proof on file or a named mechanism it protects, written beside it in evidence/BRN-0161/caps-reasons.md; a taste number, protecting nothing, is removed. Kept at today's values, in four groups: one capsule must fit one database record (D10, S1, S7, S8, S9, S13 entries, S19, D9's 2,000 characters); checking cost grows faster than size (S10's states, actions, transitions and regions, R14); nesting depth (S10's 8, S20's 64); whole catalogues load in one store call (S2, D9's 20,000 entries, S14, S15, S16, S18). Removed (group 5): D3, D5, D6, every D11 identifier length, every D19 renderer-contract prop cap, S11's menu depth and sizes, S12's bindings, chord steps, held keys and long press ceiling, S13's name length, and every S17 theme and design maximum but opacity's percentage. Step 7's measurement run of 30 survey rows was stopped; its store figures count as proof on file (evidence/BRN-0161/caps-proof.csv). The 6 count rows of point 5g are unchanged. The grouping is the orchestrator's, an agent decision, not the owner's.",
+      "why": "The owner, 23 Nov 2026: \"my rules was no limits without proof they are needed. I did not say go out and find that proof\", and: \"there might not be proof but the logic to why the caps were added might be protecting something.\" So no measuring campaign is run to find proof; a cap whose reason is a mechanism (Convex's 1 MiB document holding a capsule's whole body, a machine's state space, recursion depth, one store call of at most 20 s and 256 MiB loading a whole catalogue) keeps protecting it, and a number nothing depends on goes. No new limit replaces a removed one.",
+      "files": [
+        "evidence/BRN-0161/caps-reasons.md",
+        "evidence/BRN-0161/caps-proof.csv",
+        "capsuleer-schemas/schemas/value-types.schema.json",
+        "capsuleer-schemas/schemas/capsule.schema.json",
+        "capsuleer-schemas/schemas/renderer-contracts.json",
+        "capsuleer-schemas/schemas/menu.schema.json",
+        "capsuleer-schemas/schemas/keymap.schema.json",
+        "capsuleer-schemas/schemas/theme.schema.json",
+        "capsuleer-schemas/schemas/design.schema.json",
+        "crates/capsule-compiler/src/policy.rs",
+        "app/src/menu.tsx",
+        "app/src/keys.ts",
+        "app/src/layouts.tsx",
+        "app/src/theme.ts"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "agent-made choice (REQ-0014 implementor), for the owner to confirm: Approve for this session in the cas.web_call dialog approves the call and every later one from the same script at the same revision with the same effect, method, address, secret and header, held by the page only (as BRN-0141's folder grants), ended by dismissing its standing notice or leaving the page; the local handler records the grant, its end and each call under it.",
+      "why": "REQ-0014: approve the agent's model calls for a session once, recorded and revocable, on the existing approval path, while every other outside effect still asks",
+      "files": [
+        "app/src/web-effects.tsx",
+        "app/outside-server.mjs",
+        "app/outside-calls.ts"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "agent-made choice (REQ-0014 implementor), for the owner to confirm: the agent's model, effort, max_tokens and proxy address are const capsules in agent.claude.loop, typed by core 38's agent_prompt ports, not setting-catalogue entries (#1038).",
+      "why": "A setting catalogue release touches the ledger, migrations, words and matrix, past the smallest complete version; the consts are still capsules a person changes, with each change in History",
+      "files": [
+        "packages/agent/agent.claude.loop.model.json",
+        "packages/agent/agent.claude.loop.effort.json",
+        "capsuleer-schemas/catalogue/core.json"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "REQ-0015, agent-made choices (not the owner's): a branch is a row in the store (id, maker, base revision, its change sets) and its world is never stored; every read replays its change sets, each rebased, on a copy of the shared world through apply_change_set. Conflicts are the capsules, setting addresses and text keys touched in the shared log after the branch's base and also by the branch. Only a person promotes (a dry run on a copy, then each change set through apply_change_set, each its own undoable revision); only the maker changes a branch, and a person may discard an agent's. On a branch's view the person's own working state (folds, lasting values) is saved in the shared world, and a command asking for effects or a rollback is refused. The in-world agent works on its own branch; the MCP tool stays on the shared world unless CAS_AGENT_BRANCH=1.",
+      "why": "The brief: build on change sets, history, as-of reads and compiler checks with no second copy of the world's data model, and only promote writes the shared world. Folds made while looking at someone else's branch would otherwise be refused, as only the maker changes a branch",
+      "files": [
+        "crates/capsule-store/src/branch.rs",
+        "app/convex/tables.ts",
+        "app/src/store.ts",
+        "app/src/branches.tsx",
+        "scripts/agent-tool/branch.ts",
+        "app/src/agent-effects.ts"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "REQ-0016, agent-made choices (not the owner's): one gate (app/tailnet-gate.mjs, started by scripts/cas.py --serve-tailnet) is the only listener beyond loopback, bound to the machine's Tailscale address, and checks every request's peer is on the tailnet and named by tailscale whois. A person is the machine's own Tailscale user (the owner, --profile) or a machine or login named in the people file (scripts/tailnet-people.schema.json); anyone else is refused. Machine entries exist because every device on the owner's tailnet signs in as him, so a second person is told apart by machine. The store's access key never reaches a page on another machine: the gate adds it to each call and WebSocket message after checking every profile, person, maker and change-set owner names the person (an agent's change from their page keeps its maker), and cuts it out of answers; the page it serves is built without the key. Live updates are the store's own revision notices through the gate; concurrent edits are the store's own base and replaces revision checks.",
+      "why": "The brief: tailnet only, each person by name with no password, no key in another machine's browser (a server-side session per person; here the session is the peer's Tailscale identity, checked per request), live updates and concurrency from what the store already does, and cas.py unchanged for one person on localhost",
+      "files": [
+        "app/tailnet-gate.mjs",
+        "scripts/cas.py",
+        "scripts/tailnet-people.schema.json",
+        "app/src/store.ts"
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "text": "agent-made choice, for the owner to confirm: the agent tool's order ends a script's line when to names the script itself, rather than through a new optional to port, which would need core 39 (#1097, FAIL-0165).",
+      "why": "core 38's order action takes to as a capsule reference; making it optional is a core release that re-pins about 18 files and store adoption, past the smallest complete version (as decision of 2026-11-24 on #1038). No step can lead to its own script otherwise, so the script as to can only mean the end.",
+      "files": [
+        "scripts/agent-tool/logic.ts",
+        "packages/agent/agent.claude.tools.order.json",
+        "capsuleer-schemas/catalogue/core.json"
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "text": "agent-made choice (the owner's /wwud), for the owner to confirm: the store's revision notice gains image_changed, the revision whose emit last changed the image's text apart from its world revision, and the page reads the image only when it moves (#1118, FAIL-0168). image_revision keeps its meaning, and D6 and the screen check's frame floor stay, rather than being retired as tests from the archived plan.",
+      "why": "Every saved value made every open page fetch and parse the whole image again (13.5 MB for CAS), which held a page to about 12 frames a second under 10 Hz updates and would send the whole image to every person's page on each change in stage 4 (REQ-0016). Leaving image_revision as it was keeps the agent's catch-up (app/src/agent-effects.ts) and branch notices working; retiring the tests would hide the cost and narrow the goal of main passing its tests.",
+      "files": [
+        "crates/capsule-store/src/lib.rs",
+        "app/src/live-store.ts",
+        "app/convex/schema.ts",
+        "app/src/store-watch.ts",
+        "app/screen-harness.tsx"
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "text": "agent-made choice (the owner's /wwud), under his limits rule, for him to confirm: D6 in app/floating-browser.test.mjs no longer asserts a time budget (7,600 ms a page); it reports its time, and the child's process limit (SCREEN_PROCESS_TIMEOUT, 240 s) still stops a check that hangs. The screen check's 200-frame floor stays (#1078).",
+      "why": "The budget was a speed measured once (PR 597, with a 5 MB image), not proof that it is needed; no failure it protects against is on file, and the image is now 13.5 MB. The rule drops such a limit and forbids measuring to justify it. The frame floor caught a real cost (#1118), so it stays.",
+      "files": [
+        "app/floating-browser.test.mjs"
+      ]
+    }
+  ]
+}

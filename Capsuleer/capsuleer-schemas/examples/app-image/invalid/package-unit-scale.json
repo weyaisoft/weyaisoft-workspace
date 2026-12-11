@@ -1,0 +1,7 @@
+{
+  "base": "package-units.json",
+  "about": "A package unit whose scale isn't an exact decimal above zero, so no convert could use it.",
+  "changes": [{ "path": "/units/acme-lux/scale", "value": "0" }],
+  "expect": "scale: \"0\" does not match",
+  "fix": [{ "path": "/units/acme-lux/scale", "value": "1" }]
+}

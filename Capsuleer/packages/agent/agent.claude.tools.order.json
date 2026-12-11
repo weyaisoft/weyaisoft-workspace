@@ -1,0 +1,122 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.order",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.order.title",
+    "intent": "Join a step's exit to the step that runs next in a script's running order.",
+    "description": "Joins one exit of a step to another step of the same script, so that step runs next whenever the step leaves by that exit, as one checked change made by the agent; an exit leads to one step, so this replaces the line already leaving it. A script's steps run in the order add_step gives them; this draws any other line, such as a branch's then or else. Inputs: script, the script; from, the step the line leaves and the exit it leaves by, an object {step, exit}, the exit next or one the step has (a branch's then or else); and to, the step of the same script it reaches, or the script itself to take the line away so the run ends there. A trigger is a step too: from {step: <trigger>, exit: next} gives a trigger steps of its own, as a form's script needs that keeps what is typed from each field's trigger and clears the fields only from its Add button's; draw these lines after adding the steps, since a step added last follows every step whose next exit leads nowhere."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "script",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "from",
+      "direction": "in",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "step": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "exit": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "token"
+          }
+        },
+        "required": [
+          "step",
+          "exit"
+        ]
+      },
+      "required": true
+    },
+    {
+      "name": "to",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.order.start",
+      "exit": "next",
+      "to": "agent.claude.tools.order.do"
+    },
+    {
+      "from": "agent.claude.tools.order.do",
+      "exit": "next",
+      "to": "agent.claude.tools.order.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.order",
+        "port": "script"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.order.do",
+        "port": "script"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.order",
+        "port": "from"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.order.do",
+        "port": "from"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.order",
+        "port": "to"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.order.do",
+        "port": "to"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

@@ -1,0 +1,74 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.session-step.current",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901504253
+ },
+ "text": {
+  "title_key": "blank.session-step.current.title",
+  "intent": "The newest session, or none.",
+  "description": "The newest session, or none. Worked out by session step."
+ },
+ "home": {
+  "capsule": "blank.session-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    }
+   }
+  }
+ }
+}

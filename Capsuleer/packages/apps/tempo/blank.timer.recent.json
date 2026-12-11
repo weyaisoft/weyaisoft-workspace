@@ -1,0 +1,163 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.recent",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884680868
+ },
+ "text": {
+  "title_key": "blank.timer.recent.title",
+  "intent": "Show the last few sessions without leaving the timer.",
+  "description": "The five latest sessions, newest first: when each started, what kind it was, its task and how long it ran."
+ },
+ "home": {
+  "capsule": "blank.timer.side",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "started",
+   "kind",
+   "task",
+   "length"
+  ],
+  "content.table.page_size": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 24,
+     "padding": [
+      24,
+      28,
+      20,
+      28
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 13
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "timestamp"
+      },
+      "task": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "kind": {
+       "kind": "choice",
+       "values": [
+        "focus",
+        "short_break",
+        "long_break"
+       ]
+      },
+      "length": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "outcome": {
+       "kind": "choice",
+       "values": [
+        "completed",
+        "cut_short"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "started",
+      "task",
+      "kind",
+      "length",
+      "outcome"
+     ]
+    },
+    "max_items": 500
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/recent"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "started": "blank.timer.recent.label.started",
+    "kind": "blank.timer.recent.label.kind",
+    "task": "blank.timer.recent.label.task",
+    "length": "blank.timer.recent.label.length"
+   },
+   "key": "id",
+   "tones": {
+    "focus": "accent",
+    "short_break": "gain",
+    "long_break": "gain"
+   }
+  }
+ }
+}

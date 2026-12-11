@@ -1,0 +1,818 @@
+{
+  "engineer_id": "tanner-linsley",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "tanner-linsley-ev-0001",
+      "url": "https://tannerlinsley.com/posts/from-static-site-generation-to-serverless-prerendering",
+      "basis": "explicit",
+      "attribution": "Own site, post signed Tanner Linsley, dated July 9, 2019",
+      "locator": "Opening section on difficulties of progressive SSGs",
+      "event_at": "2019-07-09",
+      "summary": "After two years maintaining his progressive static site generator React Static, he lists its architectural limits: hard to scale to many pages or frequently updated content, poor fit for content-creator and business workflows, and growing overhead while dynamic React tech gets faster via serverless functions and smarter CDNs.",
+      "quote": "Progressive static sites are difficult to scale for large amounts of pages and also highly dynamic/frequently updated content.",
+      "limitations": [
+        "Personal retrospective; no measurements given for the scaling claims."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0002",
+      "url": "https://tannerlinsley.com/posts/from-static-site-generation-to-serverless-prerendering",
+      "basis": "explicit",
+      "attribution": "Own site, post signed Tanner Linsley, dated July 9, 2019",
+      "locator": "Sections 'If not progressive static site generation, then what?' and 'Next.js... Really?'",
+      "event_at": "2019-07-09",
+      "summary": "After months investigating serverless functions and the Serverless Pre-Rendering (SPR) idea from Next.js's blog, he chose Next.js as the platform closest to his ideals, handed React Static to its users and contributors as successors (via an RFC), and framed the move as refusing emotional attachment to an implementation detail.",
+      "quote": "the worst thing you can do is develop emotional attachment to an implementation detail or means to an end.",
+      "limitations": [
+        "States 'for now'; later relationship to Next.js not covered by this source."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0003",
+      "url": "https://github.com/TanStack/query/pull/585",
+      "basis": "explicit",
+      "attribution": "PR opened by tannerlinsley (react-query v2, now TanStack/query #585), 2020-06-15",
+      "locator": "PR body, migration item 'Do you use queryCache.refetchQueries?'",
+      "event_at": "2020-06-15",
+      "summary": "v2 renames refetchQueries to invalidateQueries because the behaviour changed: v1 refetched every matching stale query, including inactive ones not on screen; v2 refetches only actively rendered matches and marks the rest stale, to reduce overfetching by default.",
+      "quote": "only queries that are actively rendered will be refetched, while any other matching queries will forcefully be marked as stale.",
+      "limitations": [
+        "PR body is the latest edited version (collected 2026-11-21), not necessarily the text at opening.",
+        "He writes it 'probably won't affect much performance'; no measurements."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0004",
+      "url": "https://github.com/TanStack/query/pull/585",
+      "basis": "explicit",
+      "attribution": "PR opened by tannerlinsley (TanStack/query #585), 2020-06-15",
+      "locator": "PR body, migration items on dependent queries and optional query variables",
+      "event_at": "2020-06-15",
+      "summary": "v2 replaces falsy or throwing query keys for dependent queries with an explicit `enabled` option and a new `idle` state, and removes optional query variables because few used them and they can be inlined into the query function.",
+      "quote": "Optional variables have been removed. They were not used by many and also were unnecessary seeing how you can inline them into your query function",
+      "limitations": [
+        "No usage data given for 'not used by many'."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0005",
+      "url": "https://github.com/TanStack/query/pull/585#issuecomment-645143912",
+      "basis": "explicit",
+      "attribution": "Comment by tannerlinsley on TanStack/query #585 (email reply quoting a commenter who quoted the PR), 2020-06-17",
+      "locator": "Issue comment; first line is his, the rest is quoted text",
+      "event_at": "2020-06-17",
+      "summary": "A user asked for a fetch that only runs when a query is stale, after the draft v2 had removed prefetchQuery's force option. He replied asking for use cases first. The quoted part of his email reply preserves the original removal text.",
+      "quote": "Hmm can you give me more info and use cases for this?",
+      "limitations": [
+        "The removal sentence appears only as nested quoted text inside his reply; the original PR body revision was not collected."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0006",
+      "url": "https://github.com/TanStack/query/pull/585#issuecomment-645793533",
+      "basis": "explicit",
+      "attribution": "Comment by tannerlinsley on TanStack/query #585, 2020-06-18",
+      "locator": "Issue comment",
+      "event_at": "2020-06-18",
+      "summary": "A day after the user described use cases (prefetch only if missing or stale), he restored prefetchQuery's force behaviour, keeping the new signature (force moved into a fourth argument).",
+      "quote": "This should cover use cases for lazily prefetching queries only if they are stale.",
+      "limitations": []
+    },
+    {
+      "id": "tanner-linsley-ev-0007",
+      "url": "https://github.com/TanStack/router/pull/1824",
+      "basis": "explicit",
+      "attribution": "PR opened by tannerlinsley (TanStack/router #1824 'New Serialization Paradigm'), merged 2024-06-28",
+      "locator": "PR body, first three bullets",
+      "event_at": "2024-06-24",
+      "summary": "Reworks Router/Start serialization including deferred streaming: suspense for promises and recursive suspense for streams replace stream injection, and `defer(promise)` is dropped because the loader return is now walked to extract promises and streams.",
+      "quote": "Instead of using stream injection, it uses suspense for promises and recursive suspense for streams.",
+      "limitations": [
+        "Team repo; merged by the team. Later state of this design not checked."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0008",
+      "url": "https://github.com/TanStack/router/pull/1824",
+      "basis": "explicit",
+      "attribution": "PR opened by tannerlinsley (TanStack/router #1824), merged 2024-06-28",
+      "locator": "PR body, RSC bullets",
+      "event_at": "2024-06-24",
+      "summary": "Adds experimental RSC support via a renderRsc step so RSC output stays a primitive stream until the router can SSR and cache it (access to raw Flight chunks is needed to serialize across boundaries). He also states a preference that server/client import mixing should warn at runtime rather than be a bundling invariant.",
+      "quote": "I still have strong feelings that these imports shouldn't be invariants during bundling and should only warn at runtime",
+      "limitations": [
+        "Stated preference in 2024; whether Start later adopted runtime warnings or build-time invariants was not checked."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0009",
+      "url": "https://github.com/TanStack/router/pull/2926",
+      "basis": "explicit",
+      "attribution": "PR opened by tannerlinsley (TanStack/router #2926 'static build caching for server functions'); closed WITHOUT merge 2025-02-03",
+      "locator": "PR body",
+      "event_at": "2024-12-04",
+      "summary": "Proposed a per-call server function 'type' (static or dynamic): during prerendering static results are written as JSON files; in production static calls are rerouted to fetch that JSON; the cache store is pluggable.",
+      "quote": "If the server function is static, the request is rerouted to fetch the static JSON file",
+      "limitations": [
+        "Closed unmerged; reason not in collected payload."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0010",
+      "url": "https://tanstack.com/blog/who-owns-the-tree",
+      "basis": "explicit",
+      "attribution": "tanstack.com blog, 'Posted by Tanner Linsley', 2026-04-28 (RSS pubDate)",
+      "locator": "Sections 'Both models can reach the extremes' and 'Why most frameworks only ship half'",
+      "event_at": "2026-04-28",
+      "summary": "Argues RSC is a protocol, not one architecture: TanStack Start supports both server-owned trees ('use client' holes) and client-owned trees that drop in server-rendered fragments (Composite Components). For apps whose UI ends up on the client he favours the client-owned model with strong server composition primitives.",
+      "quote": "covers more ground and capability than the other",
+      "limitations": [
+        "Argument with code examples; no measurements."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0011",
+      "url": "https://tanstack.com/blog/we-stopped-using-rsc-on-tanstack-com",
+      "basis": "explicit",
+      "attribution": "tanstack.com blog, 'Posted by Tanner Linsley', Friday, July 24, 2026",
+      "locator": "Opening and section 'RSC solved the problem we actually had'",
+      "event_at": "2026-07-24",
+      "summary": "Retrospective on adopting RSC earlier in 2026 for tanstack.com docs/blog: markdown and Shiki highlighting (about 358 KiB of a 1.1 MiB docs script transfer) moved to the server; client JS graph fell about 153 KB gzipped on docs and blog pages and Lighthouse/TBT improved on two routes.",
+      "quote": "we moved that work to the server, a meaningful amount of JavaScript disappeared, and the site got faster.",
+      "limitations": [
+        "Adoption described retrospectively in the removal post; the earlier multi-author post on the adoption was not collected.",
+        "Adoption is described in team voice ('we moved that work to the server'); the 358 KiB figure is highlighting-related transfer on one docs page."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0012",
+      "url": "https://tanstack.com/blog/we-stopped-using-rsc-on-tanstack-com",
+      "basis": "explicit",
+      "attribution": "tanstack.com blog, 'Posted by Tanner Linsley', July 24, 2026",
+      "locator": "Sections 'We made the expensive part small' and 'Six pages changes the math'",
+      "event_at": "2026-07-24",
+      "summary": "Removed RSC from the content pipeline: built small @tanstack/markdown and @tanstack/highlight (about 27 KiB transferred, 18-19 KiB more than the RSC version) and returned raw content via server functions under regular SSR. Reasons: RSC had turned a dependency problem into architecture cost; with about six pages per session, a once-paid renderer beats re-sent Flight payloads; the boundary made ordinary work expensive for humans and coding agents.",
+      "quote": "RSC had been solving a dependency problem by turning it into an architecture decision",
+      "limitations": [
+        "Single site; he says two production routes cannot show SSR beats RSC everywhere."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0013",
+      "url": "https://tanstack.com/blog/we-stopped-using-rsc-on-tanstack-com",
+      "basis": "explicit",
+      "attribution": "tanstack.com blog, 'Posted by Tanner Linsley', July 24, 2026",
+      "locator": "Section 'We kept the performance win'",
+      "event_at": "2026-07-24",
+      "summary": "Measurement method for the RSC removal: Lighthouse CLI mobile runs against production URLs (old RSC site vs current SSR site), two-run averages, with explicit confounds (other production work landed; not every byte attributed to removing RSC; a lower blog score called noise).",
+      "quote": "These are direct Lighthouse CLI mobile runs against production URLs, with two-run averages from July 4, 2026.",
+      "limitations": [
+        "Two runs per route; he flags the comparison as not an RSC-only lab test."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0014",
+      "url": "https://tannerlinsley.com/posts/projecting-react",
+      "basis": "explicit",
+      "attribution": "Own site, post by Tanner Linsley, May 7, 2026",
+      "locator": "Opening and 'Code as a materialized view'",
+      "event_at": "2026-05-07",
+      "summary": "React (~60 KB gzip via Vite) was the largest unremovable piece of a TanStack Start stack. He tried preact/compat first and stopped after about five patches because it no longer drops in for React 19; instead he had an AI agent produce a 'projection' of React's public API scoped to what Start needs (no concurrent scheduler, toggleable features), later published as @tanstack/redact.",
+      "quote": "preact-compat has drifted from React 19 enough that it's no longer a true drop-in.",
+      "limitations": [
+        "Numbers in the post are his own benchmarks on his workloads."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0015",
+      "url": "https://tannerlinsley.com/posts/projecting-react",
+      "basis": "explicit",
+      "attribution": "Own site, post by Tanner Linsley, May 7, 2026",
+      "locator": "Section 'What actually happened'",
+      "event_at": "2026-05-07",
+      "summary": "One day of prompting against a spec produced a passing implementation; real bugs (reconciliation order, effect cleanup timing, deferred hydration, controlled inputs, SSR streaming) only surfaced after running tannerlinsley.com and tanstack.com on it.",
+      "quote": "real traffic surfaced the bugs that no amount of unit testing was going to catch",
+      "limitations": [
+        "Self-report; bug list not linked to commits in this source."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0016",
+      "url": "https://tannerlinsley.com/posts/projecting-react",
+      "basis": "explicit",
+      "attribution": "Own site, post by Tanner Linsley, May 7, 2026 (section added after a later benchmark)",
+      "locator": "Section 'The numbers'",
+      "event_at": "2026-05-07",
+      "summary": "A third-party benchmark first showed the projection ~34% slower than React on a 480-row re-render; profiling in real Chrome found three reconciler costs. Fixes tried in jsdom regressed the workload in real Chrome, so real Chrome via Playwright became the benchmark, with the harness checked into the repo; after fixes he reports 37.3 ms vs 45.5 ms median over 30 samples.",
+      "quote": "jsdom is fine for semantic correctness but misleading for perf.",
+      "limitations": [
+        "Post was revised after first publication; revision date not stated in the collected page.",
+        "Single harness by the author; replication by others not shown."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0017",
+      "url": "https://tannerlinsley.com/posts/projecting-react",
+      "basis": "explicit",
+      "attribution": "Own site, post by Tanner Linsley, May 7, 2026",
+      "locator": "Sections 'Why I'm not marketing this' and 'What's next'",
+      "event_at": "2026-05-07",
+      "summary": "Chose not to market the projection: a marketed 'alternative React' has community costs (benchmarks, comparisons, confusion blamed on React). Published on npm, but not in TanStack Start, not a dependency of any TanStack package, running on two sites only. Closing advice: default to upstream, but watch your consumers' shape.",
+      "quote": "it isn't going into TanStack Start, it's not a dependency of any TanStack package",
+      "limitations": []
+    },
+    {
+      "id": "tanner-linsley-ev-0018",
+      "url": "https://tanstack.com/blog/introducing-tanstack-redact",
+      "basis": "explicit",
+      "attribution": "tanstack.com blog, 'Posted by Tanner Linsley', 2026-10-26 (RSS pubDate)",
+      "locator": "Opening paragraphs and 'What you save'",
+      "event_at": "2026-10-26",
+      "summary": "Redact 0.2.0 is released as a maintained TanStack library with stable browser integrations for TanStack Start, Vite, Vinext and Next.js. Reason: the experiment stuck, the team and others depend on it in production. States the trade-off (synchronous rendering, no time slicing) and publishes whole-build size savings with reproducible measurements.",
+      "quote": "keeping it as a little experiment on the side doesn't make much sense anymore",
+      "limitations": [
+        "Size savings are his team's measurements on one small app per framework; he says they are not a per-page promise.",
+        "The post announces that 0.2.0 'is out'; the release date was not checked against npm or GitHub release metadata.",
+        "The commitment is in team voice ('We depend on it ... we think it's worth maintaining')."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0019",
+      "url": "https://github.com/TanStack/query/pull/585",
+      "basis": "explicit",
+      "attribution": "PR opened by tannerlinsley (TanStack/query #585), 2020-06-15",
+      "locator": "PR body, later list of changes (invalidateQueries options)",
+      "event_at": "2020-06-15",
+      "summary": "invalidateQueries (previously refetchQueries) has a refetchActive option; set to false it does not refetch matching queries that are active on the page.",
+      "quote": "now has an option called `refetchActive`",
+      "limitations": [
+        "PR body is the latest edited version (collected 2026-11-21), not necessarily the text at opening."
+      ]
+    },
+    {
+      "id": "tanner-linsley-ev-0020",
+      "url": "https://github.com/TanStack/query/pull/585",
+      "basis": "explicit",
+      "attribution": "PR opened by tannerlinsley (TanStack/query #585), 2020-06-15",
+      "locator": "PR body, migration items 'Do you use falsy query keys for dependent queries?', 'Do you use functions as queryKeys for dependent queries?', 'Do you expect dependent queries to start in the success state?'",
+      "event_at": "2020-06-15",
+      "summary": "Migration guide for dependent queries: move falsy-key conditions to the enabled config flag; migrate throwing function keys to enabled with optional chaining; dependent queries now start in a new idle state.",
+      "quote": "Dependent queries now start in a new `idle` state.",
+      "limitations": [
+        "PR body is the latest edited version (collected 2026-11-21), not necessarily the text at opening."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "tanner-linsley-dec-0001",
+      "problem": "Build React sites with static site generation (about 2017).",
+      "constraints": [
+        "React sites",
+        "Content creator and business workflows"
+      ],
+      "alternatives": [
+        "Gatsby (which he names as a comparable progressive SSG)"
+      ],
+      "choice": "Created (about 2017) and maintained React Static, a progressive static site generator 'much like Gatsby, but less opinionated'.",
+      "rationale": "Benefits he lists for SSGs: speed, simplicity, security, visitor scalability and cost. The original motivation is not otherwise stated; the limits with scale, dynamic content and workflows are what he found over two years of maintenance (2019 account), and Next.js serverless pre-rendering was the later alternative (tanner-linsley-dec-0002).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0001",
+        "tanner-linsley-ev-0002"
+      ],
+      "event_at": "2017",
+      "published_at": "2019-07-09",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Replaced by tanner-linsley-dec-0002 in 2019. Start date is '2 years ago' from the 2019 post, approximate.",
+      "questions": [
+        "q-static-vs-dynamic-rendering"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0002",
+      "problem": "Same as dec-0001, after hitting SSG limits at scale and for dynamic content.",
+      "constraints": [
+        "Many pages",
+        "Frequently updated content",
+        "Business workflows"
+      ],
+      "alternatives": [
+        "Keep maintaining React Static",
+        "Gatsby (which built products to cover SSG workflow gaps)"
+      ],
+      "choice": "Move to serverless pre-rendering and adopt Next.js 'for now'; hand React Static to its users and contributors as successors.",
+      "rationale": "Progressive SSGs scale poorly to many pages and dynamic content and fit content workflows badly; serverless functions and smarter CDNs make dynamic sites fast, secure and scalable; avoid emotional attachment to an implementation detail.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0001",
+        "tanner-linsley-ev-0002"
+      ],
+      "event_at": "2019-07-09",
+      "published_at": "2019-07-09",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": "tanner-linsley-dec-0001",
+      "outcome": "Not traced. Later work in this sample (TanStack Start, 2024-2026) is a separate framework; how and when he moved from Next.js is not in collected sources.",
+      "questions": [
+        "q-static-vs-dynamic-rendering",
+        "q-tool-adoption"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0003",
+      "problem": "react-query v1 refetchQueries refetched every matching stale query, including inactive ones not on screen.",
+      "constraints": [
+        "Major version (v2) with breaking changes allowed",
+        "Existing users of refetchQueries"
+      ],
+      "alternatives": [
+        "Keep refetchQueries name with changed semantics"
+      ],
+      "choice": "Rename to invalidateQueries in a breaking v2: matching active queries are refetched by default (opt out with refetchActive: false) and matching inactive queries are marked stale; ship a question-form migration guide.",
+      "rationale": "Reduce overfetching by default; the rename signals that the function does something different.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0003",
+        "tanner-linsley-ev-0019"
+      ],
+      "event_at": "2020-06-15",
+      "published_at": "2020-06-15",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Status in later TanStack Query versions not checked in this sample.",
+      "questions": [
+        "q-breaking-change",
+        "q-api-naming"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0004",
+      "problem": "Dependent queries in v1 were expressed through falsy or throwing query keys; optional query variables added API surface.",
+      "constraints": [
+        "Breaking v2 release"
+      ],
+      "alternatives": [
+        "Keep falsy/function keys",
+        "Keep optional variables argument"
+      ],
+      "choice": "Explicit `enabled` option with a new `idle` status for dependent queries; remove optional query variables (inline them in the query function).",
+      "rationale": "Simplified dependent query syntax; optional variables were rarely used and unnecessary.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0004",
+        "tanner-linsley-ev-0020"
+      ],
+      "event_at": "2020-06-15",
+      "published_at": "2020-06-15",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Status in later versions not checked.",
+      "questions": [
+        "q-breaking-change"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0005",
+      "problem": "prefetchQuery's force option in the v2 draft.",
+      "constraints": [
+        "v2 draft under public review"
+      ],
+      "alternatives": [
+        "Keep force",
+        "Remove force: always call queryFn on prefetch"
+      ],
+      "choice": "The v2 draft, as quoted in a user's comment that his 2020-06-17 reply reproduces, had removed force from prefetchQuery (queryFn always called).",
+      "rationale": null,
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0005",
+        "tanner-linsley-ev-0006"
+      ],
+      "event_at": null,
+      "published_at": "2020-06-17",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Removal reported by 2020-06-17 (the original draft revision was not collected); force was restored on 2020-06-18 (tanner-linsley-dec-0006, tanner-linsley-ev-0006).",
+      "questions": [
+        "q-breaking-change"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0006",
+      "problem": "Users need to prefetch only when data is missing or stale.",
+      "constraints": [
+        "New v2 prefetchQuery signature"
+      ],
+      "alternatives": [
+        "Add a separate fetch-if-stale function as the commenter proposed"
+      ],
+      "choice": "Restore force behaviour in prefetchQuery, with force and throwOnError moved to a fourth argument.",
+      "rationale": "Covers the use case of lazily prefetching queries only if they are stale; he asked for concrete use cases before deciding.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0005",
+        "tanner-linsley-ev-0006",
+        "tanner-linsley-ev-0004"
+      ],
+      "event_at": "2020-06-18",
+      "published_at": "2020-06-18",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": "tanner-linsley-dec-0005",
+      "outcome": "Merged as part of v2 (body lists the fourth-argument form).",
+      "questions": [
+        "q-breaking-change"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0007",
+      "problem": "Serialize and stream deferred loader data (promises, streams) from server to client in TanStack Router/Start SSR.",
+      "constraints": [
+        "React 18 and 19 support",
+        "Router-managed SSR and caching"
+      ],
+      "alternatives": [
+        "Stream injection (previous approach)",
+        "Explicit defer(promise) wrapper"
+      ],
+      "choice": "Suspense for promises and recursive suspense for streams; walk the loader return to extract promises and streams so defer() is no longer needed.",
+      "rationale": "Not stated beyond the PR's description of the new model.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0007"
+      ],
+      "event_at": "2024-06-24",
+      "published_at": "2024-06-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Merged 2024-06-28. Whether this model is still current was not checked.",
+      "questions": [
+        "q-ssr-data-streaming"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0008",
+      "problem": "Keep server-capable router imports from pulling in client code (useState etc.) once client components are enabled in experimental RSC support.",
+      "constraints": [
+        "Experimental RSC support",
+        "Shared router imports between server and client"
+      ],
+      "alternatives": [
+        "Bundling invariants that fail the build"
+      ],
+      "choice": "Stated preference for such mixed client/server imports: warn at runtime rather than enforce bundling invariants.",
+      "rationale": "Stated as a strong feeling; no reasons given in the collected text.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0008"
+      ],
+      "event_at": "2024-06-24",
+      "published_at": "2024-06-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Opinion in a PR body; implementation not established.",
+      "questions": [
+        "q-server-client-import-guard"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0009",
+      "problem": "Avoid running server functions at request time for results that can be computed at prerender.",
+      "constraints": [
+        "TanStack Start server functions",
+        "Prerendered deployments"
+      ],
+      "alternatives": [
+        "All server functions dynamic (status quo)"
+      ],
+      "choice": "Proposed a static/dynamic server function type, settable as default, from data/context, or per call; static results stored as JSON at prerender and fetched as files in production; pluggable cache.",
+      "rationale": null,
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0009"
+      ],
+      "event_at": "2024-12-04",
+      "published_at": "2024-12-04",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "PR closed without merge 2025-02-03; reason not collected.",
+      "questions": [
+        "q-static-vs-dynamic-rendering"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0010",
+      "problem": "tanstack.com docs and blog pages shipped a markdown and syntax-highlighting stack to the browser (one docs page transferred about 1.1 MiB of script, about 358 KiB of it tied to highlighting).",
+      "constraints": [
+        "Content-heavy site on TanStack Start",
+        "After third-party ads were removed"
+      ],
+      "alternatives": [
+        "Keep client-side rendering of markdown/highlighting"
+      ],
+      "choice": "tanstack.com team decision as he reports it ('we'): render markdown and highlighted code with React Server Components and send Flight data to the client.",
+      "rationale": "Keep the heavy renderer out of the browser; he reports client JS and TBT drops on the measured docs and blog routes.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0011"
+      ],
+      "event_at": "2026",
+      "published_at": "2026-07-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Reported performance win on measured routes; replaced by tanner-linsley-dec-0012 (SSR version in production by 2026-07-04). Exact adoption date not in collected text ('earlier this year').",
+      "questions": [
+        "q-server-rendering-boundary"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0011",
+      "problem": "Which RSC composition model a framework should offer.",
+      "constraints": [
+        "TanStack Start",
+        "Apps whose UI is ultimately client-run (eventual SPA)"
+      ],
+      "alternatives": [
+        "Only the server-owned model ('use client' holes)"
+      ],
+      "choice": "Support both: 'use client' for server-owned trees and Composite Components for client-owned trees that embed server-rendered fragments; he favours client-owned for client-destination apps.",
+      "rationale": "RSC is a protocol; making a client-shaped route server-owned to render one server region inverts the whole architecture for little return.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0010"
+      ],
+      "event_at": "2026-04-28",
+      "published_at": "2026-04-28",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-tree-ownership"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0012",
+      "problem": "RSC content pipeline on tanstack.com was costly to understand and change, and re-sent rendered Flight payloads on each navigation.",
+      "constraints": [
+        "About six pages per visitor session",
+        "Humans and coding agents edit the content path"
+      ],
+      "alternatives": [
+        "Keep RSC",
+        "Keep RSC but shrink dependencies"
+      ],
+      "choice": "tanstack.com (reported by him, partly in team voice): build small first-party @tanstack/markdown and @tanstack/highlight, return raw content through server functions, and render with regular SSR; remove the RSC content path.",
+      "rationale": "RSC was solving a dependency problem by turning it into an architecture decision; once the renderer is ~27 KiB, paying once and sending only data changes fits multi-page sessions; fewer boundary concepts for every contributor.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0012",
+        "tanner-linsley-ev-0013"
+      ],
+      "event_at": "2026-07-04",
+      "published_at": "2026-07-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "tanner-linsley-dec-0010",
+      "outcome": "The SSR version was on production URLs by 2026-07-04 (Lighthouse comparison date; exact rollout date not given); written up 2026-07-24. He reports the current SSR site smaller and lower TBT than the old RSC site on two routes (two-run averages, with confounds).",
+      "questions": [
+        "q-server-rendering-boundary",
+        "q-build-vs-ecosystem"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0013",
+      "problem": "React is the largest unremovable client cost in a TanStack Start stack.",
+      "constraints": [
+        "TanStack Start does not need concurrent scheduling",
+        "React 19 APIs in use"
+      ],
+      "alternatives": [
+        "Stock React",
+        "Preact via preact/compat (tried, abandoned after about five patches)"
+      ],
+      "choice": "Have an AI agent produce a React-API 'projection' scoped to Start's needs (core plus toggleable features); run it only on his own site and tanstack.com; publish on npm but do not market it or add it to Start.",
+      "rationale": "preact/compat no longer drops in for React 19; regenerating code is now cheap; marketing an alternative React has community costs.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0014",
+        "tanner-linsley-ev-0015",
+        "tanner-linsley-ev-0017"
+      ],
+      "event_at": null,
+      "published_at": "2026-05-07",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Experiment and the two-site deployment were running by the 2026-05-07 post; he moved his personal site the same day he drafted it. The 'not marketed, two sites only' part was reversed by 2026-10-26 (dec-0014).",
+      "questions": [
+        "q-dependency-projection",
+        "q-agent-spike-to-production",
+        "q-experiment-promotion"
+      ]
+    },
+    {
+      "id": "tanner-linsley-dec-0014",
+      "problem": "An experimental React replacement had become a production dependency for his team and others.",
+      "constraints": [
+        "Compatibility with React APIs used by apps and frameworks",
+        "Size limits on runtime bundles"
+      ],
+      "alternatives": [
+        "Keep it a quiet side experiment"
+      ],
+      "choice": "Announce, in team voice, that Redact 0.2.0 'is out' as a TanStack library they will maintain, with stable integrations for TanStack Start, Vite, Vinext and Next.js, stating its synchronous-rendering trade-off.",
+      "rationale": "Per the post: the experiment stuck; 'we depend on it, other people depend on it', so keeping it a side experiment no longer made sense.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0018"
+      ],
+      "event_at": null,
+      "published_at": "2026-10-26",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "tanner-linsley-dec-0013",
+      "outcome": "Announced 2026-10-26; the 0.2.0 release date was not checked against release metadata.",
+      "questions": [
+        "q-experiment-promotion",
+        "q-dependency-projection"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "tanner-linsley-meth-0001",
+      "name": "Benchmark render performance in a real browser, not jsdom",
+      "description": "Profile and benchmark UI runtime performance in real Chrome driven by Playwright with a harness checked into the repo; use jsdom only for semantic correctness.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "tanner-linsley-ev-0016"
+      ],
+      "conditions": [
+        "UI runtime (React reimplementation) performance work, 2026",
+        "jsdom spends much CPU in its own DOM tracking"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    },
+    {
+      "id": "tanner-linsley-meth-0002",
+      "name": "Dogfood an agent-generated implementation on own production sites",
+      "description": "Generate an implementation against a spec and test suite, then run it on sites he owns; real traffic surfaces the bugs unit tests miss, which are fixed one at a time from a written description.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "tanner-linsley-ev-0015",
+        "tanner-linsley-ev-0017"
+      ],
+      "conditions": [
+        "Two sites he controls (tannerlinsley.com, tanstack.com)",
+        "2026 coding agents"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-spike-to-production",
+        "q-proof"
+      ]
+    },
+    {
+      "id": "tanner-linsley-meth-0003",
+      "name": "Compare architectures on production URLs and state the confounds",
+      "description": "Measure an architecture change with Lighthouse and payload breakdowns on live production routes against the old deployment, and say what the comparison cannot attribute (other changes, run counts, noisy scores).",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "tanner-linsley-ev-0013",
+        "tanner-linsley-ev-0012"
+      ],
+      "conditions": [
+        "Content site, two routes, two-run averages (2026-07)"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    },
+    {
+      "id": "tanner-linsley-meth-0004",
+      "name": "Breaking major with a question-form migration guide, revised under review",
+      "description": "The v2 PR maintained a question-form migration guide ('Do you use X?' items with before/after code) during public review, and he changed the API in response to user use cases (force restored on prefetchQuery). The collected body is the final edited version, so its wording at opening is not established.",
+      "basis": "observed",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "tanner-linsley-ev-0003",
+        "tanner-linsley-ev-0004",
+        "tanner-linsley-ev-0006"
+      ],
+      "conditions": [
+        "react-query v2, 2020"
+      ],
+      "validation": null,
+      "lifecycle": "historical",
+      "supersedes": null,
+      "questions": [
+        "q-breaking-change"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "tanner-linsley-evo-0001",
+      "change": "From building and maintaining his own progressive static site generator (React Static) to serverless pre-rendering on Next.js, handing React Static to successors.",
+      "event_at": "2019-07-09",
+      "published_at": "2019-07-09",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "tanner-linsley-dec-0001"
+      ],
+      "after_ids": [
+        "tanner-linsley-dec-0002"
+      ],
+      "reason": "SSG limits at scale and for dynamic content; serverless functions and CDNs making dynamic sites fast.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0001",
+        "tanner-linsley-ev-0002"
+      ]
+    },
+    {
+      "id": "tanner-linsley-evo-0002",
+      "change": "react-query v2 draft's removal of prefetchQuery's force option was reported (quoted) by 2020-06-17; on 2020-06-18 he restored it after a user described use cases.",
+      "event_at": "2020-06-18",
+      "published_at": "2020-06-18",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "tanner-linsley-dec-0005"
+      ],
+      "after_ids": [
+        "tanner-linsley-dec-0006"
+      ],
+      "reason": "Use case of prefetching only if missing or stale.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0005",
+        "tanner-linsley-ev-0006"
+      ]
+    },
+    {
+      "id": "tanner-linsley-evo-0003",
+      "change": "tanstack.com (team, as he reports) adopted RSC for markdown/highlighting earlier in 2026, then replaced it with small first-party renderers and regular SSR; the SSR version was on production URLs by 2026-07-04 and the change was written up on 2026-07-24.",
+      "event_at": "2026-07-04",
+      "published_at": "2026-07-24",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "tanner-linsley-dec-0010"
+      ],
+      "after_ids": [
+        "tanner-linsley-dec-0012"
+      ],
+      "reason": "The heavy dependency was the real problem; once it was small, RSC's architecture and per-navigation payload cost no longer paid off.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0011",
+        "tanner-linsley-ev-0012",
+        "tanner-linsley-ev-0013"
+      ]
+    },
+    {
+      "id": "tanner-linsley-evo-0004",
+      "change": "Redact went from a quiet, unmarketed experiment on two sites, not in TanStack Start (post of 2026-05-07), to a maintained TanStack library whose 0.2.0 release with Start, Vite, Vinext and Next.js integrations was announced on 2026-10-26.",
+      "event_at": "2026-10-26",
+      "published_at": "2026-10-26",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "tanner-linsley-dec-0013"
+      ],
+      "after_ids": [
+        "tanner-linsley-dec-0014"
+      ],
+      "reason": "Per the announcement (team voice): the experiment stuck and they and others came to depend on it in production.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "tanner-linsley-ev-0017",
+        "tanner-linsley-ev-0018"
+      ]
+    }
+  ]
+}

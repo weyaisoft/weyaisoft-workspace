@@ -1,0 +1,74 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book.card.name",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894713042
+ },
+ "text": {
+  "title_key": "blank.book.card.name.title",
+  "intent": "Names the open recipe.",
+  "description": "The open recipe's name."
+ },
+ "home": {
+  "capsule": "blank.book.card",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 28,
+     "font_weight": 700,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "title",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 256,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "title",
+   "source": {
+    "kind": "output",
+    "ref": "blank.recipe-card/title"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.book.card.name.body"
+  }
+ }
+}

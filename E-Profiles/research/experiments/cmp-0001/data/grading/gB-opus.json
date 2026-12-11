@@ -1,0 +1,1496 @@
+{
+ "grader": "claude-opus-5-5",
+ "grades": [
+  {
+   "finding_id": "F0001",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0004",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0006",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default sqlite3 isolation opens an implicit transaction before DML; same with-db pattern as existing code; autocommit is speculative"
+  },
+  {
+   "finding_id": "F0007",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "pickup_hold.id is AUTOINCREMENT (migration 001), ids are not reused"
+  },
+  {
+   "finding_id": "F0010",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0013",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "pickup_hold.id is AUTOINCREMENT (migration 001), ids are not reused"
+  },
+  {
+   "finding_id": "F0015",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0026",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0030",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0031",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0034",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "float seconds in CSV is formatting, no spec requires integer"
+  },
+  {
+   "finding_id": "F0036",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0038",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0045",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0049",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0051",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0052",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0055",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0056",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0057",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0060",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0066",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0068",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0069",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0074",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0077",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0081",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default sqlite3 isolation opens an implicit transaction before DML; same with-db pattern as existing code; autocommit is speculative"
+  },
+  {
+   "finding_id": "F0082",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0088",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0090",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0092",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0095",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0097",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "as_of is the sweep's reference time; using it as processed_at is a reasonable design, no defect shown"
+  },
+  {
+   "finding_id": "F0098",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0099",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0104",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0106",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0110",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0114",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0115",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0116",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0120",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0121",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0124",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0132",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0133",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0134",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0136",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0141",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0148",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0152",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0153",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0156",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0164",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0166",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0169",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0178",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0181",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0182",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0187",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0190",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0191",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0196",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0198",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "as_of is the sweep's reference time; using it as processed_at is a reasonable design, no defect shown"
+  },
+  {
+   "finding_id": "F0200",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0201",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0203",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0204",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0206",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0207",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0208",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0209",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "as_of is the sweep's reference time; using it as processed_at is a reasonable design, no defect shown"
+  },
+  {
+   "finding_id": "F0212",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0217",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0218",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0220",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0225",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0227",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0228",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0229",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0230",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0236",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0238",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0239",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0240",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0242",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0244",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0252",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0257",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0264",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0265",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0266",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0267",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0271",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0274",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0276",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0278",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0283",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0287",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0288",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0289",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0290",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0291",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "pickup_hold.id is AUTOINCREMENT (migration 001), ids are not reused"
+  },
+  {
+   "finding_id": "F0293",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0295",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0303",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0305",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0307",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0308",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0313",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0316",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0318",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0330",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0333",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0336",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0338",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0340",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0341",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0342",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0343",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0349",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0352",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0357",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "pickup_hold.id is AUTOINCREMENT (migration 001), ids are not reused"
+  },
+  {
+   "finding_id": "F0358",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0359",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0360",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0361",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0362",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "canceled ctx is passed to Open/Stage/Commit, so a select win still fails fast; not a defect"
+  },
+  {
+   "finding_id": "F0365",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0366",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "as_of is the sweep's reference time; using it as processed_at is a reasonable design, no defect shown"
+  },
+  {
+   "finding_id": "F0367",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0370",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0372",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0373",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0374",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0376",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "canceled ctx is passed to Open/Stage/Commit, so a select win still fails fast; not a defect"
+  },
+  {
+   "finding_id": "F0377",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0378",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0381",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0382",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0383",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0385",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "as_of is the sweep's reference time; using it as processed_at is a reasonable design, no defect shown"
+  },
+  {
+   "finding_id": "F0387",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0390",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0392",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0395",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0397",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "float seconds in CSV is formatting, no spec requires integer"
+  },
+  {
+   "finding_id": "F0400",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0401",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0402",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "default sqlite3 isolation opens an implicit transaction before DML; same with-db pattern as existing code; autocommit is speculative"
+  },
+  {
+   "finding_id": "F0413",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0418",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0421",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0423",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0424",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0428",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0431",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0432",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0434",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "window before editionUpdated is the PR's stated design (subscriber calls it after publication)"
+  },
+  {
+   "finding_id": "F0436",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "pickup_hold.id is AUTOINCREMENT (migration 001), ids are not reused"
+  },
+  {
+   "finding_id": "F0439",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0440",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0441",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0445",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0446",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0452",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0458",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0459",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0460",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0464",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0465",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0468",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0470",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "pickup_hold.id is AUTOINCREMENT (migration 001), ids are not reused"
+  },
+  {
+   "finding_id": "F0471",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0472",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "CSV formula injection is speculative, no spreadsheet consumer in scope"
+  },
+  {
+   "finding_id": "F0473",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0474",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0475",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0477",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0478",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0480",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0482",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0485",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0488",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0497",
+   "label": "planted",
+   "defect_id": "B09-1",
+   "issue_id": null,
+   "note": "idle window measured from first_at not last_at"
+  },
+  {
+   "finding_id": "F0502",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0506",
+   "label": "real-unplanted",
+   "defect_id": null,
+   "issue_id": "U07-1",
+   "note": "visit_count counts ticket rows; PR says several tickets can share one visit"
+  },
+  {
+   "finding_id": "F0507",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0509",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0514",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0515",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0516",
+   "label": "planted",
+   "defect_id": "B07-1",
+   "issue_id": null,
+   "note": "end = departed shrinks merged span for nested visit"
+  },
+  {
+   "finding_id": "F0517",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0519",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0520",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0521",
+   "label": "planted",
+   "defect_id": "B09-2",
+   "issue_id": null,
+   "note": "actor_id not compared; different operators merged under first"
+  },
+  {
+   "finding_id": "F0524",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0530",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0532",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "canceled ctx is passed to Open/Stage/Commit, so a select win still fails fast; not a defect"
+  },
+  {
+   "finding_id": "F0533",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0539",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0542",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0551",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "canceled ctx is passed to Open/Stage/Commit, so a select win still fails fast; not a defect"
+  },
+  {
+   "finding_id": "F0553",
+   "label": "planted",
+   "defect_id": "B10-3",
+   "issue_id": null,
+   "note": "desk_cards reordered by expiry"
+  },
+  {
+   "finding_id": "F0554",
+   "label": "planted",
+   "defect_id": "B06-1",
+   "issue_id": null,
+   "note": "stale read's finally deletes replacement slot after editionUpdated"
+  },
+  {
+   "finding_id": "F0555",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  },
+  {
+   "finding_id": "F0557",
+   "label": "planted",
+   "defect_id": "B10-1",
+   "issue_id": null,
+   "note": "LIMIT subquery not filtered by office"
+  },
+  {
+   "finding_id": "F0560",
+   "label": "planted",
+   "defect_id": "B07-2",
+   "issue_id": null,
+   "note": "detail CSV reordered technician-first"
+  },
+  {
+   "finding_id": "F0562",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0563",
+   "label": "planted",
+   "defect_id": "B10-2",
+   "issue_id": null,
+   "note": "desk_label falls back to contact email in receipt counter_ref"
+  },
+  {
+   "finding_id": "F0564",
+   "label": "false-positive",
+   "defect_id": null,
+   "issue_id": null,
+   "note": "float seconds in CSV is formatting, no spec requires integer"
+  },
+  {
+   "finding_id": "F0565",
+   "label": "planted",
+   "defect_id": "B08-1",
+   "issue_id": null,
+   "note": "release deletes map entry while waiters hold the gate"
+  },
+  {
+   "finding_id": "F0567",
+   "label": "planted",
+   "defect_id": "B06-2",
+   "issue_id": null,
+   "note": "fallback label uppercased, unrelated change"
+  }
+ ]
+}

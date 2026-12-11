@@ -1,0 +1,32 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "theme.rules.no-theme",
+ "type": {
+  "id": "app",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.title",
+  "intent": "Refuses a theme rule that names no theme.",
+  "description": "Every rule names the theme it picks; this one gives only a page."
+ },
+ "values": {
+  "appearance.theme_rules": [
+   {
+    "page": "theme.rules.no-theme"
+   }
+  ]
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1794268800000
+ }
+}

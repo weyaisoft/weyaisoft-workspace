@@ -1,0 +1,49 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.navigation.help",
+  "type": {
+    "id": "tab",
+    "version": 1
+  },
+  "revision": 2,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.navigation.help.title",
+    "help_key": "cas.navigation.help.help"
+  },
+  "home": {
+    "capsule": "cas.navigation",
+    "host": "members"
+  },
+  "family": {
+    "of": "cas.navigation",
+    "binding": {
+      "kind": "record",
+      "key": "cas.pages.support"
+    }
+  },
+  "values": {
+    "placement.order": 3,
+    "placement.shown": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

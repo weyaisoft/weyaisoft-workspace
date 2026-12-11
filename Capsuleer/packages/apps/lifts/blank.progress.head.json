@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.head",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903386824
+ },
+ "text": {
+  "title_key": "blank.progress.head.title",
+  "intent": "The heading of the Progress page.",
+  "description": "The page heading, Progress, and a line saying what the chart shows."
+ },
+ "home": {
+  "capsule": "blank.progress",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 34,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 15,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.progress.head.body"
+  }
+ }
+}

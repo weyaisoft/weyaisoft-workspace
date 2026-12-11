@@ -1,0 +1,139 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.of-the-open-recipe",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894320530
+ },
+ "text": {
+  "title_key": "blank.of-the-open-recipe.title",
+  "intent": "Whether an ingredient belongs to the open recipe.",
+  "description": "Run once per an ingredient: true when its recipe is the recipe chosen on the Recipes page."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "recipe": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "item": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "per": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "fine": {
+      "kind": "bool"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "recipe",
+     "item",
+     "name",
+     "qty",
+     "unit",
+     "per",
+     "fine",
+     "shelf",
+     "aisle"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.of-the-open-recipe",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.of-the-open-recipe.recipe",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.of-the-open-recipe.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.of-the-open-recipe.is-chosen",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.of-the-open-recipe.is-chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.of-the-open-recipe",
+    "port": "out"
+   }
+  }
+ ]
+}

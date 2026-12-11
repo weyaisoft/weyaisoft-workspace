@@ -1,0 +1,79 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures.lifts",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901032860
+ },
+ "text": {
+  "title_key": "blank.set-figures.lifts.title",
+  "intent": "The five lifts with their names.",
+  "description": "The five lifts with their names. Worked out by set figures."
+ },
+ "home": {
+  "capsule": "blank.set-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "lift",
+      "name"
+     ]
+    },
+    "max_items": 8
+   },
+   "value": [
+    {
+     "lift": "squat",
+     "name": "Back squat"
+    },
+    {
+     "lift": "bench",
+     "name": "Bench press"
+    },
+    {
+     "lift": "deadlift",
+     "name": "Deadlift"
+    },
+    {
+     "lift": "press",
+     "name": "Overhead press"
+    },
+    {
+     "lift": "row",
+     "name": "Barbell row"
+    }
+   ]
+  }
+ }
+}

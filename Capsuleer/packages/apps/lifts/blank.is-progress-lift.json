@@ -1,0 +1,136 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.is-progress-lift",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901697767
+ },
+ "text": {
+  "title_key": "blank.is-progress-lift.title",
+  "intent": "True for a set of the lift the Progress page shows.",
+  "description": "Run once per set by the Training program: true when the set is of the lift chosen on the Progress page."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "set": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "name",
+     "weight",
+     "reps",
+     "e1rm",
+     "volume",
+     "set"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.is-progress-lift",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.is-progress-lift.lift",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.is-progress-lift.lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.is-progress-lift.chosen",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.is-progress-lift.chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.is-progress-lift",
+    "port": "out"
+   }
+  }
+ ]
+}

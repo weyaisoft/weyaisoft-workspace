@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "contrast.large",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.rooms.main.title",
+  "intent": "Keeps text and interface boundaries distinguishable in each interaction state.",
+  "description": "A table whose named parts demonstrate the compiler contrast thresholds and alpha compositing."
+ },
+ "values": {
+  "design.parts": {
+   "title": {
+    "base": {
+     "background": "#ffffff",
+     "text_colour": "#959595",
+     "font_size": 24
+    }
+   }
+  }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-best-step.end",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901868127
+ },
+ "text": {
+  "title_key": "blank.day-best-step.end.title",
+  "intent": "Past the end of any list.",
+  "description": "Past the end of any list. Worked out by day best step."
+ },
+ "home": {
+  "capsule": "blank.day-best-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 99999,
+    "unit": "count"
+   },
+   "value": 99999
+  }
+ }
+}

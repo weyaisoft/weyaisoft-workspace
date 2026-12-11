@@ -1,0 +1,392 @@
+{
+  "ok": true,
+  "data": {
+    "task": "Should an LLM verifier from the same model family as the extracting model check extracted records, or wait for a different vendor's verifier; how large is same-family judge bias",
+    "papers_in_scope": [
+      "arxiv-2306.05685",
+      "arxiv-2404.13076",
+      "arxiv-2410.21819",
+      "arxiv-2502.01534",
+      "arxiv-2609.17857"
+    ],
+    "as_of": null,
+    "roles": [
+      {
+        "role": "choose verifier and judge models relative to the model that produced the work",
+        "candidates": [
+          {
+            "engineer_id": "tanner-linsley",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "tanner-linsley-meth-0003",
+                "type": "methods",
+                "similarity": 0.5638,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Compare architectures on production URLs and state the confounds",
+                "verification": "supported"
+              }
+            ],
+            "rank": 1
+          },
+          {
+            "engineer_id": "simon-willison",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "simon-willison-meth-0004",
+                "type": "methods",
+                "similarity": 0.5609,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Prove bugs and fixes with runnable, URL-addressable demos pinned to a version",
+                "verification": "supported"
+              }
+            ],
+            "rank": 2
+          },
+          {
+            "engineer_id": "peter-steinberger",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "peter-steinberger-meth-0013",
+                "type": "methods",
+                "similarity": 0.5553,
+                "basis": "inferred",
+                "effectiveness": "unknown",
+                "summary": "Compare agents side by side on one real question",
+                "verification": "supported"
+              },
+              {
+                "id": "peter-steinberger-meth-0002",
+                "type": "methods",
+                "similarity": 0.5537,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Tests written in the same context right after the change",
+                "verification": "supported"
+              },
+              {
+                "id": "peter-steinberger-meth-0006",
+                "type": "methods",
+                "similarity": 0.5415,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Re-feed the original prompt to a second model to verify",
+                "verification": "supported"
+              }
+            ],
+            "rank": 3
+          },
+          {
+            "engineer_id": "jarred-sumner",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "jarred-sumner-meth-0004",
+                "type": "methods",
+                "similarity": 0.5439,
+                "basis": "inferred",
+                "effectiveness": "observed",
+                "summary": "Prototype and measure the alternative before choosing",
+                "verification": "minor-issue"
+              }
+            ],
+            "rank": 4
+          },
+          {
+            "engineer_id": "anders-hejlsberg",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "anders-hejlsberg-meth-0003",
+                "type": "methods",
+                "similarity": 0.5375,
+                "basis": "inferred",
+                "effectiveness": "observed",
+                "summary": "Check compiler changes against real-world code such as VS Code",
+                "verification": "minor-issue"
+              }
+            ],
+            "rank": 5
+          },
+          {
+            "engineer_id": "theo",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "theo-meth-0005",
+                "type": "methods",
+                "similarity": 0.5312,
+                "basis": "explicit",
+                "effectiveness": "unknown",
+                "summary": "Proof means evidence observed in the session, not mocked tests",
+                "verification": "minor-issue"
+              }
+            ],
+            "rank": 6
+          },
+          {
+            "engineer_id": "poteto",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "poteto-meth-0002",
+                "type": "methods",
+                "similarity": 0.5282,
+                "basis": "explicit",
+                "effectiveness": "unknown",
+                "summary": "Prototype empirically decidable forks instead of asking the human",
+                "verification": "supported"
+              }
+            ],
+            "rank": 7
+          }
+        ],
+        "paper_linked_without_role_evidence": [],
+        "no_evidence": [
+          "anthony-fu",
+          "antirez",
+          "dhh",
+          "evan-you",
+          "linus-torvalds",
+          "mario-zechner",
+          "mitchell-hashimoto",
+          "primeagen"
+        ]
+      },
+      {
+        "role": "design the verification protocol and its stop condition",
+        "candidates": [
+          {
+            "engineer_id": "peter-steinberger",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "peter-steinberger-dec-0013",
+                "type": "decisions",
+                "similarity": 0.5898,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Agent rule: when Testbox stalls (no admission or runner within ~15 min, preempted or timed out), fall back for trusted source without asking to Crabbox on AWS, or to Hetzner if AWS does not provision within ~10 min; source-trust, credential",
+                "verification": "supported"
+              },
+              {
+                "id": "peter-steinberger-meth-0001",
+                "type": "methods",
+                "similarity": 0.5657,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Close the loop with CLIs",
+                "verification": "supported"
+              },
+              {
+                "id": "peter-steinberger-meth-0006",
+                "type": "methods",
+                "similarity": 0.5616,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Re-feed the original prompt to a second model to verify",
+                "verification": "supported"
+              }
+            ],
+            "rank": 1
+          },
+          {
+            "engineer_id": "theo",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "theo-evo-0007",
+                "type": "evolution",
+                "similarity": 0.5529,
+                "basis": "unknown",
+                "effectiveness": null,
+                "summary": "Hours after publishing, full-send and full-stop gained a testing permission overriding project ask-first rules for proof-needed tests.",
+                "verification": "supported"
+              },
+              {
+                "id": "theo-meth-0005",
+                "type": "methods",
+                "similarity": 0.5376,
+                "basis": "explicit",
+                "effectiveness": "unknown",
+                "summary": "Proof means evidence observed in the session, not mocked tests",
+                "verification": "minor-issue"
+              }
+            ],
+            "rank": 2
+          },
+          {
+            "engineer_id": "primeagen",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "primeagen-meth-0001",
+                "type": "methods",
+                "similarity": 0.5523,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Compare implementations under sustained server load, not micro benchmarks",
+                "verification": "supported"
+              }
+            ],
+            "rank": 3
+          },
+          {
+            "engineer_id": "antirez",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "antirez-meth-0002",
+                "type": "methods",
+                "similarity": 0.5476,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Spec, rules and progress log for an agent run without prompt stops",
+                "verification": "supported"
+              }
+            ],
+            "rank": 4
+          },
+          {
+            "engineer_id": "anders-hejlsberg",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "anders-hejlsberg-dec-0004",
+                "type": "decisions",
+                "similarity": 0.5465,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Proposed 2024-04-23 as a separate global opt-in --enforceReadonly flag outside --strict; revised 2024-04-25 to exclude methods (when a target property is a method, the source's readonly state is ignored). On 2024-07-18 he added that it migh",
+                "verification": "supported"
+              },
+              {
+                "id": "anders-hejlsberg-meth-0003",
+                "type": "methods",
+                "similarity": 0.5357,
+                "basis": "inferred",
+                "effectiveness": "observed",
+                "summary": "Check compiler changes against real-world code such as VS Code",
+                "verification": "minor-issue"
+              }
+            ],
+            "rank": 5
+          },
+          {
+            "engineer_id": "jarred-sumner",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "jarred-sumner-meth-0002",
+                "type": "methods",
+                "similarity": 0.54,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Gate a rewrite on the unchanged, language-independent test suite",
+                "verification": "supported"
+              }
+            ],
+            "rank": 6
+          },
+          {
+            "engineer_id": "simon-willison",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "simon-willison-meth-0004",
+                "type": "methods",
+                "similarity": 0.5381,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Prove bugs and fixes with runnable, URL-addressable demos pinned to a version",
+                "verification": "supported"
+              },
+              {
+                "id": "simon-willison-dec-0008",
+                "type": "decisions",
+                "similarity": 0.5292,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "External sandbox, from a project he worked on with Prime Radiant and introduced in his post on their blog: the agent stays outside; code it runs goes to a dedicated sandbox server over a common localhost API, with an optional HTTP(S) allow-",
+                "verification": "supported"
+              }
+            ],
+            "rank": 7
+          },
+          {
+            "engineer_id": "anthony-fu",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "anthony-fu-dec-0008",
+                "type": "decisions",
+                "similarity": 0.533,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Proposed as PR author: isolation off by default, opt-in for those who need it. The PR presents the rationale as the team's ('we think').",
+                "verification": "minor-issue"
+              }
+            ],
+            "rank": 8
+          },
+          {
+            "engineer_id": "tanner-linsley",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "tanner-linsley-meth-0003",
+                "type": "methods",
+                "similarity": 0.531,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Compare architectures on production URLs and state the confounds",
+                "verification": "supported"
+              }
+            ],
+            "rank": 9
+          }
+        ],
+        "paper_linked_without_role_evidence": [],
+        "no_evidence": [
+          "dhh",
+          "evan-you",
+          "linus-torvalds",
+          "mario-zechner",
+          "mitchell-hashimoto",
+          "poteto"
+        ]
+      }
+    ],
+    "retrieval": {
+      "retrieval": "dense:BAAI/bge-m3",
+      "reason": null
+    },
+    "warning": "Profile-based suggestions from attributable records, not the engineers' participation or endorsement. 'adjacent' means similar recorded work, not proven skill at this task. Test fit with a small experiment."
+  },
+  "meta": {
+    "source": "local_git_records",
+    "retrieval": "lexical_bootstrap",
+    "retrieval_note": "not queried yet",
+    "engineers_seeded": 15
+  }
+}

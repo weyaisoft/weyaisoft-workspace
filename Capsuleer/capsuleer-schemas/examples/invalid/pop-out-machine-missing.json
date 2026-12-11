@@ -1,0 +1,28 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "pmx.lost",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.rooms.lost.title",
+  "intent": "Test fixture: a panel whose pop-out machine names a capsule the world doesn't have.",
+  "description": "Part of a refused example in capsuleer-schemas: behaviour.pop_out_machine names machines.nowhere."
+ },
+ "values": {
+  "behaviour.pop_out_machine": "machines.nowhere"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

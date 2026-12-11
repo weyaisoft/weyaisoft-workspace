@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today-words.last-round-day",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713354274
+ },
+ "text": {
+  "title_key": "blank.today-words.last-round-day.title",
+  "intent": "Find the date of the last watering round.",
+  "description": "The civil date, in the home zone, of the moment the last round was marked done."
+ },
+ "home": {
+  "capsule": "blank.today-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_parts"
+  }
+ },
+ "bindings": [
+  {
+   "port": "at",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.last-round"
+   }
+  }
+ ]
+}

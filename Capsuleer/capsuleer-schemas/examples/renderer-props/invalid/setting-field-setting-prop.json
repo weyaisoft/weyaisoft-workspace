@@ -1,0 +1,6 @@
+{
+  "about": "A setting field's setting is its family binding, not a prop.",
+  "renderer": "setting_field",
+  "props": { "setting": "layout.width" },
+  "expect": "setting_field: unknown prop setting"
+}

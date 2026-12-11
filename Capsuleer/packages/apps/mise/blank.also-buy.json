@@ -1,0 +1,119 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.also-buy",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892802849
+ },
+ "text": {
+  "title_key": "blank.also-buy.title",
+  "intent": "Things to buy that no recipe needs.",
+  "description": "Extra shopping typed in by hand, such as washing-up liquid, each ticked off when it is in the basket."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "what": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "what",
+      "got"
+     ]
+    },
+    "max_items": 200
+   },
+   "value": [
+    {
+     "id": 1,
+     "what": "Washing-up liquid",
+     "got": false
+    },
+    {
+     "id": 2,
+     "what": "Oat milk, 2 litres",
+     "got": true
+    },
+    {
+     "id": 3,
+     "what": "Bananas",
+     "got": false
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "what": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "what",
+      "got"
+     ]
+    },
+    "max_items": 200
+   }
+  }
+ ]
+}

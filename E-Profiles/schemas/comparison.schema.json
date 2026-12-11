@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-Profiles cross-engineer comparison (an E-Profiles inference, never an engineer's statement)",
+  "type": "object",
+  "required": ["id", "question_id", "positions", "relation", "basis", "as_of", "status"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^cmp-"},
+    "question_id": {"type": "string"},
+    "positions": {
+      "type": "array", "minItems": 2,
+      "items": {"type": "object", "required": ["engineer_id", "record_ids", "stance"],
+        "properties": {
+          "engineer_id": {"type": "string"},
+          "record_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "stance": {"type": "string"},
+          "context": {"type": "string"},
+          "effectiveness_evidence": {"type": "string"}}}},
+    "relation": {"enum": ["aligned", "differs", "partially-aligned", "context-dependent"]},
+    "shared": {"type": "array", "items": {"type": "string"}},
+    "differences": {"type": "array", "items": {"type": "object", "required": ["variable", "by_engineer"],
+      "properties": {"variable": {"type": "string"}, "by_engineer": {"type": "object"}}}},
+    "hypothesis": {"type": ["string", "null"]},
+    "test_design": {"type": ["string", "null"]},
+    "status": {"enum": ["open", "testing", "resolved"]},
+    "result": {"type": ["object", "null"]},
+    "basis": {"const": "inferred"},
+    "as_of": {"type": "string"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

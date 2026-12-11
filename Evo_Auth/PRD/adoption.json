@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "D:\\Projects\\fleet-source\\prd-kit",
+  "source": "fleet-source\\prd-kit",
   "version": "1.1.0",
   "status": "verified",
   "baseline": "2b852ff",

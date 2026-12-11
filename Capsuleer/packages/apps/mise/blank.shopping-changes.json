@@ -1,0 +1,359 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893924274
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.title",
+  "intent": "Every change made on the Shopping page.",
+  "description": "Ticks a line in or out of the basket, ticks an extra, adds a typed extra, or starts a new shop; each ends by noting when the list changed."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.shopping-changes.on-blank-shop-list",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-in-the-basket"
+  },
+  {
+   "from": "blank.shopping-changes.set-also-buy-2",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-extras-added"
+  },
+  {
+   "from": "blank.shopping-changes.set-in-the-basket-2",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-also-buy-3"
+  },
+  {
+   "from": "blank.shopping-changes.set-also-buy-3",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-list-changed"
+  },
+  {
+   "from": "blank.shopping-changes.on-blank-shop-extras-list",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-also-buy"
+  },
+  {
+   "from": "blank.shopping-changes.on-blank-shop-add",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-also-buy-2"
+  },
+  {
+   "from": "blank.shopping-changes.on-blank-shop-new",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-in-the-basket-2"
+  },
+  {
+   "from": "blank.shopping-changes.set-in-the-basket",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-list-changed"
+  },
+  {
+   "from": "blank.shopping-changes.set-also-buy",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-list-changed"
+  },
+  {
+   "from": "blank.shopping-changes.set-extras-added",
+   "exit": "next",
+   "to": "blank.shopping-changes.set-list-changed"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.on-blank-shop-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.already-in",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.on-blank-shop-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.tick",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.tick",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.with-it",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.on-blank-shop-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.without-it",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.with-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.basket-now",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.without-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.basket-now",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.already-in",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.basket-now",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.on-blank-shop-extras-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.pressed-extra",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.no-extra",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.extra",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.pressed-extra",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.extra",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.extra",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.was-got",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.was-got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.flipped",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.flipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.ticked-extra",
+    "port": "got"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.extra",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.ticked-extra",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.ticked-extra",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.extras-ticked",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.number",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.not-yet",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.new-extra",
+    "port": "got"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.new-extra",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.on-blank-shop-add",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.new-extra",
+    "port": "what"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.new-extra",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.extras-with-it",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.basket-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.set-in-the-basket",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.extras-ticked",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.set-also-buy",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.extras-with-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.set-also-buy-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.set-extras-added",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.set-in-the-basket-2.value",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.set-in-the-basket-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.still-wanted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.set-also-buy-3",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping-changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping-changes.set-list-changed",
+    "port": "value"
+   }
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.count",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707862525
+ },
+ "text": {
+  "title_key": "blank.watering-round.count.title",
+  "intent": "Work out how many plants need water after this press.",
+  "description": "Zero while the list is showing (the round is being marked done), else three."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "when",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.watering-list-shown"
+   }
+  }
+ ]
+}

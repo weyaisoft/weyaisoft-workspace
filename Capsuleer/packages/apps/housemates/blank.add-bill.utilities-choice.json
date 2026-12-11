@@ -1,0 +1,45 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.utilities-choice",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886073478
+ },
+ "text": {
+  "title_key": "blank.add-bill.utilities-choice.title",
+  "intent": "Utilities, as the bill keeps it.",
+  "description": "The constant \"utilities\" this script uses: utilities, as the bill keeps it."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   },
+   "value": "utilities"
+  }
+ }
+}

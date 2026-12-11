@@ -1,0 +1,209 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.ranges",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.ranges.title",
+    "help_key": "cas.pages.showcase.ranges.help",
+    "intent": "Show the range ops at work.",
+    "description": "A program drawn compact whose status line gives interval_overlaps, an intersect, its width, and interval_clamp."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.comfort",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.overlaps",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.today",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.overlaps",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.comfort",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.shared",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.today",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.shared",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.shared",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.read",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.comfort",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.held",
+        "port": "interval"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.reading",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.held",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.overlaps",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.facts",
+        "port": "overlaps"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.read",
+        "port": "lo"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.facts",
+        "port": "lo"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.read",
+        "port": "hi"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.facts",
+        "port": "hi"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.read",
+        "port": "width"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.facts",
+        "port": "width"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.reading",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.facts",
+        "port": "reading"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.held",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.facts",
+        "port": "held"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.facts",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges.line",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.ranges.line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.ranges",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 24,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

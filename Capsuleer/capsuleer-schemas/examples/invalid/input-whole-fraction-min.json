@@ -1,0 +1,58 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.refuse_input_whole_fraction_min",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse a whole-number input whose min is a fraction.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.visitor",
+        "type": {
+          "id": "input",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.visitor.title",
+          "intent": "Type a guest's name.",
+          "description": "A number input that takes whole numbers from 0.5, a min no whole number can be."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "number",
+            "whole": true,
+            "min": "0.5"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.tally.visitor.title": "Visitor"
+    }
+  }
+}

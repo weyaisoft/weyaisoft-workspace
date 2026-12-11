@@ -1,0 +1,153 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "ml",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "units": [
+  {
+   "id": "ml-coin",
+   "dimension": "money",
+   "scale": "1"
+  }
+ ],
+ "effects": [
+  {
+   "id": "ml.pay",
+   "purpose": "Pays an amount to the shop through the outside service the app's owner set up.",
+   "handler": "request",
+   "ports": [
+    {
+     "name": "amount",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "ml-coin"
+     },
+     "purpose": "How much to pay."
+    }
+   ],
+   "moves_money": true,
+   "needs_approval": true
+  }
+ ],
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ml.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ml"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ml"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ml.s.title",
+    "intent": "Test fixture for one refused money example in capsuleer-schemas.",
+    "description": "Part of a refused example: a script whose effect step takes a money-moving action but says it doesn't move money."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "flow": [
+    {
+     "from": "ml.s.go",
+     "exit": "next",
+     "to": "ml.s.pay"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ml.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ml"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ml"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ml.s.go.title",
+    "intent": "Test fixture: the trigger that starts the refused script.",
+    "description": "Part of a refused example: it starts the script when another script calls it."
+   },
+   "home": {
+    "capsule": "ml.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "ml.s.pay",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "ml"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "ml"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.ml.s.pay.title",
+    "intent": "Test fixture: an effect step that lowers its action's moves_money.",
+    "description": "Part of a refused example: it takes ml.pay, which the package declares as moving money, but sets moves_money to false."
+   },
+   "home": {
+    "capsule": "ml.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "ml.pay",
+     "moves_money": false,
+     "needs_approval": true
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.ml.s.title": "Pay the shop",
+  "capsule.ml.s.go.title": "Start",
+  "capsule.ml.s.pay.title": "Pay"
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.in-basket",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893124610
+ },
+ "text": {
+  "title_key": "blank.in-basket.title",
+  "intent": "Whether a shopping line is ticked off.",
+  "description": "Run once per shopping line: true when it is in the basket."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "key": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "amount": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "qty",
+     "unit",
+     "amount",
+     "aisle",
+     "shelf",
+     "got"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.in-basket",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.in-basket.got",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.in-basket.got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.in-basket",
+    "port": "out"
+   }
+  }
+ ]
+}

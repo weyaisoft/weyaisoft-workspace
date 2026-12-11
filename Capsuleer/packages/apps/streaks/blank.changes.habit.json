@@ -1,0 +1,81 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.habit",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896922055
+ },
+ "text": {
+  "title_key": "blank.changes.habit.title",
+  "intent": "The habit whose box was ticked.",
+  "description": "The habit whose box was ticked. Worked out with optional_read from habit-found.out into value, no-habit into fallback."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    }
+   }
+  }
+ }
+}

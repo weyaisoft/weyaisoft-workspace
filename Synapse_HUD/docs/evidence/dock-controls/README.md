@@ -11,7 +11,7 @@ from the `huds` guest step (`tests/vm_host/ps/run.ps1`; DPI-unaware, so device p
 read from the guest's `runtime/hud.db`. `host.log` is the guest's `runtime/host.log` for the whole run (the restart
 included); it has no tracebacks or errors.
 
-Synapse_Overlay was not run anywhere: its behaviour is cited from its code (`D:\Projects\Synapse_Overlay`, read only).
+Synapse_Overlay was not run anywhere: its behaviour is cited from its code (`Synapse_Overlay`, read only).
 
 ## Results
 

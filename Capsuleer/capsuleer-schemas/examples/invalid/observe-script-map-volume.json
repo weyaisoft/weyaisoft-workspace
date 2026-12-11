@@ -1,0 +1,66 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "reviewchecks.observe_script_map_volume",
+  "made_by": {
+    "kind": "package",
+    "id": "reviewchecks"
+  },
+  "intent": "Refuse the reviewed confidentiality or effect-volume violation.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "delete": [],
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "reviewchecks.map_script",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "reviewchecks"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "reviewchecks"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.reviewchecks.map_script.title",
+          "intent": "Pins the confidentiality or effect-volume contract for reviewchecks.map_script.",
+          "description": "A static regression example with declared inputs and component budgets; runtime execution remains outside the schema checker."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 2
+          }
+        },
+        "flow": [
+          {
+            "from": "reviewchecks.map_script.start",
+            "exit": "next",
+            "to": "reviewchecks.map_script.branch"
+          },
+          {
+            "from": "reviewchecks.map_script.branch",
+            "exit": "then",
+            "to": "reviewchecks.map_script.end"
+          },
+          {
+            "from": "reviewchecks.map_script.branch",
+            "exit": "else",
+            "to": "reviewchecks.map_script.end"
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "text": {}
+}

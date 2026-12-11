@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.today",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886835705
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.today.title",
+  "intent": "Today's date in London.",
+  "description": "Splits the time now into today's date, the day a book starts, finishes or is added."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "time_parts"
+  }
+ }
+}

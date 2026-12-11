@@ -1,0 +1,131 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habit-ticks",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905829219
+ },
+ "text": {
+  "title_key": "blank.habit-ticks.title",
+  "intent": "One habit’s days done, counted wide enough to add up every tick.",
+  "description": "Run once per habit by the Progress board: how many days the habit was done, as a count of up to 4,800, so the sum over 12 habits of 400 days each fits."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "started": {
+      "kind": "date"
+     },
+     "days": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "min_items": 0,
+      "max_items": 400
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "started",
+     "days"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 4800,
+    "unit": "count"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.habit-ticks",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.habit-ticks.days",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.habit-ticks.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.habit-ticks.count",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.habit-ticks.count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.habit-ticks.ticks",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.habit-ticks.ticks",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.habit-ticks",
+    "port": "out"
+   }
+  }
+ ]
+}

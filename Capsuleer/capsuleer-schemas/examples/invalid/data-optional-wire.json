@@ -1,0 +1,65 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.data-optional-wire",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for optional wire.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "datatypes.p.optional_present_cache",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "datatypes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.datatypes.p.optional_present_cache.title",
+          "intent": "Carries the declared data type for p.optional_present_cache.",
+          "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+        },
+        "logic": {
+          "op": {
+            "name": "cache",
+            "max_age_ms": 1000
+          }
+        },
+        "home": {
+          "capsule": "datatypes.p",
+          "host": "nodes"
+        },
+        "ports": [
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "of": {
+                "kind": "bool"
+              },
+              "kind": "optional"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

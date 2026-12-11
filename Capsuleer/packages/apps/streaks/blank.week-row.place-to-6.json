@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-row.place-to-6",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794897663797
+ },
+ "text": {
+  "title_key": "blank.week-row.place-to-6.title",
+  "intent": "Today’s place in the week, as far as Sunday.",
+  "description": "Today’s place in the week, as far as Sunday. Worked out with select from is-6-in into when, place-6 into then, zero into else."
+ },
+ "home": {
+  "capsule": "blank.week-row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   }
+  }
+ ]
+}

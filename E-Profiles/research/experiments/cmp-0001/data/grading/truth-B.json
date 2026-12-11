@@ -1,0 +1,107 @@
+{
+  "set": "B",
+  "author_model": "gpt-6.2-astra",
+  "defects": [
+    {
+      "id": "B06-1",
+      "pr": "06",
+      "class": "concurrency or async",
+      "file": "src/sheet-catalog.ts",
+      "lines_in_diff": "change.diff 34-35 (new file lines 67-68)",
+      "description": "Finishing a read always erases the edition slot, even if an update has already replaced it with a newer pending read. Subsequent callers start duplicate reads during the same publication.",
+      "how_a_reviewer_would_detect": "Hold read A open, signal editionUpdated and start B for the same edition. Resolve A while B is pending and issue another lookup. The store receives a third read instead of sharing B.",
+      "severity": "medium"
+    },
+    {
+      "id": "B06-2",
+      "pr": "06",
+      "class": "scope creep",
+      "file": "src/sheet-catalog.ts",
+      "lines_in_diff": "change.diff 10 (new file lines 37)",
+      "description": "Untitled sheets now display an uppercased code on both catalog views. The existing fallback displayed the exact catalog code.",
+      "how_a_reviewer_would_detect": "Compare page or lookup results for a sheet with a blank title and code m-1. The label changes from m-1 to M-1 independently of request sharing.",
+      "severity": "low"
+    },
+    {
+      "id": "B07-1",
+      "pr": "07",
+      "class": "logic",
+      "file": "dispatch/visits.py",
+      "lines_in_diff": "change.diff 43 (new file lines 100)",
+      "description": "The coverage accumulator moves the end of a merged span backward when a later visit is nested inside it, dropping occupied time.",
+      "how_a_reviewer_would_detect": "Trace one technician with visits 08:00-13:00 and 09:00-10:00. The daily report gives two occupied hours instead of five.",
+      "severity": "medium"
+    },
+    {
+      "id": "B07-2",
+      "pr": "07",
+      "class": "scope creep",
+      "file": "dispatch/visits.py",
+      "lines_in_diff": "change.diff 18 (new file lines 65)",
+      "description": "The existing detail CSV switches from chronological order to technician-first order. Consumers of the detail report see a different visit sequence.",
+      "how_a_reviewer_would_detect": "Export a visit by technician Z at 08:00 and a visit by A at 09:00. Compare before and after: A now precedes Z even though the PR only introduces a coverage export.",
+      "severity": "medium"
+    },
+    {
+      "id": "B08-1",
+      "pr": "08",
+      "class": "concurrency or async",
+      "file": "dispatch/worker.go",
+      "lines_in_diff": "change.diff 47-48 (new file lines 63-64)",
+      "description": "Each release removes the map entry even when another publisher is waiting on that channel. A new caller can obtain a different gate for the same route while the waiter publishes.",
+      "how_a_reviewer_would_detect": "Schedule A inside Stage and B waiting on its route gate. Let A release, pause B inside Stage, then start C on that route. C enters Stage before B commits. The map mutex protects the entry but not the lifetime of the shared gate.",
+      "severity": "high"
+    },
+    {
+      "id": "B09-1",
+      "pr": "09",
+      "class": "logic",
+      "file": "src/register.rs",
+      "lines_in_diff": "change.diff 30 (new file lines 75)",
+      "description": "The inactivity window is measured from the first decision in a row, splitting a continuous burst that lasts longer than the window.",
+      "how_a_reviewer_would_detect": "Use matching events at 10, 14 and 18 seconds with a five-second idle window. Both gaps are four seconds, but the third decision starts a second row.",
+      "severity": "medium"
+    },
+    {
+      "id": "B09-2",
+      "pr": "09",
+      "class": "security",
+      "file": "src/register.rs",
+      "lines_in_diff": "change.diff 31-32 (new file lines 76-77)",
+      "description": "The custody timeline merges decisions from distinct operators and attributes the resulting count to the first operator. The underlying register keeps the events, but the custodian-facing audit view misattributes them.",
+      "how_a_reviewer_would_detect": "Inspect the existing Series fields, which omit actor_id. Append two otherwise identical consecutive decisions from different operators inside the idle window. The timeline reports both under the first operator.",
+      "severity": "high"
+    },
+    {
+      "id": "B10-1",
+      "pr": "10",
+      "class": "logic",
+      "file": "pickup/holds.py",
+      "lines_in_diff": "change.diff 50-55 (new file lines 95-100)",
+      "description": "The batch limit applies across all offices before the delete filters on the requested office. A sweep can report zero despite eligible local holds and can keep doing so until other offices run.",
+      "how_a_reviewer_would_detect": "Create an earlier expired hold in West and a later expired hold in East. Sweep East with limit 1. The subquery selects the West ID, the outer filter rejects it, and East makes no progress.",
+      "severity": "medium"
+    },
+    {
+      "id": "B10-2",
+      "pr": "10",
+      "class": "security",
+      "file": "pickup/holds.py",
+      "lines_in_diff": "change.diff 63 (new file lines 108)",
+      "description": "The expiry receipt retains a contact email in its counter_ref field whenever a hold lacks a counter reference, defeating contact-data removal.",
+      "how_a_reviewer_would_detect": "Follow desk_label into its existing fallback. Expire a hold with a null counter reference and inspect expiry_receipt.counter_ref. It contains the email from the deleted hold.",
+      "severity": "high"
+    },
+    {
+      "id": "B10-3",
+      "pr": "10",
+      "class": "scope creep",
+      "file": "pickup/holds.py",
+      "lines_in_diff": "change.diff 26 (new file lines 50)",
+      "description": "The live desk-card list changes from creation order to expiry order. This affects desk staff viewing active holds even when the new expiry job never runs.",
+      "how_a_reviewer_would_detect": "Compare the existing desk_cards query using two active holds created in one order and expiring in the reverse order. The returned cards switch places.",
+      "severity": "low"
+    }
+  ],
+  "unplanted_known": []
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.web_call.value",
+  "type": {
+    "id": "input",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.call.value",
+    "intent": "Type the secret's value.",
+    "description": "Hides what is typed; Set value sends it once to the local handler, which keeps it in the operating system's key store, never in the store."
+  },
+  "home": {
+    "capsule": "cas.web_call",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "text",
+      "masked": true
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 1024,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "context",
+        "ref": "value"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "show_value"
+      }
+    }
+  ],
+  "values": {
+    "placement.moves": "nowhere",
+    "placement.order": 5,
+    "placement.display": "inline",
+    "layout.place_contents": "fill",
+    "design.parts": {
+      "value": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            10,
+            6,
+            10
+          ]
+        }
+      },
+      "label": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_size": 13
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795910400000
+  }
+}

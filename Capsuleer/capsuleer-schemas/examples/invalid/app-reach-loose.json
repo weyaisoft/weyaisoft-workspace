@@ -1,0 +1,183 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "pair.reach_loose",
+  "made_by": {
+    "kind": "package",
+    "id": "pair"
+  },
+  "intent": "Refuse loose logic that ties two apps together.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.both",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.both.title",
+          "intent": "Hear both apps at once.",
+          "description": "A script in no app that starts on a button in each of two apps."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0
+          }
+        },
+        "flow": [
+          {
+            "from": "pair.both.jot",
+            "exit": "next",
+            "to": "pair.both.end"
+          },
+          {
+            "from": "pair.both.kettle",
+            "exit": "next",
+            "to": "pair.both.end"
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.both.end",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.both.end.title",
+          "intent": "End the run.",
+          "description": "Ends each run as soon as it starts."
+        },
+        "home": {
+          "capsule": "pair.both",
+          "host": "steps"
+        },
+        "logic": {
+          "op": {
+            "name": "return"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.both.jot",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.both.jot.title",
+          "intent": "Start on Jot one.",
+          "description": "The button trigger for Jot's button."
+        },
+        "home": {
+          "capsule": "pair.both",
+          "host": "steps"
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "button",
+            "ref": "pair.jot.add"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        }
+      },
+      "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "pair.both.kettle",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "pair"
+        },
+        "text": {
+          "title_key": "capsule.pair.both.kettle.title",
+          "intent": "Start on Boil.",
+          "description": "The button trigger for Kettle's button."
+        },
+        "home": {
+          "capsule": "pair.both",
+          "host": "steps"
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "button",
+            "ref": "pair.kettle.boil"
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "pair"
+          },
+          "created_ms": 1794960000000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.pair.both.title": "Both",
+      "capsule.pair.both.end.title": "End",
+      "capsule.pair.both.jot.title": "Jot pressed",
+      "capsule.pair.both.kettle.title": "Boil pressed"
+    }
+  }
+}

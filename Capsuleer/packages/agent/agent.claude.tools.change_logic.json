@@ -1,0 +1,138 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.change_logic",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.change_logic.title",
+    "intent": "Change one step or trigger of a script.",
+    "description": "Changes one of a script's steps or triggers, as one checked change made by the agent. Input: capsule, the step or trigger to change. Optional: step, the step's new form as JSON text, as add_step takes it; from, a trigger's new capsule; event, a trigger's new event. Give step for a step, and from, event or both for a trigger."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "step",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 16384,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "from",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "event",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 128,
+          "format": "plain"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.change_logic.start",
+      "exit": "next",
+      "to": "agent.claude.tools.change_logic.do"
+    },
+    {
+      "from": "agent.claude.tools.change_logic.do",
+      "exit": "next",
+      "to": "agent.claude.tools.change_logic.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.change_logic",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.change_logic.do",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.change_logic",
+        "port": "step"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.change_logic.do",
+        "port": "step"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.change_logic",
+        "port": "from"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.change_logic.do",
+        "port": "from"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.change_logic",
+        "port": "event"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.change_logic.do",
+        "port": "event"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

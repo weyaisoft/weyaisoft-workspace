@@ -1,9 +1,9 @@
 <!-- fleet-rules -->
 # Synapse_HUD
-Talk: plain English, short, answer first. UK time. No timescales. Ask inline, no popups.  User Asks should be one Task at a time.
+Communication: concise, clear status and actionable questions. Use UK time for timestamps. Handle one request at a time; ask inline.
 
 Memory:  Use Longmem properly.  Record, edit and supersede at the correct times.
-VM's:  There are CUA VM's on the Ubuntu PC for agents to use to use browsers and other work and testing.  Use them where needed.
+Use designated Linux-hosted virtual machines for browser automation and isolated testing.
 
 Hard lines
 - No secrets in code, commits or logs.

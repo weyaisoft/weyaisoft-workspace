@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880109254
+ },
+ "text": {
+  "title_key": "blank.timer.title",
+  "intent": "The timer: run a focus session or a break and see how today is going.",
+  "description": "The Timer page: the countdown with its controls, what you are working on, and today's focus against the daily goal."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}

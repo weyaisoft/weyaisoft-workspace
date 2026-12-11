@@ -1,0 +1,79 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.signals",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.signals.title",
+    "help_key": "cas.tests.showcase.signals.help",
+    "intent": "Check the signals program puts the stored signals in its status line.",
+    "description": "Stored signals (changed, not moved, visible, focused, ready) give a status line naming each in its place."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.signals",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.showcase.signals.field",
+        "port": "record",
+        "value": {
+          "changed": true,
+          "moved": false,
+          "visible": true,
+          "focused": true,
+          "status": "ready"
+        }
+      },
+      {
+        "capsule": "cas.pages.showcase.signals.line",
+        "port": "args",
+        "value": {
+          "changed": true,
+          "moved": false,
+          "visible": true,
+          "focused": true,
+          "status": "ready"
+        }
+      },
+      {
+        "capsule": "cas.pages.showcase.signals.waiting",
+        "port": "args",
+        "value": {
+          "changed": true,
+          "moved": false,
+          "visible": true,
+          "focused": true,
+          "status": "ready"
+        }
+      }
+    ],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "Changed true · moved false · visible true · focused true · ready"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794268800000
+  }
+}

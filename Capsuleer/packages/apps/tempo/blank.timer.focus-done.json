@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.focus-done",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880497872
+ },
+ "text": {
+  "title_key": "blank.timer.focus-done.title",
+  "intent": "Name the session on the clock: Focus session done. Take your break.",
+  "description": "Shown on the clock card while it applies: Focus session done. Take your break."
+ },
+ "home": {
+  "capsule": "blank.timer.clock",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 4,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 600,
+     "letter_spacing": 1,
+     "text_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.timer.focus-done.body"
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/start_break"
+   }
+  }
+ ]
+}

@@ -1,0 +1,725 @@
+{
+  "verifier": "gpt-6.2-sol",
+  "sample": "data/verify/sample-7.jsonl",
+  "results": [
+    {
+      "record_id": "poteto-dec-0003",
+      "engineer_id": "poteto",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PRs document five routing updates and the reported Neon comparison. The latency finding applies to the Gemini seat, the motive for dropping Fable-at-max is unstated, and the excerpts skip the move from Carbon to Neon-high.",
+      "suggested_fix": "Keep the Gemini rationale specific to that seat, leave the motive for the Fable cap unknown, and describe these as five documented updates."
+    },
+    {
+      "record_id": "poteto-dec-0002",
+      "engineer_id": "poteto",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The account's agent-marked PR describes replacing the CLI, retaining the Project store, and using event subscriptions where available. This record's excerpt ends before any later removal of the playbook.",
+      "suggested_fix": "Attribute the rewrite to the PR opened and merged under Tan's account, keep the store and subscription condition, and link the later removal PR to support supersession."
+    },
+    {
+      "record_id": "poteto-meth-0004",
+      "engineer_id": "poteto",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The three PRs report comparisons, including the rejected size optimization. In #32550 the proposal it calls the 'slightly worse alternative' is Babel with Rollup, while the timings compare esbuild and tsup.",
+      "suggested_fix": "Describe this as an observed pattern of reporting baselines and trade-offs in sampled PRs, and distinguish the timed baseline from alternatives discussed without timings."
+    },
+    {
+      "record_id": "theo-dec-0001",
+      "engineer_id": "theo",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Browne directly contrasts building plugins for each harness with keeping the implementation in T3 Code and exposing a simple MCP server. The implementation date is left open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "theo-dec-0002",
+      "engineer_id": "theo",
+      "verdict": "misattributed",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR gives the recorded backoff, skip condition, and single-machine 66% figure, and credits the work as 'Made by Claude Opus 5 ... in Claude Code.' Browne's attributable action is opening and merging the PR.",
+      "suggested_fix": "Record Browne's observed acceptance of the account's PR and identify the implementation and rationale as agent-credited PR material. Include the second deferred polling change if the alternatives list is intended to be complete."
+    },
+    {
+      "record_id": "theo-meth-0005",
+      "engineer_id": "theo",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The skills require direct proof and a real app run for UI or runtime behavior. They call for one failing-first test only when the behavior lacks coverage and the repo has a test setup.",
+      "suggested_fix": "Restore the two conditions on adding a test."
+    },
+    {
+      "record_id": "jarred-sumner-dec-0002",
+      "engineer_id": "jarred-sumner",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Sumner reports 1 ms versus 20 ms for reading a Next.js registry response, and later announces bun.lockb as the default. The excerpts discuss the lockfile's syscall savings as a proposal and a later text default as a plan, and supply no SQLite write result or LMDB rejection rationale.",
+      "suggested_fix": "Separate the implemented cache and binary default from the proposed syscall benefit, describe LMDB as an option to test, and cite direct evidence for the omitted alternatives and text-default rollout."
+    },
+    {
+      "record_id": "jarred-sumner-dec-0003",
+      "engineer_id": "jarred-sumner",
+      "verdict": "insufficient-excerpt",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The comment rejects application-level virtual filesystems, calls FUSE hard to do well on macOS, and reports roughly 4x slower React loading with Yarn Berry. It gives no affirmative implementation choice or platform copy mechanisms.",
+      "suggested_fix": "Attach a primary excerpt for the real node_modules layout and copy mechanisms, or limit the record to Sumner's stated objections to virtual filesystems."
+    },
+    {
+      "record_id": "jarred-sumner-meth-0001",
+      "engineer_id": "jarred-sumner",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The Rust-port report describes separate reviewers, a diff-only example, and a trial fixer followed by a fix round at scale. The excerpts do not show the claimed rule about paragraph-long workaround comments.",
+      "suggested_fix": "Scope diff-only review to the documented example and cite or remove the comment-specific rule."
+    },
+    {
+      "record_id": "tanner-linsley-dec-0009",
+      "engineer_id": "tanner-linsley",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR describes static and dynamic functions, prerendered JSON, the three configuration points, and a customizable cache. The evidence metadata records closure without merge, and the record describes the work as a proposal.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "tanner-linsley-dec-0004",
+      "engineer_id": "tanner-linsley",
+      "verdict": "insufficient-excerpt",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The excerpt explicitly removes optional query variables and shows the inline replacement. It lists enabled in a config example but omits the dependent-query migration, the old key workaround, and the idle status.",
+      "suggested_fix": "Add the PR passage on dependent queries or limit this record to removing optional query variables."
+    },
+    {
+      "record_id": "tanner-linsley-meth-0001",
+      "engineer_id": "tanner-linsley",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Linsley says 'Real Chrome via playwright is the bench going forward' and documents having used it after jsdom-led fixes regressed in Chrome. The reported measurements establish use, with independent replication unshown.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anthony-fu-dec-0002",
+      "engineer_id": "anthony-fu",
+      "verdict": "insufficient-excerpt",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Fu states that his view shifted from dual formats toward ESM-only and names the tooling improvements. The excerpt provides headings for most of the specific conditions, but cuts off before the Node version discussion and his migration plan.",
+      "suggested_fix": "Add the sections on require(ESM), package-specific recommendations, and maintained-package migration, or retain the broad shift and the visible tooling rationale only."
+    },
+    {
+      "record_id": "anthony-fu-dec-0007",
+      "engineer_id": "anthony-fu",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Fu asks for optional peer dependencies and says he changed the contributor's PR to manual opt-in with an install prompt. The two comments give no inline-rule decision, estimate of React usage, or later #461 follow-up.",
+      "suggested_fix": "Credit the contributor's implementation and Fu's review and edits. Cite separate excerpts for the rule-inlining decision and follow-up, and scope lifecycle to the latest documented state."
+    },
+    {
+      "record_id": "anthony-fu-meth-0002",
+      "engineer_id": "anthony-fu",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "Fu proposes named catalogs by purpose, explains expected review benefits, and describes the tool integrations. The excerpt illustrates a workspace and does not establish the claim about projects outside monorepos.",
+      "suggested_fix": "Keep the exploratory effectiveness rating and cite the passage about non-monorepo use or omit that scope claim."
+    },
+    {
+      "record_id": "evan-you-dec-0002",
+      "engineer_id": "evan-you",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "You's comment announces the withdrawal of his RFC as a team decision and presents composition functions as a better candidate. The excerpt stops before the claimed setup(), proxy, and logic-composition details or any subsequent adoption.",
+      "suggested_fix": "Credit You with announcing the team's withdrawal, qualify composition functions as the proposed direction at that point, and cite the later RFCs for the API details."
+    },
+    {
+      "record_id": "evan-you-dec-0004",
+      "engineer_id": "evan-you",
+      "verdict": "insufficient-excerpt",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The discussion slice lays out a team migration plan for 3.3 and 3.4, but starts mid-comment and omits the speaker and timestamp. The other excerpt is a PR body containing only links.",
+      "suggested_fix": "Link and capture the specific February 21 comment with its author and timestamp, attribute the plan to the team as announced by You, and retain the separate RFC closure metadata."
+    },
+    {
+      "record_id": "evan-you-meth-0001",
+      "engineer_id": "evan-you",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The PRs document workload-specific timings or memory figures, and the public HMR repo describes generated files, comparable transforms, and a separate timestamp process. The compiler PR explicitly limits benchmark scope, while the excerpts do not show a corresponding scope disclaimer in every PR.",
+      "suggested_fix": "Describe the repo and the explicit scope caveat as documented examples of the observed practice."
+    },
+    {
+      "record_id": "mario-zechner-dec-0009",
+      "engineer_id": "mario-zechner",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Zechner explicitly advises that humans be the final quality gate, cap generation at their review capacity, and hand-write architecture and APIs. The cited excerpts mention an agentic-search recall problem but omit the claimed link to codebase size and the claim that agents do not learn from errors.",
+      "suggested_fix": "Keep the recommendation as of the post and cite or remove the two stronger constraints."
+    },
+    {
+      "record_id": "mario-zechner-dec-0007",
+      "engineer_id": "mario-zechner",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The April 14 diff adds the gate, and the April 24 diff adds the Friday-through-Sunday review exception. The April 8 post describes a provisional response to contribution volume, while the June and November outcomes lack excerpts.",
+      "suggested_fix": "Date the base gate and weekend rule separately, describe the gate as the documented policy at those revisions, and attach the June change and November snapshot before claiming later status."
+    },
+    {
+      "record_id": "mario-zechner-meth-0001",
+      "engineer_id": "mario-zechner",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Zechner describes using simple CLI scripts with READMEs loaded when needed, compares documentation token counts, and says he changes output formats when useful. His examples establish use in his own toolset.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "simon-willison-dec-0002",
+      "engineer_id": "simon-willison",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Willison explains the intended semantics, why he accepted a major-version break, and the replacement option, and reports publishing 2.0. The sourced alternatives include deprecation and .inplace(), while the specific .replace() and .replace_all() names are absent.",
+      "suggested_fix": "Retain the sourced alternatives and add the comment proposing .replace() and .replace_all() if those names are kept."
+    },
+    {
+      "record_id": "simon-willison-dec-0004",
+      "engineer_id": "simon-willison",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Willison says 'I'm leaning towards this' and favors explicitly typed attachments, which documents a preference while designing the API. The linked excerpt gives no later reversal.",
+      "suggested_fix": "Call the positional signature a tentative proposal and link his October 28 'I changed my mind' comment to substantiate supersession."
+    },
+    {
+      "record_id": "simon-willison-meth-0001",
+      "engineer_id": "simon-willison",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The examples show public deliberation, a reversal in llm, and a release post linking back to the sqlite-utils issue. They establish several forms of the practice but do not show that he records every alternative or closes each thread with a release or follow-up note.",
+      "suggested_fix": "Describe the recurring examples without assigning a complete checklist, or cite closing comments for the ending step."
+    },
+    {
+      "record_id": "peter-steinberger-dec-0010",
+      "engineer_id": "peter-steinberger",
+      "verdict": "misattributed",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Steinberger describes PSPDFKit's shared C++ and FlatBuffers choices in the company voice, with no personal role specified. This slice omits the 2014 start, Djinni, the platform-services interface, and the rollout outcome.",
+      "suggested_fix": "Record a PSPDFKit team decision reported by Steinberger. Attach passages for the extra implementation and rollout claims and for the decision date, or leave those details unknown."
+    },
+    {
+      "record_id": "peter-steinberger-dec-0015",
+      "engineer_id": "peter-steinberger",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Steinberger names his three language preferences and the dependency criteria directly. He says he skips xcodeproj files and uses Swift's build infrastructure, without specifying SwiftPM in the excerpt.",
+      "suggested_fix": "Say 'Swift build infrastructure, without xcodeproj files' or add a source that identifies SwiftPM as his choice."
+    },
+    {
+      "record_id": "peter-steinberger-meth-0004",
+      "engineer_id": "peter-steinberger",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "The pinned README documents the skill routing scheme, hard-rule file, validation script, and live symlink layout for Peter's workspaces. The excerpt leaves the adoption date open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "mitchell-hashimoto-dec-0001",
+      "engineer_id": "mitchell-hashimoto",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Hashimoto says he initially released Vagrant as a RubyGem in 2010 and reports that packages or installers replaced it in 1.1. The 2010 event appears in the problem text but is missing from event_at.",
+      "suggested_fix": "Set event_at to 2010 and preserve 2013-03-21 as the date of the retrospective."
+    },
+    {
+      "record_id": "mitchell-hashimoto-dec-0004",
+      "engineer_id": "mitchell-hashimoto",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Hashimoto's PR explains the parallel GObject refactor, and the later post excerpt reports one leak and one undefined access in Zig code. This slice leaves the default switch on main and the 'dozens' count unverified.",
+      "suggested_fix": "Attach the paragraphs or release evidence for the switch and broader Valgrind count, and credit the GTK team for the rewrite outcome."
+    },
+    {
+      "record_id": "mitchell-hashimoto-meth-0001",
+      "engineer_id": "mitchell-hashimoto",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Hashimoto's commits show the AGENTS.md and build-tool changes, and the post says the rule file 'almost completely resolved' the behaviors. Preventing recurrence is the stated objective and remains unverified as a guarantee.",
+      "suggested_fix": "Change 'so it never recurs' to 'to prevent recurrence' and keep the observed rating."
+    },
+    {
+      "record_id": "linus-torvalds-dec-0009",
+      "engineer_id": "linus-torvalds",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Torvalds describes the capped unfairness, the default of five, and its debugging use, saying the default 'should hopefully be good for any normal load.' The excerpt does not establish restored average throughput or independently date the September 13 event.",
+      "suggested_fix": "Describe throughput recovery as the intended trade-off, keep the tester credit, and cite the author-date metadata separately from publication."
+    },
+    {
+      "record_id": "linus-torvalds-dec-0014",
+      "engineer_id": "linus-torvalds",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Torvalds says he first followed his usual search-and-copy approach and then used Antigravity for the Python visualizer. He mentions knowing less Python in the same passage, but the excerpt leaves the causal link and exact action date unstated.",
+      "suggested_fix": "Keep the action explicit, label limited Python familiarity as context or inferred motive, and use January 9 as the README publication date unless the action date can be established."
+    },
+    {
+      "record_id": "linus-torvalds-meth-0002",
+      "engineer_id": "linus-torvalds",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The commits explicitly call for fixes in user space and document both kernel mitigations, including the failed exclusive-open attempt. The general rule to choose the narrowest mitigation under the listed conditions is a synthesis from those cases.",
+      "suggested_fix": "Mark the cross-case method inferred, keep the individual decisions and caveats explicit, and retain observed use."
+    },
+    {
+      "record_id": "antirez-dec-0005",
+      "engineer_id": "antirez",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The January posts describe assisted work and keeping the human design role, while the February report documents a supervised Claude Code clean-room run with no steering for Z80 and extensive steering for Spectrum TAP loading. The excerpts do not show Codex using this workflow.",
+      "suggested_fix": "Separate the January stance from the February example, name Claude Code for that run, and distinguish no prompt stops from active supervision and selective steering."
+    },
+    {
+      "record_id": "antirez-dec-0004",
+      "engineer_id": "antirez",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Sanfilippo names both models, recommends Gemini if choosing only one, and explicitly explains how using both broadens his understanding of complex problems. The record frames this as historical advice.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "antirez-meth-0002",
+      "engineer_id": "antirez",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Sanfilippo describes the spec, separate research session, work log, and test-vector use, and explicitly says he supervised implementation. The excerpt leaves the test-vector names unconfirmed.",
+      "suggested_fix": "Use 'without stopping for prompts' in place of 'unattended,' record the different steering levels, and cite the named vectors or omit their names."
+    },
+    {
+      "record_id": "dhh-dec-0009",
+      "engineer_id": "dhh",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Hansson argues that AI-based participation barriers are protectionist and that wider access advances the founding aim of open source, while acknowledging slop. The record limits the outcome to his published stance.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-dec-0002",
+      "engineer_id": "dhh",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Hansson's PR lists the importmap and Hotwire default and the Webpack opt-in. The blog says HTTP/2 removes a 'large penalty,' and the supplied passage ends before digest references or import-map browser support.",
+      "suggested_fix": "Preserve the qualification on HTTP/2 and add the missing import-map passages. Identify August 11 as the PR opening and August 12 as the blog date."
+    },
+    {
+      "record_id": "dhh-meth-0003",
+      "engineer_id": "dhh",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "problem",
+        "dates": "unknown"
+      },
+      "issue": "Hansson describes a team-built adapter and a plan to extract it. His separate comment discusses Standard versus his aesthetic preferences, and provides no evidence that the lint preset came from an in-house production deployment or that both examples reflect a stated general method.",
+      "suggested_fix": "Credit the ONCE team for the adapter and Hansson for the extraction proposal. Link the implementation before claiming observed extraction, and remove the lint example or support it separately."
+    },
+    {
+      "record_id": "anders-hejlsberg-dec-0005",
+      "engineer_id": "anders-hejlsberg",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Hejlsberg explicitly moves from file paths to program-file indices and reports under 0.5% cost for the added checker field. The excerpts do not give the final ID tie-break or show that storing the index on SourceFile was considered and rejected.",
+      "suggested_fix": "Cite the comparison code and relevant discussion for the ID fallback and SourceFile alternative, or omit those details."
+    },
+    {
+      "record_id": "anders-hejlsberg-dec-0002",
+      "engineer_id": "anders-hejlsberg",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR explains compile-wide strict null checking, backwards-compatible declarations, and a contemplated declaration-file pragma shown struck through. The PR attribution metadata records the merge.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anders-hejlsberg-meth-0001",
+      "engineer_id": "anders-hejlsberg",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Hejlsberg discusses a possible future promotion for enforceReadonly, but strictFunctionTypes is 'part of the --strict family' in its introducing PR. Cross-mode compatibility is asserted for the readonly proposal and null-aware declarations, and a general staging rule is inferred.",
+      "suggested_fix": "State the observed pattern as global flags whose placement depends on breakage. Mark the synthesis inferred and distinguish immediate --strict inclusion from a possible later promotion."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 8,
+      "minor-issue": 20,
+      "overstated": 8,
+      "unsupported": 0,
+      "misattributed": 2,
+      "insufficient-excerpt": 4
+    },
+    "by_engineer": {
+      "poteto": {
+        "supported": 0,
+        "minor-issue": 3,
+        "overstated": 0,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "theo": {
+        "supported": 1,
+        "minor-issue": 1,
+        "overstated": 0,
+        "unsupported": 0,
+        "misattributed": 1,
+        "insufficient-excerpt": 0
+      },
+      "jarred-sumner": {
+        "supported": 0,
+        "minor-issue": 1,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 1
+      },
+      "tanner-linsley": {
+        "supported": 2,
+        "minor-issue": 0,
+        "overstated": 0,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 1
+      },
+      "anthony-fu": {
+        "supported": 0,
+        "minor-issue": 2,
+        "overstated": 0,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 1
+      },
+      "evan-you": {
+        "supported": 0,
+        "minor-issue": 1,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 1
+      },
+      "mario-zechner": {
+        "supported": 1,
+        "minor-issue": 1,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "simon-willison": {
+        "supported": 0,
+        "minor-issue": 2,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "peter-steinberger": {
+        "supported": 1,
+        "minor-issue": 1,
+        "overstated": 0,
+        "unsupported": 0,
+        "misattributed": 1,
+        "insufficient-excerpt": 0
+      },
+      "mitchell-hashimoto": {
+        "supported": 0,
+        "minor-issue": 3,
+        "overstated": 0,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "linus-torvalds": {
+        "supported": 0,
+        "minor-issue": 2,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "antirez": {
+        "supported": 1,
+        "minor-issue": 1,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "dhh": {
+        "supported": 1,
+        "minor-issue": 1,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      },
+      "anders-hejlsberg": {
+        "supported": 1,
+        "minor-issue": 1,
+        "overstated": 1,
+        "unsupported": 0,
+        "misattributed": 0,
+        "insufficient-excerpt": 0
+      }
+    },
+    "patterns": [
+      "Short quote windows often preserve the headline choice while omitting the stated alternatives, implementation details, or evidence for later release, reversal, and lifecycle claims.",
+      "Team announcements and agent-credited PRs can establish what an engineer reported, proposed, or merged. Personal design, wording, and implementation require more specific attribution.",
+      "Several records promote tentative proposals, single case studies, or patterns across examples into explicit general rules. Describing the observed scope or marking the synthesis inferred preserves what the excerpts support.",
+      "Published advice, commit dates, and implementation or rollout dates can refer to different events, especially in retrospective articles and records combining several sources.",
+      "The sample contains no validated methods. Reported benchmarks typically show a local result or use. One observed method combines a team extraction plan with a separate example that does not establish the claimed practice."
+    ]
+  }
+}

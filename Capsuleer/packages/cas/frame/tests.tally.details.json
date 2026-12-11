@@ -1,0 +1,75 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.tally.details",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.tally.details.title",
+    "help_key": "cas.tests.tally.details.help",
+    "intent": "Check the ticket type picked and the date entered become tonight's ticket and date.",
+    "description": "Concession picked in the Ticket field sets the ticket to concession; 21 November 2026 entered in the Date field sets the date to it."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.tally.details_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.tally.details_script.picked",
+        "payload": {
+          "capsule": "cas.pages.tally.add.ticket_type",
+          "value": "concession"
+        }
+      },
+      {
+        "capsule": "cas.pages.tally.details_script.dated",
+        "payload": {
+          "capsule": "cas.pages.tally.add.date",
+          "value": "2026-11-21"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.tally.tonight.ticket": "concession",
+        "cas.pages.tally.tonight.date": "2026-11-21"
+      },
+      "exits": [
+        {
+          "capsule": "cas.pages.tally.details_script.set_ticket",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tally.details_script.set_date",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.tally.details_script.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.set-done-note-shown",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707867663
+ },
+ "text": {
+  "title_key": "blank.watering-round.set-done-note-shown.title",
+  "intent": "Sets blank.done-note-shown to the out of blank.watering-round.note-flipped.",
+  "description": "A step of blank.watering-round. Sets blank.done-note-shown to the out of blank.watering-round.note-flipped."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.done-note-shown"
+  }
+ }
+}

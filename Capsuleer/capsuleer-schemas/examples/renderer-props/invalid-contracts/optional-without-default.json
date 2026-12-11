@@ -1,0 +1,9 @@
+{
+  "about": "An optional input needs its default.",
+  "contract": {
+    "version": 1,
+    "props": { "key": { "purpose": "The text key the body shows.", "value_type": { "kind": "text", "max_bytes": 96, "format": "text_key" }, "required": false } }
+  },
+  "expect": "props.key: matches none of oneOf",
+  "fix": [{ "path": "/props/key/default", "value": "capsule.text.body" }]
+}

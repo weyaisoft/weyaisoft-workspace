@@ -1,0 +1,266 @@
+[
+ {
+  "name": "ideas",
+  "page": "http://127.0.0.1:5811/?store=http://127.0.0.1:3811&db=capsuleer-dev&profile=owner",
+  "steps": [
+   {
+    "click": "[data-capsule-id=\"cas.navigation.map\"]"
+   },
+   {
+    "waitFor": "[data-map-mode=\"canvas\"]"
+   },
+   {
+    "click": "[data-map-mode=\"canvas\"]"
+   },
+   {
+    "waitFor": "[data-map-canvas]"
+   },
+   {
+    "scroll": "[data-map-canvas]"
+   },
+   {
+    "waitFor": "[data-map-canvas-box=\"tea.app\"]:not([data-pending])"
+   },
+   {
+    "click": "[data-map-canvas-box=\"tea.app\"]"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "press": "Enter"
+   },
+   {
+    "waitFor": "[data-map-crumb=\"tea.app\"][aria-current=\"location\"]"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "waitFor": "[data-map-canvas-box=\"tea.plans\"]:not([data-pending])"
+   },
+   {
+    "click": "[data-map-canvas-box=\"tea.plans\"]"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "press": "Enter"
+   },
+   {
+    "waitFor": "[data-map-crumb=\"tea.plans\"][aria-current=\"location\"]"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "dblclick": ".map-canvas-sheet",
+    "at": [
+     60,
+     60
+    ]
+   },
+   {
+    "waitFor": "[data-map-canvas-new]"
+   },
+   {
+    "click": "[data-map-canvas-make=\"text\"]"
+   },
+   {
+    "click": "[data-map-canvas-new] input[name=\"name\"]"
+   },
+   {
+    "press": "C"
+   },
+   {
+    "press": "u"
+   },
+   {
+    "press": "s"
+   },
+   {
+    "press": "t"
+   },
+   {
+    "press": "o"
+   },
+   {
+    "press": "m"
+   },
+   {
+    "press": "e"
+   },
+   {
+    "press": "r"
+   },
+   {
+    "press": "s"
+   },
+   {
+    "press": "Space"
+   },
+   {
+    "press": "o"
+   },
+   {
+    "press": "r"
+   },
+   {
+    "press": "d"
+   },
+   {
+    "press": "e"
+   },
+   {
+    "press": "r"
+   },
+   {
+    "press": "Space"
+   },
+   {
+    "press": "c"
+   },
+   {
+    "press": "a"
+   },
+   {
+    "press": "k"
+   },
+   {
+    "press": "e"
+   },
+   {
+    "press": "s"
+   },
+   {
+    "click": ".map-canvas-create"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "dblclick": ".map-canvas-sheet",
+    "at": [
+     60,
+     330
+    ]
+   },
+   {
+    "waitFor": "[data-map-canvas-new]"
+   },
+   {
+    "click": "[data-map-canvas-make=\"text\"]"
+   },
+   {
+    "click": "[data-map-canvas-new] input[name=\"name\"]"
+   },
+   {
+    "press": "O"
+   },
+   {
+    "press": "r"
+   },
+   {
+    "press": "d"
+   },
+   {
+    "press": "e"
+   },
+   {
+    "press": "r"
+   },
+   {
+    "press": "Space"
+   },
+   {
+    "press": "f"
+   },
+   {
+    "press": "o"
+   },
+   {
+    "press": "r"
+   },
+   {
+    "press": "m"
+   },
+   {
+    "click": ".map-canvas-create"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "dblclick": ".map-canvas-sheet",
+    "at": [
+     560,
+     330
+    ]
+   },
+   {
+    "waitFor": "[data-map-canvas-new]"
+   },
+   {
+    "click": "[data-map-canvas-make=\"text\"]"
+   },
+   {
+    "click": "[data-map-canvas-new] input[name=\"name\"]"
+   },
+   {
+    "press": "S"
+   },
+   {
+    "press": "l"
+   },
+   {
+    "press": "o"
+   },
+   {
+    "press": "t"
+   },
+   {
+    "press": "Space"
+   },
+   {
+    "press": "c"
+   },
+   {
+    "press": "a"
+   },
+   {
+    "press": "l"
+   },
+   {
+    "press": "e"
+   },
+   {
+    "press": "n"
+   },
+   {
+    "press": "d"
+   },
+   {
+    "press": "a"
+   },
+   {
+    "press": "r"
+   },
+   {
+    "click": ".map-canvas-create"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "shot": "03-ideas-made"
+   },
+   {
+    "wait": 15000
+   },
+   {
+    "shot": "04-ideas-after-image"
+   }
+  ]
+ }
+]

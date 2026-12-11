@@ -1,0 +1,105 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.holiday",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708238496
+ },
+ "text": {
+  "title_key": "blank.today.holiday.title",
+  "intent": "Tell whoever is watering what matters while the owner is away.",
+  "description": "A notice at the top of Today, shown while holiday mode is on: the calathea and the fern cannot wait, the rest can."
+ },
+ "home": {
+  "capsule": "blank.today",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "accent"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      16,
+      22,
+      16,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "surface_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 15,
+     "text_colour": {
+      "token": "surface_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "next_round",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.holiday-mode"
+   }
+  },
+  {
+   "port": "next_round",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/next_round"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.holiday.body"
+  }
+ }
+}

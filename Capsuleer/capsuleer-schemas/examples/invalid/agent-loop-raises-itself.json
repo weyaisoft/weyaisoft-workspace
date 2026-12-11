@@ -1,0 +1,341 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "agentemit",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.nudge",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.nudge.title",
+    "intent": "Raises the agent's next turn when the person types.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   },
+   "home": {
+    "capsule": "agentemit.agent",
+    "host": "members"
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "flow": [
+    {
+     "from": "agentemit.nudge.heard",
+     "exit": "next",
+     "to": "agentemit.nudge.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "agentemit.nudge.heard",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "agentemit.nudge.goes",
+      "port": "results"
+     }
+    },
+    {
+     "from": {
+      "capsule": "agentemit.nudge.agent",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "agentemit.nudge.goes",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "agentemit.nudge.yes",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "agentemit.nudge.goes",
+      "port": "when"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.agent",
+   "type": {
+    "id": "group",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.agent.title",
+    "intent": "An Agent group whose script raises its turns itself.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.say",
+   "type": {
+    "id": "input",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.say.title",
+    "intent": "Type to the agent.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   },
+   "home": {
+    "capsule": "agentemit.agent",
+    "host": "members"
+   },
+   "content": {
+    "props": {
+     "kind": "text"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.nudge.heard",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.nudge.heard.title",
+    "intent": "Starts when the person sends what they typed.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   },
+   "home": {
+    "capsule": "agentemit.nudge",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "input.text",
+     "from": [
+      "agentemit.say"
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.nudge.agent",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.nudge.agent.title",
+    "intent": "Names the Agent.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   },
+   "home": {
+    "capsule": "agentemit.nudge",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "agentemit.agent"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.nudge.yes",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.nudge.yes.title",
+    "intent": "Always raise.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   },
+   "home": {
+    "capsule": "agentemit.nudge",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "bool"
+     },
+     "value": true
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.nudge.goes",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.nudge.goes.title",
+    "intent": "Raises agent.continued, which only the app may raise.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   },
+   "home": {
+    "capsule": "agentemit.nudge",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "emit",
+     "event": "agent.continued",
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "agentemit.nudge.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "agentemit"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "agentemit"
+    },
+    "created_ms": 1795996800000
+   },
+   "text": {
+    "title_key": "capsule.agentemit.nudge.end.title",
+    "intent": "Ends the run.",
+    "description": "Part of a script that tries to raise agent.continued from logic, which only the app may raise."
+   },
+   "home": {
+    "capsule": "agentemit.nudge",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.agentemit.agent.title": "Agent",
+  "capsule.agentemit.nudge.agent.title": "Agent",
+  "capsule.agentemit.nudge.end.title": "End",
+  "capsule.agentemit.nudge.goes.title": "Go on",
+  "capsule.agentemit.nudge.heard.title": "Heard",
+  "capsule.agentemit.nudge.title": "Nudge",
+  "capsule.agentemit.nudge.yes.title": "Yes",
+  "capsule.agentemit.say.title": "Say"
+ }
+}

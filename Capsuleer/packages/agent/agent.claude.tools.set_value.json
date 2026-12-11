@@ -1,0 +1,195 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.set_value",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.set_value.title",
+    "intent": "Add a step to a script that sets a value when it runs.",
+    "description": "Adds a set step to a script, as one checked change made by the agent: it sets a variable, the variable bound to a capsule's value port, or (part shown) whether a capsule is shown. Inputs: script, the script; capsule, the variable or the capsule whose value or shown is set. Optional: value, the value as JSON text, of the variable's value type; from, in place of value, the port of a rule or trigger in the same script whose output is set, such as {\"capsule\": \"blank.journal.added\", \"port\": \"out\"}; part, value (absent) or shown; before, the step it goes before (absent: last)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "script",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 16384,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "from",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "object",
+          "fields": {
+            "capsule": {
+              "kind": "ref",
+              "to": "capsule"
+            },
+            "port": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "token"
+            }
+          },
+          "required": [
+            "capsule",
+            "port"
+          ]
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "part",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "choice",
+          "values": [
+            "value",
+            "shown"
+          ]
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "before",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.set_value.start",
+      "exit": "next",
+      "to": "agent.claude.tools.set_value.do"
+    },
+    {
+      "from": "agent.claude.tools.set_value.do",
+      "exit": "next",
+      "to": "agent.claude.tools.set_value.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_value",
+        "port": "script"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_value.do",
+        "port": "script"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_value",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_value.do",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_value",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_value.do",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_value",
+        "port": "from"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_value.do",
+        "port": "from"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_value",
+        "port": "part"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_value.do",
+        "port": "part"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_value",
+        "port": "before"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_value.do",
+        "port": "before"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

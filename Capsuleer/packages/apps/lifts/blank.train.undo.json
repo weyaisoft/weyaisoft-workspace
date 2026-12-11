@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.undo",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903026521
+ },
+ "text": {
+  "title_key": "blank.train.undo.title",
+  "intent": "Takes back the last set logged today.",
+  "description": "Removes the newest set from the log when it was lifted today, and stops the rest clock."
+ },
+ "home": {
+  "capsule": "blank.train.next",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 7,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 13,
+     "font_weight": 600,
+     "padding": [
+      4,
+      0,
+      4,
+      0
+     ],
+     "border_width": 0,
+     "background": {
+      "token": "surface_2"
+     }
+    },
+    "hover": {
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

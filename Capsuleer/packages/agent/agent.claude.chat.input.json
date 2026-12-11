@@ -1,0 +1,39 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.chat.input",
+  "type": {
+    "id": "input",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.chat.input.title",
+    "intent": "Type a message to the agent and send it with Enter.",
+    "description": "A text field: Enter sends what is typed to the agent's loop, which answers in the chat above and builds in this world."
+  },
+  "home": {
+    "capsule": "agent.claude.chat",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 2,
+    "layout.place_contents": "fill"
+  },
+  "content": {
+    "props": {
+      "kind": "text",
+      "submit_key": "agent.claude.chat.input.submit"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

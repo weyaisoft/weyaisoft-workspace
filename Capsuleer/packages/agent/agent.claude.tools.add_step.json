@@ -1,0 +1,112 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_step",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_step.title",
+    "intent": "Add a step to a script: open, set, show or hide a capsule.",
+    "description": "Adds a step to a script, last or before another of its steps, as one checked change made by the agent. Inputs: script, the script; step, the step as JSON text {do, capsule, value?, part?, from?}: do is open (a page is shown, anything else focused), set (a value), show or hide; capsule is what it acts on. Optional: before, the step it goes before (absent: last)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "script",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "step",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "before",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_step.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_step.do"
+    },
+    {
+      "from": "agent.claude.tools.add_step.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_step.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_step",
+        "port": "script"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_step.do",
+        "port": "script"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_step",
+        "port": "step"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_step.do",
+        "port": "step"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_step",
+        "port": "before"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_step.do",
+        "port": "before"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.ranges",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.ranges.title",
+    "help_key": "cas.tests.showcase.ranges.help",
+    "intent": "Check the ranges showcase's status line gives what its range ops work out.",
+    "description": "Comfort 30% to 70% and today 55% to 90% overlap from 55% to 70%, and 85% held to comfort is 70%."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.ranges",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "Comfort and today overlap: true; both hold 55% to 70%, 15 points wide; 85% held to comfort is 70%"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

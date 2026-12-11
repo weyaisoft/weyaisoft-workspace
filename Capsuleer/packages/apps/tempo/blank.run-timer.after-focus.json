@@ -1,0 +1,79 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.after-focus",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881604501
+ },
+ "text": {
+  "title_key": "blank.run-timer.after-focus.title",
+  "intent": "The break that follows this focus session.",
+  "description": "The break that follows this focus session. Worked out with a select."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "focus",
+     "short_break",
+     "long_break"
+    ]
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "focus",
+     "short_break",
+     "long_break"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "focus",
+     "short_break",
+     "long_break"
+    ]
+   }
+  }
+ ]
+}

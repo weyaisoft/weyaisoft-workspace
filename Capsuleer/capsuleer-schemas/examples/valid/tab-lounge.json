@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "header.tabs.lounge",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.tabs.lounge.title"
+ },
+ "home": {
+  "capsule": "header",
+  "host": "children"
+ },
+ "family": {
+  "of": "header.tabs",
+  "binding": {
+   "kind": "record",
+   "key": "lounge"
+  }
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

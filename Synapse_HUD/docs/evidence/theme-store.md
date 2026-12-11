@@ -54,4 +54,4 @@ IMP-0008, so the two names were added.
   here draws. TST-0013 (the owner picks each of the 21 themes on the control dock) needs that and the control dock.
 - Placement rules (what may sit under `store.themes`) and the cascade that resolves `theme` for a dock are the tree
   engine's (IMP-0006); today the setting is read from the store record.
-- The comparison with the old overlay's files runs only where `D:/Projects/Synapse_Overlay` exists.
+- The comparison with the old overlay's files runs only where `Synapse_Overlay` exists.

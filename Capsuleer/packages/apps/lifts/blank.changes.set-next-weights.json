@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-next-weights",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904145870
+ },
+ "text": {
+  "title_key": "blank.changes.set-next-weights.title",
+  "intent": "Sets blank.next-weights to the out of blank.changes.next-weights.",
+  "description": "A step of blank.changes. Sets blank.next-weights to the out of blank.changes.next-weights."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.next-weights"
+  }
+ }
+}

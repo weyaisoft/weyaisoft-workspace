@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.card-line.up-to-whole",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894421100
+ },
+ "text": {
+  "title_key": "blank.card-line.up-to-whole.title",
+  "intent": "Round a counted amount up to whole items.",
+  "description": "Counted things go up to the next whole one."
+ },
+ "home": {
+  "capsule": "blank.card-line",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "round",
+   "quantum": "1",
+   "mode": "ceil"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

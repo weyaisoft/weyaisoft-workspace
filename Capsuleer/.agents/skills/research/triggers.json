@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "work": "finding out a fact before stating or acting on it",
+  "files": [],
+  "commands": [],
+  "tools": [
+    "WebSearch",
+    "WebFetch"
+  ],
+  "brief": [
+    "research",
+    "look up",
+    "find out whether",
+    "find out if",
+    "check whether",
+    "is it possible",
+    "what are the limits",
+    "primary source",
+    "which version",
+    "does it support",
+    "hard limit",
+    "biggest unknown",
+    "confidence level"
+  ],
+  "prompt": [
+    "research",
+    "look it up",
+    "research online",
+    "search online",
+    "have you checked",
+    "did you check",
+    "have you looked",
+    "have you even looked",
+    "did you even check",
+    "stop guessing",
+    "are you guessing",
+    "already enabled",
+    "is there no information",
+    "just assuming",
+    "blind assumptions",
+    "its already on"
+  ]
+}

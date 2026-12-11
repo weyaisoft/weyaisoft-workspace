@@ -98,3 +98,7 @@ the launcher runs the last sealed one, so a hook that starts during a build neve
 
 Configuration is in three layers (the core's files in `config/`, the user's `~/.sieve/config/`, the repository's
 `.sieve/config/`), with a switched-on extension's settings and rules as a layer after the core's. Models are called only through a cliproxy on the same machine, never with a provider API key.
+
+## Local systems inventory
+
+Run `sieve setup` to generate a machine-specific `.sieve/config/systems.json` in the project. Do not commit this file. If upgrading a checkout that previously tracked it, save a local copy outside the repository before merging or pulling the change, then restore it at the same path after the update. Never publish the local inventory or credentials.

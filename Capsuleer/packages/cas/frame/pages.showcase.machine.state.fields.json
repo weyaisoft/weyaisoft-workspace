@@ -1,0 +1,71 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.machine.state.fields",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.machine.state.fields.title",
+    "help_key": "cas.pages.showcase.machine.state.fields.help",
+    "intent": "Read the machine's state variable.",
+    "description": "A record of the machine's state, bound to its state variable."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.machine.state",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "record_make",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "state": {
+            "kind": "text",
+            "max_bytes": 256,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      }
+    }
+  },
+  "bindings": [
+    {
+      "port": "state",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.showcase.machine.run.state"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.task-line",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880518786
+ },
+ "text": {
+  "title_key": "blank.timer.task-line.title",
+  "intent": "Show what this session is for.",
+  "description": "The task the session is for, under the countdown."
+ },
+ "home": {
+  "capsule": "blank.timer.clock",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 11,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 18,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "task",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "task",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.current-task"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.timer.task-line.body"
+  }
+ }
+}

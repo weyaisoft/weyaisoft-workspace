@@ -1,0 +1,104 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plate-used",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906238367
+ },
+ "text": {
+  "title_key": "blank.plate-used.title",
+  "intent": "True for a plate that goes on the bar.",
+  "description": "Run once per plate size by the Plates program: true when at least one of that plate goes on each side."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "plate": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "count": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     }
+    },
+    "required": [
+     "plate",
+     "count"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.plate-used",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.plate-used.count",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plate-used.count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plate-used.used",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plate-used.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plate-used.used",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plate-used.used",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plate-used",
+    "port": "out"
+   }
+  }
+ ]
+}

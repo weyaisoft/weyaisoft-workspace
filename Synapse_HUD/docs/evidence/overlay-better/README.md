@@ -1,7 +1,7 @@
 # Where Synapse_Overlay feels better in use than the HUD
 
 the owner finds the HUD janky and the overlay much more responsive. The feature comparison
-(`D:\Projects\Synapse_Overlay\temp\hud-comparison\`) compared features; this compares how the two feel, measured the
+(`Synapse_Overlay\temp\hud-comparison\`) compared features; this compares how the two feel, measured the
 same way on the same VM.
 
 ## 1. Measurement plan (written before any measured run)
@@ -10,7 +10,7 @@ same way on the same VM.
 
 - HUD: this repo at `cb3a44d3` (main's head when this branch was cut), packed with `git archive` (no VM-only test docks),
   fresh database, started with `scripts/hud_service.py start`.
-- Overlay: `D:\Projects\Synapse_Overlay` at `4323ca0`, packed with `git archive` as it is (no change to any file),
+- Overlay: `Synapse_Overlay` at `4323ca0`, packed with `git archive` as it is (no change to any file),
   its own `.venv` from its `requirements.txt` in the guest, fresh `runtime/`, started with its own
   `scripts/overlay_service.py start`. No phones, cameras, lights or adb exist in the VM.
 - One Windows VM on linux-host, `synhud-ob`, a disk fork of `synhud-win150`: Windows Server 2022, 4 vCPUs, 8 GB,

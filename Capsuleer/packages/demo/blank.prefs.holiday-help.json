@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.prefs.holiday-help",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708236698
+ },
+ "text": {
+  "title_key": "blank.prefs.holiday-help.title",
+  "intent": "Say what holiday mode does.",
+  "description": "A line under the holiday switch saying what turning it on does."
+ },
+ "home": {
+  "capsule": "blank.prefs.holiday-row",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 400,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ }
+}

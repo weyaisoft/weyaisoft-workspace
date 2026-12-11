@@ -1,0 +1,106 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.kept.counts",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.kept.counts.title",
+    "help_key": "cas.pages.showcase.kept.counts.help",
+    "intent": "Gather the four counts.",
+    "description": "A record of the bottom bar's shared opening counts, one per lasting lifetime."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.kept",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "record_make",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "session": {
+            "kind": "decimal",
+            "unit": "count"
+          },
+          "device": {
+            "kind": "decimal",
+            "unit": "count"
+          },
+          "person": {
+            "kind": "decimal",
+            "unit": "count"
+          },
+          "world": {
+            "kind": "decimal",
+            "unit": "count"
+          }
+        },
+        "required": [
+          "session",
+          "device",
+          "person",
+          "world"
+        ]
+      }
+    }
+  },
+  "bindings": [
+    {
+      "port": "session",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.machines.bar_count.opened_session"
+      }
+    },
+    {
+      "port": "device",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.machines.bar_count.opened_device"
+      }
+    },
+    {
+      "port": "person",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.machines.bar_count.opened_person"
+      }
+    },
+    {
+      "port": "world",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.machines.bar_count.opened_world"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

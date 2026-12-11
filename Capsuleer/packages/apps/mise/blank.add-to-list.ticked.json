@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list.ticked",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893049779
+ },
+ "text": {
+  "title_key": "blank.add-to-list.ticked.title",
+  "intent": "Whether this item is already in the basket.",
+  "description": "Looks the item up among the ticked-off items."
+ },
+ "home": {
+  "capsule": "blank.add-to-list",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "records_find",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key"
+     ]
+    },
+    "max_items": 400
+   },
+   "key": "key"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.in-the-basket"
+   }
+  }
+ ]
+}

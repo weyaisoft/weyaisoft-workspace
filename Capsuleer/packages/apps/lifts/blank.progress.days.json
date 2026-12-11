@@ -1,0 +1,85 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.days",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903563410
+ },
+ "text": {
+  "title_key": "blank.progress.days.title",
+  "intent": "The chosen lift's sessions trained.",
+  "description": "A small figure: the chosen lift's sessions trained."
+ },
+ "home": {
+  "capsule": "blank.progress.figures",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 4,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 24,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "days",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "days",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/progress_sessions"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.progress.days.body"
+  }
+ }
+}

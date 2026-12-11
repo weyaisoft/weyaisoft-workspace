@@ -1,0 +1,479 @@
+{
+ "run_at": "2026-11-22T12:04:15Z",
+ "requests": 45,
+ "elapsed_s": 311.3,
+ "hits_per_engineer": {
+  "poteto": 0,
+  "theo": 4,
+  "primeagen": 0,
+  "jarred-sumner": 0,
+  "tanner-linsley": 0,
+  "anthony-fu": 0,
+  "evan-you": 0,
+  "mario-zechner": 5,
+  "simon-willison": 12,
+  "peter-steinberger": 0,
+  "mitchell-hashimoto": 2,
+  "linus-torvalds": 12,
+  "antirez": 11,
+  "dhh": 0,
+  "anders-hejlsberg": 0
+ },
+ "detail": {
+  "poteto": {
+   "login": "poteto",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "theo": {
+   "login": "t3dotgg",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 4,
+     "files": [
+      "t3dotgg/lust-lang/bench/slices/tsrust-all/src/program/ls_program.rs",
+      "t3dotgg/lust-lang/bench/slices/tsrust-full/src/program/ls_program.rs",
+      "t3dotgg/lust-lang/bench/slices/tsrust-all4/src/program/ls_program.rs",
+      "t3dotgg/lust-lang/bench/slices/tsrust-nochecker/src/program/ls_program.rs"
+     ],
+     "paper_ids_in_fragments": [
+      "10.1145/2556195.2556213."
+     ]
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "primeagen": {
+   "login": "ThePrimeagen",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "jarred-sumner": {
+   "login": "Jarred-Sumner",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "tanner-linsley": {
+   "login": "tannerlinsley",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "anthony-fu": {
+   "login": "antfu",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "evan-you": {
+   "login": "yyx990803",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "mario-zechner": {
+   "login": "badlogic",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 4,
+     "files": [
+      "badlogic/genai-workshop/resources.md",
+      "badlogic/genai-workshop/05_generative_ai.ipynb",
+      "badlogic/genai-workshop/08_retrieval_augemented_generation.ipynb",
+      "badlogic/genai-workshop/04_unsupervised_learning_language_models.ipynb"
+     ],
+     "paper_ids_in_fragments": [
+      "1706.03762",
+      "1905.05950",
+      "2112.04426",
+      "2307.03172",
+      "2310.16836",
+      "2312.10997"
+     ]
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 1,
+     "files": [
+      "badlogic/buckety-buckeroo/README.md"
+     ],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "simon-willison": {
+   "login": "simonw",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 11,
+     "files": [
+      "simonw/monthly-newsletter-archive/2026-03-march.md",
+      "simonw/monthly-newsletter-archive/2025-11-november.md",
+      "simonw/moebius-web/models/README.md",
+      "simonw/battledrones/reports/Audio modem for lockstep multiplayer.md",
+      "simonw/llm-mrchatterbox/llm_mrchatterbox/nanochat/gpt.py",
+      "simonw/llm-mrchatterbox/llm_mrchatterbox/nanochat/optim.py",
+      "simonw/simonwillisonblog-backup/simonwillisonblog/blog_tag.ndjson",
+      "simonw/simonwillisonblog-backup/simonwillisonblog/blog_note.ndjson",
+      "simonw/battledrones/research_notes/Audio modem for lockstep multiplayer/academic_acoustic_links.md",
+      "simonw/battledrones/research_notes/Audio modem for lockstep multiplayer/wasm_dsp_fec_duplex.md",
+      "simonw/llm-replicate/tests/replicate-flan-t5-xl.json"
+     ],
+     "paper_ids_in_fragments": [
+      "1711.05101",
+      "1812.08562",
+      "2001.08361",
+      "2203.15556",
+      "2204.02311",
+      "2210.11416",
+      "2312.11514",
+      "2501.12948",
+      "2506.08837",
+      "2510.09023",
+      "2602.02249",
+      "2606.19195"
+     ]
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 1,
+     "files": [
+      "simonw/battledrones/research_notes/Audio modem for lockstep multiplayer/existing_modems.md"
+     ],
+     "paper_ids_in_fragments": [
+      "10.5281/zenodo.17661991)."
+     ]
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "peter-steinberger": {
+   "login": "steipete",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "mitchell-hashimoto": {
+   "login": "mitchellh",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 1,
+     "files": [
+      "mitchellh/zig-build-macos-sdk/Frameworks/Kernel.framework/Versions/A/Headers/kern/priority_queue.h"
+     ],
+     "paper_ids_in_fragments": [
+      "1403.0252"
+     ]
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 1,
+     "files": [
+      "mitchellh/zig-build-freetype/upstream/src/sdf/ftbsdf.c"
+     ],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "linus-torvalds": {
+   "login": "torvalds",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 4,
+     "files": [
+      "torvalds/linux/kernel/time/timeconv.c",
+      "torvalds/linux/net/ipv4/Kconfig",
+      "torvalds/linux/tools/memory-model/Documentation/references.txt",
+      "torvalds/linux/Documentation/admin-guide/hw-vuln/spectre.rst"
+     ],
+     "paper_ids_in_fragments": [
+      "1608.07531",
+      "1807.10535",
+      "2102.06959",
+      "2510.25281"
+     ]
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 5,
+     "files": [
+      "torvalds/linux/Documentation/trace/rv/linear_temporal_logic.rst",
+      "torvalds/linux/drivers/rtc/lib.c",
+      "torvalds/linux/Documentation/RCU/RTFP.txt",
+      "torvalds/linux/Documentation/networking/ip-sysctl.rst",
+      "torvalds/linux/tools/verification/rvgen/rvgen/ltl2ba.py"
+     ],
+     "paper_ids_in_fragments": [
+      "10.1002/spe.3172",
+      "10.1007/978-0-387-34892-6_1",
+      "10.1007/s11227-012-0766-x}",
+      "10.1016/j.jpdc.2007.04.010\"",
+      "10.1145/3510003.3510082",
+      "10.1145/3544216.3544226."
+     ]
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 3,
+     "files": [
+      "torvalds/linux/include/linux/reciprocal_div.h",
+      "torvalds/linux/net/ipv4/tcp_cdg.c",
+      "torvalds/linux/drivers/media/test-drivers/vicodec/codec-fwht.c"
+     ],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "antirez": {
+   "login": "antirez",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 8,
+     "files": [
+      "antirez/ds4/cuda/mmq/mmq.cuh",
+      "antirez/llama.cpp-deepseek-v4-flash/examples/diffusion/README.md",
+      "antirez/llama.cpp-deepseek-v4-flash/README.md",
+      "antirez/llama.cpp-deepseek-v4-flash/tools/imatrix/README.md",
+      "antirez/llama.cpp-deepseek-v4-flash/include/llama.h",
+      "antirez/simple-language-model/README.md",
+      "antirez/llama.cpp-deepseek-v4-flash/ggml/src/ggml-cuda/mmq.cuh",
+      "antirez/YouRecApp/docs/NIGHT-FIX-RESEARCH.md"
+     ],
+     "paper_ids_in_fragments": [
+      "1706.03762",
+      "1904.09751",
+      "2005.14165",
+      "2107.03006",
+      "2301.03598",
+      "2302.13971",
+      "2406.17415",
+      "2602.08699",
+      "2606.11186",
+      "2610.24299"
+     ]
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 3,
+     "files": [
+      "antirez/YouRecApp/THIRD_PARTY_NOTICES.md",
+      "antirez/YouRecApp/YouRec/ThirdPartyNotices.txt",
+      "antirez/YouRecApp/LICENSE"
+     ],
+     "paper_ids_in_fragments": [
+      "10.5281/zenodo.5600188",
+      "10.5281/zenodo.5600188),"
+     ]
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "dhh": {
+   "login": "dhh",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  },
+  "anders-hejlsberg": {
+   "login": "ahejlsberg",
+   "results": [
+    {
+     "query": "\"arxiv.org/abs\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"doi.org/10.\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    },
+    {
+     "query": "\"based on the paper\"",
+     "total": 0,
+     "files": [],
+     "paper_ids_in_fragments": []
+    }
+   ]
+  }
+ }
+}

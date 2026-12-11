@@ -1,0 +1,174 @@
+diff --git a/db/migrations/V8__create_document_shares.sql b/db/migrations/V8__create_document_shares.sql
+new file mode 100644
+index 0000000..9b55161
+--- /dev/null
++++ b/db/migrations/V8__create_document_shares.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE document_shares (
++    document_id uuid        NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
++    user_id     uuid        NOT NULL REFERENCES users (id),
++    permission  text        NOT NULL CHECK (permission IN ('read', 'edit')),
++    granted_by  uuid        NOT NULL REFERENCES users (id),
++    created_at  timestamptz NOT NULL DEFAULT now(),
++    PRIMARY KEY (document_id, user_id)
++);
++
++CREATE INDEX document_shares_user_id_idx ON document_shares (user_id);
+diff --git a/src/Docs/DocumentRepository.cs b/src/Docs/DocumentRepository.cs
+index 50d0adf..c57fc50 100644
+--- a/src/Docs/DocumentRepository.cs
++++ b/src/Docs/DocumentRepository.cs
+@@ -9,6 +9,13 @@ namespace Acme.Docs;
+ 
+ public sealed record Document(Guid Id, Guid OwnerId, string Title, string Body, DateTime CreatedAt, DateTime UpdatedAt);
+ 
++public enum DocumentAccess
++{
++    Read,
++    Edit,
++    Owner,
++}
++
+ public sealed class DocumentRepository
+ {
+     private const string Columns = "id, owner_id AS OwnerId, title, body, created_at AS CreatedAt, updated_at AS UpdatedAt";
+@@ -27,11 +34,33 @@ public sealed class DocumentRepository
+             new { id });
+     }
+ 
+-    public async Task<IReadOnlyList<Document>> ListForOwnerAsync(Guid ownerId, int limit)
++    /// <summary>Returns the user's access level to a document, or null if they have none.</summary>
++    public async Task<DocumentAccess?> GetAccessAsync(Guid id, Guid userId)
++    {
++        var permission = await _db.QuerySingleOrDefaultAsync<string?>(
++            @"SELECT CASE WHEN d.owner_id = @userId THEN 'owner' ELSE s.permission END
++                FROM documents d
++                LEFT JOIN document_shares s ON s.document_id = d.id AND s.user_id = @userId
++               WHERE d.id = @id",
++            new { id, userId });
++        return permission switch
++        {
++            "owner" => DocumentAccess.Owner,
++            "edit" => DocumentAccess.Edit,
++            "read" => DocumentAccess.Read,
++            _ => null,
++        };
++    }
++
++    /// <summary>Lists documents the user owns or that are shared with them.</summary>
++    public async Task<IReadOnlyList<Document>> ListAccessibleAsync(Guid userId, int limit)
+     {
+         var rows = await _db.QueryAsync<Document>(
+-            $"SELECT {Columns} FROM documents WHERE owner_id = @ownerId ORDER BY updated_at DESC LIMIT @limit",
+-            new { ownerId, limit });
++            $@"SELECT {Columns} FROM documents
++                WHERE owner_id = @userId
++                   OR id IN (SELECT document_id FROM document_shares WHERE user_id = @userId)
++                ORDER BY updated_at DESC LIMIT @limit",
++            new { userId, limit });
+         return rows.ToList();
+     }
+ 
+@@ -55,4 +84,14 @@ public sealed class DocumentRepository
+         var affected = await _db.ExecuteAsync("DELETE FROM documents WHERE id = @id", new { id });
+         return affected == 1;
+     }
++
++    public Task ShareAsync(Guid documentId, Guid userId, DocumentAccess permission, Guid grantedBy)
++    {
++        var value = permission == DocumentAccess.Edit ? "edit" : "read";
++        return _db.ExecuteAsync(
++            @"INSERT INTO document_shares (document_id, user_id, permission, granted_by)
++              VALUES (@documentId, @userId, @value, @grantedBy)
++              ON CONFLICT (document_id, user_id) DO UPDATE SET permission = EXCLUDED.permission, granted_by = EXCLUDED.granted_by",
++            new { documentId, userId, value, grantedBy });
++    }
+ }
+diff --git a/src/Docs/DocumentsController.cs b/src/Docs/DocumentsController.cs
+index 2769f72..b37624c 100644
+--- a/src/Docs/DocumentsController.cs
++++ b/src/Docs/DocumentsController.cs
+@@ -9,6 +9,8 @@ public sealed record CreateDocumentRequest(string Title, string Body);
+ 
+ public sealed record UpdateBodyRequest(string Body);
+ 
++public sealed record ShareDocumentRequest(Guid UserId, bool CanEdit);
++
+ [ApiController]
+ [Authorize]
+ [Route("api/documents")]
+@@ -26,19 +28,20 @@ public sealed class DocumentsController : ControllerBase
+     [HttpGet]
+     public async Task<IActionResult> List([FromQuery] int limit = 50)
+     {
+-        var docs = await _repo.ListForOwnerAsync(_currentUser.UserId, Math.Clamp(limit, 1, 200));
++        var docs = await _repo.ListAccessibleAsync(_currentUser.UserId, Math.Clamp(limit, 1, 200));
+         return Ok(docs);
+     }
+ 
+     [HttpGet("{id:guid}")]
+     public async Task<IActionResult> Get(Guid id)
+     {
+-        var doc = await _repo.GetAsync(id);
+-        if (doc is null || doc.OwnerId != _currentUser.UserId)
++        var access = await _repo.GetAccessAsync(id, _currentUser.UserId);
++        if (access is null)
+         {
+             return NotFound();
+         }
+-        return Ok(doc);
++        var doc = await _repo.GetAsync(id);
++        return doc is null ? NotFound() : Ok(doc);
+     }
+ 
+     [HttpPost]
+@@ -51,11 +54,15 @@ public sealed class DocumentsController : ControllerBase
+     [HttpPut("{id:guid}/body")]
+     public async Task<IActionResult> UpdateBody(Guid id, UpdateBodyRequest request)
+     {
+-        var doc = await _repo.GetAsync(id);
+-        if (doc is null || doc.OwnerId != _currentUser.UserId)
++        var access = await _repo.GetAccessAsync(id, _currentUser.UserId);
++        if (access is null)
+         {
+             return NotFound();
+         }
++        if (access == DocumentAccess.Read)
++        {
++            return Forbid();
++        }
+         await _repo.UpdateBodyAsync(id, request.Body);
+         return NoContent();
+     }
+@@ -63,12 +70,29 @@ public sealed class DocumentsController : ControllerBase
+     [HttpDelete("{id:guid}")]
+     public async Task<IActionResult> Delete(Guid id)
+     {
+-        var doc = await _repo.GetAsync(id);
+-        if (doc is null || doc.OwnerId != _currentUser.UserId)
++        var access = await _repo.GetAccessAsync(id, _currentUser.UserId);
++        if (access != DocumentAccess.Owner)
+         {
+             return NotFound();
+         }
+         await _repo.DeleteAsync(id);
+         return NoContent();
+     }
++
++    [HttpPost("{id:guid}/shares")]
++    public async Task<IActionResult> Share(Guid id, ShareDocumentRequest request)
++    {
++        var access = await _repo.GetAccessAsync(id, _currentUser.UserId);
++        if (access is null)
++        {
++            return NotFound();
++        }
++        if (request.UserId == _currentUser.UserId)
++        {
++            return BadRequest(new { error = "cannot_share_with_self" });
++        }
++        var permission = request.CanEdit ? DocumentAccess.Edit : DocumentAccess.Read;
++        await _repo.ShareAsync(id, request.UserId, permission, _currentUser.UserId);
++        return NoContent();
++    }
+ }

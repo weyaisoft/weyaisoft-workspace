@@ -1,0 +1,54 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "timers.trigger_foreign",
+  "made_by": {
+    "kind": "package",
+    "id": "timers"
+  },
+  "intent": "Refuse an invalid timer or time contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "timers.brew.woke",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "timers"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "timers"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.timers.brew.woke.title",
+          "intent": "Keeps time for brew.woke.",
+          "description": "A timer a script starts and wakes on, and a program that reads the time left."
+        },
+        "logic": {
+          "op": {
+            "name": "trigger",
+            "on": "timer",
+            "ref": "lifetimes.run.timer"
+          }
+        },
+        "home": {
+          "capsule": "timers.brew",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

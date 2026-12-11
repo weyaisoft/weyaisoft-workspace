@@ -1,0 +1,113 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "su",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "su.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "su"
+   },
+   "text": {
+    "title_key": "capsule.su.s.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs its steps in order when triggered."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "flow": [],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "su"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "su.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "su"
+   },
+   "text": {
+    "title_key": "capsule.su.s.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the script on a call."
+   },
+   "home": {
+    "capsule": "su.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "su"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "su.s.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "su"
+   },
+   "text": {
+    "title_key": "capsule.su.s.end.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It ends the script and gives its outputs."
+   },
+   "home": {
+    "capsule": "su.s",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "su"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

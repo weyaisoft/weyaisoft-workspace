@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.task-field",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880593815
+ },
+ "text": {
+  "title_key": "blank.timer.task-field.title",
+  "intent": "Type the task for this session.",
+  "description": "A text field: type what you are working on and press Enter or Set; the clock card and the log show it."
+ },
+ "home": {
+  "capsule": "blank.timer.task-box",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "layout.place_contents": "fill",
+  "design.parts": {
+   "label": {
+    "base": {
+     "padding": [
+      0,
+      0,
+      6,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "text",
+   "submit_key": "blank.timer.task-field.submit"
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.ready",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881646643
+ },
+ "text": {
+  "title_key": "blank.run-timer.ready.title",
+  "intent": "The ready state.",
+  "description": "The ready state. A fixed value."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "ready",
+     "running",
+     "paused"
+    ]
+   },
+   "value": "ready"
+  }
+ }
+}

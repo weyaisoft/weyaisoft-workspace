@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "po",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "po.page",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "po"
+   },
+   "text": {
+    "title_key": "capsule.po.page.title",
+    "intent": "Example: a page capsule in the po example set.",
+    "description": "Part of the po example set in capsuleer-schemas: a page capsule."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "values": {
+    "layout.thickness": 300
+   }
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "computeops.map-get-key",
+  "made_by": {
+    "kind": "package",
+    "id": "computeops"
+  },
+  "intent": "Refuse a map_get whose key is a number.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "computeops.p.map_get",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "computeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.computeops.p.map_get.title",
+          "intent": "Checks the p.map_get operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "logic": {
+          "op": {
+            "name": "map_get",
+            "value_type": {
+              "kind": "map",
+              "value": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              },
+              "max_entries": 8
+            }
+          }
+        },
+        "home": {
+          "capsule": "computeops.p",
+          "host": "nodes"
+        },
+        "bindings": [
+          {
+            "port": "map",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          },
+          {
+            "port": "key",
+            "source": {
+              "kind": "context",
+              "ref": "example.input"
+            }
+          }
+        ],
+        "ports": [
+          {
+            "name": "key",
+            "direction": "in",
+            "value_type": {
+              "kind": "int",
+              "min": 0,
+              "max": 99999,
+              "unit": "count"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

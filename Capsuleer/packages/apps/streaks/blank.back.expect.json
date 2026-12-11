@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.back.expect",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896297957
+ },
+ "text": {
+  "title_key": "blank.back.expect.title",
+  "intent": "The day the run needs next.",
+  "description": "The day the run needs next. Worked out with record_get from accumulator into record."
+ },
+ "home": {
+  "capsule": "blank.back",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "expect": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "open": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "expect",
+     "run",
+     "open"
+    ]
+   },
+   "field": "expect"
+  }
+ }
+}

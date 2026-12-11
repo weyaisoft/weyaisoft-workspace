@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.new-habit-time",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896281490
+ },
+ "text": {
+  "title_key": "blank.new-habit-time.title",
+  "intent": "The part of the day chosen for a new habit.",
+  "description": "Morning, daytime or evening, as chosen on the Habits page; a new habit is added with it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "morning",
+     "daytime",
+     "evening"
+    ]
+   },
+   "value": "morning",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "morning",
+     "daytime",
+     "evening"
+    ]
+   }
+  }
+ ]
+}

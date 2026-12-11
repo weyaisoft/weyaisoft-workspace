@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bests",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900523643
+ },
+ "text": {
+  "title_key": "blank.bests.title",
+  "intent": "Your personal best on every lift.",
+  "description": "Each lift's best set by estimated one-rep max, its heaviest weight, the day it was set, and the big three total, all worked out from every set logged."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "layout.padding": 32
+ }
+}

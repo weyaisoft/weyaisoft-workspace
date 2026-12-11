@@ -1,0 +1,103 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board.done",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896547702
+ },
+ "text": {
+  "title_key": "blank.board.done.title",
+  "intent": "How many habits are done today.",
+  "description": "How many habits are done today. Worked out with count from rows into items."
+ },
+ "home": {
+  "capsule": "blank.board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "count",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "done": {
+       "kind": "bool"
+      },
+      "streak": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "best": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "total": {
+       "kind": "int",
+       "min": 0,
+       "max": {
+        "limit": "data.list_items"
+       },
+       "unit": "count"
+      },
+      "started": {
+       "kind": "date"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "done",
+      "streak",
+      "best",
+      "total",
+      "started"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   },
+   "component": "blank.is-done",
+   "revision": 1
+  }
+ }
+}

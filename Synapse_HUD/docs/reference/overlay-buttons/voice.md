@@ -5,7 +5,7 @@ the bell's chime is not it ([bell.md](bell.md)), and the Voice group of Settings
 REQ-0044 is the HUD requirement; REQ-0045 (interruptions, quiet times, the TV remote) and REQ-0042 (routes) build on
 it and are separate requirements.
 
-Read from `D:\Projects\Synapse_Overlay` at master `885a329` (2026-11-16 15:10 GMT), later than the other files here
+Read from `Synapse_Overlay` at master `885a329` (2026-11-16 15:10 GMT), later than the other files here
 (`eccb6d3`); the voice files did not change between the two. Paths are relative to that repo.
 
 ## 1. What the owner sees and does

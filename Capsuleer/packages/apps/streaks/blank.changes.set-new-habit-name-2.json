@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-new-habit-name-2",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901198776
+ },
+ "text": {
+  "title_key": "blank.changes.set-new-habit-name-2.title",
+  "intent": "Sets blank.new-habit-name to \"\".",
+  "description": "A step of blank.changes. Sets blank.new-habit-name to \"\"."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.new-habit-name"
+  }
+ }
+}

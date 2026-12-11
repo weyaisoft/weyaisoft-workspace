@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "kw",
+ "version": "1.0.0",
+ "publisher": "x",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "kw.keys",
+   "type": {
+    "id": "keymap",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "kw"
+   },
+   "text": {
+    "title_key": "capsule.kw.keys.title",
+    "intent": "Test fixture: a keymap capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas: a keymap capsule named keys."
+   },
+   "values": {
+    "content.keymap.bindings": {
+     "bindings": [
+      {
+       "trigger": {
+        "kind": "hold_wheel",
+        "hold": [
+         "shift",
+         "alt"
+        ]
+       },
+       "target": {
+        "kind": "action",
+        "action": "hide"
+       },
+       "scope": "hovered"
+      }
+     ]
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "kw"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

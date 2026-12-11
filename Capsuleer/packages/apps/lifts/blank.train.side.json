@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.side",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906312963
+ },
+ "text": {
+  "title_key": "blank.train.side.title",
+  "intent": "The weight to load on each side of the bar for the next set.",
+  "description": "A line saying how much goes on each side of a 20 kg bar for the weight of the next set."
+ },
+ "home": {
+  "capsule": "blank.train.rest",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 6,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#b9b9b3"
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 15,
+     "text_colour": "#ffffff"
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "side",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "side",
+   "source": {
+    "kind": "output",
+    "ref": "blank.plates/side"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.train.side.body"
+  }
+ }
+}

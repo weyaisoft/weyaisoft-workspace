@@ -1,0 +1,62 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shop.done",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893633390
+ },
+ "text": {
+  "title_key": "blank.shop.done.title",
+  "intent": "Clears the ticks for the next shop.",
+  "description": "Start a new shop clears every tick on the list and drops the extras already bought."
+ },
+ "home": {
+  "capsule": "blank.shop.side",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "layout.child_gap": 12,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      18,
+      20,
+      18,
+      20
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 19,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ }
+}

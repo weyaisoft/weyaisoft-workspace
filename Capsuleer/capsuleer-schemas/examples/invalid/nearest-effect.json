@@ -1,0 +1,14 @@
+{
+  "schema":"capsuleer/change-set@1", "id":"nearest.effect",
+  "made_by":{"kind":"system","id":"capsuleer"}, "intent":"Refuse a misspelt effect with a catalogue hint.",
+  "base_world_revision":0, "check_only":true,
+  "put":[{"replaces_revision":1,"capsule":{
+    "schema":"capsuleer/capsule@1", "id":"machines.pop_out.open", "type":{"id":"step","version":1}, "revision":2,
+    "owner":{"kind":"system","id":"capsuleer"},
+    "origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000},
+    "text":{"title_key":"capsule.machines.pop_out.open.title","intent":"Declares popout open for CAS interaction.","description":"Defines the default state-machine behaviour and its owned actions."},
+    "home":{"capsule":"machines.pop_out","host":"nodes"},
+    "logic":{"op":{"name":"effect","action":"open_capsul","moves_money":false,"needs_approval":false}},
+    "bindings":[{"port":"capsule","source":{"kind":"context","ref":"event.capsule"}}]
+  }}], "delete":[], "text":{}
+}

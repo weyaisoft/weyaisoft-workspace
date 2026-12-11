@@ -1,0 +1,282 @@
+{
+  "ok": true,
+  "data": {
+    "task": "Decide whether and at what corpus size exact vector search over bge-m3 1024-d embeddings should be replaced by an approximate nearest neighbour index such as HNSW, which parameters, and how to check recall",
+    "papers_in_scope": [],
+    "as_of": null,
+    "roles": [
+      {
+        "role": "approximate nearest neighbour index design and implementation",
+        "candidates": [
+          {
+            "engineer_id": "antirez",
+            "tier": "direct",
+            "direct_links": [
+              {
+                "record": "antirez-dec-0009",
+                "type": "decisions",
+                "relation": "implements",
+                "paper": "arxiv-1603.09320",
+                "link": "link-6dc3a0bfa4",
+                "basis": "explicit"
+              },
+              {
+                "record": "antirez-dec-0009",
+                "type": "decisions",
+                "relation": "extends",
+                "paper": "arxiv-1603.09320",
+                "link": "link-2650b32380",
+                "basis": "inferred"
+              },
+              {
+                "record": "antirez-meth-0005",
+                "type": "methods",
+                "relation": "evaluates",
+                "paper": "arxiv-1603.09320",
+                "link": "link-1201baf445",
+                "basis": "explicit"
+              }
+            ],
+            "records": [
+              {
+                "id": "antirez-meth-0005",
+                "type": "methods",
+                "similarity": 0.584,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Measure approximate-search recall on the user's own data against an exact scan",
+                "verification": "unverified"
+              },
+              {
+                "id": "antirez-dec-0009",
+                "type": "decisions",
+                "similarity": 0.5734,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Write his own HNSW in C based on Malkov and Yashunin, deviating where the paper is silent or Redis needs it: bidirectional (reciprocal) links only, normalisation on insert (cosine/dot product only), per-vector int8 quantisation, true deleti",
+                "verification": "unverified"
+              }
+            ]
+          }
+        ],
+        "paper_linked_without_role_evidence": [],
+        "no_evidence": [
+          "anders-hejlsberg",
+          "anthony-fu",
+          "dhh",
+          "evan-you",
+          "jarred-sumner",
+          "linus-torvalds",
+          "mario-zechner",
+          "mitchell-hashimoto",
+          "peter-steinberger",
+          "poteto",
+          "primeagen",
+          "simon-willison",
+          "tanner-linsley",
+          "theo"
+        ]
+      },
+      {
+        "role": "measuring search recall and quality against exact search",
+        "candidates": [
+          {
+            "engineer_id": "antirez",
+            "tier": "direct",
+            "direct_links": [
+              {
+                "record": "antirez-dec-0009",
+                "type": "decisions",
+                "relation": "implements",
+                "paper": "arxiv-1603.09320",
+                "link": "link-6dc3a0bfa4",
+                "basis": "explicit"
+              },
+              {
+                "record": "antirez-dec-0009",
+                "type": "decisions",
+                "relation": "extends",
+                "paper": "arxiv-1603.09320",
+                "link": "link-2650b32380",
+                "basis": "inferred"
+              },
+              {
+                "record": "antirez-meth-0005",
+                "type": "methods",
+                "relation": "evaluates",
+                "paper": "arxiv-1603.09320",
+                "link": "link-1201baf445",
+                "basis": "explicit"
+              }
+            ],
+            "records": [
+              {
+                "id": "antirez-meth-0005",
+                "type": "methods",
+                "similarity": 0.7042,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Measure approximate-search recall on the user's own data against an exact scan",
+                "verification": "unverified"
+              }
+            ]
+          }
+        ],
+        "paper_linked_without_role_evidence": [],
+        "no_evidence": [
+          "anders-hejlsberg",
+          "anthony-fu",
+          "dhh",
+          "evan-you",
+          "jarred-sumner",
+          "linus-torvalds",
+          "mario-zechner",
+          "mitchell-hashimoto",
+          "peter-steinberger",
+          "poteto",
+          "primeagen",
+          "simon-willison",
+          "tanner-linsley",
+          "theo"
+        ]
+      },
+      {
+        "role": "capacity planning for retrieval latency and memory",
+        "candidates": [
+          {
+            "engineer_id": "antirez",
+            "tier": "direct",
+            "direct_links": [
+              {
+                "record": "antirez-dec-0009",
+                "type": "decisions",
+                "relation": "implements",
+                "paper": "arxiv-1603.09320",
+                "link": "link-6dc3a0bfa4",
+                "basis": "explicit"
+              },
+              {
+                "record": "antirez-dec-0009",
+                "type": "decisions",
+                "relation": "extends",
+                "paper": "arxiv-1603.09320",
+                "link": "link-2650b32380",
+                "basis": "inferred"
+              },
+              {
+                "record": "antirez-meth-0005",
+                "type": "methods",
+                "relation": "evaluates",
+                "paper": "arxiv-1603.09320",
+                "link": "link-1201baf445",
+                "basis": "explicit"
+              }
+            ],
+            "records": [
+              {
+                "id": "antirez-meth-0005",
+                "type": "methods",
+                "similarity": 0.5354,
+                "basis": "explicit",
+                "effectiveness": "observed",
+                "summary": "Measure approximate-search recall on the user's own data against an exact scan",
+                "verification": "unverified"
+              }
+            ]
+          },
+          {
+            "engineer_id": "mitchell-hashimoto",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "mitchell-hashimoto-dec-0009",
+                "type": "decisions",
+                "similarity": 0.5975,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Never reuse non-standard pages: destroy them (munmap) and take a fresh standard page from the pool; add VM tags and a regression test.",
+                "verification": "minor-issue"
+              }
+            ]
+          },
+          {
+            "engineer_id": "linus-torvalds",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "linus-torvalds-dec-0007",
+                "type": "decisions",
+                "similarity": 0.5604,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Treat concurrent loads of the same file as idempotent: later callers wait for the first load and get its return value.",
+                "verification": "supported"
+              },
+              {
+                "id": "linus-torvalds-meth-0001",
+                "type": "methods",
+                "similarity": 0.535,
+                "basis": "inferred",
+                "effectiveness": "observed",
+                "summary": "Revert what regresses existing users, then redesign; weigh how real the regressing workload is",
+                "verification": "supported"
+              },
+              {
+                "id": "linus-torvalds-dec-0005",
+                "type": "decisions",
+                "similarity": 0.5343,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Wrap loading of the file the caller passed to finit_module() in a new exclusive_deny_write_access() check (an atomic i_writecount decrement only if it was 0), so a concurrent load of the same file fails early with -ETXTBSY.",
+                "verification": "supported"
+              }
+            ]
+          },
+          {
+            "engineer_id": "evan-you",
+            "tier": "adjacent",
+            "direct_links": [],
+            "records": [
+              {
+                "id": "evan-you-dec-0008",
+                "type": "decisions",
+                "similarity": 0.5323,
+                "basis": "explicit",
+                "effectiveness": null,
+                "summary": "Rewrite the parser from the ground up as a finite-state-machine tokenizer forked from htmlparser2 with linear iteration (PR opened 2023-11-25).",
+                "verification": "minor-issue"
+              }
+            ]
+          }
+        ],
+        "paper_linked_without_role_evidence": [],
+        "no_evidence": [
+          "anders-hejlsberg",
+          "anthony-fu",
+          "dhh",
+          "jarred-sumner",
+          "mario-zechner",
+          "peter-steinberger",
+          "poteto",
+          "primeagen",
+          "simon-willison",
+          "tanner-linsley",
+          "theo"
+        ]
+      }
+    ],
+    "retrieval": {
+      "retrieval": "dense:BAAI/bge-m3",
+      "reason": null
+    },
+    "warning": "Profile-based suggestions from attributable records, not the engineers' participation or endorsement. 'adjacent' means similar recorded work, not proven skill at this task. Test fit with a small experiment."
+  },
+  "meta": {
+    "source": "local_git_records",
+    "retrieval": "lexical_bootstrap",
+    "retrieval_note": "not queried yet",
+    "engineers_seeded": 15
+  }
+}

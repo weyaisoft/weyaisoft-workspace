@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "datatypes.refuse_colour_value",
+  "made_by": {
+    "kind": "package",
+    "id": "datatypes"
+  },
+  "intent": "Refuse a colour constant whose value is not a #rrggbb colour.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "datatypes.p.kind_colour",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "datatypes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.datatypes.p.kind_colour.title",
+          "intent": "Carries the declared data type for p.kind_colour.",
+          "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+        },
+        "logic": {
+          "op": {
+            "name": "const",
+            "value_type": {
+              "kind": "colour"
+            },
+            "value": "blue"
+          }
+        },
+        "home": {
+          "capsule": "datatypes.p",
+          "host": "nodes"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.records",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.records.title",
+    "help_key": "cas.tests.showcase.records.help",
+    "intent": "Check the records showcase's status line gives what its record and map ops work out.",
+    "description": "Fern at 40% watered to 65%, mint added to the map, the keys joined, and basil's 75% looked up."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.records",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "fern watered to 65%; plants basil, fern, mint; basil at 75%"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

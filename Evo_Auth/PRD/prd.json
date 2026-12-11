@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 128,
+  "revision": 129,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -9215,7 +9215,7 @@
     },
     {
       "id": "REQ-0113",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Hub: the sign-in chooser page",
       "description": "When the hub has more than one sign-in provider, its authorize step shows a plain sign-in chooser page: the requesting site's origin, so the person sees which site is asking, and one button per hub provider (review 12 sections 1 and 7). With one provider the hub goes straight to it, so with the suggested GitHub-only start the page is not shown. The page sends frame-ancestors 'none', is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens (REQ-0029), and is built and tested for desktop width only, by the owner's UI rule. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0113.html before it is built; the mockup field is set when that file exists. The owner approved it on 13 November 2026 (the mockup field), and IMP-0070 built the page to it (merged as 5acbfdc): the lead compared the built page's screenshots, rendered from the HTML core returns and as a running hub served it in the three-browser stack, with the mockup's and found nothing to fix. The mockup's state 5, the app's own sign-in card, was drawn as context and is not this page. The page shows no name or logo supplied by the app, only the origin it validated, under a strict CSP. It has a Cancel link that returns to the app with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what the hub shows for a refusal found before the redirect is validated. A user already signed in to the hub skips the chooser. Not in this version: a consent screen, since only the owner's own sites are allowed (review 12 section 9). Check: with two providers on the hub, start a sign-in from an app and see the chooser naming the app's origin with a button for each; pick one and land back in the app signed in; click Cancel and land back in the app with error=access_denied; start one from a site the hub does not list and see the refused-site page on the hub, with no redirect to that site; sign in again while signed in to the hub and see no chooser; with one provider, see no chooser. Review 14 section 15.1: each provider button carries the provider's icon as an <img> when it has one (REQ-0156) and the letter tile otherwise.",
@@ -9295,6 +9295,10 @@
         {
           "revision": 6,
           "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): the chooser's buttons show a provider's icon (REQ-0156)."
+        },
+        {
+          "revision": 7,
+          "summary": "Wording updated: the item's meaning, status and evidence are unchanged."
         }
       ],
       "mockup": {
@@ -9302,7 +9306,7 @@
         "approval": {
           "state": "approved",
           "date": "2026-11-13",
-          "note": "The owner approved it on 13 November 2026, shown with the app's sign-in card carrying the shared server's button beside the app's own provider: \"ah ok do it then not even a fucking quersiton\". It is drawn in the look he approved for the admin page (design B)."
+          "note": "The owner approved it on 13 November 2026, shown with the app's sign-in card carrying the shared server's button beside the app's own provider. It is drawn in the look he approved for the admin page (design B)."
         }
       }
     },
@@ -9433,8 +9437,8 @@
         {
           "id": "REQ-0113",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0113 r6: each chooser button shows the provider's icon when it has one (records pass 25, review 14). This item's own contract needs no change; IMP-0093 builds the change. Re-read at r7: the record was reworded, the meaning unchanged."
         }
       ],
       "evidence": [],

@@ -1,0 +1,282 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.create",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.create.title",
+    "intent": "Make a new capsule inside another one, in one checked change, and give back its id.",
+    "description": "Makes a capsule of a drawable type inside a parent, as one checked change made by the agent; returns the new capsule's id (capsule) and the host it sits in (placed_in). Inputs: type, a drawable type id such as panel, group, bar, text or control (list_types names them); parent, the capsule it goes inside; name, its title as people see it; intent, one line of 10 to 160 characters saying why it exists; description, 20 to 1000 characters saying what it does and how it behaves. Optional: host, which of the parent's hosts holds it (absent: the first that accepts its type); settings, catalogue settings it starts with, as JSON text such as {\"layout.weight\": 2}, and content.props.<name> for its renderer's props, so props that hold only together (a choice input's kind and choices) start in one change; stands_for, a page it stands for, making it a navigation entry that shows that page when pressed; id, its id (absent: made from the parent's first segment and the name)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "type",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "type"
+      },
+      "required": true
+    },
+    {
+      "name": "parent",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "intent",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 640,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "description",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "host",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 64,
+          "format": "token"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "settings",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 16384,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "stands_for",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "id",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 128,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "capsule",
+      "direction": "out",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      }
+    },
+    {
+      "name": "placed_in",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+      }
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.create.start",
+      "exit": "next",
+      "to": "agent.claude.tools.create.do"
+    },
+    {
+      "from": "agent.claude.tools.create.do",
+      "exit": "next",
+      "to": "agent.claude.tools.create.result"
+    },
+    {
+      "from": "agent.claude.tools.create.result",
+      "exit": "next",
+      "to": "agent.claude.tools.create.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "type"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "type"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "parent"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "parent"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "intent"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "intent"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "description"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "description"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "host"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "host"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "settings"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "settings"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "stands_for"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "stands_for"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create",
+        "port": "id"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.do",
+        "port": "id"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create.result",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.end",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.create.result",
+        "port": "host"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.create.end",
+        "port": "placed_in"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

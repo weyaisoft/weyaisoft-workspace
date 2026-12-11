@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates.row-2-5",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906163690
+ },
+ "text": {
+  "title_key": "blank.plates.row-2-5.title",
+  "intent": "The 2.5 kg plates on a side.",
+  "description": "The 2.5 kg plates on a side. Worked out by plates."
+ },
+ "home": {
+  "capsule": "blank.plates",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "plate": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "count": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     }
+    },
+    "required": [
+     "plate",
+     "count"
+    ]
+   }
+  }
+ }
+}

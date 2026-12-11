@@ -1,0 +1,98 @@
+{
+  "verifier": "gpt-6.2-sol",
+  "package": "data/verify/final-5.jsonl",
+  "results": [
+    {
+      "record_id": "theo-dec-0015",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Theo describes his fleet repo and tells viewers to build skills around their own needs. The dated tstack source establishes an initial commit with the skills on October 24, but it does not independently date the repo's first public availability.",
+      "suggested_fix": "Describe the outcome as an initial tstack commit dated 2026-10-24 whose README calls the skills editable starting points. Cite the initial commit, 6efae364201abc9d9f07443e9caa461f42e51090."
+    },
+    {
+      "record_id": "theo-evo-0011",
+      "engineer_id": "theo",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The first tstack commit already says “These are starting points. Edit them,” and Theo's October video acknowledges viewer interest, so the inferred reason is appropriately qualified. October 24 dates that initial commit, whereas theo-ev-0014 points to a November 11 snapshot and the collected sources do not separately date first public availability.",
+      "suggested_fix": "Cite the initial commit, 6efae364201abc9d9f07443e9caa461f42e51090, for the October 24 addition of the skills and README, and describe the event as that commit. Identify the November 11 README as a later snapshot if retaining it."
+    },
+    {
+      "record_id": "simon-willison-dec-0009",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The captured bodies confirm that Willison opened #94–#99 and that #94–#97 had model- or harness-labelled collapsed sections. In #98 and #99 the Co-Authored-By trailer is followed by a Claude-Session trailer.",
+      "suggested_fix": "Say #98 and #99 have a footer containing a Co-Authored-By trailer followed by a Claude-Session trailer. Add direct evidence links for #95 and #97 to cover all four examples with collapsed sections."
+    },
+    {
+      "record_id": "linus-torvalds-dec-0016",
+      "engineer_id": "linus-torvalds",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Nesterov withdraws the report, and Torvalds replies, “But I think the bug still exists,” then gives a tentative diagnosis and a conditional fix sketch. His subsequent commit links the email and moves the check and possible acquisition of the bit lock into the wakeup path.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anders-hejlsberg-dec-0006",
+      "engineer_id": "anders-hejlsberg",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "Hejlsberg describes the revised rule on June 3, including the exception when no other operators have been consumed, and the PR merged on June 4. The collected issue comment and PR link do not establish that the issue opener requested an erasableSyntaxOnly diagnostic.",
+      "suggested_fix": "Use 2026-06-03 for the stated revision and keep 2026-06-04 as the merge date in the outcome. Remove the attribution of the diagnostic request to the issue opener unless the issue body is collected and cited."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "minor-issue": 4,
+      "supported": 1
+    },
+    "by_engineer": {
+      "theo": 2,
+      "simon-willison": 1,
+      "linus-torvalds": 1,
+      "anders-hejlsberg": 1
+    },
+    "patterns": [
+      "Distinguish an initial commit, a pinned snapshot and first public availability. Date a stated decision separately from the later merge.",
+      "Check complete PR footers and cite every example in a range of PRs. Opening a PR supports attribution of that action.",
+      "Attribute a requested alternative only when the request itself appears in the collected sources."
+    ]
+  }
+}

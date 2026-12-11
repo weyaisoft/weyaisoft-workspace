@@ -1,0 +1,38 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.call",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.call.title",
+    "intent": "Calls the model through the proxy, once the person approves.",
+    "description": "call_web_with_secret: POST the request to the proxy with its key; the person approves it, or approves the loop's calls for the session."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "effect",
+      "action": "call_web_with_secret",
+      "moves_money": false,
+      "needs_approval": true,
+      "timeout_ms": 300000
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

@@ -1,0 +1,101 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "contentoutputsource",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1
+  },
+  "renderers": [
+   "chart"
+  ]
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "contentoutputsource.chart",
+   "type": {
+    "id": "chart",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "contentoutputsource"
+   },
+   "text": {
+    "title_key": "capsule.sales.chart.title",
+    "intent": "Show the monthly takings by channel.",
+    "description": "Part of a refused example in capsuleer-schemas: A bar chart of the monthly takings program's output, one bar set for the shop and one for the web."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {
+     "kind": "bar",
+     "x": "month",
+     "y": [
+      "shop",
+      "web"
+     ],
+     "label_keys": {
+      "web": "sales.web"
+     }
+    }
+   },
+   "ports": [
+    {
+     "name": "rows",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "month": {
+         "kind": "date"
+        },
+        "shop": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "web": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "month",
+        "shop",
+        "web"
+       ]
+      },
+      "max_items": 24
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "rows",
+     "source": {
+      "kind": "output",
+      "ref": "sales.monthly/weeks"
+     }
+    }
+   ],
+   "values": {
+    "content.chart.range": "all"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "contentoutputsource"
+    },
+    "created_ms": 1794528000000
+   }
+  }
+ ]
+}

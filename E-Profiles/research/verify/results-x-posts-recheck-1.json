@@ -1,0 +1,122 @@
+{
+  "verifier": "claude-sonnet-5-5",
+  "package": "data/verify/x-posts-recheck-1.jsonl",
+  "results": [
+    {
+      "record_id": "anthony-fu-evo-0005",
+      "engineer_id": "anthony-fu",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "Both endpoints match the sources: 2023 'I'd propose a 4-digit semver: epoch.major.minor.patch' and the 2025 post's EPOCH*1000 + MAJOR with 'In an ideal world, I would wish SemVer to have 4 numbers' and 'it's too late for the entire ecosystem'. The record states that the 2025 post does not cite the 2023 post and that the link is E-Profiles' reading, with reason_basis inferred.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "simon-willison-dec-0010",
+      "engineer_id": "simon-willison",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "The X post ('the ideal library version is something like 1.173 ... without once breaking backwards compatibility') and the 2019-12-30 restatement ('the highest quality libraries are the 1.x versions with the highest sub-version') both say what the record says. The record labels it a stated preference and notes the sqlite-utils 2.0 break.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0016",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "Choice and rationale match the 2025-08-10 and 2025-08-14 posts and the 2025-08-25 Ghostty post, and the truncated parts are not used. The constraint 'Several agents and models used side by side' describes the setup, not a constraint he states. Supersession is partial, since Cursor/GPT-5 stay for reviews.",
+      "suggested_fix": "Empty the constraints list or move that text into the choice. Say in the outcome that only the main-setup role of Cursor was superseded."
+    },
+    {
+      "record_id": "peter-steinberger-meth-0006",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "dates": "ok"},
+      "issue": "Source: 'Opus builds -> I feed same rambling to GPT-5 to verify and it finds the holes in the implementation. For now I store some of the more compelx one as reformatted feature specs in md files.' The record follows it and rates effectiveness 'observed', not 'validated'.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-meth-0010",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "dates": "problem"},
+      "issue": "The rule text matches the post and the cut-off after 'For brand-new' is acknowledged. lifecycle 'historical' has no cited later source: only the two 2025-10-12 evidence items are attached and linked_records is empty. It rests on E-Profiles' reading of later task-owned worktrees.",
+      "suggested_fix": "Set lifecycle to current, or add cited later evidence that he stopped using the rule."
+    },
+    {
+      "record_id": "peter-steinberger-meth-0012",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "ok", "dates": "ok"},
+      "issue": "Basis 'inferred' is right for a synthesis of two unlinked posts. 'Codex CLI' is not in the text, which says only 'codex'. The record turns 'all exits are still in context' into 'the work is still in context', and 'exits' is unclear. The 'Came back from the shower. All done.' reply is image-only and supports nothing about queued messages, so it adds no effectiveness evidence for queueing.",
+      "suggested_fix": "Change 'Codex CLI' to 'Codex'. Quote 'all exits are still in context' verbatim, or drop the paraphrase. Drop ev-0065 from the evidence, or label it unrelated context."
+    },
+    {
+      "record_id": "peter-steinberger-meth-0013",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "dates": "ok"},
+      "issue": "Both comparison posts match the text: 'Qwen: did a bit, gave up ... Gemini: Nailed it Claude Code Sonnet: Still working' and 'claude wins, opencode is really good, crush is stuck in an edit loop'. The record says this is E-Profiles' reading, with inferred basis and unknown effectiveness.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-meth-0014",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "problem", "effectiveness": "ok", "dates": "ok"},
+      "issue": "The text only says you 'feel' when something is harder than it should be, the model struggles, or the abstraction is bad, and that this takes experience. 'Read model struggle as design feedback' is the extractor's framing. The post answers an unseen post ('is that so?') and ends mid-sentence ('this feedback instance'), so the intended point is partly cut off.",
+      "suggested_fix": "Rename it neutrally, e.g. 'Notice friction when agents write code'. Set basis to inferred, or keep explicit only for the observation and drop the design-feedback claim."
+    },
+    {
+      "record_id": "dhh-dec-0011",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {"attribution": "problem", "fidelity": "problem", "basis": "problem", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "His own text names no decision. 'We moved away from master/slave at Basecamp' is a company 'we'. 'Completely agree' and 'these are such easy fixes' refer to another account's unseen post. The record admits that reading it as support for replacing blacklist/whitelist is E-Profiles' inference, yet basis is 'explicit' and the alternative 'Keep the established terms' is not in the source.",
+      "suggested_fix": "Set basis to inferred and remove the invented alternative. Better, reclassify it as a stance: 'hadn't considered the black/whitelist issue; agrees naming fixes are easy'. Or drop the record as a decision."
+    },
+    {
+      "record_id": "dhh-dec-0012",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "misattributed",
+      "checks": {"attribution": "problem", "fidelity": "problem", "basis": "problem", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "The post announces a company product change ('we have tables', 'Trix served us well'). It does not say he chose or built Lexxy, and the record concedes his role is not in the text. He credits Meta for Lexical. This is a company decision announced by him. 'Trix in use for many years' is not a constraint.",
+      "suggested_fix": "Do not file it as his decision. Record it as an observation, or an announcement attributed to 37signals, that he reported Lexxy replacing Trix in Basecamp 5. If kept, empty the constraints list and set basis to observed or inferred."
+    },
+    {
+      "record_id": "dhh-evo-0007",
+      "engineer_id": "dhh",
+      "record_type": "evolution",
+      "verdict": "misattributed",
+      "checks": {"attribution": "problem", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "It records a change in Basecamp's editor (Trix to Lexxy, 'we'), not a change in his own approach. His text reports it without saying he made or drove it. The reason is honestly marked 'Not stated' and inferred, and dates are handled correctly with event_at null.",
+      "suggested_fix": "Reclassify as a company change he announced, or drop it from his evolution timeline. If kept, state in the change text that no personal role is shown."
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 4, "minor-issue": 4, "overstated": 1, "misattributed": 2},
+    "by_engineer": {
+      "anthony-fu": {"supported": 1},
+      "simon-willison": {"supported": 1},
+      "peter-steinberger": {"supported": 2, "minor-issue": 4},
+      "dhh": {"overstated": 1, "misattributed": 2}
+    },
+    "patterns": [
+      "Records built on a company 'we' (Basecamp, 37signals) are filed as the engineer's own decision or evolution; the source shows only that he reported or announced the change.",
+      "'Completely agree' in a quote-post points at another account's text, so a decision cannot be built on it with basis 'explicit'.",
+      "Extractor framings and names ('design feedback', 'Codex CLI') go slightly beyond the post's words.",
+      "An image-only reply is cited as evidence although its text supports nothing.",
+      "Lifecycle values such as 'historical' are set without a cited later source.",
+      "Records that mark E-Profiles' reading as inferred, with truncation disclosed, held up well."
+    ]
+  }
+}

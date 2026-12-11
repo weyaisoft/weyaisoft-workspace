@@ -1,0 +1,69 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.loop.results",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.loop.results.title",
+    "intent": "The last tools' results, or none when the person spoke.",
+    "description": "What agent.continued carried when the tools' results started the turn; empty when the person's message started it."
+  },
+  "home": {
+    "capsule": "agent.claude.loop",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "fallback"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "otherwise",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": {
+          "limit": "data.text_bytes"
+        },
+        "format": "plain"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795996800000
+  }
+}

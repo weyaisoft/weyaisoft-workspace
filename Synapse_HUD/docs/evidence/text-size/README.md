@@ -29,7 +29,7 @@ land. The earlier side-by-side (`docs/evidence/dock-size/`) had the overlay's te
 - HUD: this branch (`ad5e4c0b`), packed with `git archive` without the VM-only test docks, fresh database, started
   with `scripts/hud_service.py start`. The docks capture (`raw/hud-docks.png`) is from the first build, `f1eaef24`;
   the only change after it is the menu's width.
-- Overlay: `D:\Projects\Synapse_Overlay` at `885a329`, packed with `git archive`, unchanged, its own `.venv` from its
+- Overlay: `Synapse_Overlay` at `885a329`, packed with `git archive`, unchanged, its own `.venv` from its
   `requirements.txt`, started with its own `scripts/overlay_service.py start`. Its programs dock was made through its
   Docks key, "Dock of most used apps".
 - One program ran at a time. Pictures are QEMU screendumps in device pixels; input was hardware input through QEMU's

@@ -1,0 +1,20 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "schemas.keymap-stale",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Move the keymap schema on from a version the world never held.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "schemas": [
+    {
+      "adopt": "urn:capsuleer:keymap:3",
+      "replaces": "urn:capsuleer:keymap:2"
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {}
+}

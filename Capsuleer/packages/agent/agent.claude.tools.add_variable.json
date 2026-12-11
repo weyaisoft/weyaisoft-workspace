@@ -1,0 +1,254 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_variable",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_variable.title",
+    "intent": "Add a named, typed value with a starting value to an app's logic.",
+    "description": "Adds a variable to the logic of the app holding attach_to, as one checked change made by the agent; bind reads it into a capsule's port and set steps change it. Inputs: attach_to, a capsule of the app; name, its title; intent, one line of 10 to 160 characters; description, 20 to 1000 characters saying what it holds; value_type, its value type as JSON text, such as {\"kind\": \"bool\"} or a list of objects; value, its starting value as JSON text. Optional: lifetime, person (absent: kept in the store for the person), device or session; audience, shared (absent: every capsule reading it sees one value) or local; as_of, the day the starting value was written for, an object {date, zone}: until something sets it, its dates move by the days from that day to today."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "attach_to",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "intent",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 640,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "description",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4000,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "value_type",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "lifetime",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "choice",
+          "values": [
+            "person",
+            "device",
+            "session"
+          ]
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "audience",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "choice",
+          "values": [
+            "shared",
+            "local"
+          ]
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "as_of",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "object",
+          "fields": {
+            "date": {
+              "kind": "date"
+            },
+            "zone": {
+              "kind": "zone"
+            }
+          },
+          "required": [
+            "date",
+            "zone"
+          ]
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_variable.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_variable.do"
+    },
+    {
+      "from": "agent.claude.tools.add_variable.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_variable.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "attach_to"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "attach_to"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "intent"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "intent"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "description"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "description"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "value_type"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "value_type"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "lifetime"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "lifetime"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "audience"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "audience"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_variable",
+        "port": "as_of"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_variable.do",
+        "port": "as_of"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

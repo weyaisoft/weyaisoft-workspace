@@ -1,0 +1,33 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "records",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": { "schema_versions": {}, "renderers": [] },
+  "capsules": [{
+    "schema": "capsuleer/capsule@1",
+    "id": "records.distinct",
+    "type": { "id": "rule", "version": 1 },
+    "revision": 1,
+    "owner": { "kind": "package", "id": "records" },
+    "origin": { "made_by": { "kind": "package", "id": "records" }, "created_ms": 1793059200000 },
+    "text": {
+      "title_key": "capsule.records.distinct.title",
+      "intent": "Keeps records with an absent flag distinct from records with a false flag.",
+      "description": "Stores two records in a unique list. Their kind and unique fields are ordinary data, so the explicit false flag makes the first record different."
+    },
+    "logic": { "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "list", "unique": true, "max_items": 2,
+        "item": {
+          "kind": "object",
+          "fields": { "kind": { "kind": "choice", "values": ["list"] }, "unique": { "kind": "bool" } },
+          "required": ["kind"]
+        }
+      },
+      "value": [{ "kind": "list", "unique": false }, { "kind": "list" }]
+    } }
+  }],
+  "text": { "capsule.records.distinct.title": "Distinct record flags" }
+}

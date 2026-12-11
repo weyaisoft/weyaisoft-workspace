@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "pitfalls": [
+    {
+      "date": "2026-11-24",
+      "text": "The owner's CLIProxyAPI places the prompt cache's breakpoints itself (1 h): a Messages API request with a top-level cache_control is answered HTTP 400 (\"Top-level cache_control has ttl='5m' but the target block already has cache_control with ttl='1h'\"). Send none.",
+      "why": "REQ-0014's first live run: the agent's every model call was refused until the request's cache_control was dropped",
+      "files": [
+        "scripts/agent-tool/harness.ts"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "A store read of every effect request a profile made (effect_requests since 0, or settle_request's table load) passes Convex's 16 MiB once the requests carry large ports, such as an agent's model calls, each holding the whole conversation. Read the one request by id (effect_request).",
+      "why": "REQ-0014's live run: after 48 model calls the local handler's read returned 16.78 MiB and every later call was refused; effect_requests itself is still whole (#1043)",
+      "files": [
+        "app/outside-calls.ts",
+        "app/convex/tables.ts",
+        "app/convex/store.ts",
+        "crates/capsule-store/src/lib.rs"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "text": "A live check through app/shots.mjs against the dev server (vite) reloads the page when any file it serves changes, and a reload ends the in-world agent's conversation and the call dialog's session grant: the run then waits forever. Copy files and run tests that build into app/ before a live run starts, not during it.",
+      "why": "REQ-0015's first live run stalled after App.tsx was reloaded 1 minute in",
+      "files": [
+        "app/shots.mjs",
+        "app/src/agent-effects.ts"
+      ]
+    }
+  ]
+}

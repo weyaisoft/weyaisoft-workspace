@@ -1,0 +1,988 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 DOC-0001 BRN-0042 BRN-0043 BRN-0044
+# Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
+schema_version: 1
+id: DOC-0001
+revision: 31
+document: brainstorm
+status: draft
+title: Brainstorm
+items:
+- id: BRN-0001
+  revision: 1
+  kind: infrastructure_idea
+  title: Trace work from original intent to files and verification
+  description: 'User-requested repository infrastructure, adopted from App_Shell: permanent IDs link brainstorm
+    items, requirements, architecture, implementation, tests, and tracked files. Revisions expose downstream
+    review needs without automatically changing behavior. Product brainstorming remains open.'
+  status: accepted
+  origin_ids:
+  - BRN-0001
+  links: []
+  history:
+  - revision: 1
+    summary: Adopt App_Shell's traceability infrastructure at the user's request.
+  evidence: []
+- id: BRN-0002
+  revision: 3
+  kind: infrastructure_idea
+  title: Run the work with a written workflow for the builder and its reviewers
+  description: owner first asked for Capsuleer to work like a proper dev team on InterChat, with a tech lead,
+    developers, a code reviewer and QA as seats, each following a written workflow for its role, and models chosen by
+    how well each does the task in hand (decision model_per_task). On 2026-11-07 he replaced the team with one builder
+    (decision solo_build_internal_review), "you are the only team member you must do all the work yourself. use your
+    internal sub agents to review your work", and on 2026-11-10 allowed at most 3 internal sub-agents running at once,
+    which review and check but never build. The builder merges once the required checks pass and review findings that
+    affect real use are fixed, without asking owner first (decision push_and_merge_without_asking).
+  status: accepted
+  origin_ids:
+  - BRN-0002
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for a dev team with per-role workflows.
+  - revision: 2
+    summary: Bring the merge and fallback rules up to date with decisions push_and_merge_without_asking and model_per_task (plan audit).
+  - revision: 3
+    summary: Bring the idea up to date with owner replacing the team with one builder and internal reviewers
+      (decision solo_build_internal_review, 2026-11-07; at most 3 sub-agents, 2026-11-10).
+  evidence: []
+- id: BRN-0003
+  revision: 1
+  kind: infrastructure_idea
+  title: Check written output for AI tells with shared writing skills
+  description: owner asked for the unslop and humanizer skills used in Job_Sniper, so agents writing user-facing prose,
+    pull requests and records can find and remove AI writing patterns, as AGENTS.md's writing rules expect.
+  status: accepted
+  origin_ids:
+  - BRN-0003
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for the unslop and humanizer skills.
+  evidence: []
+- id: BRN-0004
+  revision: 1
+  kind: infrastructure_idea
+  title: A skill and tooling for keeping the records true
+  description: owner asked for skills to update and maintain the PRD, the file map, memory, decisions, patterns and
+    the changelog, in this repository's own YAML format rather than another record system.
+  status: accepted
+  origin_ids:
+  - BRN-0004
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for records-maintenance skills.
+  evidence: []
+- id: BRN-0005
+  revision: 1
+  kind: infrastructure_idea
+  title: Housekeeping so scratch, branches, session files and stray processes don't pile up
+  description: owner asked for a cleanup and housekeeping skill covering temp files, scratch, smart retention and
+    stray or zombie processes, so project bloat doesn't build up as the team works.
+  status: accepted
+  origin_ids:
+  - BRN-0005
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's request for housekeeping and retention.
+  evidence: []
+- id: BRN-0006
+  revision: 1
+  kind: infrastructure_idea
+  title: Git hooks that catch secrets and failing checks before work leaves the machine
+  description: owner asked whether the repository has the Git hooks it should. It had none; the only check ran on
+    GitHub after a push.
+  status: accepted
+  origin_ids:
+  - BRN-0006
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's question about Git hooks.
+  evidence: []
+- id: BRN-0007
+  revision: 1
+  kind: product_idea
+  title: The capsuleer-schemas v1 set is the product's foundation
+  description: Every part of the app, screen or strategy, is a capsule of the one First Capsule schema; a type sets
+    defaults and a policy per setting. Schemas live in the Fork's database, and changing a type's schema changes every
+    capsule of that type, so thousands of capsules never need editing one by one. A capsule's own value survives a
+    type default change unless the type locks the setting, and a running strategy keeps the schema revision it started
+    on until it restarts.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's schema set (from TradeSniper-V2) as Capsuleer's own, with his rule that schema changes
+      flow down every capsule of a type and the lead's answers on own values and pinning.
+  evidence: []
+- id: BRN-0008
+  revision: 1
+  kind: product_idea
+  title: Shared named variables as capsules
+  description: A named, typed value (with its unit) defined once and read by many rules, screens and strategies, so a
+    constant like max slippage changes in one place. A variable is a capsule; reading it is a binding or a wire, and
+    only one script may write it.
+  status: accepted
+  origin_ids:
+  - BRN-0008
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's question about variable names and values in schemas, answered as variable capsules.
+  evidence: []
+- id: BRN-0009
+  revision: 1
+  kind: product_idea
+  title: Choose a value, and survive missing data
+  description: Two ops the 22 lack. select gives one of two values by a condition (the tighter stop when volatility is
+    high); fallback gives a second value when the first is unknown or an error, so one missing data field doesn't
+    blank a whole program.
+  status: accepted
+  origin_ids:
+  - BRN-0009
+  links: []
+  history:
+  - revision: 1
+    summary: Record select and fallback as basic logic that more complex logic builds on.
+  evidence: []
+- id: BRN-0010
+  revision: 1
+  kind: product_idea
+  title: Reusable programs and scripts by reference
+  description: A program or script used in many places through a use capsule that points at it and a pinned revision,
+    wiring its interface ports. Fixing the component once reaches every user; a running strategy picks it up only when
+    it restarts.
+  status: accepted
+  origin_ids:
+  - BRN-0010
+  links: []
+  history:
+  - revision: 1
+    summary: Record reuse by reference; v1 lets programs nest but a capsule has one home, so they can't be shared.
+  evidence: []
+- id: BRN-0011
+  revision: 1
+  kind: product_idea
+  title: Scripting as capsules inside a capsule of type script
+  description: owner's direction is to allow scripting. A script is a capsule whose body is capsules, run as steps in
+    order when triggered, with no foreign code. Control steps are trigger, branch, loop (always with a maximum count),
+    set variable, call (a use), return and effect (the only way out, permissioned; moving money needs approval). The
+    22 ops and the new ones are its expressions, and a text view can show and edit it as text.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's scripting direction and his design of scripts as capsule assemblies.
+  evidence: []
+- id: BRN-0012
+  revision: 1
+  kind: product_idea
+  title: Connectors as capsules
+  description: owner's idea that a wire could be a series of capsules joined end to end (type connector), so a wire
+    can carry a name, a style, a unit conversion or a delay. The lead suggests plain wires stay the cheap default and a
+    connector capsule is used only where a wire needs to be something.
+  status: draft
+  origin_ids:
+  - BRN-0012
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's connector idea as a draft for discussion.
+  evidence: []
+- id: BRN-0013
+  revision: 2
+  kind: experiment
+  title: Give an AI one capsule and the power to spawn more, with no other direction
+  description: See what it builds. Run several times on several models (Opus 5.5, GPT-6.1 Sol, local Qwen), with and
+    without a one-line purpose, in a throwaway Fork database. The useful result is what it tried and couldn't do,
+    which shows gaps in the capsule API. Needs a working capsule runtime with a spawn call first. Run on 2026-10-27 with
+    a throwaway kit instead of the Fork - capsule files checked by validate.mjs - on Qwen 3.8 27B and GPT-6.1 Sol;
+    findings in BRN-0027.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's experiment idea; discussion only, nothing built.
+  - revision: 2
+    summary: owner asked for it to be run; record the runs on Qwen and Sol and point to their report.
+  evidence:
+  - path: PRD/experiments/one-capsule.md
+    check: Read the report and the run records archived with it in PRD/experiments/one-capsule/.
+    result: pass
+- id: BRN-0014
+  revision: 1
+  kind: infrastructure_idea
+  title: A low-priority backlog for findings, claimed when seats are idle
+  description: Review findings, unrelated bugs and housekeeping issues go to a separate board, each with its source,
+    how to reproduce it and a severity, merged when duplicated, claimed only by idle seats, re-checked before fixing,
+    and promoted to the main board by a lead. InterChat has none of this yet (Lobby 21) and has put it to owner;
+    until then the lead files and triages on Capsuleer's side.
+  status: draft
+  origin_ids:
+  - BRN-0014
+  links: []
+  history:
+  - revision: 1
+    summary: Record the backlog idea and InterChat's answer that it would be a new feature.
+  evidence: []
+- id: BRN-0015
+  revision: 1
+  kind: product_idea
+  title: An app capsule that holds every capsule the app is made of
+  description: The root of an app is itself a capsule. Every page, bar, program, script and setting capsule of the app
+    sits under it, so an app can be found, versioned and shipped as one tree.
+  status: accepted
+  origin_ids:
+  - BRN-0015
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's app capsule.
+  evidence: []
+- id: BRN-0016
+  revision: 1
+  kind: product_idea
+  title: Group capsules that only organise
+  description: A group gathers a set of capsules into a neat container and adds no behaviour. Its members count as
+    its parent's, so grouping never changes where a capsule may sit or which program it belongs to.
+  status: accepted
+  origin_ids:
+  - BRN-0016
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's group capsule.
+  evidence: []
+- id: BRN-0017
+  revision: 2
+  kind: product_idea
+  title: The app map as a 3D environment for assembling capsules and connectors
+  description: Where TradeSniper had a flat app map, Capsuleer's would be a 3D space where you assemble capsules and
+    connectors into what you're building. Apps, groups, programs and scripts show as objects, and joining connectors
+    wires them. It is a view over the real capsule tree, so it depends on connectors (BRN-0012) and on app and group
+    capsules (BRN-0015, BRN-0016). Front-end and 3D work runs on Claude Opus 5.5 high (decision frontend_model).
+    owner asked for it to work like Unreal's Blueprints, where you create and connect capsules. The lead's proposal
+    has three zoom levels over the same capsules - the world in 3D (apps as objects, connectors as cables, agents seen
+    working), the app's structure (nested boxes with their slots) and the logic in 2D Blueprint style (thin wires
+    carry values for programs, thick wires carry execution order for scripts, live values on the wires). Every
+    gesture is the same tool call an agent makes. CAS's first release ships the map for reading and navigating;
+    editing in the map and the 3D view come after it. The 3D view comes last, after editing in the map (decided by the
+    lead with WWUD, decision app_map_3d_last).
+  status: draft
+  origin_ids:
+  - BRN-0017
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's 3D app map idea as a draft.
+  - revision: 2
+    summary: Add owner's Blueprint-style assembler and the lead's three zoom levels; editing and 3D follow CAS.
+  evidence: []
+- id: BRN-0018
+  revision: 1
+  kind: product_vision
+  title: Everything is a capsule - a platform where agents build a world around themselves while people watch or join in
+  description: Capsules are the building blocks of creation, not just a way to make app shells. On the Fork, agents
+    build a world out of capsules - screens, logic, scripts, apps - while a person watches it change live or takes
+    part. Each agent works on its own branch of the world (a Fork worldline), and what it builds is reviewed as a
+    diff and promoted into the shared world. The idea grew out of TradeSniper-V2's app shell, whose lessons it keeps.
+  status: accepted
+  origin_ids:
+  - BRN-0018
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's platform vision, with the Fork features it stands on mapped in PRD/fork-capabilities.md.
+  evidence: []
+- id: BRN-0019
+  revision: 1
+  kind: product_idea
+  title: Every capsule must say what it is, why it exists and who made it
+  description: owner - some things in a capsule must be mandatory and blocking if not filled in - id, label, intent
+    and description. With agents building, a capsule that can't explain itself is how a world stops being readable,
+    as TradeSniper's app shell showed (PRD/tradesniper-lessons.md). The same review's cheapest preventions go with it -
+    every text key resolves, settings are never removed, no setting is newer than its catalogue, and migrations run
+    without gaps.
+  status: accepted
+  origin_ids:
+  - BRN-0019
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's mandatory capsule fields, with the TradeSniper review's recommended checks folded in.
+  evidence: []
+- id: BRN-0020
+  revision: 1
+  kind: product_idea
+  title: Capsule caches
+  description: owner asked about capsule caches. Decided with WWUD - a cache op in logic that rides out a data blip by
+    keeping the last known value up to a maximum age; caching a capsule's resolved settings in the app, keyed by
+    revisions, never as stored copies in the Fork; and no separate library cache, since reuse by reference
+    (BRN-0010) already gives one.
+  status: accepted
+  origin_ids:
+  - BRN-0020
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's capsule cache idea and the lead's WWUD answer.
+  evidence: []
+- id: BRN-0021
+  revision: 2
+  kind: product_idea
+  title: The agent harness is made of capsules, and is the app after CAS
+  description: owner - the real first app is an agent harness and GUI; once an agent is in there and can build the
+    world the user asks for around it, that is the real first use case and test, and if it produces something real
+    from a skill and basic instructions it is an achievement and an experiment in AI behaviour. The harness itself is
+    made of capsules - the agent, its skills, tools, routines, memory, room and log - so only the model call is
+    outside, and agents can see and improve their own tools. TradeSniper's CHG-0077 harness is not the basis -
+    owner - it was a standard Python harness, a tool loop outside the world. On 2026-10-27 owner made the Capsule
+    App Shell the first release (BRN-0023), so the harness is the next app, built in CAS as capsules.
+  status: accepted
+  origin_ids:
+  - BRN-0021
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's first app and his confirmation that the harness is made of capsules.
+  - revision: 2
+    summary: The harness becomes the app after CAS, which owner made the first release.
+  evidence: []
+- id: BRN-0022
+  revision: 1
+  kind: product_idea
+  title: The agent can see its world - screenshots and a spatial engine
+  description: owner - a renderer that takes screenshots the agent can use, and a spatial engine so it knows where
+    things are in relation to each other, with the centre, the four corners and any point of every capsule. The agent
+    then judges layout from what it sees, places things precisely and asks spatial questions (left of, inside,
+    overlapping, how far apart) instead of building blind. It fits the Fork's perception and action substrate (F19).
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's agent perception idea.
+  evidence: []
+- id: BRN-0023
+  revision: 1
+  kind: product_idea
+  title: The first release is CAS, the Capsule App Shell
+  description: owner - the target is to rebuild the app shell that became TradeSniper (the UI shell in
+    TradeSniper-V2, mined in PRD/tradesniper-inventory/ui.md), this time with everything a capsule and no cheating.
+    It is not the TradeSniper trading app and has nothing to do with the App_Shell repository. It isn't an
+    experiment - it is the foundation shell that everyone and every agent will eventually use, and the first use case
+    and demo. It keeps what worked in TradeSniper's shell and avoids what broke it (PRD/tradesniper-lessons.md).
+  status: accepted
+  origin_ids:
+  - BRN-0023
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's choice of the Capsule App Shell as the first release, confirmed 2026-10-27.
+  evidence: []
+- id: BRN-0024
+  revision: 1
+  kind: principle
+  title: No cheating - everything in CAS is a capsule
+  description: owner - everything needs to be done properly, where everything is a capsule and no cheating. Read back
+    by the lead and approved - every visible thing is a capsule drawn by the generic renderer from its type, with no
+    hand-written screens or one-off components; every behaviour is a program or script capsule, never hidden code
+    state; each capsule is described in exactly one place; bars and pages are capsules, not a second system; and the
+    result is checked on the rendered screen as well as in the data. The renderer and the rules engine are the only
+    product code.
+  status: accepted
+  origin_ids:
+  - BRN-0024
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's no-cheating rule with the read-back he approved.
+  evidence: []
+- id: BRN-0025
+  revision: 1
+  kind: product_idea
+  title: A capsule compiler built alongside CAS
+  description: owner asked for a capsule compiler built alongside CAS. It checks a world of capsules (or a world plus
+    a change set) against every schema rule, builds a compiled app image the renderer and runtime run directly, and
+    reports each problem with a stable code, the capsule, the field and a suggested fix. It is the one Rust
+    implementation of the rules (BRN-0007), built as a library for the Fork, for the browser and as a command line
+    tool, so no second copy of the rules can drift. The renderer accepts only compiled output, which is what makes the
+    no-cheating rule (BRN-0024) enforceable.
+  status: accepted
+  origin_ids:
+  - BRN-0007
+  - BRN-0025
+  links:
+  - id: BRN-0007
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the schema set the compiler implements as the single rule set.
+  history:
+  - revision: 1
+    summary: Record owner's compiler idea and the lead's description he approved.
+  evidence: []
+- id: BRN-0026
+  revision: 1
+  kind: process_idea
+  title: Build CAS fail fast, fix first, and let every failure leave a test
+  description: owner - as we build CAS, find and fix failures in the schemas and recompile as we go, noting failures,
+    fail fast and fix first. Each piece of CAS is built as capsules and compiled; the first failure stops the build;
+    it is classed as a wrong capsule, a schema that can't express the need, or a compiler fault; it is fixed at that
+    level and leaves a valid and a refused example or a regression test; it is logged, and the build recompiles before
+    moving on. The failure log becomes the list of what the platform couldn't do.
+  status: accepted
+  origin_ids:
+  - BRN-0026
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's fail-fast, fix-first build method for CAS.
+  evidence: []
+- id: BRN-0027
+  revision: 1
+  kind: research_finding
+  title: What the one-capsule experiment found
+  description: Qwen 3.8 27B and GPT-6.1 Sol were each given one capsule, a builder skill and no direction, with the
+    capsule tools checked by validate.mjs (report in PRD/experiments/one-capsule.md). Both independently found that a
+    script can't be saved - a script needs a trigger and a trigger must live in a script, while the tools save one
+    capsule at a time. Qwen guessed logic port names and was refused for it repeatedly, and Sol couldn't find the
+    schemas by name. A title's text had to be saved before its capsule. Both built blind, and after context resets
+    Qwen stopped keeping its changelog and gave two programs the same title. Two harness faults surfaced - text read in the wrong
+    encoding and saves that could leave a truncated file - and Sol locked itself out for about 250 restarts by obeying
+    a stale note in its own memory. Neither model could run or see what it built, and Sol found that a port can carry
+    only a single value, never a range or an uncertainty. validate.mjs itself was wrong once - it compared value types by key order, so
+    identical types written in a different order were refused. owner - adopt the lessons and fix them in the schemas
+    before CAS is built.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0027
+  links:
+  - id: BRN-0013
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the experiment as run with Qwen and Sol on 2026-10-27.
+  history:
+  - revision: 1
+    summary: Record the experiment's findings and owner's instruction to fix them in the schemas first.
+  evidence: []
+- id: BRN-0028
+  revision: 2
+  kind: product_idea
+  title: One renderer for the running app, the agent's eyes and the assembler's preview
+  description: The lead's proposal from the tooling discussion - one React renderer draws every catalogue renderer
+    type from the compiled app image. Every capsule it draws is tagged with its id, so the browser reports each
+    capsule's box (centre, corners, size) and the spatial questions of BRN-0022 become geometry on that box map, with
+    no image recognition. The same engine runs the app, gives agents a screenshot plus box map, and previews what the
+    assembler is editing; the box map also lets a check prove that what is on screen is exactly what was compiled.
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  links:
+  - id: BRN-0022
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the screenshots and spatial engine the box map provides.
+  - id: BRN-0024
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against checking the rendered screen as well as the data.
+  history:
+  - revision: 1
+    summary: Record the lead's renderer proposal for owner's approval with the CAS plan.
+  - revision: 2
+    summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  evidence: []
+- id: BRN-0029
+  revision: 1
+  kind: product_idea
+  title: Capsuleer's tools as an ecosystem in three circles - Build, Check and Run
+  description: owner - turn the tools into an ecosystem shown as a three-circle Venn diagram, like the DevOps one
+    (Development, QA, Operations). In capsule terms the circles are Build (schemas, catalogue, assembler, packages),
+    Check (examples, screen check, keyboard pass, failure log) and Run (Fork capsule store, logic runtime, renderer).
+    The overlaps hold the tools that join two jobs - the compiler, change sets and the fail-fast loop between Build and
+    Check; the app map and worldlines between Build and Run; the box map and perception between Check and Run. The
+    centre is not a role but the one thing every tool works on - the capsules and the compiled app image built from
+    them. The map shows gaps (Run has nothing yet for hosting a CAS app for other people or watching it in use) and
+    matches the team (developers build, reviewer and QA check, the lead runs merges and releases). owner agreed with
+    the lead - it is the organising map for the tools now, and becomes a CAS screen made of capsules only if it
+    proves useful, after the first release.
+  status: accepted
+  origin_ids:
+  - BRN-0029
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's three-circle tool ecosystem and his choice - the organising map now, a CAS screen only if useful.
+  evidence: []
+- id: BRN-0030
+  revision: 1
+  kind: research_finding
+  title: What capsule scripting needs, worked out before agents bump into it
+  description: owner asked to look at what scripting languages actually need instead of finding gaps one at a time.
+    The survey (PRD/research/scripting-needs.md - Lua, JavaScript, Python, Starlark, CEL, JSON Logic, Blueprints,
+    Scratch, Node-RED, XState, SCXML, Step Functions, Temporal and Excel LAMBDA) found the foundations sound - exact
+    decimals with units, three-state values, one writer, bounded loops, acyclic flow, pinned reuse, permissioned
+    effects - and these gaps. Ops, events and effects have no signatures, so ports are guessed and a compare's inputs
+    are never checked against each other, and emit can name an outside action unchecked. There is no atomic edit. There
+    is no error handling - fail, error codes, catch, rollback, timeouts. How a run behaves is unwritten - when values are
+    read, a trigger during a run, waits, debounce, and step, time and memory budgets, with the catalogue's logic limits
+    unenforced. There is little to compute with - records, lists and maps, text formatting, dates and zones, ranges and
+    uncertainty. There are no state machines, and variables have no lifetime or audience. Nothing traces, logs or
+    tests logic. It also lists what not to add - eval, unbounded loops, recursion, closures, threads and locks,
+    invisible exceptions, regular expressions, floats, mini-languages in strings, wall-clock or network reads from logic,
+    logic spawned at run time and user-written effect handlers. Its four open choices were decided by the lead with
+    WWUD (decision scripting_choices).
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  links:
+  - id: BRN-0011
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the script design the survey extends.
+  - id: BRN-0027
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the experiment's constraint findings the survey fixes.
+  history:
+  - revision: 1
+    summary: Record the scripting survey owner asked for and its gaps.
+  evidence:
+  - path: PRD/research/scripting-needs.md
+    check: Read the report; its key claim (compare inputs not type-checked) was confirmed in validate.mjs lines 497-504.
+    result: pass
+- id: BRN-0031
+  revision: 1
+  kind: experiment
+  title: Rerun the local model, fresh, once it can see and run what it builds
+  description: owner - after the schema fixes, give the agents the ability to see and run what they are doing, and
+    rerun only the free local model with the extra tools to see how its output changes when it can see, as a fresh run
+    with no knowledge of its previous runs. Qwen 3.8 27B sees images natively (its vision projector is now set up and
+    checked). The lead's design is a before-and-after on the fixed schemas - runs without the see and run tools, then
+    runs with them - so the schema fixes and the new tools aren't confused, each run fresh, repeated to measure
+    rather than anecdote (owner's rule to measure before adopting).
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0031
+  links:
+  - id: BRN-0013
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the first runs this repeats with new tools.
+  - id: BRN-0022
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the screenshots and spatial engine the see tool tries out.
+  - id: BRN-0028
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed BRN-0028 revision 2 - its acceptance changes only its status.
+  history:
+  - revision: 1
+    summary: Record owner's see-and-run rerun and the lead's before-and-after design.
+  evidence: []
+- id: BRN-0032
+  revision: 1
+  kind: product_idea
+  title: Scoped views in the visual editor - zoom into a capsule to see what it contains
+  description: owner - clicking an element only shows the nodes and connectors for that element and its tree; because
+    capsules are nested, zooming into a capsule and showing the capsules it contains makes sense. Read back by the
+    lead - zooming into a capsule shows its direct children as nodes, each closed and showing only the ports it
+    exposes, with the wires between them; zooming into a child goes one level deeper; a wire that leaves the zoomed
+    capsule ends in a stub at the edge naming what it connects to, and clicking the stub zooms there; the parents show
+    as a breadcrumb to step back out. It applies wherever the map draws
+    capsules and wires - the read-only map in CAS and the editor after it.
+  status: accepted
+  origin_ids:
+  - BRN-0017
+  - BRN-0032
+  links:
+  - id: BRN-0017
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the app map and Blueprint-style editor it scopes.
+  history:
+  - revision: 1
+    summary: Record owner's scoped views - zooming one nesting level at a time - with the lead's read-back.
+  evidence: []
+- id: BRN-0033
+  revision: 1
+  kind: product_idea
+  title: Every capsule that needs it knows where it is and where the capsules it works with are
+  description: owner - motion, vectors and speed are variables (a point or vector record with px units and px per ms),
+    and every capsule could always know its coordinates on any sized screen and its position relative to the capsules
+    it is connected to, switched on or off with a toggle. The lead's design - the renderer already measures every
+    capsule's box for the screen check and the agents (BRN-0028); a capsule with spatial awareness switched on reads
+    its own box in px and as fractions of the screen, and relations (left of, above, inside, overlapping, distance) to
+    the capsules it is connected to or names, never all pairs. It is off by default, so nothing pays for it unless it
+    is used, and position arrives as a declared layout event applied in the next step, never mid-run, so a capsule that
+    moves itself in response can't loop past its run budget.
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0033
+  links:
+  - id: BRN-0028
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the box map the renderer already measures.
+  history:
+  - revision: 1
+    summary: Record owner's spatial awareness idea with the lead's design; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0034
+  revision: 1
+  kind: product_idea
+  title: Capsules that know their own state, remember it, and can be rolled back piece by piece
+  description: owner - a capsule can answer simple questions about itself, all at once and each switched on or off - have I
+    changed, have I moved, am I visible - and recalculates its own token on change or on demand. Imagine asking a
+    capsule where it is now, whether it is on screen, where it was five minutes ago and what it looked like then,
+    and diffing tokens. Then imagine rolling back any part of the screen, or several parts, any selection of
+    capsules anywhere at any time, with nothing breaking visually because it is all the same schemas and only the
+    values change. The lead's design - signals (changed, moved, visible, focused, status), a token fingerprint of
+    the resolved state held in the running app, content history from the kept change sets, opt-in live-state history
+    with retention, redraw from history, and rollback as a checked change set. A whole-shell time-travel replay
+    viewer follows CAS.
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  links:
+  - id: BRN-0033
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against spatial awareness, which supplies the moved signal.
+  history:
+  - revision: 1
+    summary: Record owner's self-awareness, token history and selective rollback ideas with the lead's design; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0035
+  revision: 1
+  kind: product_idea
+  title: Semantic commands - tell capsules what to do in words, watch it happen as you type, commit on Enter
+  description: owner - because every capsule describes itself, commands can be strung together as capsule, order, then
+    follow-up order (hey you, move here, then do this, and show me that). They happen as you type, with suggestions
+    and completion - type capsule A and A comes into focus, then move next to capsule B and it moves - and deleting
+    words reverses the screen back word by word. Nothing is saved until Enter. It runs as a worldline - a simulation
+    of the commands alongside the person - so the live world is never changed while typing, and a person or agent
+    sees a mistake before it is committed. The lead's design - each capsule lists what it can do; a strict grammar;
+    the preview is a draft change set run check-only and recomputed from the text, so deleting words removes their
+    effect; Enter saves it as one checked change set; effects that leave the shell (a payment, a message, an outside
+    call) only show as pending in the preview and go through the usual approval on Enter. Plain English and voice,
+    translated into the strict form, come with the agent harness after CAS.
+  status: accepted
+  origin_ids:
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  links:
+  - id: BRN-0034
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against histories and rollback, which make a committed command reversible.
+  - id: BRN-0033
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against spatial awareness, which makes next-to placement exact.
+  history:
+  - revision: 1
+    summary: Record owner's semantic commands and worldline preview with the lead's design; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0036
+  revision: 1
+  kind: product_idea
+  title: A capability matrix, generated from the schemas, for discovering what features can do together
+  description: owner - a capabilities matrix for cross-feature discovery and feature combinations. The lead's design -
+    generate it from the schemas, never by hand, in three views. What each capsule type can do (forms, setting
+    groups, events it raises, actions it accepts, and the abilities it can switch on such as spatial awareness,
+    signals and history). What can contain what (which types may live inside which). What can drive what (which
+    events and outputs can feed which inputs and actions), which shows untried combinations and dead ends - an event
+    nothing listens to, an action nothing can trigger. It lists pairs, not every combination, so it stays manageable
+    as types grow.
+  status: accepted
+  origin_ids:
+  - BRN-0013
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0036
+  links:
+  - id: BRN-0027
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the experiment's agents guessing at what exists.
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against capability lists, which become the matrix's action columns.
+  history:
+  - revision: 1
+    summary: Record owner's capability matrix with the lead's design; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0037
+  revision: 1
+  kind: product_idea
+  title: GPU acceleration where it pays, and never in logic
+  description: owner asked what in Capsuleer could use GPU acceleration. The lead's answer - the GPU pays for
+    agents' models and their vision (reading screenshots of what they built), already run on the RX 7900 XTX;
+    for the app map's 3D view through WebGPU; and, if search by meaning arrives, for embeddings on the local
+    card. It doesn't pay for the compiler and schema checker (branchy graph work on small data), for spatial
+    relations, tokens and histories at CAS's size, or for drawing the shell, which the browser already does on
+    the GPU. The logic runtime must stay on the CPU - replays must give exactly the same result, and GPU
+    arithmetic can differ between cards and drivers.
+  status: accepted
+  origin_ids:
+  - BRN-0017
+  - BRN-0022
+  - BRN-0037
+  links:
+  - id: BRN-0017
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the 3D app map, the main drawing use.
+  - id: BRN-0022
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against the agent's eyes, the main model use.
+  history:
+  - revision: 1
+    summary: Record where GPU acceleration helps; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0038
+  revision: 1
+  kind: product_idea
+  title: Secrets as capsules that hold a handle, never the value
+  description: owner asked for a cryptographic capsule for secrets. The lead's design - a secret capsule says
+    what a secret is for, who may use it and which effects may consume it, and holds a handle, never the value.
+    A secret value type is opaque - logic can pass it along but can't read, format, compare or convert it, so it
+    can't leak into text, a log or a trace. Only an effect's handler unwraps it, at the moment of use. The value
+    is encrypted at rest by the operating system's own key store (DPAPI on Windows), never plaintext in the Fork
+    database; rotation is a new revision, and every use is recorded with who used it and for what. The opaque
+    type and its checks come in CAS; the encrypted store and handlers come with connectors.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0012
+  - BRN-0013
+  - BRN-0027
+  - BRN-0030
+  - BRN-0038
+  links:
+  - id: BRN-0030
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against what scripting needs, including effects and approvals.
+  - id: BRN-0012
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against connectors, the main consumers of secrets.
+  history:
+  - revision: 1
+    summary: Record secrets as handle-holding capsules; owner approved it on 2026-10-27.
+  evidence: []
+- id: BRN-0039
+  revision: 1
+  kind: product_idea
+  title: Named ordering settings where a real decision exists, not one generic priority
+  description: owner asked whether a capsule should have a priority setting and or weights. The lead's answer
+    (wwud) - not one generic priority field, which would mean different things in different places and drift
+    upward as everyone sets high. Instead, named settings where an ordering decision is real, each with one
+    meaning, a small range and ties broken by capsule id - a layout weight (a capsule's share of free space in
+    its row or column) and a collapse order (which capsules give way first when space runs short, as at 375 px),
+    both in CAS; and an attention level (quiet, normal, urgent) for alerts, once something in the shell raises
+    them. Loading order follows visibility and command-bar ranking follows use, both derived rather than set.
+    Run order across scripts stays fixed (cause, then capsule id) so replays match; a run priority would invite
+    starvation and is left out unless a need appears, then with ageing.
+  status: accepted
+  origin_ids:
+  - BRN-0023
+  - BRN-0039
+  links:
+  - id: BRN-0023
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against CAS, whose shell has to work at phone width.
+  history:
+  - revision: 1
+    summary: Record named ordering settings instead of a generic priority; owner asked whether capsules should have a priority setting or weights; decided by the lead (wwud) on 2026-10-27.
+  evidence: []
+- id: BRN-0040
+  revision: 1
+  kind: research_finding
+  title: A decision model (Clef) as a capsule for fast typed choices - command-bar intent and escalation checks
+  description: owner asked where Clef, a decision model that answers typed questions (a choice, a score or a
+    yes/no) with probabilities, could help Capsuleer. A first test on 47 decisions from our own work (command-bar
+    intent, ticket routing, approval triage; PRD/experiments/clef-decisions.md) found Clef 27B, run locally and
+    free, matched GPT-6.1 Sol on 46 of 47 in about half a second each against Sol's four to five seconds, with
+    probabilities that separated its right answers from its doubtful ones; Clef-flash got 38 of 47 and is fit only
+    for clear command-bar requests. The idea is a decision capsule - a declared set of options and a state in,
+    probabilities out - used first for command-bar intent (BRN-0035), asking back when confidence is low, and as a
+    check on agent actions that can only escalate to a person, never approve. Its answers are outside input, recorded
+    with the run like any model answer, and logic never calls it (decision gpu_use), so replays stay exact. Not yet
+    tested - real command-bar traffic, longer states and multi-step decisions.
+  status: draft
+  origin_ids:
+  - BRN-0017
+  - BRN-0021
+  - BRN-0022
+  - BRN-0024
+  - BRN-0028
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0037
+  - BRN-0040
+  links:
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against semantic commands, which need a typed request mapped to a capsule as the user types.
+  - id: BRN-0021
+    relation: derives_from
+    reviewed_revision: 2
+    review_note: Reviewed against the agent harness, where an escalation check on agent actions would sit.
+  - id: BRN-0037
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against GPU use, which keeps models on the GPU and out of logic.
+  history:
+  - revision: 1
+    summary: Record the Clef decision-model test and the decision-capsule idea; owner asked for the test on 2026-10-27.
+  evidence:
+  - path: PRD/experiments/clef-decisions.md
+    check: Ran 47 typed decisions with fixed right answers through Clef-flash, Clef 27B and Sol (low); kit and answers in PRD/experiments/clef-decisions.zip.
+    result: pass
+- id: BRN-0041
+  revision: 1
+  kind: product_idea
+  title: File operations for apps built with Capsuleer - per-item grants, content as handles, previewed writes
+  description: owner asked what happens when an app built with Capsuleer needs file operations, then asked the lead
+    to decide (wwud). The platform gives every app one safe way. Files are touched only through platform
+    effects (pick, read, save, list in a granted folder) that an app declares and the checkers permission like any
+    effect; access is granted per file or folder by the person picking it, never ambient disk access. A read yields a
+    file capsule holding a handle to the content, stored once by hash beside the capsule store, with name, type and
+    size; logic turns content into data only through explicit, checked parse ops, as secrets are handles that logic
+    can't read (BRN-0038). Writing is an outside action previewed before it commits, on the same path as other outside
+    effects (BRN-0035). A read is recorded with the run (hash and handle) so replays stay exact. A granted folder is a
+    group capsule (BRN-0016). Out of scope until a real app needs them - sync, watching files and background access.
+    First use - people opening and saving their own files in an app; importing and exporting capsule worlds use
+    the same effects. Not in CAS's first release (REQ-0022); it comes in the release after CAS, beside connectors
+    (REQ-0052). Target - Chromium browsers on Windows, whose file pickers give per-item access that lasts while the
+    app is open. A short spike settles where content is stored, within the Fork's limits, before requirements.
+  status: accepted
+  origin_ids:
+  - BRN-0011
+  - BRN-0012
+  - BRN-0013
+  - BRN-0016
+  - BRN-0022
+  - BRN-0024
+  - BRN-0027
+  - BRN-0028
+  - BRN-0030
+  - BRN-0033
+  - BRN-0034
+  - BRN-0035
+  - BRN-0038
+  - BRN-0041
+  links:
+  - id: BRN-0038
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against secrets as handles, the model file content follows.
+  - id: BRN-0016
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against group capsules, which a granted folder becomes.
+  - id: BRN-0035
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: Reviewed against semantic commands, whose preview-before-Enter path file writes use.
+  history:
+  - revision: 1
+    summary: Record the files design as accepted; owner asked what happens when an app needs file operations and asked the lead to decide (wwud), on 2026-10-28.
+  evidence: []
+- id: BRN-0042
+  revision: 1
+  kind: infrastructure_idea
+  title: Read the project plan and progress in one HTML page
+  description: A professional, tabbed dashboard makes the PRD, tracking records, memory and changelog
+    readable together. Users can inspect every source and watch recorded work become implemented or verified
+    as its files change. Expand details without overwhelming the overview.
+  status: accepted
+  origin_ids:
+  - BRN-0042
+  links: []
+  history:
+  - revision: 1
+    summary: Record the user-requested project documentation dashboard and its acceptance checks.
+  evidence: []
+- id: BRN-0043
+  revision: 1
+  kind: product_idea
+  title: Each renderer declares a presentation contract that the screen check verifies
+  description: Shape and behaviour are already declared and compiled (schemas, renderer input contracts, state
+    machines, policies). Presentation isn't - accessibility, target size and narrow-width behaviour live in rules
+    and per-ticket tests. Each renderer would declare its presentation contract beside its input contract (role,
+    keyboard reach, focus return, minimum target size, the form it takes at each width, placement limits), and the
+    screen check would verify the running app against every declared contract, so presentation is checked data
+    like the other two layers. Raised by owner on 2026-10-31 (shape, behaviour and presentation contracts).
+  status: draft
+  origin_ids:
+  - BRN-0043
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's three-layer contract idea as it applies to Capsuleer, after discussion; not accepted for building yet.
+  evidence: []
+- id: BRN-0044
+  revision: 1
+  kind: product_idea
+  title: Tickets and receipts for work done in the app, starting with a receipt log of accepted change sets
+  description: Work requested in the app, such as an agent asked to spawn and dock capsules, would become a ticket
+    (a capsule with a state machine - open, claimed, done or failed - and its owner and result), and every step
+    would leave an immutable receipt of who did what, why, at which revision and with what result, so the person
+    can see and roll back what was done. It is built from existing primitives as a package, not a core-schema
+    change (decision neutral_core). The first piece is an append-only log of accepted change sets in the store,
+    which fits the histories of REQ-0044 to REQ-0046; it serves the agent harness (BRN-0021). Raised by owner on
+    2026-10-31.
+  status: draft
+  origin_ids:
+  - BRN-0044
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's tickets-and-receipts idea as it applies to Capsuleer, after discussion; not accepted for building yet.
+  evidence: []

@@ -1,0 +1,32 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.app",
+ "type": {
+  "id": "app",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "blank.app.title",
+  "help_key": "blank.app.help",
+  "purpose_key": "blank.app.purpose",
+  "intent": "The root of Tempo, a focus timer: timed focus and break sessions, a log of each session, and focus time by day.",
+  "description": "Tempo, built by an agent through the agent tool from a blank world: a top bar with four pages (Timer, Log, Week, Settings), the Tempo night theme, a timer script that runs focus and break sessions and logs each one, and a program that works out the countdown and the day's totals."
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.theme": "tempo",
+  "layout.locked": true
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "cap-dev"
+  },
+  "created_ms": 1794614400000
+ }
+}

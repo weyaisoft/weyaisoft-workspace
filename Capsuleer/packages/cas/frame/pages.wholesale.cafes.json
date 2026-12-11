@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.cafes",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.cafes.title",
+    "help_key": "cas.pages.wholesale.cafes.help",
+    "intent": "Count the cafés that have ordered this month.",
+    "description": "The number of different cafés with a wholesale order this month, which the summary names."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 999,
+        "unit": "count"
+      },
+      "value": 13,
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

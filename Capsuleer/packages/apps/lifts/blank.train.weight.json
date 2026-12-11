@@ -1,0 +1,83 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.weight",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902920720
+ },
+ "text": {
+  "title_key": "blank.train.weight.title",
+  "intent": "The weight on the bar for the next set.",
+  "description": "The weight for the next set in kg, large, with a label."
+ },
+ "home": {
+  "capsule": "blank.train.next",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 3,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 56,
+     "font_weight": 800,
+     "letter_spacing": -2,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "weight",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "weight",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.weight"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.train.weight.body"
+  }
+ }
+}

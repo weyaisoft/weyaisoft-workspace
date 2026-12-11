@@ -1,0 +1,75 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "timers.between_type",
+  "made_by": {
+    "kind": "package",
+    "id": "timers"
+  },
+  "intent": "Refuse an invalid timer or time contract before execution.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "timers.left.between",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "timers"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "timers"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.timers.left.between.title",
+          "intent": "Keeps time for left.between.",
+          "description": "A timer a script starts and wakes on, and a program that reads the time left."
+        },
+        "logic": {
+          "op": {
+            "name": "time_between"
+          }
+        },
+        "home": {
+          "capsule": "timers.left",
+          "host": "nodes"
+        },
+        "ports": [
+          {
+            "name": "from",
+            "direction": "in",
+            "value_type": {
+              "kind": "timestamp"
+            }
+          },
+          {
+            "name": "to",
+            "direction": "in",
+            "value_type": {
+              "kind": "timestamp"
+            }
+          },
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "timestamp"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

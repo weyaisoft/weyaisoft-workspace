@@ -1,0 +1,130 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "vl",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vl.prog",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vl"
+   },
+   "text": {
+    "title_key": "capsule.vl.prog.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vl"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vl.prog.v",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vl"
+   },
+   "text": {
+    "title_key": "capsule.vl.prog.v.title",
+    "intent": "Test fixture: a variable capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It holds a local named value, starting at true."
+   },
+   "home": {
+    "capsule": "vl.prog",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "bool"
+     },
+     "value": true,
+     "audience": "local",
+     "lifetime": "session"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vl"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vl.other",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vl"
+   },
+   "text": {
+    "title_key": "capsule.vl.other.title",
+    "intent": "Test fixture: a rule capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs the not op."
+   },
+   "logic": {
+    "op": {
+     "name": "not"
+    }
+   },
+   "ports": [
+    {
+     "name": "in",
+     "direction": "in",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "in",
+     "source": {
+      "kind": "variable",
+      "ref": "vl.prog.v"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vl"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

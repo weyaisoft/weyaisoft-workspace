@@ -3,7 +3,7 @@ files and schemas (read only, never run) and writes under data/seed: the theme a
 overlay's overlay-theme.v2 and overlay-skin.v1 schema carried over whole), the themes store, one theme record per theme
 file and one skin record per skin file. Same source in, same files out, so it can be run again.
 
-    python scripts/import_themes.py [--source D:/Projects/Synapse_Overlay] [--seed data/seed] [--check]
+    python scripts/import_themes.py [--source Synapse_Overlay] [--seed data/seed] [--check]
 
 --check writes nothing: it lists every difference between data/seed and what the source would produce and exits 1 if
 there is one.
@@ -29,7 +29,7 @@ from synapse_hud.core.themes import as_v2, without_size, without_size_skin  # no
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "data" / "seed"
-DEFAULT_SOURCE = Path("D:/Projects/Synapse_Overlay")
+DEFAULT_SOURCE = Path("Synapse_Overlay")
 THEMES_DIR = Path("synapse_overlay/skins/themes")
 SKINS_DIR = Path("synapse_overlay/skins/skins")
 SCHEMAS = {"theme2": "overlay-theme.v2.schema.json", "theme1": "overlay-theme.v1.schema.json",

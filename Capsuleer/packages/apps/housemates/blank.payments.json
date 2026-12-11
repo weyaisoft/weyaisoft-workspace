@@ -1,0 +1,215 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.payments",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794883979487
+ },
+ "text": {
+  "title_key": "blank.payments.title",
+  "intent": "Every payment one housemate made to another to settle up.",
+  "description": "Each payment: when, who paid whom, how much, and what it moves on each balance (the payer up, the one paid down)."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "date": {
+       "kind": "date"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_priya": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_tom": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_sam": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_jess": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "id",
+      "date",
+      "from",
+      "to",
+      "amount",
+      "d_priya",
+      "d_tom",
+      "d_sam",
+      "d_jess"
+     ]
+    },
+    "max_items": 500
+   },
+   "value": [
+    {
+     "id": 1,
+     "date": "2026-10-05",
+     "from": "tom",
+     "to": "priya",
+     "amount": "600.00",
+     "d_priya": "-600.00",
+     "d_tom": "600.00",
+     "d_sam": "0.00",
+     "d_jess": "0.00"
+    },
+    {
+     "id": 2,
+     "date": "2026-10-05",
+     "from": "sam",
+     "to": "priya",
+     "amount": "600.00",
+     "d_priya": "-600.00",
+     "d_tom": "0.00",
+     "d_sam": "600.00",
+     "d_jess": "0.00"
+    },
+    {
+     "id": 3,
+     "date": "2026-10-07",
+     "from": "jess",
+     "to": "priya",
+     "amount": "600.00",
+     "d_priya": "-600.00",
+     "d_tom": "0.00",
+     "d_sam": "0.00",
+     "d_jess": "600.00"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "date": {
+       "kind": "date"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_priya": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_tom": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_sam": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_jess": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "id",
+      "date",
+      "from",
+      "to",
+      "amount",
+      "d_priya",
+      "d_tom",
+      "d_sam",
+      "d_jess"
+     ]
+    },
+    "max_items": 500
+   }
+  }
+ ]
+}

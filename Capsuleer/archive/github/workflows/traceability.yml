@@ -1,0 +1,141 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+name: Traceability
+# GitHub runs only the pull-request gates. The push steps below stay for scripts/ci.py --event push, which runs them
+# locally when asked; GitHub no longer runs the whole suite after every merge (owner, 2026-11-09).
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  traceability:
+    name: Traceability
+    runs-on: ubuntu-latest
+    # Pull requests run the quick gates; the test suites run after merge, on main (owner, 2026-10-30). A full push run
+    # took 54 min on 2026-11-05; twice that day a slow runner (its steps 1.7 to 2 times slower) hit 90 min and was
+    # cancelled, once after every test had passed. Push runs have room for that.
+    timeout-minutes: ${{ github.event_name == 'push' && 150 || 15 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: scripts/requirements.lock
+      - name: Select checks for this event
+        id: paths
+        env:
+          TRACE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TRACE_EVENT: ${{ github.event_name }}
+        run: python -B scripts/ci_paths.py --event "$TRACE_EVENT" --base "$TRACE_BASE" >> "$GITHUB_OUTPUT"
+      - name: Install validation dependencies
+        run: python -m pip install --disable-pip-version-check -r scripts/requirements.lock
+      - name: Validate records, revisions, and file coverage
+        env:
+          TRACE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python -B scripts/validate_traceability.py --base "$TRACE_BASE"
+      # trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013
+      # The failure log is a record, so it is checked on every run; capc over CAS follows the Cargo steps' filter.
+      - name: Check the CAS failure log
+        run: python -B scripts/failure_log.py
+      # Records change in records-only pull requests too, so the shape the docs dashboard reads is checked on every run.
+      - name: Check the records read cleanly
+        run: python -B -m unittest discover -s scripts/tests -p test_docs_dashboard.py -k test_real_sources -f
+      - name: Run regression tests
+        if: github.event_name == 'push'
+        run: python -m unittest discover -s scripts/tests -f
+      # trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
+      # The schema checks and the capability matrix: a stale matrix, a contract error or a checker failure fails this job.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.paths.outputs.compiled == 'true' || steps.paths.outputs.app == 'true'
+        with:
+          node-version: '24'
+      # trace: BRN-0007 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011
+      # The app's prebuild, pretest and predev scripts build the runtime and compiler modules for this target.
+      - name: Add the WebAssembly target for the runtime module
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
+        run: rustup target add wasm32-unknown-unknown
+      - name: Install app dependencies offline
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
+        working-directory: app
+        run: npm ci --offline --cache vendor/npm
+      - name: Build the app
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
+        working-directory: app
+        run: npm run build
+      - name: Test the app
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
+        working-directory: app
+        env:
+          CAPSULEER_CHROME: '1'
+        run: npm test
+      - name: Check the app in headless Chrome
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
+        working-directory: app
+        env:
+          CAPSULEER_CHROME: '1'
+        run: node screen-check.mjs
+      # trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 TST-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 BRN-0022 BRN-0024 BRN-0028
+      # ubuntu-latest supplies Rust; vendored sources keep both Cargo steps offline.
+      - name: Identify the Rust toolchain
+        if: steps.paths.outputs.compiled == 'true'
+        id: rust
+        run: |
+          set -euo pipefail
+          identity=$(rustc --version --verbose | sha256sum | cut -d ' ' -f 1)
+          echo "identity=$identity" >> "$GITHUB_OUTPUT"
+      - name: Cache Cargo build artifacts
+        if: steps.paths.outputs.compiled == 'true'
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: target
+          key: ${{ runner.os }}-cargo-${{ steps.rust.outputs.identity }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-${{ steps.rust.outputs.identity }}-${{ hashFiles('Cargo.lock') }}-
+      # A restored target can come from a run that built older sources after this checkout, so its files look newer
+      # than ours and Cargo reuses them (2507's main run tested a Session without renderer_props). Make every tracked
+      # file newer than the restored artifacts, so the workspace crates rebuild from this commit; dependencies stay cached.
+      - name: Make the restored build see this commit's sources
+        if: steps.paths.outputs.compiled == 'true'
+        run: git ls-files -z | xargs -0 touch
+      - name: Build the capsule compiler
+        if: steps.paths.outputs.compiled == 'true'
+        run: cargo build --offline
+      - name: Check every CAS capsule with capc
+        if: steps.paths.outputs.compiled == 'true'
+        run: python -B scripts/cas_pipeline.py
+      - name: Test the capsule compiler and schema parity
+        if: github.event_name == 'push' && steps.paths.outputs.compiled == 'true'
+        run: cargo test --offline
+      - name: Check the generated Rust and TypeScript types are current
+        if: steps.paths.outputs.compiled == 'true'
+        run: node crates/capsule-types/generate.mjs --check
+      - name: Check schemas and examples
+        if: github.event_name == 'push' && steps.paths.outputs.compiled == 'true'
+        run: cargo run --offline -p capsule-compiler --bin capc -- corpus
+      # trace: REQ-0039 TST-0024
+      # Every value type and op keeps a valid and a refused example (TST-0024); without a gate nothing kept it true.
+      - name: Check every value type and op keeps a valid and a refused example
+        if: steps.paths.outputs.compiled == 'true'
+        run: node --test capsuleer-schemas/example-coverage.test.mjs
+      - name: Check the capability matrix is current
+        if: steps.paths.outputs.compiled == 'true'
+        run: cargo run --offline -p capsule-compiler --bin capc -- matrix --check
+      # trace: BRN-0007 REQ-0034 ARC-0015 IMP-0020 TST-0018
+      - name: Check the CAS manual is current
+        if: steps.paths.outputs.compiled == 'true'
+        run: cargo run --offline -p capsule-compiler --bin capc -- manual --check --output packages/cas/manual.md $(find packages/cas/frame -maxdepth 1 -type f -name '*.json' ! -name 'text.en-GB.json' | LC_ALL=C sort)
+      # trace: BRN-0007 REQ-0023 ARC-0012 IMP-0012 IMP-0013 TST-0010
+      - name: Check the demo image is current
+        if: steps.paths.outputs.compiled == 'true'
+        run: |
+          cargo run --offline -p capsule-compiler --bin capc -- emit --output "$RUNNER_TEMP/demo-image.json"
+          cmp -s "$RUNNER_TEMP/demo-image.json" app/demo-image.json || { echo 'Demo image is stale; run node app/emit-demo.mjs' >&2; exit 1; }
+      - name: Check the CAS image is current
+        if: steps.paths.outputs.compiled == 'true'
+        run: |
+          mapfile -t files < <(find packages/cas/frame -maxdepth 1 -name '*.json' | LC_ALL=C sort)
+          cargo run --offline -p capsule-compiler --bin capc -- emit --output "$RUNNER_TEMP/cas-image.json" "${files[@]}"
+          cmp -s "$RUNNER_TEMP/cas-image.json" app/cas-image.json || { echo 'CAS image is stale; run node packages/cas/emit.mjs' >&2; exit 1; }

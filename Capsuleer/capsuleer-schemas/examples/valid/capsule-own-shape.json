@@ -1,0 +1,28 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "shape.own",
+ "type": {
+  "id": "app",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.title",
+  "intent": "Keeps its own notched shape whatever the theme's shape.",
+  "description": "Its appearance.shape, notch, is set on the capsule, so it wins over the theme's shape token."
+ },
+ "values": {
+  "appearance.shape": "notch"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1794268800000
+ }
+}

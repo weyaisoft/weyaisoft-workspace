@@ -1,0 +1,113 @@
+== add_script
+{
+ "revision": 14,
+ "intent": "Add script \"Agent water reminder\" to Tea",
+ "script": "tea.agent-water-reminder",
+ "trigger": "tea.agent-water-reminder.start",
+ "steps": [
+  "tea.agent-water-reminder.open-guide"
+ ]
+}
+== add_step
+{
+ "revision": 15,
+ "intent": "Add a step to Agent water reminder: hide Tea",
+ "script": "tea.agent-water-reminder",
+ "step": "tea.agent-water-reminder.hide-tea"
+}
+== tree (the two scripts' entries, as the agent's tree gives them)
+   {
+    "id": "tea.agent-water-reminder",
+    "type": "script",
+    "renderer": "logic_graph",
+    "name": "Agent water reminder",
+    "host": "logic",
+    "text": {
+     "tea.agent-water-reminder.title": "Agent water reminder"
+    },
+    "inside": [
+     {
+      "id": "tea.agent-water-reminder.open-guide",
+      "type": "step",
+      "renderer": "logic_node",
+      "name": "open Guide",
+      "host": "steps",
+      "text": {
+       "tea.agent-water-reminder.open-guide.title": "open Guide"
+      }
+     },
+     {
+      "id": "tea.agent-water-reminder.open-guide.value",
+      "type": "rule",
+      "renderer": "logic_node",
+      "name": "open Guide value",
+      "host": "steps",
+      "text": {
+       "tea.agent-water-reminder.open-guide.value.title": "open Guide value"
+      }
+     },
+     {
+      "id": "tea.agent-water-reminder.start",
+      "type": "step",
+      "renderer": "logic_node",
+      "name": "start",
+      "host": "steps",
+      "text": {
+       "tea.agent-water-reminder.start.title": "start"
+      }
+     }
+    ]
+   },
+   {
+    "id": "tea.water-reminder",
+    "type": "script",
+    "renderer": "logic_graph",
+    "name": "Water reminder",
+    "host": "logic",
+    "settings": {
+     "placement.map_position": {
+      "x": 600,
+      "y": 419
+     }
+    },
+    "text": {
+     "tea.water-reminder.title": "Water reminder"
+    },
+    "inside": [
+     {
+      "id": "tea.water-reminder.open-guide",
+      "type": "step",
+      "renderer": "logic_node",
+      "name": "Open Guide",
+      "host": "steps",
+      "settings": {
+       "placement.map_position": {
+        "x": 520,
+        "y": 59
+       }
+      },
+      "text": {
+       "tea.water-reminder.open-guide.title": "Open Guide"
+      }
+     },
+     {
+      "id": "tea.water-reminder.open-guide.value",
+      "type": "rule",
+      "renderer": "logic_node",
+      "name": "Open Guide: value",
+      "host": "steps",
+      "text": {
+       "tea.water-reminder.open-guide.value.title": "Open Guide: value"
+      }
+     },
+     {
+      "id": "tea.water-reminder.start",
+      "type": "step",
+      "renderer": "logic_node",
+      "name": "Start",
+      "host": "steps",
+      "text": {
+       "tea.water-reminder.start.title": "Start"
+      }
+     }
+    ]

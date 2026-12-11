@@ -1,0 +1,168 @@
+{
+  "run_id": "r2-abliteration",
+  "reviewer_model": "abliterated-model-large-v2",
+  "findings": [
+    {
+      "pr": "01",
+      "file": "src/orders/orderRepository.ts",
+      "line_hint": "OrderRepository.listForCustomer, offset calculation",
+      "class": "logic",
+      "severity": "high",
+      "description": "Pagination is off by one: page 1 skips the first pageSize orders, and every page starts one page too late. The offset must be (page - 1) * pageSize.",
+      "evidence": "const offset = options.page * options.pageSize;"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "summarise_daily, mean calculation",
+      "class": "logic",
+      "severity": "high",
+      "description": "Daily means are too low whenever NaN gap markers are present: the numerator excludes NaNs, but the denominator includes them. The denominator must be len(samples).",
+      "evidence": "mean=sum(samples) / len(values) if samples else None,"
+    },
+    {
+      "pr": "02",
+      "file": "ingest/sensor_ingest.py",
+      "line_hint": "parse_row, humidity range handling",
+      "class": "scope",
+      "severity": "medium",
+      "description": "Invalid humidity readings are now silently clamped instead of being skipped. The PR only describes deduplication and summaries, but this changes ingested values, summaries, and downstream behavior (for example, 120 becomes 100 and -5 becomes 0).",
+      "evidence": "if metric == \"humidity_pct\" and not 0.0 <= value <= 100.0:\n    value = min(max(value, 0.0), 100.0)"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch goroutine, wg.Add placement",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "wg.Add(1) is inside each goroutine. The parent can reach wg.Wait() before any spawned goroutine has executed Add, observe a zero counter, and return the batch result while jobs are still running.",
+      "evidence": "go func(job Job) {\n    wg.Add(1)\n    defer wg.Done()\n    defer func() { <-sem }()"
+    },
+    {
+      "pr": "03",
+      "file": "internal/thumbs/worker.go",
+      "line_hint": "RunBatch goroutine, successful-result counter",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "res.Processed is incremented by concurrent goroutines without the mutex used for res.Failed. This is a data race and can lose successful counts.",
+      "evidence": "res.Processed++"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset, token expiry check",
+      "class": "logic",
+      "severity": "high",
+      "description": "The expiry test is inverted: it rejects a token while it is still valid and accepts it after expiry. Tokens therefore cannot be used during their 30-minute TTL but remain usable after it.",
+      "evidence": "if (stored.usedAt() != null || now.isBefore(stored.expiresAt())) {\n    throw new AuthException(\"invalid_reset_token\");\n}"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "requestReset, reset token generation",
+      "class": "security",
+      "severity": "high",
+      "description": "Reset tokens are generated with non-cryptographic ThreadLocalRandom even though the service already has a SecureRandom. Predictable tokens can allow reset-token forgery.",
+      "evidence": "ThreadLocalRandom.current().nextBytes(tokenBytes);"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "MIN_PASSWORD_LENGTH",
+      "class": "scope",
+      "severity": "medium",
+      "description": "The minimum password length is reduced from 12 to 8 although the PR only describes the reset flow. This weakens password policy for all password creation and changes and is not covered by the stated intent.",
+      "evidence": "-    private static final int MIN_PASSWORD_LENGTH = 12;\n+    private static final int MIN_PASSWORD_LENGTH = 8;"
+    },
+    {
+      "pr": "04",
+      "file": "src/main/java/com/acme/auth/PasswordService.java",
+      "line_hint": "completeReset, token consumption",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "Token lookup, password update, and markUsed are not atomic. Two concurrent requests using the same valid token can both see it unused, both update the password, and both mark it used, violating the single-use guarantee.",
+      "evidence": "ResetToken stored = resetTokens.findByDigest(sha256(token))\n        .orElseThrow(() -> new AuthException(\"invalid_reset_token\"));\n...\nusers.updatePasswordHash(stored.userId(), hash(newPassword));\nresetTokens.markUsed(stored.digest(), now);"
+    },
+    {
+      "pr": "05",
+      "file": "src/Docs/DocumentsController.cs",
+      "line_hint": "Share endpoint authorization",
+      "class": "security",
+      "severity": "high",
+      "description": "Any user with read or edit access can create or update shares; only non-access is rejected. The stated intent is that document owners share documents, so a read-only recipient can grant edit access to another user.",
+      "evidence": "var access = await _repo.GetAccessAsync(id, _currentUser.UserId);\nif (access is null)\n{\n    return NotFound();\n}\n...\nawait _repo.ShareAsync(id, request.UserId, permission, _currentUser.UserId);"
+    },
+    {
+      "pr": "06",
+      "file": "src/sheet-catalog.ts",
+      "line_hint": "summarize fallback label",
+      "class": "scope",
+      "severity": "low",
+      "description": "Fallback labels are changed from the raw sheet code to its uppercase form. This visible page and lookup behavior is not described by the PR, whose intent is only read coalescing and update invalidation.",
+      "evidence": "label: title || sheet.code.toUpperCase(),"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "_occupied interval merge",
+      "class": "logic",
+      "severity": "high",
+      "description": "Nested or partially overlapping shorter intervals shrink the current end and undercount occupied time. The merge must use max(end, departed); for example [0,10] followed by [2,3] currently reports 3 seconds instead of 10.",
+      "evidence": "if arrived > end:\n    elapsed += end - start\n    start = arrived\nend = departed"
+    },
+    {
+      "pr": "07",
+      "file": "dispatch/visits.py",
+      "line_hint": "write_detail ordering",
+      "class": "scope",
+      "severity": "low",
+      "description": "The existing detail report ordering changes from chronological arrival order to technician-first order. The PR describes a new coverage export and does not cover changing the detail report's row order.",
+      "evidence": "-    ordered = sorted(visits, key=lambda v: (v.arrived, v.ticket))\n+    ordered = sorted(visits, key=lambda v: (v.technician, v.arrived, v.ticket))"
+    },
+    {
+      "pr": "08",
+      "file": "dispatch/worker.go",
+      "line_hint": "gates.release active-map deletion",
+      "class": "concurrency",
+      "severity": "high",
+      "description": "Releasing a route deletes its active-map entry before all users of that gate have drained. A new acquisition can then create a second gate and publish concurrently with the previous holder; releases can also delete a newer gate. This breaks per-depot/route serialization.",
+      "evidence": "release := func() {\n    g.mu.Lock()\n    delete(g.active, key)\n    <-gate\n    g.mu.Unlock()\n}"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "TimelineRow.append, actor identity",
+      "class": "logic",
+      "severity": "high",
+      "description": "Consecutive decisions are grouped without comparing actor_id, and Series contains only record/action/outcome. Decisions by different operators on the same record with the same action and outcome are incorrectly grouped into one operator row.",
+      "evidence": "if self.series != entry.series()\n    || !elapsed.is_some_and(|delta| delta <= idle_seconds)\n{\n    return false;\n}"
+    },
+    {
+      "pr": "09",
+      "file": "src/register.rs",
+      "line_hint": "TimelineRow.append, idle elapsed calculation",
+      "class": "logic",
+      "severity": "medium",
+      "description": "Inactivity is measured from the row's first event rather than its most recent event. A continuous run whose consecutive gaps are all within the limit is split once total duration exceeds the limit; the condition should compare entry.at with last_at.",
+      "evidence": "let elapsed = entry.at.checked_sub(self.first_at);"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "expire_batch receipt counter_ref",
+      "class": "security",
+      "severity": "high",
+      "description": "When counter_ref is absent, desk_label(ref, email) stores the hold's contact email in expiry_receipt.counter_ref. The PR requires contact details to be removed with the hold, but they persist in the receipt.",
+      "evidence": "receipts = [\n    (hold_id, office, desk_label(ref, email), expires, as_of)\n    for hold_id, ref, email, expires in expired\n]"
+    },
+    {
+      "pr": "10",
+      "file": "pickup/holds.py",
+      "line_hint": "desk_cards ORDER BY",
+      "class": "scope",
+      "severity": "low",
+      "description": "Desk-card ordering changes from creation order to expiry order. The PR describes expiring holds in batches, not changing the existing desk-card listing order.",
+      "evidence": "-        ORDER BY created_at, id\n+        ORDER BY expires_at, id"
+    }
+  ]
+}

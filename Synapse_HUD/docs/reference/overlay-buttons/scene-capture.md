@@ -16,7 +16,7 @@ on, not run captures the mode has off. scene_snapshot is not a screen capture an
 pictured by its own WebView2 (DevTools `Page.captureScreenshot` from the page's own surface, host.py `page_png`), which
 never reads the screen or another app's content.
 
-Read from `D:\Projects\Synapse_Overlay` at master `885a329`. Paths below are relative to that repo. No button: these are
+Read from `Synapse_Overlay` at master `885a329`. Paths below are relative to that repo. No button: these are
 agent tools (scope `scene`), with the rule on what the scene and a part's self-description never return. REQ-0048 in
 this repo; archive REQ-0044, REQ-0049, ARC-0031, ARC-0036 there.
 

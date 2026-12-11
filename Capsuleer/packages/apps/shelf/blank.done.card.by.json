@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.done.card.by",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886156354
+ },
+ "text": {
+  "title_key": "blank.done.card.by.title",
+  "intent": "Who wrote the chosen book.",
+  "description": "The chosen book's author."
+ },
+ "home": {
+  "capsule": "blank.done.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 17,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "author",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": {
+     "limit": "data.text_bytes"
+    },
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "author",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/done_author"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.done.card.by.body"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "peter-steinberger-dec-0017",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Dropped 'instead'; the VibeTunnel sentence is cut off and its relation to the choice is stated as unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0019",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Choice reworded to his stated judgements of Codex and Claude; overall preference for Codex marked inferred; invented alternative 'Claude for everything' removed.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-meth-0009",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Describes mentioning his tmux instruction (behind an unresolved link); generalisation to long-running commands and both conditions marked inferred.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0009",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "reason_basis inferred; reason scoped to Ghostty over VS Code's terminal, with why he left Cursor marked not stated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0010",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "event_at moved to 2025-10-14, the earliest evidenced no-plan-mode date; change notes the reason was published 2025-12-17.",
+   "added_evidence": []
+  }
+ ]
+}

@@ -1,0 +1,417 @@
+{
+ "verifier": "claude-sonnet-5-5",
+ "package": "data/verify/x-posts-1.jsonl",
+ "results": [
+  {
+   "record_id": "poteto-meth-0005",
+   "engineer_id": "poteto",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Post: \"my most used prompt has become '/bro catch me up on everything since my last message, and if there are any action items for me give me enough context (exec summary) to make a call'\" with 16 Cursor Projects. Matches; observed is right.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "theo-dec-0020",
+   "engineer_id": "theo",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "\"Rebuilt the entire Round API using it\" and \"you should probably be using [link]. It feels like @prisma for your APIs.\" The tRPC reading of the link and the missing thread are disclosed.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anthony-fu-dec-0011",
+   "engineer_id": "anthony-fu",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Five numbered points (\"Prettier Only is cool - It's out-of-box\", ESLint formats as well and is more configurable, etc.) match the choice and rationale; hedge on point 5 preserved.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anthony-fu-dec-0012",
+   "engineer_id": "anthony-fu",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "\"I'd propose a 4-digit semver: epoch.major.minor.patch\" with the stated meanings and \"Or for marketing.\" Superseded status is backed by the cited 2025 post and linked evo-0005.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "anthony-fu-evo-0005",
+   "engineer_id": "anthony-fu",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "The 2025 post never refers back to the 2023 X proposal; it moves from zero-major versioning to Epoch SemVer. \"too late for the entire ecosystem to adopt a new versioning scheme... maybe we can at least extend it\" supports the reason, but the 2023-to-2025 lineage is the extractor's link.",
+   "suggested_fix": "Mark the link between the 2023 four-digit proposal and Epoch SemVer as inferred, or note the 2025 post does not cite the 2023 post."
+  },
+  {
+   "record_id": "simon-willison-dec-0010",
+   "engineer_id": "simon-willison",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "The tweet is a \"Random thought\" opinion that the ideal version is like 1.173, not a decision. The alternative \"Frequent major versions\" is not in the source, and the outcome cites a 2019-11-19 decision (dec-0002) that is not in the package.",
+   "suggested_fix": "Reframe as a stated preference, drop the invented alternative, and cite dec-0002 only through a linked record."
+  },
+  {
+   "record_id": "peter-steinberger-dec-0016",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "Setup, Cursor-over-VS-Code reasons and model roles all match the posts. But the outcome says \"Eleven days later\" he went back to Ghostty; that is 11 days after 2025-08-14 but 15 after the 2025-08-10 event_at.",
+   "suggested_fix": "Say \"eleven days after the 2025-08-14 post\" or \"fifteen days later\"."
+  },
+  {
+   "record_id": "peter-steinberger-dec-0017",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "\"not a fan of wrapping claude. You lose features: I don't see inline diffs, no todo list, can't cancel, no plan mode. Can't beat the terminal!\" The VibeTunnel sentence is cut off and the record says so.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-dec-0018",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "\"Got annoyed that compiling 300k lines takes 9.7 seconds so switched the TypeScript compiler to the new go rewrite and we back at 0.83 seconds... Linting took 20 sec with eslint and down to ~4 with biome.\" Self-reported, truncation noted.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-dec-0019",
+   "engineer_id": "peter-steinberger",
+   "record_type": "decisions",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "\"claude triggers me... codex is more the quiet one that works slow & steady and gets shit done. Claude's better for infra/tests/tooling tho.\" The outcome's reference to dec-0004 is not verifiable here, but the claim itself is faithful.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0006",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Source says \"I store SOME of the more complex one as reformatted feature specs\"; the description says he stores \"the more complex prompts\", which generalises.",
+   "suggested_fix": "Change to \"stores some of the more complex prompts\"."
+  },
+  {
+   "record_id": "peter-steinberger-meth-0007",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "\"Adding ast-grep has been a huge win for my codebase. Keeps agents from boundary violations and writing crappy code\" plus the insertInto example. Observed is right.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0008",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "\"I started to add a textual design system to my agents file... That further helps with small prompts.\" Faithful.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0009",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "\"Yesterday's tmux experiment... Mention this and it gives codex basically the same feature as claude's background runner tool. No more agent loop stalling\" and \"tmux + chrome-devtools... Loop fully closed.\" The unresolved link is disclosed.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0010",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "The rule text is his and matches, but the condition \"Several agents in one checkout\" is not in the visible post (cut at ~280 chars); it comes from a linked record.",
+   "suggested_fix": "Drop the condition or mark it as taken from dec-0006, not this post."
+  },
+  {
+   "record_id": "peter-steinberger-meth-0011",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "\"when i wanna explain css I just draw the model a drawing, faster than using words... (content was already there just misaligned)\". Faithful.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-meth-0012",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "The two posts are separate tips. The post says \"just queue messages\", not \"follow-up messages\". Nothing links \"Came back from the shower. All done.\" (an image-only post 50 minutes later) to the queued messages.",
+   "suggested_fix": "Drop \"follow-up\" and state that the link between the queue post and the \"All done\" post is assumed."
+  },
+  {
+   "record_id": "peter-steinberger-meth-0013",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "overstated",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "Only the first post (07-31) is a data-flow question on a VibeTunnel feature. The 08-01 post just says \"comparing claude code, crush and opencode\" with no question stated, so \"the same real question\" across both is added. The profile-principle link is not in the sources, and two ad hoc posts are generalised into a method.",
+   "suggested_fix": "Describe the two comparisons separately; remove \"same real question\" for the second and the profile-principle claim."
+  },
+  {
+   "record_id": "peter-steinberger-meth-0014",
+   "engineer_id": "peter-steinberger",
+   "record_type": "methods",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "dates": "ok"
+   },
+   "issue": "The post is truncated (\"this feedback instance\") and starts \"is that so?\". The claim that it replies to a post arguing foundational code should be hand-written is not in the text. The \"feel\" quote itself is faithful.",
+   "suggested_fix": "Remove the reply-context claim or cite the parent post."
+  },
+  {
+   "record_id": "peter-steinberger-evo-0009",
+   "engineer_id": "peter-steinberger",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Cursor setup (08-10, 08-14) to \"Went fully back to Ghostty for my main setup... VS Code's terminal is too unstable... Nothing beats Ghostty.\" Reason is explicit.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-evo-0010",
+   "engineer_id": "peter-steinberger",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "Plan-mode quotes of 08-14 and 08-15, then \"just say 'let's discuss'\" (12-06) and \"plan mode was a hack for models that don't follow instructions correctly... Not needed with the gpt models or Opus 4.5\" (12-17). Faithful.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "peter-steinberger-evo-0011",
+   "engineer_id": "peter-steinberger",
+   "record_type": "evolution",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "The 2025 view and the 2026 commit routing are quoted correctly, and the record marks the change of mind as inferred (the 2026 rule does not refer back).",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "dhh-dec-0011",
+   "engineer_id": "dhh",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "His text is \"We moved away from master/slave at Basecamp years ago... Completely agree... easy fixes we can make universally.\" What he agrees with is in the replied-to post, not in the collected text, so \"agreed that blacklist/whitelist should be replaced\" and the mention of a \"quoted post\" rest on context absent from the source.",
+   "suggested_fix": "Say he agreed with an unseen post that the black/whitelist wording is an issue, and mark the replacement claim as inferred."
+  },
+  {
+   "record_id": "dhh-dec-0012",
+   "engineer_id": "dhh",
+   "record_type": "decisions",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "problem",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "dates": "ok"
+   },
+   "issue": "\"Lexxy is one of the big upgrades in Basecamp 5... Trix served us well\" is a product announcement, not a choice by him; \"we\" is 37signals. \"Ships\" overstates an announcement, and \"Keep Trix\" is a constructed alternative.",
+   "suggested_fix": "Frame as his report of a 37signals product change (announced 2026-05-26); drop \"ships\" and the invented alternative."
+  },
+  {
+   "record_id": "dhh-evo-0007",
+   "engineer_id": "dhh",
+   "record_type": "evolution",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "problem",
+    "effectiveness": "n/a",
+    "dates": "problem"
+   },
+   "issue": "The post shows Trix replaced by Lexxy in Basecamp 5, but not why. Tables, Markdown and highlighting are described as upgrades, not as the reason for the change, so reason_basis \"explicit\" is too strong. event_at is the announcement date, not when the change happened.",
+   "suggested_fix": "Set reason_basis to inferred and use the announcement date as published_at only."
+  }
+ ],
+ "summary": {
+  "by_verdict": {
+   "supported": 14,
+   "minor-issue": 10,
+   "overstated": 1
+  },
+  "by_engineer": {
+   "poteto": {
+    "supported": 1
+   },
+   "theo": {
+    "supported": 1
+   },
+   "anthony-fu": {
+    "supported": 2,
+    "minor-issue": 1
+   },
+   "simon-willison": {
+    "minor-issue": 1
+   },
+   "peter-steinberger": {
+    "minor-issue": 5,
+    "supported": 10,
+    "overstated": 1
+   },
+   "dhh": {
+    "minor-issue": 3
+   }
+  },
+  "patterns": [
+   "Context from replied-to or quoted posts or linked records leaks into descriptions, conditions and outcomes (dhh-dec-0011, peter meth-0010, meth-0014).",
+   "Opinions or announcements are framed as decisions, with invented alternatives or reasons (simon dec-0010, dhh-dec-0012, dhh-evo-0007).",
+   "Two separate posts are merged into one method or evolution (meth-0012, meth-0013, anthony-fu-evo-0005).",
+   "Small quantifier drift (\"some\" becomes \"the\", \"queue\" becomes \"follow-up\", day counts)."
+  ]
+ }
+}

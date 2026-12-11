@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.prefs.holiday",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708235376
+ },
+ "text": {
+  "title_key": "blank.prefs.holiday.title",
+  "intent": "Turn holiday mode on or off.",
+  "description": "A switch bound to the Holiday mode variable; on shows the holiday notice on Today."
+ },
+ "home": {
+  "capsule": "blank.prefs.holiday-row",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500
+    }
+   }
+  },
+  "layout.padding": 0
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.holiday-mode"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "switch"
+  }
+ }
+}

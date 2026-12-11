@@ -1,6 +1,6 @@
 # Capture modes, the override and kept items (Settings: Modes and captures, Kept items)
 
-REQ-0046. Read from `D:\Projects\Synapse_Overlay` at master `885a329` (newer than the `eccb6d3` the other files in
+REQ-0046. Read from `Synapse_Overlay` at master `885a329` (newer than the `eccb6d3` the other files in
 this folder were read at; the mode code is unchanged in substance). Paths are relative to that repo.
 
 ## Read-back (how this build reads REQ-0046)

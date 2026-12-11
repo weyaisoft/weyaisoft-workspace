@@ -1,0 +1,110 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.cards.now-since",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886439040
+ },
+ "text": {
+  "title_key": "blank.cards.now-since.title",
+  "intent": "The chosen Reading book's since.",
+  "description": "Reads the since of the chosen book on the Reading shelf."
+ },
+ "home": {
+  "capsule": "blank.cards",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "title": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "author": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "pages": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "page": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "progress": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "since": {
+      "kind": "date"
+     },
+     "rating": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "stars": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "score": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "note": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "author",
+     "pages",
+     "page",
+     "progress",
+     "since",
+     "rating",
+     "stars",
+     "score",
+     "note"
+    ]
+   },
+   "field": "since"
+  }
+ }
+}

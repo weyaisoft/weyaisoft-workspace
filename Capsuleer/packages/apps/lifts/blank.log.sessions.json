@@ -1,0 +1,157 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.log.sessions",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903702684
+ },
+ "text": {
+  "title_key": "blank.log.sessions.title",
+  "intent": "Every session, newest first.",
+  "description": "One row per day trained: the lifts done, the number of sets and the volume."
+ },
+ "home": {
+  "capsule": "blank.log.cols",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "content.table.page_size": 12,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      18,
+      20,
+      14,
+      20
+     ],
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 17,
+     "font_weight": 800,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    },
+    "selected": {
+     "background": "#fde8e6"
+    }
+   }
+  },
+  "content.table.columns": [
+   "day",
+   "lifts",
+   "sets",
+   "volume"
+  ]
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/sessions"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "day": "blank.log.sessions.label.day",
+    "lifts": "blank.log.sessions.label.lifts",
+    "sets": "blank.log.sessions.label.sets",
+    "volume": "blank.log.sessions.label.volume"
+   },
+   "plain": true
+  }
+ }
+}

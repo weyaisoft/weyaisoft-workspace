@@ -1,0 +1,35 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.wire.start",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.wire.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's inputs their values."
+  },
+  "home": {
+    "capsule": "agent.claude.tools.wire",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "trigger",
+      "on": "call"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

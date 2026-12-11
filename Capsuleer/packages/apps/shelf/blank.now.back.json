@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.now.back",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886323675
+ },
+ "text": {
+  "title_key": "blank.now.back.title",
+  "intent": "Puts the chosen book back on the To read shelf.",
+  "description": "Takes the chosen book off the Reading shelf and puts it back on the pile, for a book set aside for now."
+ },
+ "home": {
+  "capsule": "blank.now.card.actions",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "placement.display": "inline",
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "text_colour": {
+      "token": "text"
+     },
+     "font_weight": 500,
+     "font_size": 14,
+     "radius": 4,
+     "padding": [
+      7,
+      14,
+      7,
+      14
+     ]
+    },
+    "hover": {
+     "text_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

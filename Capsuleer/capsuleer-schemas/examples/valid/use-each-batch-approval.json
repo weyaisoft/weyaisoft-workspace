@@ -1,0 +1,337 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batcheach",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheach.helper",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheach"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheach"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheach.helper.title",
+        "intent": "Pays once per call.",
+        "description": "A helper script whose one step moves money."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "batcheach.helper.go",
+          "exit": "next",
+          "to": "batcheach.helper.pay"
+        }
+      ],
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 80,
+            "format": "plain"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheach.helper.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheach"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheach"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheach.helper.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batcheach.helper",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheach.helper.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheach"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheach"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheach.helper.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batcheach.helper",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheach.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheach"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheach"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheach.script.title",
+        "intent": "Pays once per listed item, under one approval of the whole batch.",
+        "description": "A use with each of a script that can move money, setting batch_approval."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 4
+        }
+      },
+      "flow": [
+        {
+          "from": "batcheach.script.go",
+          "exit": "next",
+          "to": "batcheach.script.call"
+        },
+        {
+          "from": "batcheach.script.call",
+          "exit": "next",
+          "to": "batcheach.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheach.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheach"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheach"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheach.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batcheach.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheach.script.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheach"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheach"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheach.script.call.title",
+        "intent": "Calls the paying helper once per item, after one approval of every payment.",
+        "description": "A use step with each and batch_approval that runs the helper script."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "batcheach.helper",
+          "revision": 1,
+          "each": true,
+          "max_items": 3,
+          "batch_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batcheach.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "item",
+          "source": {
+            "kind": "context",
+            "ref": "notice.items"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batcheach.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batcheach"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batcheach"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batcheach.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batcheach.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.batcheach.helper.title": "helper",
+    "capsule.batcheach.helper.go.title": "helper go",
+    "capsule.batcheach.helper.pay.title": "helper pay",
+    "capsule.batcheach.script.title": "script",
+    "capsule.batcheach.script.go.title": "script go",
+    "capsule.batcheach.script.call.title": "script call",
+    "capsule.batcheach.script.tell.title": "script tell"
+  }
+}

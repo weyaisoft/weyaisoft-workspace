@@ -1,0 +1,76 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "so",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.p",
+   "type": {
+    "id": "program",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "text": {
+    "title_key": "capsule.so.p.title",
+    "intent": "Test fixture: a program capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It wires its rules and cells together into a program."
+   },
+   "logic": {
+    "op": {
+     "name": "program"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "so.p.fork",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "so"
+   },
+   "text": {
+    "title_key": "capsule.so.p.fork.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It takes the then or else path depending on its condition."
+   },
+   "home": {
+    "capsule": "so.p",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "branch"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "so"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

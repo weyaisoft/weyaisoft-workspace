@@ -10,7 +10,7 @@ nothing that works today broken. That README had the HUD at 181.5 ms for Edit ag
 The project's own scripts: `tests/vm_host/host/fork.sh` forked `synhud-speed` from the base `synhud-win150` on
 linux-host. The base's backing chain was checked whole before forking. The fork runs QEMU's emulated std VGA with no GPU
 passthrough and no virgl. Builds were packed with `tests/vm_host/pack.sh`. Synapse_Overlay at
-`D:/Projects/Synapse_Overlay` (4323ca0) was packed with `git archive` and run only in the fork (`tools/ov.sh`). One
+`Synapse_Overlay` (4323ca0) was packed with `git archive` and run only in the fork (`tools/ov.sh`). One
 program ran at a time.
 
 Timing is `tests/vm_host/host/updatepath.sh` with `qtime.py`: a hardware click on QEMU's tablet, then QEMU's

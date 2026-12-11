@@ -1,0 +1,258 @@
+{
+  "input_sha256": "c7fa9bf8a77814f0e200c109f996920896d8b848904963ef0171be1e7992c1c5",
+  "capsules": 2000,
+  "exclusive_bytes": {
+    "image_framing_and_versions": 185,
+    "other_compiled_and_capsule_framing": 704800,
+    "declarations": 1565792,
+    "compiled_ports": 177364,
+    "setting_policy_and_framing": 3122987,
+    "layer_catalogue_default": 75858,
+    "source_map": 7551520,
+    "layer_global_override": 68744,
+    "layer_own": 117546,
+    "layer_personal": 56185,
+    "layer_shared": 51620,
+    "layer_type_default": 54765,
+    "home_and_family": 214178,
+    "residual_pins": 28333,
+    "machines": 29767,
+    "program_graphs": 31754,
+    "script_graphs": 104324,
+    "text_table": 207906
+  },
+  "source_entries": 97924,
+  "variants": {
+    "current": {
+      "bytes": 14163628,
+      "gzip": 527276,
+      "brotli": 144135,
+      "distinct_bodies": 2000
+    },
+    "a": {
+      "bytes": 13843418,
+      "distinct_bodies": 2000
+    },
+    "b_absolute": {
+      "bytes": 14481361,
+      "distinct_bodies": 2000
+    },
+    "b_relative": {
+      "bytes": 14403470,
+      "distinct_bodies": 2000
+    },
+    "ab_world": {
+      "bytes": 14083260,
+      "gzip": 910608,
+      "brotli": 258135,
+      "distinct_bodies": 2000
+    }
+  },
+  "apps": {
+    "count": 13,
+    "union_capsules": 806,
+    "outside_capsules": 1194,
+    "per_app": [
+      {
+        "root": "climate.app",
+        "capsules": 9,
+        "c": {
+          "bytes": 62815,
+          "distinct_bodies": 9
+        },
+        "d": {
+          "bytes": 65098,
+          "gzip": 4883,
+          "brotli": 4248,
+          "distinct_bodies": 9
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c1.climate.app",
+        "capsules": 60,
+        "c": {
+          "bytes": 489190,
+          "distinct_bodies": 60
+        },
+        "d": {
+          "bytes": 487218,
+          "gzip": 21533,
+          "brotli": 8548,
+          "distinct_bodies": 60
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c156.climate.app",
+        "capsules": 63,
+        "c": {
+          "bytes": 530905,
+          "distinct_bodies": 63
+        },
+        "d": {
+          "bytes": 524663,
+          "gzip": 23624,
+          "brotli": 8884,
+          "distinct_bodies": 63
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c229.climate.app",
+        "capsules": 73,
+        "c": {
+          "bytes": 606420,
+          "distinct_bodies": 73
+        },
+        "d": {
+          "bytes": 599736,
+          "gzip": 27609,
+          "brotli": 9645,
+          "distinct_bodies": 73
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c312.climate.app",
+        "capsules": 61,
+        "c": {
+          "bytes": 519936,
+          "distinct_bodies": 61
+        },
+        "d": {
+          "bytes": 513056,
+          "gzip": 23084,
+          "brotli": 8700,
+          "distinct_bodies": 61
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c385.climate.app",
+        "capsules": 76,
+        "c": {
+          "bytes": 641459,
+          "distinct_bodies": 76
+        },
+        "d": {
+          "bytes": 632798,
+          "gzip": 27775,
+          "brotli": 9647,
+          "distinct_bodies": 76
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c468.climate.app",
+        "capsules": 72,
+        "c": {
+          "bytes": 613176,
+          "distinct_bodies": 72
+        },
+        "d": {
+          "bytes": 603802,
+          "gzip": 27219,
+          "brotli": 9429,
+          "distinct_bodies": 72
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c549.climate.app",
+        "capsules": 65,
+        "c": {
+          "bytes": 532772,
+          "distinct_bodies": 65
+        },
+        "d": {
+          "bytes": 529858,
+          "gzip": 23494,
+          "brotli": 8908,
+          "distinct_bodies": 65
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c624.climate.app",
+        "capsules": 73,
+        "c": {
+          "bytes": 602040,
+          "distinct_bodies": 73
+        },
+        "d": {
+          "bytes": 596854,
+          "gzip": 26432,
+          "brotli": 9574,
+          "distinct_bodies": 73
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c705.climate.app",
+        "capsules": 70,
+        "c": {
+          "bytes": 587132,
+          "distinct_bodies": 70
+        },
+        "d": {
+          "bytes": 580216,
+          "gzip": 26444,
+          "brotli": 9141,
+          "distinct_bodies": 70
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c73.climate.app",
+        "capsules": 71,
+        "c": {
+          "bytes": 568316,
+          "distinct_bodies": 71
+        },
+        "d": {
+          "bytes": 567079,
+          "gzip": 25130,
+          "brotli": 9309,
+          "distinct_bodies": 71
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c780.climate.app",
+        "capsules": 69,
+        "c": {
+          "bytes": 591054,
+          "distinct_bodies": 69
+        },
+        "d": {
+          "bytes": 582129,
+          "gzip": 26573,
+          "brotli": 9134,
+          "distinct_bodies": 69
+        }
+      },
+      {
+        "root": "wgace7fc38_0.c861.climate.app",
+        "capsules": 44,
+        "c": {
+          "bytes": 382651,
+          "distinct_bodies": 44
+        },
+        "d": {
+          "bytes": 377459,
+          "gzip": 17291,
+          "brotli": 7614,
+          "distinct_bodies": 44
+        }
+      }
+    ],
+    "sum_c_bytes": 6727866,
+    "sum_d_bytes": 6659966,
+    "sum_d_gzip": 301091,
+    "sum_d_brotli": 112781,
+    "largest": {
+      "root": "wgace7fc38_0.c385.climate.app",
+      "capsules": 76,
+      "c": {
+        "bytes": 641459,
+        "distinct_bodies": 76
+      },
+      "d": {
+        "bytes": 632798,
+        "gzip": 27775,
+        "brotli": 9647,
+        "distinct_bodies": 76
+      }
+    }
+  }
+}

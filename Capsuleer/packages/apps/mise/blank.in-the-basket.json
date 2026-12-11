@@ -1,0 +1,94 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.in-the-basket",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892800092
+ },
+ "text": {
+  "title_key": "blank.in-the-basket.title",
+  "intent": "Shopping list items already ticked off.",
+  "description": "The key of each shopping list item ticked as in the basket; ticking again takes it out."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key"
+     ]
+    },
+    "max_items": 400
+   },
+   "value": [
+    {
+     "key": "onion"
+    },
+    {
+     "key": "garlic"
+    },
+    {
+     "key": "basmati"
+    },
+    {
+     "key": "lentils"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ]
+}

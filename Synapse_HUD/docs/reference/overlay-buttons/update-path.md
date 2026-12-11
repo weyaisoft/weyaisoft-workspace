@@ -1,6 +1,6 @@
 # How Synapse_Overlay pushes a change to the screen
 
-Read from Synapse_Overlay at commit 4323ca0 (D:\Projects\Synapse_Overlay, read only). Paths are under
+Read from Synapse_Overlay at commit 4323ca0 (Synapse_Overlay, read only). Paths are under
 `synapse_overlay/`. Each step names the file and line it comes from. This is the reference the HUD's update path is
 ported from (docs/evidence/update-path/README.md).
 

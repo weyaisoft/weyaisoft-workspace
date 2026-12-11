@@ -1,0 +1,117 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bill-moves.priya-move",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884001604
+ },
+ "text": {
+  "title_key": "blank.bill-moves.priya-move.title",
+  "intent": "What this bill moves on Priya's balance.",
+  "description": "Reads d_priya from the record it is given."
+ },
+ "home": {
+  "capsule": "blank.bill-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "date": {
+      "kind": "date"
+     },
+     "what": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "category": {
+      "kind": "choice",
+      "values": [
+       "rent",
+       "utilities",
+       "groceries",
+       "household",
+       "eating_out"
+      ]
+     },
+     "paid_by": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "split": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "id",
+     "date",
+     "what",
+     "category",
+     "paid_by",
+     "amount",
+     "split",
+     "share",
+     "d_priya",
+     "d_tom",
+     "d_sam",
+     "d_jess"
+    ]
+   },
+   "field": "d_priya"
+  }
+ }
+}

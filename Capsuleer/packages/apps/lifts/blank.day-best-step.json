@@ -1,0 +1,521 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-best-step",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901782129
+ },
+ "text": {
+  "title_key": "blank.day-best-step.title",
+  "intent": "Folds one set into its day's best for the progress chart.",
+  "description": "Run once per set of one lift, oldest first, by the Training program's progress: the newest day so far is first; a set on the same day raises that day's top weight and best estimated one-rep max, a set on a new day starts a new point in front."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "set": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "name",
+     "weight",
+     "reps",
+     "e1rm",
+     "volume",
+     "set"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "top": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "top",
+      "e1rm"
+     ]
+    },
+    "max_items": 512
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "top": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "top",
+      "e1rm"
+     ]
+    },
+    "max_items": 512
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.day-best-step.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.newest",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.newest",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.current",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.newest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.current",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.point-day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.same-day",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.point-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.same-day",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.weight",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.top-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.weight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.top",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.top-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.top",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.set-e1rm",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.e1rm-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.set-e1rm",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.e1rm",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.e1rm-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.e1rm",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.e1rm",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.updated",
+    "port": "e1rm"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.current",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.updated",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.top",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.updated",
+    "port": "top"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.fresh",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.set-e1rm",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.fresh",
+    "port": "e1rm"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.weight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.fresh",
+    "port": "top"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.fresh",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.point",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.updated",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.point",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.same-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.point",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.older",
+    "port": "end"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.older",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.second",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.older",
+    "port": "start"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.behind",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.older",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.behind",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.same-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.behind",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.point",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.front",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.empty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.front",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.front",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.series",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.behind",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step.series",
+    "port": "other"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-best-step.series",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-best-step",
+    "port": "out"
+   }
+  }
+ ]
+}

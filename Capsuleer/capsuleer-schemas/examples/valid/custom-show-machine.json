@@ -1,0 +1,376 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "customshow",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.bar",
+   "type": {
+    "id": "bar",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.title",
+    "intent": "A bar using its own state machine.",
+    "description": "Selects the package machine to decide whether the bar is visible."
+   },
+   "values": {
+    "behaviour.show_machine": "customshow.machine"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.machine",
+   "type": {
+    "id": "state_machine",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.title",
+    "intent": "Declares bar states for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "logic": {
+    "op": {
+     "name": "state_machine"
+    }
+   },
+   "machine": {
+    "states": [
+     {
+      "name": "hidden",
+      "entry": [
+       "customshow.machine.reset"
+      ],
+      "exit": []
+     },
+     {
+      "name": "visible",
+      "entry": [
+       "customshow.machine.apply"
+      ],
+      "exit": [
+       "customshow.machine.reset"
+      ]
+     }
+    ],
+    "initial": "hidden",
+    "transitions": [
+     {
+      "from": "hidden",
+      "to": "visible",
+      "event": "gesture.press",
+      "priority": 10
+     },
+     {
+      "from": "visible",
+      "to": "hidden",
+      "event": "gesture.press",
+      "priority": 20,
+      "guard": {
+       "capsule": "customshow.machine.allowed",
+       "port": "out"
+      }
+     }
+    ],
+    "max_steps_per_event": 2
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "customshow.machine.zero",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "customshow.machine.reset",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "customshow.machine.next",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "customshow.machine.apply",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.machine.value",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.value.title",
+    "intent": "Declares bar value for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "customshow.machine",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "hidden",
+       "visible"
+      ]
+     },
+     "value": "hidden",
+     "lifetime": "session",
+     "audience": "local"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.machine.allowed",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.allowed.title",
+    "intent": "Declares bar allowed for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "customshow.machine",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "input",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "out",
+     "source": {
+      "kind": "context",
+      "ref": "event.target_matches"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.machine.zero",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.zero.title",
+    "intent": "Declares bar zero for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "customshow.machine",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "hidden",
+       "visible"
+      ]
+     },
+     "value": "hidden"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.machine.next",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.next.title",
+    "intent": "Declares bar next for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "customshow.machine",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "hidden",
+       "visible"
+      ]
+     },
+     "value": "visible"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.machine.reset",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.reset.title",
+    "intent": "Declares bar reset for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "customshow.machine",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "customshow.machine.value"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "customshow.machine.apply",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "customshow"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "customshow"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.apply.title",
+    "intent": "Declares bar apply for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "customshow.machine",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "customshow.machine.value"
+    }
+   }
+  }
+ ]
+}

@@ -1,12 +1,24 @@
-# weyaisoft-workspace
+# WeyAIsoft Workspace
 
-Weyaisoft's monorepo: one folder per project.
+A monorepo for software infrastructure and agent-oriented development projects. Each project has its own source, configuration and development workflow.
+
+## Projects
+
+| Project | Purpose |
+| --- | --- |
+| [Evo Auth](Evo_Auth/README.md) | Self-hosted authentication for web applications. |
+| [Synapse HUD](Synapse_HUD/README.md) | Agent interaction and request routing through an MCP bridge. |
+| [Sieve Core](Sieve_Core/) | Policy-oriented development infrastructure. |
+| [Capsuleer](Capsuleer/README.md) | Schema-driven application platform: capsules define user interfaces, state and behaviour, run by a Rust runtime and a self-hosted Convex store. |
+| [E-Profiles](E-Profiles/README.md) | Evidence-backed engineering intelligence: versioned, quote-verified profiles of engineers' decisions, methods and changes of opinion, queryable by coding agents. |
+
+Refer to each project's documentation and planning records for its current capabilities and development status. The shared workflow below keeps project changes isolated.
 
 Set once per clone, at its root: `git config core.hooksPath .githooks`.
 
 ## How the clone is worked
 
-The clone's own folder (on the owner's Windows PC, `D:\Projects\weyaisoft-workspace`) is shared: every project's lead
+The clone's own folder is shared: every project's lead
 works in it and live apps run from its files. It stays on `main`, and the only git commands that change it are
 `git fetch` and `git pull --ff-only`. No branch is made or switched there and no commit is made there.
 

@@ -1,0 +1,90 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list.line",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893081899
+ },
+ "text": {
+  "title_key": "blank.add-to-list.line.title",
+  "intent": "The line with the added-up quantity.",
+  "description": "The new line with its quantity replaced by the total for the item."
+ },
+ "home": {
+  "capsule": "blank.add-to-list",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_with",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "key": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "amount": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "qty",
+     "unit",
+     "amount",
+     "aisle",
+     "shelf",
+     "got"
+    ]
+   },
+   "fields": [
+    "qty"
+   ]
+  }
+ }
+}

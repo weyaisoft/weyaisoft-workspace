@@ -1,0 +1,69 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.best-line",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886773675
+ },
+ "text": {
+  "title_key": "blank.week.best-line.title",
+  "intent": "Explain the figure for best day this fortnight.",
+  "description": "The line under the figure for best day this fortnight."
+ },
+ "home": {
+  "capsule": "blank.week.best",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "day",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "day",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-stats/best_day"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.week.best-line.body"
+  }
+ }
+}

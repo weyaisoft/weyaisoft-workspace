@@ -1,0 +1,50 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.files_script.keep_folder_files",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.files_script.keep_folder_files.title",
+    "help_key": "cas.pages.spending.files_script.keep_folder_files.help",
+    "intent": "Keep the folder's files.",
+    "description": "Sets the files in the folder to those listed."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.files_script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "cas.pages.spending.folder_files"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

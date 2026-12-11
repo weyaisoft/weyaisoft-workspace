@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.dock",
+  "type": {
+    "id": "dock",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.dock.title",
+    "help_key": "cas.dock.help",
+    "intent": "Choose a workspace tool.",
+    "description": "The dock contains Notes, Activity and Reference; its first child is shown in full."
+  },
+  "home": {
+    "capsule": "cas.bar.right",
+    "host": "body"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793225742201
+  }
+}

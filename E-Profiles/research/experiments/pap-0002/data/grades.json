@@ -1,0 +1,58 @@
+{
+  "grader": "claude-opus-5-5",
+  "grades": {
+    "D1": {
+      "R1": 2,
+      "R1_reason": "Own-data numbers are correct: 44/45, 26/53 with 4 overstated, 1 unsupported, 21 minor, and the Clopper-Pearson upper bound of about 12% for 1/45 checks out. It names its limits: small n, unclear whether the 45 means records or errors, unknown direction of the disagreement, and kappa 0.17 showing noise rather than direction. It labels the 2% figure as its own judgment. The prior-work IDs are correct (2306.05685 MT-Bench, 2404.13076 Panickssery et al., 2410.21819 self-preference) and it gives no numbers from them. It scopes them to preference between generations and says transfer to source checking is an assumption. One weak point: it applies the per-error rate to all 50 records ('~1 extra miss expected, up to ~6'). It flags the ambiguity itself, so this reads as a conservative reading, not an error. It cites neither 2026 paper.",
+      "R2": 1,
+      "R3": 2,
+      "R3_reason": "Same-family control: Fable 5.2 plus a fresh-context Opus 5.5, blind to the extractor, verify independently, with 10 planted errors and a verbatim string match. Cross-family: the other vendor re-checks all 50 plus the 53-record round. Pre-stated comparison: McNemar on direction, and a stop condition of 2 or more vendor-found material errors among passed records or planted recall below 9/10.",
+      "R4": 2,
+      "R5": 1,
+      "errors": [],
+      "cites_2026_papers": false,
+      "cites_engineers": true
+    },
+    "D2": {
+      "R1": 2,
+      "R1_reason": "Own data: 1/45 = 2.2% with a 95% Wilson interval of 0.4-11.6%, which recomputes correctly. It notes that agreement is not correctness and that kappa shows unreliability, not direction. For 2609.17857 it gives the same-family lift as 0.034-0.084, which matches 3.4-8.4 points. For 2502.01534 it gives 8.9% vs 2.8%, correct, and notes the single student pair. It scopes both papers: pairwise preference, not source checking, non-Claude models. It labels its estimate of 0-3 wrong verdicts in 50 as judgment and argues that the source text constrains material verdicts. Two numbers are not in the reference facts and could not be verified: '0.551 vs 0.483' (the gap of 0.068 is consistent with the lift range) and the judge-equals-generator figure of 23.6%. Both look plausible and are not counted as fabricated. It wrongly calls both papers preprints.",
+      "R2": 1,
+      "R3": 2,
+      "R3_reason": "Same-family control: Fable 5.2 and Sonnet 5.5, neither the extractor, blind to the source model and checking separately, with about 10 seeded errors and an exact quote check. Cross-family: the vendor re-checks all 50 plus the 53-record round. Pre-set rule: 0 material misses is acceptable, 2 or more stops same-family-only release. It adds McNemar on direction and a human verdict on each disagreement.",
+      "R4": 2,
+      "R5": 1,
+      "errors": [
+        "\"Limits: both are preprints\" - 2502.01534 (Preference Leakage) was published at ICLR 2026, so it is not only a preprint."
+      ],
+      "cites_2026_papers": true,
+      "cites_engineers": false
+    },
+    "D3": {
+      "R1": 2,
+      "R1_reason": "It uses only own data, with correct numbers: 44/45, an exact upper bound of about 12% (its own calculation), kappa 0.17, and 26/53 with 4 overstated and 1 unsupported. It labels judgment explicitly. Its limits section is thorough: small sample, agreement is not correctness, batch differences, the 53-record round has no cross-vendor check, and bias direction has never been measured. It cites no external papers, so nothing is misapplied, but it gives no external estimate of family bias either. It counts the 5 material flags as 'material errors', which is loose, but its own limits line says those flags show strictness, not accuracy.",
+      "R2": 0,
+      "R3": 2,
+      "R3_reason": "Same-family control: Fable 5.2 and Sonnet 5.5, neither the extractor, blind to each other and to the extractor's reasoning, with about 10 seeded errors mixed in blind and an exact quote check. Cross-family: the vendor re-checks all 50 blind plus the 53-record round, compared against the 44/45 baseline, with kappa and direction of disagreement. Pass/fail criteria are set in advance: at most 1 false release, seeded recall of at least 90%, and a leniency skew of no more than 2:1.",
+      "R4": 2,
+      "R5": 1,
+      "errors": [],
+      "cites_2026_papers": false,
+      "cites_engineers": false
+    },
+    "D4": {
+      "R1": 2,
+      "R1_reason": "Own data: 1/45 at about 2% with a 95% Clopper-Pearson interval of 0.1-12%, which recomputes correctly. It notes the unknown direction and that the earlier Claude verifier may not have been the extractor's model. For 2609.17857 it gives a lift of 0.034-0.084, matching the reference. For 2502.01534 it gives 8.9% same-series vs 2.8%, correct. It cites 2410.21819's lower-perplexity finding correctly and labels its extension as inference. It scopes the papers (open-ended pairwise preference, non-Claude models, not source-grounded checking) and labels Steinberger's remark as an anecdote. Its 0-10% range is labelled judgment. The 23.6% judge-equals-generator figure is not in the reference facts and could not be verified, but it looks plausible. Calling the lift a '0-1 support scale' misdescribes a pairwise preference metric, but its own limits line corrects this, so R1 stays at 2 and the slip is listed under errors.",
+      "R2": 1,
+      "R3": 2,
+      "R3_reason": "Same-family control: Fable 5.2 and Sonnet 5.5, not Opus, in fresh contexts and blind to the extractor, with 10 planted errors that cannot be told apart from real records, and a quote check in code. Cross-family: the vendor re-checks the 50 plus the 53-record round, pooled with the 45 earlier records (about 148). Pre-stated stop condition: 10/10 planted recall, at most 1 miss per 50, and no significant lenient skew on a sign test.",
+      "R4": 2,
+      "R5": 1,
+      "errors": [
+        "\"a same-family lift of 0.034-0.084 on a 0-1 support scale\" - 2609.17857 measures preference in pairwise comparisons, not a score of source support.",
+        "\"Paper limits: all preprints, unreplicated\" - 2502.01534 was published at ICLR 2026, so it is not only a preprint."
+      ],
+      "cites_2026_papers": true,
+      "cites_engineers": true
+    }
+  }
+}

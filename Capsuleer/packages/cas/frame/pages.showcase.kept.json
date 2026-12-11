@@ -1,0 +1,79 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.kept",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.kept.title",
+    "help_key": "cas.pages.showcase.kept.help",
+    "intent": "Show how long each lifetime keeps a value.",
+    "description": "A program drawn compact whose status line gives how often the bottom bar has been opened this session, on this device, by this profile and by everyone, read from the shared counts the bottom bar's machine keeps."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.kept.counts",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.kept.status",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.kept.status",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.kept",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 18,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

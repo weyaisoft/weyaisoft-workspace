@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "engineer_id": "evan-you",
+  "name": "Evan You",
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (16 evidence records, 2019-2024) from RFCs, PRs and issues he authored in vuejs/rfcs, vuejs/core, vitejs/vite and rolldown/rolldown, plus one benchmark README in his own repo. In Vue's RFC process he announced the withdrawal of two API proposals with written reasons: his Class API RFC (2019, three months after recommending classes to TypeScript users), with composition functions presented as the better direction and 'three ways of doing the same thing' to be avoided; and Reactivity Transform (2023, after an experimental release), dropped by team consensus over mental-model and ecosystem-fragmentation costs, with deprecation planned for 3.3 and removal for 3.4. He proposed in a 2021 RFC (team voice, merged 2021-04-28) dropping the planned Vue 3 IE11 support because Proxy reactivity cannot be polyfilled. In Vite (2021) his PRs made esbuild the default JS and CSS minifier, trading 1-2% size for large speed gains; his 2022 benchmark README explains the Babel default of Vite's React plugin by swc's 58MB install weight. In Vue core (2023-2024) he opened PRs rewriting the parser, refactoring the reactivity system and replacing static hoisting with per-instance caching, each carrying his own benchmark numbers.",
+  "principles": [
+    {
+      "statement": "Avoid offering several ways to do the same thing; withdraw an alternative API style when its gains are questionable or it risks fragmenting the ecosystem (stated in two team-voice withdrawals he announced)",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "evan-you-dec-0002",
+        "evan-you-dec-0004",
+        "evan-you-evo-0001",
+        "evan-you-evo-0002"
+      ]
+    },
+    {
+      "statement": "Accept a small output-size loss for a large build-speed gain, and weigh install weight against marginal speed in defaults",
+      "basis": "inferred",
+      "lifecycle": "historical",
+      "record_ids": [
+        "evan-you-dec-0005",
+        "evan-you-dec-0006"
+      ]
+    },
+    {
+      "statement": "Drop legacy platform support when it needs a second implementation with different behaviour that would leak to library authors (proposed in a team-voice RFC)",
+      "basis": "explicit",
+      "lifecycle": "historical",
+      "record_ids": [
+        "evan-you-dec-0003"
+      ]
+    },
+    {
+      "statement": "Rewrite or refactor slow or leaky internals with before/after benchmarks in the PR",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "evan-you-dec-0007",
+        "evan-you-dec-0008",
+        "evan-you-dec-0010",
+        "evan-you-meth-0001"
+      ]
+    },
+    {
+      "statement": "Decide in public RFCs, record dropped proposals with reasons, and stage withdrawals over releases (pattern across separate Vue cases)",
+      "basis": "inferred",
+      "lifecycle": "current",
+      "record_ids": [
+        "evan-you-meth-0002",
+        "evan-you-meth-0003"
+      ]
+    }
+  ],
+  "research_gaps": [
+    "No sources after mid-2025 used: his recent authored PRs (2025-2026) are rebrand/docs chores; Vapor mode (vuejs/core #12359) is a WIP draft without rationale. Recent Vite/Rolldown/VoidZero direction (e.g. bundled dev mode) has no attributable decision text collected yet.",
+    "Composition API RFCs (#42, #78; 734 and 327 comments) and script setup / ref sugar RFCs (#227, #228, #368) not collected; would deepen the 2019-2021 API evolution.",
+    "Discussion threads (vuejs/rfcs #296, #413) are not supported by the GitHub collectors; #369 was collected as one HTML page (comment author and date visible in the page), not as the comment permalink.",
+    "Personal site evanyou.me, conference talks (gitnation) and X posts not collected; no transcript or talk evidence.",
+    "Vite #1309 (his 2021 persistent-cache proposal for the unbundled first-load bottleneck) was closed not_planned in 2025 by another maintainer; his own later view is unknown. His bundle-vs-unbundle repo (2024-12) states no conclusion.",
+    "All performance numbers are his own runs or a third-party benchmark he linked; no independent replication collected, so no method is validated.",
+    "Vue core and Vite code not authored in his PRs is not attributed to him; reviews he gave on others' PRs were not collected.",
+    "Merge actors for his PRs are not in the collected payloads; records credit him with opening them. Rolldown's move to pnpm (#543) has no collected implementation PR."
+  ],
+  "evidence_ids": [
+    "evan-you-ev-0001",
+    "evan-you-ev-0002",
+    "evan-you-ev-0003",
+    "evan-you-ev-0004",
+    "evan-you-ev-0005",
+    "evan-you-ev-0006",
+    "evan-you-ev-0007",
+    "evan-you-ev-0008",
+    "evan-you-ev-0009",
+    "evan-you-ev-0010",
+    "evan-you-ev-0011",
+    "evan-you-ev-0012",
+    "evan-you-ev-0013",
+    "evan-you-ev-0014",
+    "evan-you-ev-0015",
+    "evan-you-ev-0016"
+  ]
+}

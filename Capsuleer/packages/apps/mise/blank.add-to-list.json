@@ -1,0 +1,524 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893018693
+ },
+ "text": {
+  "title_key": "blank.add-to-list.title",
+  "intent": "Fold one ingredient into the shopping list.",
+  "description": "Run once per needed ingredient: when the list already has a line for the same item its quantities add up, otherwise a new line is added; a line is in the basket when its item was ticked off."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "recipe": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "item": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "per": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "fine": {
+      "kind": "bool"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "recipe",
+     "item",
+     "name",
+     "qty",
+     "unit",
+     "per",
+     "fine",
+     "shelf",
+     "aisle"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "qty",
+      "unit",
+      "amount",
+      "aisle",
+      "shelf",
+      "got"
+     ]
+    },
+    "max_items": 400
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "qty",
+      "unit",
+      "amount",
+      "aisle",
+      "shelf",
+      "got"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.key",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.qty",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.unit",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.aisle",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.shelf",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.key",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.ticked",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.aisle",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "aisle"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.no-words-yet",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.ticked",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "got"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.key",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.qty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "qty"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.shelf",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "shelf"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.unit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "unit"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.line-so-far",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.key",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.line-so-far",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.earlier-line",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.line-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.earlier-line",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.earlier-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.earlier-qty",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.nothing-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.already-listed",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.earlier-qty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.already-listed",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.line-so-far",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.already-listed",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.already-listed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.all-of-it",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.qty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.all-of-it",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.all-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.line",
+    "port": "qty"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.new-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.line",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.list-now",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list.list-now",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-to-list.list-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-to-list",
+    "port": "out"
+   }
+  }
+ ]
+}

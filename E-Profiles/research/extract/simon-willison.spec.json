@@ -1,0 +1,788 @@
+{
+  "engineer_id": "simon-willison",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "simon-willison-ev-0001",
+      "url": "https://github.com/simonw/sqlite-utils/issues/66",
+      "basis": "explicit",
+      "attribution": "Issue opened by simonw in his own repo simonw/sqlite-utils (#66)",
+      "locator": "issue body",
+      "event_at": "2019-11-12T23:48:28Z",
+      "summary": "States that sqlite-utils' .upsert()/.upsert_all() are misnamed: they run INSERT OR REPLACE, which replaces the whole row, whereas UPSERT in SQLite 3.24.0+ means update-or-insert leaving unspecified columns alone.",
+      "quote": "If the record already exists, it will be entirely replaced by a new record",
+      "limitations": [
+        "When and why the 1.x name was first chosen is not in this payload; the 2019-12-30 blog post (simon-willison-ev-0004) gives his later account."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0002",
+      "url": "https://github.com/simonw/sqlite-utils/issues/66#issuecomment-553171011",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/sqlite-utils #66",
+      "locator": "issue comment 553171011",
+      "event_at": "2019-11-12T23:50:52Z",
+      "summary": "Weighs two options: introduce new terms and deprecate .upsert() because existing users rely on its behaviour, or fix it and ship sqlite-utils 2.0 as a breaking change.",
+      "quote": "Or maybe I fix this and ship `sqlite-utils 2.0` with a breaking change?",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0003",
+      "url": "https://github.com/simonw/sqlite-utils/issues/66#issuecomment-555690319",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/sqlite-utils #66",
+      "locator": "issue comment 555690319",
+      "event_at": "2019-11-19T20:10:17Z",
+      "summary": "Decides: upsert takes the update-or-insert meaning, the old behaviour moves to insert --replace, shipped as 2.0. Reason given: every time he had used upsert himself he had wanted the new behaviour. Earlier comments in the thread considered replace() and inplace() as names.",
+      "quote": "I'll still ship it as version 2.0 since it's technically a breaking change.",
+      "limitations": [
+        "His own usage is the stated evidence; no survey of other users is cited."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0004",
+      "url": "https://simonwillison.net/2019/Dec/30/sqlite-utils-2/",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own site simonwillison.net (GitHub simonw lists it as blog; post links to the #66 deliberations)",
+      "locator": "post 'sqlite-utils 2.0: real upserts', section explaining the upsert change",
+      "event_at": "2019-12-30",
+      "summary": "Explains the 2.0 break: he considered keeping the wrong .upsert() and adding a new name for the right behaviour (backwards compatible but less intuitive) and rejected it. He also rejected inventing a new term (.inplace()) and kept the old behaviour as insert(..., replace=True). States a general preference for long 1.x lines without breaks.",
+      "quote": "this felt like too big a discrepancy. And this is what major version number changes are for!",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0005",
+      "url": "https://simonwillison.net/2019/Dec/30/sqlite-utils-2/",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own site simonwillison.net",
+      "locator": "post 'sqlite-utils 2.0: real upserts', opening paragraphs",
+      "event_at": "2019-12-30",
+      "summary": "States his semantic-versioning preference: avoid major versions as long as possible; best libraries ship many features in 1.x without breaking compatibility. Also says that after redefining upsert by mistake he decided inventing new language was not worth the risk.",
+      "quote": "my opinion is that the highest quality libraries are the 1.x versions with the highest sub-version",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0006",
+      "url": "https://github.com/simonw/llm/issues/557",
+      "basis": "explicit",
+      "attribution": "Issue opened by simonw in his own repo simonw/llm (#557)",
+      "locator": "issue body",
+      "event_at": "2024-08-26T00:27:22Z",
+      "summary": "Opens a 'research issue' to gather concrete multi-modal API examples from different LLM providers before designing the feature, listing questions (file types, upload vs base64 vs URL, ordering with text, number of files, whether a MIME type is needed) and linking them to the DB schema and CLI design. Following comments paste GPT-4o, Claude and Gemini request examples.",
+      "quote": "I'm going to gather a bunch of examples of how different LLMs accept multi-modal inputs.",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0007",
+      "url": "https://github.com/simonw/llm/issues/557#issuecomment-2786893392",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/llm #557",
+      "locator": "issue comment 2786893392 (closing note)",
+      "event_at": "2025-04-08T15:47:31Z",
+      "summary": "Records afterwards that the research issue informed the attachments feature (#590).",
+      "quote": "This research informed the attachments feature shipped in:",
+      "limitations": [
+        "#590 itself was not collected."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0008",
+      "url": "https://github.com/simonw/llm/issues/587",
+      "basis": "explicit",
+      "attribution": "Issue opened by simonw in his own repo simonw/llm (#587)",
+      "locator": "issue body",
+      "event_at": "2024-10-25T01:50:05Z",
+      "summary": "Changes direction from images-only multi-modal work (#331) to a general 'attachments' concept because models now accept PDFs, video and audio. Picks -a as short for --attachment, not --attach, because --attach already means something else in llm embed-multi.",
+      "quote": "I'm going a different direction. Previously I had just been thinking about images, but Gemini accepts PDFs and videos and audio clips",
+      "limitations": [
+        "#331 (the earlier images-only design) was not collected."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0009",
+      "url": "https://github.com/simonw/llm/issues/587#issuecomment-2439767815",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/llm #587",
+      "locator": "issue comment 2439767815",
+      "event_at": "2024-10-26T23:34:43Z",
+      "summary": "Python API design: leans towards passing llm.Attachment(...) objects as extra positional arguments to model.prompt(), rather than accepting raw file objects, paths or URL strings, because it fits Python's optional type hints.",
+      "quote": "I like that second option better, it's more fitting with Python's optional type hints.",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0010",
+      "url": "https://github.com/simonw/llm/issues/587#issuecomment-2442651583",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/llm #587",
+      "locator": "issue comment 2442651583",
+      "event_at": "2024-10-28T21:19:31Z",
+      "summary": "Two days later: 'I changed my mind about the Python API' - instead of positional Attachment arguments, attachments are supplied through a keyword argument, attachments=[...], which he calls a required keyword argument.",
+      "quote": "I'm going to make this a required keyword argument instead, because that makes it more obvious that something has changed and less likely someone's code will break",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0011",
+      "url": "https://github.com/simonw/llm/issues/587#issuecomment-2442660221",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/llm #587",
+      "locator": "issue comment 2442660221",
+      "event_at": "2024-10-28T21:24:24Z",
+      "summary": "Gives the trigger for the reversal: system= could be passed positionally, and a test that passed system positionally broke under the positional-attachments design. Accepts more typing for explicitness.",
+      "quote": "I already got confused myself with a test failure caused by code that treated system as positional",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0012",
+      "url": "https://github.com/simonw/datasette-lite/issues/1",
+      "basis": "explicit",
+      "attribution": "Issue opened by simonw in his own repo simonw/datasette-lite (#1)",
+      "locator": "issue body",
+      "event_at": "2022-04-30T22:25:51Z",
+      "summary": "Starts the Datasette-in-the-browser prototype aiming for a Python ASGI app running inside a service worker.",
+      "quote": "For the moment I just want a \"Hello world\" served from a Python ASGI app that runs in a service worker",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0013",
+      "url": "https://github.com/simonw/datasette-lite/issues/1#issuecomment-1114967460",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/datasette-lite #1",
+      "locator": "issue comment 1114967460",
+      "event_at": "2022-05-02T00:47:57Z",
+      "summary": "After failing to load Pyodide in a service worker (comment 1114967437, issue filed upstream), switches to running everything in a web worker and intercepting browser history events. Later comments render returned HTML into the page with innerHTML and plan '#' URLs so first visits do not 404.",
+      "quote": "Maybe I can do this all in a Web Worker instead? I could intercept browser history events and run code when they happen instead.",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0014",
+      "url": "https://github.com/simonw/datasette-lite/issues/1#issuecomment-1114968502",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/datasette-lite #1",
+      "locator": "issue comment 1114968502 (closing note)",
+      "event_at": "2022-05-02T14:36:04Z",
+      "summary": "Closes the prototype issue once feasibility is shown and moves the work to a new repository with separate issues.",
+      "quote": "This prototype has served its purpose - I know that this is possible now.",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0015",
+      "url": "https://github.com/simonw/datasette-lite/issues/8#issuecomment-1118028024",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/datasette-lite #8",
+      "locator": "issue comment 1118028024; earlier comments 1115731283-1117897941 in the same thread",
+      "event_at": "2022-05-04T23:37:34Z",
+      "summary": "In the 'Get JavaScript working' thread he lists and tries alternatives: eval() scripts after fetching them, parsing HTML in the worker (failed: DOMParser unavailable in web workers), an iframe per page for a clean JS context, priming a service worker with plugin static files, and a contributor's blob trick. He leans service worker and keeps the blob trick as a backup. The issue stayed open until 2026 PR #94.",
+      "quote": "I'm leaning service worker at the moment but that blob trick looks like a great backup for if I can't get SWs to work.",
+      "limitations": [
+        "The contributor comment he replies to was not collected (collector stores only his actions)."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0016",
+      "url": "https://github.com/simonw/datasette-lite/pull/94",
+      "basis": "explicit",
+      "attribution": "PR opened by simonw in his own repo simonw/datasette-lite (#94) on 2026-11-01, merged 2026-11-13; body has a short top section, then a collapsed block titled 'Claude Code (various models)'",
+      "locator": "PR body: first paragraph, 'How it works', 'Changes beyond the research prototype'",
+      "event_at": "2026-11-01T16:01:47Z",
+      "summary": "Replaces ds.client.get() + innerHTML with the pattern prototyped in simonw/research: a full-window iframe whose requests a stateless service worker routes, via a per-tab session id in the URL prefix, to the owning tab's Pyodide web worker running Datasette's real ASGI app. Closes #8. Lists problems found by reviewing the prototype (cross-tab responses, 2s stalls, cookies, hanging requests) and how each was fixed. Links a Claude-generated explainer of the branch that 'spotted' bugs, since fixed.",
+      "quote": "a service worker answers every request in it by calling Datasette's ASGI app in Pyodide",
+      "limitations": [
+        "Most of the body, including the compatibility list and the test names, sits in a collapsed block titled 'Claude Code (various models)': agent-drafted under his account. He opened the PR and is accountable for it.",
+        "Who merged it is not in the collected envelope (merge time only)."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0017",
+      "url": "https://simonwillison.net/2026/Nov/17/datasette-lite/",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own site simonwillison.net (Atom feed entry)",
+      "locator": "post 'Running the full server-side Datasette Python app in the browser with service workers and Pyodide', section 'How this works, using service workers'",
+      "event_at": "2026-11-17",
+      "summary": "Calls the 2022 version a hack (web worker + innerHTML; page and plugin JavaScript failed) and describes the rewrite: service worker for the domain, random per-tab session prefix, web worker still needed because Pyodide in a service worker could not keep state beyond around 30 seconds, depending on the browser.",
+      "quote": "This worked for basic Datasette, but meant that any feature that used JavaScript failed to work",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0018",
+      "url": "https://simonwillison.net/2026/Nov/17/datasette-lite/",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own site simonwillison.net (Atom feed entry)",
+      "locator": "same post, paragraph after the architecture diagram",
+      "event_at": "2026-11-17",
+      "summary": "States the system began in May as an AI research spike generated with Claude Opus 4.8 and that he shipped it to production only in November, once he felt familiar enough with how it works.",
+      "quote": "that I felt familiar enough with how it all works to confidently ship it to production",
+      "limitations": [
+        "'Familiar enough' is self-assessed; no criterion is given."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0019",
+      "url": "https://simonwillison.net/2026/Nov/17/datasette-lite/",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own site simonwillison.net (Atom feed entry)",
+      "locator": "same post, paragraph on using Datasette Lite in development",
+      "event_at": "2026-11-17",
+      "summary": "Uses URL-addressable Datasette Lite instances pinned to a release (?ref=1.0a42 vs 1.0a43) in a bug thread to show the broken behaviour and the fix side by side, without running a server.",
+      "quote": "I posted a comment there demonstrating the old, broken behavior and the new fix using links to Datasette Lite",
+      "limitations": [
+        "The datasette issue comment itself was not collected."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0020",
+      "url": "https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own site simonwillison.net (Atom feed entry); he says he worked on the project with Prime Radiant and that his post on the Prime Radiant blog introduces the pattern",
+      "locator": "post 'External sandboxes for coding agents'",
+      "event_at": "2026-11-17",
+      "summary": "Describes the 'external sandbox' pattern: code the agent executes runs in a dedicated sandbox behind a localhost API while the agent stays outside it; three implementations (v86/WebAssembly, Apple Containers, Quicksand/QEMU), an HTTP(S) allow-list proxy and credential replacement. Motive: safer local-model experiments despite mistakes or prompt injection.",
+      "quote": "where code executed by the agent runs inside a dedicated sandbox while the agent itself lives outside of that sandbox",
+      "limitations": [
+        "Joint project with Prime Radiant; the fuller write-up (his post on Prime Radiant's blog) was not collected. Which parts are his own design is not established.",
+        "Announces already-released implementations; when the design was chosen is not stated.",
+        "No security evaluation of the sandboxes is given."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0021",
+      "url": "https://github.com/simonw/datasette-lite/pull/96",
+      "basis": "observed",
+      "attribution": "PR opened by simonw in his own repo simonw/datasette-lite (#96)",
+      "locator": "PR body layout",
+      "event_at": "2026-11-14T16:44:45Z",
+      "summary": "Short plain summary at the top, then the detailed description inside a collapsed <details> block whose summary names the model ('Claude Fable 5.2 High'). The same collapsed-block layout appears in #94 ('Claude Code (various models)'), #95 (which starts with an image instead of a summary) and #97; #98 and #99 instead end with a Co-Authored-By trailer (simon-willison-ev-0025, -0026).",
+      "quote": "<details><summary>Claude Fable 5.2 High</summary>",
+      "limitations": [
+        "Whether the top summary is his own wording is not established; whether the layout is a deliberate convention or tool output is not stated."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0022",
+      "url": "https://github.com/simonw/sqlite-utils/issues/66#issuecomment-553526685",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/sqlite-utils #66",
+      "locator": "issue comment 553526685",
+      "event_at": "2019-11-13T17:58:59Z",
+      "summary": "Plans a 2.0 release that renames the existing upsert()/upsert_all() to replace()/replace_all() and adds new upsert methods with the correct behaviour; his next comment (553527384) questions whether replace() conveys that a new record is created.",
+      "quote": "I'm going to rename the existing `upsert()` and `upsert_all()` methods to `replace()` and `replace_all()`",
+      "limitations": [
+        "An intermediate plan; the shipped 2.0 kept the old behaviour as insert(..., replace=True) instead (simon-willison-ev-0003, -0004)."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0023",
+      "url": "https://github.com/simonw/llm/issues/587#issuecomment-2440481155",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/llm #587",
+      "locator": "issue comment 2440481155",
+      "event_at": "2024-10-28T03:34:23Z",
+      "summary": "Says attachments returned by models (e.g. audio from OpenAI's voice model) probably will not be handled in this issue; an earlier comment (2436650460) planned to use the term 'attachments' for model outputs too.",
+      "quote": "I probably won't get to attachments returned by models in this issue",
+      "limitations": []
+    },
+    {
+      "id": "simon-willison-ev-0024",
+      "url": "https://github.com/simonw/datasette-lite/issues/8#issuecomment-1117864959",
+      "basis": "explicit",
+      "attribution": "Comment by simonw on his own issue simonw/datasette-lite #8, quoting a tip from @Jonty (Twitter)",
+      "locator": "issue comment 1117864959",
+      "event_at": "2022-05-04T20:23:15Z",
+      "summary": "Records Jonty's suggestion to run Pyodide in the web worker while keeping a service worker only to intercept requests and hand them to the web worker, which he had not known was possible.",
+      "quote": "Did you consider running pydiode in the webworker, but keeping the serviceworker just for request intercept and passing off to the webworker?",
+      "limitations": [
+        "The suggestion is Jonty's, quoted by him; the tweet itself was not collected."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0025",
+      "url": "https://github.com/simonw/datasette-lite/pull/99",
+      "basis": "observed",
+      "attribution": "PR opened by simonw in his own repo simonw/datasette-lite (#99), merged 2026-11-18",
+      "locator": "end of PR body",
+      "event_at": "2026-11-18T13:57:45Z",
+      "summary": "PR body is a short plain description ending with a Co-Authored-By: Claude Fable 5.2 trailer and a Claude-Session link, without a collapsed details block.",
+      "quote": "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "limitations": [
+        "Trailer is in the PR body as collected; commit trailers were not checked. Text likely agent-drafted."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0026",
+      "url": "https://github.com/simonw/datasette-lite/pull/98",
+      "basis": "observed",
+      "attribution": "PR opened by simonw in his own repo simonw/datasette-lite (#98), merged 2026-11-16",
+      "locator": "end of PR body",
+      "event_at": "2026-11-16T08:16:34Z",
+      "summary": "PR body ends with a Co-Authored-By: Claude Fable 5.2 trailer and a Claude-Session link.",
+      "quote": "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "limitations": [
+        "Trailer is in the PR body as collected; commit trailers were not checked."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0027",
+      "url": "https://github.com/simonw/datasette-lite/issues/8",
+      "basis": "observed",
+      "attribution": "Issue opened by simonw in his own repo simonw/datasette-lite (#8); closed 2026-11-13T23:58:15Z per the collected issue payload",
+      "locator": "issue body and closed_at metadata",
+      "event_at": "2022-05-02T15:12:06Z",
+      "summary": "Issue 'Get JavaScript working (table.js, plugins and more)': table.js did not load in the 2022 version. Opened 2022-05-02 and closed 2026-11-13, two seconds after PR #94 merged.",
+      "quote": "The `table.js` script used by the table page doesn't load at the moment",
+      "limitations": [
+        "Who closed the issue is not in the payload; the timing matches PR #94's 'Closes #8'."
+      ]
+    },
+    {
+      "id": "simon-willison-ev-0028",
+      "url": "https://x.com/simonw/status/1192130232498569216",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own X account @simonw",
+      "locator": "X post text",
+      "summary": "2019-11-06, 'Random thought on semantic versioning': the ideal library version is something like 1.173, showing 173 new features released without once breaking backwards compatibility.",
+      "quote": "the ideal library version is something like 1.173 because it indicates that they released 173 new features without once breaking backwards compatibility",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "simon-willison-dec-0001",
+      "problem": "Name and implement an insert-or-update operation in a SQLite Python library (sqlite-utils 1.x).",
+      "constraints": [
+        "SQLite library and CLI",
+        "Public API used by other tools"
+      ],
+      "alternatives": [],
+      "choice": ".upsert()/.upsert_all() implemented as INSERT OR REPLACE (whole-row replacement).",
+      "rationale": "In his later account he assumed upsert was an alias for INSERT OR REPLACE; this was a mistake.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0001",
+        "simon-willison-ev-0004"
+      ],
+      "event_at": null,
+      "published_at": "2019-11-12",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Replaced in 2.0 (simon-willison-dec-0002). A #66 comment links it to a downstream github-to-sqlite bug (comment not used as evidence).",
+      "questions": [
+        "q-api-naming"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0002",
+      "problem": "A widely used library method has the wrong semantics for its name.",
+      "constraints": [
+        "Existing code relies on the old behaviour",
+        "Library had stayed on 1.x"
+      ],
+      "alternatives": [
+        "Keep .upsert() as-is, deprecate it and add new terms for both behaviours (backwards compatible)",
+        "Rename the old behaviour to replace()/replace_all() (his own 2019-11-13 plan, which he then questioned)",
+        "Invent a new term .inplace() (insert-or-replace)"
+      ],
+      "choice": "Breaking 2.0 release: .upsert() now updates-or-inserts as in SQLite; old behaviour kept as insert(..., replace=True) / insert --replace.",
+      "rationale": "The discrepancy was too big to keep for compatibility, major versions exist for this, his own past uses always wanted the new behaviour, and after mis-defining one term he judged inventing new language not worth the risk.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0002",
+        "simon-willison-ev-0022",
+        "simon-willison-ev-0003",
+        "simon-willison-ev-0004",
+        "simon-willison-ev-0005"
+      ],
+      "event_at": "2019-11-19",
+      "published_at": "2019-12-30",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": "simon-willison-dec-0001",
+      "outcome": "sqlite-utils 2.0 shipped 2019-12-30 (his own release note and post). Effect on users not measured.",
+      "questions": [
+        "q-breaking-change",
+        "q-api-naming"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0003",
+      "problem": "Support multi-modal model inputs in the LLM CLI and Python library across providers that accept different input types and mechanisms.",
+      "constraints": [
+        "Providers differ: base64, URLs, upload APIs, MIME types",
+        "CLI flag namespace already in use (--attach in embed-multi)"
+      ],
+      "alternatives": [
+        "Images-only support (earlier #331 direction)",
+        "--attach as the flag name"
+      ],
+      "choice": "A general 'attachments' concept for binary inputs (images, PDFs, audio, video, depending on the provider), added with -a/--attachment. He planned the same term for files returned by models but deferred those from this issue.",
+      "rationale": "Models already accepted PDFs, video and audio, so an images-only design was too narrow; --attach would clash with an existing option.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0006",
+        "simon-willison-ev-0007",
+        "simon-willison-ev-0008",
+        "simon-willison-ev-0023"
+      ],
+      "event_at": "2024-10-25",
+      "published_at": "2024-10-25",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Shipped: his 2025-04-08 note on #557 says the research informed the attachments feature (#590). Not independently assessed.",
+      "questions": [
+        "q-api-extension",
+        "q-api-naming"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0004",
+      "problem": "How Python callers pass attachments to model.prompt().",
+      "constraints": [
+        "Existing prompt() signature where system= could be positional"
+      ],
+      "alternatives": [
+        "Accept raw file objects, path strings or URL strings"
+      ],
+      "choice": "Tentative proposal while designing (he was leaning towards it): extra positional arguments of type llm.Attachment(...).",
+      "rationale": "Fits Python's optional type hints better than untyped file/path/URL arguments.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0009",
+        "simon-willison-ev-0010"
+      ],
+      "event_at": "2024-10-26",
+      "published_at": "2024-10-26",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Not adopted: two days later he wrote 'I changed my mind about the Python API' (simon-willison-ev-0010, simon-willison-dec-0005).",
+      "questions": [
+        "q-api-extension"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0005",
+      "problem": "How Python callers pass attachments to model.prompt().",
+      "constraints": [
+        "Existing prompt() signature where system= could be positional"
+      ],
+      "alternatives": [
+        "Positional llm.Attachment varargs (simon-willison-dec-0004)"
+      ],
+      "choice": "Attachments are supplied by keyword when present: attachments=[llm.Attachment(...), ...] (his phrase: a required keyword argument). Prompts without attachments are not affected.",
+      "rationale": "Makes the change obvious and less likely to break existing code; a test that passed system positionally had already broken under the positional design. Accepts more typing.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0010",
+        "simon-willison-ev-0011"
+      ],
+      "event_at": "2024-10-28",
+      "published_at": "2024-10-28",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "simon-willison-dec-0004",
+      "outcome": "Design decision of 2024-10-28 in the issue; the current shipped signature was not re-checked against the 2026 code.",
+      "questions": [
+        "q-api-extension"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0006",
+      "problem": "Run the Datasette Python web app entirely in the browser (Datasette Lite, 2022).",
+      "constraints": [
+        "Pyodide 0.20",
+        "Pyodide would not load in a service worker",
+        "Static hosting: deep URLs would 404"
+      ],
+      "alternatives": [
+        "Pyodide inside a service worker (tried, failed)"
+      ],
+      "choice": "Datasette in a Pyodide web worker; the page posts paths to it and injects returned HTML with innerHTML; '#' fragment URLs.",
+      "rationale": "Service-worker approach could not load Pyodide; a web worker could. '#' URLs avoid 404s on first visit.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0012",
+        "simon-willison-ev-0013",
+        "simon-willison-ev-0014",
+        "simon-willison-ev-0027",
+        "simon-willison-ev-0017"
+      ],
+      "event_at": "2022-05-02",
+      "published_at": "2022-05-02",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Worked for basic pages; page and plugin JavaScript did not run (#8, opened 2022-05-02, closed 2026-11-13 when PR #94 merged). His 2026-11-17 post calls it a hack and describes the replacement (simon-willison-dec-0007).",
+      "questions": [
+        "q-server-app-in-browser"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0007",
+      "problem": "Run the full Datasette app in the browser, including page/plugin JavaScript, POST forms, cookies and multiple tabs.",
+      "constraints": [
+        "One service worker shared across all tabs of the domain",
+        "Pyodide in a service worker could not keep state beyond around 30 seconds, depending on the browser (per his post)",
+        "Existing URL options to keep working (per the agent-credited PR text)"
+      ],
+      "alternatives": [
+        "Keep innerHTML and eval() fetched scripts (2022 idea)",
+        "Parse HTML in the worker (failed: no DOMParser in web workers)",
+        "Render each page in an iframe for a fresh JS context, without a service worker",
+        "Prime a service worker with plugin static files only",
+        "Blob trick (kept as backup in 2022)"
+      ],
+      "choice": "Datasette's real ASGI app in a per-tab Pyodide web worker; a stateless service worker routes every iframe request under a per-tab session prefix to the tab that owns that session. PR #94 opened 2026-11-01, merged 2026-11-13; announced in his post 2026-11-17.",
+      "rationale": "Per his post: the 2022 innerHTML version broke any JavaScript feature; the per-tab session prefix isolates instances; the web worker holds state the service worker cannot. The service-worker-to-web-worker handoff was suggested to him by Jonty in 2022 (simon-willison-ev-0024).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0015",
+        "simon-willison-ev-0024",
+        "simon-willison-ev-0016",
+        "simon-willison-ev-0017"
+      ],
+      "event_at": "2026-11-13",
+      "published_at": "2026-11-01",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "simon-willison-dec-0006",
+      "outcome": "Merged 2026-11-13 and announced as released 2026-11-17. The compatibility list and Playwright tests (e.g. test_two_tabs_are_isolated) are in the agent-credited part of PR #94. No independent evaluation.",
+      "questions": [
+        "q-server-app-in-browser"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0008",
+      "problem": "Let coding agents (including local models) execute code without risking the host to mistakes or prompt injection.",
+      "constraints": [
+        "Works with Pi, Claude Code and Codex",
+        "Agent code may need some network access and authenticated APIs"
+      ],
+      "alternatives": [],
+      "choice": "External sandbox, from a project he worked on with Prime Radiant and introduced in his post on their blog: the agent stays outside; code it runs goes to a dedicated sandbox server over a common localhost API, with an optional HTTP(S) allow-list proxy and credential replacement so secrets are not shared with the agent.",
+      "rationale": "Make it safer to try local models without worrying that a mistake or prompt injection causes damaging actions on the machine.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0020"
+      ],
+      "event_at": null,
+      "published_at": "2026-11-17",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Three implementations announced 2026-11-17 as released (per post); when the design was chosen is not stated. Framed as an experiment; no security evaluation.",
+      "questions": [
+        "q-agent-code-isolation"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0009",
+      "problem": "How agent-written content is marked in PRs he opens (observed formatting; not shown to be a convention he chose).",
+      "constraints": [
+        "PRs opened under his own account"
+      ],
+      "alternatives": [],
+      "choice": "Observed in datasette-lite PRs he opened (whether the layout is his choice or the agent tool's output is not stated): #94-#97 (2026-11-01 to 2026-11-14) put a short summary (an image in #95) on top and agent-written detail in a collapsed <details> block titled with the model or harness; #98 and #99 (2026-11-16 and 2026-11-18) end the body with a Co-Authored-By: Claude Fable 5.2 trailer instead. His attributable act is opening these PRs under his account.",
+      "rationale": "Not stated.",
+      "basis": "observed",
+      "evidence_ids": [
+        "simon-willison-ev-0016",
+        "simon-willison-ev-0021",
+        "simon-willison-ev-0026",
+        "simon-willison-ev-0025"
+      ],
+      "event_at": "2026-11-01",
+      "published_at": "2026-11-01",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Range 2026-11-01 to 2026-11-18 in datasette-lite only; other repos and commit trailers not checked. Whether the layout is his convention or tool output is not stated.",
+      "questions": [
+        "q-agent-attribution"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0010",
+      "problem": "How often a library should bump its major version (stated preference, not a dated decision).",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "Stated preference, not a decision: in a 'Random thought on semantic versioning' (2019-11-06) the ideal library version is 'something like 1.173', showing 173 new features without once breaking backwards compatibility; his 2019-12-30 sqlite-utils 2.0 post restates it ('the highest quality libraries are the 1.x versions with the highest sub-version').",
+      "rationale": "A high minor number indicates many features released without a break (simon-willison-ev-0028; simon-willison-ev-0005).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0028",
+        "simon-willison-ev-0005"
+      ],
+      "event_at": "2019-11-06",
+      "published_at": "2019-11-06",
+      "collected_at": "2026-11-22",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "A preference, not a rule he applied without exception: the same 2019-12-30 post that restates it announces a breaking sqlite-utils 2.0; that decision and its reason are recorded separately as simon-willison-dec-0002.",
+      "questions": [
+        "q-version-signalling",
+        "q-breaking-change"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "simon-willison-meth-0001",
+      "name": "Deliberate in public issue threads",
+      "description": "Recurring examples: in sqlite-utils #66 he weighed options in comments and announced the 2.0 decision, and his release post links back to the thread ('You can follow my deliberations'); in llm #587 he reversed the attachments API design with reasons; in datasette-lite #8 he listed alternatives and leanings. The collected sources do not show that he records every alternative or closes every thread with a release or follow-up note.",
+      "basis": "observed",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "simon-willison-ev-0002",
+        "simon-willison-ev-0003",
+        "simon-willison-ev-0004",
+        "simon-willison-ev-0010",
+        "simon-willison-ev-0015"
+      ],
+      "conditions": [
+        "Solo-maintained open-source repos",
+        "Seen 2019 (sqlite-utils), 2022 (datasette-lite), 2024 (llm)"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-alternative-evaluation"
+      ]
+    },
+    {
+      "id": "simon-willison-meth-0002",
+      "name": "Research issue: collect real provider API examples before designing a shared abstraction",
+      "description": "Before designing multi-modal support, gathered working request examples from several providers in a dedicated issue, framed by explicit design questions tied to schema and CLI choices; later recorded that the research informed the shipped feature.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "simon-willison-ev-0006",
+        "simon-willison-ev-0007",
+        "simon-willison-ev-0008"
+      ],
+      "conditions": [
+        "LLM provider APIs, 2024",
+        "Plugin-based library spanning many providers"
+      ],
+      "validation": null,
+      "lifecycle": "historical",
+      "supersedes": null,
+      "questions": [
+        "q-abstraction-research"
+      ]
+    },
+    {
+      "id": "simon-willison-meth-0003",
+      "name": "Datasette Lite case: agent-generated research spike first, shipped once he felt familiar with it",
+      "description": "Per his 2026-11-17 post, the system began as a May 2026 research spike generated with Claude Opus 4.8 and he shipped it in November once he felt familiar enough with how it works. The production PR #94, which he opened, lists bugs found by reviewing the prototype (cross-tab responses, stalls, cookies) and links a model-written explainer that 'spotted' bugs; both are in the PR's Claude-credited block. 2022 precursor: a throwaway prototype issue closed once feasibility was shown. A general 'ship only after understanding' rule is not stated in the sources.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "simon-willison-ev-0014",
+        "simon-willison-ev-0016",
+        "simon-willison-ev-0018"
+      ],
+      "conditions": [
+        "Own open-source project",
+        "Claude Opus 4.8 spike, Claude Fable 5.2 at ship time",
+        "Playwright browser tests in CI"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-spike-to-production",
+        "q-review-who"
+      ]
+    },
+    {
+      "id": "simon-willison-meth-0004",
+      "name": "Prove bugs and fixes with runnable, URL-addressable demos pinned to a version",
+      "description": "Posts links that load a pinned release (?ref=) and the data in a browser-side instance, one showing the bug and one the fix, so a reader can reproduce both without a server.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "simon-willison-ev-0019"
+      ],
+      "conditions": [
+        "Apps that run under Pyodide/WebAssembly",
+        "Public data that can be hosted with open CORS"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "simon-willison-evo-0001",
+      "change": "sqlite-utils .upsert() changed from whole-row INSERT OR REPLACE (1.x) to update-or-insert (2.0, breaking).",
+      "event_at": "2019-12-30",
+      "published_at": "2019-12-30",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "simon-willison-dec-0001"
+      ],
+      "after_ids": [
+        "simon-willison-dec-0002"
+      ],
+      "reason": "Original name was a mistaken definition; the gap to SQLite's meaning was judged too big to preserve.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0001",
+        "simon-willison-ev-0003",
+        "simon-willison-ev-0004"
+      ]
+    },
+    {
+      "id": "simon-willison-evo-0002",
+      "change": "While designing the llm Python attachments API, his 2024-10-26 comment leaned towards positional llm.Attachment arguments; on 2024-10-28 he changed his mind: attachments are supplied by keyword (attachments=[...]) when present.",
+      "event_at": "2024-10-28",
+      "published_at": "2024-10-28",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "simon-willison-dec-0004"
+      ],
+      "after_ids": [
+        "simon-willison-dec-0005"
+      ],
+      "reason": "Explicitness and lower breakage risk; a positional-system test broke under the first design.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0009",
+        "simon-willison-ev-0010",
+        "simon-willison-ev-0011"
+      ]
+    },
+    {
+      "id": "simon-willison-evo-0003",
+      "change": "Datasette Lite: service worker goal (2022-04-30) abandoned for a web worker + innerHTML design (2022-05-02); in 2022 Jonty suggested keeping a service worker for request interception with Pyodide in a web worker. The replacement with that shape (service worker routing to per-tab web workers running the real ASGI app) was opened as PR #94 on 2026-11-01, merged 2026-11-13 and announced 2026-11-17.",
+      "event_at": "2026-11-13",
+      "published_at": "2026-11-17",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "simon-willison-dec-0006"
+      ],
+      "after_ids": [
+        "simon-willison-dec-0007"
+      ],
+      "reason": "The 2022 design could not run page or plugin JavaScript; the service-worker idea returned with a web worker kept for state, the handoff first suggested by Jonty in 2022. Why it took until 2026: he says the agent-generated spike (May 2026) was shipped once he understood it; earlier blockers beyond that are not stated.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0012",
+        "simon-willison-ev-0013",
+        "simon-willison-ev-0015",
+        "simon-willison-ev-0024",
+        "simon-willison-ev-0016",
+        "simon-willison-ev-0017",
+        "simon-willison-ev-0018"
+      ]
+    }
+  ]
+}

@@ -78,7 +78,7 @@ lighting error log was written.
 
 ## Store upgrade on the owner's store
 
-A read-only copy of `D:\Projects\Synapse_HUD\runtime\hud.db` (sqlite backup API, `mode=ro`, into scratch) was upgraded
+A read-only copy of `Synapse_HUD\runtime\hud.db` (sqlite backup API, `mode=ro`, into scratch) was upgraded
 with this branch's seed and then deleted. The results:
 
 - `check()` was clean, `kept_whole` was empty, and nothing was removed.

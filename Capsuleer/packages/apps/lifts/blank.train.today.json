@@ -1,0 +1,188 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.today",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902791832
+ },
+ "text": {
+  "title_key": "blank.train.today.title",
+  "intent": "The sets lifted today, newest first.",
+  "description": "Every set logged today with its weight and reps, its estimated one-rep max and its volume."
+ },
+ "home": {
+  "capsule": "blank.train.left",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "content.table.page_size": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      18,
+      20,
+      14,
+      20
+     ],
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 17,
+     "font_weight": 800,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    },
+    "selected": {
+     "background": "#fde8e6"
+    }
+   }
+  },
+  "content.table.columns": [
+   "name",
+   "set",
+   "e1rm",
+   "volume"
+  ],
+  "content.table.sort": [
+   {
+    "column": "id",
+    "desc": true
+   }
+  ]
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "day": {
+       "kind": "date"
+      },
+      "lift": {
+       "kind": "text",
+       "max_bytes": {
+        "limit": "data.text_bytes"
+       },
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "set": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "day",
+      "lift",
+      "name",
+      "weight",
+      "reps",
+      "e1rm",
+      "volume",
+      "set"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/today"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "plain": true,
+   "label_keys": {
+    "name": "blank.train.today.label.name",
+    "set": "blank.train.today.label.set",
+    "e1rm": "blank.train.today.label.e1rm",
+    "volume": "blank.train.today.label.volume"
+   }
+  }
+ }
+}

@@ -1,0 +1,535 @@
+{
+ "fixer": "claude-opus-5-5",
+ "results": [
+  {
+   "record_id": "anthony-fu-dec-0001",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Outcome now cites anthony-fu-ev-0002 for the later recommendation and dual-format drawbacks and describes the shift as gradual.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anthony-fu-dec-0004",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Scope narrowed to the documented CSS/HTML introduction, Markdown kept only as the #612 motivation, and the maintainer's refusal cited via anthony-fu-ev-0007.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anthony-fu-dec-0005",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Upstream constraint now cited to the maintainer comment (ev-0007); the eslint-plugin-mdx trial removed from alternatives because #347 has no body text, and noted as a limitation.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anthony-fu-dec-0008",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Attributes opening #969 and the magic-comment suggestion (new ev-0019) to him, frames the PR rationale as his summary of team discussion, and keeps isolation-by-default as sheremet-va's view.",
+   "added_evidence": [
+    "anthony-fu-ev-0019"
+   ]
+  },
+  {
+   "record_id": "anthony-fu-dec-0009",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Zero-major described as his reported practice and interpretation; Epoch SemVer as a proposed replacement; start date left unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anthony-fu-dec-0010",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "1000 kept as the proposed default multiplier (not a strict rule) and the low-level claim softened to 'might never need' an epoch bump.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anthony-fu-meth-0003",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Separates the explicit advice, the reported zero-major use and Epoch SemVer as a proposal.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anthony-fu-evo-0001",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "'New and most packages' replaced by new packages plus suitable existing ones, keeping the know-your-consumers condition and the gradual migration plan.",
+   "added_evidence": [
+    "anthony-fu-ev-0017",
+    "anthony-fu-ev-0018"
+   ]
+  },
+  {
+   "record_id": "anthony-fu-evo-0004",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Recorded as a shift from using zero-major to proposing Epoch SemVer with an adoption plan; no release artifact collected for actual adoption.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anthony-fu-dec-0002",
+   "engineer_id": "anthony-fu",
+   "action": "kept",
+   "change": "Full source text supports every condition (require(ESM) unflagged in v22, soon v20; new, browser, CLI and evergreen-Node packages; know your consumers; gradual migration); added quotes for those passages.",
+   "added_evidence": [
+    "anthony-fu-ev-0017",
+    "anthony-fu-ev-0018"
+   ]
+  },
+  {
+   "record_id": "anthony-fu-dec-0007",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Credits the implementation to suppayami and records his review and edits; the rule-inlining request now cited (ev-0020); the unsupported #461 follow-up and 'most users' estimate removed.",
+   "added_evidence": [
+    "anthony-fu-ev-0020"
+   ]
+  },
+  {
+   "record_id": "anthony-fu-meth-0002",
+   "engineer_id": "anthony-fu",
+   "action": "fixed",
+   "change": "Non-monorepo scope now cited to the passage that states it (ev-0021); effectiveness stays theoretical.",
+   "added_evidence": [
+    "anthony-fu-ev-0021"
+   ]
+  },
+  {
+   "record_id": "antirez-dec-0003",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "Outcome now cites the January and July successor posts, says 'largely delegated with occasional guidance' for January and dates the zero-steering Z80 run to 2026-02-24.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "antirez-dec-0006",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "Separates the observed Redis review practice, the general recommendation ('often pointless') and the hypothetical QA/DESIGN.md workflow, with a new evidence record for the 'hands free' passage.",
+   "added_evidence": [
+    "antirez-ev-0021"
+   ]
+  },
+  {
+   "record_id": "antirez-dec-0007",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "Line tagging recorded as implemented and the mode switch as a tentative proposal pending comparison across sessions.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "antirez-dec-0008",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "Choice now records his act as proposing and defending the implementation, cites the 2026-03-16 hand-off comment, and takes the April merge from metadata.",
+   "added_evidence": [
+    "antirez-ev-0020"
+   ]
+  },
+  {
+   "record_id": "antirez-evo-0001",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "2018 state labelled an announced plan for an unreleased version; RC1 date used for the published opt-in and the reconsideration date left unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "antirez-evo-0002",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "Link to the July 2025 criterion labelled an inference (reason_basis inferred); January described as occasional guidance and the February Z80 run as zero-steering under supervision.",
+   "added_evidence": [
+    "antirez-ev-0022"
+   ]
+  },
+  {
+   "record_id": "antirez-evo-0003",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "General view uses his 'often pointless'; 'mostly pointless' kept only for the Redis review context.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "antirez-dec-0005",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "January stance (assisted, occasional guidance) separated from the February supervised Claude Code run; Codex dropped and steering levels recorded.",
+   "added_evidence": [
+    "antirez-ev-0022"
+   ]
+  },
+  {
+   "record_id": "antirez-meth-0002",
+   "engineer_id": "antirez",
+   "action": "fixed",
+   "change": "'Unattended' replaced by 'without prompt stops', supervision and differing steering levels recorded; ZEXDOC/ZEXALL kept as the source names them as results.",
+   "added_evidence": [
+    "antirez-ev-0022"
+   ]
+  },
+  {
+   "record_id": "dhh-dec-0003",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Implementation milestones now cite PRs #51799 and #52887 directly.",
+   "added_evidence": [
+    "dhh-ev-0024",
+    "dhh-ev-0025"
+   ]
+  },
+  {
+   "record_id": "dhh-dec-0004",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Cites the Solid Cache and Solid Queue PRs with their merge dates and separates the #52929 adapter-ejection proposal as unshipped in collected evidence.",
+   "added_evidence": [
+    "dhh-ev-0026",
+    "dhh-ev-0027",
+    "dhh-ev-0028"
+   ]
+  },
+  {
+   "record_id": "dhh-dec-0005",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Adds his comments for publishing the preset, requesting the generator/binstub PR, the pre-commit suggestion and the blame constraint; generator and binstub described as requested.",
+   "added_evidence": [
+    "dhh-ev-0029",
+    "dhh-ev-0030",
+    "dhh-ev-0031"
+   ]
+  },
+  {
+   "record_id": "dhh-dec-0006",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Rationale now cites his thread-safety, multiple-processes and HEY/Basecamp comments and the comment listing the ratios considered.",
+   "added_evidence": [
+    "dhh-ev-0032",
+    "dhh-ev-0033",
+    "dhh-ev-0034"
+   ]
+  },
+  {
+   "record_id": "dhh-meth-0002",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Cites the raw HEY benchmark output and the community benchmark request; figures described as benchmark results and scoped to 37signals' workloads.",
+   "added_evidence": [
+    "dhh-ev-0034",
+    "dhh-ev-0035"
+   ]
+  },
+  {
+   "record_id": "dhh-dec-0007",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Separates his VM setup from the agent creating its own HEY account on his instruction.",
+   "added_evidence": [
+    "dhh-ev-0036"
+   ]
+  },
+  {
+   "record_id": "dhh-dec-0008",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "His act recorded as announcing and endorsing; the API/CLI/skill work and the AI-feature experiments attributed to 37signals; February experiment now cited.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "dhh-dec-0010",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Distribution changes attributed to 37signals as he reports them; the December licence announcement separated from the March server launch, the SaaS restriction described, and the 'posts disagree' claim dropped.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "dhh-meth-0001",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Marked inferred as a cross-case synthesis; opt-in/compatibility handling and the 'not a verdict' qualifier scoped to the cases that document them.",
+   "added_evidence": [
+    "dhh-ev-0025"
+   ]
+  },
+  {
+   "record_id": "dhh-evo-0002",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Default change and removal from new-app generation now cite PRs #51799 and #52887.",
+   "added_evidence": [
+    "dhh-ev-0024",
+    "dhh-ev-0025"
+   ]
+  },
+  {
+   "record_id": "dhh-evo-0003",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "2023-12-27 now dates the proposal; adoption in app generation noted as not collected.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "dhh-evo-0005",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "March change now his public announcement of a 37signals launch; February prediction and inferred link kept.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "dhh-evo-0006",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Strategy attributed to 37signals as reported by him; app-release chronology separated from the 2026-03-16 server announcement.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "dhh-dec-0002",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Keeps the 'large penalty' qualification on HTTP/2, adds the import-map passage (digests, browser support, shim) and dates the PR opening vs blog post.",
+   "added_evidence": [
+    "dhh-ev-0037"
+   ]
+  },
+  {
+   "record_id": "dhh-meth-0003",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "Adapter credited to the 37signals ONCE team and the extraction proposal to him; lint example removed; one-case method marked inferred and effectiveness lowered to theoretical because the extraction is not shown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0001",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Guide publication (2025-06-01) separated from the undated builds, small-tool/retry rationale tied to the 2025-06-07 Peekaboo post, July 3 CLI-first successor cited, and guide vs per-tool implementation distinguished.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0002",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Peekaboo 2.0 dated 2025-07-03 with MCP retained; August, October and December policy and examples dated separately; composability credited to Armin Ronacher.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0004",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Each model setting dated to its own post, 'pretty much everything' wording used, and the record scoped to the late-2025 solo workflow.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0006",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "August 2025 kept as first documented shared-main use, the 2026-05-13 rule dated separately, and the 2026-08-30 replacement cited directly.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0007",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Helper removal dated 2026-08-06 and explicit authorization 2026-08-30.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0009",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "The 2026-08-07 agent rule separated from the October 2025 workflow, each with its own date; prompt-adherence rationale tied to plan mode.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0010",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Recorded as a PSPDFKit team decision reported by him, with passages added for the 2014 start, Djinni, FlatBuffers, platform services and the reported rollout outcome.",
+   "added_evidence": [
+    "peter-steinberger-ev-0031",
+    "peter-steinberger-ev-0032",
+    "peter-steinberger-ev-0033",
+    "peter-steinberger-ev-0034",
+    "peter-steinberger-ev-0035"
+   ]
+  },
+  {
+   "record_id": "peter-steinberger-dec-0011",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Attributed to PSPDFKit as he reports it, replacement linked, event date left unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0012",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Replacement attributed to the PSPDFKit team; PlatformServices and the Java-thread point described separately from the boost::thread decision.",
+   "added_evidence": [
+    "peter-steinberger-ev-0034"
+   ]
+  },
+  {
+   "record_id": "peter-steinberger-dec-0013",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Adds the trusted-source gate, stall and provisioning conditions and lease cleanup, and links the 2026-10-12 successor directly.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-meth-0001",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "curl and API keys presented as his website example (new ev-0037) and the chrome-devtools-mcp web-debugging exception preserved.",
+   "added_evidence": [
+    "peter-steinberger-ev-0037"
+   ]
+  },
+  {
+   "record_id": "peter-steinberger-meth-0002",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Practice scoped to bigger changes; the broader per-feature advice and UI carve-out cited to the October post as advice.",
+   "added_evidence": [
+    "peter-steinberger-ev-0036"
+   ]
+  },
+  {
+   "record_id": "peter-steinberger-evo-0001",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "July product change, August removal and October chrome-devtools-mcp use recorded as separately dated milestones.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0002",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "2025-12-31 described as the reported README edit date; repository archival date dropped.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0003",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Role split described as conditional on a Claude Code session; an overall workflow shift marked unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0004",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Separates the 2026-08-07 rule from the 2025 practice and restricts the prompt-adherence rationale to plan mode.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0005",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Says 'shared main, with rare worktree exceptions' and distinguishes the 2026-08-06 helper removal from the 2026-08-30 permission.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0006",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Attributed to PSPDFKit as he reports it; Java threading moved out of the replacement reasons.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0008",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "2025-12-28 recorded as the retrospective's publication date (event_at unknown) and the README policy as attested at the pinned revision with unknown introduction date.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0015",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "SwiftPM replaced by 'Swift's build infrastructure, without xcodeproj files', as the source says.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-dec-0001",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "Unsupported 'af-pluth-pluth' spelling replaced by 'two alternate files'; README kept for the deprecation, the 2025 video for continued use, creation date left open.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-dec-0002",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "Records his attributable merge in his own repo and frames lists and custom actions as documented project behaviour.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-dec-0004",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "Cites ev-0017 for the 2025 continued use and phrases the July decision as going full Lua.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-dec-0007",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "Outcome evidence now cited: ev-0017 for the 2025 state and the 99 commits for the later exploration.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-dec-0008",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "2026-02-23 pinned to the README direction, removal (02-08), hand-coding note (02-18) and vibe-op comment (02-25) dated separately, and ev-0019 cited for the June observation.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-meth-0003",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "Marked inferred; explicit configuration advice separated from the observed script examples.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-evo-0001",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "May and July kept as separate reporting dates; Lua migration completion date marked unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-evo-0002",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "Labelled a Harpoon project transition with his documented role (repo owner, merge commit).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-evo-0003",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "June 2026 kept as a dated observation with hand coding as a stated intention; February reserved for the 99 direction; ev-0019 summary corrected.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-evo-0004",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "Rewrite described as begun by the 2026-06-04 publication with start date unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "primeagen-evo-0005",
+   "engineer_id": "primeagen",
+   "action": "fixed",
+   "change": "2025-07-03 kept as publication date with each change recorded as reported by then, no shared switch date.",
+   "added_evidence": []
+  }
+ ]
+}

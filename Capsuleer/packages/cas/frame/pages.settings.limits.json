@@ -1,0 +1,47 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.settings.limits",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.settings.limits.title",
+    "help_key": "cas.pages.settings.limits.help",
+    "intent": "Show and change this world's platform limits.",
+    "description": "The platform's limits for every app in this world, grouped as Runs, Program size and Data sizes, each a setting field bound to platform.settings, with its range, evidence and who set it."
+  },
+  "home": {
+    "capsule": "cas.pages.settings",
+    "host": "main"
+  },
+  "values": {
+    "placement.order": 1,
+    "placement.display": "full",
+    "behaviour.foldable": false,
+    "layout.columns": 2,
+    "layout.child_gap": 0
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795392000000
+  }
+}

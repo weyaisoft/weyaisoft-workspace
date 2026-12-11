@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.go",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903019879
+ },
+ "text": {
+  "title_key": "blank.train.go.title",
+  "intent": "Logs the next set and starts the rest clock.",
+  "description": "Adds a set of the picked lift at the weight and reps shown to today's sets and starts the rest clock counting down."
+ },
+ "home": {
+  "capsule": "blank.train.next",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 6,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": "#c8231a",
+     "text_colour": "#ffffff",
+     "font_size": 17,
+     "font_weight": 800,
+     "radius": 0,
+     "padding": [
+      14,
+      0,
+      14,
+      0
+     ],
+     "letter_spacing": 0
+    },
+    "hover": {
+     "background": "#a81d15"
+    }
+   }
+  },
+  "layout.place_contents": "fill"
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

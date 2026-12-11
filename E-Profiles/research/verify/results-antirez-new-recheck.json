@@ -1,0 +1,44 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/antirez-new-recheck.jsonl",
+  "results": [
+    {
+      "record_id": "antirez-dec-0009",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The constraint 'Design goals stated in the hnsw.c header: true element deletion, and the index persisted to and loaded from RDB' misplaces the RDB claim: hnsw.c never mentions RDB (its Serialization section only says 'To serialize on disk'), and the header lists deletion under 'Notably, this implementation', not as a design goal. RDB persistence comes from the blog (ev-0026: 'fast to save into Redis RDBs and to load back'). Everything else checks out against the sources and GitHub: 21 commits, all by antirez, first 'First internal release.' 2025-01-27; c6db0a7 authored 2025-04-01; subtree imported into redis/redis 2025-04-02.",
+      "suggested_fix": "Reword the constraint to: 'True element deletion (hnsw.c header, ev-0024) and fast save/load of the index to Redis RDB (blog, ev-0026)'."
+    },
+    {
+      "record_id": "antirez-meth-0005",
+      "engineer_id": "antirez",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The PR body (checked by GitHub API) matches the quote: 'allowing users to verify what is the best EF value to use and how HNSW performs depending on the data set'. antirez opened PR #14408 on 2025-10-06T09:06:31Z and sundb merged it on 2026-01-12. Effectiveness 'observed' fits a single example run, and the limitation about the 100.46% max recall is accurate.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 1, "minor-issue": 1},
+    "by_engineer": {"antirez": {"supported": 1, "minor-issue": 1}},
+    "patterns": [
+      "One constraint credits a claim to the wrong source: RDB persistence comes from the blog, not the hnsw.c header.",
+      "All dates and attribution claims check out against the GitHub API (hnsw.c commit history, subtree import, PR #14408)."
+    ]
+  }
+}

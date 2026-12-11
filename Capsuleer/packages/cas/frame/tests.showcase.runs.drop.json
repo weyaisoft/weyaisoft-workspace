@@ -1,0 +1,68 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.runs.drop",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.runs.drop.title",
+    "help_key": "cas.tests.showcase.runs.drop.help",
+    "intent": "Check cas.pages.showcase.runs.drop.script.",
+    "description": "A test of cas.pages.showcase.runs.drop.script on a press of its button."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.runs.drop.script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.showcase.runs.drop.script.plus",
+        "port": "a",
+        "value": "2"
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.runs.drop.script.pressed",
+        "payload": {
+          "capsule": "cas.pages.showcase.runs.drop.press"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.showcase.runs.drop.line.done": "3",
+        "cas.pages.showcase.runs.drop.line.said": "The job finished; presses during it were dropped."
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794700800000,
+      "clock": [
+        1794700800000,
+        1794700800000,
+        1794700805000
+      ],
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

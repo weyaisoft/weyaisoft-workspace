@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.tally",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.tally.title",
+    "help_key": "cas.pages.tally.help",
+    "intent": "Count guests in at the door.",
+    "description": "A check-in desk built from capsules: buttons, a switch and a value field act on the tally, inputs add guests, and chips and a summary show the result."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794960000000
+  }
+}

@@ -1,0 +1,19 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "peter-steinberger-meth-0009",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Instruction described as 'Mention this' behind an unresolved link, probably tmux-related (inferred); lifecycle historical (evidence only from 2025-10-13).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-evo-0010",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "event_at 2025-12-06, the earliest cited no-plan-mode source; dec-0009's 2025-10-14 noted as its own evidence.",
+   "added_evidence": []
+  }
+ ]
+}

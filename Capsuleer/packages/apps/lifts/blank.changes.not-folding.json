@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.not-folding",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794913549371
+ },
+ "text": {
+  "title_key": "blank.changes.not-folding.title",
+  "intent": "False, for a Log set that keeps no day.",
+  "description": "Stands for no day to keep when the log is full."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "bool"
+   },
+   "value": false
+  }
+ }
+}

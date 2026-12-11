@@ -1,8 +1,8 @@
 # Synapse_Overlay: reference summary
 
-Synapse_HUD is a rewrite from the ground up. `D:\Projects\Synapse_Overlay`
+Synapse_HUD is a rewrite from the ground up. `Synapse_Overlay`
 (github.com/weyaisoft/Synapse_Overlay) is a reference only: read it, don't copy it wholesale, and never edit or run it
-from here. `D:\Projects\Synapse_Overlay-grant` is not a separate project. It is a second checkout of the same repo
+from here. `Synapse_Overlay-grant` is not a separate project. It is a second checkout of the same repo
 on an older branch (`chore/fleet-gate-update`).
 
 Read on 2026-11-14 at commit `b84ae6e` on branch `feat/bell-dock-uniform`. Figures below come from that checkout; the

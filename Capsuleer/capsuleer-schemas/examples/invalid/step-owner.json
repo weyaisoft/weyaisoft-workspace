@@ -1,0 +1,54 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "logic.case",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "A refused logic case.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "types": [],
+  "put": [
+    {
+      "replaces_revision": 1,
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "errorcases.uncaught.wait",
+        "type": {
+          "id": "step",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "errorcases"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "errorcases"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.errorcases.uncaught.wait.title",
+          "intent": "Declares the uncaught failure contract for uncaught.wait.",
+          "description": "A static declaration of default timeouts and an uncaught failure that ends its script."
+        },
+        "logic": {
+          "op": {
+            "name": "wait",
+            "event": "gesture.press"
+          }
+        },
+        "home": {
+          "capsule": "customshow.machine",
+          "host": "nodes"
+        }
+      }
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

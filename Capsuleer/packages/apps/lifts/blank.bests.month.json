@@ -1,0 +1,98 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bests.month",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903268505
+ },
+ "text": {
+  "title_key": "blank.bests.month.title",
+  "intent": "How many lifts set a new best this month.",
+  "description": "The number of the five lifts whose best set was lifted this month."
+ },
+ "home": {
+  "capsule": "blank.bests.figures",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": false,
+  "behaviour.foldable": false,
+  "layout.padding": -1,
+  "placement.order": 2,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "padding": [
+      18,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 40,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "count",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": {
+     "limit": "data.list_items"
+    },
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "count",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/bests_this_month"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.bests.month.body"
+  }
+ }
+}

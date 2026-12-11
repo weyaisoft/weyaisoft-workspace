@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.chosen-name.name-words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901768045
+ },
+ "text": {
+  "title_key": "blank.chosen-name.name-words.title",
+  "intent": "The chosen habit’s name as the line shows it.",
+  "description": "The chosen habit’s name as the line shows it. Worked out with format from name-args into args."
+ },
+ "home": {
+  "capsule": "blank.chosen-name",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "name": {
+      "kind": "text",
+      "max_bytes": {
+       "limit": "data.text_bytes"
+      },
+      "format": "plain"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "text_key": "blank.chosen-name.name"
+  }
+ }
+}

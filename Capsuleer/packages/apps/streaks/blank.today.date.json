@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.date",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896715542
+ },
+ "text": {
+  "title_key": "blank.today.date.title",
+  "intent": "Today’s date, and what the page is for.",
+  "description": "Today’s date, and what the page is for. It shows: {today}. Tick each habit once it’s done, and watch the streaks grow."
+ },
+ "home": {
+  "capsule": "blank.today.head",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "today",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "today",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/today"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.date.body"
+  }
+ }
+}

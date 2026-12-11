@@ -1,0 +1,129 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "vw",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vw.a",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vw"
+   },
+   "text": {
+    "title_key": "capsule.vw.a.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs its steps in order when triggered."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "flow": [
+    {
+     "from": "vw.a.go",
+     "exit": "next",
+     "to": "vw.a.set"
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vw"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vw.a.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vw"
+   },
+   "text": {
+    "title_key": "capsule.vw.a.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the script on a call."
+   },
+   "home": {
+    "capsule": "vw.a",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vw"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "vw.a.set",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "vw"
+   },
+   "text": {
+    "title_key": "capsule.vw.a.set.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It sets the variable alerts.count."
+   },
+   "home": {
+    "capsule": "vw.a",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "alerts.count"
+    }
+   },
+   "bindings": [
+    {
+     "port": "value",
+     "source": {
+      "kind": "variable",
+      "ref": "alerts.count"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "vw"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

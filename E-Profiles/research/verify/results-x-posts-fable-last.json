@@ -1,0 +1,35 @@
+{
+  "verifier": "claude-fable-5-2",
+  "package": "data/verify/x-posts-fable-last.jsonl",
+  "results": [
+    {
+      "record_id": "peter-steinberger-meth-0009",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "Both posts are his own text and state the claims directly: \"Mention this and it gives codex basically the same feature as claude's background runner tool. No more agent loop stalling when running pnpm run dev!\" and \"tmux + chrome-devtools is next level. Loop fully closed.\" The tmux reading of 'this', the generalisation and the conditions are labelled as inferred. Residual notes: the t.co target may be an image rather than a linked instruction, and the second post does not name Codex, so joining the two posts into one loop is a same-day reading, not a statement.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 1
+    },
+    "by_engineer": {
+      "peter-steinberger": {
+        "supported": 1
+      }
+    },
+    "patterns": [
+      "The explicit core is quoted verbatim and every reading beyond the post text is labelled inferred inside the record, which keeps basis 'explicit' defensible.",
+      "Unresolved t.co links leave the actual instruction unknown; the record and evidence limitations say so."
+    ]
+  }
+}

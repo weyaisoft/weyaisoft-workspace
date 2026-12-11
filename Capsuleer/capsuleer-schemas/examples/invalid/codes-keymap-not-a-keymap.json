@@ -1,0 +1,104 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "capsuleer.refuse_keymap_not_a_keymap",
+  "made_by": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "intent": "Refuse a capsule whose keymap setting names a menu.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "rooms.main",
+        "type": {
+          "id": "table",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "system",
+          "id": "capsuleer"
+        },
+        "text": {
+          "title_key": "capsule.rooms.main.title",
+          "intent": "The main table, shown as an example of the capsule schema.",
+          "description": "An example table capsule named main. A data table capsule."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "values": {
+          "content.table.page_size": 50,
+          "content.table.columns": [
+            "room",
+            "temperature",
+            "humidity",
+            "updated"
+          ],
+          "content.table.sort": [
+            {
+              "column": "temperature",
+              "desc": false
+            }
+          ],
+          "layout.resizable": true,
+          "design.parts": {
+            "head": {
+              "base": {
+                "background": {
+                  "token": "surface_2"
+                },
+                "font_weight": 600
+              }
+            },
+            "row": {
+              "hover": {
+                "background": {
+                  "token": "surface"
+                }
+              },
+              "base": {
+                "padding": [
+                  6,
+                  12,
+                  6,
+                  12
+                ]
+              }
+            },
+            "title": {
+              "base": {
+                "font_size": {
+                  "token": "title_size"
+                },
+                "text_colour": {
+                  "token": "text"
+                }
+              }
+            }
+          },
+          "text.keywords": [
+            "rooms",
+            "table"
+          ],
+          "interaction.menu": "menus.tables",
+          "interaction.keymap": "menus.tables"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "system",
+            "id": "capsuleer"
+          },
+          "created_ms": 1793059200000
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

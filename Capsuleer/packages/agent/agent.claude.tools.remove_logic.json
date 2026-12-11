@@ -1,0 +1,70 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.remove_logic",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.remove_logic.title",
+    "intent": "Remove a script or program, or one step, trigger or rule of one.",
+    "description": "Removes a script or program with all its steps or rules, or one step, trigger or rule, as one checked change made by the agent; the steps around a removed step are joined up, and the wires to a removed rule go with it. Input: capsule, the script, program, step, trigger or rule to remove."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.remove_logic.start",
+      "exit": "next",
+      "to": "agent.claude.tools.remove_logic.do"
+    },
+    {
+      "from": "agent.claude.tools.remove_logic.do",
+      "exit": "next",
+      "to": "agent.claude.tools.remove_logic.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.remove_logic",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.remove_logic.do",
+        "port": "capsule"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

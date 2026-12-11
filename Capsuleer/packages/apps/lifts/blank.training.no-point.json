@@ -1,0 +1,62 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.no-point",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902384652
+ },
+ "text": {
+  "title_key": "blank.training.no-point.title",
+  "intent": "A blank day, before any is logged.",
+  "description": "A blank day, before any is logged. Worked out by training."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "top": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "top",
+     "e1rm"
+    ]
+   },
+   "value": {
+    "day": "2000-01-01",
+    "top": "0",
+    "e1rm": "0"
+   }
+  }
+ }
+}

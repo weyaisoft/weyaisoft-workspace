@@ -1,0 +1,144 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.help",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.help.title",
+    "help_key": "cas.help.help",
+    "intent": "Explain the capsule the help key was pressed on.",
+    "description": "The Help dialog: the capsule's title, its help text (or its intent when it has none) and the actions it can take. The keymap's help action opens it, about the capsule it was raised on."
+  },
+  "ports": [
+    {
+      "name": "title",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_title",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "title_missing",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "help",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_help",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "help_missing",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "intent",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_intent",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "has_nothing",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "actions",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 64,
+        "item": {
+          "kind": "object",
+          "fields": {
+            "label": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "settings": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "help": {
+              "kind": "text",
+              "max_bytes": 1024,
+              "format": "plain"
+            }
+          },
+          "required": [
+            "label",
+            "settings",
+            "help"
+          ]
+        }
+      }
+    },
+    {
+      "name": "has_actions",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "help",
+    "layout.child_gap": 12
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}
