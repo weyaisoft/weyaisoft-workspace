@@ -1,3 +1,7 @@
 # Session files .githooks/post-checkout writes at the top of a new worktree, from its project's own. Never committed.
 /CLAUDE.md
 /.claude/
+
+# The personal identifiers the public-content check refuses (scripts/check_public_content.py). Per-clone, like
+# core.hooksPath; it names what must never be published, so it is never committed.
+/.public-content-patterns

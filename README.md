@@ -9,6 +9,8 @@ A monorepo for software infrastructure and agent-oriented development projects. 
 | [Evo Auth](Evo_Auth/README.md) | Self-hosted authentication for web applications. |
 | [Synapse HUD](Synapse_HUD/README.md) | Agent interaction and request routing through an MCP bridge. |
 | [Sieve Core](Sieve_Core/) | Policy-oriented development infrastructure. |
+| [Capsuleer](Capsuleer/README.md) | Schema-driven application platform: capsules define user interfaces, state and behaviour, run by a Rust runtime and a self-hosted Convex store. |
+| [E-Profiles](E-Profiles/README.md) | Evidence-backed engineering intelligence: versioned, quote-verified profiles of engineers' decisions, methods and changes of opinion, queryable by coding agents. |
 
 Refer to each project's documentation and planning records for its current capabilities and development status. The shared workflow below keeps project changes isolated.
 

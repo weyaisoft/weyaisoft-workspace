@@ -5,6 +5,7 @@ These rules apply to both hosts. Talk: plain English, short, answer first. UK ti
 ## Hard lines
 
 - No secrets in code, commits or logs. Never commit `.env`.
+- No personal identifiers in anything committed — names or handles, personal hostnames, private-network addresses, account, tenant or session IDs — in code, comments, docs, records or commit messages. This repository publishes to the monorepo as it stands; use neutral role terms ("the owner", "linux-host") and RFC 5737 documentation addresses where one is needed.
 - Every child process starts hidden: no visible terminal, console or window.
 - No force-push or history rewrite.
 - No writes outside the repo (scratch and temp excepted). Other projects on this machine are read-only.
