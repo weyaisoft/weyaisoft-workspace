@@ -379,7 +379,7 @@ items:
   title: The first release is CAS, the Capsule App Shell
   description: owner - the target is to rebuild the app shell that became TradeSniper (the UI shell in
     TradeSniper-V2, mined in PRD/tradesniper-inventory/ui.md), this time with everything a capsule and no cheating.
-    It is not the TradeSniper trading app and has nothing to do with the D:/Projects/App_Shell repository. It isn't an
+    It is not the TradeSniper trading app and has nothing to do with the App_Shell repository. It isn't an
     experiment - it is the foundation shell that everyone and every agent will eventually use, and the first use case
     and demo. It keeps what worked in TradeSniper's shell and avoids what broke it (PRD/tradesniper-lessons.md).
   status: accepted

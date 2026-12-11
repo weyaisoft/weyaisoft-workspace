@@ -1,7 +1,7 @@
 <!-- trace: BRN-0007 REQ-0007 BRN-0018 REQ-0013 -->
 # What TradeSniper's app shell teaches Capsuleer
 
-Read-only review of `D:/Projects/TradeSniper-V2`, made on 2026-10-26 by a reviewer agent (Claude Opus 5.5) from that
+Read-only review of `TradeSniper-V2`, made on 2026-10-26 by a reviewer agent (Claude Opus 5.5) from that
 repo's records, code and git history. Nothing in TradeSniper was changed. Times are UK time. Claims cite the files and
 commits below; anything that couldn't be confirmed is listed at the end.
 

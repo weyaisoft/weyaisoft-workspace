@@ -3,8 +3,8 @@
 
 > Lead's check (28 Oct 2026): `design.schema.json` has no text alignment, line height, overflow or white-space property (confirmed); the shell's capsule list is hard-coded at `shell/Shell.tsx:410` onward (confirmed); TradeSniper's CSS files hold 126 lines using text-align, line-height, text-overflow or white-space, so the report's "about 210" likely counts component styles too (unverified).
 
-Audit date 28 Oct 2026, read-only. Paths: TradeSniper files are under `D:/Projects/TradeSniper-V2/ui/src/` (seed is
-`D:/Projects/TradeSniper-V2/settings/seed.json`); Capsuleer files are under `D:/Projects/Capsuleer/capsuleer-schemas/`.
+Audit date 28 Oct 2026, read-only. Paths: TradeSniper files are under `TradeSniper-V2/ui/src/` (seed is
+`TradeSniper-V2/settings/seed.json`); Capsuleer files are under `Capsuleer/capsuleer-schemas/`.
 `file:line` refers to the current files. I read the code only; I didn't run either UI.
 
 ## 1. Summary

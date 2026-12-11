@@ -100,7 +100,7 @@ The standalone command
 (36.183 s and 33.057 s for the whole commands; the first also compiled). The
 best isolated time is below the 50 s budget. The full-suite differential took
 42.66 s. The Python repository suite passed all 130 tests with
-`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B -m unittest discover -s scripts/tests -f`.
+`Capsuleer/temp/traceability-venv/Scripts/python.exe -B -m unittest discover -s scripts/tests -f`.
 
 #### Round 3
 

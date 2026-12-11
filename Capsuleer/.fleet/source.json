@@ -2,6 +2,6 @@
   "fleet_version": "1.0.0",
   "prd_version": "1.1.0",
   "prd_manifest_sha256": "b6eeee4bf563c949fa6178154cb680066873bf87fbe2e6a289e254013ec6f78f",
-  "source": "D:\\Projects\\fleet-source",
+  "source": "fleet-source",
   "completion_sha256": "c5a13ff167c616679d54dcd6895d526b4b81a9d575f0f2fcc64bd871aff3c8c0"
 }

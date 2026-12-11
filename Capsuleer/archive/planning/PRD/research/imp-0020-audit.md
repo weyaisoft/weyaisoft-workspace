@@ -11,7 +11,7 @@ their presence in the impact result does not make them direct tests of Help.
 ## Commands and observed results
 
 Commands run from the repository root unless stated otherwise. Python means
-`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe`.
+`Capsuleer/temp/traceability-venv/Scripts/python.exe`.
 
 - **Impact:** `python -B scripts/validate_traceability.py --impact IMP-0020`
   passed with no unreviewed files.
@@ -137,7 +137,7 @@ print('manual core types', len(core['types']), 'frame capsules', len(frame))
 used = {c['declaration']['type']['id'] for c in caps.values()}
 extra = sorted(used - {t['id'] for t in core['types']})
 print('package types without manual headings', [t for t in extra if '### ' + t + '\n' not in manual])
-'@ | & D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B -
+'@ | & Capsuleer/temp/traceability-venv/Scripts/python.exe -B -
 ```
 
 The manual contains all 25 core type headings and all 22 authored frame capsule

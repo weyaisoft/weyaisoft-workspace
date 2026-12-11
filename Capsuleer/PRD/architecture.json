@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 25,
+  "revision": 26,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -140,8 +140,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Builds the canvas, its gestures, links and what the agent reads, as REQ-0008 revision 3 and its approved mockup say."
+          "reviewed_revision": 4,
+          "review_note": "Builds the canvas, its gestures, links and what the agent reads, as REQ-0008 revision 3 and its approved mockup say. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -223,8 +223,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "REQ-0010 revision 8 sorts the shape rows (5f) by what each cap protects and leaves the counts (5g) as they are; point 9 now lists the kept groups and the removed caps to match (revision 7)."
+          "reviewed_revision": 9,
+          "review_note": "REQ-0010 revision 8 sorts the shape rows (5f) by what each cap protects and leaves the counts (5g) as they are; point 9 now lists the kept groups and the removed caps to match (revision 7). Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [

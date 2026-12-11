@@ -43,8 +43,8 @@ class TranscriptFolder(unittest.TestCase):
         isolate_git_environment(self)
 
     def test_each_non_alphanumeric_becomes_a_dash(self):
-        self.assertEqual(paths.claude_project_dir(r"D:\Projects\Capsuleer").name, "D--Projects-Capsuleer")
-        self.assertEqual(paths.claude_project_dir("D:/Projects/Capsuleer-g13").name, "D--Projects-Capsuleer-g13")
+        self.assertEqual(paths.claude_project_dir(r"Capsuleer").name, "D--Projects-Capsuleer")
+        self.assertEqual(paths.claude_project_dir("Capsuleer-g13").name, "D--Projects-Capsuleer-g13")
 
     def test_a_worktree_resolves_to_its_main_checkout(self):
         with tempfile.TemporaryDirectory() as temp:

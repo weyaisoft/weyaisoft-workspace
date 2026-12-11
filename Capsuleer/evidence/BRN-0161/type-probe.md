@@ -1,6 +1,6 @@
 # Which existing type can hold the platform's run budgets (BRN-0161, 17 Nov 2026)
 
-Read-only probes with capc (the debug build in the main checkout D:/Projects/Capsuleer, built 16 Nov at 186f2fae, reading that checkout's catalogue; between 186f2fae and origin/main 71687f37 core.json changed outside the type policies and settings.json and the compiler's policy.rs did not change). Each checks a world-level group capsule platform.settings with no home, shaped like packages/agent/agent.claude.json, plus packages/agent/text.en-GB.json for its title key. Paths are shortened to the file names.
+Read-only probes with capc (the debug build in the main checkout Capsuleer, built 16 Nov at 186f2fae, reading that checkout's catalogue; between 186f2fae and origin/main 71687f37 core.json changed outside the type policies and settings.json and the compiler's policy.rs did not change). Each checks a world-level group capsule platform.settings with no home, shaped like packages/agent/agent.claude.json, plus packages/agent/text.en-GB.json for its title key. Paths are shortened to the file names.
 
 ## 1. A group carrying run budgets as its own values: refused by the group type's policy
 ```text

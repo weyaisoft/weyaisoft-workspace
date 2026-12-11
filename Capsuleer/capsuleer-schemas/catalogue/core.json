@@ -2,7 +2,7 @@
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
  "icons": ["capsule", "home", "settings", "help", "notes", "activity", "reference", "cup", "basket", "apps", "chart", "door", "map", "history", "gallery", "pencil", "inbox", "receipt", "file", "pin", "search", "folder", "check", "undo", "close", "upload", "download", "book", "move", "clock", "leaf", "sun"],
- "version": 38,
+ "version": 39,
  "frame_pairs": [
   {
    "foreground": "text",

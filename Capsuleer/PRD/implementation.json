@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 171,
+  "revision": 172,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -553,8 +553,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+          "reviewed_revision": 4,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -615,8 +615,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+          "reviewed_revision": 4,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -683,8 +683,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+          "reviewed_revision": 4,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -736,7 +736,7 @@
     },
     {
       "id": "IMP-0012",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "The canvas view: boxes at their positions, opened and arranged",
       "description": "The app_map renderer (app/src/app-map.tsx) gains the Structure | Canvas switch beside the map's title. Canvas draws the zoomed capsule's children (mapZoom) as boxes at placement.map_position, or where the zoom diagram's layout puts them when they have none, with their ports, thin value wires, thick running-order lines and links as curves labelled with their relation. Open, or a double-click on a box, zooms into it, and the breadcrumb zooms out. Dragging a box saves its position with set_setting as the person. The toolbar's Undo undoes the person's last change and History opens the History page. No move handles or corner handles. Every word comes from the text catalogue.\nDone when: on a CAS run on the server host, dragging a box in an app's canvas and reloading leaves it where it was dropped; History lists the move as the person's; the toolbar's Undo puts it back; the agent's tree shows the box's placement.map_position; app/shots.mjs captures of the canvas match the approved mockup's first screen.",
@@ -751,8 +751,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+          "reviewed_revision": 4,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -799,6 +799,10 @@
         {
           "revision": 5,
           "summary": "Done check holds live on the Ubuntu PC; evidence/IMP-0012"
+        },
+        {
+          "revision": 6,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [
@@ -811,7 +815,7 @@
     },
     {
       "id": "IMP-0013",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Building on the canvas: create, select, move and delete",
       "description": "New capsule (the toolbar, N, or a double-click on empty space) offers the types the viewed capsule's hosts accept and makes one at that point with its position, by the operation that type takes (create; add_script, add_variable; add_rule or add_step inside a script or program), its intent and description from text catalogue templates with its name, as app/src/layouts.tsx makes a saved layout's. A selected box shows its Open, Move, Delete bar and its side card (type, position, ports, intent and description, the last two editable through set_setting). Move puts it into a capsule the person picks (move); Delete removes it, what is inside it and its links (delete). A refused change shows the compiler's reason on the canvas and nothing changes.\nDone when: on a CAS run on the server host, a group created at a clicked point appears there, moves into another capsule and is deleted, each one History entry; a create the compiler refuses shows its reason and adds nothing. The names and descriptions an operation gives by itself to what it makes for a person (add_script's trigger and steps, add_step's step, the hidden shown variable: scripts/agent-tool/logic.ts) also come from text catalogue templates, so no box on the canvas carries a name that is English held in code (BRN-0124; found by IMP-0016). Done also when: a script and a step a person adds show catalogue-worded names on the canvas, and the agent's own names for the same operations are unchanged.",
@@ -826,8 +830,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+          "reviewed_revision": 4,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -844,14 +848,14 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "IMP-0012 implemented: the canvas (app/src/map-canvas.tsx) with selection, the Open bar and drag; IMP-0013 adds Move, Delete and the side card to that bar. A page or app it makes at a clicked point can't keep placement.map_position until FAIL-0109 (core.json's placement lock on app and page) is fixed"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0012 implemented: the canvas (app/src/map-canvas.tsx) with selection, the Open bar and drag; IMP-0013 adds Move, Delete and the side card to that bar. A page or app it makes at a clicked point can't keep placement.map_position until FAIL-0109 (core.json's placement lock on app and page) is fixed Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "IMP-0017",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "A page made on the canvas must keep its position; IMP-0017 (core 31) lets a page and an app keep one."
+          "reviewed_revision": 4,
+          "review_note": "A page made on the canvas must keep its position; IMP-0017 (core 31) lets a page and an app keep one. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -878,6 +882,10 @@
         {
           "revision": 6,
           "summary": "Done check held live on the Ubuntu PC (evidence/IMP-0013); PR for feat/imp-0013-canvas-build"
+        },
+        {
+          "revision": 7,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [
@@ -890,7 +898,7 @@
     },
     {
       "id": "IMP-0014",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Wiring on the canvas: value wires and running-order lines",
       "description": "Dragging from an out port to an in port inside a script or program makes a value wire (wire); from a program's output to a drawn capsule's input, a binding (bind); from a step's exit to a step, a running-order line (order). The wire follows the pointer while dragging, as the mockup's second screen shows; letting go where it can't go changes nothing and says why, in the operation's or the compiler's words.\nDone when: on a CAS run on the server host, in a script's canvas, a rule's out wired to a step's in and a step's exit joined to another step both show and are listed in History, and a wire between ports of different value types is refused with the reason. Before a person wires by hand, the script operations that rebuild a script's order as one straight line (add_step, add_trigger, change_logic and remove_logic, through rejoin in scripts/agent-tool/logic.ts) keep the running-order lines order drew, and work on a script with a branch (issue 886, found by IMP-0011 from the code). Done also when: an agent-tool test shows a step added to a script holding a line drawn by order, with that line kept and the change accepted.",
@@ -905,8 +913,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+          "reviewed_revision": 4,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -923,8 +931,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "IMP-0012 implemented: existing value wires, bindings and running-order lines are drawn from their ports and exits; IMP-0014 adds dragging them"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0012 implemented: existing value wires, bindings and running-order lines are drawn from their ports and exits; IMP-0014 adds dragging them Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -947,6 +955,10 @@
         {
           "revision": 5,
           "summary": "Done check held live on the Ubuntu PC (evidence/IMP-0014); PR for feat/imp-0014-canvas-wiring"
+        },
+        {
+          "revision": 6,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [
@@ -974,8 +986,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup."
+          "reviewed_revision": 4,
+          "review_note": "A unit of REQ-0008 revision 3 and its approved mockup. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -992,8 +1004,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "IMP-0012 implemented: links are drawn as labelled curves between the boxes holding their ends, spread along a shared side; IMP-0015 adds making them and their side card"
+          "reviewed_revision": 6,
+          "review_note": "IMP-0012 implemented: links are drawn as labelled curves between the boxes holding their ends, spread along a shared side; IMP-0015 adds making them and their side card Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1039,8 +1051,8 @@
         {
           "id": "REQ-0008",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Checks REQ-0008 revision 3 on the running CAS."
+          "reviewed_revision": 4,
+          "review_note": "Checks REQ-0008 revision 3 on the running CAS. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1085,8 +1097,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Keeps the canvas's words in the text catalogue."
+          "reviewed_revision": 4,
+          "review_note": "Keeps the canvas's words in the text catalogue. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -1134,7 +1146,7 @@
     },
     {
       "id": "IMP-0017",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Apps and pages keep a map position (core 31)",
       "description": "Core 31 turns placement.map_position on in the app and page type policies (capsuleer-schemas/catalogue/core.json), which lock the whole placement group today (a page turns only placement.order back on), so the store refuses a position on either with A_SETTING_POLICY from the canvas and from the agent's set_setting (FAIL-0109, found by IMP-0012 live). Released the way core 30 was (PR 887), with a valid example of an app and a page holding a position; every other placement setting stays locked for both types. Closes FAIL-0109 in packages/cas/failures.yaml. Done when: a compiler test accepts placement.map_position on an app and on a page and still refuses placement.order on an app; and on a CAS run on the server host a page dragged on an app's canvas stays where it was dropped after a reload, with History listing the move.",
@@ -1149,8 +1161,8 @@
         {
           "id": "REQ-0008",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "A box of any type stays where it is put."
+          "reviewed_revision": 4,
+          "review_note": "A box of any type stays where it is put. Re-reviewed after the upstream change; no downstream change needed."
         },
         {
           "id": "ARC-0005",
@@ -1161,8 +1173,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "The canvas that shows the refusal."
+          "reviewed_revision": 6,
+          "review_note": "The canvas that shows the refusal. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1177,6 +1189,10 @@
         {
           "revision": 3,
           "summary": "Done check holds live on the Ubuntu PC; evidence/IMP-0017 (PR 892)"
+        },
+        {
+          "revision": 4,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [
@@ -1783,8 +1799,8 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 8,
-          "review_note": "REQ-0010 revision 8 changes only how the shape caps (5f) are decided and leaves the counts (5g) as they are; no step here reads those caps, so nothing here changes."
+          "reviewed_revision": 9,
+          "review_note": "REQ-0010 revision 8 changes only how the shape caps (5f) are decided and leaves the counts (5g) as they are; no step here reads those caps, so nothing here changes. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1851,8 +1867,8 @@
         {
           "id": "REQ-0013",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Checks stage 1."
+          "reviewed_revision": 2,
+          "review_note": "Checks stage 1. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1871,7 +1887,7 @@
     },
     {
       "id": "TST-0008",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Stage 2: an app built from the chat in CAS, with no Claude Code",
       "description": "The agent inside CAS builds an app from the chat, with every step undoable.",
@@ -1900,14 +1916,18 @@
         {
           "id": "REQ-0014",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner."
+          "reviewed_revision": 3,
+          "review_note": "Only the harness model's wording changed: Opus 5.5 at high effort, confirmed by owner. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "The owner's approved staged plan (BRN-0162, 23 Nov): each stage ends with a check he does himself."
+        },
+        {
+          "revision": 2,
+          "summary": "Wording updated: no change to the item's meaning, status, dependencies, origins or evidence."
         }
       ],
       "evidence": [],
@@ -1950,8 +1970,8 @@
         {
           "id": "REQ-0015",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Checks stage 3."
+          "reviewed_revision": 2,
+          "review_note": "Checks stage 3. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [
@@ -1998,8 +2018,8 @@
         {
           "id": "REQ-0016",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Checks stage 4."
+          "reviewed_revision": 2,
+          "review_note": "Checks stage 4. Re-reviewed after the upstream change; no downstream change needed."
         }
       ],
       "history": [

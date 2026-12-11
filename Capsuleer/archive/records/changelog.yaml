@@ -35,7 +35,7 @@ entries:
     summary: Set up Capsuleer's InterChat team with this repo's agent as lead and three GPT-6.1 Sol seats
     status: verified
     changes:
-      - Create team capsuleer (bus interchat-capsuleer) covering D:/Projects/Capsuleer, leads Capsuleer and owner.
+      - Create team capsuleer (bus interchat-capsuleer) covering Capsuleer, leads Capsuleer and owner.
       - Assign roles cap-dev developer, cap-review reviewer and cap-qa qa, and add matching Codex seats in InterChat's workers settings (cap-dev in a worktree; cap-review and cap-qa read-only with checks; cap-review takes the review lane).
       - Replace the team's default merge suite (InterChat's own tests folder) with Capsuleer's regression tests in the validation venv.
     verification:
@@ -1615,7 +1615,7 @@ entries:
       - "Merged overnight: 1877 (5356b0e3, setting fields show their resolved value), 1901 (516abc09, drag and arrow-key moves for floating capsules), 1959 (d02103f9, dev_store.py --reset), 1957 (4414fa98, scripts/ci.py runs the workflow locally), 1985 (a948d366, each screen check builds its own folder). Lead PR 288 (26f00fd6) keeps the two generated images LF."
       - "Merged in the morning: 1981 (ef6d9899, a vanished place returns home), 1972 (1b32656a, editing settings with save and reset), 2019 (84aebc50, the Move menu's Place-in list), 2029 (3eb704fa, Reset all), 2058 (408f1346, Earlier and Later). Lead PR 295 (9704d826) gives the reviewer and QA skills the app's test setup."
       - "memory.yaml: merge_round_qa_switch closed. InterChat rules revision 1761 sets tickets.merge_round_qa false, and merge rounds now go implement, review, sign-off."
-      - "The trace-map merge driver was repointed to D:/Projects/Capsuleer-merge/scripts/merge_trace_map.py, a checkout that stays on main (pattern merge_driver_runs_a_stale_checkout)."
+      - "The trace-map merge driver was repointed to Capsuleer-merge/scripts/merge_trace_map.py, a checkout that stays on main (pattern merge_driver_runs_a_stale_checkout)."
     verification:
       - "Each merge commit above is on origin/main (git merge-base --is-ancestor, checked 2026-11-01)."
       - "Lead sign-offs ran the full app suite and the screen check on owner's Windows PC, plus live runs on the real local store: 1972 (save, second window, reload, reset at 1440 and 375 px), 2019 (round 2 failed live, round 3 passed), 2029 (Reset all count and reset), 2058 (Earlier and Later, focus, reload)."
@@ -1787,7 +1787,7 @@ entries:
     summary: PR 424 (one builder, internal reviews, records drift Stop hook) merged as 0f50c3c3; docs and records that still sent work through InterChat seats now match the solo workflow
     status: verified
     changes:
-      - "PR 424 merged as 0f50c3c3 on 7 Nov; D:/Projects/Capsuleer and D:/Projects/Capsuleer-merge moved to it, the branch and its worktree removed."
+      - "PR 424 merged as 0f50c3c3 on 7 Nov; Capsuleer and Capsuleer-merge moved to it, the branch and its worktree removed."
       - "This change is branch records/after-solo-workflow."
       - "memory.yaml - the local gates are scripts/ci.py and the validator; Fork questions go to the Fork repo and its wiki, then owner; runtime_followups_after_pause and parked_proposals_2026_10_28 no longer wait on tickets; cas_schema_revision and store_checks_only_what_changes set open (nothing in flight); S4's Fork limits come from the Fork's wiki or owner; command_line_2785 and hide_confirm_2788 take their outcome and acceptance lines as the spec; two seat proposals marked moot. decisions.yaml - fork_questions_without_interchat supersedes stack_on_the_fork's InterChat routing."
       - "PRD/README.md (merge driver), fork/capsule-store/README.md (dev-store tests, local Fork probe), PRD/fork-capabilities.md (follow-up questions) and app/README.md (offline installs, Playwright) no longer refer to seats or InterChat's lead."
@@ -2889,10 +2889,10 @@ entries:
     summary: Records after the move to T3 Code (branch records/t3-handover-notes)
     status: verified
     changes:
-      - "HANDOVER.md - a T3 Code Claude session runs on Claude Code, so the project skills load and the SessionStart and Stop hooks run; they come from the checkout the session opens in, so D:/Projects/Capsuleer stays on current main."
-      - "PRD/triage.md - the offline npm cache vendor/npm holds no packages, so the offline npm ci that scripts/cas.py names fails; the records call D:/Projects/Capsuleer-merge/temp/cas 'owner's store' though owner has never run CAS (the wording is in his AGENTS.md rule, so it is his call)."
+      - "HANDOVER.md - a T3 Code Claude session runs on Claude Code, so the project skills load and the SessionStart and Stop hooks run; they come from the checkout the session opens in, so Capsuleer stays on current main."
+      - "PRD/triage.md - the offline npm cache vendor/npm holds no packages, so the offline npm ci that scripts/cas.py names fails; the records call Capsuleer-merge/temp/cas 'owner's store' though owner has never run CAS (the wording is in his AGENTS.md rule, so it is his call)."
     verification:
-      - "This T3 Code session listed the seven project skills and ran both hooks. D:/Projects/Capsuleer was detached at 931785a5, 192 commits behind main, and was moved to origin/main 2d11ffdd."
+      - "This T3 Code session listed the seven project skills and ran both hooks. Capsuleer was detached at 931785a5, 192 commits behind main, and was moved to origin/main 2d11ffdd."
       - "npm ci --offline --cache vendor/npm failed with ENOTCACHED (yallist 3.1.1); a plain npm ci passed. scripts/cas.py then started CAS on a fresh store, and headless Chrome at 1440 and 320 px showed Home with no console errors or sideways overflow."
       - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed (5 impacted steps)."
     evidence:
@@ -2903,7 +2903,7 @@ entries:
     summary: Clean the main checkout and correct the npm cache note (branch records/cleanup-main-checkout)
     status: verified
     changes:
-      - "Main checkout D:/Projects/Capsuleer - owner asked to clean what isn't needed. Discarded the .env.example edit (one empty DEEPINFRA_API_KEY line; nothing in Capsuleer reads it, and the DeepInfra agents were retired, decision of 2026-11-02), dropped stash@{0} (an older copy of the same empty placeholders, commit 4246f064) and deleted the untracked root vendor/npm (npm logs only). .env, which holds the real keys, is untouched."
+      - "Main checkout Capsuleer - owner asked to clean what isn't needed. Discarded the .env.example edit (one empty DEEPINFRA_API_KEY line; nothing in Capsuleer reads it, and the DeepInfra agents were retired, decision of 2026-11-02), dropped stash@{0} (an older copy of the same empty placeholders, commit 4246f064) and deleted the untracked root vendor/npm (npm logs only). .env, which holds the real keys, is untouched."
       - "PRD/triage.md - removed the row saying the offline npm cache is empty. The cache is app/vendor/npm (353 tracked files); the failed offline install had pointed at the root folder by mistake. This corrects the previous entry."
       - "HANDOVER.md - the 'leave alone' list drops the three cleaned items and names .env."
     verification:
@@ -3539,7 +3539,7 @@ entries:
       - "Review 2 (roadshow-progress:review-high, 896fdb6d..def55468) - fail, two blocking: a file failed only in afterAll (every test passed) counted as proven; the record ignored the base, so a pass against a narrower --base would let the landing gate against origin/main skip what the branch reached before it. Fixed: the file's own status must be passed, and the record keeps the base commit and is carried only against the same one. Two non-blocking to PRD/triage.md. The two new tests fail without the fixes (checked by reverting each)."
       - "Review 3 (roadshow-progress:review-high, fresh agent, head 5ef69c12) - pass; all four earlier blocking findings fixed, no realistic skip found. Non-blocking: the acceptance wording (fixed here), a carried step that can never pass (PRD/triage.md), and the builder's note to gate a fix against a narrower base, which now only brings back the full rerun (retired)."
       - "scripts/tests - test_impacted_tests.py 37 passed (Progress: carried on from its head, non-descendant head, record from another base, tree with changes, unreadable record; run() with a fake vitest report leaves a run of the failed, hook-failed, cancelled and skipped files after the other steps; a report naming no failed file or unreadable leaves the whole step); test_ci.py 23 OK."
-      - "vitest 3.2.4 (app/) - vitest list --filesOnly with absolute paths D:/Projects/Capsuleer/app/src/bar-size.test.tsx, src/menu.test.tsx and menu-browser.test.mjs listed [timers], [unit] and [browser] one each, so file filters reach every project (--exclude only reaches the root config, per the review)."
+      - "vitest 3.2.4 (app/) - vitest list --filesOnly with absolute paths Capsuleer/app/src/bar-size.test.tsx, src/menu.test.tsx and menu-browser.test.mjs listed [timers], [unit] and [browser] one each, so file filters reach every project (--exclude only reaches the root config, per the review)."
       - "Local gate on 1ef1f18d - scripts/ci.py --event pr --base origin/main: Local gate on 1ef1f18d - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 9 steps passed in 393.2s)"
   - date: "2026-11-11"
     task_id: goal26a_store_audit

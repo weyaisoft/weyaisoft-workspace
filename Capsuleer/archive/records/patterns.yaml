@@ -137,7 +137,7 @@ patterns:
     context: Code or tests that handle Windows paths, drive letters, processes or shell behaviour. Local checks run on Windows with Python 3.14; the Traceability check runs on Ubuntu with Python 3.11.
     approach: Run the affected tests under WSL (Ubuntu-24.04) with CI's Python as well, using a standalone build in WSL's /tmp. Windows paths in tests must survive as strings on Linux; build Windows forms with PureWindowsPath(str(path)), never from a Path object.
     examples:
-      - housekeeping's process test passed on Windows but failed in CI twice (2026-10-26). First, resolving D:/Projects/Capsuleer on Linux made it a relative POSIX path. Then PureWindowsPath(PosixPath(...)) on Python 3.11 gave D:Projects\Capsuleer; 3.12 was fine. Both reproduced under WSL before fixing.
+      - housekeeping's process test passed on Windows but failed in CI twice (2026-10-26). First, resolving Capsuleer on Linux made it a relative POSIX path. Then PureWindowsPath(PosixPath(...)) on Python 3.11 gave D:Projects\Capsuleer; 3.12 was fine. Both reproduced under WSL before fixing.
       - Width-sensitive UI too - the Ubuntu runner draws with DejaVu Sans, wider than Windows' fonts. CAS's 320 px header fitted on Windows but overflowed on GitHub after 2123 (PRs 307-309) and again after 2159 (16 px gaps, 326.5 px in a 312 px bar; PR 317). Reproduce on Windows by forcing DejaVu Sans 2.37 in a disposable app copy (temp/ci-font-probe.mjs) before changing anything, and judge any width fix against it (2026-11-01 and 2026-11-02).
   - id: review_rounds_converge
     name: Fix a review round's real defects once, then stop asking for more
@@ -394,8 +394,8 @@ patterns:
       - 2026-11-01 00:40 GMT, node 22960, 11376 and 51396 and their esbuild children stopped by the lead.
   - id: merge_driver_runs_a_stale_checkout
     name: Point the trace-map merge driver at a checkout that stays on main
-    context: The clone-wide merge driver ran D:/Projects/Capsuleer/scripts/merge_trace_map.py, but that checkout belongs to another lead and sat on an old branch from before ticket 1866. Every merge, the bus's integrations included, ran the old driver and nulled README hashes (1981's round 2 review failed on it).
-    approach: Give the driver the absolute path of a checkout that is always on main (D:/Projects/Capsuleer-merge). After any driver change lands, check the configured path still runs the current script.
+    context: The clone-wide merge driver ran Capsuleer/scripts/merge_trace_map.py, but that checkout belongs to another lead and sat on an old branch from before ticket 1866. Every merge, the bus's integrations included, ran the old driver and nulled README hashes (1981's round 2 review failed on it).
+    approach: Give the driver the absolute path of a checkout that is always on main (Capsuleer-merge). After any driver change lands, check the configured path still runs the current script.
     examples:
       - 2026-11-01 05:2x GMT, repointed by the lead; 1981 round 3 then merged cleanly.
   - id: spec_writer_takes_implement
@@ -531,7 +531,7 @@ patterns:
   - id: core_step_needs_a_live_refresh
     name: A core catalogue step must be live-run against a copy of a real store
     context: Unit and store tests start from fresh stores. A new core rule (goal 1.1's frame_pairs) can refuse what an existing store already holds, so the refresh can't adopt the new core and CAS refresh stops for every existing store.
-    approach: For any change to capsuleer-schemas/catalogue/core.json or the setting catalogue, run scripts/cas.py against a fresh copy of D:/Projects/Capsuleer-merge/temp/cas and read the refresh lines before review; add a store test that adopts the step over the old shipped state.
+    approach: For any change to capsuleer-schemas/catalogue/core.json or the setting catalogue, run scripts/cas.py against a fresh copy of Capsuleer-merge/temp/cas and read the refresh lines before review; add a store test that adopts the step over the old shipped state.
     examples:
       - 2026-11-07 - feat/contrast-pairs 40e0aef3 passed every test and ci.py, but the live refresh printed "couldn't adopt the shipped core version 6 over the store's 1 (HTTP 530) ... T_CONTRAST theme dark loss on surface_2 4.33:1".
   - id: ci_py_skips_app_checks
@@ -578,7 +578,7 @@ patterns:
     context: "Run trace's session taint (2026-11-08) had 16 marks and reads. Tests passed, but a mutation run (remove one line, run its tests) showed 5 survived - two were redundant with a broader mark, one overlapped another read, and two had no test that reached them."
     approach: "After any change to the taint rules in capsule-runtime, run a mutation script (one fault per run, files restored in finally, baseline first, stop if the baseline fails) in the background. For each survivor decide - remove it as redundant, add a test that fails without it, or record it on PRD/triage.md as untested."
     examples:
-      - "2026-11-08 - temp/rt31.py in D:/Projects/Capsuleer-trace; survivors unwritten, previous peek, delayed mark, machine peek, machine touch (task goal9_run_trace)."
+      - "2026-11-08 - temp/rt31.py in Capsuleer-trace; survivors unwritten, previous peek, delayed mark, machine peek, machine touch (task goal9_run_trace)."
   - id: refresh_hashes_before_push
     name: "Pushing a branch with changed mapped files needs fresh trace hashes"
     context: "The pre-push hook runs the traceability validator, so pushing a work-in-progress commit fails with 'content changed since its recorded review' for every mapped file edited since the last hash update."

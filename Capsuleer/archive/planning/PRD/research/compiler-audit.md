@@ -5,7 +5,7 @@ Date: 2026-10-29. Main commit: a4a8e87088d6f36e2ac6ec7cd01c918877542fc1.
 Re-audited 2026-10-30 against 7f190f8812f14289223abac234d79b6f09536bd8: the Missing rows in IMP-0008 and TST-0008.
 
 Commands ran from the repository root unless stated otherwise. Python means
-`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe`. No network or live Fork was used.
+`Capsuleer/temp/traceability-venv/Scripts/python.exe`. No network or live Fork was used.
 The supervisor commits these records; this seat does not commit or merge branches.
 
 ## Commands and observed results

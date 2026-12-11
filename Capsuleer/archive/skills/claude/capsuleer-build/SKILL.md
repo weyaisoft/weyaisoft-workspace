@@ -86,7 +86,7 @@ entry goes in when the fault is found. A wrong capsule, or an app, store, runtim
 
 For anything owner will see or that touches the store:
 
-- Copy his store and never touch the original: `cp -r D:/Projects/Capsuleer-merge/temp/cas <worktree>/temp/cas-<slug>`.
+- Copy his store and never touch the original: `cp -r Capsuleer-merge/temp/cas <worktree>/temp/cas-<slug>`.
 - `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py --data-dir <copy> --app-port 5274`. The store stays
   on port 3299, where the owner login is.
 - Drive it with a headless `playwright-core` script run from `app/`, at 1440 and 320 px: the feature works, no

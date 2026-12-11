@@ -232,7 +232,7 @@ left on an old branch, runs an old driver for every merge in every worktree (pat
 
 ```powershell
 git config merge.tracemap.name "PRD/traceability.yaml entry-by-entry merge"
-git config merge.tracemap.driver "D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B D:/Projects/Capsuleer-merge/scripts/merge_trace_map.py %O %A %B"
+git config merge.tracemap.driver "Capsuleer/temp/traceability-venv/Scripts/python.exe -B Capsuleer-merge/scripts/merge_trace_map.py %O %A %B"
 ```
 
 `scripts/merge_trace_map.py` merges the map entry by entry, keyed by path, so tickets that map different files no

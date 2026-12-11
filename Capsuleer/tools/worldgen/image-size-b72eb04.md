@@ -125,10 +125,10 @@ Build the recorded compiler commit in release mode offline. Then run:
 
 ```powershell
 node tools/worldgen/image-size.test.mjs
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B tools/worldgen/capacity.py temp/image-capacity-repro
+& Capsuleer/temp/traceability-venv/Scripts/python.exe -B tools/worldgen/capacity.py temp/image-capacity-repro
 node tools/worldgen/image-size.mjs temp/image-capacity-repro/image-2000.json tools/worldgen/image-size-b72eb04-2000.json
 node tools/worldgen/image-size.mjs temp/image-capacity-repro/image-10000.json tools/worldgen/image-size-b72eb04-10000.json
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B tools/worldgen/image-report.py
+& Capsuleer/temp/traceability-venv/Scripts/python.exe -B tools/worldgen/image-report.py
 ```
 
 capacity.py saves after every successful child and on refusal/failure; --resume requires matching commit, binary, seed and host. It starts with 500, 1,000, 2,000, 5,000, 10,000, 20,000 and 50,000, then doubles while the prior measured peak-per-capsule forecast fits currently free physical and commit memory. It never edits compiler code or schemas. Report regeneration reads the tracked raw JSON, so it does not rerun capc.

@@ -41,7 +41,7 @@ Build release mode, then run the benchmark on Windows using Python's standard li
 
 ```powershell
 cargo build --release --offline -p capsule-compiler --bin capc
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B tools/worldgen/time.py temp/s4-native
+& Capsuleer/temp/traceability-venv/Scripts/python.exe -B tools/worldgen/time.py temp/s4-native
 ```
 
 Choose a fresh directory. The script generates 500, 1,000, 2,000, 5,000 and 10,000-capsule worlds, checks each
@@ -62,7 +62,7 @@ and writing. Runs share a warmed filesystem cache; no warm-up is excluded. Memor
 peak-working-set counter observed across three runs, sampled every 10 ms. It is resident process memory, not
 module linear memory. Polling gives wall times about 10 ms of granularity. Check writes no image.
 
-The Fork guide at `D:/Projects/Fork/wiki/web/low-latency-apps.md` gives about 60 seconds of CPU and 1 GiB of module
+The Fork guide at `Fork/wiki/web/low-latency-apps.md` gives about 60 seconds of CPU and 1 GiB of module
 memory per reducer call. Native wall time and working set are different quantities: these establish native cost,
 not compliance inside the Fork. S4 still needs a module build and size, reducer CPU/fuel and linear-memory
 measurements, and store transaction overhead on the actual Fork build. Use the scaling table to select S4's

@@ -5,7 +5,7 @@ Date: 2026-10-29. Main commit: 55bd266a8a1c6008d7ab591732d4d2a2967ff43e.
 
 Re-audited 2026-10-30 against `8b0c512` (origin/main at `eea38d4`): the rows marked Missing or Unverified below and the initial-screen row are updated in place with dated evidence; every held row's evidence is refreshed to the current commit.
 
-Python commands use D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe.
+Python commands use Capsuleer/temp/traceability-venv/Scripts/python.exe.
 The scripts suite is `python -B -m unittest discover -s scripts/tests -f`: `Ran 147 tests`, `OK`.
 App commands run in app/. The app suite is `npm test -- --bail 1`: `152 passed | 1 skipped`.
 The screen command is `node screen-check.mjs --faults cas-image.json`.
@@ -52,7 +52,7 @@ PRD/implementation.yaml records IMP-0013 as implemented (`PRD/implementation.yam
 ## Recheck, 2026-10-29
 
 Main commit checked: `4a12dc1d5a10e0367b96031eae0d3055654e930f`. Python commands use
-`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe`; the screen command runs in `app/`.
+`Capsuleer/temp/traceability-venv/Scripts/python.exe`; the screen command runs in `app/`.
 
 | Previously missing or unverified clause | Command and observed result | Verdict |
 | --- | --- | --- |

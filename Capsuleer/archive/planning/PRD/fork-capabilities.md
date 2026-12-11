@@ -4,7 +4,7 @@
 Capsuleer's direction (BRN-0018): everything is a capsule, and the Fork is the world those capsules live in, where
 agents build around themselves while people watch or join in. This maps the Fork's features to that idea.
 
-**Sources**, all read in `D:/Projects/Fork` on 2026-10-26:
+**Sources**, all read in `Fork` on 2026-10-26:
 - Ratings from the Fork's own assessment, `docs/reports/CAT-010-feature-ratings-current.md`, with later changes in
   `wiki/operations/feature-assessment.md` (updated 2026-10-10). Stars mean: 4, strong integration with operational
   proof and named gaps; 5, quality demonstrated for a defined workload. Disabled is separate from the rating.

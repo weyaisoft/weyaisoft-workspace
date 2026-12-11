@@ -8,7 +8,7 @@ Re-audited 2026-10-30 against `af1020353f5e0e42242ceb81aa8eaf1653434f59`: the se
 
 - `node capsuleer-schemas/validate.mjs` exited 0. It reported 22 schemas, 54 valid examples together, expected refusals, canonical comparison and schema-index regressions, and change-set atomic checks.
 - `cargo test --offline -p capsule-runtime` exited 0. Its evaluation group passed 40 tests and its scripts group passed 23; the corpus, memory and unit groups passed.
-- The earlier draft ran `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/validate_traceability.py --impact IMP-0022` against this base. It listed downstream implementation and test items and mapped files; this audit changes no planning item, so no downstream revision acknowledgement is needed.
+- The earlier draft ran `Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/validate_traceability.py --impact IMP-0022` against this base. It listed downstream implementation and test items and mapped files; this audit changes no planning item, so no downstream revision acknowledgement is needed.
 
 Re-audit commands, run 2026-10-30 on linux-host at the commit above:
 

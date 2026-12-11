@@ -158,6 +158,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # their step's outputs, the call_failed error, and the agent's add_secret and add_call change effects.
 # Version 38 (REQ-0014) adds the agent harness: the agent_prompt and agent_reply change effects the app runs for a script
 # in an Agent group, the agent.continued event only the app raises once a turn's tools have run, and agent_failed.
+# Version 39 rewords the approvers purpose text only;
+# no setting, type or operation changes.
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -194,7 +196,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  35: "85d77399270e3d95fadfae818c6720d97bcae70e107b8ae4a0f09603810f9967",
                  36: "2e28abc89fea74816f3bbe12c0f9292ee7c0b318046569a63dc155ce27d54ca3",
                  37: "efafc78f2023cf9124b4f5026a303337dceda961b28cb7dbe593a6b7d5ef1f7e",
-                 38: "08f39e9f8353fcbfee9b928370deba7185a9bd748d72c19e377ffb68621e0a96"}
+                 38: "08f39e9f8353fcbfee9b928370deba7185a9bd748d72c19e377ffb68621e0a96",
+                 39: "a040422f4ff76e46d139f00e21481cf14f68444db52c907736fc954b32ae31a9"}
 
 
 class ShippedCoreTests(unittest.TestCase):

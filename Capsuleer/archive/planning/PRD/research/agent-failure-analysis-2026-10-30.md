@@ -523,7 +523,7 @@ Notes:
 - Restarts: `patterns.yaml` `restarts_cut_long_turns` covers the response, and each role skill already says what to
   do on a restart notice.
 - The one skill text change in this section: `capsuleer-developer/SKILL.md:68-71` tells a seat to `git merge main`,
-  which these seats can't do (1103: "Unable to create 'D:/Projects/Capsuleer/.git/worktrees/worktree/ORIG_HEAD.lock':
+  which these seats can't do (1103: "Unable to create 'Capsuleer/.git/worktrees/worktree/ORIG_HEAD.lock':
   Permission denied"). Replace it with: "You can't merge on a seat checkout. If the only failure is drift (a planning
   file you didn't change shows 'revision decreased'), leave your edits and finish `fail` with `drift: <file> branch
   rev X, main rev Y`; the supervisor merges main into the retry."
