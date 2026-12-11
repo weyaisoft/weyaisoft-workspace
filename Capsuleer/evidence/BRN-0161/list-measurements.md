@@ -19,7 +19,7 @@ default 2,499 (REQ-0010 point 6 step 2, revision 5).
 ## Method
 
 **Where and what.**
-- Machine: the Ubuntu PC (`owner-System-Product-Name`): AMD Ryzen 7 5800X (8 cores, 16 threads), 45 GiB, Ubuntu
+- Machine: the Linux benchmark host (`linux-benchmark-host`): AMD Ryzen 7 5800X (8 cores, 16 threads), 45 GiB, Ubuntu
   26.04.1 LTS. It was quiet (load under 1.5), with other users' processes holding about 29 GiB.
 - Tools: rustc 1.99.1 and Node v22.22.1.
 - Run 1, at commit 174cd1fb (21 Nov, 22:30 to 23:12), measured every case. Its script use each rows at 65,536 items

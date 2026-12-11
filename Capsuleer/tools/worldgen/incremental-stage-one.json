@@ -1,7 +1,7 @@
 {
   "base_commit": "49dc526cde34aa738004d4069101b5d71fbd4cdb",
   "utc_started": "2026-10-28T13:52:10Z",
-  "host": "owner-System-Product-Name",
+  "host": "linux-benchmark-host",
   "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
   "source_sha256": {
     "crates/capsule-compiler/src/acceptance.rs": "5b8ac27ef6dfd82bc455360306de9d9a9b0739fd236de4d21cb0512b832a4bc4",

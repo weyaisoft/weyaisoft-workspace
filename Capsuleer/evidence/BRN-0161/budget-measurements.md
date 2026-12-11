@@ -15,7 +15,7 @@ this file, one row per case.
 
 Written before any run.
 
-**Machine.** The Ubuntu PC (`owner-System-Product-Name`, AMD Ryzen 7 5800X, 8 cores and 16 threads, 45 GiB, Ubuntu
+**Machine.** The Linux benchmark host (`linux-benchmark-host`, AMD Ryzen 7 5800X, 8 cores and 16 threads, 45 GiB, Ubuntu
 26.04.1 LTS), as PR 982 used: rustc 1.99.1 and Node v22.22.1 (Chrome's V8 engine). Its load is read with `uptime`
 before each timed run and recorded beside it; a run starts only with the 1-minute load under 1.5. One run at a time.
 
@@ -86,7 +86,7 @@ document holds 1 MiB, a function's arguments 16 MiB), recorded where they bound 
 
 ## What ran
 
-- **Machine**: the Ubuntu PC as planned, rustc 1.99.1, Node v22.22.1. The 1-minute load when each case started is in
+- **Machine**: the Linux benchmark host as planned, rustc 1.99.1, Node v22.22.1. The 1-minute load when each case started is in
   the CSV (`load_1min`): 0.38 to 1.39 for every timed case, under the plan's 1.5. Each group waited for a load under 1.5
   before it started; other processes on the PC kept it near 1.
 - **Commits**: the harness at 54c012f0 ran A, B, C, D and F (23 Nov, 03:49 to 04:11 UTC). The program-size groups (E0 to

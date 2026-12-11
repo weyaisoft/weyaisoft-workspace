@@ -1,5 +1,5 @@
 # Store figures from REQ-0010 step 7's stopped measurement run (23 Nov 2026), copied for the kept caps that cite them in caps-reasons.md. Nothing was rerun.
-# Source: the Ubuntu PC (owner-System-Product-Name), /tmp/claude-1000/shapes-proof/store-pass1.json and store-pass2.json. The store module (capsule_store.wasm) in Node 26.13.0, a fresh instance a call, from a build with the caps raised.
+# Source: the Linux benchmark host (linux-benchmark-host), /tmp/claude-1000/shapes-proof/store-pass1.json and store-pass2.json. The store module (capsule_store.wasm) in Node 26.13.0, a fresh instance a call, from a build with the caps raised.
 # median_s is the median of 3 runs (runs_s lists them), except where runs_s has one value: that call failed on its first run and the runner moved on. memory_mib is the module's linear memory after the call. The run's bound was 20 s and 256 MiB a store call.
 row,cap,cap_today,world,size,store_call,median_s,runs_s,memory_mib,result,source
 S7,wires,4096,S7.wires-16,65536,load_world_batch,,,,Node ran out of memory holding the store call,store-pass1.json
