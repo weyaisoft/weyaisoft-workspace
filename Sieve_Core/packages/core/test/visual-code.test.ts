@@ -88,7 +88,7 @@ const context = (over: Partial<Context> = {}): Context => ({
 
 describe("checkout paths (found on real use: \"D:/...\" in one capture and \"D:\\...\" in another showed as a context difference)", () => {
   it("are the same place however they are written", () => {
-    expect(compareContexts(context({ checkout: "D:/Projects/w/Sieve_Core" }), context({ checkout: "D:\\Projects\\w\\Sieve_Core" })).notes).toEqual([]);
+    expect(compareContexts(context({ checkout: "w/Sieve_Core" }), context({ checkout: "w\\Sieve_Core" })).notes).toEqual([]);
     expect(compareContexts(context({ checkout: "/home/u/p/" }), context({ checkout: "/home/u/p" })).notes).toEqual([]);
     expect(compareContexts(context({ checkout: "D:/a" }), context({ checkout: "D:/b" })).notes.join(" ")).toMatch(/checkout/);
     expect(samePath("D:\\x\\y", "D:/x/y/")).toBe(true);

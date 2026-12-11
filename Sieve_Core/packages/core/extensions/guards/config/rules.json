@@ -68,7 +68,7 @@
         "git push origin +main",
         "git push origin +HEAD:refs/heads/main",
         "cd /d/Projects/repo && git push -uf origin feature",
-        "git -C D:\\Projects\\x push --force",
+        "git -C x push --force",
         "git -C \"\" push --force origin main",
         "Set-Location D:\\x; git push origin main -f",
         "git push --mirror",

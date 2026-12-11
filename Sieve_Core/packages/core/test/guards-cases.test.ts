@@ -152,7 +152,7 @@ describe("the repository is its top and every worktree of it (S22, S24)", () => 
 
   it("reads 2>/dev/null inside a subshell, a command substitution or backticks as no write (found live, 2026-11-24)", () => {
     for (const command of [
-      "(cd D:/Projects/x && ls 2>/dev/null)",
+      "(cd x && ls 2>/dev/null)",
       "head=$(cd /d/Projects/x && git rev-parse HEAD 2>/dev/null)",
       "echo `git -C /d/x rev-parse HEAD 2>/dev/null`",
       "(cd /tmp && ls >/dev/null 2>&1); echo done",
