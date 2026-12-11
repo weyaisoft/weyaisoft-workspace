@@ -470,7 +470,7 @@ decisions:
     date: "2026-10-30"
     title: Test a change to how agents work with one pair first, then widen only on a signal
     status: accepted
-    context: owner, 2026-10-30 - "just start with 1 and compare it then decide if its worth persuing. fail fast remember its a fucking rule"; and "i thought you would have had the sense to get interchat to add a seat to do it". Supersedes the run count in plan_order_and_runs.
+    context: On 2026-10-30 the product owner specified a single initial comparison before expanding the experiment and recommended delegating the work. Supersedes the run count in plan_order_and_runs.
     decision: A change to a seat's skill, brief or prompt is tested first with one run with and one without, on a real case with a known outcome, on an InterChat seat with the real seat setup (ask InterChat for one if needed). Widen to repeated runs only if the pair shows a signal worth confirming. Adopt only what helps.
     consequences:
       - Never propose a large run count before a first signal; never test seat behaviour with a local sub-agent and a hand-written brief.
@@ -538,7 +538,7 @@ decisions:
     date: "2026-11-01"
     title: GitHub's Traceability check no longer gates sign-off or merge; the gates run locally
     status: accepted
-    context: From 22:00 GMT on 2026-10-31 GitHub refused every Actions job for billing, and from 23:47 every run ended as startup_failure before any job, including a self-hosted-only probe at 01:44. owner, 2026-11-01 - "not paying for github anymore", then, after GitHub returned his payment, "fuck them retire the github gate".
+    context: From 22:00 GMT on 2026-10-31 GitHub refused every Actions job for billing, and from 23:47 every run ended as startup_failure before any job, including a self-hosted-only probe at 01:44. On 2026-11-01 the product owner decided to retire the GitHub gate after the billing incident.
     decision: >-
       main keeps its pull-request requirement, administrator enforcement and its bans on force pushes and deletion, but no longer requires a status check.
       InterChat's sign-off and ticket merge ignore GitHub checks (Capsuleer rules revision 1741, pr.required_checks off; InterChat #3372).
@@ -553,7 +553,7 @@ decisions:
     title: A failed review or QA goes to DeepSeek (cap-fix) for an inline fix before any full implement round
     status: superseded
     superseded_by: seats_opus_sonnet
-    context: owner asked for DeepSeek to fix findings inline, and the replay trial on 2026-10-31 fixed all three cases at low effort. InterChat built the fixer (#3106), but Capsuleer's rules never named a fixer seat, so every failed check on the night of 2026-10-31 went back for a full scout and implement round. owner, 2026-11-01 - "what the fuck happened to using deepsek in line for fixes?".
+    context: owner asked for DeepSeek to fix findings inline, and the replay trial on 2026-10-31 fixed all three cases at low effort. InterChat built the fixer (#3106), but Capsuleer's rules never named a fixer seat, so every failed check on the night of 2026-10-31 went back for a full scout and implement round. On 2026-11-01 the product owner reiterated the requirement to use DeepSeek for inline fixes.
     decision: Capsuleer's rules set tickets.fixer.seat to cap-fix (DeepSeek V4.1 Flash, medium, on linux-host; revision 1744). A failed review or QA with findings opens one inline fix step in the same round, followed by a targeted re-check. A failed or refuted fix falls back to the usual implement round.
     consequences:
       - cap-fix keeps the developer role, which the fixer needs.
