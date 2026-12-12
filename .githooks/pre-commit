@@ -31,7 +31,7 @@ for launcher in "$root"/*/scripts/fleet_hook.sh; do
 done
 
 # Public-content check: staged lines must carry no personal identifiers. The
-# pattern file is per-clone and gitignored; the check skips with a warning when a clone has not set it up.
+# pattern file is per-clone and gitignored; conventional worktrees inherit the primary checkout's patterns.
 python=
 command -v python3 >/dev/null 2>&1 && python=python3
 if [ -z "$python" ]; then
@@ -39,5 +39,7 @@ if [ -z "$python" ]; then
 fi
 if [ -n "$python" ] && [ -f "$root/scripts/check_public_content.py" ]; then
   "$python" "$root/scripts/check_public_content.py" || exit 1
+else
+  echo "public-content check: Python or checker unavailable; skipping." >&2
 fi
 exit 0

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Refuse commits that carry personal identifiers into the public monorepo.
 
-The patterns live in `.public-content-patterns` at the repository root: per-clone, gitignored, one regular
-expression per line, `#` starts a comment. The file itself names the identifiers that must never be published,
-so it stays out of git, like `core.hooksPath`.
+Patterns live in `.public-content-patterns`: per-clone, gitignored, one regular
+expression per line, `#` starts a comment. Linked worktrees inherit the primary
+checkout's patterns and may add their own. The files themselves name the
+identifiers that must never be published, so they stay out of git.
 
 Modes:
   (default)      scan the added lines of the staged diff — what the commit would publish.
   --check-msg F  scan every line of the file F (a commit message).
 
 Hits are reported by file and line number only; the matched text is never echoed, so the check cannot itself
-leak what it catches. Exit 1 on any hit. A missing pattern file warns and exits 0: a fresh clone is not blocked
+leak what it catches. Exit 1 on any hit. Missing or empty pattern files warn and exit 0: a fresh clone is not blocked
 until the file is set up once, as with the hooks path.
 """
 from __future__ import annotations
@@ -25,22 +26,29 @@ PATTERNS_FILE = ".public-content-patterns"
 
 
 def load_patterns(root: Path) -> list[re.Pattern[str]]:
-    path = root / PATTERNS_FILE
-    if not path.exists():
-        print(f"public-content check: no {PATTERNS_FILE} at the repository root; skipping "
-              f"(set the file up once per clone).")
-        return []
+    common = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                 cwd=root, capture_output=True, text=True, check=True).stdout.strip())
+    paths = [root / PATTERNS_FILE]
+    # In a conventional clone the common .git directory belongs to the primary checkout.
+    if common.name == ".git":
+        paths.insert(0, common.parent / PATTERNS_FILE)
     compiled: list[re.Pattern[str]] = []
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        line = line.strip()
-        if not line or line.startswith("#"):
+    for path in dict.fromkeys(p.resolve() for p in paths):
+        if not path.exists():
             continue
-        try:
-            compiled.append(re.compile(line))
-        except re.error as exc:
-            print(f"public-content check: {PATTERNS_FILE} line {n} is not a valid regular expression: {exc}",
-                  file=sys.stderr)
-            sys.exit(1)
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            try:
+                compiled.append(re.compile(line))
+            except re.error as exc:
+                print(f"public-content check: {PATTERNS_FILE} line {n} is not a valid regular expression: {exc}",
+                      file=sys.stderr)
+                sys.exit(1)
+    if not compiled:
+        print(f"public-content check: no active patterns in {PATTERNS_FILE}; skipping "
+              f"(configure it in the primary checkout or this worktree).", file=sys.stderr)
     return compiled
 
 
@@ -58,22 +66,26 @@ def scan(lines, patterns, report) -> int:
 
 
 def staged_added_lines() -> list[tuple[str, int, str]]:
-    diff = subprocess.run(["git", "diff", "--cached", "--unified=0", "--no-color"],
+    diff = subprocess.run(["git", "diff", "--cached", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv"],
                           capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     lines: list[tuple[str, int, str]] = []
-    path, new_lineno = None, 0
+    path, new_lineno, in_hunk = None, 0, False
     for line in diff.splitlines():
-        if line.startswith("+++ "):
-            target = line[4:]
-            path = None if target == "/dev/null" else target[2:] if target.startswith("b/") else target
-        elif line.startswith("deleted file mode"):
-            path = None
+        if line.startswith("diff --git "):
+            path, in_hunk = None, False
         elif line.startswith("@@ "):
             m = re.match(r"@@ -\d+(?:,\d+)? \+(\d+)", line)
+            in_hunk = m is not None
             new_lineno = int(m.group(1)) - 1 if m else 0
-        elif path is not None and line.startswith("+") and not line.startswith("+++"):
-            new_lineno += 1
-            lines.append((path, new_lineno, line[1:]))
+        elif not in_hunk and line.startswith("+++ "):
+            target = line[4:]
+            path = None if target == "/dev/null" else target[2:] if target.startswith("b/") else target
+        elif in_hunk and path is not None:
+            if line.startswith("+"):
+                new_lineno += 1
+                lines.append((path, new_lineno, line[1:]))
+            elif line.startswith(" "):
+                new_lineno += 1
     return lines
 
 

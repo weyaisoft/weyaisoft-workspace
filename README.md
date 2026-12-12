@@ -57,7 +57,7 @@ All branch work happens in a worktree of its own, one per task:
   background through the project's `scripts/fleet_hook.sh`; a project without that launcher is skipped.
 
 
-The root also runs a [public-content checker](scripts/check_public_content.py) on staged additions and commit messages. Configure the ignored `.public-content-patterns` file in the checkout where commits are made; without it the checker warns and skips. See [publication checks](docs/publication.md) for setup and limitations.
+The root also runs a [public-content checker](scripts/check_public_content.py) on staged additions and commit messages. Configure the ignored `.public-content-patterns` file in the primary checkout; conventional linked worktrees inherit those patterns and can add local patterns. Without active patterns the checker warns and skips. See [publication checks](docs/publication.md) for setup and limitations.
 
 ## Models
 
