@@ -389,9 +389,9 @@
     },
     {
       "id": "tool-transcript-drilldown",
-      "label": "Tool transcript lookup",
-      "subtitle": "Agent-facing history drill-down",
-      "detail": "Draft IMP-0036 records the missing direct agent lookup of logical call/attempt history, source references and joined timing. Existing Python views and artifact paging are implemented foundations, not this runtime consumer. Persistent command histories and independent streams remain separately unimplemented.",
+      "label": "Tool transcript hierarchy",
+      "subtitle": "Ownership and storage unresolved",
+      "detail": "Draft IMP-0036 must reconcile the Owner requirement for separate agent/tool transcripts and tool-owned history, diffs, timestamps and links. Current logical journal views are agent-proposed implementation, not an Owner-selected physical architecture or proof of complete separation. Resolve ownership/lifecycle before selecting storage and access.",
       "column": 2,
       "row": 8,
       "phase": "runtime",

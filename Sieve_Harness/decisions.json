@@ -285,6 +285,16 @@
         "sieve_harness/diagnostics.py",
         "docs/supervised-development-acceptance.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "The single-journal/logical-view tool-transcript arrangement originated in an agent-authored proposal. No identified Owner statement selected that physical architecture. Owner requires separate agent/tool transcripts with tool-owned history and linked evidence; reconcile that requirement before selecting storage or claiming fulfillment.",
+      "why": "Owner explicitly rejected attribution of this architecture decision to them. Current implementation facts and broader implementation approval do not establish Owner authorship of the choice.",
+      "files": [
+        "docs/integrated-harness-design.md",
+        "PRD/architecture.json",
+        "docs/project-state.md"
+      ]
     }
   ]
 }

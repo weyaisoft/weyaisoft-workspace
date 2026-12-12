@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 89,
+  "revision": 90,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -409,10 +409,10 @@
     },
     {
       "id": "ARC-0007",
-      "revision": 6,
+      "revision": 7,
       "kind": "interface",
       "title": "Compose context through shared sources and independent capability modules",
-      "description": "Approved architecture in docs/integrated-harness-design.md: a small kernel owns journal append/correlation/recovery, cancellation, budget and request composition. An instruction resolver supplies scoped source revisions; tools emit correlated execution evidence; continuity owns source-cutoff summary/repair transactions. Optional bucket, identity, search, assessment and GUI modules consume public source/artifact interfaces and submit validated typed proposals. Separate occurrence IDs from code entities and derived records. Logical transcript views reuse the existing physical journal initially; no process or file per call. Reuse versioned definitions and templates, keep published v1 immutable, prepare extensions with first-consumer semantics, and avoid a generic workflow engine. Context selection tracks provenance, scope, revisions, active epoch and actual delivery. Static configured bindings precede dynamic infrastructure. Observer versus provider separation and disabled dependency isolation remain explicit. BRN-0081 approves the first contract, context/repair and tool-usability sequence; optional engines remain draft. Tool modules own versioned manifests referencing authoritative schemas and tool-specific skill documents. Provider rendering and progressive agent discovery resolve the same revision. Metadata-only inspection must not load disabled implementations; skills preserve configured trust and do not self-enable capabilities or grant authority.",
+      "description": "Approved architecture in docs/integrated-harness-design.md: a small kernel owns journal append/correlation/recovery, cancellation, budget and request composition. An instruction resolver supplies scoped source revisions; tools emit correlated execution evidence; continuity owns source-cutoff summary/repair transactions. Optional bucket, identity, search, assessment and GUI modules consume public source/artifact interfaces and submit validated typed proposals. Separate occurrence IDs from code entities and derived records. Agent-authored initial storage choice: logical transcript views reuse the existing journal. Owner requested separate agent/tool transcripts and tool-owned history; no identified Owner statement selected this physical arrangement. Its sufficiency remains unresolved, and no prohibition on separate physical tool storage follows from this record. Reuse versioned definitions and templates, keep published v1 immutable, prepare extensions with first-consumer semantics, and avoid a generic workflow engine. Context selection tracks provenance, scope, revisions, active epoch and actual delivery. Static configured bindings precede dynamic infrastructure. Observer versus provider separation and disabled dependency isolation remain explicit. BRN-0081 approves the first contract, context/repair and tool-usability sequence; optional engines remain draft. Tool modules own versioned manifests referencing authoritative schemas and tool-specific skill documents. Provider rendering and progressive agent discovery resolve the same revision. Metadata-only inspection must not load disabled implementations; skills preserve configured trust and do not self-enable capabilities or grant authority.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -506,6 +506,10 @@
         {
           "revision": 6,
           "summary": "Keep the current architecture label consistent with the approved first sequence."
+        },
+        {
+          "revision": 7,
+          "summary": "Distinguish approved increment scope, agent implementation choice and the unresolved Owner transcript requirement."
         }
       ],
       "evidence": []

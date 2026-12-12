@@ -6,6 +6,8 @@ Historical design discussion before BRN-0081. The original boundary and proposed
 
 Status: discussion and design research for BRN-0076 and BRN-0077. This document maps proposed responsibilities and verification; it is not an approved API, a competing schema or a runtime implementation claim. The existing MVP remains unchanged.
 
+The physical-storage suggestions below were agent-authored recommendations. Owner requested separate agent/tool transcripts and tool-owned history; this document is not an Owner decision to implement only logical views over one journal.
+
 ## Boundary at the historical discussion snapshot
 
 The MVP exposes `read_file`, `write_file` and `run_command` through [tools.py](../sieve_harness/tools.py). Their arguments, configuration and journal payloads come from [runtime schema v1](../templates/schemas/runtime.schema.json). Registration and dispatch are hardcoded. Reads and results are bounded; writes replace whole files; commands run with host permissions. Separate search/edit tools, resumable command handles, tool-owned histories and diff capture are absent.
