@@ -12,7 +12,7 @@ The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provide
 
 ## Runtime settings and scorecard
 
-[Runtime settings](docs/runtime-settings.md) is the configuration entry point. The current [v3 schema](templates/schemas/runtime-v3.schema.json) defines valid settings and references immutable v1/v2 definitions; actual values live in a private JSON file passed with `--config`. Copy the [v3 example](templates/runtime-v3.example.json) for provider-managed operation, choose settings explicitly and restart after changes. The example and current private worker both enable automatic compaction. V3 compaction begins after service context rejection rather than an exact proactive token count.
+[Runtime settings](docs/runtime-settings.md) is the configuration entry point. The [v4 schema](templates/schemas/runtime-v4.schema.json) and [example](templates/runtime-v4.example.json) add [counted proactive compaction](docs/proactive-compaction.md); actual values live in a private JSON file passed with `--config`. The current private worker enables v4 counting and automatic compaction without generation-output or request-count caps. Its validated counter currently supports the tested Strata build. V1–v3 remain compatible; v3 compaction reacts to service rejection. Choose settings explicitly and restart after changes.
 
 Read an existing private session without opening a runtime or changing its files:
 
@@ -33,7 +33,7 @@ python3 -B -m sieve_harness --config ~/.local/state/sieve-harness/acceptance/lat
 
 That private configuration is created by the live acceptance runner on the development machine. For another workspace or machine, follow the [MVP setup and usage guide](docs/mvp.md). Python 3.11+ and `jsonschema` are required. Use `/exit` to leave, Ctrl+C to cancel, and `--session SESSION_ID` to resume the session printed on stderr.
 
-[MVP acceptance evidence](docs/mvp-acceptance.md) separates automated checks from bounded real-model behavior for the original v1 demonstration above. The [live graph](http://127.0.0.1:18765/) derives completion from canonical records and evidence. Legacy v1/v2 context accounting estimates serialized bytes; v3 delegates capacity decisions to the service. Workspace commands remain trusted host code, not an OS sandbox.
+[MVP acceptance evidence](docs/mvp-acceptance.md) separates automated checks from bounded real-model behavior for the original v1 demonstration above. The [live graph](http://127.0.0.1:18765/) derives completion from canonical records and evidence. Legacy v1/v2 context accounting estimates serialized bytes; v3 delegates capacity decisions to the service; v4 measures composed input with a validated counter. Workspace commands remain trusted host code, not an OS sandbox.
 
 - [Planning guide and commands](PRD/README.md)
 - [Brainstorm](PRD/brainstorm.json)
@@ -44,6 +44,7 @@ That private configuration is created by the live acceptance runner on the devel
 - [Runtime contracts and limits](docs/mvp.md)
 - [Runtime settings and version selection](docs/runtime-settings.md)
 - [Provider-managed budgets and compaction](docs/provider-managed-budgets.md)
+- [Proactive compaction and evidence](docs/proactive-compaction.md)
 - [Implemented journal scorecard](docs/observability-first-slice.md)
 - [Feature audit](docs/feature-audit.md)
 - [Compaction research](docs/compaction-research.md)

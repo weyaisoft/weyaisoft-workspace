@@ -151,6 +151,9 @@ class Runtime:
     async def request(self, body, purpose="turn", provider=None, source_refs=None):
         measurement = None
         if self.config["schema_version"] == 4 and self.config["context"]["auto_compact"]:
+            counter = self.counters.get(id(provider or self.provider))
+            if counter is not None and counter.invalid:
+                raise ProviderError("Token counter is invalid; revalidation is required")
             digest = hashlib.sha256(canonical(body).encode()).hexdigest()
             measurement = self.measurements.get((id(provider or self.provider), digest))
             if measurement is None:
@@ -160,9 +163,11 @@ class Runtime:
         request_id = str(uuid.uuid4())
         if self.config["schema_version"] >= 3:
             await self.emit("runtime.context.budgeted", {"request_id": request_id,
-                "accounting": "provider_managed", "serialized_request_bytes": len(canonical(body).encode()),
+                "accounting": "provider_counted" if self.config["schema_version"] == 4 else "provider_managed",
+                "serialized_request_bytes": len(canonical(body).encode()),
                 "advertised_context_tokens": self.config["context"].get("advertised_context_tokens"),
-                "output_limit_tokens": body.get("max_tokens")}, BUDGET + "budget_payload")
+                "output_limit_tokens": body.get("max_tokens")},
+                (COUNTED if self.config["schema_version"] == 4 else BUDGET) + "budget_payload")
         sources = self.source_refs() if source_refs is None else source_refs
         if self.context and purpose == "turn":
             sources = list({canonical(reference): reference for reference in sources + self.context.references()}.values())

@@ -50,12 +50,15 @@ async def measure(runtime, body, purpose="turn", provider=None, source_refs=None
             growth.append(max(0, count - previous))
         reserve = max(completions) + max(growth)
     reserve = max(reserve, body.get("max_tokens", 0))
+    sources = runtime.source_refs() if source_refs is None else source_refs
+    if runtime.context and purpose in {"turn", "candidate"}:
+        sources = list({canonical(ref): ref for ref in sources + runtime.context.references()}.values())
     payload = {"measurement_id": str(uuid.uuid4()), "config_ref": runtime.config_ref,
         "serialized_sha256": hashlib.sha256(canonical(body).encode()).hexdigest(),
         "purpose": purpose, "counter_ref": counter.revision, "input_tokens": count,
         "capacity_tokens": capacity, "headroom_tokens": reserve,
-        "source_refs": runtime.source_refs() if source_refs is None else source_refs}
+        "capacity_source": "service" if runtime.config["context"]["context_window_tokens"] is None else "configured",
+        "service_capacity_tokens": getattr(counter, "service_capacity", None), "source_refs": sources}
     await runtime.emit("runtime.context.counted", payload, COUNTED + "count_payload")
     runtime.measurements[(id(provider), payload["serialized_sha256"])] = payload
     return payload
-

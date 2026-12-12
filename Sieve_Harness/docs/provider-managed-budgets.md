@@ -4,6 +4,8 @@ Author: gpt-6.1-sol, on behalf of Owner/Author.
 
 BRN-0091/REQ-0024/ARC-0013 define the correction to the development worker's unsupported context and output policies. Configuration v3 is opt-in; published v1/v2 schemas and their consumers remain compatible. The owned contract is [runtime-v3.schema.json](../templates/schemas/runtime-v3.schema.json), with scaffolding in [runtime-v3.example.json](../templates/runtime-v3.example.json).
 
+The subsequent [v4 proactive correction](proactive-compaction.md) adds validated before-request counting and is now selected by the private worker. V3's rejection-driven behavior and the historical observations below remain unchanged.
+
 ## Configuration and behavior
 
 The former worker profile placed an advertised 196608-token capacity into an estimator that counts serialized bytes, then added reserves in different units. It also inherited an 8192-token output allowance. Neither established a usable model budget. Those failed attempts remain retained; their caps are not model capability evidence.

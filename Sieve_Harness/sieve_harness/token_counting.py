@@ -55,6 +55,7 @@ class StrataCounter:
     def __init__(self, provider, config):
         self.provider, self.config = provider, config
         self.capacity = None
+        self.service_capacity = None
         self.invalid = False
 
     async def count(self, body):
@@ -70,6 +71,7 @@ class StrataCounter:
             if len(capacities) != 1 or type(capacities[0]) is not int or capacities[0] <= 0:
                 raise ProviderError("Selected model has no usable context capacity")
             selected = self.config["context_window_tokens"]
+            self.service_capacity = capacities[0]
             if selected is not None and selected > capacities[0]:
                 raise ProviderError("Configured context window exceeds service capacity")
             self.capacity = capacities[0] if selected is None else selected

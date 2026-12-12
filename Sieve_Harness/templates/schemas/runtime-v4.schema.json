@@ -148,6 +148,19 @@
           "items": {
             "$ref": "urn:sieve-harness:runtime:1#/$defs/event_ref"
           }
+        },
+        "capacity_source": {
+          "enum": [
+            "service",
+            "configured"
+          ]
+        },
+        "service_capacity_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
         }
       },
       "required": [
@@ -197,6 +210,34 @@
         "counted_tokens",
         "reported_tokens",
         "status"
+      ]
+    },
+    "budget_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/request_id"
+        },
+        "accounting": {
+          "const": "provider_counted"
+        },
+        "serialized_request_bytes": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/serialized_request_bytes"
+        },
+        "advertised_context_tokens": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/advertised_context_tokens"
+        },
+        "output_limit_tokens": {
+          "$ref": "urn:sieve-harness:runtime:3#/$defs/budget_payload/properties/output_limit_tokens"
+        }
+      },
+      "required": [
+        "request_id",
+        "accounting",
+        "serialized_request_bytes",
+        "advertised_context_tokens",
+        "output_limit_tokens"
       ]
     }
   },

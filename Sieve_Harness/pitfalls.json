@@ -152,6 +152,16 @@
         "docs/provider-managed-budgets.md",
         "docs/local-delegation.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "A cached token measurement can bypass counter invalidation when a direct request repeats the same body after a usage mismatch.",
+      "fix": "Check counter validity before accepting any cached measurement. Preserve mismatch evidence across restart and assert that the repeated-body regression dispatches no second request.",
+      "files": [
+        "sieve_harness/runtime.py",
+        "tests/test_proactive.py",
+        "docs/proactive-compaction.md"
+      ]
     }
   ]
 }

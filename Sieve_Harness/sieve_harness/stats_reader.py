@@ -70,7 +70,7 @@ def _validate(event, contracts):
     elif kind.startswith(("runtime.session.", "runtime.turn.")):
         if schema != RUNTIME + "lifecycle_payload":
             raise StatsError("Journal record payload binding is unsupported")
-    elif kind == "runtime.context.budgeted" and schema != BUDGET + "budget_payload":
+    elif kind == "runtime.context.budgeted" and schema not in {BUDGET + "budget_payload", COUNTED + "budget_payload"}:
         raise StatsError("Journal record payload binding is unsupported")
     elif kind == "runtime.context.restored" and schema != BUDGET + "restored_payload":
         raise StatsError("Journal record payload binding is unsupported")

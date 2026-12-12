@@ -210,6 +210,12 @@ class ProactiveTests(unittest.IsolatedAsyncioTestCase):
         comparison = [e["payload"] for e in runtime.journal.events if e["event_type"] == "runtime.context.count_compared"][-1]
         self.assertEqual(comparison["status"], "mismatch")
         self.assertTrue(counter.invalid)
+        repeated_body = copy.deepcopy(provider.requests[-1])
+        dispatched = len(provider.requests)
+        provider.responses.append(answer("Must not dispatch again."))
+        with self.assertRaisesRegex(ProviderError, "revalidation"):
+            await runtime.request(repeated_body)
+        self.assertEqual(len(provider.requests), dispatched)
         with self.assertRaisesRegex(ProviderError, "invalidated"):
             await runtime.run_turn("Do not use an invalid counter.")
         session = runtime.session_id

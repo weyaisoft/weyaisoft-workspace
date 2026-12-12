@@ -12,7 +12,7 @@ The slice establishes a safe evidence reader and report contract for later timer
 
 ## Scope
 
-- Validate and read current v1/v2/v3 journal envelopes and payload references with existing Contracts and strict JSON behavior. Capture a declared per-segment byte cutoff, process complete records in that prefix and retain source identity/cutoff/digest references. Do not claim an atomic snapshot across independently growing files.
+- Validate and read current v1–v4 journal envelopes and payload references with existing Contracts and strict JSON behavior. Capture a declared per-segment byte cutoff, process complete records in that prefix and retain source identity/cutoff/digest references. Do not claim an atomic snapshot across independently growing files.
 - Count session/turn observations, requested/dispatched/responded requests and unresolved requests. Keep main-turn and summary work distinguishable without removing summary work from totals. Existing journals lack explicit request failure/cancellation terminals; do not infer them from a missing response or a failed turn.
 - Report provider-supplied input/output/cache/reasoning usage where supported, alongside missing/invalid observation counts and mapping revision. Known zero differs from absent data; component counts must not be double-counted. Preserve raw usage in its existing source, not a duplicate report payload.
 - Correlate tools by existing call/attempt identities and source references. Show outcomes, partial/truncated coverage and tool/manifest revision. Count distinct attempts separately from repeated provider aliases; retain orphan/incomplete evidence instead of assigning it to a convenient prior call.
