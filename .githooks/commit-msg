@@ -2,12 +2,12 @@
 # Monorepo root commit-msg hook: the commit message must carry no personal identifiers either. Same per-clone pattern file and graceful skip as the pre-commit check. Set once per clone:
 # git config core.hooksPath .githooks
 root=$(git rev-parse --show-toplevel) || exit 0
-[ -f "$root/scripts/check_public_content.py" ] || exit 0
+[ -f "$root/scripts/check_public_content.py" ] || { echo "public-content check: checker unavailable; skipping." >&2; exit 0; }
 python=
 command -v python3 >/dev/null 2>&1 && python=python3
 if [ -z "$python" ]; then
   command -v python >/dev/null 2>&1 && python=python
 fi
-[ -n "$python" ] || exit 0
+[ -n "$python" ] || { echo "public-content check: Python unavailable; skipping." >&2; exit 0; }
 "$python" "$root/scripts/check_public_content.py" --check-msg "$1" || exit 1
 exit 0
