@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 81,
+  "revision": 82,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2377,6 +2377,85 @@
         },
         {
           "ref": "https://aider.chat/docs/more/edit-formats.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0078",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "SemAtlas identity, retrieval and compaction repair overlap",
+      "description": "Source research of the current Sieve_Core TypeScript Atlas and meaning extension distinguishes code identity, semantic candidate retrieval, bucket status and compaction repair. Atlas owns versioned maps/links/corrections behind one interface; integrations own change and bucket joins. Meaning uses model-written descriptions and BM25/BM25F over code, config, records, changes and commits, with guessed results. Repair compares standing records and unread original input to summaries. docs/sematlas-research.md records the inspected source snapshot, historical evidence, limitations and proposed modular mapping. Fresh static inspection found no private Atlas imports across 86 core source files and counted 25 labelled cases. A native TypeScript identity probe failed before execution because the Node build lacks support; reference tests and model benchmarks were not rerun. Reuse risks include stale description use at query time, incomplete producer invalidation, permissive meaning-store reads, resolver uncertainty, session-scoped deduplication and assumed delivery of ID-only summary references. Propose shared source/code-entity references and typed evidence relationships with independent identity, retrieval and repair consumers plus common context selection. Retrieval guesses cannot establish decision authority or exhaustive repair coverage. Preserve later explicit corrections, disabled-module isolation, private local configuration and no tool vetoes or compatibility adapter. Detailed contracts, tool surfaces and runtime implementation remain unapproved; next specify bounded consumer and unseen behavioral cases.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Map code-entity and evidence links into the proposed transcript/bucket hierarchy without conflating source occurrences and code identity."
+        },
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Extend the tool usability review with optional identity, retrieval and evidence inspection capabilities."
+        },
+        {
+          "id": "BRN-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Preserve source-linked compaction, independent original-input coverage and later explicit corrections; exclude old enforcement paths."
+        },
+        {
+          "id": "BRN-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Require authoritative owned schemas and actual-consumer proof instead of copying permissive reference-store shapes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested SemAtlas implementation research and cross-module design implications without authorizing runtime adoption."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../Sieve_Core/packages/core/src/atlas/index.ts",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/extensions/meaning/search.ts",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/extensions/meaning/describe.ts",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/packages/core/src/repair.ts",
           "checked": "2026-12-12"
         }
       ]
