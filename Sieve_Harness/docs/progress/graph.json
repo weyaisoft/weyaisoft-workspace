@@ -391,7 +391,7 @@
       "id": "tool-transcript-drilldown",
       "label": "Tool transcript hierarchy",
       "subtitle": "Ownership and storage unresolved",
-      "detail": "Draft IMP-0036 must reconcile the Owner requirement for separate agent/tool transcripts and tool-owned history, diffs, timestamps and links. Current logical journal views are agent-proposed implementation, not an Owner-selected physical architecture or proof of complete separation. Resolve ownership/lifecycle before selecting storage and access.",
+      "detail": "Draft IMP-0036 must reconcile the Owner requirement for separate agent/tool transcripts and tool-owned history, diffs, timestamps and links. Current logical journal views are agent-proposed implementation, not an Owner-selected physical architecture or proof of complete separation. Resolve ownership/lifecycle before selecting storage and access. FTR-0001 and CMP-0001 now keep the current logical-view baseline and two agent-proposed tool-owned-history realizations explicit; neither new realization is implemented. Variant records and approval provenance are development metadata, not proof of a runtime winner.",
       "column": 2,
       "row": 8,
       "phase": "runtime",

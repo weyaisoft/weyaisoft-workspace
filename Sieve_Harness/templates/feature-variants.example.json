@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "recorded_by": {
+    "kind": "agent",
+    "id": "example-agent"
+  },
+  "features": [
+    {
+      "id": "FTR-0001",
+      "title": "Synthetic example feature",
+      "requirement_refs": [
+        {
+          "id": "REQ-0018",
+          "revision": 1
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "VAR-0001",
+      "revision": 1,
+      "feature_id": "FTR-0001",
+      "name": "Synthetic candidate",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "example-agent"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 1
+        }
+      ],
+      "method": "Illustrative method only; not project implementation or approval.",
+      "implementation": {
+        "state": "proposed",
+        "git_revision": null,
+        "paths": []
+      },
+      "hypotheses": {
+        "advantages": [],
+        "disadvantages": []
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-0001",
+      "revision": 1,
+      "decided_by": {
+        "kind": "agent",
+        "id": "example-agent"
+      },
+      "kind": "experiment_selection",
+      "variant_refs": [
+        {
+          "id": "VAR-0001",
+          "revision": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 1
+        }
+      ],
+      "rationale": "Synthetic agent decision used to demonstrate separate approval attribution.",
+      "evidence_refs": []
+    }
+  ],
+  "approvals": [
+    {
+      "id": "APR-0001",
+      "revision": 1,
+      "approved_by": {
+        "kind": "owner",
+        "id": "Owner"
+      },
+      "decision_ref": {
+        "id": "DEC-0001",
+        "revision": 1
+      },
+      "scope": "experiment",
+      "state": "approved",
+      "source_ref": {
+        "id": "BRN-0081",
+        "revision": 1
+      }
+    }
+  ],
+  "comparisons": []
+}

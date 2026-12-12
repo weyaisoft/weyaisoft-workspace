@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 82,
+  "revision": 85,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -1012,6 +1012,36 @@
         {
           "revision": 4,
           "summary": "Trace the current follow-up without expanding runtime feature scope."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0027",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Track feature variants, comparative evidence and decision/approval provenance",
+      "description": "Provide a schema-owned project-local way to identify feature families and immutable method variants, link exact brainstorm/PRD/architecture revisions, record controlled comparisons and preserve adverse/inconclusive outcomes. Separate proposer and decision maker from approver and recorder. Approval targets an exact decision revision/scope and cannot inherit onto a later revision or rewrite who made the choice. Distinguish feature variant versions, configuration-schema versions and delivery slices. Keep current methods as explicit baselines and unknown historical attribution unknown. No silent winner/default promotion or novelty claim follows from implementation or a passing fixture. Owner also requests discussed runtime alternatives to be implemented and compared in controlled slices. The new record mechanism and source comparison are an initial foundation, not fulfillment of those experiments. Normal scope authorization does not make Owner the author of agent-selected technical choices.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "BRN-0096",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the full experimental-development direction. Metadata/source comparison remains a bounded completed foundation; actual runtime alternatives and their comparisons remain unfinished. Attribution stays independent of approval."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Execute the explicit Owner request for experimental development and correct attribution; routine implementation choices remain agent-authored."
+        },
+        {
+          "revision": 2,
+          "summary": "Keep actual runtime method comparisons visible as unfinished requested work."
         }
       ],
       "evidence": []

@@ -14,7 +14,7 @@ Author metadata: see ATTRIBUTION.md. Follow [root AGENTS.md](../AGENTS.md), its 
 
 ## Planning and Owner decisions
 
-- Canonical planning is PRD/brainstorm.json, PRD/prd.json, PRD/architecture.json and PRD/implementation.json. Follow PRD/README.md and the shared editor with --root . from this project. Do not install Fleet or edit sibling records.
+- Canonical stage planning is PRD/brainstorm.json, PRD/prd.json, PRD/architecture.json and PRD/implementation.json. The feature/variant/provenance extension is defined below. Follow PRD/README.md and the shared editor with --root . from this project. Do not install Fleet or edit sibling records.
 - Update affected records in the same turn when scope, decisions, questions or evidence change. Preserve permanent IDs, item history, dependency links and the actual upstream revisions reviewed.
 - Resolve substantive open choices and obtain approval of the relevant revisions before implementation. One approval may cover the agreed set and verification; ordinary steps do not require renewed confirmation.
 - Keep durable choices in decisions.json, verified traps in pitfalls.json and docs/project-state.md as a short consistent summary. Do not add competing progress logs or conversation exports.
@@ -22,6 +22,9 @@ Author metadata: see ATTRIBUTION.md. Follow [root AGENTS.md](../AGENTS.md), its 
 - Every substantive work or planning handoff must state the next concrete action and its purpose, including after a completed merge. Continue remaining authorized work; when the current task is complete, recommend the next slice and distinguish that recommendation from approval to implement it. Identify a specific advancing decision or blocker when needed. Do not end with status alone or a generic offer to continue, invent follow-up work, or force a question. Respect explicit pauses and direct-answer requests.
 - Treat established relevant modern harness capabilities as expected foundation needs. Prepare shared schema/extension seams early while phasing runtime features separately; ask about material behavior, cost, privacy or scope rather than demanding an immediate use case.
 - Record approval only when actually given, against the agreed content. A link to a draft does not approve its implementation.
+- Keep feature variants and exact revisions explicit. A completed MVP or slice establishes its stated evidence; it does not silently select that method over discussed alternatives. Compare advantages, disadvantages, correctness and cost before claiming a better method or selecting a default. Preserve Owner requirements as requirements even when a familiar baseline is easier to implement.
+- Record proposer, decision maker, implementer, approver and recorder separately where known. Owner approval of an agent decision does not make Owner its author or decision maker. Unknown historical attribution remains unknown; do not reconstruct a specific approval from general scope authorization.
+- `feature-variants.json` owns additive feature/variant identities, decision/approval provenance and comparison links under its owned schema. It references the four stage records rather than replacing their requirements, progress or evidence. Use `scripts/feature_variants.py --root .` for this extension; continue using the shared editor for the existing canonical stage records. No registry entry enables a runtime feature or installs enforcement.
 
 ## Contracts and verification
 

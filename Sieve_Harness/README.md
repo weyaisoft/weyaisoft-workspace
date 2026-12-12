@@ -12,6 +12,8 @@ The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provide
 
 The [supervised-development milestone](docs/supervised-development-milestone.md) implements native task handoffs, active-task compaction, operation evidence and advisory diagnostics. [Its guide](docs/supervised-development.md) gives runnable commands; [acceptance](docs/supervised-development-acceptance.md) records bounded live work, 63 scoped checks, failed controls and limits.
 
+The runtime is currently an experimental baseline, not a demonstrated differentiated replacement for other harnesses. [Method comparison](docs/harness-method-comparison.md) distinguishes shared capabilities, implemented candidates, inactive features and missing Owner directions. [Feature variants and decision provenance](docs/feature-variants.md) now identify competing methods and keep proposer/decision maker separate from approval; no current architecture is silently treated as a winner.
+
 ## Runtime settings and scorecard
 
 [Runtime settings](docs/runtime-settings.md) is the configuration entry point. The [v5 schema](templates/schemas/runtime-v5.schema.json) and [example](templates/runtime-v5.example.json) retain counted proactive compaction and add completed-exchange retention and observability settings. Actual values live in a private JSON file passed with `--config`. The current private worker enables v5 counting, automatic compaction and timing without generation-output or request-count caps; diagnostics remain opt-in. Its validated counter currently supports the tested Strata build. V1–v4 remain compatible with their earlier semantics. Choose settings explicitly and restart after changes.

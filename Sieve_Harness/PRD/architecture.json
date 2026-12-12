@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 90,
+  "revision": 94,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -822,6 +822,89 @@
         {
           "revision": 4,
           "summary": "Origins follow the links: Trace the current follow-up without expanding runtime feature scope."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0016",
+      "revision": 2,
+      "kind": "data_model",
+      "title": "Add versioned experimental metadata beside existing stage records",
+      "description": "Agent-authored routine tracking choice under the current Owner request: add project-root feature-variants.json with an owned additive contract and minimal editor/reader. It owns feature/variant identity, separate decision/approval attribution and comparison references; existing four planning records and immutable schemas remain authoritative for their stages. The extension references them rather than duplicating requirements/progress or changing shared monorepo schemas. Explicit actor fields and exact revision links replace inferred attribution. This architecture was chosen by the executing agent for the tracking mechanism; Owner authorization of the requested work is not represented as Owner authorship or specific approval of these field/layout choices.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the full experimental-development direction. Metadata/source comparison remains a bounded completed foundation; actual runtime alternatives and their comparisons remain unfinished. Attribution stays independent of approval."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Execute the explicit Owner request for experimental development and correct attribution; routine implementation choices remain agent-authored."
+        },
+        {
+          "revision": 2,
+          "summary": "The actual shared planning-layout validator allows only established stage records under PRD. Keep its rule unchanged and place the additive owned record beside existing root decision records. This correction is agent-authored."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0017",
+      "revision": 1,
+      "kind": "method",
+      "title": "Compare explicit tool-owned transcript implementations",
+      "description": "Agent-authored experimental architecture plan under the Owner request to compare methods: define a common agent-index/tool-history contract with explicit ownership, instance/call/attempt identity, detailed inputs/results/diffs/timing, source references, retention and recovery. Implement VAR-0002 separate tool journals plus agent index and VAR-0003 tool-owned partitions/shared physical store behind that same contract. Keep VAR-0001 as observational control and preserve the existing working runtime while prototypes are qualified. Compare actual receiving context and task outcomes, not file layout alone. Owner requested the functional direction and experimentation; the concrete realizations are agent proposals, not Owner-made choices or adopted defaults. Published contracts require additive revisions where integration changes their shape. The configured native worker is the authorized implementation host; current transport failure blocks that work until restored.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Preserve the tool-owned-history and source-context direction."
+        },
+        {
+          "id": "REQ-0027",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Use explicit experimental alternatives and independent decision attribution."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Keep actual runtime comparison work explicit and traceable instead of mislabelling tracking metadata as the requested architecture delivery."
         }
       ],
       "evidence": []

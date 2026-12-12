@@ -1,0 +1,1280 @@
+{
+  "schema_version": 1,
+  "recorded_by": {
+    "kind": "agent",
+    "id": "gpt-6.1-sol"
+  },
+  "features": [
+    {
+      "id": "FTR-0001",
+      "title": "Agent and tool transcript ownership",
+      "requirement_refs": [
+        {
+          "id": "REQ-0018",
+          "revision": 6
+        },
+        {
+          "id": "REQ-0027",
+          "revision": 1
+        }
+      ],
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      }
+    },
+    {
+      "id": "FTR-0002",
+      "title": "Compaction retention boundaries",
+      "requirement_refs": [
+        {
+          "id": "REQ-0009",
+          "revision": 5
+        },
+        {
+          "id": "REQ-0025",
+          "revision": 1
+        },
+        {
+          "id": "REQ-0026",
+          "revision": 4
+        }
+      ],
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      }
+    },
+    {
+      "id": "FTR-0003",
+      "title": "Summary fidelity and repair",
+      "requirement_refs": [
+        {
+          "id": "REQ-0016",
+          "revision": 1
+        },
+        {
+          "id": "REQ-0018",
+          "revision": 6
+        }
+      ],
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      }
+    },
+    {
+      "id": "FTR-0004",
+      "title": "Discovery and selective evidence delivery",
+      "requirement_refs": [
+        {
+          "id": "REQ-0018",
+          "revision": 6
+        },
+        {
+          "id": "REQ-0020",
+          "revision": 1
+        }
+      ],
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      }
+    },
+    {
+      "id": "FTR-0005",
+      "title": "Optional source retrieval",
+      "requirement_refs": [
+        {
+          "id": "REQ-0013",
+          "revision": 1
+        },
+        {
+          "id": "REQ-0018",
+          "revision": 6
+        }
+      ],
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "VAR-0001",
+      "revision": 1,
+      "feature_id": "FTR-0001",
+      "name": "Central journal with logical call/attempt views",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 5
+        },
+        {
+          "id": "ARC-0007",
+          "revision": 7
+        }
+      ],
+      "method": "Existing agent-authored baseline. The kernel appends tool facts and artifacts; a Python projection reconstructs call/attempt views. No complete tool-owned history/access contract is delivered. This is not an Owner-selected storage architecture.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/journal.py",
+          "sieve_harness/transcripts.py",
+          "sieve_harness/artifacts.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "One append boundary may simplify ordering and recovery."
+        ],
+        "disadvantages": [
+          "Tool ownership and independent lifecycle may remain coupled to the agent history."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0002",
+      "revision": 1,
+      "feature_id": "FTR-0001",
+      "name": "Tool-owned journals with an agent reference index",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 5
+        },
+        {
+          "id": "BRN-0096",
+          "revision": 1
+        },
+        {
+          "id": "ARC-0007",
+          "revision": 7
+        }
+      ],
+      "method": "Agent-proposed physical realization of the Owner separate-transcript requirement. Each tool instance owns its detailed history; agent history records invocation and evidence references. Prototype must establish cross-store identity, failure and recovery before claims.",
+      "implementation": {
+        "state": "proposed",
+        "git_revision": null,
+        "paths": [],
+        "implemented_by": []
+      },
+      "hypotheses": {
+        "advantages": [
+          "Independent ownership and detailed-history lifecycle; selective agent context."
+        ],
+        "disadvantages": [
+          "Cross-store consistency, extra writes and reference recovery may cost more."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0003",
+      "revision": 1,
+      "feature_id": "FTR-0001",
+      "name": "Tool-owned partitions within one physical store",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 5
+        },
+        {
+          "id": "BRN-0096",
+          "revision": 1
+        },
+        {
+          "id": "ARC-0007",
+          "revision": 7
+        }
+      ],
+      "method": "Agent-proposed alternative physical realization. Ownership, append/read interfaces and lifecycle are separate for agent and tool histories despite sharing a physical store. This must not be reduced to the current flat projection without meeting the ownership contract.",
+      "implementation": {
+        "state": "proposed",
+        "git_revision": null,
+        "paths": [],
+        "implemented_by": []
+      },
+      "hypotheses": {
+        "advantages": [
+          "Could preserve explicit ownership with shared transactional primitives."
+        ],
+        "disadvantages": [
+          "Shared failure domain and storage contention may reduce practical independence."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0004",
+      "revision": 1,
+      "feature_id": "FTR-0002",
+      "name": "Legacy user-turn retention",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0056",
+          "revision": 3
+        },
+        {
+          "id": "ARC-0003",
+          "revision": 10
+        },
+        {
+          "id": "ARC-0014",
+          "revision": 2
+        }
+      ],
+      "method": "Existing v1-v4 retention groups history by older user turns. Configuration schema revision is not this method variant revision.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/compaction.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "Simple older-turn boundary."
+        ],
+        "disadvantages": [
+          "A single long user task can have no eligible older turn despite complete tool cycles."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0005",
+      "revision": 1,
+      "feature_id": "FTR-0002",
+      "name": "Completed exchanges with original input pinned",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0094",
+          "revision": 2
+        },
+        {
+          "id": "ARC-0015",
+          "revision": 4
+        },
+        {
+          "id": "IMP-0029",
+          "revision": 5
+        }
+      ],
+      "method": "V5 retains recent complete assistant/tool exchanges and original user instructions/corrections; preserves pending work and validates fit/reduction before one commit. Active in the normal private worker.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/exchanges.py",
+          "sieve_harness/compaction.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "Allows within-task compaction without splitting pending tool groups."
+        ],
+        "disadvantages": [
+          "Pinned original input and indivisible groups can still exhaust context; general semantic reliability is unproven."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0006",
+      "revision": 1,
+      "feature_id": "FTR-0003",
+      "name": "Structural continuity without semantic assessment",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0071",
+          "revision": 1
+        },
+        {
+          "id": "ARC-0007",
+          "revision": 7
+        }
+      ],
+      "method": "Existing assessment-disabled configuration. Budget, pairing, provenance and transaction checks remain active. This is the current normal-worker selection, not proof of optimal fidelity.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/compaction.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "Avoids assessor model calls and false semantic findings."
+        ],
+        "disadvantages": [
+          "A structurally valid summary can still change meaning."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0007",
+      "revision": 1,
+      "feature_id": "FTR-0003",
+      "name": "Original-source semantic assessment and repair",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0079",
+          "revision": 2
+        },
+        {
+          "id": "REQ-0018",
+          "revision": 6
+        },
+        {
+          "id": "IMP-0010",
+          "revision": 7
+        }
+      ],
+      "method": "Existing optional local assessor checks a derived summary against original source occurrences and exact supporting substrings, retaining uncertainty and later correction precedence. Not active in the normal private worker.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/assessment.py",
+          "sieve_harness/compaction.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "May detect source-backed omission, reversal or resurrection of prior meaning."
+        ],
+        "disadvantages": [
+          "Additional model work, false/missed findings and source coverage limits."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0008",
+      "revision": 1,
+      "feature_id": "FTR-0004",
+      "name": "Existing worker profile without search",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0087",
+          "revision": 1
+        },
+        {
+          "id": "BRN-0095",
+          "revision": 1
+        }
+      ],
+      "method": "Recorded file-tool configuration omits search_files. The matched trial baseline used this profile. This method/configuration description is retrospective, not a pre-existing version ID in those requests.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/catalog.py",
+          "sieve_harness/tool_modules/read_file/implementation.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "Smaller exposed tool surface."
+        ],
+        "disadvantages": [
+          "Discovery may fall into filename guessing when directory/search capabilities are unavailable."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0009",
+      "revision": 1,
+      "feature_id": "FTR-0004",
+      "name": "Existing search-enabled worker profile",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0077",
+          "revision": 2
+        },
+        {
+          "id": "BRN-0095",
+          "revision": 1
+        }
+      ],
+      "method": "Matched trial candidate adds only existing search_files. Search can return coarse matching file excerpts with explicit incomplete coverage. Not promoted as a universal default.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/tool_modules/search_files/implementation.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "Can discover relevant paths and sources naturally."
+        ],
+        "disadvantages": [
+          "Coarse excerpts may increase prompt volume; search coverage can be incomplete."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0010",
+      "revision": 1,
+      "feature_id": "FTR-0004",
+      "name": "Concise hits with tool-owned detailed drilldown",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 5
+        },
+        {
+          "id": "BRN-0077",
+          "revision": 2
+        },
+        {
+          "id": "IMP-0036",
+          "revision": 2
+        }
+      ],
+      "method": "Agent-proposed combination of compact discovery results and selective access to detailed tool-owned histories/artifacts. No runtime implementation or measured benefit is claimed.",
+      "implementation": {
+        "state": "proposed",
+        "git_revision": null,
+        "paths": [],
+        "implemented_by": []
+      },
+      "hypotheses": {
+        "advantages": [
+          "Could limit repeated prompt detail while retaining accessible evidence."
+        ],
+        "disadvantages": [
+          "Extra retrieval steps or poor selection could increase friction or omit necessary context."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0011",
+      "revision": 1,
+      "feature_id": "FTR-0005",
+      "name": "Direct configured sources and file discovery",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0079",
+          "revision": 2
+        },
+        {
+          "id": "ARC-0007",
+          "revision": 7
+        }
+      ],
+      "method": "Existing source resolver uses scoped trusted instructions and explicitly source-backed records. No automatic semantic index is required; the normal worker currently has no explicit records configured.",
+      "implementation": {
+        "state": "implemented",
+        "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+        "paths": [
+          "sieve_harness/context.py"
+        ],
+        "implemented_by": [
+          {
+            "kind": "agent",
+            "id": "gpt-6.1-sol"
+          }
+        ]
+      },
+      "hypotheses": {
+        "advantages": [
+          "Known direct sources remain usable without extraction/indexing."
+        ],
+        "disadvantages": [
+          "Automatic relevance across large source histories is limited."
+        ]
+      }
+    },
+    {
+      "id": "VAR-0012",
+      "revision": 1,
+      "feature_id": "FTR-0005",
+      "name": "Optional source-linked bucket and semantic retrieval",
+      "proposed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "source_refs": [
+        {
+          "id": "BRN-0078",
+          "revision": 1
+        },
+        {
+          "id": "IMP-0012",
+          "revision": 3
+        },
+        {
+          "id": "IMP-0013",
+          "revision": 3
+        }
+      ],
+      "method": "Discussed optional candidate retrieval over attributed source/bucket records, with revisions, uncertainty, supersession and coverage. Code identity remains independently optional. No engine is implemented in this harness.",
+      "implementation": {
+        "state": "proposed",
+        "git_revision": null,
+        "paths": [],
+        "implemented_by": []
+      },
+      "hypotheses": {
+        "advantages": [
+          "Could find relevant cross-source evidence beyond direct known paths."
+        ],
+        "disadvantages": [
+          "Extraction/index cost, stale candidates and unsupported semantic inference need measurement."
+        ]
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-0001",
+      "revision": 1,
+      "decided_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "kind": "implementation_selection",
+      "variant_refs": [
+        {
+          "id": "VAR-0001",
+          "revision": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 5
+        },
+        {
+          "id": "ARC-0007",
+          "revision": 7
+        }
+      ],
+      "rationale": "Backfilled agent-authored implementation choice from the original proposal and code. Broad first-increment approval is not a specific Owner decision selecting this storage arrangement. This record does not adopt the method as winner.",
+      "evidence_refs": [
+        {
+          "kind": "source_inspection",
+          "path": "docs/integrated-harness-design.md",
+          "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+          "claim": "Agent proposal/current implementation provenance and explicit Owner-attribution correction."
+        }
+      ]
+    },
+    {
+      "id": "DEC-0002",
+      "revision": 1,
+      "decided_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "kind": "experiment_selection",
+      "variant_refs": [
+        {
+          "id": "VAR-0001",
+          "revision": 1
+        },
+        {
+          "id": "VAR-0002",
+          "revision": 1
+        },
+        {
+          "id": "VAR-0003",
+          "revision": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "id": "BRN-0096",
+          "revision": 1
+        },
+        {
+          "id": "REQ-0027",
+          "revision": 1
+        }
+      ],
+      "rationale": "Agent proposes comparing two tool-owned-history realizations against the existing observational control. Owner requested comparative development; no approval of these specific realization choices is fabricated. Neither unimplemented candidate is selected for production adoption.",
+      "evidence_refs": [
+        {
+          "kind": "proposal",
+          "path": "docs/harness-method-comparison.md",
+          "git_revision": null,
+          "claim": "Agent-proposed next method comparison; not a benchmark or adoption verdict."
+        }
+      ]
+    }
+  ],
+  "approvals": [],
+  "comparisons": [
+    {
+      "id": "CMP-0001",
+      "revision": 1,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0001",
+      "arms": [
+        {
+          "label": "Central journal with logical call/attempt views",
+          "variant_ref": {
+            "id": "VAR-0001",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Tool-owned journals with an agent reference index",
+          "variant_ref": {
+            "id": "VAR-0002",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Tool-owned partitions within one physical store",
+          "variant_ref": {
+            "id": "VAR-0003",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "planned",
+      "controlled_factors": [
+        "same task/source/check revisions",
+        "same configured model and reasoning selection",
+        "same input/capture policy where supported"
+      ],
+      "varied_factors": [
+        "history ownership and physical storage method"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "proposal",
+          "path": "docs/harness-method-comparison.md",
+          "git_revision": null,
+          "claim": "Predeclared method dimensions and proposed ownership/storage comparison."
+        }
+      ],
+      "findings": {
+        "advantages": [],
+        "disadvantages": [],
+        "unknowns": [
+          "Tool-owned candidates are unimplemented. Current baseline has not demonstrated the separate-transcript requirement.",
+          "No default, performance result or Owner-selected physical architecture."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0076",
+          "revision": 5
+        },
+        {
+          "id": "BRN-0096",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "id": "CMP-0002",
+      "revision": 1,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0002",
+      "arms": [
+        {
+          "label": "Legacy user-turn retention",
+          "variant_ref": {
+            "id": "VAR-0004",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Completed exchanges with original input pinned",
+          "variant_ref": {
+            "id": "VAR-0005",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "inconclusive",
+      "controlled_factors": [
+        "same task/source/check revisions",
+        "same configured model and reasoning selection",
+        "same input/capture policy where supported"
+      ],
+      "varied_factors": [
+        "retention boundary"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "historical_report",
+          "path": "docs/supervised-development-acceptance.md",
+          "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+          "claim": "Historical one-prompt boundary control and controlled repeated compaction/correction/restart."
+        }
+      ],
+      "findings": {
+        "advantages": [
+          "Completed-exchange grouping handles the exercised within-task boundary case."
+        ],
+        "disadvantages": [
+          "Retained original input may still exhaust context."
+        ],
+        "unknowns": [
+          "Retrospective method mapping; not a normalized head-to-head timing/cost comparison or full-window claim."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0094",
+          "revision": 2
+        },
+        {
+          "id": "TST-0014",
+          "revision": 5
+        }
+      ]
+    },
+    {
+      "id": "CMP-0003",
+      "revision": 1,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0003",
+      "arms": [
+        {
+          "label": "Structural continuity without semantic assessment",
+          "variant_ref": {
+            "id": "VAR-0006",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Original-source semantic assessment and repair",
+          "variant_ref": {
+            "id": "VAR-0007",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "completed",
+      "controlled_factors": [
+        "same task/source/check revisions",
+        "same configured model and reasoning selection",
+        "same input/capture policy where supported"
+      ],
+      "varied_factors": [
+        "semantic assessment activation",
+        "explicit corrupt/clean/later-correction condition"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "historical_report",
+          "path": "docs/integrated-acceptance.md",
+          "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+          "claim": "Historical corrupt/unchanged/newer-correction controls distinguish source assessment from disabled baseline."
+        },
+        {
+          "kind": "historical_report",
+          "path": "docs/integrated-live-results.json",
+          "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+          "claim": "Retained controlled real-model outcomes; original fixture corruption is not natural error frequency."
+        }
+      ],
+      "findings": {
+        "advantages": [
+          "Enabled source assessment corrected the recorded seeded-corruption cases and retained later corrections."
+        ],
+        "disadvantages": [
+          "Assessor work adds model requests; initial format failures and unchanged controls remain in the source report."
+        ],
+        "unknowns": [
+          "Retrospective variant IDs, bounded seeded cases and fixed ordering do not prove general semantic benefit or optimal defaults."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0081",
+          "revision": 1
+        },
+        {
+          "id": "TST-0006",
+          "revision": 7
+        }
+      ]
+    },
+    {
+      "id": "CMP-0004",
+      "revision": 1,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0004",
+      "arms": [
+        {
+          "label": "Existing worker profile without search",
+          "variant_ref": {
+            "id": "VAR-0008",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Existing search-enabled worker profile",
+          "variant_ref": {
+            "id": "VAR-0009",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "completed",
+      "controlled_factors": [
+        "same task/source/check revisions",
+        "same configured model and reasoning selection",
+        "same input/capture policy where supported"
+      ],
+      "varied_factors": [
+        "search_files availability"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "historical_report",
+          "path": "docs/supervised-development-acceptance.md",
+          "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+          "claim": "Original-profile attempt cancelled without changes; search-enabled repair passed protected acceptance, with higher token use and a lead test-fixture correction."
+        }
+      ],
+      "findings": {
+        "advantages": [
+          "Search-enabled arm produced a checked repair in the one paired task."
+        ],
+        "disadvantages": [
+          "Candidate used more reported tokens, three failed tools and three incomplete search results; its unit fixture needed correction."
+        ],
+        "unknowns": [
+          "Baseline was cancelled. One fixed-order pair and retrospective IDs do not prove speed, cost, general reliability or a universal default."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0095",
+          "revision": 1
+        },
+        {
+          "id": "TST-0015",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "id": "CMP-0005",
+      "revision": 1,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0005",
+      "arms": [
+        {
+          "label": "Direct configured sources and file discovery",
+          "variant_ref": {
+            "id": "VAR-0011",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Optional source-linked bucket and semantic retrieval",
+          "variant_ref": {
+            "id": "VAR-0012",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "planned",
+      "controlled_factors": [
+        "same task/source/check revisions",
+        "same configured model and reasoning selection",
+        "same input/capture policy where supported"
+      ],
+      "varied_factors": [
+        "direct-source versus optional retrieval selection"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "historical_report",
+          "path": "docs/sematlas-research.md",
+          "git_revision": "25093a6c88901a5189049452661ca20f71a0a9b5",
+          "claim": "Historical reference research motivates optional source-linked retrieval; it is not a harness implementation or benchmark."
+        }
+      ],
+      "findings": {
+        "advantages": [],
+        "disadvantages": [],
+        "unknowns": [
+          "Retrieval engine is unimplemented; semantic precision, stale-index behavior and task benefit unknown."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0078",
+          "revision": 1
+        },
+        {
+          "id": "IMP-0013",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "id": "CMP-0003",
+      "revision": 2,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0003",
+      "arms": [
+        {
+          "label": "Structural continuity without semantic assessment",
+          "variant_ref": {
+            "id": "VAR-0006",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Original-source semantic assessment and repair",
+          "variant_ref": {
+            "id": "VAR-0007",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "planned",
+      "controlled_factors": [
+        "same current v5 local model/high reasoning configuration",
+        "same actual file-read facts and acknowledgement/filler turns",
+        "same external summary-provider boundary and manual compaction boundary",
+        "same final structured question and independent expected facts"
+      ],
+      "varied_factors": [
+        "semantic assessment activation",
+        "explicit corrupt/clean/newer-correction control condition"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "proposal",
+          "path": "docs/harness-method-comparison.md",
+          "git_revision": null,
+          "claim": "Fresh current-v5 tool-observation fidelity protocol: assessment off/on with corrupt, unchanged and later-correction controls; no automatic-compaction or storage-architecture comparison claim."
+        }
+      ],
+      "findings": {
+        "advantages": [],
+        "disadvantages": [],
+        "unknowns": [
+          "Fresh trial has not run. No selection or general benefit claim."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0096",
+          "revision": 1
+        },
+        {
+          "id": "REQ-0027",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "id": "CMP-0003",
+      "revision": 3,
+      "designed_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "recorded_by": {
+        "kind": "agent",
+        "id": "gpt-6.1-sol"
+      },
+      "feature_id": "FTR-0003",
+      "arms": [
+        {
+          "label": "Structural continuity without semantic assessment",
+          "variant_ref": {
+            "id": "VAR-0006",
+            "revision": 1
+          }
+        },
+        {
+          "label": "Original-source semantic assessment and repair",
+          "variant_ref": {
+            "id": "VAR-0007",
+            "revision": 1
+          }
+        }
+      ],
+      "status": "inconclusive",
+      "controlled_factors": [
+        "same current v5 local model/high reasoning configuration",
+        "same actual file-read facts and acknowledgement/filler turns",
+        "same external summary-provider boundary and manual compaction boundary",
+        "same final structured question and independent expected facts"
+      ],
+      "varied_factors": [
+        "semantic assessment activation",
+        "explicit corrupt/clean/newer-correction control condition"
+      ],
+      "measures": [
+        "independently checked correctness",
+        "source fidelity and recovery",
+        "context and storage volume",
+        "latency and model work",
+        "tool failures and intervention"
+      ],
+      "evidence_refs": [
+        {
+          "kind": "source_inspection",
+          "path": "docs/harness-method-comparison.md",
+          "git_revision": null,
+          "claim": "Fresh trial setup/transport blocker before generation; private originals and route probes retained. This is not evidence against either summary method."
+        }
+      ],
+      "findings": {
+        "advantages": [],
+        "disadvantages": [],
+        "unknowns": [
+          "Fresh current-v5 protocol could not reach generation. All four attempts failed at service metadata/count preflight with connection resets; health and model-list routes also reset after reported service restoration. No semantic feature result or new winner follows.",
+          "Initial driver syntax setup failure preceded all model calls and is retained separately. Corrected-route input is pending; historical controlled results remain unchanged."
+        ]
+      },
+      "selection_ref": null,
+      "source_refs": [
+        {
+          "id": "BRN-0096",
+          "revision": 1
+        },
+        {
+          "id": "REQ-0027",
+          "revision": 1
+        }
+      ]
+    }
+  ]
+}
