@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 76,
+  "revision": 77,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2219,6 +2219,39 @@
         }
       ],
       "sources": [
+        {
+          "ref": "https://github.com/weyaisoft/weyaisoft-workspace/pull/3",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0075",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Restore a clean local baseline after published-history divergence",
+      "description": "Owner authorized resolving the divergent local main so development can continue on a clean merged baseline. Read-only inspection identified the remote documentation PR and the functional inherited-pattern checker fix; all six checker tests passed. The old local main was preserved on a private local archival branch before alignment. The primary checkout and project worktree were clean, incoming tracked additions had no private/untracked path collisions, and private pattern bytes/permissions were preserved. Local main was aligned to the already merged origin/main without changing remote history; ahead/behind became zero. Keep the cloud changes and merged MVP, retain old history locally, publish this project-local repair record through the normal reviewed PR/merge workflow, and use only fast-forward pulls afterward. Preserve the operational progress worktree while cleaning owned fully merged topic branches; no product expansion, force-push or release is included.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0075"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Complete the requested local Git repair with a recoverable archive and a verified clean merged baseline."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "https://github.com/weyaisoft/weyaisoft-workspace/pull/1",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "https://github.com/weyaisoft/weyaisoft-workspace/pull/2",
+          "checked": "2026-12-12"
+        },
         {
           "ref": "https://github.com/weyaisoft/weyaisoft-workspace/pull/3",
           "checked": "2026-12-12"
