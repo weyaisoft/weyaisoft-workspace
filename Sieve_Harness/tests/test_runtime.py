@@ -13,6 +13,7 @@ from pathlib import Path
 
 from sieve_harness.contracts import Contracts, load_config, strict_json
 from sieve_harness.privacy import canonical
+from sieve_harness.provider import LocalProvider, ProviderError
 from sieve_harness.runtime import ContextExhausted, Runtime
 
 
@@ -415,6 +416,38 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.wait_for(disconnected.wait(), 2)
         self.assertEqual(len(calls), 1)
         self.assertTrue(self.events(runtime, "runtime.turn.cancelled"))
+
+    async def test_malformed_provider_response_raises_provider_error(self):
+        bodies = [b"[]", b'{"choices":[{"message":"text"}]}', b"{}",
+                  b'{"choices":[{"message":{"content":"ok"}}]}']
+
+        async def serve(reader, writer):
+            try:
+                headers = await reader.readuntil(b"\r\n\r\n")
+                size = int(next(line.split(b":", 1)[1] for line in headers.splitlines()
+                                if line.lower().startswith(b"content-length:")))
+                await reader.readexactly(size)
+                data = bodies.pop(0)
+                writer.write(f"HTTP/1.1 200 OK\r\nContent-Length: {len(data)}\r\nConnection: close\r\n\r\n".encode() + data)
+                await writer.drain()
+            finally:
+                writer.close()
+                await writer.wait_closed()
+
+        server = await asyncio.start_server(serve, "127.0.0.1", 0)
+        self.addAsyncCleanup(server.wait_closed)
+        self.addCleanup(server.close)
+        provider = LocalProvider({
+            "base_url": f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/v1",
+            "timeout_seconds": 5,
+            "max_response_bytes": 65536,
+        })
+        for _ in range(3):
+            with self.assertRaises(ProviderError):
+                await provider.complete({"messages": []})
+        message, usage = await provider.complete({"messages": []})
+        self.assertEqual(message, {"role": "assistant", "content": "ok"})
+        self.assertEqual(usage, {})
 
 
 if __name__ == "__main__":

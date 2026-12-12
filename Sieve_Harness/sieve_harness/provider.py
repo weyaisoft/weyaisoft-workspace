@@ -92,7 +92,14 @@ class LocalProvider:
                         pass
                     raise ProviderError(f"Local provider returned HTTP {status}" + diagnostic)
                 response = strict_json(output.decode())
-                incoming = response["choices"][0]["message"]
+                if not isinstance(response, dict):
+                    raise ProviderError("Local provider response is not a JSON object")
+                choices = response.get("choices")
+                if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+                    raise ProviderError("Local provider response has no usable choice")
+                incoming = choices[0].get("message")
+                if not isinstance(incoming, dict):
+                    raise ProviderError("Local provider response choice has no usable message")
                 message = {"role": "assistant", "content": incoming.get("content")}
                 if incoming.get("tool_calls"):
                     message["tool_calls"] = [{
