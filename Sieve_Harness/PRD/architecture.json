@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 78,
+  "revision": 79,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -753,6 +753,54 @@
         {
           "revision": 2,
           "summary": "Correct reasoning and tool-history mapping matched actual usage, including structured JSON; finalize a non-generating counter rather than completion probes."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0015",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Compose active-task continuity, operation evidence and external development-task packets",
+      "description": "Draft architecture in docs/supervised-development-milestone.md. Reuse existing runtime/journal/source/tool and reporting boundaries. Add compatible operation/timing/report and development-task/evaluation contracts with minimal templates. A pure compaction grouping component selects completed exchanges inside an active task while preserving current authority and pending groups; the runtime alone commits replacements. Monotonic observations identify clock/process and parent operations; immutable read-only projections expose outcomes, coverage, count parity and unattributed time. External task launch/status/handoff links CLI sessions, owned worktrees and independent evaluation; it does not introduce an internal agent scheduler. Optional deterministic diagnostic and baseline consumers never mutate runtime policy. Workers own bounded drafts/components/tests; the lead owns final contract decisions, sensitive integration and independent acceptance.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0044",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0087",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091",
+        "BRN-0093",
+        "BRN-0094"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Deliver the proposed meaningful milestone through existing modular boundaries."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reuse owned contracts and consumer-verified templates."
+        },
+        {
+          "id": "REQ-0022",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Preserve timing and advisory comparison semantics."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Keep the milestone integrated without adding a general workflow or profiling framework."
         }
       ],
       "evidence": []

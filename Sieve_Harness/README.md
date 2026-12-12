@@ -10,6 +10,8 @@ BRN-0081 approves the opt-in integrated increment: scoped source context, logica
 
 The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provider-managed v3 budgets](docs/provider-managed-budgets.md) are implemented and merged through [PR 11](https://github.com/weyaisoft/weyaisoft-workspace/pull/11). Timers and automatic bottleneck/regression detection remain planned. [Project state](docs/project-state.md) owns the current result and next work; dated acceptance reports retain the scope of the runs they describe.
 
+The [proposed next milestone](docs/supervised-development-milestone.md) is supervised local development with independently verified changes, active-task continuity and trustworthy operational evidence. Its audit, delegation and acceptance plan is pending Owner approval; draft work does not imply implementation.
+
 ## Runtime settings and scorecard
 
 [Runtime settings](docs/runtime-settings.md) is the configuration entry point. The [v4 schema](templates/schemas/runtime-v4.schema.json) and [example](templates/runtime-v4.example.json) add [counted proactive compaction](docs/proactive-compaction.md); actual values live in a private JSON file passed with `--config`. The current private worker enables v4 counting and automatic compaction without generation-output or request-count caps. Its validated counter currently supports the tested Strata build. V1–v3 remain compatible; v3 compaction reacts to service rejection. Choose settings explicitly and restart after changes.

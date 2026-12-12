@@ -8,6 +8,8 @@ All four documents retain draft document status for broader planning; individual
 
 Keep durable engineering choices in root `decisions.json`, verified traps in `pitfalls.json`, and technical evidence under `docs/`. `docs/archive/*-v7.json` are exact historical snapshots, not competing live plans. The migration manifest maps old identifiers and sections to current records. Attribution for constrained JSON formats is in `ATTRIBUTION.md`.
 
+The proposed next milestone is [supervised local development](../docs/supervised-development-milestone.md), tracked by draft BRN-0094/REQ-0026/ARC-0015, IMP-0027–0032 and TST-0012–0014. It coordinates existing foundations and remaining work; the Owner requested a summary before approval, so these records do not authorize implementation yet.
+
 Use the existing sibling tools from this project directory; `--root .` scopes their writes here. Python 3 with `jsonschema` and `PyYAML` is required; both were already available during adoption. `-B` prevents sibling bytecode writes. No Fleet installation is required.
 
 ```sh
