@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 87,
+  "revision": 91,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2619,10 +2619,10 @@
     },
     {
       "id": "BRN-0083",
-      "revision": 1,
+      "revision": 4,
       "kind": "research_finding",
-      "title": "Discuss repository testing, research, skills and limits policy",
-      "description": "Owner requests discussion of this repository development policy, explicitly separate from harness runtime behavior. docs/repository-policy-review.md compares current AGENTS.md with the shared README and inspected sibling instructions/skills. The root owns clone workflow but delegates project checks. Local rules cover scoped checks, evidence integrity, schemas and delegated ordinary choices; sibling sources more explicitly specify research before claims/blockers, matched experiments and activation checks, fail-fast named tests, limits/caps with proof of need and reusable development skills. Synapse HUD and Sieve_Core reserve full-suite runs for Owner requests; the shared testing skill also mentions wide-impact exceptions, so no universal identical rule is claimed. Six relevant skill families are byte-identical across Evo Auth, Synapse HUD and Capsuleer. This repository has product tool skills but no development-skill routing/directory. Proposed changes are a concise AGENTS contract, referenced procedural skills, general evidence-backed limits and explicit test-run authorization. Preserve existing delegation, scope and no-enforcement exceptions. No standing-rule change, new test run, skill installation or measured policy benefit is approved or claimed; settle the policy choices before adoption.",
+      "title": "Discuss repository testing, research, skills, limits and cleanup policy",
+      "description": "Owner requests discussion of this repository development policy, explicitly separate from harness runtime behavior. docs/repository-policy-review.md compares current AGENTS.md with the shared README and inspected sibling instructions/skills. The root owns clone workflow but delegates project checks. Local rules cover scoped checks, evidence integrity, schemas and delegated ordinary choices; sibling sources more explicitly specify research before claims/blockers, matched experiments and activation checks, fail-fast named tests, limits/caps with proof of need and reusable development skills. Synapse HUD and Sieve_Core reserve full-suite runs for Owner requests; the shared testing skill also mentions wide-impact exceptions, so no universal identical rule is claimed. Six relevant skill families are byte-identical across Evo Auth, Synapse HUD and Capsuleer. This repository has product tool skills but no development-skill routing/directory. Proposed changes are a concise AGENTS contract, referenced procedural skills, general evidence-backed limits and explicit test-run authorization. Preserve existing delegation, scope and no-enforcement exceptions. No standing-rule change, new test run, skill installation or measured policy benefit is approved or claimed; settle the policy choices before adoption. Owner also requires timely cleanup. The comparison now includes existing root/sibling post-merge cleanup and tool-owned temporary cleanup on interruption. Proposed responsibilities cover resource purpose ending, test/probe completion or failure/cancellation, review, merge and handoff. Retained evidence, active work and archived history remain distinct from disposable scratch; exceptions identify a concrete dependency and cleanup condition.",
       "status": "draft",
       "origin_ids": [
         "BRN-0083"
@@ -2632,6 +2632,18 @@
         {
           "revision": 1,
           "summary": "Record the requested repository-policy comparison as discussion, without changing standing rules."
+        },
+        {
+          "revision": 2,
+          "summary": "Include cleanup in the same repository development policy discussion."
+        },
+        {
+          "revision": 3,
+          "summary": "Record the inspected post-merge cleanup procedure."
+        },
+        {
+          "revision": 4,
+          "summary": "Record tool-owned temporary cleanup including interrupted execution."
         }
       ],
       "evidence": [],
@@ -2663,8 +2675,35 @@
         {
           "ref": "../E-Profiles/AGENTS.md",
           "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Capsuleer/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
         }
       ]
+    },
+    {
+      "id": "BRN-0084",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Clean up owned temporary and merged task resources at the correct stage",
+      "description": "Owner explicitly requires timely cleanup of unneeded temporary files, merged branches and worktrees as part of ordinary repository work. Existing monorepo post-merge cleanup remains binding; do not wait for a repeated Owner reminder. Extend the repository-policy discussion to resource lifetime and stage-based cleanup, including run success, failure, cancellation and handoff. Preserve active or dirty work, unrelated resources and evidence or transcripts under explicit retention. The detailed AGENTS/skill procedure is proposed in docs/repository-policy-review.md; this direction does not authorize an indiscriminate deletion sweep or override retained archives.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0084"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit requirement for cleanup at the proper stages."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
