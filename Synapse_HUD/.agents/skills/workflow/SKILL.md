@@ -5,6 +5,8 @@ description: Use when running work as the lead - deciding whether to do a task y
 
 # Workflow
 
+Shared coordination: read the [monorepo orchestration procedure](../../../../.agents/skills/orchestration/SKILL.md). The project-specific roles, providers and review sequence below remain in force.
+
 **Done means the owner can see and use it.** Agents here ran long stretches of process (tickets, records, extra stages)
 with no visible product change, and the owner saw no difference. Before calling anything done, ask: if he opened it now,
 would it work the way the brief said?

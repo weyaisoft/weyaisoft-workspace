@@ -1,3 +1,5 @@
+@../AGENTS.md
+
 # Sieve Core
 
 Sieve keeps the right things in an agent's context and enforces the owner's rules. It is built around **ten buckets**

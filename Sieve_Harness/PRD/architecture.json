@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 56,
+  "revision": 57,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -506,6 +506,35 @@
         {
           "revision": 6,
           "summary": "Keep the current architecture label consistent with the approved first sequence."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0008",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Root policy, shared skills and project entry-point adapters",
+      "description": "Maintain root AGENTS.md and a thin tracked CLAUDE.md, with common procedures under root .agents/skills. Project instruction entry points load common policy and preserve explicit local rules; existing .agents/.claude skill names use small maintained-source adapters. Existing workflow roles/review profiles and agents.json stay intact. Adapt post-checkout initialization to prepare project sidecar/settings/skill metadata independently of a root wrapper, preserving existing files and setup launch behavior. Use small standard-library preparation code and scoped fixture tests rather than a workflow engine or enforcement service.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085",
+        "BRN-0086"
+      ],
+      "links": [
+        {
+          "id": "REQ-0019",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keep the migration scoped to existing instruction and skill consumers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record ordinary technical choices within the approved unification."
         }
       ],
       "evidence": []

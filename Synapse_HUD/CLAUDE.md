@@ -1,3 +1,5 @@
+@../AGENTS.md
+
 <!-- fleet-rules -->
 # Synapse_HUD
 Communication: concise, clear status and actionable questions. Use UK time for timestamps. Handle one request at a time; ask inline.

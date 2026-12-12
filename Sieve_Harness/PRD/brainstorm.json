@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 86,
+  "revision": 93,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2613,6 +2613,207 @@
         {
           "revision": 1,
           "summary": "Record the explicit workflow correction and CLI installation authorization."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0083",
+      "revision": 4,
+      "kind": "research_finding",
+      "title": "Discuss repository testing, research, skills, limits and cleanup policy",
+      "description": "Owner requests discussion of this repository development policy, explicitly separate from harness runtime behavior. docs/repository-policy-review.md compares current AGENTS.md with the shared README and inspected sibling instructions/skills. The root owns clone workflow but delegates project checks. Local rules cover scoped checks, evidence integrity, schemas and delegated ordinary choices; sibling sources more explicitly specify research before claims/blockers, matched experiments and activation checks, fail-fast named tests, limits/caps with proof of need and reusable development skills. Synapse HUD and Sieve_Core reserve full-suite runs for Owner requests; the shared testing skill also mentions wide-impact exceptions, so no universal identical rule is claimed. Six relevant skill families are byte-identical across Evo Auth, Synapse HUD and Capsuleer. This repository has product tool skills but no development-skill routing/directory. Proposed changes are a concise AGENTS contract, referenced procedural skills, general evidence-backed limits and explicit test-run authorization. Preserve existing delegation, scope and no-enforcement exceptions. No standing-rule change, new test run, skill installation or measured policy benefit is approved or claimed; settle the policy choices before adoption. Owner also requires timely cleanup. The comparison now includes existing root/sibling post-merge cleanup and tool-owned temporary cleanup on interruption. Proposed responsibilities cover resource purpose ending, test/probe completion or failure/cancellation, review, merge and handoff. Retained evidence, active work and archived history remain distinct from disposable scratch; exceptions identify a concrete dependency and cleanup condition.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0083"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested repository-policy comparison as discussion, without changing standing rules."
+        },
+        {
+          "revision": 2,
+          "summary": "Include cleanup in the same repository development policy discussion."
+        },
+        {
+          "revision": 3,
+          "summary": "Record the inspected post-merge cleanup procedure."
+        },
+        {
+          "revision": 4,
+          "summary": "Record tool-owned temporary cleanup including interrupted execution."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../Evo_Auth/.agents/skills/testing-evaluating/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/research/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/implementation/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/data-schemas/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Sieve_Core/CLAUDE.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Synapse_HUD/.agents/skills/synapse-hud-rules/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../E-Profiles/AGENTS.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Capsuleer/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0084",
+      "revision": 1,
+      "kind": "standing_rule",
+      "title": "Clean up owned temporary and merged task resources at the correct stage",
+      "description": "Owner explicitly requires timely cleanup of unneeded temporary files, merged branches and worktrees as part of ordinary repository work. Existing monorepo post-merge cleanup remains binding; do not wait for a repeated Owner reminder. Extend the repository-policy discussion to resource lifetime and stage-based cleanup, including run success, failure, cancellation and handoff. Preserve active or dirty work, unrelated resources and evidence or transcripts under explicit retention. The detailed AGENTS/skill procedure is proposed in docs/repository-policy-review.md; this direction does not authorize an indiscriminate deletion sweep or override retained archives.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0084"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit requirement for cleanup at the proper stages."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0085",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Unify shared monorepo policy, skills and orchestration where justified",
+      "description": "Owner requests comparison across every monorepo project and root unification where a system works or is required, including orchestration/sub-agent rules, behavior and settings. docs/monorepo-unification-proposal.md inventories all six tracked projects. Evo Auth, Synapse HUD and Capsuleer share 29 skill names; 22 files are byte-identical and seven differ. This proves duplication, not benefit or universal adoption. Existing root Git/publication behavior already applies across projects. Recommend root invariants, one maintained set of reviewed shared procedures and explicit local/domain exceptions. Role/model settings exist in root and three project agents.json files; the other three projects have no such project file in the inspected tree. Staffing, independent review, provider restrictions, concurrency and repeated approvals differ. Root rules, orchestration skills and validated settings have different ownership; preserve actual Owner/session constraints, task lineage, isolated writes, cancellation, verification and cleanup. No delegation is requested by this discussion. Generated ignored root CLAUDE/.claude files and the post-checkout guard create a compatibility issue for a naive new root wrapper. Proposed root/skill/settings migration needs scoped approval and actual loading/launch-consumer checks; no root/sibling file, hook, provider roster or enforcement behavior was changed.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Extend the current repository-policy comparison to a complete monorepo inventory and root-promotion proposal."
+        },
+        {
+          "id": "BRN-0084",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Retain cleanup responsibility and explicit evidence/active-work exceptions in any unification."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Capture the requested cross-project unification and orchestration research without activating a new shared policy."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "../README.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../docs/publication.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../.githooks/post-checkout",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../.gitignore",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../agents.json",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/agents.json",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/sub-agent-rules.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/workflow-launch/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Evo_Auth/.agents/skills/cleanup/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../Capsuleer/.agents/skills/workflow/SKILL.md",
+          "checked": "2026-12-12"
+        },
+        {
+          "ref": "../E-Profiles/AGENTS.md",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0086",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Approve the obvious shared root policy and procedure migration",
+      "description": "Owner authorizes proceeding with the obvious root unifications following BRN-0085 revision 1: shared standing obligations, maintained research/testing/evaluation/implementation/review/schema/cleanup procedures, coordination behavior and correct project/worktree instruction loading. Scope includes root and sibling instruction/skill adapters and compatibility checks. Preserve explicit project/session staffing, providers, independent review, approval behavior, retention and local commands. Do not activate enforcement, change role/model settings, add automatic delegation or impose new concurrency caps. Centralize the common procedures with local exceptions and actual-consumer loading tests; ordinary implementation choices and normal reviewed Git completion are covered.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085",
+        "BRN-0086"
+      ],
+      "links": [
+        {
+          "id": "BRN-0085",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The reviewed proposal identifies shared material and conflicts; authorization covers the obvious common subset while preserving differences."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the explicit authorization to implement root unifications."
         }
       ],
       "evidence": []

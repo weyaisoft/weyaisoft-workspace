@@ -4,6 +4,8 @@ description: Use whenever a change is briefed, built, reviewed, handed back or m
 ---
 # Workflow
 
+Shared coordination: read the [monorepo orchestration procedure](../../../../.agents/skills/orchestration/SKILL.md). The project-specific roles, providers and review sequence below remain in force.
+
 **Done means the owner can see and use it.** Updated records, passing tests and an open PR are evidence on the way
 there, not the finish. Agents that treated them as the finish produced weeks of records and no features. Before
 calling anything done, ask: if the owner opened it now, would it work the way the brief said?

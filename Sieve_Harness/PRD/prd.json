@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 57,
+  "revision": 58,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -736,6 +736,35 @@
         {
           "revision": 6,
           "summary": "Keep the current requirement label consistent with BRN-0081."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0019",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Share repository obligations and procedures with preserved project policy",
+      "description": "Root instructions own shared scope/privacy/Git/evidence/cleanup/justified-limits obligations and route repeatable work to one maintained set of shared skills. Existing project and host skill names resolve shared procedures while retaining project-specific staffing, providers, review, retention and commands. Worktree setup loads common and correct project instructions without bypassing setup or overwriting user configuration. Verify references and actual generated consumers for root/project/new/existing worktrees; exercise scoped failure paths and preserve current Git/publication safeguards. No harness runtime or mutable orchestration choice changes.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0085",
+        "BRN-0086"
+      ],
+      "links": [
+        {
+          "id": "BRN-0086",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Implement the authorized obvious migration and its compatibility checks."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define the approved root migration outcome."
         }
       ],
       "evidence": []

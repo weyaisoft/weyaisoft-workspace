@@ -1,16 +1,4 @@
 #!/bin/sh
-# Monorepo root post-checkout. T3 makes a sub-agent's or thread's checkout at <worktrees>/<project folder>/<branch>
-# and starts the session at the checkout's top, where no project's rules, skills, hooks or session settings load
-# (they live in the project's folder). For a new worktree with a folder above it named after a project folder here,
-# this writes that project's session files at the top, from the project's own:
-#   .claude/settings.json  its settings, with $CLAUDE_PROJECT_DIR/ pointed at its folder (hooks, env block, the rest)
-#   .claude/skills         a copy of its skills
-#   CLAUDE.md              go to the project's folder first, then the project's own CLAUDE.md
-# They are ignored by the root .gitignore, never committed, and written once: change the project's files, not these.
-# Every other checkout is left alone. Set once per clone: git config core.hooksPath .githooks
-#
-# Before that: the clone's own folder (its primary checkout) stays on the default branch (pre-commit, README.md). Git
-# has no hook that can refuse a checkout, so one that leaves that folder anywhere else gets a warning here.
 [ -n "${1:-}" ] || exit 0
 if [ "${3:-}" = 1 ]; then
   own=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)
@@ -48,16 +36,19 @@ done
 # once, and fails open, so a project whose copies are not fixed yet neither fails nor holds git.
 [ -f "$root/$project/scripts/fleet_hook.sh" ] &&
   sh "$root/$project/scripts/fleet_hook.sh" worktree-setup start "$@" </dev/null >/dev/null 2>&1 || :
-[ -f "$root/$project/.claude/settings.json" ] || exit 0
-if [ -e "$root/.claude" ] || [ -e "$root/CLAUDE.md" ]; then exit 0; fi  # Never over something already there.
-mkdir -p "$root/.claude" || exit 0
-sed 's|[$]CLAUDE_PROJECT_DIR/|$CLAUDE_PROJECT_DIR/'"$project"'/|g' "$root/$project/.claude/settings.json" \
-  > "$root/.claude/settings.json" || exit 0
-[ -d "$root/$project/.claude/skills" ] && cp -R "$root/$project/.claude/skills" "$root/.claude/skills"
-{
-  printf '%s\n' "# Checkout for $project" '' \
-    "This checkout of the monorepo was made for the project in the \`$project/\` folder, and your session starts one folder above it. Before anything else, change into \`$project/\` and stay there: every path in its rules, skills and briefs is relative to that folder, and its commands (tests, scripts, git) run from it. The other project folders here belong to other leads: never change, build, run or commit anything in them. This file and the \`.claude/\` folder beside it are generated copies that git ignores: change the project's own files in \`$project/\`, never these." '' \
-    "The project's own rules follow." ''
-  [ -f "$root/$project/CLAUDE.md" ] && cat "$root/$project/CLAUDE.md"
-} > "$root/CLAUDE.md"
+python=
+if [ -n "${FLEET_PYTHON:-}" ] && [ -x "$FLEET_PYTHON" ]; then
+  python=$FLEET_PYTHON
+elif command -v python3 >/dev/null 2>&1; then
+  python=python3
+elif command -v python >/dev/null 2>&1; then
+  python=python
+fi
+if [ -z "$python" ]; then
+  printf '%s\n' 'Agent session preparation skipped: Python is unavailable; read root and project instructions directly.' >&2
+  exit 0
+fi
+if ! "$python" -B "$root/scripts/prepare_agent_session.py" --root "$root" --project "$project"; then
+  printf '%s\n' 'Agent session preparation failed; existing files were preserved. Read root and project instructions directly.' >&2
+fi
 exit 0

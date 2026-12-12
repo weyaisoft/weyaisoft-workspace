@@ -4,6 +4,10 @@ Author: gpt-6.1-sol, on behalf of Owner/Author.
 
 Compared on 2026-12-12 following the previously authorized shared-rule adoption. [AGENTS.md](../AGENTS.md) is the active project instruction source, imported by [CLAUDE.md](../CLAUDE.md). This document maps inspected sources to adopted rules and explicit project exceptions; it does not define another runtime contract or authorize publication.
 
+BRN-0086 subsequently approves shared root unification. [Root AGENTS.md](../../AGENTS.md) now owns common policy and routes to maintained root skills; the local file retains project-specific requirements. [The shared workflow](../../docs/agent-workflow.md) owns common command procedure and [acceptance](root-unification-acceptance.md) records actual loading checks. Section-name mappings and fingerprints below describe their original comparison snapshot; they are not a second current policy or proof of future agent adherence.
+
+The later [repository-policy discussion](repository-policy-review.md) checks testing, research, evaluation, skill organization, engineering decisions and general limits/caps. It identifies gaps this summary did not make explicit. Its obvious shared subset is now approved and implemented; explicit project differences remain. This crosswalk alone is not evidence of skill loading or measured benefit.
+
 ## Shared sources and adoption
 
 The [shared README](../../README.md) defines the clone-wide workflow. [Evo Auth](../../Evo_Auth/AGENTS.md), [Synapse HUD's rules](../../Synapse_HUD/.agents/skills/synapse-hud-rules/SKILL.md) and [Sieve Core](../../Sieve_Core/CLAUDE.md) document the existing branch/PR flow. Project differences in review staffing, record formats or tools do not remove those shared Git rules.

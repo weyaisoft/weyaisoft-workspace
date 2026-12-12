@@ -1,3 +1,5 @@
+Shared repository obligations and procedures: [root AGENTS.md](../AGENTS.md). Project-specific requirements below remain applicable.
+
 <!-- fleet-rules -->
 # Capsuleer
 User Asks should be one Task at a time.
