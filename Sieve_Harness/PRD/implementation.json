@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 169,
+  "revision": 170,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -2038,6 +2038,40 @@
           "result": "pass"
         }
       ]
+    },
+    {
+      "id": "IMP-0020",
+      "revision": 1,
+      "kind": "task",
+      "title": "Agree the first metrics definitions and minimal actual-consumer increment",
+      "description": "Proposed sequence: agree metric definitions and denominators; first derive a read-only per-task/session report from existing evidence; then add monotonic elapsed timing and request terminal outcomes with immutable-compatible schema versions, explicit usage availability and task/evaluation links where needed. Verify known passing/failing, cancelled, missing-usage, interrupted, repeated-ID and restart cases before comparative claims. Keep resource profiling and broad exporters optional and later. This is a draft, not authorization to implement runtime telemetry.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088"
+      ],
+      "links": [
+        {
+          "id": "REQ-0021",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Phase measurements by demonstrated decision value."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reuse journal projections and narrow missing-observation contracts."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Preserve the next design decision without starting implementation."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

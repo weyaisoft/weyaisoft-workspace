@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 58,
+  "revision": 59,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -561,6 +561,34 @@
         {
           "revision": 1,
           "summary": "Select the smallest existing execution boundary for the approved pilot."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0010",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Derive metric views from owning events and separate evaluation assertions",
+      "description": "Proposed architecture: preserve the authoritative journal and existing Git/PR records; compute versioned rebuildable views referencing original events, configuration/source revisions and definition versions. Normalize provider usage without overwriting raw values. Define units, observation quality, denominators and incomplete/censored outcomes. Add owned schema extensions for proven missing observation boundaries rather than mutating published contracts or creating a second transcript. External orchestration supplies explicit task/parent/child linkage; evaluator-owned assertions supply task acceptance. Optional resource sampling/export remain isolated modules; no framework, persistence database or collector is selected.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0036",
+        "BRN-0087",
+        "BRN-0088"
+      ],
+      "links": [
+        {
+          "id": "REQ-0021",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keep proposed storage and extension boundaries traceable."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record schema and ownership seams before implementation."
         }
       ],
       "evidence": []
