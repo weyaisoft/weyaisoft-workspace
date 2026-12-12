@@ -226,6 +226,15 @@
         "docs/provider-managed-budgets.md",
         "sieve_harness/runtime.py"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "The normal private local-worker profile uses the existing auto_compact true capability. V3 responds to confirmed service context rejection using the harness-owned summarizer; proactive exact counting and live full-window behavior are separate unverified conditions.",
+      "why": "The false value was inherited from an experimental profile and preserved during migration, not required by the service or an Owner restriction. Restore the intended automatic continuity and verify the actual consumer without adding caps or changing summarization code.",
+      "files": [
+        "docs/provider-managed-budgets.md",
+        "docs/runtime-settings.md"
+      ]
     }
   ]
 }

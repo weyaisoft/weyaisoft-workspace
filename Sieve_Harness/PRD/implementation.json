@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 199,
+  "revision": 213,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1963,8 +1963,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Use the current CLI, private configuration and journal."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current activation note only; original v2 pilot evidence remains historical and is not recertified as live v3 compaction."
         }
       ],
       "history": [
@@ -2013,8 +2013,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Use current CLI, tool enablement and isolated sequential writes."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed operational activation note; the earlier narrow provider fix evidence is unchanged."
         }
       ],
       "history": [
@@ -2041,10 +2041,10 @@
     },
     {
       "id": "IMP-0020",
-      "revision": 3,
+      "revision": 6,
       "kind": "task",
       "title": "Deliver metrics incrementally from a read-only scorecard foundation",
-      "description": "The metric and timing/detection directions are accepted into the plan. Lead selects the standalone read-only journal scorecard as the next bounded implementation slice in docs/observability-first-slice.md. It uses current evidence and exposes unavailable measurements honestly. Follow with monotonic durations/request terminal outcomes, then deterministic bottleneck findings and matched regression comparisons. Keep source/configuration/definition provenance, privacy, current single-stream limits and immutable published contracts. This parent remains unimplemented; detailed selected-slice tasks carry actual progress.",
+      "description": "The scorecard foundation under IMP-0022/TST-0009 and corrective provider-managed budgets under IMP-0024/TST-0010 are verified and merged through PR 11. Remaining work is explicit request failure/cancellation observations and monotonic phase durations, then deterministic advisory bottleneck findings and selected-baseline comparisons. Independent task assertions, general lineage and other metric families remain separately staged. The private worker now enables automatic compaction and its loader/runtime controls passed; live full-window behavior remains a separate unverified condition. Draft status here applies to the remaining detailed stages, not to completed child work. Preserve original evidence, privacy, missing-data semantics and immutable published contracts. The subsequent continuity review identifies v3 rejection-only compaction as an inadequate primary strategy. Restoring validated proactive before-request compaction now takes priority before the timing/detection stages; enabling the existing toggle does not implement that trigger.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2055,8 +2055,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the accepted planning baseline and revised draft read-only storage boundary."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed completed scorecard and remaining observation stages; parent does not claim all metric families implemented."
         },
         {
           "id": "ARC-0010",
@@ -2077,16 +2077,28 @@
         {
           "revision": 3,
           "summary": "Replace the resolved metric-family selection step with the concrete chosen implementation order."
+        },
+        {
+          "revision": 4,
+          "summary": "Remove completed scorecard work from the next-step selection and state the remaining scope honestly."
+        },
+        {
+          "revision": 5,
+          "summary": "Update remaining work after the operational configuration correction."
+        },
+        {
+          "revision": 6,
+          "summary": "Record the newly clarified continuity gap and priority instead of presenting fallback recovery as complete automatic compaction."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0021",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Stage timers and advisory detectors after the scorecard reader",
-      "description": "Draft sequence: define observation/metric/diagnostic contracts and selected baseline semantics; prepare the true read-only report; implement and verify timing/request terminal outcomes once approved; add deterministic repeated-partial-search and phase-concentration signals; then add matched correctness/resource regressions with explicit calibrated thresholds and no behavioral gates. Prefer end-of-turn and after-check reporting initially; live in-flight notices are a separate choice. Measure detector overhead and validate noisy/insufficient controls before claiming benefit. No timer/detector runtime is implemented by planning. Owner accepts this direction into the plan. Implement the selected read-only scorecard first; subsequent stages add timer/request observations, pattern findings and then baseline regression comparison. This planning turn does not claim any detector is implemented.",
+      "description": "The read-only scorecard prerequisite is complete under IMP-0022. Remaining stages define and verify monotonic timing/request terminal observations, then deterministic patterns and end-of-turn/after-check findings, then explicit baseline regression comparison. Preserve overlap/restart semantics, missing/noisy evidence, disabled isolation, observer overhead and independently checked controls. Live in-flight notices, calibrated policy values and baseline promotion details remain later-stage choices. No timer or automatic detector runtime is implemented yet; draft status applies to those remaining stages. This instrumentation/detector work follows the priority correction for proactive compaction in provider-managed mode; the current enabled toggle remains rejection-driven only.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2104,8 +2116,8 @@
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed folded timing/detector scope and staged read-only prerequisite."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed completed scorecard prerequisite; remaining timing/diagnostic implementation is unchanged."
         }
       ],
       "history": [
@@ -2116,6 +2128,14 @@
         {
           "revision": 2,
           "summary": "Reconcile the detector work with accepted direction and chosen prerequisite slice."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile detector staging with accepted direction and completed prerequisite instead of repeating old planning prose."
+        },
+        {
+          "revision": 4,
+          "summary": "Keep the next-step plan consistent with the clarified continuity priority."
         }
       ],
       "evidence": []
@@ -2167,8 +2187,8 @@
         {
           "id": "REQ-0023",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Deliver the selected read-only report consumer."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed editorial v1/v2/v3 clarification against already-verified code and acceptance; no new runtime behavior or test run is asserted."
         },
         {
           "id": "ARC-0012",
@@ -2225,8 +2245,8 @@
         {
           "id": "REQ-0023",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Verify the next actual consumer and its safety boundary."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed documented version support already covered by retained acceptance; verification evidence is unchanged."
         }
       ],
       "history": [
@@ -2273,8 +2293,8 @@
         {
           "id": "REQ-0023",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Prepare the selected scorecard data contract."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed delivered report scope; original contract preparation evidence remains bounded and unchanged."
         },
         {
           "id": "ARC-0012",

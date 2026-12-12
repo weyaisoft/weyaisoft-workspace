@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: Owner accepts this direction into the plan under BRN-0089/REQ-0022/ARC-0011. IMP-0021 and TST-0008 track staged implementation/verification; no timer or detector runtime is implemented yet. [The selected next slice](observability-first-slice.md) is a standalone read-only scorecard before new instrumentation. Detailed policy values and live-notification choices remain later-stage work. No automatic remediation or workflow enforcement is included.
+Status: Owner accepts this direction under BRN-0089/REQ-0022/ARC-0011. The [read-only scorecard](observability-first-slice.md) is implemented and merged; IMP-0021/TST-0008 retain the following timing and diagnostic stages. No monotonic timer or automatic detector runtime is implemented yet. Detailed policy values and live-notification choices remain later-stage work. No automatic remediation or workflow enforcement is included.
 
 ## Built-in timing
 
@@ -62,4 +62,4 @@ Recommend concise CLI/task-report findings first. Deduplicate continuing conditi
 4. Verify baseline comparisons with intentionally varied factors, incompatible/missing data, cold/warm cache and a protected correctness check that passes on the baseline and fails on the candidate. Keep source/label/experiment errors separate from actual regressions.
 5. Evaluate usefulness on new project work: findings must help locate and resolve a real problem with acceptable analysis/notification cost. Passing fixtures prove detector mechanics, not broad diagnostic benefit.
 
-The accepted initial detection behavior is end-of-turn/after-check advisory reporting. Live in-flight warnings, calibrated policy values and baseline promotion details remain later-stage choices. The next implementation task is the [read-only scorecard](observability-first-slice.md), which does not require those later choices and does not claim timers or detection are already working.
+The accepted initial detection behavior is end-of-turn/after-check advisory reporting. The read-only scorecard prerequisite is complete. The current v3 proactive-compaction gap takes priority before this instrumentation work. Then implement request terminal observations and monotonic durations, followed by deterministic findings and baseline comparison. Live in-flight warnings, calibrated policy values and baseline promotion details remain later-stage choices. Enabling the existing rejection-driven compaction path does not implement a proactive trigger, timer or detector.

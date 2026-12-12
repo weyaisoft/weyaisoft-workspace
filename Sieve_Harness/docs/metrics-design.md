@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: Owner accepts the metric families and staged direction under BRN-0088/REQ-0021 and has folded in the timer/detection direction under BRN-0089/REQ-0022. ARC-0010/0011 own the accepted modular boundaries. [The selected next slice](observability-first-slice.md) is the standalone read-only journal scorecard under BRN-0090/REQ-0023/ARC-0012/IMP-0022/TST-0009. Concrete runtime implementation has not started; no collector, dashboard, exporter or enforcement is introduced by this planning update. The objective is independently verified useful work with understood time, resource use and intervention, while preserving failures and uncertainty.
+Status: Owner accepts the metric families and staged direction under BRN-0088/REQ-0021 and timer/detection direction under BRN-0089/REQ-0022. ARC-0010/0011 own those modular boundaries. The [standalone scorecard](observability-first-slice.md) under IMP-0022/TST-0009 is implemented and merged in PR 11; [acceptance](scorecard-acceptance.md) records its checks. Monotonic timing, explicit request terminal observations, task evaluation/lineage and automatic findings remain following work. No collector, dashboard, exporter or enforcement is included. The objective remains independently verified useful work with understood time, resource use and intervention.
 
 ## Separate the measurement owners
 
@@ -40,12 +40,12 @@ Keep time-to-first-token and decode throughput unavailable until measured at the
 
 ## What the current implementation supports
 
-The source snapshot is monorepo revision `4642efa405e6c54120e25fb729ecc03cdea489d2`. A local read-only inventory inspected seven runtime files through the real harness; the lead checked its claims against the actual source, schemas and tool evidence. No new product behavior was exercised by that inventory.
+The original inventory used revision `4642efa405e6c54120e25fb729ecc03cdea489d2`. The current boundary below includes the scorecard and provider-managed budgets merged at `6e24619ba145b5d8fcc2ad7f70c6fe34770f9e44`; the inventory itself was source review, not a product test. Acceptance reports own executed verification.
 
 - `runtime.py` persists request/dispatch/response identity, raw usage, turn outcomes and tool attempt/result events. Incomplete journals can lack terminal events: mark unresolved operations unknown. `transcripts.py` already provides derived tool-call/attempt views.
 - `journal.py` records UTC `recorded_at` before writing and fsync, plus sequence/provenance/source references. Event gaps are wall-clock approximations affected by persistence/scheduling/clock changes; they are not monotonic execution durations. Sequence determines journal order.
-- `provider.py` returns the provider's usage object or an empty object. Missing fields remain distinguishable from reported zero during normalization, without changing raw history. There is no normalized usage contract yet; request-level failure/cancellation lacks its own terminal event.
-- Request composition and `compaction.py` retain source selection, exact request digests, compaction boundaries and estimates. `Runtime.estimate` counts serialized bytes plus configured overhead, despite token-oriented configuration names. Report it with its actual unit and basis.
+- `provider.py` retains reported usage; the implemented metrics-report v1 contract and `stats_projection.py` normalize supported counts with missing/invalid denominators without changing raw history. V3 also records response finish reason. Request-level failure/cancellation still lacks its own terminal event.
+- Request composition and `compaction.py` retain source selection, exact request digests and compaction boundaries. Legacy v1/v2 use the serialized-byte estimator; v3 delegates capacity handling to service rejection. The scorecard reports exact recorded request bytes, not an inferred model-token budget. [Budget semantics](provider-managed-budgets.md) distinguish the modes and actual compaction activation.
 - `toolset.py` carries artifact identity, captured bytes, coverage, file/diff evidence and manifest revision into tool-result evidence. These support referenced artifact measures; unique on-disk storage still needs deduplication/inventory. No duplicate artifact event stream is justified merely for a counter.
 - Explicit independently verified task outcomes, general parent/child task linkage, monotonic latency and host-resource attribution are not current runtime features. Provider usage after failed calls can be unknown even when computation occurred.
 
@@ -67,7 +67,7 @@ Always show attempted, verified, failed, cancelled, unresolved and excluded coun
 
 Start with individual runs and sample counts. Use distributions/quantiles only with their sample size and method; do not turn tiny samples into stable tail-latency claims. Compare the same task classes and conditions, record exclusions, and preserve failed/budget-exhausted cases. Human/lead effort is explicitly captured or marked unmeasured. Do not install thresholds, rankings or workflow gates from this discussion.
 
-The agreed scorecard families pair verified outcome with elapsed time, provider usage, tool failure/partial-coverage counts, intervention/rework and cleanup state. The selected first slice reports only existing journal evidence, leaving unavailable timing/verification/intervention/lineage/cleanup observations explicitly unknown. It precedes new timing/request-outcome contracts and automatic findings. Resource profiling, detailed context attribution and exporters follow where they answer a demonstrated question. No dashboard or general metrics engine is needed first.
+The agreed scorecard families pair verified outcome with elapsed time, provider usage, tool failure/partial-coverage counts, intervention/rework and cleanup state. The implemented first slice reports existing journal evidence and explicitly lists unavailable timing/verification/intervention/lineage/cleanup measurements. The proactive-compaction gap in provider-managed mode is the immediate continuity priority; request terminal observations and monotonic timing follow it, then automatic findings. Resource profiling, detailed context attribution and exporters follow where they answer a demonstrated question.
 
 Owner accepts folding built-in timers and advisory bottleneck/regression detection into the plan. [The separate design](timing-detection-design.md), BRN-0089/REQ-0022/ARC-0011/IMP-0021/TST-0008, retains the evidence, comparison and isolation requirements. Detailed thresholds and live-notification behavior remain later-stage choices; no automatic remediation or workflow gate is included.
 

@@ -4,6 +4,8 @@ Author: gpt-6.1-sol, on behalf of Owner/Author.
 
 BRN-0081 approves IMP-0009–0011 and their staged checks. The source-run MVP remains compatible with configuration v1. Configuration v2 opts into the integrated boundary; optional code identity and bucket/retrieval engines remain unimplemented. This document describes behavior and limits; current verification results belong in the linked evidence records.
 
+This is the v2 capability guide, not the sole current configuration entry point. [Runtime settings](runtime-settings.md) links all supported versions. V3 retains these integrated capabilities and changes budget/finish-reason handling as documented in [provider-managed budgets](provider-managed-budgets.md). Its nullable policies and service-driven compaction do not use the v2 byte estimator or example reserves below.
+
 ## Start
 
 Copy [runtime-v2.example.json](../templates/runtime-v2.example.json) into private storage outside the workspace. Set the workspace, private state directory and existing local provider settings. Credentials stay in an environment variable or owner-only file. Start or resume with the existing CLI:

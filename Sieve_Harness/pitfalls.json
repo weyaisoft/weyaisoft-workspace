@@ -134,6 +134,24 @@
         "docs/scorecard-acceptance.md",
         "AGENTS.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "The project-state and acceptance record were updated for PR11 while entry guides, active design status and parent implementation descriptions still called its scorecard unimplemented or next. Valid dependency revisions did not detect stale prose.",
+      "fix": "For a capability/configuration/integration change, reconcile the entry guide, current design status, canonical parent/child descriptions and operational next step against code/evidence. Label dated preparation/research separately instead of rewriting results. Schema/link validation supplements this source comparison; it does not establish documentation currency.",
+      "files": [
+        "docs/documentation-audit.md",
+        "docs/project-state.md"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "The local worker retained an experimental auto_compact false setting after provider-managed migration, even though automatic continuity was intended and the v3 example enabled it.",
+      "fix": "Review effective feature toggles when moving experiment profiles into normal work. Verify the real loader and enabled/disabled consumer paths, propagate current activation to operating docs/graph, and preserve historical evidence with its original setting. Do not invent a service requirement or Owner restriction for an inherited value.",
+      "files": [
+        "docs/provider-managed-budgets.md",
+        "docs/local-delegation.md"
+      ]
     }
   ]
 }

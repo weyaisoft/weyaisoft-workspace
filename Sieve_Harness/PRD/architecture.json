@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 68,
+  "revision": 74,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -541,10 +541,10 @@
     },
     {
       "id": "ARC-0009",
-      "revision": 1,
+      "revision": 3,
       "kind": "interface",
       "title": "Use the existing CLI and journal as the local-worker execution boundary",
-      "description": "Lead launches one monitored source-run CLI process in the dedicated task worktree, using private v2 configuration and existing tool enablement. A first read-only worker gets read/search/metadata tools and no write/command capability. Lead and worker do not write concurrently. Preserve journal/request/dispatch identity and process cancellation; retain original private transcripts until manual deletion. An external worker process is not a built-in multi-agent stream or a T3 provider integration. Do not substitute the available OpenCode host for the requested harness. No new runtime framework, enforcement or token estimator is approved by this pilot.",
+      "description": "Lead launches a monitored source-run CLI worker in a dedicated task worktree using private validated configuration and task-specific tool enablement. The original read-only pilot used v2 and is historical evidence; the current private worker uses provider-managed v3 under ARC-0013. Preserve isolation, journal/request identity, cancellation, no concurrent lead/worker writes and manual private retention. An external worker process is not a built-in multi-agent stream or T3 integration; do not substitute another agent host for the requested harness. Current worker commands remain disabled. Automatic compaction is now enabled after correcting an inherited experimental setting; loader and enabled/disabled runtime fixture controls passed. The v3 path is service-rejection-driven, with live full-window behavior still unverified.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0087"
@@ -561,6 +561,14 @@
         {
           "revision": 1,
           "summary": "Select the smallest existing execution boundary for the approved pilot."
+        },
+        {
+          "revision": 2,
+          "summary": "Distinguish the historical v2 pilot from the current operational v3 configuration."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile the existing-feature activation with current operational architecture."
         }
       ],
       "evidence": []
@@ -581,8 +589,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed accepted metric families and retained draft observation/storage implementation."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed editorial partial-fulfillment clarification; source/storage architecture unchanged."
         }
       ],
       "history": [
@@ -603,10 +611,10 @@
     },
     {
       "id": "ARC-0011",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Separate timer observations, derived diagnosis, baseline comparison and presentation",
-      "description": "Proposed small modules: built-in timing emits narrow schema-versioned observations through owning lifecycle boundaries; a read-only reader/projection uses original journal source references without writer locks/recovery; optional deterministic detectors consume normalized observations; a baseline comparator records selected baseline/candidate identities and intended varied factors; presentation reports findings. Preserve source/configuration/tool/dataset revisions, metric definitions, clock domains, source cutoffs, diagnostic revision and incomplete evidence. Avoid duplicate transcript storage, observer recursion and hidden model calls. Optional modules must remain isolated when disabled. Owner accepts this modular direction into the plan. The selected first increment is the read-only scorecard under docs/observability-first-slice.md; timers and automatic findings follow as separate consumers of the verified reader/reporting foundation.",
+      "description": "Proposed small modules: built-in timing emits narrow schema-versioned observations through owning lifecycle boundaries; a read-only reader/projection uses original journal source references without writer locks/recovery; optional deterministic detectors consume normalized observations; a baseline comparator records selected baseline/candidate identities and intended varied factors; presentation reports findings. Preserve source/configuration/tool/dataset revisions, metric definitions, clock domains, source cutoffs, diagnostic revision and incomplete evidence. Avoid duplicate transcript storage, observer recursion and hidden model calls. Optional modules must remain isolated when disabled. Owner accepts this modular direction into the plan. The selected first increment is the read-only scorecard under docs/observability-first-slice.md; timers and automatic findings follow as separate consumers of the verified reader/reporting foundation. The scorecard reader/projection/CLI prerequisite is now implemented under IMP-0022. The remaining timing/pattern/comparison consumers are planned; this architecture no longer selects the scorecard as unfinished next work.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -624,8 +632,8 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reuse the accepted metrics evidence/storage direction."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current metric families; later detector consumers remain planned."
         }
       ],
       "history": [
@@ -636,6 +644,10 @@
         {
           "revision": 2,
           "summary": "Fold the accepted timing/detection direction into architecture without collapsing the implementation stages."
+        },
+        {
+          "revision": 3,
+          "summary": "Keep the modular design current without promoting unimplemented detector features."
         }
       ],
       "evidence": []
@@ -658,14 +670,14 @@
         {
           "id": "REQ-0023",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Use one safe read path and one authoritative report shape."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed already-implemented v3 payload support and clarified metric scope against current consumer code."
         },
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Preserve metrics evidence and privacy semantics."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed already-implemented v3 payload support and clarified metric scope against current consumer code."
         }
       ],
       "history": [

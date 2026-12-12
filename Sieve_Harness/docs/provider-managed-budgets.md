@@ -16,7 +16,7 @@ In v3, `context.accounting` is `provider_managed`. `advertised_context_tokens` i
 
 The response observation retains the service's `finish_reason`. A reported `length` retains the incomplete response only as journal evidence: it cannot execute tools, become active assistant context on restart, commit a summary or validate an assessment. This handling does not truncate output or add a cap. Other/absent finish reasons do not establish that arbitrary provider text is semantically complete.
 
-The private scorecard worker profile now uses v3, high reasoning and nullable model/request/transport policies. Its pre-existing `auto_compact: false` was preserved. Thus automatic compaction is supported but was not active in those worker smoke checks. Normal automatic continuity requires explicitly enabling it. Model, endpoint, credentials and machine paths remain private.
+At the PR 11 smoke checks, the private worker used v3, high reasoning and nullable generation-output/request/transport policies, but its inherited `auto_compact: false` was preserved. That was an experimental carry-forward, not a service requirement or Owner restriction. The current profile now has `auto_compact: true`; the operational follow-up below records its separate activation checks. Model, endpoint, credentials and machine paths remain private.
 
 ## Evidence and limits
 
@@ -27,3 +27,9 @@ Two retained live smoke sessions against tested model `qwen4-35b-a3b-ud-iq4_xs` 
 Focused HTTP/runtime checks cover omitted output fields, a request larger than the former byte threshold, nullable transport policies, explicit finite output/request policies, more than sixteen requests, length responses without tool execution or restart replay, service-driven compaction, rejected replacement restoration including newer input, failed/cancelled summaries and invalid configuration. A valid JSON assessment reporting `length` is also rejected before commit. Removing the shared length-response guard in an isolated source copy makes both summary/assessment regression controls fail at their expected assertions; restoring it passes. Initial control setup errors were corrected before drawing that conclusion.
 
 Affected existing v1/v2 checks cover real HTTP/tool execution, restart/unknown outcomes, configuration, provider cancellation/response validation, summary selection/failure/cancellation/exhaustion, local assessment, repair and reused provider call identities. No new live benchmark, exact token counter, timer or detector is claimed.
+
+## Worker activation follow-up
+
+During the documentation audit follow-up, the private worker's `auto_compact` flag changed from false to true. The real configuration loader accepted the setting; high reasoning and unset output/request limits remained unchanged. No worker was active, so the next launch consumes it normally. No runtime code or published schema changed.
+
+Two focused controls exercised Runtime using the actual profile's setting with isolated synthetic provider/workspace/state inputs. A structured capacity rejection with the enabled flag produced one committed harness summary and a successful retry; the disabled control produced no committed summary and reported context exhaustion. Neither path sent `max_tokens`. The synthetic provider replaced live inference explicitly; these checks prove configuration consumption and the existing state transition, not live service overflow, full-window compaction or proactive counting. Disposable synthetic fixtures were removed; original worker histories remain retained.

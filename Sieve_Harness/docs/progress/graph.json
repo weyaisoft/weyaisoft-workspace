@@ -292,7 +292,7 @@
       "id": "provider-budgets",
       "label": "Provider-managed budgets",
       "subtitle": "Verified opt-in v3 correction",
-      "detail": "Separates service token capacity from serialized bytes and configurable output/request/transport policies. Handles reported output limits and service-driven compaction with restoration. Focused checks and live smoke passed; proactive counting and full-window usability remain unverified. Worker auto-compaction is currently disabled in its private profile.",
+      "detail": "Separates service token capacity from serialized bytes and configurable output/request/transport policies. Worker rejection-driven compaction is enabled and fixture checks passed. Proactive before-request compaction is not implemented in v3 and is the immediate continuity gap. Historical live smoke did not trigger compaction; live full-window behavior remains unverified.",
       "column": 0,
       "row": 6,
       "phase": "runtime",
