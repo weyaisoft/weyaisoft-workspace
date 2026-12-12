@@ -2,7 +2,7 @@
   "schema_version": 2,
   "purpose": "live_progress",
   "version_id": "unreleased",
-  "title": "Verified MVP · opt-in integrated build",
+  "title": "Verified MVP \u00b7 opt-in integrated build",
   "refresh_interval_ms": 2000,
   "nodes": [
     {
@@ -303,6 +303,23 @@
         "REQ-0024",
         "ARC-0013"
       ]
+    },
+    {
+      "id": "proactive-compaction",
+      "label": "Proactive compaction",
+      "subtitle": "Counted preflight correction",
+      "detail": "V4 contracts and initial focused consumers pass. Counter validation and transactional runtime implementation are under verification; live resulting behavior is still being checked. V3 rejection recovery remains a fallback.",
+      "column": 1,
+      "row": 6,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0026",
+        "IMP-0025"
+      ],
+      "design_refs": [
+        "REQ-0025",
+        "ARC-0014"
+      ]
     }
   ],
   "edges": [
@@ -437,6 +454,12 @@
       "to": "provider",
       "kind": "contract",
       "label": "explicit policies"
+    },
+    {
+      "from": "proactive-compaction",
+      "to": "compaction",
+      "kind": "flow",
+      "label": "preflight"
     }
   ]
 }

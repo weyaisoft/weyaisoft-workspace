@@ -61,7 +61,8 @@ class LocalSummaryAssessor:
         else:
             body["max_tokens"] = output_limit
         body["response_format"] = {"type": "json_object"}
-        if not runtime.fits(body):
+        if not await runtime.checked_fit(body, "assessment", provider,
+                                         [runtime.journal.reference(event) for event in sources]):
             raise ValueError("Assessment source exceeds the configured request budget")
         answer = await runtime.request(body, purpose="assessment", provider=provider,
                                        source_refs=[runtime.journal.reference(event) for event in sources])

@@ -23,6 +23,30 @@ class LocalProvider:
 
     async def complete(self, body, on_dispatch=None):
         self.last_finish_reason = None
+        response = await self.json_request("POST", "/chat/completions", body, on_dispatch)
+        try:
+            choices = response.get("choices")
+            if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+                raise ProviderError("Local provider response has no usable choice")
+            incoming = choices[0].get("message")
+            if not isinstance(incoming, dict):
+                raise ProviderError("Local provider response choice has no usable message")
+            finish = choices[0].get("finish_reason")
+            self.last_finish_reason = finish if isinstance(finish, str) else None
+            message = {"role": "assistant", "content": incoming.get("content")}
+            if incoming.get("tool_calls"):
+                message["tool_calls"] = [{
+                    "id": call.get("id") or str(uuid.uuid4()), "type": "function",
+                    "function": {"name": call["function"]["name"],
+                                 "arguments": call["function"]["arguments"]
+                                 if isinstance(call["function"]["arguments"], str)
+                                 else canonical(call["function"]["arguments"])},
+                } for call in incoming["tool_calls"]]
+            return message, response.get("usage", {})
+        except (ValueError, KeyError, TypeError, IndexError) as error:
+            raise ProviderError("Invalid local provider completion") from error
+
+    async def json_request(self, method, suffix, body=None, on_dispatch=None, *, root=False):
         url = urlsplit(self.config["base_url"])
         port = url.port or (443 if url.scheme == "https" else 80)
         addresses = await asyncio.get_running_loop().getaddrinfo(url.hostname, port)
@@ -35,10 +59,10 @@ class LocalProvider:
             async with asyncio.timeout(self.config["timeout_seconds"]):
                 reader, writer = await asyncio.open_connection(
                     url.hostname, port, ssl=ssl.create_default_context() if url.scheme == "https" else None)
-                data = canonical(body).encode()
-                path = url.path.rstrip("/") + "/chat/completions"
+                data = canonical(body).encode() if body is not None else b""
+                path = ("" if root else url.path.rstrip("/")) + suffix
                 host = f"[{url.hostname}]" if ":" in url.hostname else url.hostname
-                headers = [f"POST {path} HTTP/1.1", f"Host: {host}:{port}",
+                headers = [f"{method} {path} HTTP/1.1", f"Host: {host}:{port}",
                            "Content-Type: application/json", "Accept: application/json",
                            "Accept-Encoding: identity", "Connection: close",
                            f"Content-Length: {len(data)}"]
@@ -102,24 +126,7 @@ class LocalProvider:
                 response = strict_json(output.decode())
                 if not isinstance(response, dict):
                     raise ProviderError("Local provider response is not a JSON object")
-                choices = response.get("choices")
-                if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-                    raise ProviderError("Local provider response has no usable choice")
-                incoming = choices[0].get("message")
-                if not isinstance(incoming, dict):
-                    raise ProviderError("Local provider response choice has no usable message")
-                finish = choices[0].get("finish_reason")
-                self.last_finish_reason = finish if isinstance(finish, str) else None
-                message = {"role": "assistant", "content": incoming.get("content")}
-                if incoming.get("tool_calls"):
-                    message["tool_calls"] = [{
-                        "id": call.get("id") or str(uuid.uuid4()), "type": "function",
-                        "function": {"name": call["function"]["name"],
-                                     "arguments": call["function"]["arguments"]
-                                     if isinstance(call["function"]["arguments"], str)
-                                     else canonical(call["function"]["arguments"])},
-                    } for call in incoming["tool_calls"]]
-                return message, response.get("usage", {})
+                return response
         except TimeoutError:
             raise ProviderError("Local provider request timed out") from None
         except (OSError, ValueError, KeyError, IndexError, asyncio.IncompleteReadError) as error:

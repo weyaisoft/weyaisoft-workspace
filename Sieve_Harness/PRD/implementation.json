@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 213,
+  "revision": 219,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -2407,6 +2407,113 @@
         {
           "path": "docs/provider-managed-budgets.md",
           "check": "Omitted/finite output, nullable and finite HTTP transport policies across three framings, request counts, finish reasons, failed/cancelled compaction, restoration with newer input, restart, invalid configuration and live smoke bodies verified.",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "IMP-0025",
+      "revision": 1,
+      "kind": "task",
+      "title": "Implement and verify proactive provider-counted compaction",
+      "description": "Validate capacity and same-format measurement on varied actual requests; finalize the owned counter/planner contracts; implement pre-dispatch triggering, fitting summary source groups and preserved transaction semantics; integrate exact measurement lineage/usage without activating probe output. Delegate bounded pure planning/test work to the authorized local worker after interfaces are fixed; lead owns provider and history boundaries plus independent acceptance. Verify positive/negative controls, large tool results, corrections, cancellation/failure/restart, disabled isolation and service fallback, then actual local-model behavior. No claim of completion until before-dispatch compaction and resulting requests/actions pass.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Deliver the prioritized continuity correction."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Reviewed additive v4 counter and transactional plan; lead owns provider/history changes and the authorized local worker can inspect bounded tests."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Track the corrective work without treating investigation as a completed feature."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0011",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Verify proactive compaction through the actual request and retention boundaries",
+      "description": "Require known passing/failing counting fixtures and actual-provider prompt-usage comparisons; observe compaction before the over-budget normal request is dispatched; verify fitting summary groups, exact final request, recent complete exchanges, later correction behavior and original journal preservation. Include missing/mismatched counter data, oversized indivisible source, cancellation and failures at each stage, restart, explicit finite policies, uncapped real generation, measurement outputs never executing tools, disabled counter no imports/calls and provider rejection fallback. Report fixture, retained-history and live cases separately with measurement overhead/usage.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Prove actual preventive behavior rather than only reactive recovery."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Define independent controls for the priority compaction fix."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0026",
+      "revision": 3,
+      "kind": "task",
+      "title": "Prepare counted proactive configuration and event contracts",
+      "description": "Add immutable-compatible v4 configuration, a minimal example, source-linked token-count observations and comparison payloads. Verify valid/invalid settings and disabled isolation through Runtime and the read-only journal consumer; contract preparation does not complete proactive runtime acceptance.",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0091",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reuse versioned foundations for the correction."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Separate non-generating counters from runtime requests."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Keep contract preparation distinct from pending live runtime acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Attach completed contract-consumer evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Contract consumer preparation passed without promoting pending runtime acceptance."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/proactive-compaction.md",
+          "check": "V4 configuration and count observations exercised by nine focused checks, including invalid data and the read-only actual journal consumer; runtime acceptance remains separate.",
           "result": "pass"
         }
       ]
