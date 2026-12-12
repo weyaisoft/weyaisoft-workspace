@@ -8,19 +8,19 @@ The first terminal MVP is implemented and tested against the configured local mo
 
 BRN-0081 approves the opt-in integrated increment: scoped source context, logical tool histories, local summary assessment/repair, tool manifests and skills, discovery, precise edits and bounded evidence access. Use the [v2 setup guide](docs/integrated-runtime.md) and [acceptance evidence](docs/integrated-acceptance.md). Configuration v1 remains supported; broader identity and retrieval engines remain drafts, and no general improvement or new default is claimed.
 
-The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provider-managed v3 budgets](docs/provider-managed-budgets.md) are implemented and merged through [PR 11](https://github.com/weyaisoft/weyaisoft-workspace/pull/11). Timers and automatic bottleneck/regression detection remain planned. [Project state](docs/project-state.md) owns the current result and next work; dated acceptance reports retain the scope of the runs they describe.
+The [read-only scorecard](docs/observability-first-slice.md) and opt-in [provider-managed v3 budgets](docs/provider-managed-budgets.md) are implemented and merged through [PR 11](https://github.com/weyaisoft/weyaisoft-workspace/pull/11). The supervised-development increment adds opt-in timing, advisory findings and explicit selected-baseline correctness comparisons; performance regression confidence remains unproven. [Project state](docs/project-state.md) owns the current result and next work; dated acceptance reports retain the scope of the runs they describe.
 
-The [approved next milestone](docs/supervised-development-milestone.md) is supervised local development with independently verified changes, active-task continuity and trustworthy operational evidence. Owner approved its audit, delegation and acceptance plan; implementation and qualification are in progress.
+The [supervised-development milestone](docs/supervised-development-milestone.md) implements native task handoffs, active-task compaction, operation evidence and advisory diagnostics. [Its guide](docs/supervised-development.md) gives runnable commands; [acceptance](docs/supervised-development-acceptance.md) records bounded live work, 63 scoped checks, failed controls and limits.
 
 ## Runtime settings and scorecard
 
-[Runtime settings](docs/runtime-settings.md) is the configuration entry point. The [v4 schema](templates/schemas/runtime-v4.schema.json) and [example](templates/runtime-v4.example.json) add [counted proactive compaction](docs/proactive-compaction.md); actual values live in a private JSON file passed with `--config`. The current private worker enables v4 counting and automatic compaction without generation-output or request-count caps. Its validated counter currently supports the tested Strata build. V1–v3 remain compatible; v3 compaction reacts to service rejection. Choose settings explicitly and restart after changes.
+[Runtime settings](docs/runtime-settings.md) is the configuration entry point. The [v5 schema](templates/schemas/runtime-v5.schema.json) and [example](templates/runtime-v5.example.json) retain counted proactive compaction and add completed-exchange retention and observability settings. Actual values live in a private JSON file passed with `--config`. The current private worker enables v5 counting, automatic compaction and timing without generation-output or request-count caps; diagnostics remain opt-in. Its validated counter currently supports the tested Strata build. V1–v4 remain compatible with their earlier semantics. Choose settings explicitly and restart after changes.
 
 Read an existing private session without opening a runtime or changing its files:
 
 ```sh
 python3 -B -m sieve_harness.stats --session-dir PRIVATE_SESSION --format text
-python3 -B -m sieve_harness.stats --session-dir PRIVATE_SESSION --format json
+python3 -B -m sieve_harness.stats --session-dir PRIVATE_SESSION --report-version 2 --format json
 ```
 
 The report distinguishes missing usage and unresolved outcomes from zero or success. [Scorecard evidence](docs/scorecard-acceptance.md) records synthetic consumer checks and retained-history reporting separately.
@@ -47,6 +47,8 @@ That private configuration is created by the live acceptance runner on the devel
 - [Runtime settings and version selection](docs/runtime-settings.md)
 - [Provider-managed budgets and compaction](docs/provider-managed-budgets.md)
 - [Proactive compaction and evidence](docs/proactive-compaction.md)
+- [Supervised development commands and settings](docs/supervised-development.md)
+- [Supervised development evidence](docs/supervised-development-acceptance.md)
 - [Implemented journal scorecard](docs/observability-first-slice.md)
 - [Feature audit](docs/feature-audit.md)
 - [Compaction research](docs/compaction-research.md)

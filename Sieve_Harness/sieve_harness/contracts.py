@@ -12,6 +12,9 @@ RUNTIME = "urn:sieve-harness:runtime:1#/$defs/"
 EXTENSION = "urn:sieve-harness:runtime:2#/$defs/"
 BUDGET = "urn:sieve-harness:runtime:3#/$defs/"
 COUNTED = "urn:sieve-harness:runtime:4#/$defs/"
+CURRENT = "urn:sieve-harness:runtime:5#/$defs/"
+OBSERVATIONS = "urn:sieve-harness:observations:1#/$defs/"
+DEVELOPMENT = "urn:sieve-harness:development:1#/$defs/"
 
 
 def strict_json(text):
@@ -79,9 +82,9 @@ def load_config(path):
     config = strict_json(Path(path).expanduser().read_text())
     contracts = Contracts()
     version = config.get("schema_version")
-    if version not in (1, 2, 3, 4):
+    if version not in (1, 2, 3, 4, 5):
         raise ValueError("Unsupported runtime configuration version")
-    contracts.validate(COUNTED + "config" if version == 4 else BUDGET + "config" if version == 3 else EXTENSION + "config" if version == 2 else "config", config)
+    contracts.validate(CURRENT + "config" if version == 5 else COUNTED + "config" if version == 4 else BUDGET + "config" if version == 3 else EXTENSION + "config" if version == 2 else "config", config)
     workspace = Path(config["workspace"]).expanduser().resolve()
     state = Path(config["state_dir"]).expanduser().resolve()
     if not workspace.is_dir():
@@ -89,7 +92,7 @@ def load_config(path):
     if state.is_relative_to(workspace):
         raise ValueError("Private state must be outside the workspace")
     context = config["context"]
-    if version == 4 and context["context_window_tokens"] is not None and context["headroom_tokens"] is not None:
+    if version >= 4 and context["context_window_tokens"] is not None and context["headroom_tokens"] is not None:
         if context["headroom_tokens"] >= context["context_window_tokens"]:
             raise ValueError("Compaction headroom must be smaller than the configured context window")
     if version < 3:

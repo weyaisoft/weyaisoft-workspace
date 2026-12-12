@@ -33,6 +33,13 @@ class HookManager:
         return proposal
 
     async def call(self, hook, event, request=None):
+        with self.runtime.operation("hook", references={"hook_id": hook["id"]}) as operation:
+            result = await self._call(hook, event, request)
+            if operation is not None:
+                operation.status = result["status"]
+            return result
+
+    async def _call(self, hook, event, request=None):
         runtime = self.runtime
         invocation = {
             "schema_version": 1, "protocol_version": 1,

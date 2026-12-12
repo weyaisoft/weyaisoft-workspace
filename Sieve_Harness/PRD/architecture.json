@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 81,
+  "revision": 84,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -541,10 +541,10 @@
     },
     {
       "id": "ARC-0009",
-      "revision": 4,
+      "revision": 5,
       "kind": "interface",
       "title": "Use the existing CLI and journal as the local-worker execution boundary",
-      "description": "Lead launches a monitored source-run CLI worker in a dedicated task worktree using private validated configuration and task-specific tool enablement. The original read-only pilot used v2 and is historical evidence; the current private worker uses provider-managed v3 under ARC-0013. Preserve isolation, journal/request identity, cancellation, no concurrent lead/worker writes and manual private retention. An external worker process is not a built-in multi-agent stream or T3 integration; do not substitute another agent host for the requested harness. Current worker commands remain disabled. Automatic compaction is now enabled after correcting an inherited experimental setting; loader and enabled/disabled runtime fixture controls passed. The v4 path counts before dispatch and retains service-rejection recovery. A live bounded compaction/correction/restart case passed; full-window behavior remains unverified.",
+      "description": "Lead launches a monitored source-run CLI worker in a dedicated task worktree using private validated configuration and task-specific tool enablement. The original read-only pilot used v2 and is historical evidence; that pilot later migrated through provider-managed v3 and counted v4; the current worker uses v5 under ARC-0015. Preserve isolation, journal/request identity, cancellation, no concurrent lead/worker writes and manual private retention. An external worker process is not a built-in multi-agent stream or T3 integration; do not substitute another agent host for the requested harness. Current worker commands remain disabled. Automatic compaction is now enabled after correcting an inherited experimental setting; loader and enabled/disabled runtime fixture controls passed. The v4 path counts before dispatch and retains service-rejection recovery. A live bounded compaction/correction/restart case passed; full-window behavior remains unverified.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0087"
@@ -573,6 +573,10 @@
         {
           "revision": 4,
           "summary": "Reconcile operational architecture with the actual migrated worker consumer."
+        },
+        {
+          "revision": 5,
+          "summary": "Keep active configuration descriptions current while preserving the original acceptance conditions."
         }
       ],
       "evidence": []
@@ -759,10 +763,10 @@
     },
     {
       "id": "ARC-0015",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Compose active-task continuity, operation evidence and external development-task packets",
-      "description": "Draft architecture in docs/supervised-development-milestone.md. Reuse existing runtime/journal/source/tool and reporting boundaries. Add compatible operation/timing/report and development-task/evaluation contracts with minimal templates. A pure compaction grouping component selects completed exchanges inside an active task while preserving current authority and pending groups; the runtime alone commits replacements. Monotonic observations identify clock/process and parent operations; immutable read-only projections expose outcomes, coverage, count parity and unattributed time. External task launch/status/handoff links CLI sessions, owned worktrees and independent evaluation; it does not introduce an internal agent scheduler. Optional deterministic diagnostic and baseline consumers never mutate runtime policy. Workers own bounded drafts/components/tests; the lead owns final contract decisions, sensitive integration and independent acceptance. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
+      "description": "The approved supervised-development architecture reuses runtime/journal/source/tool/report boundaries and owned additive v5/observation/development/report-v2 contracts. A pure planner groups complete active-task exchanges; runtime alone commits checked replacements while pinning owner instructions/pending work. Monotonic observations identify clock and parent; read-only projections expose outcomes, parity and coverage. Native external run/status/handoff/evaluate links task, attempt, workspace artifact and protected independent checks without an internal scheduler. Optional deterministic diagnostics/comparison do not alter policy. Published earlier schemas remain unchanged. Implementation and bounded verification: docs/supervised-development-acceptance.md; initial staffing deviation remains recorded.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -781,8 +785,8 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "REQ-0011",
@@ -805,6 +809,10 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile current parent and design descriptions with verified scoped delivery while preserving wider unfinished work."
         }
       ],
       "evidence": []

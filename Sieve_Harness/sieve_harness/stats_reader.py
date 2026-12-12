@@ -5,7 +5,7 @@ import stat
 from datetime import datetime
 from types import SimpleNamespace
 
-from .contracts import BUDGET, COUNTED, EXTENSION, RUNTIME, Contracts, strict_json
+from .contracts import BUDGET, COUNTED, DEVELOPMENT, EXTENSION, OBSERVATIONS, RUNTIME, Contracts, strict_json
 from .privacy import canonical
 
 
@@ -77,6 +77,18 @@ def _validate(event, contracts):
     elif kind in {"runtime.context.counted", "runtime.context.count_compared"}:
         expected = "count_payload" if kind == "runtime.context.counted" else "comparison_payload"
         if schema != COUNTED + expected:
+            raise StatsError("Journal record payload binding is unsupported")
+    elif kind in {"runtime.operation.started", "runtime.operation.finished", "runtime.request.finished"}:
+        expected = {"runtime.operation.started": "operation_started",
+                    "runtime.operation.finished": "operation_finished",
+                    "runtime.request.finished": "request_finished"}[kind]
+        if schema != OBSERVATIONS + expected:
+            raise StatsError("Journal record payload binding is unsupported")
+    elif kind == "runtime.diagnostics.reported" and schema != OBSERVATIONS + "diagnostic_result":
+        raise StatsError("Journal record payload binding is unsupported")
+    elif kind in {"runtime.development.started", "runtime.development.finished"}:
+        expected = "task_identity" if kind.endswith("started") else "handoff"
+        if schema != DEVELOPMENT + expected:
             raise StatsError("Journal record payload binding is unsupported")
     contracts.validate(schema, event["payload"])
     if event["stream_id"] != "main":

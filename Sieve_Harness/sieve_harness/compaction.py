@@ -17,10 +17,10 @@ def summary_body(runtime, messages, provider_config, carry=None):
     return runtime.body([{"role": "user", "content": prompt}], summary=True, provider_config=provider_config)
 
 
-async def model_summary(runtime, older, older_refs):
+async def model_summary(runtime, older, older_refs, source_groups=None):
     provider_config = runtime.config.get("summary_provider", runtime.config["provider"])
     provider = runtime.provider if provider_config is runtime.config["provider"] else runtime.provider_factory(provider_config)
-    if runtime.config["schema_version"] != 4 or not runtime.config["context"]["auto_compact"]:
+    if runtime.config["schema_version"] < 4 or not runtime.config["context"]["auto_compact"]:
         body = summary_body(runtime, older, provider_config)
         if not runtime.fits(body):
             raise ContextExhausted("Summary source exceeds the configured input budget")
@@ -29,7 +29,7 @@ async def model_summary(runtime, older, older_refs):
         if not answer.get("content") or answer.get("tool_calls"):
             raise ValueError("Summarizer returned no usable text candidate")
         return answer["content"]
-    boundaries = [i for i in range(1, len(older)) if older[i]["role"] == "user"] + [len(older)]
+    boundaries = source_groups or [i for i in range(1, len(older)) if older[i]["role"] == "user"] + [len(older)]
     position, summary = 0, None
     while position < len(older):
         ends = [end for end in boundaries if end > position]
@@ -58,16 +58,41 @@ async def model_summary(runtime, older, older_refs):
 
 
 async def compact(runtime):
+    with runtime.operation("compaction") as operation:
+        before = len(runtime.journal.events)
+        result = await _compact(runtime)
+        if operation is not None and not result:
+            operation.status = "failed" if any(event["event_type"] == "runtime.compaction.failed"
+                for event in runtime.journal.events[before:]) else "unknown"
+        return result
+
+
+async def _compact(runtime):
     config = runtime.config["context"]
     snapshot = list(runtime.history)
     snapshot_refs = list(runtime.history_refs)
     prior_context = runtime.context_ref
-    starts = [index for index, message in enumerate(runtime.history) if message["role"] == "user"]
-    if len(starts) <= config["recent_turns"]:
-        return False
-    boundary = starts[-config["recent_turns"]]
-    older, tail = snapshot[:boundary], snapshot[boundary:]
-    older_refs, tail_refs = snapshot_refs[:boundary], snapshot_refs[boundary:]
+    source_groups = None
+    if runtime.config["schema_version"] >= 5:
+        from .exchanges import plan_compaction
+        plan = plan_compaction(snapshot, config["recent_exchanges"])
+        if plan is None:
+            return False
+        grouped = [index for group in plan["source_groups"] for index in group]
+        older = [snapshot[index] for index in grouped]
+        older_refs = [snapshot_refs[index] for index in grouped]
+        retained = plan["retained_indices"]
+        position, source_groups = 0, []
+        for group in plan["source_groups"]:
+            position += len(group)
+            source_groups.append(position)
+    else:
+        starts = [index for index, message in enumerate(snapshot) if message["role"] == "user"]
+        if len(starts) <= config["recent_turns"]:
+            return False
+        boundary = starts[-config["recent_turns"]]
+        older, older_refs = snapshot[:boundary], snapshot_refs[:boundary]
+        retained = list(range(boundary, len(snapshot)))
     source_refs = runtime.source_refs(older_refs)
     request = {
         "schema_version": 1, "compaction_id": str(uuid.uuid4()),
@@ -86,25 +111,26 @@ async def compact(runtime):
             proposal = await runtime.hooks.provide(hook_id, event, request)
             summary = proposal["summary_text"]
         else:
-            summary = await model_summary(runtime, older, older_refs)
+            summary = await model_summary(runtime, older, older_refs, source_groups)
         summary = runtime.redactor.text(summary)
         if runtime.assessor:
             from .assessment import repair_summary
-            summary = await repair_summary(runtime, summary, source_refs)
+            with runtime.operation("assessment", "assessment"):
+                summary = await repair_summary(runtime, summary, source_refs)
         await runtime.emit("runtime.compaction.prepared", {**observation, "summary_text": summary}, "compaction_payload", derived=True, sources=source_refs)
         while True:
             if runtime.context_ref != prior_context or runtime.history[:len(snapshot)] != snapshot:
                 raise ValueError("Compaction context changed while the candidate was prepared")
             current = list(runtime.history)
-            tail = snapshot[boundary:] + current[len(snapshot):]
-            tail_refs = snapshot_refs[boundary:] + runtime.history_refs[len(snapshot):]
+            tail = [snapshot[index] for index in retained] + current[len(snapshot):]
+            tail_refs = [snapshot_refs[index] for index in retained] + runtime.history_refs[len(snapshot):]
             if runtime.context:
                 await runtime.context.refresh()
             candidate = [{"role": "system", "content": "Derived summary; newer input takes precedence:\n" + summary}] + tail
             candidate_body = runtime.body(candidate)
             if not await runtime.checked_fit(candidate_body, "candidate", source_refs=source_refs + runtime.source_refs(tail_refs)):
                 raise ContextExhausted("Summary candidate does not fit the configured context budget")
-            if runtime.config["schema_version"] == 4 and config["auto_compact"]:
+            if runtime.config["schema_version"] >= 4 and config["auto_compact"]:
                 before = await runtime.measure(runtime.body(), "candidate")
                 after = await runtime.measure(candidate_body, "candidate", source_refs=source_refs + runtime.source_refs(tail_refs))
                 if after["input_tokens"] >= before["input_tokens"]:

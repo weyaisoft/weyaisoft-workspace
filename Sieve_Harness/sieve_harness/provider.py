@@ -128,7 +128,7 @@ class LocalProvider:
                     raise ProviderError("Local provider response is not a JSON object")
                 return response
         except TimeoutError:
-            raise ProviderError("Local provider request timed out") from None
+            raise ProviderError("Local provider request timed out", code="timeout") from None
         except (OSError, ValueError, KeyError, IndexError, asyncio.IncompleteReadError) as error:
             raise ProviderError("Invalid or interrupted local provider response") from error
         finally:
