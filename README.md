@@ -1,18 +1,30 @@
 # WeyAIsoft Workspace
 
-A monorepo for software infrastructure and agent-oriented development projects. Each project has its own source, configuration and development workflow.
+Software infrastructure for building applications, governing coding agents, retrieving engineering evidence and connecting people with autonomous development systems.
 
-## Projects
+Five independent projects explore a common engineering approach: explicit schemas, inspectable behaviour, reproducible evidence and clear boundaries between components. Each has its own source, dependencies and validation workflow.
 
-| Project | Purpose |
-| --- | --- |
-| [Evo Auth](Evo_Auth/README.md) | Self-hosted authentication for web applications. |
-| [Synapse HUD](Synapse_HUD/README.md) | Agent interaction and request routing through an MCP bridge. |
-| [Sieve Core](Sieve_Core/README.md) | Policy-oriented development infrastructure. |
-| [Capsuleer](Capsuleer/README.md) | Schema-driven application platform: capsules define user interfaces, state and behaviour, run by a Rust runtime and a self-hosted Convex store. |
-| [E-Profiles](E-Profiles/README.md) | Evidence-backed engineering intelligence: versioned, quote-verified profiles of engineers' decisions, methods and changes of opinion, queryable by coding agents. |
+## Explore the projects
 
-Refer to each project's documentation and planning records for its current capabilities and development status. The shared workflow below keeps project changes isolated.
+| Project | Engineering focus | Implementation status | Start here |
+| --- | --- | --- | --- |
+| [Capsuleer](Capsuleer/README.md) | Schema-driven application runtime; Rust, WebAssembly and web UI | Working shell and seven documented demo worlds | [Fernhouse demo](Capsuleer/README.md#demo-fernhouse) · [Manual](Capsuleer/docs/manual/README.md) |
+| [Sieve Core](Sieve_Core/README.md) | Agent lifecycle policies, context management and configurable extensions; TypeScript/Node | Implemented and used in development; known faults tracked | [Design](Sieve_Core/docs/design/core-config.md) · [Known faults](Sieve_Core/docs/reference-faults.md) |
+| [E-Profiles](E-Profiles/README.md) | Evidence-based engineering intelligence and retrieval; Python | Research bootstrap with measured retrieval; decision benefit not established | [Agent interface](E-Profiles/docs/AGENT-INTERFACE.md) · [Experiments](E-Profiles/research/EXPERIMENTS.md) |
+| [Evo Auth](Evo_Auth/README.md) | Self-hosted authentication; TypeScript, Convex and Node/SQLite | Package implementations and reference applications | [Quick start](Evo_Auth/README.md#quick-start) · [Security model](Evo_Auth/docs/security-model.md) |
+| [Synapse HUD](Synapse_HUD/README.md) | Human-agent interaction and Windows desktop integration; Python/WebView2 | Implemented desktop framework; feature-specific evidence and checks | [Overview](Synapse_HUD/README.md) · [Recorded interaction tests](Synapse_HUD/docs/evidence/bell-mute/final/README.md) |
+
+## See the work
+
+[![Capsuleer Fernhouse: plant-care application built from capsules](Capsuleer/docs/manual/img/fernhouse-today-1440.png)](Capsuleer/README.md#demo-fernhouse)
+
+*Fernhouse is an exported demonstration world built through Capsuleer's agent tool. The project README documents the seven demo worlds and their launch commands.*
+
+For a technical review, start with the [architecture overview](docs/architecture.md) and [engineering evidence index](docs/engineering-evidence.md). These explain the projects independently; the workspace does not imply that every project is integrated into a single product.
+
+## Development
+
+Projects use their own installation and test commands. There is no single workspace-wide build or test command. Read the relevant project's README and contributor instructions before changing its files.
 
 Set once per clone, at its root: `git config core.hooksPath .githooks`.
 
@@ -43,6 +55,9 @@ All branch work happens in a worktree of its own, one per task:
   session there starts one folder above the project.
   It also starts that project's `worktree_setup` steps (its dependency install, from `.fleet/project.json`) in the
   background through the project's `scripts/fleet_hook.sh`; a project without that launcher is skipped.
+
+
+The root also runs a [public-content checker](scripts/check_public_content.py) on staged additions and commit messages. Configure the ignored `.public-content-patterns` file in the checkout where commits are made; without it the checker warns and skips. See [publication checks](docs/publication.md) for setup and limitations.
 
 ## Models
 

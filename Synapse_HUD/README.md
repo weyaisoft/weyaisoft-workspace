@@ -1,15 +1,38 @@
-# Synapse_HUD
+# Synapse HUD
 
-Synapse HUD provides an interaction surface for agents to route requests and collect user responses through an MCP bridge. Development uses Fleet 1.0.0 and structured JSON planning records.
+Synapse HUD is a Windows desktop overlay that lets coding agents surface notifications, questions and review requests to a human operator, then route responses back to the originating agent. Its interface is driven by records rather than a separate implementation for each panel.
 
-On GitHub this project is the `Synapse_HUD/` folder of the monorepo [weyaisoft/weyaisoft-workspace](https://github.com/weyaisoft/weyaisoft-workspace). Work is plain git and gh: that folder stays on `main` and each branch, named `hud/<what>`, has a worktree of its own; pull requests titled `Synapse_HUD: ...` against `main`, merged with a merge commit (the procedure is in the synapse-hud-rules skill).
+## Capabilities
 
-Start with `PRD/README.md` and record the project intent before implementation.
-Run the Fleet skill with `--check` to inspect setup (`/fleet` in Claude, `$fleet` in Codex). Generated starter files are not product acceptance or sign-off.
+- A dock-based desktop interface with configurable layouts and themes.
+- Notifications, questions and review requests routed through a local tool server and MCP bridge.
+- Schema-defined records for UI elements, behaviours, tools, providers and permissions.
+- A render tool and recorded Windows VM interaction tests.
 
-Local hooks give a brief at SessionStart (current and open branches, open pull requests and issues through `gh`, the note the last session left and the decisions and pitfalls counts), write `.fleet/last-session.md` at SessionEnd (branch, commits made and uncommitted files, from Git), rebuild the code map `.fleet/codemap.md` (every folder and file with its purpose, entry points and callers; generated, git-ignored, never edited by hand; `scripts/code_map.py` rebuilds it on demand) and run a completion check at Stop (open promises, test claims without a test run, unmentioned uncommitted changes). A prose check at Stop sends a final reply back once when it holds an unambiguous AI-writing tell (stock chatbot phrases, staged openers, not-X-but-Y contrasts), ignoring code and quotes; the unslop skill covers the rest. A deterministic hard-line hook runs before tool calls and on the final reply (secrets, hidden child processes, force-push, writes outside the repository, fail-fast tests, models in `agents.json`, timescales); if it breaks it allows the action and logs why. `.env` is copied whole from the machine's master env file; `.env.example` lists its key names without values. Never commit `.env`.
+## Architecture and evidence
 
-`agents.json` sets which sub-agents may run here (the claude preset): each kind of work names its provider, model and effort range.
+Python hosts the tool service and Windows windows through pywebview/WebView2. SQLite stores the records; the rendering and permission layers interpret them. T3 and herdr integrations route responses through provider records.
+
+See the [component map](../docs/architecture.md#synapse-hud), [planning records](PRD/README.md) and [recorded notification and review tests](docs/evidence/bell-mute/final/README.md). The latter links to actual interaction captures and states what passed. Individual features have their own evidence; these records are not a blanket claim of production readiness.
+
+## Local setup
+
+Use a Windows environment with CPython 3.12 and WebView2. From the project directory, create a virtual environment and install the pinned dependencies:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+The entry point is `pythonw -m synapse_hud`; it opens the desktop interface and starts configured services. Use an isolated test environment and review the local configuration before running it. The `--no-windows` and `--runtime` options support isolated service testing. For a scoped store test:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest tests.test_store -f
+```
+
+## Development
+
+Development uses Fleet 1.0.0 and structured JSON planning records. See [AGENTS.md](AGENTS.md) for project rules, [PRD/README.md](PRD/README.md) for requirements and [the workspace README](../README.md#development) for the worktree workflow. Fleet checks and generated starter records are not product acceptance. Never commit real environment secrets.
 
 ## Agents through the MCP bridge (ARC-0008, ARC-0009)
 

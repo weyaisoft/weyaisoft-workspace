@@ -4,6 +4,15 @@ Capsuleer is a schema-driven application platform in which capsules define user 
 
 The project combines a Rust runtime, a web application and a self-hosted Convex store. The examples below demonstrate the current capabilities; the planning and evidence records document requirements and verification.
 
+## Explore
+
+- **Architecture:** [compiler](crates/capsule-compiler/README.md), [runtime](crates/capsule-runtime/README.md), [store](crates/capsule-store/README.md) and [schema reference](capsuleer-schemas/README.md).
+- **Demonstration:** [Fernhouse](#demo-fernhouse) and [six additional apps](#apps), with recorded screenshots and launch commands.
+- **Evidence:** [runtime and compiler budget measurements](evidence/BRN-0161/budget-measurements.md) and [planning records](PRD/README.md).
+- **Status:** a working application shell and demo worlds; individual requirements and checks document implemented and remaining work.
+
+See the workspace [architecture overview](../docs/architecture.md#capsuleer) for the component map.
+
 Start CAS and its local store (a self-hosted Convex backend, fetched on the first start) hidden with
 `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py` on Windows or `temp/traceability-venv/bin/python -B
 scripts/cas.py` on Linux; add `--stop` to stop both ([setup](#setup), [details](app/README.md#start-against-a-local-store)).
