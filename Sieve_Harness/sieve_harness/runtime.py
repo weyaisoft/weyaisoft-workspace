@@ -2,8 +2,9 @@ import asyncio
 import hashlib
 import os
 import uuid
+from contextlib import nullcontext
 
-from .contracts import BUDGET, COUNTED, EXTENSION, load_config, read_credential
+from .contracts import BUDGET, COUNTED, EXTENSION, OBSERVATIONS, load_config, read_credential
 from .journal import Journal
 from .privacy import Redactor, canonical
 from .provider import LocalProvider, ProviderError
@@ -36,7 +37,11 @@ class Runtime:
         self.context_ref = "initial-context"
         self.closed = False
         self.turn_active = False
+        self.timing = None
         try:
+            if config["schema_version"] >= 5 and config["observability"]["timing"]:
+                from .timing import Timing
+                self.timing = Timing(self.journal)
             if config["schema_version"] >= 2:
                 from .toolset import WorkspaceTools
                 self.tools = WorkspaceTools(config, contracts, self.redactor, self.journal.path)
@@ -140,17 +145,41 @@ class Runtime:
 
     async def measure(self, body, purpose="turn", provider=None, source_refs=None):
         from .context_budget import measure
-        return await measure(self, body, purpose, provider, source_refs)
+        with self.operation("token_count", purpose):
+            return await measure(self, body, purpose, provider, source_refs)
+
+    def operation(self, kind, purpose=None, references=None):
+        return self.timing.operation(kind, purpose, references or {}) if self.timing else nullcontext()
 
     async def checked_fit(self, body, purpose="candidate", provider=None, source_refs=None):
-        if self.config["schema_version"] != 4 or not self.config["context"]["auto_compact"]:
+        if self.config["schema_version"] < 4 or not self.config["context"]["auto_compact"]:
             return self.fits(body)
         measured = await self.measure(body, purpose, provider, source_refs)
         return measured["input_tokens"] < measured["capacity_tokens"]
 
     async def request(self, body, purpose="turn", provider=None, source_refs=None):
+        state = {"request_id": str(uuid.uuid4()), "requested": False, "phase": "before_dispatch"}
+        status, error_code = "completed", None
+        try:
+            return await self._request(body, purpose, provider, source_refs, state)
+        except asyncio.CancelledError:
+            status, error_code = "cancelled", "cancelled"
+            raise
+        except Exception as error:
+            status = "failed"
+            error_code = getattr(error, "code", None)
+            if not isinstance(error_code, str) or error_code not in {"timeout", "context_length_exceeded", "output_length_exceeded", "model_not_found", "structured_output_failed"}:
+                error_code = "timeout" if isinstance(error, TimeoutError) else "request_failed"
+            raise
+        finally:
+            if self.config["schema_version"] >= 5 and state["requested"] and not self.journal.failed:
+                self.journal.append("runtime.request.finished", {"request_id": state["request_id"],
+                    "purpose": purpose, "status": status, "phase": state["phase"], "error_code": error_code},
+                    OBSERVATIONS + "request_finished")
+
+    async def _request(self, body, purpose, provider, source_refs, state):
         measurement = None
-        if self.config["schema_version"] == 4 and self.config["context"]["auto_compact"]:
+        if self.config["schema_version"] >= 4 and self.config["context"]["auto_compact"]:
             counter = self.counters.get(id(provider or self.provider))
             if counter is not None and counter.invalid:
                 raise ProviderError("Token counter is invalid; revalidation is required")
@@ -160,14 +189,14 @@ class Runtime:
                 measurement = await self.measure(body, purpose, provider, source_refs)
             if measurement["input_tokens"] >= measurement["capacity_tokens"]:
                 raise ContextExhausted("Counted context exhausted; original history and previous context are retained")
-        request_id = str(uuid.uuid4())
+        request_id = state["request_id"]
         if self.config["schema_version"] >= 3:
             await self.emit("runtime.context.budgeted", {"request_id": request_id,
-                "accounting": "provider_counted" if self.config["schema_version"] == 4 else "provider_managed",
+                "accounting": "provider_counted" if self.config["schema_version"] >= 4 else "provider_managed",
                 "serialized_request_bytes": len(canonical(body).encode()),
                 "advertised_context_tokens": self.config["context"].get("advertised_context_tokens"),
                 "output_limit_tokens": body.get("max_tokens")},
-                (COUNTED if self.config["schema_version"] == 4 else BUDGET) + "budget_payload")
+                (COUNTED if self.config["schema_version"] >= 4 else BUDGET) + "budget_payload")
         sources = self.source_refs() if source_refs is None else source_refs
         if self.context and purpose == "turn":
             sources = list({canonical(reference): reference for reference in sources + self.context.references()}.values())
@@ -180,17 +209,21 @@ class Runtime:
             return EXTENSION + name if self.config["schema_version"] >= 2 else name
         self.contracts.validate(schema("request_payload"), {"request_id": request_id, "purpose": purpose,
             "config_ref": self.config_ref, "source_refs": sources, "body": body})
+        state["requested"] = True
         request = await self.emit("runtime.model.requested", {
             "request_id": request_id, "purpose": purpose, "config_ref": self.config_ref,
             "source_refs": sources, "body": body,
         }, schema("request_payload"))
         async def dispatched(digest):
+            state["phase"] = "dispatched"
             await self.emit("runtime.model.dispatched", {"request_id": request_id,
                 "purpose": purpose, "serialized_sha256": digest}, schema("dispatch_payload"),
                 sources=[self.journal.reference(request)])
             if self.context and purpose == "turn":
                 self.context.moments = {"request"}
-        message, usage = await (provider or self.provider).complete(body, on_dispatch=dispatched)
+        with self.operation("provider_request", purpose, {"request_id": request_id}):
+            message, usage = await (provider or self.provider).complete(body, on_dispatch=dispatched)
+        state["phase"] = "response_received"
         if measurement is not None:
             reported = usage.get("prompt_tokens") if isinstance(usage, dict) else None
             if type(reported) is not int or reported < 0:
@@ -233,9 +266,10 @@ class Runtime:
 
     async def prepare(self):
         if self.context:
-            await self.context.refresh()
+            with self.operation("context"):
+                await self.context.refresh()
         body = self.body()
-        if self.config["schema_version"] == 4 and self.config["context"]["auto_compact"]:
+        if self.config["schema_version"] >= 4 and self.config["context"]["auto_compact"]:
             while True:
                 measured = await self.measure(body)
                 current = self.body()
@@ -326,9 +360,22 @@ class Runtime:
             raise RuntimeError("A turn is already active; queue new input through accept_input")
         self.turn_active = True
         try:
-            return await self._run_turn(text)
+            with self.operation("turn", "turn"):
+                return await self._run_turn(text)
         finally:
             self.turn_active = False
+            if self.config["schema_version"] >= 5 and self.config["observability"]["diagnostics"] and not self.journal.failed:
+                try:
+                    from .diagnostics import findings
+                    from .operational_stats import build_report
+                    from .stats_reader import read_session
+                    snapshot = read_session(self.journal.path, self.contracts)
+                    payload = {"findings": findings(build_report(snapshot, self.contracts), snapshot)}
+                    self.contracts.validate(OBSERVATIONS + "diagnostic_result", payload)
+                except Exception:
+                    payload = {"findings": [{"kind": "insufficient_evidence", "evidence_refs": [],
+                        "message_code": "diagnostics_unavailable", "next_action": "inspect_retained_observations"}]}
+                self.journal.append("runtime.diagnostics.reported", payload, OBSERVATIONS + "diagnostic_result")
 
     async def _run_turn(self, text):
         accepted = await self.accept_input(text)
@@ -360,8 +407,11 @@ class Runtime:
                         await self.emit("runtime.tool.started", {"call_id": call_id, "attempt_id": attempt},
                                         "tool_started_payload", sources=[self.journal.reference(source)])
                     try:
-                        status, output, code, truncated = await self.tools.execute(
-                            call["function"]["name"], call["function"]["arguments"], started)
+                        with self.operation("tool_attempt", references={"call_id": call["id"], "attempt_id": attempt_id}) as operation:
+                            status, output, code, truncated = await self.tools.execute(
+                                call["function"]["name"], call["function"]["arguments"], started)
+                            if operation is not None:
+                                operation.status = status
                         if self.context:
                             self.context.paths.update((self.tools.evidence or {}).get("paths", []))
                         await self.tool_result(call["id"], attempt_id, status, output, code,

@@ -257,6 +257,25 @@
         "PRD/architecture.json",
         "PRD/implementation.json"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Use runtime v5 completed-exchange retention with original owner instructions and unfinished tool groups pinned. Keep earlier retention contracts immutable; summaries are derived and commit only after exact fit and reduction checks.",
+      "why": "The single-prompt boundary control proved older-user-turn selection could never compact a long active task. Controlled live and failure/restart consumers now verify this narrower mechanism.",
+      "files": [
+        "sieve_harness/exchanges.py",
+        "docs/supervised-development-acceptance.md"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Keep operation observations in the authoritative journal and report v2 as a read-only view. Optional end-of-turn diagnostics are advisory; selected-baseline correctness comparison preserves insufficient performance evidence. Bind native handoffs and independent evaluations to the observed workspace artifact.",
+      "why": "Missing terminals and overlapping clocks cannot establish durations or success. Protected controls exposed stale artifact acceptance and invisible recorded findings; native workers repaired those receiving boundaries without workflow enforcement.",
+      "files": [
+        "sieve_harness/operational_stats.py",
+        "sieve_harness/development.py",
+        "docs/supervised-development.md"
+      ]
     }
   ]
 }

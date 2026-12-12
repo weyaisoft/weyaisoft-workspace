@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 78,
+  "revision": 79,
   "document": "product_requirements",
   "status": "draft",
   "title": "Sieve Harness requirements",
@@ -963,10 +963,10 @@
     },
     {
       "id": "REQ-0026",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Qualify supervised local development from task brief to independently verified handoff",
-      "description": "Draft milestone acceptance in docs/supervised-development-milestone.md. Audit current PRD/rules/contract consumers; preserve single-task instructions, complete tool groups and later corrections across repeated compaction/restart; record outcomes and trustworthy durations; provide versioned task/attempt/evaluation/baseline packets and read-only evidence reports with count mismatch visibility. A scoped local-worker change must pass protected independent checks and an unseen task must exercise another demonstrated task class. Diagnose known friction and baseline regressions without arbitrary thresholds, replay, automatic remediation, provider changes or workflow gates. Keep worker commands restricted and broad memory/GUI/scheduling deferred. No implementation approval is inferred. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
+      "description": "Owner approved the reviewed supervised-development milestone at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Bounded implementation and verification are recorded under IMP-0027–0033 and TST-0012–0014: audit/owned contracts, active-task compaction/correction/restart, outcomes/timing, native handoffs/evaluation, read-only reports and advisory comparisons. Commands remain restricted; no replay, arbitrary thresholds, automatic remediation, provider change or workflow gates. The initial lead-heavy staffing deviation and failed trials remain explicit. Broader reliability, full-window/general semantic benefit and subscription savings are unproven; memory/GUI/scheduling remain deferred. Acceptance: docs/supervised-development-acceptance.md.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0036",
@@ -993,6 +993,10 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Reconcile current parent and design descriptions with verified scoped delivery while preserving wider unfinished work."
         }
       ],
       "evidence": []

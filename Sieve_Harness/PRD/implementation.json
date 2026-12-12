@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 268,
+  "revision": 299,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1963,8 +1963,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed current v4 operation; original pilot results remain historical rather than recertified."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed configuration-description migration only; historical evidence and broader scope remain unchanged."
         }
       ],
       "history": [
@@ -2013,8 +2013,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed current v4 operation without claiming the old pilot exercised it."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed configuration-description migration only; historical evidence and broader scope remain unchanged."
         }
       ],
       "history": [
@@ -2041,10 +2041,10 @@
     },
     {
       "id": "IMP-0020",
-      "revision": 8,
+      "revision": 9,
       "kind": "task",
       "title": "Deliver metrics incrementally from a read-only scorecard foundation",
-      "description": "The scorecard foundation under IMP-0022/TST-0009 and corrective provider-managed budgets under IMP-0024/TST-0010 are verified and merged through PR 11. Remaining work is explicit request failure/cancellation observations and monotonic phase durations, then deterministic advisory bottleneck findings and selected-baseline comparisons. Independent task assertions, general lineage and other metric families remain separately staged. The private worker now enables automatic compaction and its loader/runtime controls passed; live full-window behavior remains a separate unverified condition. Draft status here applies to the remaining detailed stages, not to completed child work. Preserve original evidence, privacy, missing-data semantics and immutable published contracts. The subsequent continuity review identifies v3 rejection-only compaction as an inadequate primary strategy. The proactive before-request correction is now delivered under IMP-0025/TST-0011. Timing/detection stages remain draft and follow its bounded evidence. BRN-0094 proposes a supervised local-development milestone coordinating scoped remaining metrics work with active-task continuity and independently checked delegation; its draft acceptance is REQ-0026. No milestone implementation approval is recorded.",
+      "description": "The scorecard/budget/proactive foundations are verified. The approved supervised-development increment implements a bounded metrics subset under IMP-0030/0031 and TST-0012/0013: request terminals, monotonic phase observations, report v2, native task/evaluation linkage, advisory patterns and explicit correctness comparisons. Wider metric families, general lineage, reliable performance-regression inference and live notices remain outside that completed subset. Draft status applies to this remaining parent scope. Preserve original evidence, privacy, missing data and immutable published contracts; see docs/supervised-development-acceptance.md.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2097,16 +2097,20 @@
         {
           "revision": 8,
           "summary": "Cross-reference the proposed next milestone without completing or approving the broader metrics parent."
+        },
+        {
+          "revision": 9,
+          "summary": "Reconcile current parent and design descriptions with verified scoped delivery while preserving wider unfinished work."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0021",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Stage timers and advisory detectors after the scorecard reader",
-      "description": "The read-only scorecard prerequisite is complete under IMP-0022. Remaining stages define and verify monotonic timing/request terminal observations, then deterministic patterns and end-of-turn/after-check findings, then explicit baseline regression comparison. Preserve overlap/restart semantics, missing/noisy evidence, disabled isolation, observer overhead and independently checked controls. Live in-flight notices, calibrated policy values and baseline promotion details remain later-stage choices. No timer or automatic detector runtime is implemented yet; draft status applies to those remaining stages. This instrumentation/detector work follows the now-verified v4 proactive correction under IMP-0025. Counters do not implement timers or detectors. The proposed milestone in docs/supervised-development-milestone.md coordinates timing/report and advisory comparison work under IMP-0030/0031, alongside the newly identified single-task compaction boundary. The proposal is pending Owner review; existing accepted direction is not widened silently.",
+      "description": "The bounded timing/diagnostic subset is verified under IMP-0030/0031 and TST-0012/0013: monotonic intervals, explicit request terminals, report v2, optional end-of-turn advisory findings and selected-baseline correctness comparison. Disabled isolation, overlap/unknown semantics, read-only sources and protected controls passed. One overhead observation does not calibrate a policy or establish savings. Live notices, wider instrumentation, calibrated performance-regression confidence and automatic baseline promotion remain unimplemented; draft status describes those broader stages. See docs/supervised-development-acceptance.md.",
       "status": "draft",
       "origin_ids": [
         "BRN-0036",
@@ -2152,6 +2156,10 @@
         {
           "revision": 6,
           "summary": "Keep staged timing plans aligned with the approval-ready milestone proposal."
+        },
+        {
+          "revision": 7,
+          "summary": "Reconcile current parent and design descriptions with verified scoped delivery while preserving wider unfinished work."
         }
       ],
       "evidence": []
@@ -2429,10 +2437,10 @@
     },
     {
       "id": "IMP-0025",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Implement and verify proactive provider-counted compaction",
-      "description": "Validate capacity and same-format measurement on varied actual requests; finalize the owned counter/planner contracts; implement pre-dispatch triggering, fitting summary source groups and preserved transaction semantics; integrate exact measurement lineage/usage without activating probe output. Delegate bounded pure planning/test work to the authorized local worker after interfaces are fixed; lead owns provider and history boundaries plus independent acceptance. Verify positive/negative controls, large tool results, corrections, cancellation/failure/restart, disabled isolation and service fallback, then actual local-model behavior. No claim of completion until before-dispatch compaction and resulting requests/actions pass. Delivered additive v4, non-generating counter, soft preflight, fitting source batches, atomic replacement, mismatch retention and direct-request invalidation. Live compaction retained later correction and restart; current private worker now consumes v4. All evidence and remaining limits are in docs/proactive-compaction.md.",
+      "description": "Validate capacity and same-format measurement on varied actual requests; finalize the owned counter/planner contracts; implement pre-dispatch triggering, fitting summary source groups and preserved transaction semantics; integrate exact measurement lineage/usage without activating probe output. Delegate bounded pure planning/test work to the authorized local worker after interfaces are fixed; lead owns provider and history boundaries plus independent acceptance. Verify positive/negative controls, large tool results, corrections, cancellation/failure/restart, disabled isolation and service fallback, then actual local-model behavior. No claim of completion until before-dispatch compaction and resulting requests/actions pass. Delivered additive v4, non-generating counter, soft preflight, fitting source batches, atomic replacement, mismatch retention and direct-request invalidation. Live compaction retained later correction and restart; this increment activated v4; the current private worker has since migrated to v5 under the supervised-development milestone. All evidence and remaining limits are in docs/proactive-compaction.md.",
       "status": "verified",
       "origin_ids": [
         "BRN-0091",
@@ -2464,6 +2472,10 @@
         {
           "revision": 3,
           "summary": "The prioritized bounded runtime correction and affected acceptance passed."
+        },
+        {
+          "revision": 4,
+          "summary": "Keep active configuration descriptions current while preserving the original acceptance conditions."
         }
       ],
       "evidence": [
@@ -2586,14 +2598,14 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -2624,11 +2636,11 @@
     },
     {
       "id": "IMP-0028",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Prepare additive milestone contracts and reusable development packets",
-      "description": "Stage 2: draft compatible operation/timing/report, task/attempt/handoff, independent evaluation and explicit baseline contracts/templates. Reuse maintained identities and existing evaluation schemas; define active-task grouping and compatibility. Workers draft bounded schema/example/fixture components, lead reviews ownership and failure semantics. Exercise valid and invalid examples through actual consumers before marking preparation complete. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Stage 2: draft compatible operation/timing/report, task/attempt/handoff, independent evaluation and explicit baseline contracts/templates. Reuse maintained identities and existing evaluation schemas; define active-task grouping and compatibility. Workers draft bounded schema/example/fixture components, lead reviews ownership and failure semantics. Exercise valid and invalid examples through actual consumers before marking preparation complete. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Additive contracts/examples and v5 loader, Journal, native packet/report consumers reject invalid inputs; earlier published versions remain unchanged. Contract-only preparation is separately verified under IMP-0033.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0044",
@@ -2646,14 +2658,14 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "IMP-0027",
@@ -2670,17 +2682,31 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 4,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Additive contracts/examples and v5 loader, Journal, native packet/report consumers reject invalid inputs; earlier published versions remain unchanged. Contract-only preparation is separately verified under IMP-0033.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0029",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Preserve continuity inside a single delegated development task",
-      "description": "Stage 3: implement source-backed grouping of completed assistant/tool exchanges inside an active user task, retaining current instructions, later corrections, recent complete work and pending call/result groups. Fit summary sources and preserve transaction, cancellation, exhaustion and restart semantics. Delegate pure planner/tests; lead reviews and integrates provider/history/commit boundaries. Require actual one-prompt repeated compaction and resulting correct action; no full-window or general semantic claim. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Stage 3: implement source-backed grouping of completed assistant/tool exchanges inside an active user task, retaining current instructions, later corrections, recent complete work and pending call/result groups. Fit summary sources and preserve transaction, cancellation, exhaustion and restart semantics. Delegate pure planner/tests; lead reviews and integrates provider/history/commit boundaries. Require actual one-prompt repeated compaction and resulting correct action; no full-window or general semantic claim. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. V5 groups completed exchanges within one task, pins owner input/pending work and preserves failure/restart semantics. Controlled live qualification committed four compactions, retained a later correction and acted correctly after restart; failed calibration remains evidence.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0044",
@@ -2698,20 +2724,20 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "IMP-0028",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -2722,17 +2748,31 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 4,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "V5 groups completed exchanges within one task, pins owner input/pending work and preserves failure/restart semantics. Controlled live qualification committed four compactions, retained a later correction and acted correctly after restart; failed calibration remains evidence.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0030",
-      "revision": 4,
+      "revision": 6,
       "kind": "task",
       "title": "Record operation outcomes and trustworthy phase durations",
-      "description": "Stage 4: add explicit request/operation failure and cancellation terminals, monotonic elapsed observations with clock domains and parent/purpose identity, then immutable read-only report projection/rendering. Include generation, count, tool, context/compaction/assessment and hook work; preserve missing or unattributed observations and avoid recursion. Surface counter mismatch in a new report revision. Delegate helpers/projections/tests; lead verifies actual boundary semantics, compatibility and observer overhead. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Stage 4: add explicit request/operation failure and cancellation terminals, monotonic elapsed observations with clock domains and parent/purpose identity, then immutable read-only report projection/rendering. Include generation, count, tool, context/compaction/assessment and hook work; preserve missing or unattributed observations and avoid recursion. Surface counter mismatch in a new report revision. Delegate helpers/projections/tests; lead verifies actual boundary semantics, compatibility and observer overhead. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Request outcomes, monotonic parent/clock intervals and read-only report v2 passed deterministic and actual HTTP/process/CLI consumers. Missing terminals remain unknown; one timing on/off observation is reported without a cap or performance claim.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0044",
@@ -2750,20 +2790,20 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "IMP-0028",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -2782,17 +2822,31 @@
         {
           "revision": 4,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 5,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 6,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Request outcomes, monotonic parent/clock intervals and read-only report v2 passed deterministic and actual HTTP/process/CLI consumers. Missing terminals remain unknown; one timing on/off observation is reported without a cap or performance claim.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0031",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Support monitored task handoffs and advisory diagnostic comparisons",
-      "description": "Stage 5: consume validated task/attempt/worker-result/independent-evaluation packets around the existing CLI/journal with branch/base/ownership and actual host tracking. Add optional deterministic friction/phase observations and explicit selected-baseline comparisons with protected correctness assertions, uncertainty and insufficient evidence. Delegate bounded packet/CLI/report/pattern components. Preserve disabled isolation, read-only sources, command restrictions and no automatic policy changes; no internal multi-agent scheduler. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Stage 5: consume validated task/attempt/worker-result/independent-evaluation packets around the existing CLI/journal with branch/base/ownership and actual host tracking. Add optional deterministic friction/phase observations and explicit selected-baseline comparisons with protected correctness assertions, uncertainty and insufficient evidence. Delegate bounded packet/CLI/report/pattern components. Preserve disabled isolation, read-only sources, command restrictions and no automatic policy changes; no internal multi-agent scheduler. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Native run/status/evaluate/compare consumers link task, attempt, original journal and observed artifact. Three real worker repairs passed protected checks; recorded advisories reach report/CLI. Known regression and legitimate-repeat controls pass; stable performance benefit remains unproven.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0044",
@@ -2810,20 +2864,20 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "IMP-0030",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -2834,17 +2888,31 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 4,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Native run/status/evaluate/compare consumers link task, attempt, original journal and observed artifact. Three real worker repairs passed protected checks; recorded advisories reach report/CLI. Known regression and legitimate-repeat controls pass; stable performance benefit remains unproven.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0032",
-      "revision": 3,
+      "revision": 5,
       "kind": "task",
       "title": "Qualify supervised local development and integrate the milestone",
-      "description": "Stage 6: use scoped controls, bounded live single-prompt continuity scenarios and representative real repository tasks to verify artifact correctness, corrections/restart, unknown effects, reports, task lineage and actual diagnostic usefulness. Lead runs protected independent checks, reviews worker evidence, captures repair/intervention/usage and comparison limits, then updates canonical graph/docs and completes authorized slice PR/merge/cleanup. Record unfulfilled criteria honestly; do not infer general reliability or subscription savings. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Stage 6: use scoped controls, bounded live single-prompt continuity scenarios and representative real repository tasks to verify artifact correctness, corrections/restart, unknown effects, reports, task lineage and actual diagnostic usefulness. Lead runs protected independent checks, reviews worker evidence, captures repair/intervention/usage and comparison limits, then updates canonical graph/docs and completes authorized slice PR/merge/cleanup. Record unfulfilled criteria honestly; do not infer general reliability or subscription savings. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Bounded product acceptance passes: 38 new/affected checks, 22 compatibility checks, 3 progress checks, controlled live continuity and three worker-authored real repairs. Initial implementation was mostly lead-authored contrary to intended staffing; no subscription-savings claim. Publication/cleanup follows ordinary delivery and retains the requested monitor/private originals.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0044",
@@ -2862,26 +2930,26 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "IMP-0029",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -2896,17 +2964,31 @@
         {
           "revision": 3,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 4,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 5,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Bounded product acceptance passes: 38 new/affected checks, 22 compatibility checks, 3 progress checks, controlled live continuity and three worker-authored real repairs. Initial implementation was mostly lead-authored contrary to intended staffing; no subscription-savings claim. Publication/cleanup follows ordinary delivery and retains the requested monitor/private originals.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0012",
-      "revision": 2,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Verify milestone contracts, active-task grouping and timing failures",
-      "description": "Verify actual valid/invalid consumers, immutable compatibility, manifest/template bindings, complete/pending tool grouping, current instruction retention, repeated compaction, late input, restart, failure/cancellation/exhaustion and no replay. Test clock domains, nested/overlap unions, missing terminals, interruption and UTC changes with deterministic clocks plus local HTTP/process boundaries. Exercise counter parity, disabled isolation and known negative controls; follow the scoped plan rather than a full monorepo suite. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Verify actual valid/invalid consumers, immutable compatibility, manifest/template bindings, complete/pending tool grouping, current instruction retention, repeated compaction, late input, restart, failure/cancellation/exhaustion and no replay. Test clock domains, nested/overlap unions, missing terminals, interruption and UTC changes with deterministic clocks plus local HTTP/process boundaries. Exercise counter parity, disabled isolation and known negative controls; follow the scoped plan rather than a full monorepo suite. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Scoped contract/runtime/budget/HTTP/process checks passed, including active-task grouping, late correction/restart, summary failure/cancellation, unknown effect non-replay, clock intervals and disabled-module isolation.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -2920,8 +3002,8 @@
         {
           "id": "REQ-0026",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -2932,17 +3014,31 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 4,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Scoped contract/runtime/budget/HTTP/process checks passed, including active-task grouping, late correction/restart, summary failure/cancellation, unknown effect non-replay, clock intervals and disabled-module isolation.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0013",
-      "revision": 2,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Verify read-only diagnostics and selected-baseline comparisons",
-      "description": "Check actual text/JSON consumers, source byte identity and live partial tails, purpose/usage/clock/coverage attribution, count mismatches and unsupported data. Validate known friction and legitimate repeats, incompatible baselines, intentionally varied factors, noisy/insufficient evidence, missing versus zero and a protected correctness check passing baseline/failing candidate. Confirm disabled modules do no work, diagnostics take no automatic actions, and overhead is reported without arbitrary caps. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Check actual text/JSON consumers, source byte identity and live partial tails, purpose/usage/clock/coverage attribution, count mismatches and unsupported data. Validate known friction and legitimate repeats, incompatible baselines, intentionally varied factors, noisy/insufficient evidence, missing versus zero and a protected correctness check passing baseline/failing candidate. Confirm disabled modules do no work, diagnostics take no automatic actions, and overhead is reported without arbitrary caps. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Read-only report/CLI, recorded diagnostic delivery, artifact binding, legitimate-repeat controls and explicit protected correctness regression passed. One observer overhead pair is retained; performance comparisons remain insufficient variability evidence.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -2956,8 +3052,8 @@
         {
           "id": "REQ-0026",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -2968,17 +3064,31 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 4,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Read-only report/CLI, recorded diagnostic delivery, artifact binding, legitimate-repeat controls and explicit protected correctness regression passed. One observer overhead pair is retained; performance comparisons remain insufficient variability evidence.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0014",
-      "revision": 2,
+      "revision": 4,
       "kind": "method",
       "title": "Verify supervised local work, continuity and independent acceptance",
-      "description": "Run bounded actual local-harness tasks in owned worktrees, including one-prompt tool work crossing repeated compaction boundaries, a later correction, restart/cancellation and unknown-action controls. Inspect exact requests and resulting artifacts through protected independent checks, with an unseen task in another demonstrated class. Record complete lineage, local usage, timing, lead interventions/repair and cleanup; compare only eligible conditions. Preserve failures and separate controlled smaller-window, normal-profile and unproven full-window/general benefit results. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope.",
-      "status": "accepted",
+      "description": "Run bounded actual local-harness tasks in owned worktrees, including one-prompt tool work crossing repeated compaction boundaries, a later correction, restart/cancellation and unknown-action controls. Inspect exact requests and resulting artifacts through protected independent checks, with an unseen task in another demonstrated class. Record complete lineage, local usage, timing, lead interventions/repair and cleanup; compare only eligible conditions. Preserve failures and separate controlled smaller-window, normal-profile and unproven full-window/general benefit results. Owner approved the reviewed milestone scope and implementation/evaluation sequence at PR 15 head a3b4edd62aae35f50e80ea2675b64212fb012d65. Ordinary technical choices, authorized local delegation, focused verification and normal integration/cleanup proceed within that scope. Synthetic coding/configuration tasks and three real harness repairs ran through the native local task consumer and protected checks. Controlled repeated compaction/correction/restart is separate from normal-profile development runs. Original failures, staffing deviation and lead repairs remain recorded; broader benefit/full-window claims remain unproven.",
+      "status": "verified",
       "origin_ids": [
         "BRN-0036",
         "BRN-0087",
@@ -2992,8 +3102,8 @@
         {
           "id": "REQ-0026",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the approved milestone and dependency revisions; the administrative approval update does not add deferred scope."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [
@@ -3004,9 +3114,23 @@
         {
           "revision": 2,
           "summary": "Record explicit Owner approval against the reviewed proposal; do not widen deferred scope."
+        },
+        {
+          "revision": 3,
+          "summary": "Record bounded actual-consumer verification and retained live evidence; preserve contrary outcomes."
+        },
+        {
+          "revision": 4,
+          "summary": "Complete the approved bounded product acceptance without relabelling broader parent scope or staffing history."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/supervised-development-acceptance.md",
+          "check": "Synthetic coding/configuration tasks and three real harness repairs ran through the native local task consumer and protected checks. Controlled repeated compaction/correction/restart is separate from normal-profile development runs. Original failures, staffing deviation and lead repairs remain recorded; broader benefit/full-window claims remain unproven.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0033",
@@ -3032,14 +3156,14 @@
         {
           "id": "REQ-0026",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Prepare the approved shared data contracts."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Reuse authoritative definitions and preserve published revisions."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed current upstream revisions against bounded delivered behavior and retained broader scope; no approval expansion."
         }
       ],
       "history": [

@@ -2,7 +2,7 @@
 
 Author: gpt-6.1-sol, on behalf of Owner/Author.
 
-Status: Owner accepts this direction under BRN-0089/REQ-0022/ARC-0011. The [read-only scorecard](observability-first-slice.md) is implemented and merged; IMP-0021/TST-0008 retain the following timing and diagnostic stages. No monotonic timer or automatic detector runtime is implemented yet. Detailed policy values and live-notification choices remain later-stage work. No automatic remediation or workflow enforcement is included.
+Status: Owner accepts this direction under BRN-0089/REQ-0022/ARC-0011. The [read-only scorecard](observability-first-slice.md) is implemented and merged; IMP-0021/TST-0008 retain the following timing and diagnostic stages. The bounded subset delivered under IMP-0030/0031 adds monotonic observations, report v2, end-of-turn advisory patterns and explicit selected-baseline correctness comparisons; see [commands](supervised-development.md) and [evidence](supervised-development-acceptance.md). IMP-0021/TST-0008 remain broader parent plans: live notices, calibrated performance-regression confidence and automatic baseline promotion remain unimplemented. No automatic remediation or workflow enforcement is included.
 
 ## Built-in timing
 
@@ -62,4 +62,4 @@ Recommend concise CLI/task-report findings first. Deduplicate continuing conditi
 4. Verify baseline comparisons with intentionally varied factors, incompatible/missing data, cold/warm cache and a protected correctness check that passes on the baseline and fails on the candidate. Keep source/label/experiment errors separate from actual regressions.
 5. Evaluate usefulness on new project work: findings must help locate and resolve a real problem with acceptable analysis/notification cost. Passing fixtures prove detector mechanics, not broad diagnostic benefit.
 
-The accepted initial detection behavior is end-of-turn/after-check advisory reporting. The read-only scorecard prerequisite is complete. The proactive-compaction correction is delivered separately under IMP-0025 with bounded evidence; it adds no timers or detectors. Next implement request terminal observations and monotonic durations, followed by deterministic findings and baseline comparison. Live in-flight warnings, calibrated policy values and baseline promotion details remain later-stage choices. The v4 counting path does not implement a timer or detector.
+The accepted initial detection behavior is end-of-turn/after-check advisory reporting. The read-only scorecard prerequisite is complete. The proactive-compaction correction is delivered separately under IMP-0025 with bounded evidence; it adds no timers or detectors. The supervised-development increment now supplies request terminal observations, monotonic durations, deterministic findings and selected-baseline comparison. Live in-flight warnings, calibrated policy values and baseline promotion details remain later-stage choices. The v4 counting path does not implement a timer or detector.

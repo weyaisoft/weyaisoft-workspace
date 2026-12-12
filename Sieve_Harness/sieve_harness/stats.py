@@ -39,9 +39,29 @@ def main(argv=None):
     parser = Parser(description="Read-only local journal scorecard")
     parser.add_argument("--session-dir", required=True, help="Explicit private session directory")
     parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--report-version", choices=("1", "2"), default="1")
+    parser.add_argument("--diagnostics", action="store_true")
+    parser.add_argument("--evaluation")
     try:
         args = parser.parse_args(argv)
-        report = build_report(read_session(args.session_dir))
+        snapshot = read_session(args.session_dir)
+        if args.report_version == "2":
+            from .operational_stats import build_report as operational_report
+            report = operational_report(snapshot)
+        else:
+            report = build_report(snapshot)
+        if args.evaluation:
+            if args.report_version != "2":
+                raise StatsError("Evaluation links require report version 2")
+            from pathlib import Path
+            from .contracts import strict_json
+            from .operational_stats import attach_evaluation
+            attach_evaluation(report, strict_json(Path(args.evaluation).read_text()))
+        if args.diagnostics:
+            if args.report_version != "2":
+                raise StatsError("Diagnostics require report version 2")
+            from .diagnostics import findings
+            report["diagnostics"] = findings(report, snapshot)
         print(json.dumps(report, ensure_ascii=True, indent=2) if args.format == "json" else render_text(report))
         return 0
     except StatsError as error:

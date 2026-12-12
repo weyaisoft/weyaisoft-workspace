@@ -173,6 +173,24 @@
         "PRD/prd.json",
         "docs/project-state.md"
       ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Passing protected checks could accept a workspace changed after handoff, and reports could attach evaluation for a different artifact.",
+      "fix": "Capture artifact identity from the same final snapshot as changed paths; verify artifact/base/branch before acceptance and reject mismatched report attachment. Preserve legacy unbound histories without presenting them as native bound acceptance.",
+      "files": [
+        "tests/test_evaluation_binding.py",
+        "tests/test_report_binding.py"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Automatic diagnostics were persisted but absent from the normal receiving report unless explicitly recomputed.",
+      "fix": "Project the latest recorded findings through report v2 and CLI without running the analyzer. Verify enabled runtime generation, actual report/CLI delivery and unchanged original source names/bytes, including artifact directories.",
+      "files": [
+        "tests/test_diagnostic_delivery.py",
+        "docs/supervised-development-acceptance.md"
+      ]
     }
   ]
 }
