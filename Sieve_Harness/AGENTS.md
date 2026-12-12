@@ -8,6 +8,7 @@ Author metadata: see ATTRIBUTION.md. Follow [root AGENTS.md](../AGENTS.md), its 
 - Build a small extensible harness from demonstrated user benefit. Existing Sieve implementations are references; do not import their rules, feature defaults or enforcement machinery automatically.
 - Keep project work inside Sieve_Harness unless Owner grants cross-project scope. Root unification authorized in BRN-0086 is such a scoped exception.
 - Use sieve-harness/<task> branches in a dedicated worktree. Preserve the operational progress service and private retained evidence until their explicit cleanup conditions are met.
+- If a connector reports an authentication failure, check the existing SSH transport and current GitHub CLI authentication before declaring repository access blocked. Recheck after Owner changes access and use an authenticated working route. A failed T3 tool call does not establish missing GitHub credentials; do not request duplicate credentials on that basis.
 - Delegation requires an explicit request. Shared orchestration guidance does not grant permission to launch agents or impose independent-review staffing here.
 - BRN-0087 explicitly authorizes suitable project work through the configured local model in this harness. Follow docs/local-delegation.md for isolation, monitoring, retained evidence and lead verification; this does not authorize recursive delegation or changing another project's staffing.
 
