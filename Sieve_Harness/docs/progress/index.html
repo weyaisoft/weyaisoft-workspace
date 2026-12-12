@@ -135,10 +135,12 @@ document.getElementById("done").textContent=active.nodes.filter(n=>n.status==="i
 document.getElementById("doing").textContent=active.nodes.filter(n=>n.status==="in_progress").length;
 document.getElementById("todo").textContent=active.nodes.filter(n=>n.status==="not_started").length;
 const focused=document.activeElement?.getAttribute("data-id");
+const graphHeight=Math.max(590,...active.nodes.map(n=>at(n).y+106));
+graph.setAttribute("viewBox","0 0 720 "+graphHeight);
 graph.replaceChildren();
 const defs=svg("defs"),marker=svg("marker",{id:"arrow",viewBox:"0 0 8 8",refX:"7",refY:"4",markerWidth:"5",markerHeight:"5",orient:"auto-start-reverse"});
 marker.append(svg("path",{d:"M0 0 L8 4 L0 8 Z",fill:"var(--muted-foreground)"}));defs.append(marker);
-const pattern=svg("pattern",{id:"dots",width:"16",height:"16",patternUnits:"userSpaceOnUse"});pattern.append(svg("circle",{cx:"1",cy:"1",r:".7",fill:"var(--muted-foreground)",opacity:".2"}));defs.append(pattern);graph.append(defs,svg("rect",{width:"720",height:"590",fill:"url(#dots)"}));
+const pattern=svg("pattern",{id:"dots",width:"16",height:"16",patternUnits:"userSpaceOnUse"});pattern.append(svg("circle",{cx:"1",cy:"1",r:".7",fill:"var(--muted-foreground)",opacity:".2"}));defs.append(pattern);graph.append(defs,svg("rect",{width:"720",height:graphHeight,fill:"url(#dots)"}));
 active.edges.forEach(e=>graph.append(svg("path",{d:pathFor(e),class:"connector "+e.kind,"data-from":e.from,"data-to":e.to,"marker-end":"url(#arrow)"})));
 active.nodes.forEach(node=>{
 const p=at(node),group=svg("g",{class:"node "+node.status,"data-id":node.id,tabindex:"0",role:"button","aria-label":node.label+", "+labels[node.status],"aria-pressed":"false",transform:"translate("+p.x+" "+p.y+")"});

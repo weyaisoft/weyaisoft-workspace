@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 47,
+  "revision": 51,
   "document": "architecture",
   "status": "draft",
   "title": "Sieve Harness architecture",
@@ -403,6 +403,96 @@
         {
           "revision": 1,
           "summary": "Choose the minimal runtime stack within the delegated MVP scope."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0007",
+      "revision": 3,
+      "kind": "interface",
+      "title": "Compose context through shared sources and independent capability modules",
+      "description": "Draft architecture in docs/integrated-harness-design.md: a small kernel owns journal append/correlation/recovery, cancellation, budget and request composition. An instruction resolver supplies scoped source revisions; tools emit correlated execution evidence; continuity owns source-cutoff summary/repair transactions. Optional bucket, identity, search, assessment and GUI modules consume public source/artifact interfaces and submit validated typed proposals. Separate occurrence IDs from code entities and derived records. Logical transcript views reuse the existing physical journal initially; no process or file per call. Reuse versioned definitions and templates, keep published v1 immutable, prepare extensions with first-consumer semantics, and avoid a generic workflow engine. Context selection tracks provenance, scope, revisions, active epoch and actual delivery. Static configured bindings precede dynamic infrastructure. Observer versus provider separation and disabled dependency isolation remain explicit. All added contracts and runtime are draft. Tool modules own versioned manifests referencing authoritative schemas and tool-specific skill documents. Provider rendering and progressive agent discovery resolve the same revision. Metadata-only inspection must not load disabled implementations; skills preserve configured trust and do not self-enable capabilities or grant authority.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the current integrated requirement/architecture revisions including per-tool manifests, skills and progressive discovery. Runtime and detailed schemas remain draft; delivery dependencies do not mandate runtime module coupling."
+        },
+        {
+          "id": "ARC-0001",
+          "relation": "depends_on",
+          "reviewed_revision": 6,
+          "review_note": "Reuse the reviewed MVP boundary; new behavior is separately proposed, not retroactively approved."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 8,
+          "review_note": "Reuse the reviewed MVP boundary; new behavior is separately proposed, not retroactively approved."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Reuse the reviewed MVP boundary; new behavior is separately proposed, not retroactively approved."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 7,
+          "review_note": "Reuse the reviewed MVP boundary; new behavior is separately proposed, not retroactively approved."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reuse the reviewed MVP boundary; new behavior is separately proposed, not retroactively approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Structure the requested integrated design while keeping detailed contracts and runtime work explicitly proposed."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: Trace the added tool contract direction."
+        },
+        {
+          "revision": 3,
+          "summary": "Integrate manifests and skills without a separate schema or documentation framework."
         }
       ],
       "evidence": []

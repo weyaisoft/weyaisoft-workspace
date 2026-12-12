@@ -12,6 +12,8 @@ Design records describe a component but never establish implementation. Work sou
 
 Schema preparation is explicitly separate from runtime implementation. The first MVP's schema and runtime groups are implemented with evidence under IMP-0004–0008. This is an unreleased development build, not a claim that every broader draft capability or future GUI is complete. The graph's node details describe the bounded implementation; actual release history will use real version snapshots.
 
+The integrated design adds five proposed groups under IMP-0009–0013: contract preparation, context/repair, tool usability, code identity and bucket/search consumers. All remain draft/not started, separate from the twelve implemented MVP groups. The canvas height follows configured rows so later groups fit at the existing node scale. Projection/HTTP and renderer syntax checks do not establish visual-layout correctness in a fresh browser session. See [the proposed design](../integrated-harness-design.md) and TST-0006 for runtime and benefit checks still to run.
+
 The live contract is [live-progress.schema.json](../../templates/schemas/live-progress.schema.json), version 2. It reuses version 1 visual identity/edge primitives from [the original graph schema](../../templates/schemas/harness-graph.schema.json), while replacing embedded example status with record observations and a revision digest. The original files under `PRD/mockups/` and `docs/mockups/` remain historical visual-design evidence. They are not the active monitor or an alternative progress source. Live version snapshots will use actual version identities when versions exist; no release history is claimed yet.
 
 ## Verification

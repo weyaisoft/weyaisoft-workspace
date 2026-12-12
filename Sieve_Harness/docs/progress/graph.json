@@ -2,7 +2,7 @@
   "schema_version": 2,
   "purpose": "live_progress",
   "version_id": "unreleased",
-  "title": "First MVP · verified development build",
+  "title": "Verified MVP · proposed extensions",
   "refresh_interval_ms": 2000,
   "nodes": [
     {
@@ -93,6 +93,86 @@
       ],
       "design_refs": [
         "ARC-0001"
+      ]
+    },
+    {
+      "id": "foundation-next",
+      "label": "Next contracts",
+      "subtitle": "Proposed schema preparation",
+      "detail": "IMP-0009 proposes versioned instruction/context, tool evidence, per-tool manifest/skill, record and assessment contracts with retained v1 compatibility. This extension is unapproved and unimplemented.",
+      "column": 0,
+      "row": 4,
+      "phase": "schema_preparation",
+      "work_refs": [
+        "IMP-0009"
+      ],
+      "design_refs": [
+        "REQ-0018",
+        "ARC-0007"
+      ]
+    },
+    {
+      "id": "source-context",
+      "label": "Context and repair",
+      "subtitle": "Proposed source-backed slice",
+      "detail": "IMP-0010 joins scoped instructions, logical agent/tool views, source-backed context and compaction repair. Late context and actual provider delivery remain explicit; no policy veto is proposed.",
+      "column": 1,
+      "row": 4,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0010"
+      ],
+      "design_refs": [
+        "ARC-0007",
+        "TST-0006"
+      ]
+    },
+    {
+      "id": "tool-usability",
+      "label": "Tool usability",
+      "subtitle": "Proposed search, read and edit",
+      "detail": "IMP-0011 proposes manifest/skill discovery, ranged reads, search, precise edits and effect/output evidence. Compare independent correctness, retries and cost with current tools; no improvement is claimed yet.",
+      "column": 2,
+      "row": 4,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0011"
+      ],
+      "design_refs": [
+        "BRN-0077",
+        "TST-0006"
+      ]
+    },
+    {
+      "id": "code-identity",
+      "label": "Code identity",
+      "subtitle": "Proposed optional module",
+      "detail": "IMP-0012 proposes native code identity and typed evidence links, retaining ambiguous/lost outcomes, checkout scope and disabled isolation. Historical SemAtlas scores do not prove this implementation.",
+      "column": 0,
+      "row": 5,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0012"
+      ],
+      "design_refs": [
+        "BRN-0078",
+        "TST-0006"
+      ]
+    },
+    {
+      "id": "source-retrieval",
+      "label": "Buckets and search",
+      "subtitle": "Proposed optional consumers",
+      "detail": "IMP-0013 proposes selective extraction and cross-source retrieval with provenance, freshness and optional enrichment. Identity, extraction and model descriptions remain independently optional; benefits require held-out comparisons.",
+      "column": 1,
+      "row": 5,
+      "phase": "runtime",
+      "work_refs": [
+        "IMP-0013"
+      ],
+      "design_refs": [
+        "ARC-0007",
+        "TST-0006"
       ]
     },
     {
@@ -261,6 +341,54 @@
       "to": "modules",
       "kind": "contract",
       "label": "contract"
+    },
+    {
+      "from": "schemas",
+      "to": "foundation-next",
+      "kind": "contract",
+      "label": "extend"
+    },
+    {
+      "from": "foundation-next",
+      "to": "source-context",
+      "kind": "contract",
+      "label": "contracts"
+    },
+    {
+      "from": "journal",
+      "to": "source-context",
+      "kind": "flow",
+      "label": "sources"
+    },
+    {
+      "from": "compaction",
+      "to": "source-context",
+      "kind": "flow",
+      "label": "candidate"
+    },
+    {
+      "from": "source-context",
+      "to": "tool-usability",
+      "kind": "flow",
+      "label": "context"
+    },
+    {
+      "from": "tool-usability",
+      "to": "code-identity",
+      "kind": "flow",
+      "label": "effects"
+    },
+    {
+      "from": "code-identity",
+      "to": "source-retrieval",
+      "kind": "flow",
+      "label": "references"
+    },
+    {
+      "from": "source-retrieval",
+      "to": "source-context",
+      "kind": "flow",
+      "label": "candidates"
     }
   ]
 }

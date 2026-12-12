@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 82,
+  "revision": 84,
   "document": "brainstorm",
   "status": "draft",
   "title": "Sieve Harness brainstorm",
@@ -2459,6 +2459,125 @@
           "checked": "2026-12-12"
         }
       ]
+    },
+    {
+      "id": "BRN-0079",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Unify context, tools and continuity around source-backed modular contracts",
+      "description": "Owner requests a coherent structured design joining hierarchical transcripts, tools, buckets, instruction/rule delivery, SemAtlas and compaction repair, with clear boundaries, low agent friction and proven benefits. Use schemas, modules, switches and extensibility where they create useful boundaries; preserve the simplest implementation that meets the intended behavior. Target frontier-level quality through measured context selection/delivery and resulting work, without claiming general superiority. This records approval of the design direction and preparation only. Concrete proposal docs/integrated-harness-design.md and its new requirement, architecture, work and evaluation records remain draft; no new runtime implementation, enforcement or default is approved.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+        },
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+        },
+        {
+          "id": "BRN-0078",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Reviewed the current transcript, tool and SemAtlas proposals; integration retains their evidence and uncertainty boundaries."
+        },
+        {
+          "id": "BRN-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Retain authoritative schemas, reusable templates and consumer validation."
+        },
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Prepare extension foundations while phasing optional implementations."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Structure the requested integrated design while keeping detailed contracts and runtime work explicitly proposed."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0080",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Give every tool an agent-readable manifest and skill",
+      "description": "Owner requests a manifest for every tool that agents can inspect to understand purpose, capabilities and use, together with tool-specific skills. Adopt this as design direction, including builtins. The integrated proposal recommends authoritative schema references, versioned skill guidance, concise discovery with on-demand detail and disabled metadata inspection without implementation loading. Detailed fields, bindings and runtime discovery remain draft. Skills must not become a mandatory extra call before every operation or duplicate parameter/default definitions.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0004",
+        "BRN-0021",
+        "BRN-0028",
+        "BRN-0031",
+        "BRN-0035",
+        "BRN-0044",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0068",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080"
+      ],
+      "links": [
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Extend tool usability and shared execution evidence with discoverable tool-owned guidance."
+        },
+        {
+          "id": "BRN-0079",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Keep per-tool documentation within the integrated modular design."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Record the requested per-tool manifest and skill direction without implying runtime delivery."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
