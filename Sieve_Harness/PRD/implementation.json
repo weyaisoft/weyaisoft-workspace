@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 323,
+  "revision": 333,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Sieve Harness implementation plan",
@@ -1166,8 +1166,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         }
       ],
       "history": [
@@ -1263,8 +1263,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         },
         {
           "id": "IMP-0009",
@@ -1358,8 +1358,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         },
         {
           "id": "IMP-0010",
@@ -1457,8 +1457,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         },
         {
           "id": "IMP-0011",
@@ -1530,8 +1530,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         },
         {
           "id": "IMP-0012",
@@ -1679,8 +1679,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         }
       ],
       "history": [
@@ -1752,8 +1752,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         }
       ],
       "history": [
@@ -1825,8 +1825,8 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed delivered first-sequence descriptions, current evidence and preserved optional-engine boundaries. No broader runtime scope or default is approved."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         }
       ],
       "history": [
@@ -3411,10 +3411,10 @@
     },
     {
       "id": "IMP-0036",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
-      "title": "Expose agent-facing tool transcript drilldown from authoritative evidence",
-      "description": "Draft gap identified in the Owner-requested delivery audit: tool_history is a Python projection, while agents can inspect artifacts but cannot directly query call/attempt history and joined timing by source identity. Design a small owned versioned lookup/reader interface using existing journal references, manifests, attempt and artifact contracts; preserve capture coverage, read-only behavior, disabled isolation and original authority. Include independent missing/stale/reused-ID cases and actual delivery/use before claiming benefit. This is a proposed follow-up, not authorization to implement persistent processes, independent streams or a new physical append owner.",
+      "title": "Reconcile separate agent and tool transcript ownership before implementation",
+      "description": "Owner requires separate agent/tool transcripts with tool-owned history, diffs, timestamps and invocation links. Reconcile ownership, independent history, lifecycle, hierarchy, access and retention before evaluating storage choices. The existing one-journal/logical-view arrangement was agent-proposed; no identified Owner statement selected it as the required architecture. A direct lookup alone must not be assumed sufficient. Preserve original evidence and distinguish current implementation from approved requirements. Propose explicit schemas, module boundaries and actual-consumer acceptance after reconciliation; no replacement architecture is selected by this correction.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -3456,14 +3456,18 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Reuse the approved logical-view and artifact boundaries."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed Owner attribution correction: preserve actual implementation evidence, withdraw unsupported storage-decision attribution and leave separate tool-transcript fulfillment unresolved."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Keep the discussed but unfinished agent-facing transcript capability explicit in the implementation backlog."
+        },
+        {
+          "revision": 2,
+          "summary": "Correct the premature reduction of the Owner direction to a small lookup and preserve the real open architecture question."
         }
       ],
       "evidence": []

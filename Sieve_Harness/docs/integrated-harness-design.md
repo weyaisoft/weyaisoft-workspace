@@ -4,6 +4,8 @@ Author: gpt-6.1-sol, on behalf of Owner/Author.
 
 Status: BRN-0081 approves IMP-0009–0011 and their staged TST-0006 checks against the reviewed REQ-0018 and ARC-0007. IMP-0012–0013 remain draft optional engines. BRN-0079 records the integrated direction and BRN-0080 requires per-tool manifests and skills. Existing MVP evidence retains its bounded scope. This document explains the agreed design; machine-readable contracts remain owned by versioned schemas, not by examples in this document.
 
+The single-journal/logical-view storage arrangement below originated in the agent-authored proposal, introduced by commits ccb76b552 and a401141c2. Owner requested separate agent and tool transcripts with tool-owned history and linked evidence. There is no identified Owner statement selecting this physical storage arrangement. Broad first-increment approval must not be presented as Owner authorship of that decision or proof that the separate-transcript requirement is fulfilled. The current implementation is evidence of a storage choice, not settlement of that requirement.
+
 ## Product objective and evidence
 
 Help an agent complete real work with fewer avoidable tool failures, less irrelevant context and fewer Owner interventions, while preserving applicable instructions and corrections across restart and compaction. Keep the implementation small enough to inspect, replace and evaluate. Schema driven, modular, togglable and extensible apply where they create a useful boundary; they do not require a framework around every function.
@@ -35,7 +37,7 @@ Consumers receive immutable source views and submit typed observations/proposals
 
 ## Source, meaning and authority
 
-Keep source occurrences, code entities and derived records distinct. An agent transcript links calls and child streams; a per-call tool view links attempts and detailed evidence. A persistent process has an instance identity across calls. Start with logical views over the existing journal and a referenced artifact store; do not create a physical journal per invocation. Multiple agents sharing an instance create cross-links, not an invented single-parent history.
+Keep source occurrences, code entities and derived records distinct. An agent transcript links calls and child streams; a per-call tool view links attempts and detailed evidence. A persistent process has an instance identity across calls. The agent proposed logical views over the existing journal and a referenced artifact store, and implemented that initial arrangement. Tool transcript ownership, independent history and the appropriate physical storage architecture still require reconciliation against the Owner requirement. Multiple agents sharing an instance create cross-links, not an invented single-parent history.
 
 Buckets remain optional namespaced views of sources, not a mandatory ten-bucket core. A source can support several records; a record can cite several sources. Explicit Owner-authored structured records can be original sources. Automatically extracted records remain attributed interpretations with coverage and uncertainty. A tool observation can establish an observed exit code; an agent's explanation of that code is a different claim.
 
@@ -136,13 +138,13 @@ Accept an implementation increment only with its correctness cases and no regres
 
 ## Decisions to review before runtime implementation
 
-The approved first scope is IMP-0009 and IMP-0010, followed by measured tool improvements in IMP-0011. The agreed starting choices are:
+The approved first scope is IMP-0009 and IMP-0010, followed by measured tool improvements in IMP-0011. The following table records agent-proposed implementation choices; it does not establish Owner selection of the transcript storage architecture:
 
 | Area | Proposed first implementation |
 |---|---|
 | Instructions | Configured trusted roots, scoped `AGENTS.md`, explicit imports and structured applicability. Record loaded content and precedence; tool-read text is not automatically an instruction. |
 | Current context | Explicit source-backed records and original current input. Keep later corrections outside rewritten summaries; do not require an automatic bucket extractor. |
-| Transcript hierarchy | Logical agent/call/attempt views over the existing append owner. Reuse captured tool output with honest coverage and referenced artifacts; no per-call physical journal, whole-repository snapshot or command-effect attribution claim. |
+| Transcript hierarchy | The initial implementation uses logical agent/call/attempt views and referenced captured artifacts. This was agent-proposed. Reconcile separate tool-owned histories and lifecycle requirements before choosing further storage or treating this arrangement as sufficient. |
 | Tool metadata | Prepare a manifest and skill for each existing builtin, referencing its current schemas. Check bindings, provider rendering and examples before adding search/edit capabilities. Agent-facing on-demand discovery follows in IMP-0011 without a mandatory pre-use skill call. |
 | Repair | Verify exact structured facts independently of summarization, then exercise an explicitly enabled local semantic assessor on seeded corruption and unchanged controls. Assess once per compaction/source/configuration revision, not before every tool call. Uncertain findings remain labelled. |
 | Failure and switches | A failed enabled assessment cannot silently certify a candidate. Keep the previous context and continue if it fits; otherwise report exhaustion. An explicitly disabled assessor leaves source composition and structural checks active. Compare the integrated configuration with the unchanged MVP before recommending a new default. |

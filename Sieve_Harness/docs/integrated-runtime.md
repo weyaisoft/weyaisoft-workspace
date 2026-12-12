@@ -59,7 +59,7 @@ V2 assigns a distinct harness call identity when the provider repeats an earlier
 
 ## Transcript delivery and remaining gaps
 
-The approved first design uses separate logical agent/call/attempt views over one authoritative journal, with referenced artifact storage. It explicitly does not require a physical journal per invocation. This preserves tool evidence ownership without competing append owners; it does not mean a complete tool-transcript experience has been delivered.
+The current implementation uses logical agent/call/attempt views over one journal with referenced artifact storage. That arrangement originated in the agent-authored design; no identified Owner statement selected it as the required physical architecture. Owner requested separate agent/tool transcripts with tool-owned history, diffs, timestamps and invocation links. The implemented views do not establish fulfillment of that ownership and separation requirement.
 
 | Discussed behavior | Actual consumer and coverage |
 |---|---|
@@ -71,7 +71,7 @@ The approved first design uses separate logical agent/call/attempt views over on
 | Persistent/shared instances | Commands record an invocation instance identity, but there are no start/poll/cancel handles, cross-call persistent command history or multi-agent shared-instance streams. |
 | Buckets, identity and retrieval | These remain optional draft consumers. Existing tool evidence is not an implementation of bucket extraction, SemAtlas identity or semantic search. |
 
-The remaining gaps are recorded rather than labelled complete by the bounded seven-tool implementation. A future agent-facing transcript consumer should reuse the authoritative sources and schemas; adding it is separate runtime work. The Owner-authorized follow-up first measures the existing tools on matched real project work, including whether exposing the already implemented search tool reduces discovery friction.
+The remaining gaps are recorded rather than labelled complete by the bounded seven-tool implementation. First reconcile the separate agent/tool transcript ownership, history and lifecycle contract with the Owner requirement; then evaluate storage and access choices explicitly. Adding only a lookup must not be assumed to fulfill that requirement. The Owner-authorized follow-up first measures the existing tools on matched real project work, including whether exposing the already implemented search tool reduces discovery friction.
 
 ## Compaction assessment and repair
 
